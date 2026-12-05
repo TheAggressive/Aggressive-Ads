@@ -365,4 +365,67 @@ final class OrgAccessReindexTest extends WP_UnitTestCase {
 			remove_filter( 'salt', $rotate, 10 );
 		}
 	}
+	/** Unavailable option reads cannot create an identity keyed by unpersisted randomness. */
+	public function test_lookup_storage_failure_refuses_identity_and_recovers(): void {
+		$unavailable = static fn (): string => '';
+		add_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		try {
+			$result = $this->access->register_identity( $this->org_id, 'REINDEX SUBJECT' );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggr_org_access_unavailable', $result->get_error_code() );
+			$this->assertSame( 0, $this->identity_row_count_for( $this->org_id ) );
+		} finally {
+			remove_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		}
+		$this->assertTrue( $this->access->register_identity( $this->org_id, 'REINDEX SUBJECT' ) );
+		$this->assertSame( $this->org_id, $this->access->org_id_for_canonical( 'REINDEX SUBJECT' ) );
+	}
+
+	/** Corrupt stored option types refuse before mutation rather than casting or replacing the key. */
+	public function test_malformed_lookup_salt_refuses_identity_without_replacing_it(): void {
+		update_option( Org_Access_Repository::LOOKUP_SALT_OPTION, new \stdClass() );
+		$result = $this->access->register_identity( $this->org_id, 'REINDEX SUBJECT' );
+		$this->assertWPError( $result );
+		$this->assertSame( 'aggr_org_access_unavailable', $result->get_error_code() );
+		$this->assertSame( 0, $this->identity_row_count_for( $this->org_id ) );
+		$this->assertInstanceOf( \stdClass::class, get_option( Org_Access_Repository::LOOKUP_SALT_OPTION ) );
+	}
+	/** Invitation writes refuse unavailable lookup storage and recover without an orphaned pending row. */
+	public function test_lookup_storage_failure_refuses_invitation_and_recovers(): void {
+		$unavailable = static fn (): string => '';
+		add_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		try {
+			$result = $this->access->create_invite( $this->org_id, 'invite@example.test', 1 );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggr_org_access_unavailable', $result->get_error_code() );
+			$this->assertSame( array(), $this->access->pending_for_org( $this->org_id ) );
+		} finally {
+			remove_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		}
+		$result = $this->access->create_invite( $this->org_id, 'invite@example.test', 1 );
+		$this->assertIsArray( $result );
+		$this->assertIsArray( $this->access->invitation( $result['token'], 'invite@example.test' ) );
+	}
+
+	/** A migration cannot rewrite existing keys with a salt it cannot read back. */
+	public function test_reindex_refuses_unavailable_lookup_storage_and_retries(): void {
+		$this->assertTrue( $this->access->register_identity( $this->org_id, 'REINDEX SUBJECT' ) );
+		$id          = $this->identity_row_id();
+		$before      = $this->row( $id );
+		$unavailable = static fn (): string => '';
+		add_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		$refused     = false;
+		try {
+			$this->access->reindex_active_keys();
+		} catch ( \RuntimeException $error ) {
+			$refused = true;
+			$this->assertSame( 'Organization lookup storage is unavailable.', $error->getMessage() );
+		} finally {
+			remove_filter( 'pre_option_' . Org_Access_Repository::LOOKUP_SALT_OPTION, $unavailable );
+		}
+		$this->assertTrue( $refused );
+		$this->assertSame( $before, $this->row( $id ) );
+		$this->assertSame( 1, $this->access->reindex_active_keys() );
+		$this->assertSame( $this->org_id, $this->access->org_id_for_canonical( 'REINDEX SUBJECT' ) );
+	}
 }
