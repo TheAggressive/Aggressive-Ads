@@ -34,11 +34,13 @@ final class Event_Repository {
 	 */
 	public const SCHEMA_VERSION = 1;
 
-	public const TYPE_REQUEST    = Measurement_Event_Type::TYPE_REQUEST;
-	public const TYPE_FILL       = Measurement_Event_Type::TYPE_FILL;
-	public const TYPE_NO_FILL    = Measurement_Event_Type::TYPE_NO_FILL;
-	public const TYPE_VIEWABLE   = Measurement_Event_Type::TYPE_VIEWABLE;
-	public const TYPE_CONVERSION = Measurement_Event_Type::TYPE_CONVERSION;
+	public const TYPE_REQUEST        = Measurement_Event_Type::TYPE_REQUEST;
+	public const TYPE_FILL           = Measurement_Event_Type::TYPE_FILL;
+	public const TYPE_NO_FILL        = Measurement_Event_Type::TYPE_NO_FILL;
+	public const TYPE_VIEWABLE       = Measurement_Event_Type::TYPE_VIEWABLE;
+	public const TYPE_CONVERSION     = Measurement_Event_Type::TYPE_CONVERSION;
+	public const TYPE_VIDEO_START    = Measurement_Event_Type::TYPE_VIDEO_START;
+	public const TYPE_VIDEO_COMPLETE = Measurement_Event_Type::TYPE_VIDEO_COMPLETE;
 
 	public const TYPE_IMPRESSION = Measurement_Event_Type::LEGACY_IMPRESSION;
 

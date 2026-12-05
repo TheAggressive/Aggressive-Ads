@@ -789,10 +789,15 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Video_Handler::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Video_Handler => new \Aggressive\Ads\Workflow\Video_Handler( $c->get( Creative_Uploader::class ), $c->get( Private_Storage::class ) )
+		);
+		$container->register(
 			\Aggressive\Ads\Workflow\Creative_Ingestion::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Creative_Ingestion => new \Aggressive\Ads\Workflow\Creative_Ingestion(
 				$c->get( \Aggressive\Ads\Workflow\Image_Handler::class ),
-				new \Aggressive\Ads\Workflow\Html5_Handler( $c->get( Creative_Uploader::class ), $c->get( Private_Storage::class ) )
+				new \Aggressive\Ads\Workflow\Html5_Handler( $c->get( Creative_Uploader::class ), $c->get( Private_Storage::class ) ),
+				$c->get( \Aggressive\Ads\Workflow\Video_Handler::class )
 			)
 		);
 
@@ -841,7 +846,8 @@ final class Service_Registrar {
 				$c->get( Creative_Repository::class ),
 				$c->get( Creative_Attachment_Repository::class ),
 				new \Aggressive\Ads\Repository\Image_Resource_Repository(),
-				$c->get( Private_Storage::class )
+				$c->get( Private_Storage::class ),
+				$c->get( \Aggressive\Ads\Workflow\Video_Handler::class )
 			)
 		);
 

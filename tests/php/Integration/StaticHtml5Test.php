@@ -355,7 +355,7 @@ final class StaticHtml5Test extends WP_UnitTestCase {
 	public function test_exact_document_ceiling_and_work_budget(): void {
 		$limit = \Aggressive\Ads\Domain\Html5_Profile::MAX_BYTES;
 		( new \Aggressive\Ads\Repository\Placement_Repository() )->set_max_bytes( $this->placement_id, $limit );
-		$empty = ( new \Aggressive\Ads\Workflow\Html5_Compiler() )->compile( array( 'index.html' => '<div></div>' ), array(), new \Aggressive\Ads\Workflow\Html5_Budget() );
+		$empty = ( new \Aggressive\Ads\Workflow\Html5_Compiler() )->compile( array( 'index.html' => '<div></div>' ), array(), new \Aggressive\Ads\Workflow\Creative_Ingest_Budget() );
 		$html  = '<div>' . str_repeat( 'x', $limit - strlen( $empty ) ) . '</div>';
 		$file  = $this->package( $html );
 		$zip   = new \ZipArchive();

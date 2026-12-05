@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-05T00:47:05+00:00\n"
+"POT-Creation-Date: 2026-12-05T06:28:41+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3465,7 +3465,7 @@ msgid "Placement group"
 msgstr ""
 
 #: inc/Install/class-assignment-health.php:57
-#: inc/Install/class-assignment-health.php:130
+#: inc/Install/class-assignment-health.php:152
 msgid "Every creative has a delivery assignment"
 msgstr ""
 
@@ -3477,15 +3477,19 @@ msgstr "Actualización de la entrega de imágenes"
 msgid "Static HTML5 runtime"
 msgstr "Entorno para HTML5 estático"
 
-#: inc/Install/class-assignment-health.php:81
+#: inc/Install/class-assignment-health.php:70
+msgid "Native video import"
+msgstr ""
+
+#: inc/Install/class-assignment-health.php:86
 msgid "Static HTML5 runtime is available"
 msgstr "El entorno para HTML5 estático está disponible"
 
-#: inc/Install/class-assignment-health.php:81
+#: inc/Install/class-assignment-health.php:86
 msgid "Static HTML5 runtime is unavailable"
 msgstr "El entorno para HTML5 estático no está disponible"
 
-#: inc/Install/class-assignment-health.php:83
+#: inc/Install/class-assignment-health.php:88
 msgid ""
 "Staff may upload the supported static HTML5 profile with a reviewed raster "
 "fallback. Script and external modes remain unavailable. This check does not "
@@ -3495,7 +3499,7 @@ msgstr ""
 "de respaldo revisada. Los scripts y los modos externos siguen "
 "deshabilitados. Esta comprobación no verifica todos los recursos publicados."
 
-#: inc/Install/class-assignment-health.php:84
+#: inc/Install/class-assignment-health.php:89
 msgid ""
 "Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, "
 "plus the completed image eligibility schema. Existing image delivery remains "
@@ -3505,15 +3509,46 @@ msgstr ""
 "HTML5, además del esquema actualizado de entrega de imágenes. La entrega de "
 "imágenes existente sigue disponible. Consulte el manual operativo del plugin."
 
-#: inc/Install/class-assignment-health.php:102
+#: inc/Install/class-assignment-health.php:104
+#, fuzzy
+msgid "Native video import is available"
+msgstr "El entorno para HTML5 estático está disponible"
+
+#: inc/Install/class-assignment-health.php:104
+#, fuzzy
+msgid "Native video import is unavailable"
+msgstr "El entorno para HTML5 estático no está disponible"
+
+#: inc/Install/class-assignment-health.php:105
+#, fuzzy
+msgid ""
+"Staff may import the bounded native VAST profile from local public media. "
+"External media and trackers remain unavailable. This check does not inspect "
+"every published resource."
+msgstr ""
+"El personal puede subir el perfil HTML5 estático compatible con una imagen "
+"de respaldo revisada. Los scripts y los modos externos siguen "
+"deshabilitados. Esta comprobación no verifica todos los recursos publicados."
+
+#: inc/Install/class-assignment-health.php:106
+#: inc/Workflow/class-video-handler.php:50
+#, fuzzy
+msgid ""
+"Native video import is unavailable. Check the XML parser, WordPress media "
+"files and database upgrade."
+msgstr ""
+"La entrega de HTML5 estático no está disponible. Pida al editor que "
+"compruebe el entorno y la actualización de la base de datos."
+
+#: inc/Install/class-assignment-health.php:124
 msgid "Image eligibility upgrade is complete"
 msgstr "La actualización de la entrega de imágenes está completa"
 
-#: inc/Install/class-assignment-health.php:102
+#: inc/Install/class-assignment-health.php:124
 msgid "Image eligibility upgrade needs attention"
 msgstr "La actualización de la entrega de imágenes requiere atención"
 
-#: inc/Install/class-assignment-health.php:104
+#: inc/Install/class-assignment-health.php:126
 msgid ""
 "The image eligibility schema and bounded projection upgrade are complete. "
 "This check does not verify every media file."
@@ -3521,7 +3556,7 @@ msgstr ""
 "El esquema y la actualización por lotes de la entrega de imágenes están "
 "completos. Esta comprobación no verifica cada archivo multimedia."
 
-#: inc/Install/class-assignment-health.php:105
+#: inc/Install/class-assignment-health.php:127
 msgid ""
 "Complete the database upgrade and check scheduled image projection work. "
 "Existing single-image ads retain their compatibility path; responsive "
@@ -3532,38 +3567,38 @@ msgstr ""
 "siendo compatibles; las cargas adaptables requieren el nuevo esquema. "
 "Consulte el manual operativo del plugin para la recuperación."
 
-#: inc/Install/class-assignment-health.php:120
+#: inc/Install/class-assignment-health.php:142
 msgid "The creative assignment table is missing"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:121
+#: inc/Install/class-assignment-health.php:143
 msgid ""
 "A database upgrade has not completed. Deactivating and reactivating the "
 "plugin runs it again."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:131
+#: inc/Install/class-assignment-health.php:153
 msgid "The delivery model upgrade has covered every creative on this site."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:140
+#: inc/Install/class-assignment-health.php:162
 msgid "The delivery model upgrade is still running"
 msgstr ""
 
 #. translators: %d: number of creatives not yet migrated.
-#: inc/Install/class-assignment-health.php:143
+#: inc/Install/class-assignment-health.php:165
 #, php-format
 msgid ""
 "%d creatives are waiting. This runs in the background and nothing is "
 "affected while it does — advertising continues to serve normally."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:151
+#: inc/Install/class-assignment-health.php:173
 msgid "Some creatives have no delivery assignment"
 msgstr ""
 
 #. translators: %d: number of creatives left behind.
-#: inc/Install/class-assignment-health.php:154
+#: inc/Install/class-assignment-health.php:176
 #, php-format
 msgid ""
 "%d creatives were skipped by the delivery model upgrade, which reports "
@@ -3571,7 +3606,7 @@ msgid ""
 "campaign or placement is expected here; anything else is worth reporting."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:173
+#: inc/Install/class-assignment-health.php:195
 #: inc/Install/class-conversion-health.php:285
 #: inc/Install/class-decision-health.php:98
 #: inc/Install/class-rewrite-health.php:281
@@ -4414,7 +4449,7 @@ msgid ""
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:837
-#: inc/Workflow/class-campaign-copier.php:331
+#: inc/Workflow/class-campaign-copier.php:332
 msgid "The campaign could not be copied. Please try again."
 msgstr ""
 
@@ -5588,7 +5623,9 @@ msgstr ""
 
 #: inc/Repository/class-org-access-repository.php:918
 msgid "Organization access is temporarily unavailable. Please try again."
-msgstr "El acceso a la organización no está disponible temporalmente. Inténtalo de nuevo."
+msgstr ""
+"El acceso a la organización no está disponible temporalmente. Inténtalo de "
+"nuevo."
 
 #: inc/Repository/class-org-repository.php:155
 msgid "The organization name is not valid."
@@ -5637,16 +5674,17 @@ msgstr ""
 msgid "Automated fetches are not impressions."
 msgstr ""
 
-#: inc/REST/class-beacon-controller.php:157
+#: inc/REST/class-beacon-controller.php:158
 msgid "That token is not valid."
 msgstr ""
 
 #: inc/REST/class-beacon-controller.php:189
-msgid "That token has already been used."
+#: inc/REST/class-beacon-controller.php:207
+msgid "That impression could not be recorded. Please try again."
 msgstr ""
 
-#: inc/REST/class-beacon-controller.php:197
-msgid "That impression could not be recorded. Please try again."
+#: inc/REST/class-beacon-controller.php:199
+msgid "That token has already been used."
 msgstr ""
 
 #: inc/REST/class-campaigns-controller.php:344
@@ -5655,7 +5693,7 @@ msgid "That advertiser could not be found."
 msgstr ""
 
 #: inc/REST/class-campaigns-controller.php:500
-#: inc/REST/class-creative-file-controller.php:423
+#: inc/REST/class-creative-file-controller.php:445
 #: inc/REST/class-line-items-controller.php:366
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:69
@@ -5679,14 +5717,20 @@ msgid "Static HTML5 creative"
 msgstr "Creatividad HTML5 estática"
 
 #: inc/REST/class-creative-file-controller.php:221
+#: templates/portal/partials/campaign-rich-fallback.php:23
 msgid "Raster fallback"
 msgstr "Imagen de respaldo"
 
-#: inc/REST/class-creative-file-controller.php:283
+#: inc/REST/class-creative-file-controller.php:237
+#, fuzzy
+msgid "Native video creative"
+msgstr "Creatividad HTML5 estática"
+
+#: inc/REST/class-creative-file-controller.php:305
 msgid "Preview unavailable"
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:301
+#: inc/REST/class-creative-file-controller.php:323
 msgid "Advertisement preview"
 msgstr ""
 
@@ -6033,11 +6077,11 @@ msgstr ""
 msgid "The creative encryption key could not be read or created."
 msgstr ""
 
-#: inc/Storage/class-private-storage.php:114
-#: inc/Storage/class-private-storage.php:214
-#: inc/Storage/class-private-storage.php:224
-#: inc/Storage/class-private-storage.php:237
-#: inc/Storage/class-private-storage.php:257
+#: inc/Storage/class-private-storage.php:117
+#: inc/Storage/class-private-storage.php:217
+#: inc/Storage/class-private-storage.php:227
+#: inc/Storage/class-private-storage.php:240
+#: inc/Storage/class-private-storage.php:260
 msgid "The upload could not be saved. Please try again."
 msgstr ""
 
@@ -6245,7 +6289,7 @@ msgstr ""
 msgid "Open-ended"
 msgstr ""
 
-#: inc/Workflow/class-campaign-copier.php:261
+#: inc/Workflow/class-campaign-copier.php:262
 #: inc/Workflow/class-campaign-editor.php:161
 msgid "Untitled campaign"
 msgstr ""
@@ -6655,6 +6699,22 @@ msgstr ""
 msgid "The upload did not complete. Please try again."
 msgstr ""
 
+#: inc/Workflow/class-decision-engine.php:359
+msgid "Load video"
+msgstr ""
+
+#: inc/Workflow/class-decision-engine.php:360
+msgid "Visit advertiser"
+msgstr ""
+
+#: inc/Workflow/class-decision-engine.php:361
+msgid "Loading video…"
+msgstr ""
+
+#: inc/Workflow/class-decision-engine.php:362
+msgid "Video unavailable. The advertisement poster is shown."
+msgstr ""
+
 #: inc/Workflow/class-email-change.php:110
 msgid "The confirmation email could not be sent."
 msgstr ""
@@ -6682,7 +6742,7 @@ msgstr ""
 "aceptan scripts, recursos externos ni archivos comprimidos inseguros o "
 "demasiado grandes."
 
-#: inc/Workflow/class-image-publication.php:229
+#: inc/Workflow/class-image-publication.php:272
 msgid "The image set could not be verified and published. Please try again."
 msgstr ""
 "No se pudo verificar y publicar el conjunto de imágenes. Inténtelo de nuevo."
@@ -7034,6 +7094,17 @@ msgstr ""
 
 #: inc/Workflow/class-transition-guards.php:191
 msgid "This campaign has not reached its end date."
+msgstr ""
+
+#: inc/Workflow/class-video-handler.php:47
+#, fuzzy
+msgid "Only campaign reviewers may import video creative."
+msgstr "Solo quienes revisan campañas pueden subir creatividades HTML5."
+
+#: inc/Workflow/class-video-handler.php:292
+msgid ""
+"This video does not match the native VAST profile. Use one local MP4 or "
+"WebM, matching poster, native tracking and plain WebVTT captions for audio."
 msgstr ""
 
 #: templates/portal/403.php:19
@@ -7627,24 +7698,6 @@ msgstr ""
 msgid "Review and submit"
 msgstr ""
 
-#: templates/portal/partials/campaign-html5-fallback.php:23
-msgid "HTML5 raster fallback"
-msgstr "Imagen de respaldo para HTML5"
-
-#: templates/portal/partials/campaign-html5-fallback.php:24
-msgid ""
-"For static HTML5, choose a ZIP as the creative file and a matching raster "
-"fallback here. Review covers both; all files in an approved package become "
-"public. Use one index.html, supported local styles and raster assets. "
-"Scripts and external resources are unavailable. Leave this field empty for "
-"an image creative."
-msgstr ""
-"Para HTML5 estático, elija un ZIP como archivo de creatividad y aquí una "
-"imagen de respaldo del tamaño requerido. Ambos se revisan; todos los "
-"archivos de un paquete aprobado se hacen públicos. Use un único index.html, "
-"estilos locales e imágenes compatibles. Los scripts y los recursos externos "
-"no están disponibles. Deje este campo vacío para una creatividad de imagen."
-
 #: templates/portal/partials/campaign-more-actions.php:49
 msgid "More actions"
 msgstr ""
@@ -8055,6 +8108,27 @@ msgstr ""
 msgid "You are notified if changes are needed."
 msgstr ""
 
+#: templates/portal/partials/campaign-rich-fallback.php:24
+#, fuzzy
+msgid ""
+"For static HTML5, choose a ZIP as the creative file and a matching raster "
+"fallback here. Review covers both; all files in an approved package become "
+"public. Use one index.html, supported local styles and raster assets. "
+"Scripts and external resources are unavailable. For native video, choose "
+"VAST 4.3 XML (up to 64 KiB) referencing this site’s public MP4/WebM and "
+"WebVTT attachments. The poster must match the placement. Leave this field "
+"empty for an image creative."
+msgstr ""
+"Para HTML5 estático, elija un ZIP como archivo de creatividad y aquí una "
+"imagen de respaldo del tamaño requerido. Ambos se revisan; todos los "
+"archivos de un paquete aprobado se hacen públicos. Use un único index.html, "
+"estilos locales e imágenes compatibles. Los scripts y los recursos externos "
+"no están disponibles. Deje este campo vacío para una creatividad de imagen."
+
+#: templates/portal/partials/campaign-rich-fallback.php:25
+msgid "Native VAST impression and playback tracking must use this endpoint:"
+msgstr ""
+
 #. translators: %d: how many ads are on this size.
 #: templates/portal/partials/campaign-rotation-note.php:33
 #, php-format
@@ -8292,9 +8366,10 @@ msgid "Ad update history"
 msgstr ""
 
 #: templates/portal/partials/campaign-upload-form.php:82
+#, fuzzy
 msgid ""
-"Choose image artwork or a static HTML5 ZIP and its raster fallback, then "
-"select Upload creative."
+"Choose image artwork, a static HTML5 ZIP or native VAST XML and its raster "
+"fallback, then select Upload creative."
 msgstr ""
 "Elija una creatividad de imagen o un ZIP HTML5 estático con su imagen de "
 "respaldo y después seleccione Subir creatividad."
@@ -9815,6 +9890,9 @@ msgstr ""
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "HTML5 raster fallback"
+#~ msgstr "Imagen de respaldo para HTML5"
 
 #~ msgid ""
 #~ "The image set could not be verified and published. Its previous approved "

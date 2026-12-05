@@ -349,17 +349,21 @@ async function applyFile( id: string, file: File ): Promise< void > {
 	// longer describes what is in the field.
 	input.removeAttribute( 'aria-invalid' );
 
-	const staticHtml5 =
-		formFor( id )?.dataset.aggrStaticHtml5 === 'true' &&
-		/\.zip$/i.test( file.name );
-	if ( staticHtml5 && file.size > current.maxBytes ) {
+	const staffPackage =
+		formFor( id )?.dataset.aggrRichCreative === 'true' &&
+		/\.(zip|xml)$/i.test( file.name );
+	if (
+		staffPackage &&
+		/\.zip$/i.test( file.name ) &&
+		file.size > current.maxBytes
+	) {
 		input.value = '';
 		announce( id, messageFor( id, 'size' ), 'error' );
 		input.setAttribute( 'aria-invalid', 'true' );
 		return;
 	}
 
-	if ( ! staticHtml5 ) {
+	if ( ! staffPackage ) {
 		const expected = parsePixelSize( current.expectedSize );
 		if ( expected === null ) {
 			announce( id, messageFor( id, 'dimensions' ), 'error' );
@@ -435,7 +439,7 @@ async function applyFile( id: string, file: File ): Promise< void > {
 	}
 
 	announce( id, state.i18n.ready ?? '' );
-	if ( staticHtml5 ) {
+	if ( staffPackage ) {
 		revealButton( id );
 	}
 	maybeSubmit( id );

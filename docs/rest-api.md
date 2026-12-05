@@ -361,8 +361,11 @@ knows, so a link written as a template is still checkable.
 ## The impression beacon
 
 `POST /aggr/v1/i` takes a signed fill token and records one measurement event.
-`event` is optional and allowlisted to `served` and `viewable` — the only two a
-browser can observe. `request`, `fill` and `no_fill` are the server's own account
+`event` is optional and allowlisted to `served`, `viewable`, `native_vid_start`
+and `native_vid_end`. Playback facts require an authorized version-3 native
+video revision; image/house tokens are refused. They are client-attested,
+deduplicated and excluded from commercial impression/click projections. A start
+implies served; completion implies served/start, including reordered delivery. `request`, `fill` and `no_fill` are the server's own account
 of what it did, and `conversion` belongs to a later phase; a client able to write
 any of them could rewrite the funnel it is measured by. Absent means `served`, so
 a page cached with an older script keeps reporting.
@@ -436,6 +439,17 @@ The private preview shows compiled content and fallback under empty sandboxes;
 `format: "html5-static"`, `formatVersion: 1`, `document` (generated inert public
 JSON URL), `documentHash` (reviewed compiled SHA-256), and the usual raster fields.
 No archive or document body is copied into fill JSON. See [P18 limits/profile](platform-p18-rich-creative-types.md).
+
+Staff native video uses an XML `file` and reviewed raster `fallback` through
+the same upload/replacement endpoints. It requires review authority in addition
+to existing upload/object guards. Only local Media Library inputs in the
+[P18 profile](platform-p18-rich-creative-types.md) are accepted. Fill emits
+`format: "video-native"`, `formatVersion: 1`, raster/display fields, `media`,
+`mediaMime`, `mediaBytes`, `mediaHash`, `durationMs`, `captions`, `captionBytes`,
+`captionHash`, `captionLanguage` and translated `videoLoadLabel`, `videoVisitLabel`, `videoLoadingLabel`,
+`videoUnavailableLabel`. Empty captions
+have zero bytes. Media and XML are never embedded in fill JSON; the native
+player verifies frozen bytes before starting and preserves the poster identity.
 
 Native paid image descriptors include `format: "image"` and `formatVersion: 1`;
 the server chooses the rendition using the placement's existing viewport map.

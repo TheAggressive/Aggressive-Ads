@@ -14,13 +14,15 @@ namespace Aggressive\Ads\Domain;
  */
 final class Measurement_Event_Type {
 
-	public const TYPE_REQUEST    = 'request';
-	public const TYPE_FILL       = 'fill';
-	public const TYPE_NO_FILL    = 'no_fill';
-	public const TYPE_SERVED     = 'served';
-	public const TYPE_VIEWABLE   = 'viewable';
-	public const TYPE_CLICK      = 'click';
-	public const TYPE_CONVERSION = 'conversion';
+	public const TYPE_REQUEST        = 'request';
+	public const TYPE_FILL           = 'fill';
+	public const TYPE_NO_FILL        = 'no_fill';
+	public const TYPE_SERVED         = 'served';
+	public const TYPE_VIEWABLE       = 'viewable';
+	public const TYPE_CLICK          = 'click';
+	public const TYPE_CONVERSION     = 'conversion';
+	public const TYPE_VIDEO_START    = 'native_vid_start';
+	public const TYPE_VIDEO_COMPLETE = 'native_vid_end';
 
 	/**
 	 * Legacy alias mapping to preserve backward compatibility.
@@ -41,6 +43,8 @@ final class Measurement_Event_Type {
 			self::TYPE_VIEWABLE,
 			self::TYPE_CLICK,
 			self::TYPE_CONVERSION,
+			self::TYPE_VIDEO_START,
+			self::TYPE_VIDEO_COMPLETE,
 		);
 	}
 

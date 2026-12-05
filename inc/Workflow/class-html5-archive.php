@@ -17,13 +17,13 @@ final class Html5_Archive {
 	/**
 	 * Read only the declared static profile, with one budget across all members.
 	 *
-	 * @param string       $path PHP upload path.
-	 * @param int          $limit Placement byte ceiling.
-	 * @param Html5_Budget $budget Entire ingest budget.
+	 * @param string                 $path PHP upload path.
+	 * @param int                    $limit Placement byte ceiling.
+	 * @param Creative_Ingest_Budget $budget Entire ingest budget.
 	 * @return array<string,string> Canonical member name => bytes.
 	 * @throws \RuntimeException Unsupported input or exceeded work budget.
 	 */
-	public function read( string $path, int $limit, Html5_Budget $budget ): array {
+	public function read( string $path, int $limit, Creative_Ingest_Budget $budget ): array {
 		if ( ! class_exists( \ZipArchive::class ) ) {
 			throw new \RuntimeException( 'aggr_html5_unavailable' );
 		}
@@ -107,14 +107,14 @@ final class Html5_Archive {
 	/**
 	 * Central-directory sizes never authorize unbounded decompression.
 	 *
-	 * @param \ZipArchive         $zip Open read-only archive.
-	 * @param int                 $index Exact member index.
-	 * @param array<string,mixed> $stat libzip member facts.
-	 * @param int                 $total Expanded bytes already read.
-	 * @param Html5_Budget        $budget Entire ingest budget.
+	 * @param \ZipArchive            $zip Open read-only archive.
+	 * @param int                    $index Exact member index.
+	 * @param array<string,mixed>    $stat libzip member facts.
+	 * @param int                    $total Expanded bytes already read.
+	 * @param Creative_Ingest_Budget $budget Entire ingest budget.
 	 * @throws \RuntimeException Unsupported input or exceeded work budget.
 	 */
-	private function member( \ZipArchive $zip, int $index, array $stat, int &$total, Html5_Budget $budget ): string {
+	private function member( \ZipArchive $zip, int $index, array $stat, int &$total, Creative_Ingest_Budget $budget ): string {
 		$stream = $zip->getStreamIndex( $index );
 		if ( false === $stream ) {
 			throw new \RuntimeException( 'aggr_html5_archive' );

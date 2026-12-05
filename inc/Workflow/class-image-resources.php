@@ -12,6 +12,8 @@ namespace Aggressive\Ads\Workflow;
 use Aggressive\Ads\Domain\Image_Set;
 use Aggressive\Ads\Domain\Html5_Profile;
 use Aggressive\Ads\Domain\Html5_Package;
+use Aggressive\Ads\Domain\Video_Profile;
+use Aggressive\Ads\Domain\Video_Package;
 use Aggressive\Ads\Repository\Image_Resource_Repository;
 use Aggressive\Ads\Storage\Private_Storage;
 
@@ -30,7 +32,7 @@ final class Image_Resources {
 	 * Resolve the complete set or refuse; never return only the readable prefix.
 	 *
 	 * @param int $id Authorized revision id.
-	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string}|null
+	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string,video?:array{xml:string,captions:string,image:string,media:string}}|null
 	 */
 	public function read( int $id ): ?array {
 		return $this->resolve( $id, false );
@@ -40,7 +42,7 @@ final class Image_Resources {
 	 * Verify public copies even if a private original still exists after a failed purge.
 	 *
 	 * @param int $id Authorized revision.
-	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string}|null
+	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string,video?:array{xml:string,captions:string,image:string,media:string}}|null
 	 */
 	public function published( int $id ): ?array {
 		return $this->resolve( $id, true );
@@ -51,12 +53,15 @@ final class Image_Resources {
 	 *
 	 * @param int  $id Revision id.
 	 * @param bool $published_only Require the actual public copies.
-	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string}|null
+	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,package?:array{archive:string,document:string,image:string},artifact?:string,video?:array{xml:string,captions:string,image:string,media:string}}|null
 	 */
 	private function resolve( int $id, bool $published_only ): ?array {
 		$source = $this->records->source( $id );
 		if ( ! is_array( $source ) ) {
 			return null;
+		}
+		if ( 3 === $source['version'] ) {
+			return $this->video( $id, $source, $published_only );
 		}
 		if ( 2 === $source['version'] ) {
 			return $this->html5( $id, $source, $published_only );
@@ -155,6 +160,56 @@ final class Image_Resources {
 	}
 
 	/**
+	 * Verify frozen native media and captions, independent of mutable import URLs.
+	 *
+	 * @param int                 $id Revision id.
+	 * @param array<string,mixed> $source Inspected source.
+	 * @param bool                $published_only Require real published bytes.
+	 * @return array{manifest:array<string,mixed>,images:array<string,string>,sha256:string,video:array{xml:string,captions:string,image:string,media:string}}|null
+	 */
+	private function video( int $id, array $source, bool $published_only ): ?array {
+		$artifact = ! $published_only && '' !== $source['upload']['path'] ? $this->storage->read( $source['upload']['path'], Video_Profile::MAX_ARTIFACT ) : null;
+		if ( null === $artifact ) {
+			$receipt = $this->records->publication( $id );
+			if ( null === $receipt ) {
+				return null; }
+			$metadata = $this->public_file( $receipt['video']['metadata']['file'], 90000 );
+			if ( null === $metadata || ! hash_equals( $receipt['video']['metadata']['sha256'], hash( 'sha256', $metadata ) ) ) {
+				return null; }
+			$value = json_decode( $metadata, true, 4 );
+			if ( ! is_array( $value ) || array_keys( $value ) !== array( 'xml' ) || ! is_string( $value['xml'] ) ) {
+				return null; }
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Strict bounded original XML, authenticated against the source manifest and never executed.
+			$xml      = base64_decode( $value['xml'], true );
+			$image    = $this->public_file( $receipt['resources'][ $source['manifest']['base'] ]['file'], Image_Set::MAX_BYTES );
+			$media    = $this->public_file( $receipt['video']['media']['file'], Video_Profile::MAX_MEDIA );
+			$captions = null === $receipt['video']['captions'] ? '' : $this->public_file( $receipt['video']['captions']['file'], Video_Profile::MAX_TEXT );
+			if ( false === $xml || null === $image || null === $media || null === $captions ) {
+				return null; }
+			$artifact = Video_Package::pack(
+				$source['video'],
+				$source['manifest'],
+				array(
+					'xml'      => $xml,
+					'captions' => $captions,
+					'image'    => $image,
+					'media'    => $media,
+				)
+			);
+			unset( $media, $image, $xml, $captions );
+		}
+		if ( null === $artifact || ! hash_equals( $source['upload']['sha256'], hash( 'sha256', $artifact ) ) ) {
+			return null; }
+		$parts = Video_Package::unpack( $artifact, $source['video'], $source['manifest'] );
+		return null === $parts ? null : array(
+			'manifest' => $source['manifest'],
+			'images'   => array( $source['manifest']['base'] => $parts['image'] ),
+			'sha256'   => $source['upload']['sha256'],
+			'video'    => $parts,
+		);
+	}
+
+	/**
 	 * Bounded local read, contained within this site's current public upload root.
 	 *
 	 * @param string       $relative Generated receipt path.
@@ -176,12 +231,27 @@ final class Image_Resources {
 	 * Reconstruct the exact source after private retention, so copying cannot lose mobile renditions.
 	 *
 	 * @param int $id Authorized source revision.
-	 * @return array{path:string,extension:string,mime:string,sha256:string,name:string,temporary:bool,manifest:array<string,mixed>,html5?:array<string,mixed>}|null
+	 * @return array{path:string,extension:string,mime:string,sha256:string,name:string,temporary:bool,manifest:array<string,mixed>,html5?:array<string,mixed>,video?:array<string,mixed>}|null
 	 */
 	public function export( int $id ): ?array {
 		$set = $this->read( $id );
 		if ( null === $set ) {
 			return null;
+		}
+		if ( isset( $set['video'] ) ) {
+			$source = $this->records->source( $id );
+			$bytes  = is_array( $source ) ? Video_Package::pack( $source['video'], $source['manifest'], $set['video'] ) : null;
+			$path   = null !== $bytes ? $this->storage->temporary_bytes( $bytes ) : null;
+			return null === $path ? null : array(
+				'path'      => $path,
+				'extension' => Video_Profile::EXTENSION,
+				'mime'      => Video_Profile::MIME,
+				'sha256'    => $set['sha256'],
+				'name'      => $source['upload']['name'],
+				'temporary' => true,
+				'manifest'  => $set['manifest'],
+				'video'     => $source['video'],
+			);
 		}
 		if ( isset( $set['artifact'] ) ) {
 			$source = $this->records->source( $id );

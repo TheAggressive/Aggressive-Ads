@@ -61,6 +61,32 @@ final class Creative_Source {
 		if ( null === $set ) {
 			return null;
 		}
+		if ( isset( $set['video'] ) ) {
+			$xml   = $this->storage->temporary_bytes( $set['video']['xml'] );
+			$image = $this->storage->temporary_bytes( $set['video']['image'] );
+			if ( null === $xml || null === $image ) {
+				foreach ( array( $xml, $image ) as $path ) {
+					if ( null !== $path ) {
+						wp_delete_file( $path ); }
+				}
+				return null;
+			}
+			$base = $set['manifest']['resources'][ $set['manifest']['base'] ];
+			return array(
+				'file'      => array(
+					'tmp_name'     => $xml,
+					'name'         => 'creative.xml',
+					'error'        => UPLOAD_ERR_OK,
+					'video_source' => $id,
+					'fallback'     => array(
+						'tmp_name' => $image,
+						'name'     => $base['name'],
+						'error'    => UPLOAD_ERR_OK,
+					),
+				),
+				'temporary' => array( $xml, $image ),
+			);
+		}
 		if ( isset( $set['package'] ) ) {
 			$archive = $this->storage->temporary_bytes( $set['package']['archive'] );
 			$image   = $this->storage->temporary_bytes( $set['package']['image'] );

@@ -396,7 +396,11 @@ Database version 35 adds `image_version` (unsigned tinyint, default 0),
 empty) to assignments. Version 0 normalizes existing single-image rows through
 their attachment reader; version 1 requires a reviewed image-set manifest and
 receipt. Version 2 uses the same columns for a staff-reviewed static HTML5
-package and its raster fallback; it adds no DDL or historical kind conversion.
+package and its raster fallback. Version 3 carries the native-video fallback
+projection, with intrinsic media facts in versioned source/receipt metadata.
+Both reuse schema 35 with no DDL or historical kind conversion. Native playback
+events `native_vid_start` and `native_vid_end` fit the existing varchar(16) event
+column and do not increment impression/click rollups.
 Malformed source records project to an ineligible sentinel rather than
 being mistaken for legacy images. Historical ids, weights, windows, statuses
 and counters remain in place.

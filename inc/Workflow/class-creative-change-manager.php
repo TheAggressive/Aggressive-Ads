@@ -506,7 +506,7 @@ final class Creative_Change_Manager {
 			return $this->error( 'aggr_alt_text_too_long', __( 'Use 500 characters or fewer for the ad creative description.', 'aggressive-ads' ), 422, 'alt_text' );
 		}
 
-		$accepted = $this->uploader->accept( $file, $this->placements->max_bytes( $placement_id ), $this->placements->size( $placement_id ), array_values( $this->placements->size_map( $placement_id )->breakpoints() ) );
+		$accepted = $this->uploader->accept( $file, $this->placements->max_bytes( $placement_id ), $this->placements->size( $placement_id ), array_values( $this->placements->size_map( $placement_id )->breakpoints() ), $click_url );
 
 		if ( is_wp_error( $accepted ) ) {
 			$data = $accepted->get_error_data();
@@ -569,6 +569,9 @@ final class Creative_Change_Manager {
 		}
 		if ( isset( $accepted['html5'] ) ) {
 			$upload['html5'] = $accepted['html5'];
+		}
+		if ( isset( $accepted['video'] ) ) {
+			$upload['video'] = $accepted['video'];
 		}
 		return $upload;
 	}

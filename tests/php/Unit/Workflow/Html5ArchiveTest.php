@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Unit\Workflow;
 
 use Aggressive\Ads\Workflow\Html5_Archive;
-use Aggressive\Ads\Workflow\Html5_Budget;
+use Aggressive\Ads\Workflow\Creative_Ingest_Budget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +44,7 @@ final class Html5ArchiveTest extends TestCase {
 				'index.html' => '<div>Reviewed static ad</div>',
 				'local.css'  => 'div{color:red}',
 			),
-			( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() )
+			( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() )
 		);
 	}
 
@@ -57,7 +57,7 @@ final class Html5ArchiveTest extends TestCase {
 			)
 		);
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_case_collisions(): void {
@@ -69,7 +69,7 @@ final class Html5ArchiveTest extends TestCase {
 			)
 		);
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_directory_prefix_case_collisions(): void {
@@ -81,7 +81,7 @@ final class Html5ArchiveTest extends TestCase {
 			)
 		);
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_accepts_five_directory_levels_and_the_exact_compressed_byte_limit(): void {
@@ -91,9 +91,9 @@ final class Html5ArchiveTest extends TestCase {
 				'a/b/c/d/e/f.png' => 'raster',
 			)
 		);
-		$this->assertSame( 'raster', ( new Html5_Archive() )->read( $this->path, filesize( $this->path ), new Html5_Budget() )['a/b/c/d/e/f.png'] );
+		$this->assertSame( 'raster', ( new Html5_Archive() )->read( $this->path, filesize( $this->path ), new Creative_Ingest_Budget() )['a/b/c/d/e/f.png'] );
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, filesize( $this->path ) - 1, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, filesize( $this->path ) - 1, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_trailing_bytes_and_preamble_polyglots(): void {
@@ -102,7 +102,7 @@ final class Html5ArchiveTest extends TestCase {
 		foreach ( array( $original . 'trailing bytes', '<?php echo 1; ?>' . $original ) as $bytes ) {
 			file_put_contents( $this->path, $bytes );
 			try {
-				( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+				( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 				$this->fail( 'Non-ZIP envelope was accepted.' );
 			} catch ( \RuntimeException $error ) {
 				$this->assertSame( 'aggr_html5_archive', $error->getMessage() );
@@ -119,7 +119,7 @@ final class Html5ArchiveTest extends TestCase {
 		$bytes = substr_replace( $bytes, pack( 'V', 1 ), 22, 4 );
 		file_put_contents( $this->path, $bytes );
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_enforces_actual_total_expansion_at_the_exact_boundary(): void {
@@ -133,12 +133,12 @@ final class Html5ArchiveTest extends TestCase {
 			'd.png'      => substr( $member, 0, strlen( $member ) - strlen( $index ) ),
 		);
 		$this->archive( $files );
-		$read = ( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		$read = ( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 		$this->assertSame( 8388608, array_sum( array_map( 'strlen', $read ) ) );
 		$files['d.png'] .= 'x';
 		$this->archive( $files );
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_unix_symlink_before_reading_its_target(): void {
@@ -153,14 +153,14 @@ final class Html5ArchiveTest extends TestCase {
 		$this->assertTrue( $zip->setExternalAttributesName( 'a.png', \ZipArchive::OPSYS_UNIX, 0120777 << 16 ) );
 		$zip->close();
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_actual_expansion_ratio_even_when_compressed_input_is_small(): void {
 		$this->archive( array( 'index.html' => '<div>' . str_repeat( 'x', 150000 ) . '</div>' ) );
 		$this->assertLessThan( 10000, filesize( $this->path ) );
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	public function test_refuses_entry_count_before_opening_any_member(): void {
@@ -170,7 +170,7 @@ final class Html5ArchiveTest extends TestCase {
 		}
 		$this->archive( $files );
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Archive() )->read( $this->path, 2097152, new Html5_Budget() );
+		( new Html5_Archive() )->read( $this->path, 2097152, new Creative_Ingest_Budget() );
 	}
 
 	/**

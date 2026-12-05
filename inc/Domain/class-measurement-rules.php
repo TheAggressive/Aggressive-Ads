@@ -79,11 +79,13 @@ final class Measurement_Rules {
 			Measurement_Event_Type::TYPE_SERVED => array(
 				Measurement_Event_Type::TYPE_VIEWABLE,
 				Measurement_Event_Type::TYPE_CLICK,
+				Measurement_Event_Type::TYPE_VIDEO_START,
 			),
 			Measurement_Event_Type::TYPE_VIEWABLE,
 			Measurement_Event_Type::TYPE_CLICK => array(
 				Measurement_Event_Type::TYPE_CONVERSION,
 			),
+			Measurement_Event_Type::TYPE_VIDEO_START => array( Measurement_Event_Type::TYPE_VIDEO_COMPLETE ),
 			default => array(),
 		};
 

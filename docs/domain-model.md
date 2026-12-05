@@ -150,8 +150,8 @@ write disappears with nothing reporting it.
 | `_aggr_target_blank` | int | Legacy metadata. Native paid advertisements open a new tab. |
 | `_aggr_alt_text` | string | Becomes `_wp_attachment_image_alt` on promotion |
 | `_aggr_attachment_id` | int | `0` until approval |
-| `_aggr_image_source` | JSON | Versioned, bounded source snapshot: v1 raster manifest/upload, v2 static HTML5 facts and reviewed raster fallback; absent for legacy images. |
-| `_aggr_image_publication` | JSON | Site/parent/source/manifest-bound real resource references and durable staff approval proof for the complete revision; v2 includes the inert HTML5 JSON envelope. |
+| `_aggr_image_source` | JSON | Versioned, bounded source snapshot: v1 raster manifest/upload, v2 static HTML5, v3 native video facts and reviewed raster fallback; absent for legacy images. |
+| `_aggr_image_publication` | JSON | Site/parent/source/manifest-bound real resource references and durable staff approval proof for the complete revision; v2 includes the inert HTML5 JSON envelope; v3 includes frozen media, captions and inert XML metadata. |
 | `_aggr_review_state` | enum | `pending` \| `approved` \| `rejected` \| `replaced`. A creative decision is separate from its campaign's status. |
 
 The queue flag and publication evidence serve different readers. Legacy
@@ -169,6 +169,13 @@ encrypted source and human approval receipt. Published bytes are a raster plus
 an inert base64 JSON envelope; raw HTML is never served from the site origin.
 Text-only classification compares the complete HTML5 facts and source identity,
 and cloned text still requires its own review proof. See the [P18 profile](platform-p18-rich-creative-types.md).
+
+Native video (`kind=video`) requires a valid version-3 source and complete
+publication receipt. Intrinsic media dimensions differ from placement display
+size. Media, XML, caption and fallback hashes participate in source/review
+identity; copying never re-resolves mutable import URLs. Unknown or historical
+video kinds cannot authorize delivery. The [P18 profile](platform-p18-rich-creative-types.md)
+defines the local-only importer and native measurement behavior.
 
 ### Creative Asset and Creative Assignment — custom tables
 
