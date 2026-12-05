@@ -163,6 +163,30 @@ This closes a real gap. The LAAO theme currently patches missing ad alt text at 
 
 Ads this portal publishes will not need it: accessible text is generated during upload and travels with the file. The theme's shim can stay as a safety net for legacy ads, but it will have nothing to do for ours.
 
+## Ad slots on the public site
+
+An ad slot is content on somebody else's page, so it is held to the same
+target as the portal:
+
+- **Rotation can be stopped (WCAG 2.2.2).** A rotating slot renders a
+  "Pause ad rotation" button. Its row is reserved from first paint with
+  `visibility: hidden` and revealed only when rotation starts, so it costs no
+  layout shift and is never reachable while it does nothing.
+  `rotationGate()` (`ad-slot/rotation.js`) also holds rotation while a pointer
+  is over the slot, while focus is inside it, and while a video the visitor
+  started has not ended. `prefers-reduced-motion: reduce` turns rotation off:
+  the first ad stays and no control appears.
+- **Focus survives a swap (WCAG 2.4.3).** Rotation never replaces a focused ad.
+  If focus arrives while a request is in flight, `renderPayload()` moves it to
+  the replacement rather than letting it fall to `<body>`.
+- **Every link has a name.** A house advertisement saved without alt text falls
+  back to "Advertisement linking to {host}" at render (`Fill_Service::house_alt()`);
+  the Placements screen still asks for a real description.
+- **Identified as an advertisement.** A visually hidden "Advertisement" label
+  precedes each slot's canvas and is removed with the slot when it is empty.
+- **Captions are named** in the viewer's language ("English", not "en"), in
+  the public player and in the reviewer's preview.
+
 ## The portal's lists and charts
 
 **Loading more campaigns is bounded, announced and optional.** The campaigns
@@ -225,6 +249,11 @@ set on the orange accent is labelled graphite (5.53:1), because white on it is
 - Focus order, trap, and restoration are asserted per dialog: open from the
   trigger, Tab stays inside the overlay, Escape closes, focus returns to the
   trigger.
+- `rotation.spec.ts` asserts that a focused ad is not rotated away, that the
+  pause control stops and resumes rotation, and that reduced motion stops it.
+- ESLint runs `jsx-a11y`'s recommended rules over every component, including
+  states a browser test never renders. Named, focusable scroll regions are the
+  one configured allowance.
 - Manual screen-reader passes supplement all of the above before any release that changes a flow.
 - The release owner records those manual results in
   [accessibility-release-checklist.md](accessibility-release-checklist.md);

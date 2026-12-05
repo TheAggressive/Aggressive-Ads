@@ -123,4 +123,18 @@ describe( 'an unfilled ad slot', () => {
 			}
 		);
 	} );
+
+	it( 'stops announcing an advertisement in a slot that keeps its space empty', () => {
+		const root = renderSlot();
+		root.insertAdjacentHTML(
+			'afterbegin',
+			'<span class="aggr-slot__label">Advertisement</span>'
+		);
+
+		expect( settleEmptySlot( root, { collapseWhenEmpty: false } ) ).toBe(
+			false
+		);
+		expect( root.querySelector( '.aggr-slot__label' ) ).toBeNull();
+		expect( root.classList.contains( EMPTY_CLASS ) ).toBe( true );
+	} );
 } );

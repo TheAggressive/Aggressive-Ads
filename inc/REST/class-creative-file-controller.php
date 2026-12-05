@@ -238,7 +238,7 @@ final class Creative_File_Controller implements Service {
 				unset( $media );
 				if ( '' !== $set['video']['captions'] ) {
 					$caption = 'data:text/vtt;base64,' . base64_encode( $set['video']['captions'] );
-					$body   .= '<track kind="captions" default srclang="' . esc_attr( $source['video']['language'] ) . '" label="' . esc_attr( $source['video']['language'] ) . '" src="' . esc_url( $caption, array( 'data' ) ) . '">';
+					$body   .= '<track kind="captions" default srclang="' . esc_attr( $source['video']['language'] ) . '" label="' . esc_attr( self::language_name( $source['video']['language'] ) ) . '" src="' . esc_url( $caption, array( 'data' ) ) . '">';
 				}
 				$body    .= '</video><img class="video-fallback" src="' . esc_url( $poster, array( 'data' ) ) . '" alt="' . esc_attr( $details['alt_text'] ) . '"><style>.video-fallback{display:none}@media(prefers-reduced-motion:reduce){video{display:none}.video-fallback{display:block}}</style></figure>';
 				$response = $this->document_response( 200, $body );
@@ -293,6 +293,24 @@ final class Creative_File_Controller implements Service {
 		 * from a filename is worse than none.
 		 */
 		return $this->document_response( 200, sprintf( '<img src="%s" alt="">', esc_url( $source, array( 'http', 'https', 'data' ) ) ) );
+	}
+
+	/**
+	 * A caption track's name for its menu and for screen readers: "English", not "en".
+	 *
+	 * Named in the reviewer's own locale. Without the intl extension, or for a
+	 * code it does not know, the code itself is the name.
+	 *
+	 * @param string $code BCP 47 language tag.
+	 */
+	private static function language_name( string $code ): string {
+		if ( ! class_exists( \Locale::class ) ) {
+			return $code;
+		}
+
+		$name = \Locale::getDisplayLanguage( $code, str_replace( '_', '-', get_user_locale() ) );
+
+		return is_string( $name ) && '' !== $name && strtolower( $name ) !== strtolower( $code ) ? $name : $code;
 	}
 
 	/**

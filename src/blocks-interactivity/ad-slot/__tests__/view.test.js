@@ -304,6 +304,39 @@ describe( 'ad slot fill', () => {
 		expect( canvas.querySelector( 'img' ).alt ).toBe( 'Ad 2' );
 	} );
 
+	it( 'moves keyboard focus to the new ad instead of dropping it', async () => {
+		document.body.innerHTML = `
+			<div data-aggr-slot="leaderboard" data-aggr-fill="/fill">
+				<div class="aggr-slot__canvas"></div>
+			</div>
+		`;
+		const root = document.querySelector( '[data-aggr-slot]' );
+		const canvas = root.querySelector( '.aggr-slot__canvas' );
+		let nth = 0;
+
+		window.fetch = jest.fn().mockImplementation( async () => ( {
+			ok: true,
+			json: async () => {
+				nth += 1;
+
+				return {
+					creative: {
+						image: `https://example.test/ad-${ nth }.png`,
+						click: 'https://example.test/destination',
+						alt: `Ad ${ nth }`,
+					},
+				};
+			},
+		} ) );
+
+		await fillSlot( root );
+		canvas.querySelector( 'a' ).focus();
+		await fillSlot( root );
+
+		expect( canvas.querySelector( 'img' ).alt ).toBe( 'Ad 2' );
+		expect( document.activeElement ).toBe( canvas.querySelector( 'a' ) );
+	} );
+
 	it( 'reports no fill when the slot has nothing to show', async () => {
 		document.body.innerHTML = `
 			<div data-aggr-slot="leaderboard" data-aggr-fill="/fill">

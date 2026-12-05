@@ -217,7 +217,7 @@ final class Placement_Screen implements Service {
 				'houseReplace'        => __( 'Replace image', 'aggressive-ads' ),
 				'houseRemove'         => __( 'Remove image', 'aggressive-ads' ),
 				'housePreviewAlt'     => __( 'The house advertisement as it will be served', 'aggressive-ads' ),
-				'houseAltRequired'    => __( 'Alt text is needed. A house advertisement is a linked image, and without it the link has no name a screen reader can announce.', 'aggressive-ads' ),
+				'houseAltRequired'    => __( 'Describe this advertisement. Until you do, screen readers hear only "Advertisement linking to" and the destination site.', 'aggressive-ads' ),
 				'houseSameTab'        => __( 'Open in the same tab', 'aggressive-ads' ),
 				'houseSameTabHelp'    => __( 'Advertisements open in a new tab so a click does not take the reader off your page. Turn this on when the house advertisement points somewhere on this site, where a new tab is the wrong behaviour.', 'aggressive-ads' ),
 				'statusPending'       => __( 'Not saved yet…', 'aggressive-ads' ),

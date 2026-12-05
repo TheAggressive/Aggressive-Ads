@@ -21,6 +21,29 @@ const localUrl = ( value ) => {
 	}
 };
 
+/**
+ * The caption track's name in the page's language: "English", not "en".
+ *
+ * Screen readers and the player's captions menu read `label` aloud. The
+ * language code is the fallback where `Intl.DisplayNames` is missing or does
+ * not recognise the code.
+ *
+ * @param {string} code BCP 47 language tag.
+ * @return {string} Display name.
+ */
+export const captionLabel = ( code ) => {
+	try {
+		const locale = document.documentElement.lang || undefined;
+		const name = new Intl.DisplayNames( locale ? [ locale ] : undefined, {
+			type: 'language',
+		} ).of( code );
+
+		return name && name !== code ? name : code;
+	} catch {
+		return code;
+	}
+};
+
 const checksum = async ( bytes ) =>
 	Array.from(
 		new Uint8Array( await window.crypto.subtle.digest( 'SHA-256', bytes ) )
@@ -242,7 +265,7 @@ export const mountNativeVideo = ( creative, poster, canvas, beacon ) => {
 				urls.push( captionBlob );
 				track.kind = 'captions';
 				track.srclang = creative.captionLanguage;
-				track.label = creative.captionLanguage;
+				track.label = captionLabel( creative.captionLanguage );
 				track.default = true;
 				track.src = captionBlob;
 				video.append( track );

@@ -235,6 +235,7 @@ final class NativeVideoTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'sandbox;', $response->get_headers()['Content-Security-Policy'] );
 		$this->assertStringContainsString( 'data:video/mp4;base64,', $body );
 		$this->assertStringContainsString( 'data:text/vtt;base64,', $body );
+		$this->assertStringContainsString( 'srclang="en" label="English"', $body, 'The captions track was named by its language code.' );
 		$this->assertStringNotContainsString( '<script', $body );
 		$this->assertStringNotContainsString( '/aggr/v1/i', $body );
 		wp_set_current_user( 0 );

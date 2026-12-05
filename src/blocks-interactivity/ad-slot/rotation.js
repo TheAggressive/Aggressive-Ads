@@ -1,9 +1,9 @@
 /**
- * Numbers the timer is allowed to use.
+ * Numbers the timer is allowed to use, and whether a tick may swap the ad.
  *
- * Split out of the store so the cap and the floor can be tested without
- * booting `@wordpress/interactivity`. The store owns *when* a slot rotates;
- * this owns *how far* it may.
+ * Split out of the store so the cap, the floor and the pause rules can be
+ * tested without booting `@wordpress/interactivity`. The store owns the timer;
+ * this owns *how far* it may go and *when it must wait*.
  */
 
 /**
@@ -63,4 +63,113 @@ export const rotationCap = ( requested ) => {
 	}
 
 	return Math.min( MAX_ROTATIONS, Math.max( 0, Math.floor( cap ) ) );
+};
+
+/**
+ * The media query under which a slot does not rotate at all.
+ */
+export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/**
+ * Whether the visitor has asked for less motion.
+ *
+ * Read on every tick rather than once, so changing the setting with the page
+ * open stops the next swap.
+ *
+ * @return {boolean} Whether motion is reduced.
+ */
+export const prefersReducedMotion = () =>
+	Boolean( window.matchMedia?.( REDUCED_MOTION ).matches );
+
+/**
+ * Whether a visitor is watching a video the slot is showing.
+ *
+ * The player element exists only after the visitor asked for it, and is
+ * removed again when playback fails. Swapping it out mid-play takes away
+ * something the visitor started.
+ *
+ * @param {HTMLElement} root Slot wrapper.
+ * @return {boolean} Whether a video is loaded and has not finished.
+ */
+const watching = ( root ) =>
+	Array.from( root.querySelectorAll( 'video' ) ).some(
+		( video ) => ! video.ended
+	);
+
+/**
+ * What decides whether a rotation tick may replace the ad. WCAG 2.2.2 and 2.4.3.
+ *
+ * A rotating slot is content that changes on its own beside the content
+ * somebody came to read, so they need a way to stop it, and it must never
+ * pull something they are using out from under them:
+ *
+ * - **The control.** A server-rendered button (`data-aggr-rotation-toggle`)
+ *   pauses and resumes. Its space is reserved from first paint and it only
+ *   becomes visible here, so the page does not shift when rotation starts.
+ * - **Pointer or keyboard inside the slot.** Hovering pauses, and so does
+ *   focus on anything in the slot other than the control. Replacing a focused
+ *   link would drop keyboard focus to the top of the document.
+ * - **A video in progress**, and **reduced motion**, which stops rotation.
+ *
+ * @param {HTMLElement} root Slot wrapper.
+ * @return {{allows: function(): boolean, stop: function(): void}} The gate.
+ */
+export const rotationGate = ( root ) => {
+	let hovering = false;
+	let paused = false;
+	const toggle = root.querySelector( '[data-aggr-rotation-toggle]' );
+
+	root.addEventListener( 'pointerenter', () => {
+		hovering = true;
+	} );
+	root.addEventListener( 'pointerleave', () => {
+		hovering = false;
+	} );
+
+	if ( toggle ) {
+		toggle.addEventListener( 'click', () => {
+			paused = ! paused;
+			toggle.textContent = paused
+				? toggle.dataset.resumeLabel
+				: toggle.dataset.pauseLabel;
+		} );
+		toggle.classList.add( 'is-active' );
+	}
+
+	return {
+		allows: () => {
+			const active = root.ownerDocument.activeElement;
+
+			return (
+				! paused &&
+				! hovering &&
+				! prefersReducedMotion() &&
+				! ( active !== toggle && root.contains( active ) ) &&
+				! watching( root )
+			);
+		},
+
+		/*
+		 * Rotation is over, so the control has nothing left to do. A control
+		 * that has focus stays until focus leaves it: hiding it now would drop
+		 * focus to the top of the document, the defect this exists to prevent.
+		 */
+		stop: () => {
+			if ( ! toggle ) {
+				return;
+			}
+
+			if ( root.ownerDocument.activeElement === toggle ) {
+				toggle.addEventListener(
+					'blur',
+					() => toggle.classList.remove( 'is-active' ),
+					{ once: true }
+				);
+
+				return;
+			}
+
+			toggle.classList.remove( 'is-active' );
+		},
+	};
 };

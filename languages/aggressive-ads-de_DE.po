@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-05T06:28:41+00:00\n"
+"POT-Creation-Date: 2026-12-05T23:49:22+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1494,12 +1494,9 @@ msgstr "Die Hausanzeige, wie sie ausgeliefert wird"
 
 #: inc/Admin/class-placement-screen.php:220
 msgid ""
-"Alt text is needed. A house advertisement is a linked image, and without it "
-"the link has no name a screen reader can announce."
+"Describe this advertisement. Until you do, screen readers hear only "
+"\"Advertisement linking to\" and the destination site."
 msgstr ""
-"Ein Alternativtext ist erforderlich. Eine Hausanzeige ist ein verlinktes "
-"Bild, und ohne ihn hat der Link keinen Namen, den ein Screenreader vorlesen "
-"kann."
 
 #: inc/Admin/class-placement-screen.php:221
 msgid "Open in the same tab"
@@ -1586,7 +1583,7 @@ msgstr "Kein Grund wurde erfasst"
 #: inc/Portal/class-account-actions.php:220
 #: inc/Portal/class-campaign-actions.php:907
 #: inc/Portal/class-creative-actions.php:707
-#: inc/Portal/class-email-change-actions.php:178
+#: inc/Portal/class-email-change-actions.php:177
 #: inc/Portal/class-inventory-actions.php:42
 #: inc/Portal/class-inventory-view-data.php:51
 #: inc/Portal/class-organization-actions.php:222
@@ -1596,7 +1593,7 @@ msgstr "Kein Grund wurde erfasst"
 #: inc/Workflow/class-campaign-state-machine.php:263
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:758
-#: inc/Workflow/class-email-change.php:245
+#: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-review-actions.php:62
 msgid "You do not have permission to do that."
 msgstr "Sie haben keine Berechtigung, dies zu tun."
@@ -5829,8 +5826,10 @@ msgid "An ad no longer on this placement"
 msgstr "Eine Anzeige, die nicht mehr auf dieser Platzierung ist"
 
 #: inc/Portal/class-email-change-actions.php:129
+#, fuzzy
 msgid ""
-"Check the new inbox for a confirmation link. You must be signed in to finish."
+"Your request was received. If that address can be used, check its inbox for "
+"a confirmation link. You must be signed in to finish."
 msgstr ""
 "Prüfen Sie Ihren neuen Posteingang auf einen Bestätigungslink. Sie müssen "
 "angemeldet sein, um fortzufahren."
@@ -5850,7 +5849,7 @@ msgstr ""
 "versuchen."
 
 #: inc/Portal/class-email-change-actions.php:133
-#: inc/Portal/class-email-change-actions.php:151
+#: inc/Portal/class-email-change-actions.php:150
 msgid "The email change could not be completed."
 msgstr "Die E-Mail-Änderung konnte nicht abgeschlossen werden."
 
@@ -5866,29 +5865,23 @@ msgid "That is already your email address."
 msgstr "Das ist bereits Ihre E-Mail-Adresse."
 
 #: inc/Portal/class-email-change-actions.php:146
-msgid "The confirmation email could not be sent. Please try again shortly."
-msgstr ""
-"Die Bestätigungsemail konnte nicht gesendet werden. Bitte versuchen Sie es "
-"in Kürze erneut."
-
-#: inc/Portal/class-email-change-actions.php:147
-#: inc/Workflow/class-email-change.php:94
+#: inc/Workflow/class-email-change.php:79
 msgid "The email change could not be started."
 msgstr "Die E-Mail-Änderung konnte nicht gestartet werden."
 
-#: inc/Portal/class-email-change-actions.php:148
-#: inc/Workflow/class-email-change.php:167
-#: inc/Workflow/class-email-change.php:174
+#: inc/Portal/class-email-change-actions.php:147
+#: inc/Workflow/class-email-change.php:164
+#: inc/Workflow/class-email-change.php:171
 msgid "This confirmation link is invalid or has expired."
 msgstr "Dieser Bestätigungslink ist ungültig oder abgelaufen."
 
-#: inc/Portal/class-email-change-actions.php:149
-#: inc/Workflow/class-email-change.php:181
+#: inc/Portal/class-email-change-actions.php:148
+#: inc/Workflow/class-email-change.php:178
 msgid "That email address is no longer available."
 msgstr "Diese E-Mail-Adresse ist nicht mehr verfügbar."
 
-#: inc/Portal/class-email-change-actions.php:150
-#: inc/Workflow/class-email-change.php:192
+#: inc/Portal/class-email-change-actions.php:149
+#: inc/Workflow/class-email-change.php:189
 msgid "Your email address could not be updated."
 msgstr "Ihre E-Mail-Adresse konnte nicht aktualisiert werden."
 
@@ -6265,7 +6258,7 @@ msgid "That advertiser could not be found."
 msgstr "Dieser Werbetreibende konnte nicht gefunden werden."
 
 #: inc/REST/class-campaigns-controller.php:500
-#: inc/REST/class-creative-file-controller.php:445
+#: inc/REST/class-creative-file-controller.php:463
 #: inc/REST/class-line-items-controller.php:366
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:69
@@ -6299,12 +6292,12 @@ msgstr "Rastergrafik als Ersatz"
 msgid "Native video creative"
 msgstr "Werbemittel entfernen"
 
-#: inc/REST/class-creative-file-controller.php:305
+#: inc/REST/class-creative-file-controller.php:323
 #, fuzzy
 msgid "Preview unavailable"
 msgstr "Auslieferungszahlen nicht verfügbar"
 
-#: inc/REST/class-creative-file-controller.php:323
+#: inc/REST/class-creative-file-controller.php:341
 msgid "Advertisement preview"
 msgstr "Anzeigenvorschau"
 
@@ -6334,90 +6327,95 @@ msgid "Eligibility check failed"
 msgstr "Eignungsprüfung fehlgeschlagen"
 
 #: inc/REST/class-decision-trace-controller.php:173
+#, fuzzy
+msgid "Delivery policy unavailable"
+msgstr "Auslieferungszahlen nicht verfügbar"
+
+#: inc/REST/class-decision-trace-controller.php:174
 msgid "Scheduled to start later"
 msgstr "Start später geplant"
 
-#: inc/REST/class-decision-trace-controller.php:174
+#: inc/REST/class-decision-trace-controller.php:175
 msgid "Schedule has ended"
 msgstr "Zeitraum abgelaufen"
 
-#: inc/REST/class-decision-trace-controller.php:175
+#: inc/REST/class-decision-trace-controller.php:176
 msgid "Outside its booked hours"
 msgstr "Außerhalb der gebuchten Stunden"
 
-#: inc/REST/class-decision-trace-controller.php:176
+#: inc/REST/class-decision-trace-controller.php:177
 msgid "Unreadable schedule timezone"
 msgstr "Nicht lesbare Zeitzone des Zeitplans"
 
-#: inc/REST/class-decision-trace-controller.php:177
+#: inc/REST/class-decision-trace-controller.php:178
 msgid "Schedule check failed"
 msgstr "Zeitplanprüfung fehlgeschlagen"
 
-#: inc/REST/class-decision-trace-controller.php:178
+#: inc/REST/class-decision-trace-controller.php:179
 msgid "Targeting did not match this page"
 msgstr "Das Targeting hat nicht auf diese Seite zugepasst"
 
-#: inc/REST/class-decision-trace-controller.php:179
+#: inc/REST/class-decision-trace-controller.php:180
 msgid "Targeting check failed"
 msgstr "Targeting-Prüfung fehlgeschlagen"
 
-#: inc/REST/class-decision-trace-controller.php:180
+#: inc/REST/class-decision-trace-controller.php:181
 msgid "This visitor has seen it enough"
 msgstr "Dieser Besucher hat es genug gesehen"
 
-#: inc/REST/class-decision-trace-controller.php:181
+#: inc/REST/class-decision-trace-controller.php:182
 msgid "Frequency check failed"
 msgstr "Frequenzprüfung fehlgeschlagen"
 
-#: inc/REST/class-decision-trace-controller.php:182
+#: inc/REST/class-decision-trace-controller.php:183
 msgid "Daily cap reached"
 msgstr "Tägliche Obergrenze erreicht"
 
-#: inc/REST/class-decision-trace-controller.php:183
+#: inc/REST/class-decision-trace-controller.php:184
 msgid "Lifetime cap reached"
 msgstr "Lifetime-Limit erreicht"
 
-#: inc/REST/class-decision-trace-controller.php:184
+#: inc/REST/class-decision-trace-controller.php:185
 msgid "Held back to spread delivery"
 msgstr "Zurückgehalten, um die Auslieferung zu verteilen"
 
-#: inc/REST/class-decision-trace-controller.php:185
+#: inc/REST/class-decision-trace-controller.php:186
 msgid "Throttled to stay on pace"
 msgstr "Drosselt, um den Takt beizubehalten"
 
-#: inc/REST/class-decision-trace-controller.php:186
+#: inc/REST/class-decision-trace-controller.php:187
 msgid "Pacing check failed"
 msgstr "Pacing-Prüfung fehlgeschlagen"
 
-#: inc/REST/class-decision-trace-controller.php:187
+#: inc/REST/class-decision-trace-controller.php:188
 msgid "Delivery counts unavailable"
 msgstr "Auslieferungszahlen nicht verfügbar"
 
-#: inc/REST/class-decision-trace-controller.php:188
+#: inc/REST/class-decision-trace-controller.php:189
 msgid "Outranked by a higher priority"
 msgstr "Verdrängt durch höhere Priorität"
 
-#: inc/REST/class-decision-trace-controller.php:189
+#: inc/REST/class-decision-trace-controller.php:190
 msgid "Priority check failed"
 msgstr "Prioritätsprüfung fehlgeschlagen"
 
-#: inc/REST/class-decision-trace-controller.php:190
+#: inc/REST/class-decision-trace-controller.php:191
 msgid "A competitor is already on this page"
 msgstr "Ein Wettbewerber ist bereits auf dieser Seite"
 
-#: inc/REST/class-decision-trace-controller.php:191
+#: inc/REST/class-decision-trace-controller.php:192
 msgid "Roadblock could not fill every slot"
 msgstr "Roadblock konnte nicht jede Platzierung besetzen"
 
-#: inc/REST/class-decision-trace-controller.php:192
+#: inc/REST/class-decision-trace-controller.php:193
 msgid "Already shown on this page"
 msgstr "Bereits auf dieser Seite angezeigt"
 
-#: inc/REST/class-decision-trace-controller.php:193
+#: inc/REST/class-decision-trace-controller.php:194
 msgid "Lost competition"
 msgstr "Verlorene Auktion"
 
-#: inc/REST/class-decision-trace-controller.php:194
+#: inc/REST/class-decision-trace-controller.php:195
 msgid "No eligible assignment"
 msgstr "Keine berechtigte Zuweisung"
 
@@ -6722,11 +6720,12 @@ msgid "The upload could not be saved. Please try again."
 msgstr ""
 "Der Upload konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
 
-#: inc/Update/class-package-verifier.php:135
-msgid "Aggressive Ads update is missing a valid SHA-256 checksum."
+#: inc/Update/class-package-verifier.php:175
+#, fuzzy
+msgid "Aggressive Ads update is missing a valid signed SHA-256 checksum."
 msgstr "Für das Aggressive Ads-Update fehlt eine gültige SHA-256-Prüfsumme."
 
-#: inc/Update/class-package-verifier.php:154
+#: inc/Update/class-package-verifier.php:194
 msgid "Aggressive Ads update failed integrity verification."
 msgstr "Aggressive Ads Update fehlgeschlagen: Integritätsprüfung."
 
@@ -7331,6 +7330,7 @@ msgstr ""
 "an und versuchen Sie es erneut."
 
 #: inc/Workflow/class-creative-manager.php:381
+#: inc/Workflow/class-placement-slot.php:351
 msgid "Advertisement"
 msgstr "Anzeige"
 
@@ -7437,26 +7437,22 @@ msgstr ""
 msgid "The upload did not complete. Please try again."
 msgstr "Der Upload wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."
 
-#: inc/Workflow/class-decision-engine.php:359
+#: inc/Workflow/class-decision-engine.php:360
 msgid "Load video"
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:360
+#: inc/Workflow/class-decision-engine.php:361
 #, fuzzy
 msgid "Visit advertiser"
 msgstr "Ein Werbetreibender"
 
-#: inc/Workflow/class-decision-engine.php:361
+#: inc/Workflow/class-decision-engine.php:362
 msgid "Loading video…"
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:362
+#: inc/Workflow/class-decision-engine.php:363
 msgid "Video unavailable. The advertisement poster is shown."
 msgstr ""
-
-#: inc/Workflow/class-email-change.php:110
-msgid "The confirmation email could not be sent."
-msgstr "Die Bestätigungsemail konnte nicht gesendet werden."
 
 #: inc/Workflow/class-html5-handler.php:41
 msgid "Only campaign reviewers may upload HTML5 creative."
@@ -7501,42 +7497,47 @@ msgstr ""
 "Diese Werbebuchung wurde in einem anderen Fenster geändert. Laden Sie sie "
 "neu, bevor Sie sie erneut speichern."
 
-#: inc/Workflow/class-line-item-validator.php:32
+#: inc/Workflow/class-line-item-validator.php:29
 msgid "Provide at least one line item field to update."
 msgstr ""
 "Geben Sie mindestens ein Feld der Werbebuchung an, das aktualisiert werden "
 "soll."
 
-#: inc/Workflow/class-line-item-validator.php:40
+#: inc/Workflow/class-line-item-validator.php:37
 msgid "Enter a line item name of 191 characters or fewer."
 msgstr "Geben Sie einen Werbebuchungsnamen mit höchstens 191 Zeichen ein."
 
-#: inc/Workflow/class-line-item-validator.php:64
+#: inc/Workflow/class-line-item-validator.php:61
 msgid "Choose a supported delivery setting."
 msgstr "Wählen Sie eine unterstützte Auslieferungseinstellung."
 
-#: inc/Workflow/class-line-item-validator.php:73
+#: inc/Workflow/class-line-item-validator.php:70
 msgid "Use a non-negative whole number."
 msgstr "Verwenden Sie eine nicht negative ganze Zahl."
 
-#: inc/Workflow/class-line-item-validator.php:86
+#: inc/Workflow/class-line-item-validator.php:83
 msgid "Use a supported positive whole number."
 msgstr "Verwenden Sie eine unterstützte positive ganze Zahl."
 
-#: inc/Workflow/class-line-item-validator.php:101
+#: inc/Workflow/class-line-item-validator.php:98
 msgid "The daily cap cannot exceed the lifetime cap."
 msgstr "Das Tageslimit darf das Gesamtlimit nicht überschreiten."
 
-#: inc/Workflow/class-line-item-validator.php:105
+#: inc/Workflow/class-line-item-validator.php:102
 msgid "Enter a positive goal amount for this goal."
 msgstr "Geben Sie einen positiven Zielbetrag für dieses Ziel ein."
 
-#: inc/Workflow/class-line-item-validator.php:191
+#: inc/Workflow/class-line-item-validator.php:178
+msgid "Keep each delivery policy within 16 KiB."
+msgstr ""
+
+#: inc/Workflow/class-line-item-validator.php:185
+#: inc/Workflow/class-line-item-validator.php:206
 msgid "That delivery policy is not valid JSON."
 msgstr "Diese Auslieferungsrichtlinie ist kein gültiges JSON."
 
 #. translators: %s: the reason the policy was refused.
-#: inc/Workflow/class-line-item-validator.php:205
+#: inc/Workflow/class-line-item-validator.php:199
 #, php-format
 msgid "That delivery policy cannot be used: %s"
 msgstr "Diese Auslieferungsrichtlinie kann nicht verwendet werden: %s"
@@ -7808,6 +7809,16 @@ msgstr ""
 #: inc/Workflow/class-placement-slot.php:128
 msgid "Ad Slot (legacy)"
 msgstr "Platzierung (Legacy)"
+
+#: inc/Workflow/class-placement-slot.php:364
+#, fuzzy
+msgid "Pause ad rotation"
+msgstr "Rotierendes Werbemittel hinzufügen"
+
+#: inc/Workflow/class-placement-slot.php:369
+#, fuzzy
+msgid "Resume ad rotation"
+msgstr "Rotierendes Werbemittel hinzufügen"
 
 #: inc/Workflow/class-reporting-read.php:181
 msgid ""
@@ -10951,6 +10962,22 @@ msgstr "Rotieren"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "Banner"
+
+#~ msgid ""
+#~ "Alt text is needed. A house advertisement is a linked image, and without "
+#~ "it the link has no name a screen reader can announce."
+#~ msgstr ""
+#~ "Ein Alternativtext ist erforderlich. Eine Hausanzeige ist ein verlinktes "
+#~ "Bild, und ohne ihn hat der Link keinen Namen, den ein Screenreader "
+#~ "vorlesen kann."
+
+#~ msgid "The confirmation email could not be sent. Please try again shortly."
+#~ msgstr ""
+#~ "Die Bestätigungsemail konnte nicht gesendet werden. Bitte versuchen Sie "
+#~ "es in Kürze erneut."
+
+#~ msgid "The confirmation email could not be sent."
+#~ msgstr "Die Bestätigungsemail konnte nicht gesendet werden."
 
 #~ msgid "HTML5 raster fallback"
 #~ msgstr "Rastergrafik als HTML5-Ersatz"

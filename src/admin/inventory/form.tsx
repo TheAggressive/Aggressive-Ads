@@ -85,11 +85,12 @@ export function PlacementModal( {
 		setDraft( { ...draft, ...patch } );
 
 	/*
-	 * A house advertisement is an image inside a link, so with no alt text the
-	 * link has no accessible name at all — a screen reader announces the raw
-	 * URL or nothing. Flagged rather than blocked: the image on its own is a
+	 * A house advertisement is an image inside a link, so its alt text is the
+	 * link's name. Flagged rather than blocked: the image on its own is a
 	 * legitimate half-finished state, and a form that refuses to save until
-	 * every field is right is a form people fight.
+	 * every field is right is a form people fight. Delivery falls back to
+	 * "Advertisement linking to {host}" (`Fill_Service::house_alt()`), which
+	 * names the link but says nothing about the advertisement itself.
 	 */
 	const houseNeedsAlt =
 		draft.house_attachment_id > 0 && '' === draft.house_alt.trim();

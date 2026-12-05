@@ -310,9 +310,8 @@ final class Placement_Slot implements Service {
 		 * client both halves would put the arithmetic in the one place a
 		 * publisher cannot govern and a reader can edit.
 		 */
-		$encoded = wp_json_encode(
-			$options->resolved_context( $this->placements->refresh_policy( $placement_id ) )
-		);
+		$context = $options->resolved_context( $this->placements->refresh_policy( $placement_id ) );
+		$encoded = wp_json_encode( $context );
 
 		if ( is_string( $encoded ) ) {
 			$extra['data-wp-context'] = $encoded;
@@ -332,7 +331,44 @@ final class Placement_Slot implements Service {
 		$canvas .= '' !== $canvas_style ? ' style="' . esc_attr( $canvas_style ) . '"' : '';
 		$canvas .= '>' . $house . '</div>';
 
-		return $this->noscript_collapse_rule( $house, $options ) . $open . $canvas . '</div>';
+		return $this->noscript_collapse_rule( $house, $options )
+			. $open
+			. self::label()
+			. $canvas
+			. ( $context['rotate'] ? self::rotation_toggle() : '' )
+			. '</div>';
+	}
+
+	/**
+	 * Tells a screen reader that what follows is an advertisement.
+	 *
+	 * Sighted visitors infer it from placement and styling; the link's own
+	 * name is the advertiser's description, which need not say so. Leaves with
+	 * the slot when it collapses, and on its own when an empty slot keeps its
+	 * space (`settleEmptySlot()`).
+	 */
+	private static function label(): string {
+		return '<span class="aggr-slot__label">' . esc_html__( 'Advertisement', 'aggressive-ads' ) . '</span>';
+	}
+
+	/**
+	 * The control that pauses a rotating slot. WCAG 2.2.2.
+	 *
+	 * Rendered here so its words are translated, and kept invisible until
+	 * `rotationGate()` marks it active: `visibility` rather than `hidden`
+	 * reserves its row from first paint, so the page does not shift when a
+	 * slot starts rotating, and a slot that never rotates shows nothing a
+	 * visitor can reach.
+	 */
+	private static function rotation_toggle(): string {
+		$pause = __( 'Pause ad rotation', 'aggressive-ads' );
+
+		return sprintf(
+			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle data-pause-label="%1$s" data-resume-label="%2$s">%3$s</button>',
+			esc_attr( $pause ),
+			esc_attr__( 'Resume ad rotation', 'aggressive-ads' ),
+			esc_html( $pause )
+		);
 	}
 
 	/**
@@ -420,7 +456,7 @@ final class Placement_Slot implements Service {
 		$attachment_id = $this->placements->house_attachment_id( $placement_id );
 		$image         = wp_get_attachment_image_url( $attachment_id, 'full' );
 		$click         = $this->placements->house_click_url( $placement_id );
-		$alt           = $this->placements->house_alt( $placement_id );
+		$alt           = $this->fill->house_alt( $placement_id );
 
 		if ( ! is_string( $image ) || '' === $image ) {
 			return '';
