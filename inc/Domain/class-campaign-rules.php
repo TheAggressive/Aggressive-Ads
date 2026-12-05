@@ -109,7 +109,7 @@ final class Campaign_Rules {
 	 * @param int|null $source_version Version from an already validated source snapshot.
 	 */
 	public static function supported_creative_kind( string $kind, ?int $source_version ): bool {
-		return self::ADVERTISER_CREATIVE_KIND === $kind || ( 'html5' === $kind && 2 === $source_version );
+		return self::ADVERTISER_CREATIVE_KIND === $kind || ( 'html5' === $kind && 2 === $source_version ) || ( 'video' === $kind && 3 === $source_version );
 	}
 
 	/**

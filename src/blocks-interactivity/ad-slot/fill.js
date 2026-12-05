@@ -10,6 +10,7 @@
 import { viewportWidth } from './viewport.js';
 import { observeViewability } from './viewability.js';
 import { prepareStaticHtml5 } from './static-html5.js';
+import { mountNativeVideo } from './native-video.js';
 
 /**
  * How long to wait for a creative's pixels before giving up on the swap.
@@ -227,7 +228,9 @@ export const renderPayload = async ( root, payload ) => {
 		creative &&
 		( creative.format !== undefined ||
 			creative.formatVersion !== undefined ) &&
-		( ! [ 'image', 'html5-static' ].includes( creative.format ) ||
+		( ! [ 'image', 'html5-static', 'video-native' ].includes(
+			creative.format
+		) ||
 			creative.formatVersion !== 1 )
 	) {
 		return NOTHING;
@@ -292,6 +295,10 @@ export const renderPayload = async ( root, payload ) => {
 		}
 	} else {
 		canvas.replaceChildren( ad );
+	}
+
+	if ( creative.format === 'video-native' ) {
+		mountNativeVideo( creative, ad, canvas, payload.beacon );
 	}
 
 	if ( payload.beacon && creative.token ) {

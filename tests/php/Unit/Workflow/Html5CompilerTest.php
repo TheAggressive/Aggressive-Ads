@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Unit\Workflow;
 
-use Aggressive\Ads\Workflow\Html5_Budget;
+use Aggressive\Ads\Workflow\Creative_Ingest_Budget;
 use Aggressive\Ads\Workflow\Html5_Compiler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +21,7 @@ final class Html5CompilerTest extends TestCase {
 			'index.html' => '<!doctype html><html lang="en"><head><link rel="stylesheet" href="local.css"></head><body><div class="banner">A &amp; B &lt;script&gt;</div></body></html>',
 			'local.css'  => '.banner { color: red; width: 100%; display: flex; }',
 		);
-		$document = ( new Html5_Compiler() )->compile( $files, array(), new Html5_Budget() );
+		$document = ( new Html5_Compiler() )->compile( $files, array(), new Creative_Ingest_Budget() );
 		$this->assertStringContainsString( 'Content-Security-Policy', $document );
 		$this->assertStringContainsString( 'A &amp; B &lt;script&gt;', $document );
 		$this->assertStringContainsString( '.banner{color:red;width:100%;display:flex;}', $document );
@@ -32,7 +32,7 @@ final class Html5CompilerTest extends TestCase {
 	#[DataProvider( 'hostile_documents' )]
 	public function test_refuses_unsupported_authority_instead_of_silently_stripping_it( string $html ): void {
 		$this->expectException( \RuntimeException::class );
-		( new Html5_Compiler() )->compile( array( 'index.html' => $html ), array(), new Html5_Budget() );
+		( new Html5_Compiler() )->compile( array( 'index.html' => $html ), array(), new Creative_Ingest_Budget() );
 	}
 
 	/**

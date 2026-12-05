@@ -12,6 +12,8 @@ namespace Aggressive\Ads\Workflow;
 use Aggressive\Ads\Domain\Image_Set;
 use Aggressive\Ads\Domain\Html5_Profile;
 use Aggressive\Ads\Domain\Html5_Package;
+use Aggressive\Ads\Domain\Video_Profile;
+use Aggressive\Ads\Domain\Video_Package;
 use Aggressive\Ads\Domain\Upload_Rules;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Creative_Attachment_Repository;
@@ -28,12 +30,14 @@ final class Image_Publication {
 	 * @param Creative_Attachment_Repository $attachments Existing marked attachment records.
 	 * @param Image_Resource_Repository      $resources Authoritative source and publication records.
 	 * @param Private_Storage                $storage Authenticated private source bytes.
+	 * @param Video_Handler                  $video Native media verification.
 	 */
 	public function __construct(
 		private readonly Creative_Repository $creatives,
 		private readonly Creative_Attachment_Repository $attachments,
 		private readonly Image_Resource_Repository $resources,
-		private readonly Private_Storage $storage
+		private readonly Private_Storage $storage,
+		private readonly Video_Handler $video
 	) {}
 
 	/**
@@ -59,9 +63,11 @@ final class Image_Publication {
 			if ( 2 === $source['version'] && ! \Aggressive\Ads\Support\Html5_Runtime::available() ) {
 				return $this->error();
 			}
+			$budget   = 3 === $source['version'] ? new Creative_Ingest_Budget() : null;
 			$existing = $this->resources->publication( $id );
 			if ( null !== $existing ) {
-				if ( null === ( new Image_Resources( $this->resources, $this->storage ) )->published( $id ) ) {
+				$published = ( new Image_Resources( $this->resources, $this->storage ) )->published( $id );
+				if ( null === $published || ( 3 === $source['version'] && ( ! isset( $published['video'] ) || null === $budget || ! $this->video->verify( $source, $published['video'], (string) $details['click_url'], $budget ) ) ) ) {
 					return $this->error();
 				}
 				if ( ! $this->resources->ready( $id ) ) {
@@ -84,7 +90,7 @@ final class Image_Publication {
 				return $this->error();
 			}
 			$upload = $source['upload'];
-			$bytes  = $this->storage->read( $upload['path'], 2 === $source['version'] ? Html5_Profile::MAX_ARTIFACT : Image_Set::MAX_ENCODED_BYTES );
+			$bytes  = $this->storage->read( $upload['path'], 3 === $source['version'] ? Video_Profile::MAX_ARTIFACT : ( 2 === $source['version'] ? Html5_Profile::MAX_ARTIFACT : Image_Set::MAX_ENCODED_BYTES ) );
 			if ( null === $bytes || ! hash_equals( $upload['sha256'], hash( 'sha256', $bytes ) ) ) {
 				return $this->error();
 			}
@@ -93,7 +99,12 @@ final class Image_Publication {
 			if ( 2 === $source['version'] && ( null === $package || ! Html5_Profile::fits( $source['html5'], $placements->max_bytes( $placement_id ) ) ) ) {
 				return $this->error();
 			}
-			$images = null !== $package ? array( $manifest['base'] => $package['image'] ) : ( Image_Set::MIME === $upload['mime'] ? Image_Set::unpack( $bytes, $manifest ) : array( $manifest['base'] => $bytes ) );
+			$video_package = 3 === $source['version'] ? Video_Package::unpack( $bytes, $source['video'], $manifest ) : null;
+			if ( null !== $video_package ) {
+				$bytes = ''; }
+			if ( 3 === $source['version'] && ( null === $video_package || null === $budget || ! $this->video->verify( $source, $video_package, (string) $details['click_url'], $budget ) ) ) {
+				return $this->error(); }
+			$images = null !== $video_package ? array( $manifest['base'] => $video_package['image'] ) : ( null !== $package ? array( $manifest['base'] => $package['image'] ) : ( Image_Set::MIME === $upload['mime'] ? Image_Set::unpack( $bytes, $manifest ) : array( $manifest['base'] => $bytes ) ) );
 			if ( null === $images ) {
 				return $this->error();
 			}
@@ -141,6 +152,37 @@ final class Image_Publication {
 				$created[]                         = $published_source['attachment_id'];
 				$published_source['manifest_hash'] = Html5_Profile::fingerprint( $source['html5'] );
 				$receipt['html5']                  = $published_source;
+			}
+			if ( null !== $video_package ) {
+				$video_rows = array();
+				foreach ( array( 'media', 'captions', 'metadata' ) as $key ) {
+					if ( 'captions' === $key && '' === $video_package['captions'] ) {
+						$video_rows[ $key ] = null;
+						continue; }
+					$body = 'metadata' === $key ? wp_json_encode( array( 'xml' => base64_encode( $video_package['xml'] ) ) ) : $video_package[ $key ];
+					if ( false === $body ) {
+						return $this->error(); }
+					$fact   = array(
+						'mime'   => 'media' === $key ? $source['video']['media']['mime'] : ( 'captions' === $key ? 'text/vtt' : 'application/json' ),
+						'name'   => 'Reviewed video resource',
+						'width'  => 'media' === $key ? $source['video']['media']['width'] : 0,
+						'height' => 'media' === $key ? $source['video']['media']['height'] : 0,
+						'sha256' => hash( 'sha256', $body ),
+					);
+					$result = $this->publish_resource( $id, $fact, $body, '' );
+					if ( is_wp_error( $result ) ) {
+						return $result; }
+					$created[]          = $result['attachment_id'];
+					$video_rows[ $key ] = $result;
+				}
+				$video_rows['manifest_hash'] = Video_Profile::fingerprint( $source['video'] );
+				$receipt['video']            = $video_rows;
+			}
+			if ( null !== $budget ) {
+				try {
+					$budget->check();
+				} catch ( \RuntimeException $error ) {
+					return $this->error(); }
 			}
 			$receipt = $this->review( $id, $receipt );
 			if ( null === $receipt ) {
@@ -203,10 +245,11 @@ final class Image_Publication {
 		if ( ! empty( $uploads['error'] ) ) {
 			return $this->error();
 		}
-		$extension = 'application/json' === $raster['mime'] ? 'json' : Upload_Rules::extension_for_mime( $raster['mime'] );
-		$name      = wp_generate_uuid4() . '.' . $extension;
-		$relative  = ltrim( $uploads['subdir'] . '/' . $name, '/' );
-		$target    = trailingslashit( $uploads['path'] ) . $name;
+		$extension = match ( $raster['mime'] ) {
+			'application/json' => 'json', 'video/mp4' => 'mp4', 'video/webm' => 'webm', 'text/vtt' => 'vtt', default => Upload_Rules::extension_for_mime( $raster['mime'] ) };
+		$name     = wp_generate_uuid4() . '.' . $extension;
+		$relative = ltrim( $uploads['subdir'] . '/' . $name, '/' );
+		$target   = trailingslashit( $uploads['path'] ) . $name;
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents -- Core temporary/upload directory and generated filename; Reviewed bounded raster bytes, generated filename; failures are compensated before a publication receipt is exposed.
 		if ( strlen( $bytes ) !== file_put_contents( $target, $bytes ) ) {
 			wp_delete_file( $target );

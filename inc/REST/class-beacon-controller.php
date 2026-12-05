@@ -75,7 +75,7 @@ final class Beacon_Controller implements Service {
 					 * the previous script sends no event type and must keep
 					 * reporting impressions rather than failing validation.
 					 *
-					 * Allowlisted to the two a browser may report. The rest of
+					 * Allowlisted to native browser facts. The rest of
 					 * the lifecycle — request, fill, no_fill, conversion — is
 					 * written by the server or by a later phase, and none of it
 					 * is a client's to claim.
@@ -86,7 +86,7 @@ final class Beacon_Controller implements Service {
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => static fn ( mixed $value ): bool => in_array(
 							$value,
-							array( Event_Repository::TYPE_SERVED, Event_Repository::TYPE_VIEWABLE ),
+							array( Event_Repository::TYPE_SERVED, Event_Repository::TYPE_VIEWABLE, Event_Repository::TYPE_VIDEO_START, Event_Repository::TYPE_VIDEO_COMPLETE ),
 							true
 						),
 					),
@@ -149,9 +149,10 @@ final class Beacon_Controller implements Service {
 
 		// A view legitimately arrives after the token's window; a delivery does
 		// not. See `Fill_Token::parse()` for why that is safe.
-		$parsed = $this->tokens->parse( $token, Event_Repository::TYPE_VIEWABLE === $event );
+		$playback = in_array( $event, array( Event_Repository::TYPE_VIDEO_START, Event_Repository::TYPE_VIDEO_COMPLETE ), true );
+		$parsed   = $this->tokens->parse( $token, Event_Repository::TYPE_VIEWABLE === $event || $playback );
 
-		if ( null === $parsed || ! $this->fill->accepts( $parsed ) ) {
+		if ( null === $parsed || ! $this->fill->accepts( $parsed, $playback ) ) {
 			return new WP_Error(
 				'aggr_beacon_invalid',
 				__( 'That token is not valid.', 'aggressive-ads' ),
@@ -179,6 +180,15 @@ final class Beacon_Controller implements Service {
 		if ( Event_Repository::TYPE_VIEWABLE === $event
 			&& ! $this->events->exists( Event_Repository::TYPE_SERVED, $hash ) ) {
 			$this->recorder->record( Event_Repository::TYPE_SERVED, $parsed['placement_id'], $parsed['campaign_id'], $parsed['creative_id'], $hash, $ip );
+		}
+
+		if ( $playback ) {
+			$parents = Event_Repository::TYPE_VIDEO_COMPLETE === $event ? array( Event_Repository::TYPE_SERVED, Event_Repository::TYPE_VIDEO_START ) : array( Event_Repository::TYPE_SERVED );
+			foreach ( $parents as $parent ) {
+				if ( ! $this->events->exists( $parent, $hash ) && Event_Recorder::FAILED === $this->recorder->record( $parent, $parsed['placement_id'], $parsed['campaign_id'], $parsed['creative_id'], $hash, $ip ) ) {
+					return new WP_Error( 'aggr_beacon_unavailable', __( 'That impression could not be recorded. Please try again.', 'aggressive-ads' ), array( 'status' => 503 ) );
+				}
+			}
 		}
 
 		$recorded = $this->recorder->record( $event, $parsed['placement_id'], $parsed['campaign_id'], $parsed['creative_id'], $hash, $ip );
