@@ -244,6 +244,16 @@ final class Settings_Schema {
 			}
 		}
 
+		/*
+		 * Colours are printed into a stylesheet unescaped, so the write-time
+		 * check is repeated here: an option edited outside the Settings screen
+		 * (a database import, another plugin) must not be able to close the
+		 * declaration or the <style> element. A value that fails keeps the default.
+		 */
+		foreach ( self::colour_keys() as $key ) {
+			$defaults['brand'][ $key ] = self::hex( $defaults['brand'][ $key ] ) ?? self::defaults()['brand'][ $key ];
+		}
+
 		if ( isset( $delivery['fill_ttl'] ) && is_numeric( $delivery['fill_ttl'] ) ) {
 			$defaults['delivery']['fill_ttl'] = (int) $delivery['fill_ttl'];
 		}
@@ -347,7 +357,7 @@ final class Settings_Schema {
 
 		$colours = array();
 
-		foreach ( array( 'accent', 'accent_strong', 'canvas', 'surface', 'text' ) as $key ) {
+		foreach ( self::colour_keys() as $key ) {
 			$hex = self::hex( is_string( $brand[ $key ] ?? null ) ? $brand[ $key ] : $defaults['brand'][ $key ] );
 
 			if ( null === $hex ) {
@@ -517,6 +527,15 @@ final class Settings_Schema {
 	 */
 	private static function is_email( string $value ): bool {
 		return 1 === preg_match( '/^[^@\s]+@[^@\s.]+\.[^@\s]+$/', $value );
+	}
+
+	/**
+	 * Brand keys whose values are CSS colours.
+	 *
+	 * @return list<string>
+	 */
+	private static function colour_keys(): array {
+		return array( 'accent', 'accent_strong', 'canvas', 'surface', 'text' );
 	}
 
 	/**

@@ -55,11 +55,13 @@ about to install.
 
 ```bash
 sha256sum -c aggressive-ads-<version>.zip.sha256
+node bin/release/sign-package.mjs verify <version> <directory-holding-all-three-assets>
 ```
 
-The release also carries build provenance attestation. A ZIP whose checksum you
-cannot verify does not get installed — rebuild it rather than deploying it and
-hoping.
+The second command checks the `.zip.sig` against the key pinned in this
+checkout, exactly as the built-in updater does. The release also carries build
+provenance attestation. A ZIP whose checksum or signature you cannot verify does
+not get installed — rebuild it rather than deploying it and hoping.
 
 ---
 
@@ -459,6 +461,42 @@ Its absence means the integration has been updated; its continuation means it ha
 not, or that the leak is still in use. An *unknown* secret is deliberately not
 audited — that is something anybody can cause on a public endpoint, and recording
 it would be an unbounded write an attacker chooses.
+
+---
+
+## The update signing key
+
+Installed sites install only releases signed by the key whose public half is
+pinned in `inc/Update/class-update-signature.php`. The private half is the
+`AGGR_UPDATE_SIGNING_KEY` secret on the `production` GitHub environment, and
+the release job fails without it rather than publishing an unsigned release.
+
+**First setup** (`bin/release/signing-key.mjs` pins the public key for you):
+
+```bash
+node bin/release/signing-key.mjs /secure/path/update-signing-key.pem
+gh secret set AGGR_UPDATE_SIGNING_KEY --env production < /secure/path/update-signing-key.pem
+shred -u /secure/path/update-signing-key.pem   # after the secret is stored
+```
+
+Commit the pinned public key and release it. Keep no other copy of the private
+key: GitHub never returns a secret's value, and a lost key is recovered by the
+rotation below, not by a backup.
+
+**Rotation** (scheduled, suspected compromise, or a lost key). Sites running a
+release trust only the key that release pins, so a new key reaches them inside
+a release they already trust:
+
+1. Generate the new pair with `--rotate`, which rewrites the pinned public key.
+2. Merge that change and publish it **while the secret still holds the old
+   key**: sites verify this release against the key they have and install it,
+   and from then on trust only the new key.
+3. Replace the secret with the new private key before the next release.
+
+If the old key is lost or compromised, step 2 cannot be signed with it. Sites
+then need the new release installed by hand once (section 1 and 2 above), after
+which automatic updates resume. A compromised key should be rotated this way
+immediately: until it is, whoever holds it can sign an update.
 
 ---
 

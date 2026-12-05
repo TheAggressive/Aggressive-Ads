@@ -754,6 +754,15 @@ jobs:
         with:
           name: plugin-package
           path: release/
+      # Installed sites install only a package whose signature verifies against
+      # the key pinned in Update_Signature. The secret exists only on this
+      # environment; the script refuses to run without it and checks its own
+      # signature against the pinned key before writing anything.
+      - name: Sign accepted plugin package
+        env:
+          AGGR_UPDATE_SIGNING_KEY: ${{ secrets.AGGR_UPDATE_SIGNING_KEY }}
+          AGGR_RELEASE_VERSION: ${{ needs.release-plan.outputs.next_version }}
+        run: node bin/release/sign-package.mjs sign "${AGGR_RELEASE_VERSION}" release
       - name: Create semantic release draft
         continue-on-error: true
         env:
