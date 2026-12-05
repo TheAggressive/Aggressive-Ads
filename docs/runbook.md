@@ -39,6 +39,15 @@ launch.
 
 ---
 
+### Organization lookup storage failures
+
+`aggr_org_access_unavailable` means the durable organization lookup key could
+not be read or initialized. Restore Options API/database availability and retry;
+identity/invitation writes do not proceed and the migration marker does not
+advance on a reindex failure. If the stored key is malformed, restore its known
+value from backup before retrying. Do not delete the registry, reset the key or
+rotate auth salts as a workaround: existing lookup keys must remain reproducible.
+
 ## 1. Verify the artifact before it reaches the server
 
 The archive is the product; the repository is not. Verify the bytes you are
