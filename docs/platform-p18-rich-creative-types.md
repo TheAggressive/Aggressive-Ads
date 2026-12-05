@@ -272,7 +272,9 @@ publication, failure/retry, overlapping source writers, independent database
 claims, the actual 20 MiB boundary, multisite resource denial and single/batch
 fill through 500 eligible candidates under the existing 12/4/8 query limits,
 1 MiB cache item and 16 KiB response limits. Chromium/WebKit share real portal,
-review and native-control cases with form JavaScript enabled/disabled. Automated
+review and native-control cases with form JavaScript enabled/disabled. Keyboard
+playback tabs into the native play control before pressing Space; the outer
+video element is not the play control in every engine. Automated
 checks do not replace the manual assistive-technology record or deployment
 qualification in #388. Disable affected campaigns/assignments and invalidate
 fill caches before rolling back to code that refuses version-3 records; retain

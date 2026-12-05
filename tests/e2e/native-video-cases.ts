@@ -167,7 +167,13 @@ export function nativeVideoCases(): void {
 						( node ) => ( node as HTMLVideoElement ).paused
 					)
 				).toBe( true );
-				await video.press( 'Space' );
+				// Select captions explicitly; a browser preference can override the track's default attribute.
+				await video.evaluate( ( node ) => {
+					( node as HTMLVideoElement ).textTracks[ 0 ].mode =
+						'showing';
+				} );
+				await video.press( 'Tab' );
+				await publicPage.keyboard.press( 'Space' );
 				await expect
 					.poll( () => events.includes( 'native_vid_start' ) )
 					.toBe( true );
@@ -180,6 +186,15 @@ export function nativeVideoCases(): void {
 						)
 					)
 					.toBe( 1 );
+				expect(
+					await video.evaluate(
+						( node ) =>
+							(
+								( node as HTMLVideoElement ).textTracks[ 0 ]
+									.cues?.[ 0 ] as VTTCue
+							 )?.text
+					)
+				).toBe( 'Native video test' );
 				await expect
 					.poll( () => events.includes( 'native_vid_end' ) )
 					.toBe( true );
