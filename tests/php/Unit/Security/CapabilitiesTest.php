@@ -58,9 +58,9 @@ final class CapabilitiesTest extends TestCase {
 	 * @return void
 	 */
 	public function test_review_and_publish_are_distinct(): void {
-		$this->assertNotSame( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH_TO_ADSANITY );
+		$this->assertNotSame( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH );
 		$this->assertContains( Capabilities::REVIEW_CAMPAIGNS, Capabilities::primitives() );
-		$this->assertContains( Capabilities::PUBLISH_TO_ADSANITY, Capabilities::primitives() );
+		$this->assertContains( Capabilities::PUBLISH, Capabilities::primitives() );
 	}
 
 	/**

@@ -23,16 +23,16 @@ use Aggressive\Ads\Core\Post_Types;
  */
 final class Capabilities {
 
-	public const ACCESS_PORTAL       = 'aggr_access_portal';
-	public const UPLOAD_CREATIVE     = 'aggr_upload_creative';
-	public const SUBMIT_CAMPAIGN     = 'aggr_submit_campaign';
-	public const REVIEW_CAMPAIGNS    = 'aggr_review_campaigns';
-	public const PUBLISH_TO_ADSANITY = 'aggr_publish';
-	public const MANAGE_PLACEMENTS   = 'aggr_manage_placements';
-	public const MANAGE_PACKAGES     = 'aggr_manage_packages';
-	public const MANAGE_ORGS         = 'aggr_manage_orgs';
-	public const VIEW_AUDIT_LOG      = 'aggr_view_audit_log';
-	public const MANAGE_SETTINGS     = 'aggr_manage_settings';
+	public const ACCESS_PORTAL     = 'aggr_access_portal';
+	public const UPLOAD_CREATIVE   = 'aggr_upload_creative';
+	public const SUBMIT_CAMPAIGN   = 'aggr_submit_campaign';
+	public const REVIEW_CAMPAIGNS  = 'aggr_review_campaigns';
+	public const PUBLISH           = 'aggr_publish';
+	public const MANAGE_PLACEMENTS = 'aggr_manage_placements';
+	public const MANAGE_PACKAGES   = 'aggr_manage_packages';
+	public const MANAGE_ORGS       = 'aggr_manage_orgs';
+	public const VIEW_AUDIT_LOG    = 'aggr_view_audit_log';
+	public const MANAGE_SETTINGS   = 'aggr_manage_settings';
 
 	/**
 	 * Read delivery and fill reporting.
@@ -81,7 +81,7 @@ final class Capabilities {
 	/**
 	 * The capabilities this plugin invents.
 	 *
-	 * REVIEW_CAMPAIGNS and PUBLISH_TO_ADSANITY are separate on purpose:
+	 * REVIEW_CAMPAIGNS and PUBLISH are separate on purpose:
 	 * reviewing is a judgement, publishing writes to a public website and can
 	 * bill a customer. Keeping them apart allows a triage-only role later
 	 * without redesigning anything.
@@ -94,7 +94,7 @@ final class Capabilities {
 			self::UPLOAD_CREATIVE,
 			self::SUBMIT_CAMPAIGN,
 			self::REVIEW_CAMPAIGNS,
-			self::PUBLISH_TO_ADSANITY,
+			self::PUBLISH,
 			self::MANAGE_PLACEMENTS,
 			self::MANAGE_PACKAGES,
 			self::MANAGE_ORGS,

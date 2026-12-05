@@ -801,7 +801,6 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): Creative_Manager => new Creative_Manager(
 				$c->get( Campaign_Repository::class ),
 				$c->get( Creative_Repository::class ),
-				$c->get( Creative_Attachment_Repository::class ),
 				$c->get( Placement_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Creative_Ingestion::class ),
 				$c->get( Private_Storage::class ),

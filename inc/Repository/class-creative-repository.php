@@ -43,7 +43,6 @@ final class Creative_Repository {
 	 * afford a lookup per row.
 	 */
 	public const META_IS_CREATIVE   = '_aggr_is_creative';
-	public const META_PROVIDER_AD   = '_aggr_adsanity_ad_id';
 	public const META_PRIVATE_PATH  = '_aggr_private_path';
 	public const META_PRIVATE_TOKEN = '_aggr_private_token';
 	public const META_SHA256        = '_aggr_sha256';
@@ -413,24 +412,6 @@ final class Creative_Repository {
 	}
 
 
-
-	/**
-	 * The provider ad id published for this creative, or 0.
-	 *
-	 * **Written by `Creative_Revision_Repository`, not from here.** A setter
-	 * lived beside this and nothing called it: its docblock described writing
-	 * one id per ad as a publishing loop succeeded, which is the superseded
-	 * adapter's shape. The value now moves during a revision swap, where it has
-	 * to be handed from the outgoing creative to the incoming one in the same
-	 * operation — a separate setter could only have been a second way to get
-	 * that half right.
-	 *
-	 * @param int $creative_id Creative post id.
-	 * @return int
-	 */
-	public function provider_ad_id( int $creative_id ): int {
-		return (int) get_post_meta( $creative_id, self::META_PROVIDER_AD, true );
-	}
 
 	/**
 	 * Repoints one creative's click destination.

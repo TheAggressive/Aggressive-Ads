@@ -304,7 +304,7 @@ final class AttackSurfaceTest extends WP_UnitTestCase {
 	public function test_an_advertiser_cannot_publish_to_the_provider(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) ) );
 
-		$this->assertFalse( current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) );
+		$this->assertFalse( current_user_can( Capabilities::PUBLISH ) );
 		$this->assertFalse( current_user_can( Capabilities::REVIEW_CAMPAIGNS ) );
 	}
 

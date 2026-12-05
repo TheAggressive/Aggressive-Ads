@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-14T11:11:27+00:00\n"
+"POT-Creation-Date: 2026-12-05T00:40:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -1415,7 +1415,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-state-machine.php:245
 #: inc/Workflow/class-campaign-state-machine.php:263
 #: inc/Workflow/class-creative-copies.php:83
-#: inc/Workflow/class-creative-manager.php:761
+#: inc/Workflow/class-creative-manager.php:758
 #: inc/Workflow/class-email-change.php:245
 #: inc/Workflow/class-review-actions.php:62
 msgid "You do not have permission to do that."
@@ -4657,17 +4657,17 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:265
 #: inc/Workflow/class-creative-change-manager.php:162
-#: inc/Workflow/class-creative-change-manager.php:497
-#: inc/Workflow/class-creative-manager.php:148
-#: inc/Workflow/class-creative-manager.php:596
+#: inc/Workflow/class-creative-change-manager.php:495
+#: inc/Workflow/class-creative-manager.php:145
+#: inc/Workflow/class-creative-manager.php:593
 msgid "Enter the destination URL for this creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:266
 #: inc/Workflow/class-creative-change-manager.php:166
-#: inc/Workflow/class-creative-change-manager.php:501
-#: inc/Workflow/class-creative-manager.php:152
-#: inc/Workflow/class-creative-manager.php:600
+#: inc/Workflow/class-creative-change-manager.php:499
+#: inc/Workflow/class-creative-manager.php:149
+#: inc/Workflow/class-creative-manager.php:597
 msgid "Enter a valid http or https destination URL without embedded credentials."
 msgstr ""
 
@@ -4677,8 +4677,8 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:268
 #: inc/Workflow/class-creative-change-manager.php:173
-#: inc/Workflow/class-creative-change-manager.php:508
-#: inc/Workflow/class-creative-manager.php:159
+#: inc/Workflow/class-creative-change-manager.php:506
+#: inc/Workflow/class-creative-manager.php:156
 msgid "Use 500 characters or fewer for the ad creative description."
 msgstr ""
 
@@ -4691,28 +4691,28 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:316
 #: inc/Portal/class-creative-feedback.php:340
 #: inc/Portal/class-creative-feedback.php:349
-#: inc/Workflow/class-creative-manager.php:417
-#: inc/Workflow/class-creative-manager.php:423
-#: inc/Workflow/class-creative-manager.php:569
-#: inc/Workflow/class-creative-manager.php:575
+#: inc/Workflow/class-creative-manager.php:414
+#: inc/Workflow/class-creative-manager.php:420
+#: inc/Workflow/class-creative-manager.php:566
+#: inc/Workflow/class-creative-manager.php:572
 #: inc/Workflow/class-share-editor.php:69
 #: inc/Workflow/class-share-editor.php:75
 msgid "You do not have permission to change that creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:272
-#: inc/Workflow/class-creative-manager.php:436
+#: inc/Workflow/class-creative-manager.php:433
 msgid "This ad has already been approved, so new artwork is submitted as an update for review rather than swapped in here."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:273
-#: inc/Workflow/class-creative-manager.php:506
-#: inc/Workflow/class-creative-manager.php:613
+#: inc/Workflow/class-creative-manager.php:503
+#: inc/Workflow/class-creative-manager.php:610
 msgid "The new artwork could not be saved. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:274
-#: inc/Workflow/class-creative-manager.php:587
+#: inc/Workflow/class-creative-manager.php:584
 msgid "This ad has already been approved, so its destination is changed by requesting an update rather than edited here."
 msgstr ""
 
@@ -4727,7 +4727,7 @@ msgid "This ad already has an update waiting for review."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:277
-#: inc/Workflow/class-creative-change-manager.php:448
+#: inc/Workflow/class-creative-change-manager.php:446
 msgid "Only an ad in a scheduled or live campaign can be updated."
 msgstr ""
 
@@ -4791,10 +4791,10 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
 #: inc/Workflow/class-campaign-editor.php:362
-#: inc/Workflow/class-creative-manager.php:430
-#: inc/Workflow/class-creative-manager.php:581
-#: inc/Workflow/class-creative-manager.php:660
-#: inc/Workflow/class-creative-manager.php:765
+#: inc/Workflow/class-creative-manager.php:427
+#: inc/Workflow/class-creative-manager.php:578
+#: inc/Workflow/class-creative-manager.php:657
+#: inc/Workflow/class-creative-manager.php:762
 #: inc/Workflow/class-line-item-editor.php:73
 #: inc/Workflow/class-share-editor.php:81
 msgid "This campaign cannot be changed right now."
@@ -4809,31 +4809,31 @@ msgid "You do not have permission to upload creative for this campaign."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:315
-#: inc/Workflow/class-creative-manager.php:648
-#: inc/Workflow/class-creative-manager.php:654
+#: inc/Workflow/class-creative-manager.php:645
+#: inc/Workflow/class-creative-manager.php:651
 msgid "You do not have permission to remove that creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:317
-#: inc/Workflow/class-creative-manager.php:664
+#: inc/Workflow/class-creative-manager.php:661
 msgid "A published creative cannot be removed from this draft workflow."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:318
-#: inc/Workflow/class-creative-manager.php:674
-#: inc/Workflow/class-creative-manager.php:683
+#: inc/Workflow/class-creative-manager.php:671
+#: inc/Workflow/class-creative-manager.php:680
 msgid "The creative could not be removed. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:319
-#: inc/Workflow/class-creative-manager.php:680
+#: inc/Workflow/class-creative-manager.php:677
 msgid "The creative record and file could not be reconciled. Please contact an administrator."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:320
 #: inc/Portal/class-creative-feedback.php:361
-#: inc/Workflow/class-creative-manager.php:235
-#: inc/Workflow/class-creative-manager.php:280
+#: inc/Workflow/class-creative-manager.php:232
+#: inc/Workflow/class-creative-manager.php:277
 #: inc/Workflow/class-image-handler.php:139
 msgid "The creative could not be saved. Please try again."
 msgstr ""
@@ -4874,7 +4874,7 @@ msgid "Only a scheduled or live campaign can apply an ad update."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:353
-#: inc/Workflow/class-creative-change-manager.php:475
+#: inc/Workflow/class-creative-change-manager.php:473
 msgid "That ad update is no longer available."
 msgstr ""
 
@@ -4885,27 +4885,27 @@ msgid "The ad update could not be saved. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:355
-#: inc/Workflow/class-creative-change-manager.php:407
+#: inc/Workflow/class-creative-change-manager.php:405
 msgid "The update file could not be removed. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:356
-#: inc/Workflow/class-creative-change-manager.php:343
+#: inc/Workflow/class-creative-change-manager.php:341
 msgid "Explain why this ad update needs changes."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:357
-#: inc/Workflow/class-creative-change-manager.php:347
+#: inc/Workflow/class-creative-change-manager.php:345
 msgid "Use 2,000 characters or fewer for update feedback."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:358
-#: inc/Workflow/class-creative-change-manager.php:364
+#: inc/Workflow/class-creative-change-manager.php:362
 msgid "The update decision could not be saved. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:359
-#: inc/Workflow/class-creative-change-manager.php:413
+#: inc/Workflow/class-creative-change-manager.php:411
 msgid "The update record and file could not be reconciled. Please contact an administrator."
 msgstr ""
 
@@ -6135,75 +6135,75 @@ msgid "You do not have permission to approve ad updates."
 msgstr ""
 
 #: inc/Workflow/class-creative-change-manager.php:292
-#: inc/Workflow/class-creative-change-manager.php:359
+#: inc/Workflow/class-creative-change-manager.php:357
 msgid "Another review action is already updating this ad. Try again."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:312
+#: inc/Workflow/class-creative-change-manager.php:310
 msgid "The update could not be recorded or rolled back. Pause the campaign and inspect the provider ad."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:313
+#: inc/Workflow/class-creative-change-manager.php:311
 msgid "The update could not be recorded. The current ad was restored."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:337
+#: inc/Workflow/class-creative-change-manager.php:335
 msgid "You do not have permission to reject ad updates."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:386
-#: inc/Workflow/class-creative-change-manager.php:390
+#: inc/Workflow/class-creative-change-manager.php:384
+#: inc/Workflow/class-creative-change-manager.php:388
 msgid "You do not have permission to withdraw that ad update."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:396
+#: inc/Workflow/class-creative-change-manager.php:394
 msgid "Another action is already updating this ad. Try again."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:416
+#: inc/Workflow/class-creative-change-manager.php:414
 msgid "The update could not be withdrawn. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:442
+#: inc/Workflow/class-creative-change-manager.php:440
 msgid "You do not have permission to update that ad."
 msgstr ""
 
-#: inc/Workflow/class-creative-change-manager.php:525
+#: inc/Workflow/class-creative-change-manager.php:523
 msgid "The uploaded dimensions do not match this placement."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:99
+#: inc/Workflow/class-creative-manager.php:96
 msgid "You do not have permission to upload creative."
 msgstr ""
 
 #. translators: %d: maximum creatives allowed on one placement.
-#: inc/Workflow/class-creative-manager.php:137
+#: inc/Workflow/class-creative-manager.php:134
 #, php-format
 msgid "This placement already has the maximum of %d creatives. Remove one before uploading another."
 msgstr ""
 
 #. translators: 1: uploaded dimensions. 2: required dimensions.
-#: inc/Workflow/class-creative-manager.php:180
-#: inc/Workflow/class-creative-manager.php:470
+#: inc/Workflow/class-creative-manager.php:177
+#: inc/Workflow/class-creative-manager.php:467
 #, php-format
 msgid "Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:384
+#: inc/Workflow/class-creative-manager.php:381
 msgid "Advertisement"
 msgstr ""
 
 #. translators: %s: destination website hostname.
-#: inc/Workflow/class-creative-manager.php:387
+#: inc/Workflow/class-creative-manager.php:384
 #, php-format
 msgid "Advertisement linking to %s"
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:769
+#: inc/Workflow/class-creative-manager.php:766
 msgid "That placement is not available."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:773
+#: inc/Workflow/class-creative-manager.php:770
 msgid "That placement is not part of this campaign."
 msgstr ""
 
@@ -6413,19 +6413,19 @@ msgstr ""
 msgid "This invitation is invalid or has expired."
 msgstr ""
 
-#: inc/Workflow/class-organization-state-manager.php:78
+#: inc/Workflow/class-organization-state-manager.php:51
 msgid "That is not an organization state."
 msgstr ""
 
-#: inc/Workflow/class-organization-state-manager.php:87
+#: inc/Workflow/class-organization-state-manager.php:60
 msgid "You do not have permission to manage organizations."
 msgstr ""
 
-#: inc/Workflow/class-organization-state-manager.php:94
+#: inc/Workflow/class-organization-state-manager.php:67
 msgid "That organization could not be found."
 msgstr ""
 
-#: inc/Workflow/class-organization-state-manager.php:108
+#: inc/Workflow/class-organization-state-manager.php:81
 msgid "The organization state could not be saved."
 msgstr ""
 

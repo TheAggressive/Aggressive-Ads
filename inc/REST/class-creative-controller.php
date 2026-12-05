@@ -313,13 +313,4 @@ final class Creative_Controller implements Service {
 			'validate_callback' => static fn ( $value ): bool => is_numeric( $value ) && (int) $value > 0,
 		);
 	}
-
-	/**
-	 * The post type this controller creates, for tests.
-	 *
-	 * @return string
-	 */
-	public static function post_type(): string {
-		return Post_Types::CREATIVE;
-	}
 }

@@ -124,7 +124,7 @@ final class RolesMatrixTest extends TestCase {
 
 		$staff = array(
 			Capabilities::REVIEW_CAMPAIGNS,
-			Capabilities::PUBLISH_TO_ADSANITY,
+			Capabilities::PUBLISH,
 			Capabilities::MANAGE_PLACEMENTS,
 			Capabilities::MANAGE_PACKAGES,
 			Capabilities::MANAGE_ORGS,
@@ -215,7 +215,7 @@ final class RolesMatrixTest extends TestCase {
 		$caps = Roles::definitions()['aggr_reviewer']['capabilities'];
 
 		$this->assertTrue( $caps[ Capabilities::REVIEW_CAMPAIGNS ] );
-		$this->assertTrue( $caps[ Capabilities::PUBLISH_TO_ADSANITY ] );
+		$this->assertTrue( $caps[ Capabilities::PUBLISH ] );
 		$this->assertTrue( $caps[ Capabilities::VIEW_AUDIT_LOG ] );
 
 		foreach ( Post_Types::all() as $post_type ) {

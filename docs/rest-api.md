@@ -135,7 +135,7 @@ Setting `wizard_step` to `review` is the creative-step completion boundary: both
 deliveries require a creative for every selected placement, a future
 start at `00:00:00` in the WordPress site timezone, and either no end or an end
 at `23:59:59` after the start. The inclusive end is the last second before the
-following midnight, matching AdSanity's comparison semantics. Partial-day REST
+following midnight, preserving the inclusive calendar-day contract. Partial-day REST
 timestamps are rejected when advancing to review and by submission/approval
 validation. Validation runs only after object authorization and the optimistic
 revision check, so readiness failures cannot be used to probe another tenant's

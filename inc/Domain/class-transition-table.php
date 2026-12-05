@@ -205,7 +205,7 @@ final class Transition_Table {
 				Post_Statuses::REVIEW,
 				Post_Statuses::APPROVED,
 				array( self::ACTOR_STAFF ),
-				array( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH_TO_ADSANITY ),
+				array( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH ),
 				array( self::GUARD_APPROVABLE ),
 				array( self::EFFECT_PUBLISH )
 			),

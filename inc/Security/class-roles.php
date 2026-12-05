@@ -134,10 +134,10 @@ final class Roles {
 	private static function reviewer_capabilities(): array {
 		$caps = self::advertiser_capabilities();
 
-		$caps[ Capabilities::REVIEW_CAMPAIGNS ]    = true;
-		$caps[ Capabilities::PUBLISH_TO_ADSANITY ] = true;
-		$caps[ Capabilities::VIEW_AUDIT_LOG ]      = true;
-		$caps[ Capabilities::VIEW_REPORTS ]        = true;
+		$caps[ Capabilities::REVIEW_CAMPAIGNS ] = true;
+		$caps[ Capabilities::PUBLISH ]          = true;
+		$caps[ Capabilities::VIEW_AUDIT_LOG ]   = true;
+		$caps[ Capabilities::VIEW_REPORTS ]     = true;
 
 		foreach ( Post_Types::all() as $post_type ) {
 			foreach ( Capabilities::generated_for( $post_type ) as $cap ) {

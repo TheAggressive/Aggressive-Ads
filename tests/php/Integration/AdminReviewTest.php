@@ -610,11 +610,11 @@ final class AdminReviewTest extends WP_UnitTestCase {
 		$this->assertContains( Post_Statuses::APPROVED, $targets, 'A full reviewer should be offered approval.' );
 
 		// Revoked through the capability pipeline rather than remove_cap():
-		// PUBLISH_TO_ADSANITY comes from the reviewer role, and remove_cap()
+		// PUBLISH comes from the reviewer role, and remove_cap()
 		// only touches user-level grants, so the role would hand it straight
 		// back and this test would assert nothing.
 		$revoke = static function ( array $allcaps ): array {
-			unset( $allcaps[ Capabilities::PUBLISH_TO_ADSANITY ] );
+			unset( $allcaps[ Capabilities::PUBLISH ] );
 
 			return $allcaps;
 		};
@@ -622,7 +622,7 @@ final class AdminReviewTest extends WP_UnitTestCase {
 		add_filter( 'user_has_cap', $revoke, 10 );
 
 		try {
-			$this->assertFalse( current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) );
+			$this->assertFalse( current_user_can( Capabilities::PUBLISH ) );
 
 			$reduced = array_column( $this->data->actions_for( $campaign, Post_Statuses::REVIEW ), 'to' );
 

@@ -375,7 +375,7 @@ final class Campaign_Change_Manager implements Service {
 	 * @return true|WP_Error
 	 */
 	public function approve( int $campaign_id ): bool|WP_Error {
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) ) {
+		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH ) ) {
 			return $this->error( 'aggr_forbidden', __( 'You do not have permission to approve campaign changes.', 'aggressive-ads' ), 403 );
 		}
 

@@ -250,13 +250,15 @@ final class CreativeChangeManagerTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->campaigns->pending_update_count( $this->campaign_id ) );
 
 		wp_set_current_user( $this->reviewer );
+		update_post_meta( $this->creative_id, '_aggr_adsanity_ad_id', 999 );
 		$this->assertTrue( $this->changes->approve( $replacement_id ) );
+		$this->assertSame( '999', get_post_meta( $this->creative_id, '_aggr_adsanity_ad_id', true ) );
+		$this->assertFalse( metadata_exists( 'post', $replacement_id, '_aggr_adsanity_ad_id' ) );
 
 		$applied = $this->creatives->details( $replacement_id );
 		$this->assertIsArray( $applied );
 		$this->assertSame( 'https://example.com/replacement', $applied['click_url'] );
 		$this->assertSame( array( $replacement_id ), array_column( $this->creatives->for_campaign( $this->campaign_id ), 'id' ) );
-		$this->assertSame( 0, $this->creatives->provider_ad_id( $this->creative_id ) );
 		$this->assertSame( 0, $this->campaigns->pending_update_count( $this->campaign_id ) );
 	}
 
@@ -294,14 +296,9 @@ final class CreativeChangeManagerTest extends WP_UnitTestCase {
 		$replacement_id = (int) $request['id'];
 		$this->remember_storage( $replacement_id );
 
-		/*
-		 * `META_REPLACED_BY` on the *current* creative, not the provider id on the
-		 * replacement, and the difference is why the first version of this test
-		 * proved nothing. This fixture has no provider ad, so `activate_replacement()`
-		 * verifies `0 === 0` and swallowing that write changes no outcome. Archiving
-		 * the current creative is what `is_active()` reads, so this is a write the
-		 * verification genuinely depends on.
-		 */
+		// Refuse a swap when archiving the current revision fails: the replacement
+		// alone is not enough to prove that exactly one revision is active.
+
 		$current_id = $this->creative_id;
 
 		$swallow = static function ( $check, int $object_id, string $meta_key ) use ( $current_id ) {

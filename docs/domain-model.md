@@ -87,10 +87,14 @@ All meta is `_aggr_`-prefixed and leading-underscore. The underscore is load-bea
 | `_aggr_advertiser_notes` | string | |
 | `_aggr_default_click_url` | string | The link new ads start from. Empty or a valid click URL; every creative still stores and validates its own `_aggr_click_url`, and delivery never reads this one |
 | `_aggr_revision` | int | Increments on each resubmission |
-| `_aggr_adsanity_ad_id` | int | **Repeated**, unused. Former provider checkpoint. Not read for fill. |
 | `_aggr_autosave_rev` | int | Optimistic-concurrency token for wizard autosave |
 | `_aggr_wizard_step` | string | Resume point: `details`, `creative`, or `review`. Advancing to `review` requires complete creative coverage and a submission-grade date window; submit is a state transition from review, not another persisted edit step. Stored `package` and `destination` read as `details`. |
 | `_aggr_title_is_automatic` | flag | Set while the title is one the wizard built from the package and start month. It follows the plan until a title is posted, which clears it; unlike `_aggr_title_is_placeholder` it does not block submission. |
+
+Former `_aggr_adsanity_ad_id` metadata on campaigns and creatives is ignored.
+Native publication uses attachments, revision-bound resource receipts and
+assignments. No migration deletes the old values: they have no runtime reader
+or writer, and removing them is unnecessary for upgrade compatibility.
 
 ### Line Item — `aggr_line_items` custom table
 
@@ -148,7 +152,6 @@ write disappears with nothing reporting it.
 | `_aggr_attachment_id` | int | `0` until approval |
 | `_aggr_image_source` | JSON | Versioned, bounded source snapshot: v1 raster manifest/upload, v2 static HTML5 facts and reviewed raster fallback; absent for legacy images. |
 | `_aggr_image_publication` | JSON | Site/parent/source/manifest-bound real resource references and durable staff approval proof for the complete revision; v2 includes the inert HTML5 JSON envelope. |
-| `_aggr_adsanity_ad_id` | int | Unused. Former provider-object id. Native fill reads the creative record. |
 | `_aggr_review_state` | enum | `pending` \| `approved` \| `rejected` \| `replaced`. A creative decision is separate from its campaign's status. |
 
 The queue flag and publication evidence serve different readers. Legacy

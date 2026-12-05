@@ -562,6 +562,8 @@ final class CreativeManagerTest extends WP_UnitTestCase {
 		$this->assertIsArray( $stored );
 		$relative = $stored['path'];
 
+		// Historical adapter metadata is not evidence of native publication.
+		update_post_meta( $creative_id, '_aggr_adsanity_ad_id', 999 );
 		$this->assertTrue( $this->manager->remove( $creative_id ) );
 		$this->assertNull( $this->storage->resolve( $relative ) );
 		$this->assertNull( get_post( $creative_id ) );

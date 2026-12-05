@@ -86,10 +86,9 @@ final class CampaignClockTest extends WP_UnitTestCase {
 	 * @param string $status    Campaign status.
 	 * @param int    $start     Start timestamp.
 	 * @param int    $end       End timestamp.
-	 * @param bool   $published Whether it carries a provider ad id.
 	 * @return int
 	 */
-	private function campaign( string $status, int $start, int $end, bool $published = true ): int {
+	private function campaign( string $status, int $start, int $end ): int {
 		$campaign_id = (int) self::factory()->post->create(
 			array(
 				'post_type'   => Post_Types::CAMPAIGN,
@@ -100,10 +99,6 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		update_post_meta( $campaign_id, Campaign_Repository::META_ORG_ID, $this->org_id );
 		update_post_meta( $campaign_id, Campaign_Repository::META_START_TS, $start );
 		update_post_meta( $campaign_id, Campaign_Repository::META_END_TS, $end );
-
-		if ( $published ) {
-			$this->campaigns->add_provider_ad_id( $campaign_id, 4242 );
-		}
 
 		return $campaign_id;
 	}
@@ -204,26 +199,6 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		$campaign_id = $this->campaign( Post_Statuses::LIVE, time() - DAY_IN_SECONDS, 0 );
 
 		$this->assertSame( 0, $this->clock->reconcile() );
-		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign_id ) );
-	}
-
-	/**
-	 * An approved campaign advances on the clock without a provider ad id.
-	 *
-	 * Native fill reads campaign status. There is no downstream ad CPT to wait
-	 * for, so an approved window that has opened goes live.
-	 *
-	 * @return void
-	 */
-	public function test_an_approved_campaign_with_no_provider_ad_advances(): void {
-		$campaign_id = $this->campaign(
-			Post_Statuses::APPROVED,
-			time() - HOUR_IN_SECONDS,
-			time() + WEEK_IN_SECONDS,
-			false
-		);
-
-		$this->assertSame( 1, $this->clock->reconcile() );
 		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign_id ) );
 	}
 

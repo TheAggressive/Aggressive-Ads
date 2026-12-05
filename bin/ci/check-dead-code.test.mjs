@@ -178,3 +178,45 @@ test( 'a scan that matches nothing fails rather than passing over everything', a
 	assert.equal( status, 1 );
 	assert.match( output, /protecting nothing/ );
 } );
+
+test( 'tests cannot establish production reachability', async () => {
+	const dir = await root( {
+		'inc/class-obsolete.php':
+			'<?php\nclass Obsolete {\n\tpublic function legacy_checkpoint() {}\n}\n',
+		'tests/php/LegacyTest.php': '<?php $legacy->legacy_checkpoint();',
+	} );
+	const { status, output } = run( dir );
+	assert.equal( status, 0 );
+	assert.match( output, /review test-only API .*legacy_checkpoint\(\)/ );
+} );
+
+test( 'comments, strings and other declarations are not callers', async () => {
+	const dir = await root( {
+		'inc/class-obsolete.php':
+			'<?php\nclass Obsolete {\n\t/** legacy_checkpoint() is obsolete. */\n\tpublic function legacy_checkpoint() {}\n}\n',
+		'inc/class-other.php':
+			'<?php\nclass Other {\n\tpublic function legacy_checkpoint() {}\n}\n$label = "legacy_checkpoint"; legacy_checkpoint();',
+	} );
+	const { status, output } = run( dir );
+	assert.equal( status, 1 );
+	assert.match( output, /no candidate caller .*legacy_checkpoint\(\)/ );
+} );
+
+test( 'staged releases and unrelated site files are not production callers', async () => {
+	const dir = await root( {
+		'inc/class-obsolete.php':
+			'<?php\nclass Obsolete {\n\tpublic function legacy_checkpoint() {}\n}\n',
+		'release/aggressive-ads/inc/class-old.php':
+			'<?php $old->legacy_checkpoint();',
+		'wp-content/plugins/old/plugin.php': '<?php $old->legacy_checkpoint();',
+	} );
+	assert.equal( run( dir ).status, 1 );
+} );
+
+test( 'REST and static array callbacks are candidate callers', async () => {
+	const dir = await root( {
+		'inc/class-route.php':
+			'<?php\nclass Route {\n\tpublic function dispatch() {}\n\tpublic static function authorize() {}\n}\nregister_rest_route( "aggr/v1", "/x", array( "callback" => array( $route, "dispatch" ), "permission_callback" => [ Route::class, "authorize" ] ) );',
+	} );
+	assert.equal( run( dir ).status, 0 );
+} );

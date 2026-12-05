@@ -272,7 +272,7 @@ final class Creative_Change_Manager {
 	 * @return true|WP_Error
 	 */
 	public function approve( int $replacement_id ): bool|WP_Error {
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) ) {
+		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH ) ) {
 			return $this->error( 'aggr_forbidden', __( 'You do not have permission to approve ad updates.', 'aggressive-ads' ), 403 );
 		}
 
@@ -301,9 +301,7 @@ final class Creative_Change_Manager {
 				return $published;
 			}
 
-			$ad_id = $this->creatives->provider_ad_id( $context['current_id'] );
-
-			if ( ! $this->revisions->activate_replacement( $context['current_id'], $replacement_id, $ad_id ) ) {
+			if ( ! $this->revisions->activate_replacement( $context['current_id'], $replacement_id ) ) {
 				$restored = $this->provider->restore_creative( $context['campaign_id'], $context['current_id'] );
 
 				return $this->error(

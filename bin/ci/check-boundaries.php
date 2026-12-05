@@ -78,12 +78,12 @@ const DATA_ACCESS_FUNCTIONS = array(
 /**
  * AdSanity's API surface, as identifiers.
  */
-const ADSANITY_PREFIXES = array( 'adsanity_', 'ADSANITY_', 'AdSanity_' );
+const ADSANITY_PREFIXES = array( 'adsanity_', 'ADSANITY_', 'AdSanity_', 'META_ADSANITY_', 'PUBLISH_TO_ADSANITY' );
 
 /**
  * AdSanity's data, as string literals.
  */
-const ADSANITY_LITERALS = array( 'ad-group', '_start_date', '_end_date', 'ad_src' );
+const ADSANITY_LITERALS = array( 'ad-group', '_url', '_size', '_start_date', '_end_date', 'ad_src', '_aggr_adsanity_ad_id' );
 
 /**
  * WordPress functions the domain layer may not call. Prefix-matched, plus the
@@ -220,10 +220,10 @@ foreach ( $paths as $path ) {
 				$violations[] = "{$relative}:{$line}: AdSanity identifier {$text}";
 			}
 
-			continue;
+			$text = (string) end( $segments );
 		}
 
-		if ( T_STRING !== $id ) {
+		if ( T_STRING !== $id && ! in_array( $id, $qualified, true ) ) {
 			continue;
 		}
 
@@ -236,7 +236,14 @@ foreach ( $paths as $path ) {
 		// Only a name followed by "(" is a call. `Foo::get_posts` as a method
 		// name on our own class is not what this rule is about, so require the
 		// previous meaningful token not to be "->" or "::".
-		$next = $tokens[ $i + 1 ] ?? null;
+		$next = null;
+		for ( $j = $i + 1; $j < $count; ++$j ) {
+			if ( is_array( $tokens[ $j ] ) && in_array( $tokens[ $j ][0], array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ), true ) ) {
+				continue;
+			}
+			$next = $tokens[ $j ];
+			break;
+		}
 
 		if ( '(' !== $next ) {
 			continue;
@@ -254,13 +261,13 @@ foreach ( $paths as $path ) {
 			break;
 		}
 
-		$is_method = is_array( $previous ) && in_array( $previous[0], array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION ), true );
+		$is_method = is_array( $previous ) && in_array( $previous[0], array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION ), true );
 
 		if ( $is_method ) {
 			continue;
 		}
 
-		if ( ! $in_repository && in_array( $text, DATA_ACCESS_FUNCTIONS, true ) ) {
+		if ( ! $in_repository && ( in_array( strtolower( $text ), DATA_ACCESS_FUNCTIONS, true ) || ( 'WP_Query' === $text && is_array( $previous ) && T_NEW === $previous[0] ) ) ) {
 			$violations[] = "{$relative}:{$line}: {$text}() outside inc/Repository/";
 
 			continue;

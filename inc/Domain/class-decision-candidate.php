@@ -53,13 +53,6 @@ final class Decision_Candidate {
 	}
 
 	/**
-	 * Creative revision id (creative post id).
-	 */
-	public function revision_id(): int {
-		return (int) ( $this->row['revision_id'] ?? 0 );
-	}
-
-	/**
 	 * Campaign id.
 	 */
 	public function campaign_id(): int {
