@@ -61,6 +61,11 @@ final class Event_Recorder {
 			return $this->events->exists( $type, $token_hash ) ? self::REPLAY : self::FAILED;
 		}
 
+		// Client-attested native playback facts never increment impression, viewability or click projections.
+		if ( in_array( $type, array( Event_Repository::TYPE_VIDEO_START, Event_Repository::TYPE_VIDEO_COMPLETE ), true ) ) {
+			return self::RECORDED;
+		}
+
 		$is_served = in_array( $type, array( Event_Repository::TYPE_SERVED, Event_Repository::TYPE_IMPRESSION ), true );
 
 		$column = match ( true ) {

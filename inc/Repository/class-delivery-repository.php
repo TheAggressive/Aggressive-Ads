@@ -23,12 +23,13 @@ final class Delivery_Repository {
 	/**
 	 * One creative, only when its exact campaign/placement tuple is live.
 	 *
-	 * @param int $creative_id Creative post id.
-	 * @param int $placement_id Placement post id.
-	 * @param int $campaign_id Expected campaign id.
+	 * @param int  $creative_id Creative post id.
+	 * @param int  $placement_id Placement post id.
+	 * @param int  $campaign_id Expected campaign id.
+	 * @param bool $video_only Require a verified native-video publication.
 	 * @return array{creative_id: int, campaign_id: int, placement_id: int, attachment_id: int, click_url: string, alt_text: string, width: int, height: int}|null
 	 */
-	public function candidate( int $creative_id, int $placement_id, int $campaign_id = 0 ): ?array {
+	public function candidate( int $creative_id, int $placement_id, int $campaign_id = 0, bool $video_only = false ): ?array {
 		if ( $creative_id <= 0 || $placement_id <= 0 || $campaign_id < 0 ) {
 			return null;
 		}
@@ -118,7 +119,8 @@ final class Delivery_Repository {
 		if ( ! is_array( $row ) ) {
 			return null;
 		}
-		if ( 1 === (int) $row['responsive'] && null === ( new Image_Resource_Repository() )->delivery( $row, '' ) ) {
+		$resource = 1 === (int) $row['responsive'] ? ( new Image_Resource_Repository() )->delivery( $row, '' ) : null;
+		if ( ( 1 === (int) $row['responsive'] && null === $resource ) || ( $video_only && ! isset( $resource['media'] ) ) ) {
 			return null;
 		}
 

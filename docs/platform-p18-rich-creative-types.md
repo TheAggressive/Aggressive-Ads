@@ -10,9 +10,10 @@
 
 This defines the phase contract and its acceptance requirements. Responsive
 images are implemented in #374 / PR #378 and described below.
-Constrained static HTML5 is implemented in PR #379 (tracking #375). Tags and
-video remain follow-ups (#376–#377). This is not phase exit evidence; script and
-external modes retain their browser/P27 gates.
+Constrained static HTML5 is implemented in PR #379 (tracking #375). The native
+VAST implementation for #377 is undergoing qualification on
+`feat/native-vast-video`; tags (#376) remain pending. This is not phase exit
+evidence; script and external modes retain their browser/P27 gates.
 
 ### Responsive image implementation
 
@@ -186,6 +187,98 @@ attachment title under publisher authority in both legacy and static-package
 publication. Both writers now store those titles as plain text; original source
 facts remain bound to their reviewed envelope. The tests failed before the fix.
 The script-enabled isolation probe and its STUN finding remain unchanged.
+
+### Native VAST implementation
+
+The staff XML import accepts a deliberately closed VAST 4.3 profile, not general
+VAST conformance. It requires one `Ad/InLine/Creatives/Creative/Linear`, with
+`AdSystem`, `AdTitle`, `AdServingId`, `UniversalAdId` (`idRegistry` required),
+`Duration`, one progressive `MediaFile` and one `Impression`. Only the explicit
+attributes accepted by `Vast_Document` are supported. There are no wrappers,
+pods, extensions, verification, executable resources, macros or URL fetching.
+Unknown elements/attributes and unsupported tracking are refused.
+
+`Impression` must equal this site's native `/aggr/v1/i` REST URL. Optional
+`TrackingEvents` may contain one `start` and one `complete`, each pointing to
+that same URL; other trackers are refused. An optional `VideoClicks/ClickThrough`
+must equal the reviewed destination. Native measurement always uses the signed
+fill identity, never an imported tracker URL. No external tracker is dropped
+silently or contacted. These constraints exclude typical vendor VAST documents.
+
+Media and optional `ClosedCaptionFiles/ClosedCaptionFile` must use their exact
+public Media Library URLs on this site's origin, without credentials, query or
+fragment. Attachment type, read capability, real file containment and current
+site upload root are checked. Offloaded or remote media is unsupported. Imports
+copy the actual media, caption, XML and matching raster fallback into one encrypted
+revision-owned binary source. Approval and copying subsequently use those frozen
+bytes, even if the original attachments change or disappear.
+
+The progressive profile supports ISO MP4 with AVC/H.264 and optional AAC, or
+WebM VP8/VP9 with optional Opus/Vorbis. Fragmented MP4, external data references,
+compressed metadata, linked segments, attachments, encryption and unknown
+container structure are refused before WordPress's getID3 metadata inspection.
+Structural ceilings are depth 12, 16,384 items, 2 MiB aggregate metadata, 64 KiB
+per metadata leaf, 8,192 MP4 sample-table rows and 16 edit-list rows. MP4 major
+brands are `isom`, `iso2`–`iso6`, `mp41`, `mp42`, `avc1`. This preflight bounds
+parser work; it is not a decoder or a general media sanitizer. Intrinsic
+resolution and duration come from actual media, with a maximum 250 ms difference
+from the declaration; display size comes from the exact-ratio fallback and the
+placement. Any audio requires captions conservatively. Captions are plain UTF-8
+WebVTT, at most 64 KiB/512 cues, with explicit language and timestamps within the
+media duration; markup, style, regions and cue settings are unsupported.
+
+Version-3 source/receipt metadata reuses schema 35 without a DDL migration or
+historical `kind=video` conversion. Publication reinspects the source and records
+real poster, media, optional VTT and inert XML JSON attachments under the existing
+site/revision lock and approval proof. Partial failure compensates new resources;
+retry preserves the source. There is no parallel approval, assignment or tenant
+authority. The entire upload/publication has the shared five-second/64 MiB
+additional peak work ceiling, including in-memory media. The 20 MiB media cap
+therefore does not imply a 20 MiB process limit.
+
+The public descriptor contains bounded URLs, lengths, hashes, intrinsic duration
+and display dimensions. It contains no XML or media body. The raster is painted
+and measured first. **Load video** explicitly fetches same-origin resources with
+no credentials/referrer or redirects, verifies actual length and SHA-256, then
+provides Blob URLs to accessible native controls. Playback requires user action;
+there is no autoplay. Four-second startup/stall deadlines return the same raster
+and focus. Teardown aborts work and revokes resources. Reduced motion retains the
+poster without media requests. A separate advertiser link avoids putting native
+controls inside an anchor. Private preview uses only inline data under the
+existing empty sandbox and adds no events or external requests.
+
+`native_vid_start` and `native_vid_end` are separately named, client-attested
+playback facts. They fit the existing 16-character event column and require a
+currently authorized native-video token. Reordering compensates served/start
+parents idempotently; `(token_hash,event)` deduplicates all facts. Poster-to-video
+playback adds no second impression and does not increment commercial clicks.
+These facts do not establish independently verified viewing or billing evidence.
+
+Guard-removal runs confirmed failures when staff review authority, native-video
+token identity, MP4 sample-description counts and the browser media checksum
+were removed. The checksum regression uses changed bytes of the same length,
+so a byte-count failure cannot mask its claim. Each production file was restored
+byte-for-byte afterward. A campaign-renewal regression also failed while the
+existing copier omitted video facts, and passed after transferring them through
+`record_upload`; the copied source requires a new review. The real browser flow also reproduced a fresh REST
+publication fatal error when the core file API had not been loaded; temporary
+staging now loads its own WordPress dependency. A real 20 MiB preview exposed
+excessive data-URL processing copies; the response now sanitizes the finite MIME
+prefix, appends delimiter-free base64 and releases its intermediate buffers.
+The boundary regression covers preview as well as upload/publication.
+
+Qualification is tracked in #377. The regression suites exercise real import,
+publication, failure/retry, overlapping source writers, independent database
+claims, the actual 20 MiB boundary, multisite resource denial and single/batch
+fill through 500 eligible candidates under the existing 12/4/8 query limits,
+1 MiB cache item and 16 KiB response limits. Chromium/WebKit share real portal,
+review and native-control cases with form JavaScript enabled/disabled. Keyboard
+playback tabs into the native play control before pressing Space; the outer
+video element is not the play control in every engine. Automated
+checks do not replace the manual assistive-technology record or deployment
+qualification in #388. Disable affected campaigns/assignments and invalidate
+fill caches before rolling back to code that refuses version-3 records; retain
+all reviewed resources and history as described in the runbook.
 
 ## Outcome and scope
 

@@ -502,6 +502,22 @@ version-2 source/projection rows. A browser that cannot prepare the compiled
 content within four seconds uses its reviewed raster with the same measurement
 identity; reduced motion does so without fetching the envelope.
 
+Native video shares the source lock, schema 35 projection and publication
+recovery. Site Health checks availability of DOM, core media inspection and the
+actual assignment schema; it does not inspect every media file or certify a
+publisher host. `aggr_video_unavailable` means those prerequisites need repair;
+`aggr_video_invalid` means the closed [native profile](platform-p18-rich-creative-types.md)
+was refused. Correct the input rather than relaxing parser or tracker guards.
+Original URLs must be public local Media Library attachments at import; later
+review/copy uses frozen resources. Include the poster, media, optional VTT and
+inert XML JSON in backups/CDN preservation. All approved resource bytes are
+public. Do not replace files in place or decode XML into an executable page.
+A missing/tampered resource returns to the reviewed poster; replace and review
+the creative or restore exact bytes. Pause affected assignments/campaigns and
+invalidate fill caches before rollback to code without version-3 support; keep
+source/receipt/history and schema markers. A reduced-motion user receives only
+the poster. Playback facts are client-attested and are not commercial totals.
+
 Before rolling back to code without image-set support, pause affected campaigns
 and invalidate their fill caches. Preserve source/receipt metadata, attachments,
 history and counters. A retained base attachment gives older code its legacy

@@ -66,6 +66,11 @@ final class Assignment_Health implements Service {
 			'test'  => array( $this, 'static_html5' ),
 		);
 
+		$tests['direct']['aggr_native_video'] = array(
+			'label' => __( 'Native video import', 'aggressive-ads' ),
+			'test'  => array( $this, 'native_video' ),
+		);
+
 		return $tests;
 	}
 
@@ -84,6 +89,23 @@ final class Assignment_Health implements Service {
 				: __( 'Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, plus the completed image eligibility schema. Existing image delivery remains available. See the plugin runbook.', 'aggressive-ads' )
 		);
 		$result['test'] = 'aggr_static_html5';
+		return $result;
+	}
+
+	/**
+	 * Report import readiness without claiming every published video is intact.
+	 *
+	 * @return array<string,mixed> Site Health result.
+	 */
+	public function native_video(): array {
+		$ready          = \Aggressive\Ads\Workflow\Video_Handler::available();
+		$result         = $this->result(
+			$ready ? 'good' : 'recommended',
+			$ready ? __( 'Native video import is available', 'aggressive-ads' ) : __( 'Native video import is unavailable', 'aggressive-ads' ),
+			$ready ? __( 'Staff may import the bounded native VAST profile from local public media. External media and trackers remain unavailable. This check does not inspect every published resource.', 'aggressive-ads' )
+			: __( 'Native video import is unavailable. Check the XML parser, WordPress media files and database upgrade.', 'aggressive-ads' )
+		);
+		$result['test'] = 'aggr_native_video';
 		return $result;
 	}
 

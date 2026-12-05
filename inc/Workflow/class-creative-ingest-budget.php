@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Workflow;
 
 /** A valid input must also finish within the documented ingest budget. */
-final class Html5_Budget {
+final class Creative_Ingest_Budget {
 
 	/**
 	 * Monotonic start of the whole ingest.
@@ -25,7 +25,7 @@ final class Html5_Budget {
 	 */
 	private readonly int $memory;
 
-	/** Start before the first archive read. */
+	/** Start before reading or inspecting any format resources. */
 	public function __construct() {
 		$this->started = hrtime( true );
 		$this->memory  = memory_get_usage( true );
@@ -40,7 +40,7 @@ final class Html5_Budget {
 	 */
 	public function check(): void {
 		if ( hrtime( true ) - $this->started > 5_000_000_000 || memory_get_peak_usage( true ) - $this->memory > 67108864 ) {
-			throw new \RuntimeException( 'aggr_html5_budget' );
+			throw new \RuntimeException( 'aggr_creative_ingest_budget' );
 		}
 	}
 }

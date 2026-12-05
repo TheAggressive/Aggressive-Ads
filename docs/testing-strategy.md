@@ -693,3 +693,19 @@ resolves a path only by stripping `WP_PLUGIN_DIR` — the bootstrap loads this
 plugin straight from the checkout rather than through
 `wp_register_plugin_realpath()`, so a symlink into `wp-content/plugins` does not
 help and five tests die with "Plugin file does not exist".
+
+Native VAST profile coverage lives in `VastDocumentTest`, `VideoContainerTest`,
+`NativeVideoTest`, `NativeVideoSiteTest` and the shared `native-video-cases.ts`
+Chromium/WebKit flow. Original synthetic MP4/WebM fixtures and generation
+provenance are checked in; FFmpeg is not a test/runtime dependency. Workflow
+cases use real source/publication writers, actual 20 MiB bytes, failure/retry,
+competing source writers and an independent database publication claim. Browser
+cases import/review/publish instead of seeding readiness. Their no-external-call
+assertion covers the tested native flow, not arbitrary script isolation or a
+hosting-security assessment. Manual AT/deployment evidence remains separate.
+
+`bulk-notes.test.ts` exercises the actual persisted-note writer and both module
+entry points with upload evaluated before save. The notice renderer owns
+consumption only after its listener is registered, so asynchronous entry-module
+order cannot lose a bulk-upload refusal/unused-file notice. The regression failed
+before moving the reader from upload to save; its browser assertion stays intact.

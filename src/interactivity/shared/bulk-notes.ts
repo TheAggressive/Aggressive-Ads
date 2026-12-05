@@ -1,10 +1,9 @@
 /**
  * What the drop zone has to say after the page it uploaded from is gone.
  *
- * Bundled into `@aggr/upload` with the zone. Split from it because this half
- * has one job the zone does not — surviving a page load — and nothing of the
- * zone's state: it takes notes, keeps them per campaign page, and raises them
- * as toasts on the page that loads.
+ * The upload module stores notes per campaign page. The save module consumes
+ * them after its toast renderer is listening; neither entry module can assume
+ * the other has finished loading.
  */
 
 /**
@@ -30,7 +29,7 @@ export interface Note {
  *
  * The upload replaces the page, and the rows that said which files were not
  * used went with it. Raised as the portal's own toasts, drawn by the save
- * module, after every module has run so its listener is there to hear it.
+ * module. Its renderer calls this only after registering the toast listener.
  */
 export function showCarriedNotes(): void {
 	let notes: Note[] = [];

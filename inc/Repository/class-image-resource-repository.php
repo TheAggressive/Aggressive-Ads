@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Repository;
 
 use Aggressive\Ads\Domain\Image_Set;
 use Aggressive\Ads\Domain\Html5_Profile;
+use Aggressive\Ads\Domain\Video_Profile;
 
 /** The source snapshot is authoritative; legacy file fields remain a rollback projection. */
 final class Image_Resource_Repository {
@@ -44,7 +45,7 @@ final class Image_Resource_Repository {
 	 */
 	private static function decode_source( string $raw ): array|false {
 		$value = json_decode( $raw, true, 12 );
-		if ( ! is_array( $value ) || ! in_array( $value['version'] ?? null, array( 1, 2 ), true ) || ( 2 === $value['version'] ? 4 : 3 ) !== count( $value ) || ! Image_Set::valid( $value['manifest'] ?? null ) || ! is_array( $value['upload'] ?? null ) || 8 !== count( $value['upload'] ) ) {
+		if ( ! is_array( $value ) || ! in_array( $value['version'] ?? null, array( 1, 2, 3 ), true ) || ( 1 !== $value['version'] ? 4 : 3 ) !== count( $value ) || ! Image_Set::valid( $value['manifest'] ?? null ) || ! is_array( $value['upload'] ?? null ) || 8 !== count( $value['upload'] ) ) {
 			return false;
 		}
 		$upload = $value['upload'];
@@ -58,14 +59,17 @@ final class Image_Resource_Repository {
 				return false;
 			}
 		}
-		if ( 1 !== preg_match( '/\A[0-9a-f]{64}\z/', $upload['sha256'] ) || $upload['bytes'] > ( 2 === $value['version'] ? Html5_Profile::MAX_ARTIFACT : Image_Set::MAX_ENCODED_BYTES ) ) {
+		if ( 1 !== preg_match( '/\A[0-9a-f]{64}\z/', $upload['sha256'] ) || $upload['bytes'] > ( 3 === $value['version'] ? Video_Profile::MAX_ARTIFACT : ( 2 === $value['version'] ? Html5_Profile::MAX_ARTIFACT : Image_Set::MAX_ENCODED_BYTES ) ) ) {
 			return false;
 		}
 		if ( 2 === $value['version'] && ( ! Html5_Profile::valid( $value['html5'] ?? null ) || Html5_Profile::MIME !== $upload['mime'] || Image_Set::fingerprint( $value['manifest'] ) !== $value['html5']['fallback_hash'] || 1 !== count( $value['manifest']['resources'] ) ) ) {
 			return false;
 		}
+		if ( 3 === $value['version'] && ( ! is_array( $value['video'] ?? null ) || ! Video_Profile::fits( $value['video'], $value['manifest'] ) || Video_Profile::MIME !== $upload['mime'] ) ) {
+			return false;
+		}
 		$base = $value['manifest']['resources'][ $value['manifest']['base'] ];
-		if ( $upload['width'] !== $base['width'] || $upload['height'] !== $base['height'] || ( 2 === $value['version'] ? Html5_Profile::MIME !== $upload['mime'] : ( count( $value['manifest']['resources'] ) > 1 ? Image_Set::MIME !== $upload['mime'] : $base['mime'] !== $upload['mime'] ) ) ) {
+		if ( $upload['width'] !== $base['width'] || $upload['height'] !== $base['height'] || ( 1 !== $value['version'] ? ( 3 === $value['version'] ? Video_Profile::MIME : Html5_Profile::MIME ) !== $upload['mime'] : ( count( $value['manifest']['resources'] ) > 1 ? Image_Set::MIME !== $upload['mime'] : $base['mime'] !== $upload['mime'] ) ) ) {
 			return false;
 		}
 		return $value;
@@ -109,7 +113,11 @@ final class Image_Resource_Repository {
 			if ( null !== $html5 && ( ! Html5_Profile::valid( $html5 ) || null === $manifest || Html5_Profile::MIME !== $upload['mime'] || Image_Set::fingerprint( $manifest ) !== $html5['fallback_hash'] ) ) {
 				return false;
 			}
-			$kind     = null !== $html5 ? 'html5' : 'image';
+			$video = $upload['video'] ?? null;
+			if ( null !== $video && ( null !== $html5 || ! is_array( $video ) || null === $manifest || ! Video_Profile::fits( $video, $manifest ) || Video_Profile::MIME !== $upload['mime'] ) ) {
+				return false;
+			}
+			$kind     = null !== $video ? 'video' : ( null !== $html5 ? 'html5' : 'image' );
 			$old_kind = get_post_meta( $id, Creative_Repository::META_KIND, true );
 			$columns  = self::file_columns();
 			$previous = array();
@@ -131,12 +139,15 @@ final class Image_Resource_Repository {
 			}
 			if ( $good && null !== $manifest ) {
 				$source = array(
-					'version'  => null !== $html5 ? 2 : 1,
+					'version'  => null !== $video ? 3 : ( null !== $html5 ? 2 : 1 ),
 					'manifest' => $manifest,
 					'upload'   => array_intersect_key( $upload, $columns ),
 				);
 				if ( null !== $html5 ) {
 					$source['html5'] = $html5;
+				}
+				if ( null !== $video ) {
+					$source['video'] = $video;
 				}
 				$json = wp_json_encode( $source );
 				if ( false !== $json ) {
@@ -196,7 +207,7 @@ final class Image_Resource_Repository {
 				return null;
 			}
 		}
-		if ( 2 === $source['version'] && ! self::html5_receipt( $source, $value ) ) {
+		if ( ( 2 === $source['version'] && ! self::html5_receipt( $source, $value ) ) || ( 3 === $source['version'] && ! self::video_receipt( $source, $value ) ) ) {
 			return null;
 		}
 		$base = $source['manifest']['base'];
@@ -280,10 +291,11 @@ final class Image_Resource_Repository {
 		}
 		$source  = self::decode_source( $map[ Creative_Repository::META_IMAGE_SOURCE ] );
 		$receipt = json_decode( $map[ Creative_Repository::META_IMAGE_PUBLICATION ], true, 12 );
-		if ( false === $source || ! is_array( $receipt ) || ( 2 === $source['version'] ? 'html5' : 'image' ) !== $map[ Creative_Repository::META_KIND ]
+		if ( false === $source || ! is_array( $receipt ) || ( 3 === $source['version'] ? 'video' : ( 2 === $source['version'] ? 'html5' : 'image' ) ) !== $map[ Creative_Repository::META_KIND ]
 			|| 1 !== ( $receipt['version'] ?? null ) || get_current_blog_id() !== ( $receipt['site_id'] ?? null )
 			|| ( $receipt['source_hash'] ?? null ) !== $source['upload']['sha256'] || Image_Set::fingerprint( $source['manifest'] ) !== ( $receipt['manifest_hash'] ?? null )
 			|| ( 2 === $source['version'] && ! self::html5_receipt( $source, $receipt ) )
+			|| ( 3 === $source['version'] && ! self::video_receipt( $source, $receipt ) )
 			|| ( isset( $row['image_version'] ) && (int) $row['image_version'] !== $source['version'] )
 			|| ( isset( $row['image_hash'] ) && $row['image_hash'] !== $receipt['manifest_hash'] ) ) {
 			return null;
@@ -328,6 +340,17 @@ final class Image_Resource_Repository {
 			$result['document']     = trailingslashit( $uploads['baseurl'] ) . $receipt['html5']['file'];
 			$result['documentHash'] = $source['html5']['document']['sha256'];
 		}
+		if ( 3 === $source['version'] ) {
+			$result['media']           = trailingslashit( $uploads['baseurl'] ) . $receipt['video']['media']['file'];
+			$result['mediaMime']       = $source['video']['media']['mime'];
+			$result['mediaHash']       = $source['video']['media']['sha256'];
+			$result['mediaBytes']      = $source['video']['media']['bytes'];
+			$result['durationMs']      = $source['video']['media']['duration_ms'];
+			$result['captions']        = null === $receipt['video']['captions'] ? '' : trailingslashit( $uploads['baseurl'] ) . $receipt['video']['captions']['file'];
+			$result['captionHash']     = $source['video']['captions']['sha256'];
+			$result['captionBytes']    = $source['video']['captions']['bytes'];
+			$result['captionLanguage'] = $source['video']['language'];
+		}
 		return $result;
 	}
 
@@ -370,7 +393,7 @@ final class Image_Resource_Repository {
 	 */
 	private static function digest( int $id, array $receipt, string $url, string $alt ): string {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Review fingerprints must refuse invalid UTF-8 rather than normalize it into different reviewed text.
-		$json = json_encode( array( $id, get_current_blog_id(), $receipt['campaign_id'] ?? 0, $receipt['org_id'] ?? 0, $receipt['placement_id'] ?? 0, $receipt['source_hash'] ?? '', $receipt['manifest_hash'] ?? '', $receipt['resources'] ?? array(), $url, $alt, ...( isset( $receipt['html5'] ) ? array( $receipt['html5'] ) : array() ) ), JSON_UNESCAPED_SLASHES );
+		$json = json_encode( array( $id, get_current_blog_id(), $receipt['campaign_id'] ?? 0, $receipt['org_id'] ?? 0, $receipt['placement_id'] ?? 0, $receipt['source_hash'] ?? '', $receipt['manifest_hash'] ?? '', $receipt['resources'] ?? array(), $url, $alt, ...( isset( $receipt['html5'] ) ? array( $receipt['html5'] ) : array() ), ...( isset( $receipt['video'] ) ? array( $receipt['video'] ) : array() ) ), JSON_UNESCAPED_SLASHES );
 		return false === $json ? '' : hash( 'sha256', $json );
 	}
 
@@ -385,6 +408,34 @@ final class Image_Resource_Repository {
 		return is_array( $row ) && count( $row ) === 4 && is_int( $row['attachment_id'] ?? null ) && $row['attachment_id'] > 0
 			&& is_string( $row['file'] ?? null ) && 1 === preg_match( '#\A[a-zA-Z0-9_/-]+\.json\z#', $row['file'] ) && ! str_contains( $row['file'], '..' )
 			&& ( $row['sha256'] ?? null ) === $source['upload']['sha256'] && ( $row['manifest_hash'] ?? null ) === Html5_Profile::fingerprint( $source['html5'] );
+	}
+
+	/**
+	 * Bind all native-video resources to their inspected manifest.
+	 *
+	 * @param array<string,mixed> $source Current source.
+	 * @param array<string,mixed> $receipt Publication receipt.
+	 */
+	private static function video_receipt( array $source, array $receipt ): bool {
+		$video = $receipt['video'] ?? null;
+		if ( ! is_array( $video ) || count( $video ) !== 4 || ( $video['manifest_hash'] ?? null ) !== Video_Profile::fingerprint( $source['video'] ) ) {
+			return false;
+		}
+		foreach ( array( 'media', 'captions', 'metadata' ) as $key ) {
+			$row = $video[ $key ] ?? null;
+			if ( 'captions' === $key && 0 === $source['video']['captions']['bytes'] ) {
+				if ( null !== $row ) {
+					return false; }
+				continue;
+			}
+			$extension = 'media' === $key ? ( 'video/mp4' === $source['video']['media']['mime'] ? 'mp4' : 'webm' ) : ( 'captions' === $key ? 'vtt' : 'json' );
+			if ( ! is_array( $row ) || count( $row ) !== 3 || ! is_int( $row['attachment_id'] ?? null ) || $row['attachment_id'] <= 0 || ! is_string( $row['file'] ?? null )
+				|| 1 !== preg_match( '#\A[a-zA-Z0-9_/-]+\.' . $extension . '\z#', $row['file'] ) || str_contains( $row['file'], '..' )
+				|| ! is_string( $row['sha256'] ?? null ) || 1 !== preg_match( '/\A[0-9a-f]{64}\z/', $row['sha256'] )
+				|| ( 'metadata' !== $key && $row['sha256'] !== $source['video'][ $key ]['sha256'] ) ) {
+				return false; }
+		}
+		return true;
 	}
 
 	/**

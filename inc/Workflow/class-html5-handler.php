@@ -43,7 +43,7 @@ final class Html5_Handler {
 		if ( ! \Aggressive\Ads\Support\Html5_Runtime::available() || ! ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available() ) {
 			return new \WP_Error( 'aggr_html5_unavailable', __( 'Static HTML5 delivery is unavailable. Ask the publisher to check the runtime and database upgrade.', 'aggressive-ads' ), array( 'status' => 503 ) );
 		}
-		$budget = new Html5_Budget();
+		$budget = new Creative_Ingest_Budget();
 		$limit  = Upload_Rules::resolve_max_bytes( $max_bytes );
 		if ( ! is_string( $file['tmp_name'] ?? null ) || ! is_string( $file['name'] ?? null ) || strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) !== 'zip'
 			|| ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) !== UPLOAD_ERR_OK || ! is_array( $file['fallback'] ?? null ) || ! empty( $file['renditions'] ) ) {

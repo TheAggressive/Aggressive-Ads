@@ -21,12 +21,12 @@ final class Html5_Compiler {
 	/**
 	 * All local raster members have already passed the shared raster inspector.
 	 *
-	 * @param array<string,string> $files Inspected archive members.
-	 * @param array<string,string> $images Local member => verified data image URI.
-	 * @param Html5_Budget         $budget Entire ingest budget.
+	 * @param array<string,string>   $files Inspected archive members.
+	 * @param array<string,string>   $images Local member => verified data image URI.
+	 * @param Creative_Ingest_Budget $budget Entire ingest budget.
 	 * @throws \RuntimeException Unsupported input or exceeded work budget.
 	 */
-	public function compile( array $files, array $images, Html5_Budget $budget ): string {
+	public function compile( array $files, array $images, Creative_Ingest_Budget $budget ): string {
 		if ( ! class_exists( \Dom\HTMLDocument::class ) ) {
 			throw new \RuntimeException( 'aggr_html5_unavailable' );
 		}
@@ -63,15 +63,15 @@ final class Html5_Compiler {
 	/**
 	 * Build output only from known HTML-namespace nodes and individual safe attributes.
 	 *
-	 * @param \Dom\Node|null       $node Parsed input node.
-	 * @param array<string,string> $files Inspected members.
-	 * @param array<string,string> $images Verified raster URIs.
-	 * @param Html5_Budget         $budget Entire ingest budget.
-	 * @param int                  $count Visited nodes.
-	 * @param int                  $depth Current nesting.
+	 * @param \Dom\Node|null         $node Parsed input node.
+	 * @param array<string,string>   $files Inspected members.
+	 * @param array<string,string>   $images Verified raster URIs.
+	 * @param Creative_Ingest_Budget $budget Entire ingest budget.
+	 * @param int                    $count Visited nodes.
+	 * @param int                    $depth Current nesting.
 	 * @throws \RuntimeException Unsupported input or exceeded work budget.
 	 */
-	private function node( ?\Dom\Node $node, array $files, array $images, Html5_Budget $budget, int &$count, int $depth ): string {
+	private function node( ?\Dom\Node $node, array $files, array $images, Creative_Ingest_Budget $budget, int &$count, int $depth ): string {
 		$budget->check();
 		if ( null === $node || ++$count > Html5_Profile::MAX_NODES || $depth > Html5_Profile::MAX_DEPTH ) {
 			throw new \RuntimeException( 'aggr_html5_document' );

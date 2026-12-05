@@ -23,7 +23,7 @@ export function staticHtml5Cases(): void {
 			);
 			await expect( form ).toBeVisible();
 			await expect(
-				form.getByLabel( 'HTML5 raster fallback', { exact: true } )
+				form.getByLabel( 'Raster fallback', { exact: true } )
 			).toBeVisible();
 			const refused = await context.request.post(
 				'/wp-admin/admin-post.php',
@@ -95,7 +95,7 @@ export function staticHtml5Cases(): void {
 					buffer: Buffer.from( fixture.archive, 'base64' ),
 				} );
 			await form
-				.getByLabel( 'HTML5 raster fallback', { exact: true } )
+				.getByLabel( 'Raster fallback', { exact: true } )
 				.setInputFiles( {
 					name: 'fallback.png',
 					mimeType: 'image/png',

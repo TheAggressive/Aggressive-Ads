@@ -21,6 +21,7 @@ import { store } from '@wordpress/interactivity';
 import { endpointOf } from '@aggr/helpers';
 import { navigateSameOrigin } from '../admin/shared/navigate';
 import { initProposedTitle } from './shared/propose-title';
+import { showCarriedNotes } from './shared/bulk-notes';
 
 type ToastLevel = 'success' | 'error' | 'warning' | 'info';
 
@@ -548,3 +549,6 @@ document.addEventListener( 'aggr:toast', ( event ) => {
 		);
 	}
 } );
+
+// Consume carried notices only after their renderer is listening, regardless of entry-module load order.
+showCarriedNotes();
