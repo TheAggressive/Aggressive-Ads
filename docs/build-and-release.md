@@ -241,9 +241,9 @@ island. The view script fills after paint; it does not count.
 single top-level `aggressive-ads/` folder, applies the package exclusions,
 stamps the requested version into the staged plugin header and `AGGR_VERSION`,
 normalizes archive metadata, then writes a ZIP with a SHA-256 sidecar. The
-checkout is never rewritten. Pull-request and local rehearsals use the
-synchronized checked-in version; trusted release runs always supply Semantic
-Release's planned version.
+checkout is never rewritten. `ci:package` uses `0.0.0` for non-publishing
+rehearsals unless `AGGR_RELEASE_VERSION` supplies a planned stable version.
+Trusted release runs supply Semantic Release's planned version.
 
 `ci:package` builds the archive twice and requires identical digests. This
 detects timestamp, traversal-order, or generated-file nondeterminism before a
@@ -390,9 +390,7 @@ before the thing it guards resolves itself is not enforcement, it is noise.
 
 ### The self-updater is off on a checkout
 
-A development install is *always* behind the newest release, because the
-checked-in version is only bumped by hand — so it is always offered an update.
-Installing that update would delete the checkout: `Plugin_Upgrader` clears the
+Installing a release update over a development checkout would delete it: `Plugin_Upgrader` clears the
 destination directory and unpacks the release ZIP over it, and the ZIP is built
 from an allowlist that contains no `.git`, `src`, `bin` or `tests`. Uncommitted
 work and history go with it.
@@ -427,67 +425,15 @@ When publishing is requested, the pipeline packages, tags and publishes on that
 run. Nothing is written back to the repository during it, so there is no second
 pass and no credential beyond the run's own `GITHUB_TOKEN`.
 
-### Why the version is not committed
+### Accepted release artifacts
 
-This was built the other way first, and the reversal is worth recording because
-the original design looked more correct and was not.
-
-Synchronizing the version into `master` meant a bot opening a pull request
-against a branch that requires signed commits, reviewed pull requests, and
-passing checks. GitHub will not let its own token do that unattended: it holds
-workflow runs on bot-authored pull requests at `action_required` until a human
-approves them, and it suppresses the push event when their merge lands. So a
-release stalled twice, and both stalls looked exactly like a pull request that
-was still running. v1.1.0 sat blocked for two hours with every check green.
-
-Each fix worked and each added a moving part — an API-created commit so GitHub
-would sign it, a separate credential so the pull request was not bot-authored, a
-GitHub App so that credential did not expire, guards to make the remaining
-manual steps loud. All of it existed to get a version number onto a protected
-branch.
-
-The version does not need to be there. `package.sh` already stamped the staged
-tree, so the published artifact was always correct; the commit only made the
-repository agree with the tag. Removing it removes the pull request, the
-credential, the App, the approval gate, the suppressed push event, and the
-guards written for them, and `master` keeps every protection because nothing but
-a person's pull request ever lands on it.
-
-The tag is the version. A checkout is not a release and now says so.
-
-### What this costs
-
-`0.0.0-development` is what the repository reads, everywhere, forever.
-`bin/ci/check-version-contract.mjs` fails the build if any declaration says
-otherwise — including a tree where every file was bumped together, which agrees
-with itself and is still not a release.
-
-Two consequences worth knowing:
-
-- **A development install reports `0.0.0-development`.** The updater compares
-  against the *installed* header, which is the stamped version for anything
-  installed from a release, so this only affects a checkout — where it correctly
-  reads as older than every published build.
-- **README ships.** It is stamped in the staged tree alongside the plugin header,
-  the `AGGR_VERSION` constant and the block manifest, and `package.sh` verifies
-  all four applied before archiving. It is the one stamped file that is
-  documentation rather than code, which makes it the easiest to forget.
-
-The same approach runs in the Aggressive Apparel theme, where `style.css` in the
-repository trails the published release by design.
-
-The `package` job receives the planned version only on a trusted master push.
-After every quality lane succeeds, `semantic-release` creates the tag and a
-private draft containing these exact accepted assets:
-
-- `aggressive-ads-{version}.zip`
-- `aggressive-ads-{version}.zip.sha256`
-
-The publishing job attests the ZIP. `bin/release/publish.sh` then reconciles the
-Semantic Release draft, downloads both assets again, compares them byte for
-byte with the accepted CI build, verifies the SHA-256 sidecar and provenance,
-and only then publishes the draft. A failed release stays invisible to the
-updater. Published release assets are treated as immutable.
+When publishing is explicitly requested, the pipeline plans the version, builds
+and verifies the package, and installs that exact ZIP in a separate disposable
+WordPress environment. Release jobs consume those accepted assets rather than
+rebuilding them. Semantic Release creates a draft with the ZIP and SHA-256
+sidecar; the publishing script attests the ZIP, downloads both assets again,
+compares them with the accepted build and verifies provenance before publishing.
+A failed release stays invisible to the updater. Published assets are immutable.
 
 The artifact invariant is:
 
@@ -553,3 +499,31 @@ but never checks out pull-request code. It re-verifies bot authorship, refuses
 major or unrecognized updates, refreshes stale branches, and registers squash
 auto-merge only after every reported check is green. Branch rules remain the
 final independent enforcement layer.
+
+
+## Stable upgrade and artifact acceptance
+
+Every code change with a successfully verified package runs `ci:artifact`.
+`CI Summary` requires this lane; prose-only and version-sync changes retain
+only their existing explicit skip policy. Running acceptance grants no publishing
+authority, and the separate release job still requires an explicit trusted
+master publishing request.
+
+The artifact runner pins the checksum-verified v1.5.0 ZIP (schema 17), installs
+it in its isolated Compose project and runs `tests/php/Fixtures/release-upgrade.php`
+to create representative data through the release's real writers. It then
+installs the candidate ZIP and checks identity, old metadata, public/private
+artwork, pending revisions, historical counters, advertiser/staff authority and
+single/batch native fill. It adds opt-in report preferences and a staff inventory
+reservation with current writers, reinstalls the candidate and checks those
+records survive. These features did not exist in v1.5.0; the two steps must not
+be presented as historical v1.5.0 data.
+
+Update the pinned baseline version/checksum and its fixture contract deliberately
+after a stable release.
+The older schema-13 compatibility suite remains separate from this actual
+published-artifact upgrade. Production rollback still follows the backup and
+restore procedure in the [runbook](runbook.md), including its uninstall warning.
+
+Current candidate evidence and remaining deployment requirements are recorded in
+[release readiness](release-readiness.md).

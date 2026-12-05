@@ -29,6 +29,7 @@ Then, as needed:
 | [load-and-soak-testing.md](load-and-soak-testing.md) | Phase 11 HTTP capacity criteria, environment contract and durability evidence |
 | [testing-strategy.md](testing-strategy.md) | Five suites, two PHPUnit configs, and why |
 | [build-and-release.md](build-and-release.md) | CI lanes, packaging policy, semantic-release |
+| [release-readiness.md](release-readiness.md) | Stabilization findings, candidate evidence and outstanding deployment qualification |
 | [accessibility.md](accessibility.md) | WCAG target, dialog contract, creative alt text |
 | [i18n.md](i18n.md) | Text domain, POT drift gate, the plugin-vs-theme `.mo` naming trap |
 | [known-issues.md](known-issues.md) | Live list of things that are true and annoying |
