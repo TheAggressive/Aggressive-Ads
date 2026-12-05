@@ -1,33 +1,11 @@
 /**
- * The product version declarations, and the rule that they are never real.
+ * Version declarations and release stamping.
  *
- * The checkout does not carry the released version. `package.sh` stamps the
- * planned version into the staged tree at package time, so the bytes that are
- * archived, checksummed, attested and uploaded say the right thing while
- * nothing in the repository is mutated.
- *
- * That is a deliberate reversal. Synchronizing versions into `master` meant a
- * bot opening a pull request against a branch that requires signed commits,
- * reviewed pull requests and passing checks — and GitHub will not let its own
- * token do that unattended. The result was a release that stalled twice on
- * human intervention while every check showed green. Removing the write
- * removes the credential, the pull request, and both stalls, and `master` keeps
- * every protection because nothing but a person's pull request ever lands on
- * it.
- *
- * What a checkout declares is split, matching the Aggressive Apparel theme.
- * `package.json` carries `0.0.0-development`, semantic-release's own marker for
- * a project whose version lives in its tags. Everything WordPress reads — the
- * plugin header, `AGGR_VERSION`, the block manifest — carries the last released
- * version instead, so a development install shows a sensible number in the
- * plugins list rather than a placeholder, and the updater compares against a
- * real one.
- *
- * Those declarations go stale between releases, and that is accepted rather
- * than solved: the theme's `style.css` currently trails its published release
- * by two minors. Nothing reads them at release time — `package.sh` stamps the
- * planned version over all of them — so staleness costs a slightly old number
- * on a development site and nothing else.
+ * package.json carries semantic-release's development marker. WordPress-facing
+ * declarations carry a synchronized stable version; release packaging stamps
+ * the planned version into a staged tree without rewriting the checkout.
+ * Tags and published releases are authoritative. The post-release version-sync
+ * workflow updates the checkout through a protected pull request.
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -35,7 +13,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 /**
- * What every checked-in declaration must say.
+ * The development marker used only by package.json.
  *
  * `0.0.0-development` is semantic-release's own convention for a repository
  * whose version lives in its tags, and it sorts below every real release, so

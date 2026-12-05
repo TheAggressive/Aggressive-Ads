@@ -284,7 +284,7 @@ final class ReadRoutesTest extends WP_UnitTestCase {
 		);
 		update_post_meta( $placement, Placement_Repository::META_IS_ACTIVE, 1 );
 		update_post_meta( $placement, Placement_Repository::META_SIZE, '728x90' );
-		update_post_meta( $placement, Placement_Repository::META_ADGROUP_TERM, 99 );
+		update_post_meta( $placement, '_aggr_adgroup_term_id', 99 );
 
 		wp_set_current_user( $this->owner );
 
@@ -482,7 +482,7 @@ final class ReadRoutesTest extends WP_UnitTestCase {
 		);
 		update_post_meta( $placement, Placement_Repository::META_IS_ACTIVE, 1 );
 		update_post_meta( $placement, Placement_Repository::META_SIZE, '728x90' );
-		update_post_meta( $placement, Placement_Repository::META_ADGROUP_TERM, 9876 );
+		update_post_meta( $placement, '_aggr_adgroup_term_id', 9876 );
 
 		$package = (int) self::factory()->post->create(
 			array(

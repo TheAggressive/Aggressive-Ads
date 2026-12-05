@@ -24,10 +24,11 @@ export const QUALITY_LANES = Object.freeze( [
 	'BUILD',
 	'E2E',
 	'PACKAGE',
+	'ARTIFACT',
 ] );
 
 /**
- * The three a version string or a Markdown edit cannot affect.
+ * The installation lanes a version-only or Markdown edit cannot affect.
  *
  * Skipping these is a deliberate saving, not a gap: running a browser suite
  * against a version bump was never coverage.
@@ -36,6 +37,7 @@ export const SKIPPABLE_LANES = Object.freeze( [
 	'WORDPRESS',
 	'E2E',
 	'PACKAGE',
+	'ARTIFACT',
 ] );
 
 /**

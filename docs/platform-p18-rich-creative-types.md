@@ -3,14 +3,14 @@
 ## Status
 
 - Phase: **P18 — Rich creative types**; tracking: #262.
-- Roadmap state: `[ ]`; definition tracked in #372.
+- Roadmap state: `[~]`; definition merged in #373.
 - Source audit: 2026-11-13, against `6daf745` (PR #371).
 - Authority: the supported runtime matrix and verification lanes in
   [build and release](build-and-release.md), including Chromium and WebKit.
 
 This defines the phase contract and its acceptance requirements. Responsive
-image implementation is tracked in #374 and described below.
-Static HTML5 is implemented by #375 as the constrained profile below. Tags and
+images are implemented in #374 / PR #378 and described below.
+Constrained static HTML5 is implemented in PR #379 (tracking #375). Tags and
 video remain follow-ups (#376–#377). This is not phase exit evidence; script and
 external modes retain their browser/P27 gates.
 
