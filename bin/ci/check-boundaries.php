@@ -83,7 +83,7 @@ const ADSANITY_PREFIXES = array( 'adsanity_', 'ADSANITY_', 'AdSanity_', 'META_AD
 /**
  * AdSanity's data, as string literals.
  */
-const ADSANITY_LITERALS = array( 'ad-group', '_url', '_size', '_start_date', '_end_date', 'ad_src', '_aggr_adsanity_ad_id' );
+const ADSANITY_LITERALS = array( 'ad-group', '_url', '_size', '_start_date', '_end_date', 'ad_src', '_aggr_adsanity_ad_id', '_aggr_adgroup_term_id' );
 
 /**
  * WordPress functions the domain layer may not call. Prefix-matched, plus the

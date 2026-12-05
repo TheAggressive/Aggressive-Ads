@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-05T00:40:12+00:00\n"
+"POT-Creation-Date: 2026-12-05T00:47:05+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5567,24 +5567,28 @@ msgstr ""
 "editor."
 
 #: inc/Repository/class-org-access-repository.php:104
-#: inc/Repository/class-org-access-repository.php:181
+#: inc/Repository/class-org-access-repository.php:184
 #: inc/Repository/class-org-repository.php:222
 msgid "Enter a valid organization name."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:211
+#: inc/Repository/class-org-access-repository.php:214
 msgid ""
 "This organization is registered under a different name, so it cannot be "
 "renamed."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:237
+#: inc/Repository/class-org-access-repository.php:240
 msgid "That organization name could not be saved."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:685
+#: inc/Repository/class-org-access-repository.php:696
 msgid "A request for that email is already pending."
 msgstr ""
+
+#: inc/Repository/class-org-access-repository.php:918
+msgid "Organization access is temporarily unavailable. Please try again."
+msgstr "El acceso a la organización no está disponible temporalmente. Inténtalo de nuevo."
 
 #: inc/Repository/class-org-repository.php:155
 msgid "The organization name is not valid."

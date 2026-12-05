@@ -168,3 +168,9 @@ The audit command ignores only `GHSA-xcpc-8h2w-3j85`, after that source check
 passes. It does not use `--ignore-unfixable`, so every unrelated advisory still
 fails CI. Remove the patch and exception once WordPress tooling resolves a
 published fixed release.
+
+Organization lookup keys are created only from a non-empty string read back
+from the durable plugin-owned option. Unavailable or malformed storage refuses
+identity and invitation writes; reindexing stops so the upgrader can retry.
+No request-local random fallback may be committed as an identity key. This
+preserves the existing atomic Options API initialization and auth-salt separation.

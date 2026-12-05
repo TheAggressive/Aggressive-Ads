@@ -323,6 +323,7 @@ for ( const code of [
 	'<?php const META_ADSANITY_ID = "legacy";',
 	'<?php const PUBLISH_TO_ADSANITY = "aggr_publish";',
 	'<?php $key = "_aggr_adsanity_ad_id";',
+	'<?php $key = "_aggr_adgroup_term_id";',
 ] ) {
 	test( `legacy identifiers cannot hide inside plugin symbols: ${ code }`, async () => {
 		const root = await fixture( {

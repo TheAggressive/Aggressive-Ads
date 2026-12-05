@@ -106,6 +106,9 @@ final class Org_Access_Repository {
 		}
 
 		$key = $this->active_key( self::KIND_IDENTITY, 0, $canonical_name );
+		if ( is_wp_error( $key ) ) {
+			return $key;
+		}
 
 		// Exact lookup also removes a reservation whose organization was deleted
 		// outside this repository. Without that repair, one stale row can block
@@ -296,6 +299,9 @@ final class Org_Access_Repository {
 		}
 
 		$key = $this->active_key( self::KIND_IDENTITY, 0, $canonical_name );
+		if ( is_wp_error( $key ) ) {
+			return 0;
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Exact indexed lookup in the custom identity registry.
 		$org_id = (int) $wpdb->get_var(
@@ -658,6 +664,11 @@ final class Org_Access_Repository {
 			return new WP_Error( 'aggr_invalid_org_access' );
 		}
 
+		$key = $this->active_key( $kind, $org_id, $email );
+		if ( is_wp_error( $key ) ) {
+			return $key;
+		}
+
 		$token   = $this->token();
 		$expires = time() + $ttl;
 
@@ -675,7 +686,7 @@ final class Org_Access_Repository {
 				'created_at_ts'      => time(),
 				'expires_at_ts'      => $expires,
 				'token_hash'         => $this->digest( $token ),
-				'active_key'         => $this->active_key( $kind, $org_id, $email ),
+				'active_key'         => $key,
 			),
 			array( '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%s' )
 		);
@@ -734,8 +745,9 @@ final class Org_Access_Repository {
 	 * @param int    $org_id   Organization id.
 	 * @param string $identity Canonical name or normalized email.
 	 */
-	private function active_key( string $kind, int $org_id, string $identity ): string {
-		return $this->lookup_digest( $kind . '|' . $org_id . '|' . strtolower( $identity ) );
+	private function active_key( string $kind, int $org_id, string $identity ): string|WP_Error {
+		$salt = $this->lookup_salt();
+		return is_wp_error( $salt ) ? $salt : hash_hmac( 'sha256', $kind . '|' . $org_id . '|' . strtolower( $identity ), $salt );
 	}
 
 	/**
@@ -764,6 +776,7 @@ final class Org_Access_Repository {
 	 * so running it twice changes nothing.
 	 *
 	 * @return int Rows rewritten.
+	 * @throws \RuntimeException When the durable lookup key is unavailable.
 	 */
 	public function reindex_active_keys(): int {
 		global $wpdb;
@@ -807,11 +820,15 @@ final class Org_Access_Repository {
 			}
 
 			$scope = self::KIND_IDENTITY === $kind ? 0 : (int) ( $row['org_id'] ?? 0 );
+			$key   = $this->active_key( $kind, $scope, $identity );
+			if ( is_wp_error( $key ) ) {
+				throw new \RuntimeException( 'Organization lookup storage is unavailable.' );
+			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration over the custom registry.
 			$updated = $wpdb->update(
 				$this->table_name(),
-				array( 'active_key' => $this->active_key( $kind, $scope, $identity ) ),
+				array( 'active_key' => $key ),
 				array( 'id' => (int) ( $row['id'] ?? 0 ) ),
 				array( '%s' ),
 				array( '%d' )
@@ -883,33 +900,22 @@ final class Org_Access_Repository {
 	 * invalidating outstanding invitations is correct behaviour rather than a
 	 * bug.
 	 *
-	 * @return string
+	 * @return string|WP_Error
 	 */
-	private function lookup_salt(): string {
-		$salt = (string) get_option( self::LOOKUP_SALT_OPTION, '' );
-
-		if ( '' !== $salt ) {
+	private function lookup_salt(): string|WP_Error {
+		$salt = get_option( self::LOOKUP_SALT_OPTION, '' );
+		if ( is_string( $salt ) && '' !== $salt ) {
 			return $salt;
 		}
-
-		$fresh = wp_generate_password( 64, true, true );
-
-		// add_option fails when another request won the race; the re-read takes
-		// that winner's value rather than overwriting the index it just keyed.
-		add_option( self::LOOKUP_SALT_OPTION, $fresh, '', false );
-
-		$stored = (string) get_option( self::LOOKUP_SALT_OPTION, '' );
-
-		return '' !== $stored ? $stored : $fresh;
-	}
-
-	/**
-	 * Durable digest for lookup keys.
-	 *
-	 * @param string $value Value to digest.
-	 */
-	private function lookup_digest( string $value ): string {
-		return hash_hmac( 'sha256', $value, $this->lookup_salt() );
+		if ( '' === $salt ) {
+			// A competing creator may win; only the persisted winner keys rows.
+			add_option( self::LOOKUP_SALT_OPTION, wp_generate_password( 64, true, true ), '', false );
+			$salt = get_option( self::LOOKUP_SALT_OPTION, '' );
+			if ( is_string( $salt ) && '' !== $salt ) {
+				return $salt;
+			}
+		}
+		return new WP_Error( 'aggr_org_access_unavailable', __( 'Organization access is temporarily unavailable. Please try again.', 'aggressive-ads' ) );
 	}
 
 	/**

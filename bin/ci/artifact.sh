@@ -86,8 +86,28 @@ cleanup() {
 trap cleanup EXIT
 
 artifact_environment start
+
+# Pin the actual published baseline, not a current schema with its version
+# option rewound. Update this pair deliberately after the next stable release.
+stable_zip="${ARTIFACT_FILES}/${SLUG}-1.5.0.zip"
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+	'https://github.com/TheAggressive/Aggressive-Ads/releases/download/v1.5.0/aggressive-ads-1.5.0.zip' \
+	--output "${stable_zip}"
+printf '%s  %s\n' 'c20b683ec6161bf56dfb18ff40a83f3ecb7fb6fc07244a62ae02a57f9addcbc5' "${stable_zip}" | sha256sum --check --status
+cp "${REPO_ROOT}/tests/php/Fixtures/release-upgrade.php" "${ARTIFACT_FILES}/release-upgrade.php"
+artifact_environment wp option update aggr_upgrade_acceptance_disposable 1
+artifact_environment wp plugin install /var/www/html/wp-content/aggr-artifacts/aggressive-ads-1.5.0.zip --activate
+# Include keeps the fixture's strict_types declaration valid under WP-CLI.
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php seed
+
 artifact_environment wp plugin install \
 	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
+
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php verify
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-seed
+artifact_environment wp plugin install \
+	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-verify
 
 actual_version="$(artifact_environment wp plugin get "${SLUG}" --field=version | tail -n 1 | tr -d '\r')"
 

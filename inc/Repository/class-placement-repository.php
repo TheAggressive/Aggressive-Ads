@@ -27,10 +27,8 @@ final class Placement_Repository {
 	public const META_SIZE             = '_aggr_size';
 	public const META_SIZE_MAP         = '_aggr_size_map';
 	public const META_MAX_BYTES        = '_aggr_max_bytes';
-	public const META_ADGROUP_TERM     = '_aggr_adgroup_term_id';
 	public const META_IS_ACTIVE        = '_aggr_is_active';
 	public const META_SORT_ORDER       = '_aggr_sort_order';
-	public const META_POSITION_LABEL   = '_aggr_position_label';
 	public const META_REFRESH_ENABLED  = '_aggr_refresh_enabled';
 	public const META_REFRESH_SECONDS  = '_aggr_refresh_seconds';
 	public const META_REFRESH_MAX      = '_aggr_refresh_max_per_view';
@@ -337,8 +335,7 @@ final class Placement_Repository {
 	 * Slugs rather than term ids, because every reader of this — the admin
 	 * filter, the REST shape, a utilisation roll-up — wants something stable
 	 * and legible, and a term id is neither across an export or a multisite
-	 * copy. The orphan `_aggr_adgroup_term_id` is what storing the id instead
-	 * looks like after the taxonomy it pointed into is gone.
+	 * copy. The taxonomy remains the only membership record.
 	 *
 	 * Always sorted, so two placements carrying the same groups compare equal
 	 * regardless of the order somebody assigned them in.
