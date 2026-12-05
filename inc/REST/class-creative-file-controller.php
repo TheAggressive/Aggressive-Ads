@@ -223,6 +223,28 @@ final class Creative_File_Controller implements Service {
 				$response->header( 'Content-Security-Policy', Preview_Frame::document_policy( self::document_origin() ) . '; frame-src about:' );
 				return $response;
 			}
+			if ( isset( $set['video'] ) ) {
+				$source  = $records->source( $creative_id );
+				$details = $this->creatives->details( $creative_id );
+				if ( ! is_array( $source ) || null === $details ) {
+					return $this->document_response( 404, self::unavailable_body() ); }
+				$base   = $set['manifest']['resources'][ $set['manifest']['base'] ];
+				$poster = 'data:' . $base['mime'] . ';base64,' . base64_encode( $set['video']['image'] );
+				$media  = base64_encode( $set['video']['media'] );
+				unset( $set['video']['media'] );
+				// Base64 has no attribute delimiters. Sanitize the MIME prefix without rescanning/copying 28 MiB of encoded media.
+				$prefix = esc_url( 'data:' . $source['video']['media']['mime'] . ';base64,', array( 'data' ) );
+				$body   = '<figure><figcaption>' . esc_html__( 'Native video creative', 'aggressive-ads' ) . '</figcaption><video controls playsinline preload="none" aria-label="' . esc_attr( $details['alt_text'] ) . '" style="width:100%;height:auto" poster="' . esc_url( $poster, array( 'data' ) ) . '" src="' . $prefix . $media . '">';
+				unset( $media );
+				if ( '' !== $set['video']['captions'] ) {
+					$caption = 'data:text/vtt;base64,' . base64_encode( $set['video']['captions'] );
+					$body   .= '<track kind="captions" default srclang="' . esc_attr( $source['video']['language'] ) . '" label="' . esc_attr( $source['video']['language'] ) . '" src="' . esc_url( $caption, array( 'data' ) ) . '">';
+				}
+				$body    .= '</video><img class="video-fallback" src="' . esc_url( $poster, array( 'data' ) ) . '" alt="' . esc_attr( $details['alt_text'] ) . '"><style>.video-fallback{display:none}@media(prefers-reduced-motion:reduce){video{display:none}.video-fallback{display:block}}</style></figure>';
+				$response = $this->document_response( 200, $body );
+				$response->header( 'Content-Security-Policy', Preview_Frame::document_policy( self::document_origin() ) . '; media-src data:' );
+				return $response;
+			}
 			$body = '<div>';
 			foreach ( $set['manifest']['resources'] as $key => $resource ) {
 				if ( '' !== $size && $size !== $key ) {

@@ -222,6 +222,7 @@ final class Campaign_Copier {
 					'name'     => $file['name'],
 					'manifest' => $file['manifest'] ?? null,
 					'html5'    => $file['html5'] ?? null,
+					'video'    => $file['video'] ?? null,
 				)
 			);
 

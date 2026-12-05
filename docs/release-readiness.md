@@ -71,6 +71,8 @@ Existing query/payload/load fixtures remain evidence for their documented bounds
 not a capacity guarantee for the publisher's host.
 
 After stabilization, the next independently unblocked P18 implementation is the
-bounded native VAST profile (#377). External execution still depends on P27 and
+bounded native VAST profile (#377), now under qualification on
+`feat/native-vast-video`. Its feature evidence does not satisfy the deployment
+blockers above. External execution still depends on P27 and
 browser qualification; P19 commercial definition follows the documented
 [dependency order](work-tracking.md).

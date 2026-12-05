@@ -72,7 +72,7 @@ Approved creative is **not** encrypted: promotion copies it into the Media Libra
 
 ### Static HTML5 packages
 
-`Creative_Ingestion` dispatches only raster and staff static HTML5 profiles.
+`Creative_Ingestion` dispatches raster, staff static HTML5 and staff native-video profiles.
 The latter checks existing review authority before ZIP work, shares the upload
 limiter and object guards, and requires a separately inspected raster fallback.
 `Html5_Archive` reads bounded indexed streams, never extracts member-selected
@@ -413,3 +413,20 @@ hold. No advertiser reservation write or oversell override is added.
 
 `InventoryStorefrontTest`, `InventoryReadScaleTest` and the multisite reader test
 cover these boundaries. See [storefront limits and recovery](advertiser-inventory-storefront.md).
+
+### Native VAST video
+
+The closed [native profile](platform-p18-rich-creative-types.md) rejects XML
+entities/DTDs, wrappers, vendor trackers, interactive resources and unknown
+required syntax. Import does not fetch URLs. Exact local Media Library
+resolution checks capability and realpath/current-site containment. Progressive
+container structure and table counts are bounded before core metadata parsing;
+this is not a media decoder/sanitizer. Approved public bytes must not contain
+private data. Frozen hashes bind media, caption, XML and fallback to existing
+review/receipt authority, and publication reinspects them under the shared lock.
+Browser fetches omit credentials/referrers, refuse redirects, enforce byte limits
+and verify SHA-256 before native playback. A hostile or unsupported decoder
+input can still fail; deadlines/error handling restore the reviewed poster.
+Native controls use no player SDK, script document or vendor call. Signed,
+source-checked playback facts are client-attested and cannot authorize billing.
+Private preview remains inline under the empty sandbox with no measurement.

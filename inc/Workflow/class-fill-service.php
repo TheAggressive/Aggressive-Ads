@@ -278,17 +278,19 @@ final class Fill_Service {
 	 * Whether a parsed token still names a live, servable fill.
 	 *
 	 * @param array{placement_id: int, campaign_id: int, creative_id: int, exp: int, nonce: string} $parsed Token.
+	 * @param bool                                                                                  $video_only Require native-video identity.
 	 */
-	public function accepts( array $parsed ): bool {
-		return null !== $this->destination( $parsed );
+	public function accepts( array $parsed, bool $video_only = false ): bool {
+		return null !== $this->destination( $parsed, $video_only );
 	}
 
 	/**
 	 * Destination for an exact, still-live token identity.
 	 *
 	 * @param array{placement_id: int, campaign_id: int, creative_id: int, exp: int, nonce: string} $parsed Token.
+	 * @param bool                                                                                  $video_only Require native-video identity.
 	 */
-	public function destination( array $parsed ): ?string {
+	public function destination( array $parsed, bool $video_only = false ): ?string {
 		if ( ! $this->is_enabled() ) {
 			return null;
 		}
@@ -300,14 +302,14 @@ final class Fill_Service {
 		}
 
 		if ( 0 === $parsed['campaign_id'] && 0 === $parsed['creative_id'] ) {
-			return $this->house_is_servable( $placement_id ) ? $this->placements->house_click_url( $placement_id ) : null;
+			return ! $video_only && $this->house_is_servable( $placement_id ) ? $this->placements->house_click_url( $placement_id ) : null;
 		}
 
 		if ( $parsed['campaign_id'] <= 0 || $parsed['creative_id'] <= 0 ) {
 			return null;
 		}
 
-		$row = $this->delivery->candidate( $parsed['creative_id'], $placement_id, $parsed['campaign_id'] );
+		$row = $this->delivery->candidate( $parsed['creative_id'], $placement_id, $parsed['campaign_id'], $video_only );
 
 		return is_array( $row ) && Campaign_Rules::is_valid_click_url( $row['click_url'] ) ? $row['click_url'] : null;
 	}
