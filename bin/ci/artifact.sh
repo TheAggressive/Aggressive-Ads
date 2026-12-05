@@ -97,16 +97,17 @@ printf '%s  %s\n' 'c20b683ec6161bf56dfb18ff40a83f3ecb7fb6fc07244a62ae02a57f9addc
 cp "${REPO_ROOT}/tests/php/Fixtures/release-upgrade.php" "${ARTIFACT_FILES}/release-upgrade.php"
 artifact_environment wp option update aggr_upgrade_acceptance_disposable 1
 artifact_environment wp plugin install /var/www/html/wp-content/aggr-artifacts/aggressive-ads-1.5.0.zip --activate
-artifact_environment wp eval-file /var/www/html/wp-content/aggr-artifacts/release-upgrade.php seed
+# Include keeps the fixture's strict_types declaration valid under WP-CLI.
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php seed
 
 artifact_environment wp plugin install \
 	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
 
-artifact_environment wp eval-file /var/www/html/wp-content/aggr-artifacts/release-upgrade.php verify
-artifact_environment wp eval-file /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-seed
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php verify
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-seed
 artifact_environment wp plugin install \
 	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
-artifact_environment wp eval-file /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-verify
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-verify
 
 actual_version="$(artifact_environment wp plugin get "${SLUG}" --field=version | tail -n 1 | tr -d '\r')"
 
