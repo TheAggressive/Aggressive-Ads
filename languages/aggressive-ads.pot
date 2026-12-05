@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T00:40:12+00:00\n"
+"POT-Creation-Date: 2026-12-05T00:47:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -5271,21 +5271,25 @@ msgid "Availability could not be checked. Please try again or ask the publisher.
 msgstr ""
 
 #: inc/Repository/class-org-access-repository.php:104
-#: inc/Repository/class-org-access-repository.php:181
+#: inc/Repository/class-org-access-repository.php:184
 #: inc/Repository/class-org-repository.php:222
 msgid "Enter a valid organization name."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:211
+#: inc/Repository/class-org-access-repository.php:214
 msgid "This organization is registered under a different name, so it cannot be renamed."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:237
+#: inc/Repository/class-org-access-repository.php:240
 msgid "That organization name could not be saved."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:685
+#: inc/Repository/class-org-access-repository.php:696
 msgid "A request for that email is already pending."
+msgstr ""
+
+#: inc/Repository/class-org-access-repository.php:918
+msgid "Organization access is temporarily unavailable. Please try again."
 msgstr ""
 
 #: inc/Repository/class-org-repository.php:155
