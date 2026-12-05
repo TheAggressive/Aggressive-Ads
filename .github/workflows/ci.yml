@@ -535,8 +535,8 @@ jobs:
   # the package job assembles and verifies bytes, but nothing until now has
   # asked WordPress to run them.
   #
-  # Only on a run that intends to publish. It is the last gate before a release,
-  # not a per-change cost.
+  # Every code package is installed and upgraded before merge. This also
+  # qualifies candidate artifacts without granting permission to publish.
   # ============================================================================
   artifact:
     name: Artifact Acceptance
@@ -544,8 +544,8 @@ jobs:
     timeout-minutes: 20
     needs: [release-plan, package]
     if: >-
-      success() &&
-      needs.release-plan.outputs.should_release == 'true'
+      always() && !cancelled() &&
+      needs.package.result == 'success'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -777,7 +777,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     if: always()
-    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, package, release, version-sync, gate]
+    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, package, artifact, release, version-sync, gate]
     env:
       EVENT_NAME: ${{ github.event_name }}
       PUBLISH_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
@@ -794,6 +794,7 @@ jobs:
       BUILD: ${{ needs.build.result }}
       E2E: ${{ needs.e2e.result }}
       PACKAGE: ${{ needs.package.result }}
+      ARTIFACT: ${{ needs.artifact.result }}
       RELEASE: ${{ needs.release.result }}
       VERSION_SYNC: ${{ needs.version-sync.result }}
       SYNC_ONLY: ${{ needs.gate.outputs.version_sync }}

@@ -25,7 +25,8 @@ use Aggressive\Ads\Repository\Rollup_Repository;
 use WP_UnitTestCase;
 
 /**
- * The published release is database version 13. Master is 17.
+ * This older compatibility path starts at database version 13.
+ * The latest stable release, v1.5.0, shipped version 17.
  *
  * Each step in between has its own test, and every one of them passes while the
  * *walk* could still be wrong: a step missing from the map, a step that installs
@@ -34,13 +35,13 @@ use WP_UnitTestCase;
  * first site to find out would be a real one — a migration runs once, against
  * data somebody cares about.
  *
- * So this asserts the artifacts, not the version. Reaching 17 proves the walker
+ * So this asserts the artifacts, not the version. Reaching the current version proves the walker
  * counted; it does not prove anything was built.
  */
 final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 
-	/** The schema version of the last published release. */
-	private const PUBLISHED = 13;
+	/** The schema version of the older compatibility baseline. */
+	private const LEGACY_SCHEMA = 13;
 
 	/**
 	 * Puts the site where an upgrading installation actually starts.
@@ -50,7 +51,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	private function rewind_to_published(): void {
+	private function rewind_to_legacy(): void {
 		$container = Plugin::instance()->container();
 
 		$container->get( Creative_Assignment_Repository::class )->drop_table();
@@ -60,7 +61,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
 		delete_option( Rollup_Repository::OPTION_VIEWABILITY_SINCE );
 
-		update_option( Installer::OPTION_DB_VERSION, self::PUBLISHED, true );
+		update_option( Installer::OPTION_DB_VERSION, self::LEGACY_SCHEMA, true );
 		update_option( Installer::OPTION_PLUGIN_VERSION, '1.4.0', true );
 	}
 
@@ -75,14 +76,14 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Upgrading from the published release builds every table it should.
+	 * Upgrading from the older schema builds every table it should.
 	 *
 	 * The creative model is two tables that did not exist at 13, and nothing
 	 * serves without them — a slot whose assignments never arrived is an empty
 	 * slot, silently.
 	 */
-	public function test_the_published_release_upgrades_to_the_creative_model(): void {
-		$this->rewind_to_published();
+	public function test_the_legacy_schema_upgrades_to_the_creative_model(): void {
+		$this->rewind_to_legacy();
 
 		Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
 
@@ -95,11 +96,11 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 		 */
 		$this->assertTrue(
 			( new Creative_Assignment_Repository() )->table_exists(),
-			'Upgrading from the published release left no assignment table, so nothing can serve.'
+			'Upgrading from the older schema left no assignment table, so nothing can serve.'
 		);
 		$this->assertTrue(
 			( new Creative_Asset_Repository() )->table_exists(),
-			'Upgrading from the published release left no asset table.'
+			'Upgrading from the older schema left no asset table.'
 		);
 	}
 
@@ -111,7 +112,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * migration that did half its job.
 	 */
 	public function test_the_upgrade_starts_the_creative_backfill(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
 
@@ -126,11 +127,11 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 *
 	 * `line_item_id` carries a pacing cap and `viewables` carries the
 	 * distinction between unmeasured and zero. Both are added by migrations
-	 * after the published version, and a stage reading a column that is not
+	 * after the legacy version, and a stage reading a column that is not
 	 * there fails at serve time rather than at upgrade time.
 	 */
 	public function test_the_upgrade_adds_both_rollup_columns(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
 
@@ -148,7 +149,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * The column alone proves nothing: every `install_table()` adds it, so a
 	 * sabotage removing the attribution step still left the column there and
 	 * the earlier assertion green. What only that step does is *fill* it, and a
-	 * site upgrading from the published release has rows that need it — left at
+	 * site upgrading from the older schema has rows that need it — left at
 	 * zero, their campaign's cap starts from nothing and the first day
 	 * overdelivers.
 	 *
@@ -157,7 +158,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	public function test_the_upgrade_attributes_counters_a_site_already_had(): void {
 		global $wpdb;
 
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		$container = Plugin::instance()->container();
 		$rollups   = $container->get( Rollup_Repository::class );
@@ -168,7 +169,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 
 		$this->assertIsArray( $line_item, 'The fixture produced no line item to attribute to.' );
 
-		// A counter as the published release wrote it: no line item named.
+		// A counter as schema 13 wrote it: no line item named.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Recreating the pre-v16 row shape.
 		$wpdb->insert(
 			$rollups->table_name(),
@@ -207,7 +208,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * nothing was seen, and rewrites history to zero the first time it runs.
 	 */
 	public function test_the_upgrade_records_the_measurement_boundary(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
 
@@ -229,7 +230,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_upgrade_leaves_existing_placements_permitted_to_refresh(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		$placement_id = (int) self::factory()->post->create(
 			array(
@@ -338,7 +339,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * version without running a step would satisfy this and nothing above.
 	 */
 	public function test_the_stored_version_reaches_the_current_schema(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
 
@@ -353,7 +354,7 @@ final class ReleaseUpgradePathTest extends WP_UnitTestCase {
 	 * no-op rather than a second backfill.
 	 */
 	public function test_upgrading_twice_is_a_no_op(): void {
-		$this->rewind_to_published();
+		$this->rewind_to_legacy();
 
 		$upgrader = Plugin::instance()->container()->get( Upgrader::class );
 		$upgrader->maybe_upgrade();

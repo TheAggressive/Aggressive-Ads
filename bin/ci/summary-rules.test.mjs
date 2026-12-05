@@ -67,7 +67,7 @@ test( 'a failure is never excused, even for the shapes that may skip', () => {
 	}
 } );
 
-test( 'a prose diff may skip exactly the three lanes it cannot affect', () => {
+test( 'a prose diff may skip only the installation lanes it cannot affect', () => {
 	const skipped = Object.fromEntries(
 		SKIPPABLE_LANES.map( ( l ) => [ l, 'skipped' ] )
 	);
@@ -188,4 +188,20 @@ test( 'every reason is reported, not just the first', () => {
 // checked.
 test( 'a lane the workflow never reported is a failure', () => {
 	assert.equal( judge( run( { E2E: 'missing' } ) ).ok, false );
+} );
+
+test( 'artifact acceptance is blocking without publishing', () => {
+	for ( const status of [ 'failure', 'skipped', 'missing', 'cancelled' ] ) {
+		const verdict = judge( run( { ARTIFACT: status } ) );
+		assert.equal(
+			verdict.ok,
+			false,
+			`Artifact acceptance ${ status } must block`
+		);
+		assert.ok(
+			verdict.problems.some( ( problem ) =>
+				problem.startsWith( 'ARTIFACT' )
+			)
+		);
+	}
 } );
