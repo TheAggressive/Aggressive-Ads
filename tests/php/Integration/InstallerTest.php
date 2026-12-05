@@ -375,7 +375,7 @@ final class InstallerTest extends WP_UnitTestCase {
 		wp_set_current_user( $user_id );
 
 		$this->assertFalse( current_user_can( Capabilities::REVIEW_CAMPAIGNS ) );
-		$this->assertFalse( current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) );
+		$this->assertFalse( current_user_can( Capabilities::PUBLISH ) );
 	}
 
 	/**

@@ -292,7 +292,7 @@ final class TransitionTableTest extends TestCase {
 
 		$this->assertNotNull( $approval );
 		$this->assertContains( Capabilities::REVIEW_CAMPAIGNS, $approval->capabilities );
-		$this->assertContains( Capabilities::PUBLISH_TO_ADSANITY, $approval->capabilities );
+		$this->assertContains( Capabilities::PUBLISH, $approval->capabilities );
 	}
 
 	/**

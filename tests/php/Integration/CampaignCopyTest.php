@@ -227,7 +227,6 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 		$this->assertSame( 'USD', $this->campaigns->currency( $result ) );
 		$this->assertSame( 0, $this->campaigns->start_ts( $result ) );
 		$this->assertSame( 0, $this->campaigns->end_ts( $result ) );
-		$this->assertSame( array(), $this->campaigns->provider_ad_ids( $result ) );
 		$this->assertSame( '', $this->campaigns->internal_notes( $result ) );
 		$this->assertSame( '', $this->campaigns->review_notes( $result ) );
 		// Details, not creative: the artwork came across, the dates never do.
@@ -245,7 +244,6 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 		$this->assertNotNull( $this->storage->resolve( $source_path ) );
 		$this->assertNotNull( $this->storage->resolve( $copied_path ) );
 		$this->assertSame( $source_hash, (string) get_post_meta( $copied[0]['id'], Creative_Repository::META_SHA256, true ) );
-		$this->assertSame( 0, (int) get_post_meta( $copied[0]['id'], Creative_Repository::META_PROVIDER_AD, true ) );
 		$this->assertSame( 0, (int) get_post_meta( $copied[0]['id'], Creative_Repository::META_ATTACHMENT_ID, true ) );
 
 		$events = ( new Audit_Repository() )->for_object( 'campaign', $result, $this->org_id );
@@ -410,10 +408,8 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->campaigns->add_provider_ad_id( $campaign_id, 999 );
 		update_post_meta( $campaign_id, Campaign_Repository::META_INTERNAL_NOTES, 'Staff only.' );
 		update_post_meta( $campaign_id, Campaign_Repository::META_REVIEW_NOTES, 'Looks good.' );
-		update_post_meta( $creative_id, Creative_Repository::META_PROVIDER_AD, 999 );
 		update_post_meta( $creative_id, Creative_Repository::META_ATTACHMENT_ID, 42 );
 
 		wp_update_post(

@@ -193,7 +193,7 @@ final class Creative_Mailer implements Service {
 		 * Telling them is the difference between a notification and noise, and
 		 * a queue whose mail is noise stops being read. The other reviewers
 		 * still need it: an account manager may upload artwork without holding
-		 * PUBLISH_TO_ADSANITY, which is the whole reason the creative is waiting
+		 * PUBLISH, which is the whole reason the creative is waiting
 		 * rather than served.
 		 */
 		$recipients = array_values(

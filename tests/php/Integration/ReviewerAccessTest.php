@@ -92,7 +92,7 @@ final class ReviewerAccessTest extends WP_UnitTestCase {
 		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
 		$this->assertTrue( $this->access->grant( $editor ) );
 
-		$this->assertTrue( user_can( $editor, Capabilities::PUBLISH_TO_ADSANITY ) );
+		$this->assertTrue( user_can( $editor, Capabilities::PUBLISH ) );
 		$this->assertTrue( user_can( $editor, Capabilities::VIEW_AUDIT_LOG ) );
 		$this->assertFalse( user_can( $editor, Capabilities::MANAGE_SETTINGS ), 'Reviewing must not carry configuration.' );
 		$this->assertFalse( user_can( $editor, Capabilities::MANAGE_PLACEMENTS ), 'Reviewing must not carry inventory.' );

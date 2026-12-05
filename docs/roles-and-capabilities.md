@@ -34,7 +34,7 @@ scope; this is it.
 | Role | Display | Holds |
 |---|---|---|
 | `aggr_advertiser` | Advertiser | `read`, `aggr_access_portal`, `_upload_creative`, `_submit_campaign`; create/edit/edit_published/delete on `aggr_campaigns` and `aggr_creatives`; read-only on placements, packages, orgs |
-| `aggr_reviewer` | Ad Reviewer | Everything above, plus `_review_campaigns`, `_publish_to_adsanity`, `_view_audit_log`, `_view_reports`, and the `_others_` / `_private_` variants on all five post types |
+| `aggr_reviewer` | Ad Reviewer | Everything above, plus `_review_campaigns`, `_publish`, `_view_audit_log`, `_view_reports`, and the `_others_` / `_private_` variants on all five post types |
 | `administrator` | — | Every `aggr_*` primitive and every generated capability, granted on install |
 
 `editor` receives nothing. The filter `aggr_roles_receiving_caps` (default `['administrator']`) is the supported way to grant the full set to another role.

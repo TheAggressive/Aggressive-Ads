@@ -34,38 +34,11 @@ final class Organization_State_Manager {
 
 
 	/**
-	 * Suspend an organization so it cannot submit or grow membership.
-	 *
-	 * @param int $org_id Organization id.
-	 * @return true|WP_Error
-	 */
-	public function suspend( int $org_id ): bool|WP_Error {
-		return $this->set_state( $org_id, Org_Repository::STATE_SUSPENDED );
-	}
-
-	/**
-	 * Restore an organization to the active transactional state.
-	 *
-	 * @param int $org_id Organization id.
-	 * @return true|WP_Error
-	 */
-	public function reactivate( int $org_id ): bool|WP_Error {
-		return $this->set_state( $org_id, Org_Repository::STATE_ACTIVE );
-	}
-
-	/**
 	 * Applies one explicit lifecycle state.
 	 *
-	 * Public because the REST route needs the state vocabulary to live in one
-	 * place. suspend() and reactivate() are the internal spellings of the same
-	 * call, and a caller that already holds the state as a string should not
-	 * have to translate it back into a verb — that translation is what would
-	 * end up duplicated in every screen and route that grows a third state.
-	 *
-	 * Being callable from outside is why the allowlist below exists. The private
-	 * version could trust its two callers; this one cannot, and an unrecognised
-	 * state must not reach the meta write, because Org_Repository stores what it
-	 * is given and every later read compares against the two known constants.
+	 * The route passes a state from the shared repository vocabulary. Validate
+	 * it here before authorization and persistence so adapters cannot invent
+	 * states the readers cannot interpret.
 	 *
 	 * @param int    $org_id Organization id.
 	 * @param string $state  Active or suspended.

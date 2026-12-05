@@ -318,3 +318,27 @@ test( 'every violation is reported, not just the first', async () => {
 	assert.match( stderr, /b\.php/ );
 	assert.match( stderr, /c\.php/ );
 } );
+
+for ( const code of [
+	'<?php const META_ADSANITY_ID = "legacy";',
+	'<?php const PUBLISH_TO_ADSANITY = "aggr_publish";',
+	'<?php $key = "_aggr_adsanity_ad_id";',
+] ) {
+	test( `legacy identifiers cannot hide inside plugin symbols: ${ code }`, async () => {
+		const root = await fixture( {
+			'inc/Repository/class-legacy.php': code,
+		} );
+		assert.equal( run( root ).status, 1 );
+	} );
+}
+
+for ( const code of [
+	'<?php $x = \\get_post_meta( 1, "x", true );',
+	'<?php $x = get_post_meta /* comment */ ( 1, "x", true );',
+	'<?php $x = new \\WP_Query();',
+] ) {
+	test( `data calls cannot bypass the layer boundary: ${ code }`, async () => {
+		const root = await fixture( { 'inc/Workflow/class-reader.php': code } );
+		assert.equal( run( root ).status, 1 );
+	} );
+}

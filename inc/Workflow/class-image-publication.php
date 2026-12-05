@@ -186,7 +186,7 @@ final class Image_Publication {
 
 	/** Publication remains a separate authority from review or source ownership. */
 	private function can_publish(): bool {
-		return get_current_user_id() > 0 && current_user_can( \Aggressive\Ads\Security\Capabilities::REVIEW_CAMPAIGNS ) && current_user_can( \Aggressive\Ads\Security\Capabilities::PUBLISH_TO_ADSANITY );
+		return get_current_user_id() > 0 && current_user_can( \Aggressive\Ads\Security\Capabilities::REVIEW_CAMPAIGNS ) && current_user_can( \Aggressive\Ads\Security\Capabilities::PUBLISH );
 	}
 
 	/**

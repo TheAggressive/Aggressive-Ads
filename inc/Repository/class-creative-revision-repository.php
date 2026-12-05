@@ -406,30 +406,26 @@ final class Creative_Revision_Repository {
 	/**
 	 * Makes an approved replacement current and archives its predecessor.
 	 *
-	 * The provider write happens first. If these verified metadata writes fail,
-	 * the caller restores the provider from the still-intact old creative.
+	 * Publication happens first. If these verified revision writes fail,
+	 * the caller restores delivery from the still-intact old creative.
 	 *
 	 * @param int $current_id     Current creative id.
 	 * @param int $replacement_id Approved replacement id.
-	 * @param int $provider_ad_id Existing provider ad id.
 	 * @return bool
 	 */
-	public function activate_replacement( int $current_id, int $replacement_id, int $provider_ad_id ): bool {
+	public function activate_replacement( int $current_id, int $replacement_id ): bool {
 		$old_review = (string) get_post_meta( $current_id, Creative_Repository::META_REVIEW_STATE, true );
 
 		update_post_meta( $current_id, Creative_Repository::META_REPLACED_BY, $replacement_id );
 		update_post_meta( $current_id, Creative_Repository::META_REVIEW_STATE, 'replaced' );
-		delete_post_meta( $current_id, Creative_Repository::META_PROVIDER_AD );
 
 		delete_post_meta( $replacement_id, Creative_Repository::META_REPLACES_ID );
 		update_post_meta( $replacement_id, Creative_Repository::META_CHANGE_STATE, Creative_Repository::CHANGE_APPLIED );
 		update_post_meta( $replacement_id, Creative_Repository::META_REVIEW_STATE, 'approved' );
 		update_post_meta( $replacement_id, Creative_Repository::META_DECIDED_AT, time() );
-		update_post_meta( $replacement_id, Creative_Repository::META_PROVIDER_AD, $provider_ad_id );
 
 		$activated = $this->creatives->is_active( $replacement_id )
-			&& ! $this->creatives->is_active( $current_id )
-			&& $provider_ad_id === $this->creatives->provider_ad_id( $replacement_id );
+			&& ! $this->creatives->is_active( $current_id );
 
 		if ( $activated ) {
 			return true;
@@ -437,11 +433,9 @@ final class Creative_Revision_Repository {
 
 		delete_post_meta( $current_id, Creative_Repository::META_REPLACED_BY );
 		update_post_meta( $current_id, Creative_Repository::META_REVIEW_STATE, $old_review );
-		update_post_meta( $current_id, Creative_Repository::META_PROVIDER_AD, $provider_ad_id );
 		update_post_meta( $replacement_id, Creative_Repository::META_REPLACES_ID, $current_id );
 		update_post_meta( $replacement_id, Creative_Repository::META_CHANGE_STATE, Creative_Repository::CHANGE_PENDING );
 		update_post_meta( $replacement_id, Creative_Repository::META_REVIEW_STATE, 'pending' );
-		delete_post_meta( $replacement_id, Creative_Repository::META_PROVIDER_AD );
 
 		return false;
 	}

@@ -61,7 +61,7 @@ Campaign composition resolves `Ad_Provider_Interface`, never a concrete class. T
 
 The domain layer's "no WordPress at all" rule buys something narrower but real: the campaign rules — is this transition legal, is this creative valid for this placement, is this date range sane — are testable in milliseconds with no database and no bootstrap. That is what makes it affordable to test them exhaustively.
 
-That is not a figure of speech. `TransitionTableTest` checks **all 121 status pairs**, not the handful anyone remembers, and the whole unit suite runs in under ten milliseconds. One `get_option()` in `inc/Domain/` and that property is gone: the exhaustive test becomes an integration test, and an integration test is not something anyone runs on every save.
+That is not a figure of speech. `TransitionTableTest` checks **all 121 status pairs**, not the handful anyone remembers, without loading WordPress or opening a database connection. One `get_option()` in `inc/Domain/` and that property is gone: the exhaustive test becomes an integration test, and an integration test is not something anyone runs on every save.
 
 ## Dependency direction
 
@@ -123,10 +123,9 @@ another's.
 ## Public pages without a theme embed
 
 Native fill only runs where the theme (or an editor) places `aggr/ad-slot`,
-the PHP helper, or the shortcode. Until the LAAO theme swaps AdSanity group
-blocks for those embeds, public pages show empty reserved slots. That theme
-change is outside this plugin. Approval, Placements, and the clock do not
-depend on it.
+the PHP helper, or the shortcode. A publisher must place those embeds in the
+active theme or page content before ads can appear. This is a deployment
+requirement outside plugin approval, Placements and lifecycle reconciliation.
 
 Staff create placements in Advertising → Placements: a common IAB size or
 custom width × height, stored as `{width}x{height}` with ASCII `x`. Size is

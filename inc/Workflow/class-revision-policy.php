@@ -105,7 +105,7 @@ final class Revision_Policy {
 		if ( $revision_id <= 0 ) {
 			return 0;
 		}
-		if ( null !== $source && ( is_wp_error( $this->images->promote( $revision_id ) ) || ! $this->revisions->activate_replacement( $creative_id, $revision_id, $this->creatives->provider_ad_id( $creative_id ) ) ) ) {
+		if ( null !== $source && ( is_wp_error( $this->images->promote( $revision_id ) ) || ! $this->revisions->activate_replacement( $creative_id, $revision_id ) ) ) {
 			$this->creatives->delete( $revision_id );
 			return 0;
 		}

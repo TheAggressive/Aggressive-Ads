@@ -151,16 +151,16 @@ them.
 **Two guards now exist for defects this project kept re-shipping**, both
 written after an audit found five more instances in one afternoon.
 
-`bin/ci/check-dead-code.mjs` refuses a public method in `inc/` that nothing
-calls. Every historical instance looked like a working feature from outside: a
-setting stored, versioned across revisions and read by nobody; a getter whose
-docblock described a publishing loop the superseded adapter used to run; two
-meta keys faithfully written and cleared on live paths and read by nobody; a
-product rule named in one place and hardcoded in another. A method with no
-caller is a claim that a behaviour exists, and the next person to need that
-behaviour finds it, believes it, and ships on top of it. A self-reference
-counts, because hook callbacks are registered by name and requiring a reference
-from elsewhere would fire on most of `inc/Portal/`.
+`bin/ci/check-dead-code.mjs` tokenizes PHP in the shipped entry points,
+`inc/` and `templates/`. It rejects public methods with no candidate member
+call or named callback and reports test-only APIs for human review without
+calling them production-reachable. Comments, declarations, incidental strings,
+staged release trees and unrelated site files cannot supply callers. Tests
+plant missing callers, test-only APIs and legitimate hook/REST callbacks.
+It is a hygiene heuristic: dynamic dispatch and same-named instance methods
+need type-aware review; passing it is not proof of whole-program reachability.
+Schema introspection used by installer tests and the supported provider result
+contract are examples where test-only use alone does not justify removal.
 
 `ClosedVocabularyTest` refuses a declared code missing from its own `all()`.
 That shipped twice: `No_Fill_Reason::SIZE_UNAVAILABLE`, where

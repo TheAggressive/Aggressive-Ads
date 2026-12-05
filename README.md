@@ -31,7 +31,7 @@ granted on a role. Placements is the slot catalogue (common IAB sizes or
 custom W×H). Packages are staff-written; campaigns keep snapshots.
 
 **Native delivery** is always on, not a Modules checkbox. Editors place
-`aggr/placement` (or `aggr_placement( 'header-728x90' )` / the shortcode).
+`aggr/ad-slot` (or `aggr_placement( 'header-728x90' )` / the shortcode).
 Cached HTML is a reserved slot. After paint: `GET /aggr/v1/fill/{slot}`,
 `POST /aggr/v1/i` beacon, first-party click hop `/ads/c/{token}`. Impressions
 and clicks follow the filled token.

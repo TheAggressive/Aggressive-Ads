@@ -92,7 +92,7 @@ final class Creative_Approval {
 	 * @return int|WP_Error Owning campaign id.
 	 */
 	public function approve( int $creative_id ): int|WP_Error {
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH_TO_ADSANITY ) ) {
+		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH ) ) {
 			return new WP_Error(
 				'aggr_forbidden',
 				__( 'You do not have permission to publish creative.', 'aggressive-ads' ),

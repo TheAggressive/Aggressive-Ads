@@ -15,7 +15,6 @@ use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Campaign_Rules;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
-use Aggressive\Ads\Repository\Creative_Attachment_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -57,7 +56,6 @@ final class Creative_Manager {
 	 *
 	 * @param Campaign_Repository            $campaigns  Campaign persistence.
 	 * @param Creative_Repository            $creatives  Creative persistence.
-	 * @param Creative_Attachment_Repository $attachments Media Library copy of the artwork.
 	 * @param Placement_Repository           $placements Placement persistence.
 	 * @param Creative_Ingestion             $uploader   Hostile-file validation.
 	 * @param Private_Storage                $storage    Private file storage.
@@ -71,7 +69,6 @@ final class Creative_Manager {
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Creative_Repository $creatives,
-		private readonly Creative_Attachment_Repository $attachments,
 		private readonly Placement_Repository $placements,
 		private readonly Creative_Ingestion $uploader,
 		private readonly Private_Storage $storage,
@@ -660,7 +657,7 @@ final class Creative_Manager {
 			return $this->error( 'aggr_campaign_not_editable', __( 'This campaign cannot be changed right now.', 'aggressive-ads' ), 409 );
 		}
 
-		if ( $this->attachments->has_attachment( $creative_id ) || $this->creatives->provider_ad_id( $creative_id ) > 0 ) {
+		if ( $this->revisions->is_frozen( $creative_id ) ) {
 			return $this->error( 'aggr_creative_published', __( 'A published creative cannot be removed from this draft workflow.', 'aggressive-ads' ), 409 );
 		}
 

@@ -32,7 +32,6 @@ final class Campaign_Repository {
 	public const META_INTERNAL_NOTES       = '_aggr_internal_notes';
 	public const META_NOTIFICATION_RECEIPT = '_aggr_notification_receipt';
 	public const META_REVISION             = '_aggr_revision';
-	public const META_ADSANITY_ID          = '_aggr_adsanity_ad_id';
 	public const META_PLACEMENT_ID         = '_aggr_placement_id';
 	public const META_AUTOSAVE_REV         = '_aggr_autosave_rev';
 	public const META_WIZARD_STEP          = '_aggr_wizard_step';
@@ -910,25 +909,6 @@ final class Campaign_Repository {
 	}
 
 	/**
-	 * Records a provider ad id against the campaign, without duplicating it.
-	 *
-	 * Repeated meta, one row per ad, so a retry can see exactly what already
-	 * exists. Adding the same id twice would make "how many ads does this
-	 * campaign have?" wrong in the direction that hides a problem.
-	 *
-	 * @param int $campaign_id Campaign post id.
-	 * @param int $ad_id       Provider ad id.
-	 * @return void
-	 */
-	public function add_provider_ad_id( int $campaign_id, int $ad_id ): void {
-		if ( $ad_id <= 0 || in_array( $ad_id, $this->provider_ad_ids( $campaign_id ), true ) ) {
-			return;
-		}
-
-		add_post_meta( $campaign_id, self::META_ADSANITY_ID, $ad_id );
-	}
-
-	/**
 	 * The placements this campaign has selected.
 	 *
 	 * Repeated meta rather than a serialized array, so "which campaigns use
@@ -946,25 +926,6 @@ final class Campaign_Repository {
 		}
 
 		return array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
-	}
-
-	/**
-	 * The provider ad ids published for this campaign.
-	 *
-	 * Repeated meta rather than a serialized array, so a retry can reconcile
-	 * what already succeeded. See docs/campaign-workflow.md.
-	 *
-	 * @param int $campaign_id Campaign post id.
-	 * @return array<int, int>
-	 */
-	public function provider_ad_ids( int $campaign_id ): array {
-		$ids = get_post_meta( $campaign_id, self::META_ADSANITY_ID, false );
-
-		if ( ! is_array( $ids ) ) {
-			return array();
-		}
-
-		return array_values( array_filter( array_map( 'intval', $ids ) ) );
 	}
 
 	/**
