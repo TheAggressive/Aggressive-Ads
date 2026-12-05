@@ -79,7 +79,7 @@ final class Delivery_Request {
 	}
 
 	/**
-	 * A browser on another host. Missing Origin is same-origin or non-browser.
+	 * Compare browser origins by scheme, host and effective port. Missing Origin is permitted.
 	 */
 	public static function is_cross_origin(): bool {
 		$origin = get_http_origin();
@@ -88,10 +88,21 @@ final class Delivery_Request {
 			return false;
 		}
 
-		$from = wp_parse_url( $origin, PHP_URL_HOST );
-		$home = wp_parse_url( home_url(), PHP_URL_HOST );
-
-		return ! is_string( $from ) || ! is_string( $home ) || strtolower( $from ) !== strtolower( $home );
+		$from = wp_parse_url( $origin );
+		$home = wp_parse_url( home_url() );
+		if ( ! is_array( $from ) || ! is_array( $home ) || array() !== array_diff( array_keys( $from ), array( 'scheme', 'host', 'port' ) ) ) {
+			return true;
+		}
+		$origins = array();
+		foreach ( array( $from, $home ) as $parts ) {
+			$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+			$host   = strtolower( (string) ( $parts['host'] ?? '' ) );
+			if ( ! in_array( $scheme, array( 'http', 'https' ), true ) || '' === $host ) {
+				return true;
+			}
+			$origins[] = array( $scheme, $host, (int) ( $parts['port'] ?? ( 'https' === $scheme ? 443 : 80 ) ) );
+		}
+		return $origins[0] !== $origins[1];
 	}
 
 	/**

@@ -39,6 +39,10 @@ final class Eligibility_Stage implements Decision_Stage {
 
 			try {
 				$row = $candidate->row;
+				if ( ! empty( $row['policy_unavailable'] ) ) {
+					$evaluated[] = $candidate->exclude( $this->name(), Exclusion_Reason::ELIGIBILITY_POLICY_UNAVAILABLE );
+					continue;
+				}
 
 				if ( ! Assignment_Rules::is_weight( (int) ( $row['weight'] ?? 0 ) ) ) {
 					$evaluated[] = $candidate->exclude( $this->name(), Exclusion_Reason::ELIGIBILITY_INVALID_WEIGHT );

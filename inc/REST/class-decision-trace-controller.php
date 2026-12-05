@@ -170,6 +170,7 @@ final class Decision_Trace_Controller implements Service {
 			Exclusion_Reason::ELIGIBILITY_INVALID_WEIGHT  => __( 'Invalid weight', 'aggressive-ads' ),
 			Exclusion_Reason::ELIGIBILITY_SIZE_MISMATCH   => __( 'Wrong size for this placement', 'aggressive-ads' ),
 			Exclusion_Reason::ELIGIBILITY_STAGE_ERROR     => __( 'Eligibility check failed', 'aggressive-ads' ),
+			Exclusion_Reason::ELIGIBILITY_POLICY_UNAVAILABLE => __( 'Delivery policy unavailable', 'aggressive-ads' ),
 			Exclusion_Reason::SCHEDULE_NOT_STARTED        => __( 'Scheduled to start later', 'aggressive-ads' ),
 			Exclusion_Reason::SCHEDULE_EXPIRED            => __( 'Schedule has ended', 'aggressive-ads' ),
 			Exclusion_Reason::SCHEDULE_DAYPART_EXCLUDED   => __( 'Outside its booked hours', 'aggressive-ads' ),

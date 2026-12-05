@@ -55,7 +55,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	private int $placement_id;
 
 	/**
-	 * Fixture campaign, which is also the assignment's line item id.
+	 * Fixture campaign owning the assignment and its real default line item.
 	 *
 	 * @var int
 	 */
@@ -554,6 +554,45 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		);
 	}
 
+	/** Public decisions cannot be an oracle for private content's taxonomy. */
+	public function test_contextual_delivery_refuses_nonpublic_content(): void {
+		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
+		$this->target_on(
+			array(
+				'dimension' => 'categories',
+				'cmp'       => 'contains',
+				'value'     => 'sports',
+			)
+		);
+		$public = $this->post_in( 'sports' );
+		$hidden = array(
+			self::factory()->post->create(
+				array(
+					'post_status'   => 'publish',
+					'post_password' => 'private-content',
+				)
+			),
+			self::factory()->post->create(
+				array(
+					'post_status' => 'publish',
+					'post_type'   => Post_Types::ORGANIZATION,
+				)
+			),
+		);
+		foreach ( $hidden as $id ) {
+			wp_set_object_terms( $id, array( 'sports' ), 'category', false );
+			$request = new WP_REST_Request( 'GET', '/aggr/v1/fill/decision-gate' );
+			$request->set_param( 'p', $id );
+			$response = rest_get_server()->dispatch( $request );
+			$this->assertSame( 200, $response->get_status() );
+			$this->assertNull( $response->get_data()['creative'], 'Private facts influenced public delivery.' );
+			$this->assertNull( $this->batch_creative( array( 'p' => $id ) ) );
+		}
+		$request = new WP_REST_Request( 'GET', '/aggr/v1/fill/decision-gate' );
+		$request->set_param( 'p', $public );
+		$this->assertIsArray( rest_get_server()->dispatch( $request )->get_data()['creative'] );
+	}
+
 	/**
 	 * **The same campaign serves on that category's own archive.**
 	 *
@@ -840,26 +879,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		$this->assertIsArray( $default, 'No line item exists to carry a targeting rule.' );
 
 		$line_item_id = (int) $default['id'];
-		$assignments  = Plugin::instance()->container()->get( Creative_Assignment_Repository::class );
-
-		/*
-		 * Point the seeded assignment at the real line item.
-		 *
-		 * `seed_assignment()` uses the campaign id as the line item id, which
-		 * is fine for every test that reads nothing off the line item. This one
-		 * does, and `enrich()` joins on `line_item_id` — so without this the
-		 * targeting rule would sit on a row the decision path never loads and
-		 * the campaign would serve everywhere, passing the first assertion and
-		 * failing the second for the wrong reason.
-		 */
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test fixture for this plugin's own table.
-		$wpdb->update(
-			$assignments->table_name(),
-			array( 'line_item_id' => $line_item_id ),
-			array( 'campaign_id' => $this->campaign_id ),
-			array( '%d' ),
-			array( '%d' )
-		);
 
 		$encoded = wp_json_encode(
 			array(
@@ -896,6 +915,8 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		add_post_meta( $campaign_id, Campaign_Repository::META_PLACEMENT_ID, $this->placement_id );
 
 		$this->campaign_id = $campaign_id;
+		$default           = Plugin::instance()->container()->get( Line_Item_Repository::class )->ensure_default( $campaign_id );
+		$this->assertIsArray( $default );
 
 		$attachment_id = (int) self::factory()->attachment->create_object(
 			array(
@@ -924,7 +945,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		$wpdb->insert(
 			$assignments->table_name(),
 			array(
-				'line_item_id'  => $campaign_id,
+				'line_item_id'  => (int) $default['id'],
 				'campaign_id'   => $campaign_id,
 				'placement_id'  => $this->placement_id,
 				'revision_id'   => $creative_id,

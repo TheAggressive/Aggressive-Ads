@@ -149,6 +149,56 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 		);
 	}
 
+	/** A failed policy read must not turn a configured candidate into unrestricted fill. */
+	public function test_policy_read_failure_withholds_delivery_and_recovers(): void {
+		$engine = Plugin::instance()->container()->get( Decision_Engine::class );
+		$cache  = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Fill_Cache::class );
+		$this->assertTrue( $this->decide( time() )['result']->has_winner() );
+		$cache->delete( $this->placement_id );
+		$fail     = static fn ( string $sql ): string => str_contains( $sql, 'COALESCE(SUM(r.impressions), 0) AS delivered_lifetime' ) ? str_replace( 'l.daily_cap,', 'l.nonexistent_policy_column,', $sql ) : $sql;
+		global $wpdb;
+		$previous = $wpdb->suppress_errors( true );
+		add_filter( 'query', $fail );
+		try {
+			$rows   = $engine->cached_rows( $this->placement_id, time() );
+			$result = $engine->decide( $this->placement_id, time(), 1, $rows );
+			$this->assertFalse( $result['result']->has_winner(), 'Unavailable policy was treated as no restrictions.' );
+			$this->assertNull( $cache->get( $this->placement_id ), 'A failed read poisoned the fill cache.' );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $previous );
+		}
+		$rows = $engine->cached_rows( $this->placement_id, time() );
+		$this->assertTrue( $engine->decide( $this->placement_id, time(), 1, $rows )['result']->has_winner() );
+	}
+
+	/** Invalid persisted policies never become defaults or enter the cache. */
+	public function test_refused_stored_policies_withhold_delivery_until_repaired(): void {
+		$engine = Plugin::instance()->container()->get( Decision_Engine::class );
+		$cache  = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Fill_Cache::class );
+		$repo   = Plugin::instance()->container()->get( Line_Item_Repository::class );
+		$this->assertTrue( $this->decide( time() )['result']->has_winner() );
+		foreach ( array( 'targeting_rules', 'frequency_policy', 'delivery_settings' ) as $field ) {
+			foreach ( array( '{', (string) wp_json_encode( array( 'extra' => str_repeat( 'x', 65536 ) ) ) ) as $bad ) {
+				$cache->delete( $this->placement_id );
+				$this->set_policy( array( $field => $bad ) );
+				$this->assertArrayNotHasKey( $this->line_item_id, $repo->delivery_policies_for( array( $this->line_item_id ) ) );
+				if ( strlen( $bad ) > 16384 ) {
+					global $wpdb;
+					$this->assertNull( $wpdb->last_result[0]->{$field}, 'Oversized text crossed the SQL read boundary.' );
+				}
+				$rows   = $engine->cached_rows( $this->placement_id, time() );
+				$result = $engine->decide( $this->placement_id, time(), 1, $rows )['result'];
+				$this->assertFalse( $result->has_winner() );
+				$this->assertSame( \Aggressive\Ads\Domain\Exclusion_Reason::ELIGIBILITY_POLICY_UNAVAILABLE, $result->reason );
+				$this->assertNull( $cache->get( $this->placement_id ) );
+				$this->set_policy( array( $field => '{}' ) );
+				$recovered = $engine->cached_rows( $this->placement_id, time() );
+				$this->assertTrue( $engine->decide( $this->placement_id, time(), 1, $recovered )['result']->has_winner() );
+			}
+		}
+	}
+
 	/** Writes delivery policy straight onto the line item. */
 	private function set_policy( array $columns ): void {
 		global $wpdb;

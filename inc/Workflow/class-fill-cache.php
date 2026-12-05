@@ -127,7 +127,8 @@ final class Fill_Cache implements Service {
 		$blog_id = get_current_blog_id();
 		$blog_id = $blog_id > 0 ? $blog_id : 1;
 
-		return 'aggr_fill_' . $blog_id . '_' . $placement_id;
+		// Older entries may contain rows admitted after a failed policy read.
+		return 'aggr_fill_policy_v2_' . $blog_id . '_' . $placement_id;
 	}
 
 	/**

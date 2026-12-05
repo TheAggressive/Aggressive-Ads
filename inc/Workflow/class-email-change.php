@@ -41,9 +41,9 @@ final class Email_Change {
 	/**
 	 * Start a change for the authenticated portal user.
 	 *
-	 * Taken addresses receive the same opaque success outcome as a send so the
-	 * request surface cannot enumerate accounts. Invalid shapes are refused
-	 * with a fixed validation error.
+	 * Acceptance confirms receipt, not mailbox availability or mail delivery.
+	 * Pending view state is identical for available, occupied and failed-mail
+	 * destinations; only a mailed token can authorize confirmation.
 	 *
 	 * @param int    $user_id   Acting user.
 	 * @param string $new_email Requested destination.
@@ -64,21 +64,6 @@ final class Email_Change {
 			return new WP_Error( 'aggr_email_unchanged', __( 'That is already your email address.', 'aggressive-ads' ) );
 		}
 
-		if ( $this->users->email_taken_by_other( $email, $user_id ) ) {
-			$this->audit->insert(
-				new Audit_Event(
-					event: 'portal.email_change_suppressed',
-					outcome: Audit_Event::OUTCOME_DENIED,
-					object_type: 'user',
-					object_id: $user_id,
-					message: 'Email change request suppressed because the address is unavailable.',
-					actor_user_id: $user_id
-				)
-			);
-
-			return true;
-		}
-
 		$token   = $this->token();
 		$expires = time() + self::TTL;
 		$stored  = $this->users->store_email_change(
@@ -93,9 +78,21 @@ final class Email_Change {
 		if ( ! $stored ) {
 			return new WP_Error( 'aggr_email_change_not_saved', __( 'The email change could not be started.', 'aggressive-ads' ) );
 		}
+		if ( $this->users->email_taken_by_other( $email, $user_id ) ) {
+			$this->audit->insert(
+				new Audit_Event(
+					event: 'portal.email_change_suppressed',
+					outcome: Audit_Event::OUTCOME_DENIED,
+					object_type: 'user',
+					object_id: $user_id,
+					message: 'Email change request suppressed because the address is unavailable.',
+					actor_user_id: $user_id
+				)
+			);
+			return true;
+		}
 
 		if ( ! $this->notifications->send_confirmation( $email, (string) $user->user_login, $token, $expires ) ) {
-			$this->users->clear_email_change( $user_id );
 			$this->audit->insert(
 				new Audit_Event(
 					event: 'portal.email_change_mail_failed',
@@ -107,7 +104,7 @@ final class Email_Change {
 				)
 			);
 
-			return new WP_Error( 'aggr_email_change_mail_failed', __( 'The confirmation email could not be sent.', 'aggressive-ads' ) );
+			return true;
 		}
 
 		$this->audit->insert(

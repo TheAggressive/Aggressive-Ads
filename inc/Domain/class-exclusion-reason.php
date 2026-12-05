@@ -19,6 +19,7 @@ final class Exclusion_Reason {
 	public const ELIGIBILITY_INVALID_WEIGHT     = 'eligibility_invalid_weight';
 	public const ELIGIBILITY_SIZE_MISMATCH      = 'eligibility_size_mismatch';
 	public const ELIGIBILITY_STAGE_ERROR        = 'eligibility_stage_error';
+	public const ELIGIBILITY_POLICY_UNAVAILABLE = 'eligibility_policy_unavailable';
 
 	public const SCHEDULE_NOT_STARTED      = 'schedule_not_started';
 	public const SCHEDULE_EXPIRED          = 'schedule_expired';
@@ -59,6 +60,7 @@ final class Exclusion_Reason {
 			self::ELIGIBILITY_INVALID_WEIGHT,
 			self::ELIGIBILITY_SIZE_MISMATCH,
 			self::ELIGIBILITY_STAGE_ERROR,
+			self::ELIGIBILITY_POLICY_UNAVAILABLE,
 			self::SCHEDULE_NOT_STARTED,
 			self::SCHEDULE_EXPIRED,
 			self::SCHEDULE_DAYPART_EXCLUDED,

@@ -9,10 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Workflow;
 
-use Aggressive\Ads\Domain\Frequency_Rules;
 use Aggressive\Ads\Domain\Line_Item_Rules;
-use Aggressive\Ads\Domain\Schedule_Rules;
-use Aggressive\Ads\Domain\Targeting_Rules;
 use WP_Error;
 
 /** Normalizes the public line-item editing allowlist. */
@@ -168,13 +165,7 @@ final class Line_Item_Validator {
 	private function validate_policies( array $fields ): array|WP_Error {
 		$clean = array();
 
-		$shapes = array(
-			'targeting_rules'   => static fn ( mixed $value ): array => Targeting_Rules::validate( $value ),
-			'frequency_policy'  => static fn ( mixed $value ): array => Frequency_Rules::validate( $value ),
-			'delivery_settings' => static fn ( mixed $value ): array => Schedule_Rules::validate_delivery_settings( $value ),
-		);
-
-		foreach ( $shapes as $field => $check ) {
+		foreach ( array( 'targeting_rules', 'frequency_policy', 'delivery_settings' ) as $field ) {
 			if ( ! array_key_exists( $field, $fields ) ) {
 				continue;
 			}
@@ -183,7 +174,10 @@ final class Line_Item_Validator {
 
 			// Accepted as an object or as the JSON text an HTML form would send.
 			if ( is_string( $value ) ) {
-				$decoded = json_decode( $value, true );
+				if ( strlen( $value ) > Line_Item_Rules::MAX_POLICY_BYTES ) {
+					return $this->error( 'aggr_line_item_policy_invalid', __( 'Keep each delivery policy within 16 KiB.', 'aggressive-ads' ), $field );
+				}
+				$decoded = json_decode( $value, true, Line_Item_Rules::MAX_POLICY_DEPTH );
 
 				if ( ! is_array( $decoded ) ) {
 					return $this->error(
@@ -196,7 +190,7 @@ final class Line_Item_Validator {
 				$value = $decoded;
 			}
 
-			$problems = $check( $value );
+			$problems = Line_Item_Rules::validate_policy( $field, $value );
 
 			if ( array() !== $problems ) {
 				return $this->error(
@@ -208,8 +202,10 @@ final class Line_Item_Validator {
 			}
 
 			$encoded = wp_json_encode( $value );
-
-			$clean[ $field ] = is_string( $encoded ) ? $encoded : '{}';
+			if ( ! is_string( $encoded ) ) {
+				return $this->error( 'aggr_line_item_policy_invalid', __( 'That delivery policy is not valid JSON.', 'aggressive-ads' ), $field );
+			}
+			$clean[ $field ] = $encoded;
 		}
 
 		return $clean;

@@ -13,7 +13,42 @@ use Aggressive\Ads\Core\Post_Statuses;
 
 /** Pure rules shared by migration, workflows, REST and presentation. */
 final class Line_Item_Rules {
-	public const MAX_NAME_LENGTH = 191;
+	public const MAX_NAME_LENGTH  = 191;
+	public const MAX_POLICY_BYTES = 16384;
+	public const MAX_POLICY_DEPTH = 32;
+
+	/**
+	 * The same bounded policy contract applies to writes and stored delivery reads.
+	 *
+	 * @param string $field Policy column.
+	 * @param mixed  $value Decoded policy.
+	 * @return array<int, string> Refusal reasons, or an empty list.
+	 */
+	public static function validate_policy( string $field, mixed $value ): array {
+		if ( ! is_array( $value ) ) {
+			return array( 'A delivery policy must be an object.' );
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure domain code cannot call WordPress; invalid UTF-8 and non-JSON values must be refused rather than repaired.
+		$encoded = json_encode( $value, 0, self::MAX_POLICY_DEPTH );
+		if ( false === $encoded || strlen( $encoded ) > self::MAX_POLICY_BYTES ) {
+			return array( 'A delivery policy must fit within 16 KiB and 32 JSON levels.' );
+		}
+		$problems = match ( $field ) {
+			'targeting_rules' => Targeting_Rules::validate( $value ),
+			'frequency_policy' => Frequency_Rules::validate( $value ),
+			'delivery_settings' => Schedule_Rules::validate_delivery_settings( $value ),
+			default => array( 'Unknown delivery policy.' ),
+		};
+		if ( 'delivery_settings' === $field ) {
+			if ( array_key_exists( 'targeting', $value ) ) {
+				$problems = array_merge( $problems, Targeting_Rules::validate( $value['targeting'] ) );
+			}
+			if ( array_key_exists( 'frequency_capping', $value ) ) {
+				$problems = array_merge( $problems, Frequency_Rules::validate( $value['frequency_capping'] ) );
+			}
+		}
+		return $problems;
+	}
 
 	public const DRAFT     = 'draft';
 	public const READY     = 'ready';

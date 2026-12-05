@@ -334,6 +334,112 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 		$this->assertEmpty( $this->line_items->default_for_campaign( $this->campaign )['frequency_policy'] );
 	}
 
+	/** An advertiser cannot persist arbitrarily large blobs on the fill path. */
+	public function test_oversized_delivery_policies_are_refused_without_writes(): void {
+		wp_set_current_user( $this->owner );
+		$row      = $this->line_items->ensure_default( $this->campaign );
+		$path     = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
+		$policies = array(
+			'targeting_rules'   => array(
+				'dimension' => 'post_type',
+				'operator'  => 'eq',
+				'value'     => str_repeat( 'x', 32768 ),
+			),
+			'frequency_policy'  => array(
+				'enabled' => false,
+				'extra'   => str_repeat( 'x', 32768 ),
+			),
+			'delivery_settings' => array(
+				'timezone' => 'UTC',
+				'extra'    => str_repeat( 'x', 32768 ),
+			),
+		);
+		foreach ( $policies as $field => $value ) {
+			foreach ( array( $value, wp_json_encode( $value ) ) as $input ) {
+				$response = $this->request(
+					'PATCH',
+					$path,
+					array(
+						'revision' => 1,
+						$field     => $input,
+					)
+				);
+				$this->assertSame( 422, $response->get_status(), $field );
+				$kept = $this->request( 'GET', "/campaigns/{$this->campaign}/line-items" )->get_data()['line_items'][0];
+				$this->assertSame( 1, $kept['revision'] );
+				$this->assertEmpty( $kept[ $field ] );
+			}
+		}
+	}
+
+	/** The byte ceiling is inclusive and a refused edit preserves the last good policy. */
+	public function test_policy_byte_boundary_preserves_revision_and_allows_recovery(): void {
+		wp_set_current_user( $this->owner );
+		$row            = $this->line_items->ensure_default( $this->campaign );
+		$path           = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
+		$value          = array(
+			'dimension' => 'post_type',
+			'operator'  => 'eq',
+			'value'     => '',
+		);
+		$value['value'] = str_repeat( 'x', \Aggressive\Ads\Domain\Line_Item_Rules::MAX_POLICY_BYTES - strlen( (string) wp_json_encode( $value ) ) );
+		$this->assertSame( 16384, strlen( (string) wp_json_encode( $value ) ) );
+		$this->assertSame(
+			200,
+			$this->request(
+				'PATCH',
+				$path,
+				array(
+					'revision'        => 1,
+					'targeting_rules' => $value,
+				)
+			)->get_status()
+		);
+		$large           = $value;
+		$large['value'] .= 'x';
+		$this->assertSame(
+			422,
+			$this->request(
+				'PATCH',
+				$path,
+				array(
+					'revision'        => 2,
+					'targeting_rules' => $large,
+				)
+			)->get_status()
+		);
+		$kept = $this->request( 'GET', "/campaigns/{$this->campaign}/line-items" )->get_data()['line_items'][0];
+		$this->assertSame( 2, $kept['revision'] );
+		$this->assertSame( $value, $kept['targeting_rules'] );
+		$this->assertSame(
+			200,
+			$this->request(
+				'PATCH',
+				$path,
+				array(
+					'revision'        => 2,
+					'targeting_rules' => array(),
+				)
+			)->get_status()
+		);
+		$this->assertEmpty( $this->line_items->default_for_campaign( $this->campaign )['targeting_rules'] );
+	}
+
+	/** Encoding failure cannot be reported as a successful empty policy. */
+	public function test_non_json_policy_values_are_refused(): void {
+		$result = ( new Line_Item_Validator() )->validate(
+			array(
+				'targeting_rules' => array(
+					'dimension' => 'size',
+					'operator'  => 'eq',
+					'value'     => INF,
+				),
+			)
+		);
+		$this->assertWPError( $result );
+		$this->assertSame( 'aggr_line_item_policy_invalid', $result->get_error_code() );
+	}
+
 	public function test_cross_campaign_line_item_id_is_not_found(): void {
 		wp_set_current_user( $this->stranger );
 		$row      = $this->line_items->ensure_default( $this->campaign );

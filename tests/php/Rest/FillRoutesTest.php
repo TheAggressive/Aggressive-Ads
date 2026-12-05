@@ -549,6 +549,35 @@ final class FillRoutesTest extends WP_UnitTestCase {
 		$this->assertSame( 403, rest_get_server()->dispatch( $request )->get_status() );
 	}
 
+	/** Same-host origins still need the site's scheme and effective port. */
+	public function test_delivery_checks_the_complete_origin(): void {
+		$this->enable_native();
+		update_option( 'home', 'https://example.test' );
+		$token = ( new Fill_Token() )->mint( $this->placement_id, 0, 0 )['token'];
+		foreach ( array( 'http://example.test', 'https://example.test:8443', 'null', 'https://user@example.test', 'https://example.test/path', 'https://example.test?query=1' ) as $origin ) {
+			$_SERVER['HTTP_ORIGIN']         = $origin;
+			$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-site';
+			$requests                       = array(
+				new WP_REST_Request( 'GET', '/aggr/v1/fill/leaderboard' ),
+				new WP_REST_Request( 'POST', '/aggr/v1/i' ),
+				new WP_REST_Request( 'POST', '/aggr/v1/decisions' ),
+			);
+			$requests[1]->set_body_params( array( 'token' => $token ) );
+			$requests[2]->set_body_params( array( 'slots' => array( 'leaderboard' ) ) );
+			foreach ( $requests as $request ) {
+				$this->assertSame( 403, rest_get_server()->dispatch( $request )->get_status(), $origin . ' reached ' . $request->get_route() );
+			}
+		}
+		foreach ( array( 'https://example.test', 'https://EXAMPLE.test:443' ) as $origin ) {
+			$_SERVER['HTTP_ORIGIN'] = $origin;
+			$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/aggr/v1/fill/leaderboard' ) )->get_status() );
+		}
+		$_SERVER['HTTP_ORIGIN'] = 'https://example.test';
+		$request                = new WP_REST_Request( 'POST', '/aggr/v1/i' );
+		$request->set_body_params( array( 'token' => $token ) );
+		$this->assertSame( 204, rest_get_server()->dispatch( $request )->get_status(), 'Denied origins consumed the token.' );
+	}
+
 	/**
 	 * Public fill JSON does not name internal post ids.
 	 *

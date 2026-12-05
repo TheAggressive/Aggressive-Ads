@@ -265,6 +265,8 @@ final class FillSelectionTest extends WP_UnitTestCase {
 			)
 		);
 		add_post_meta( $campaign_id, Campaign_Repository::META_PLACEMENT_ID, $this->placement_id );
+		$default = Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Line_Item_Repository::class )->ensure_default( $campaign_id );
+		$this->assertIsArray( $default );
 
 		$attachment_id = (int) self::factory()->attachment->create_object(
 			array(
@@ -291,7 +293,7 @@ final class FillSelectionTest extends WP_UnitTestCase {
 		$wpdb->insert(
 			$assignments->table_name(),
 			array(
-				'line_item_id'  => $campaign_id,
+				'line_item_id'  => (int) $default['id'],
 				'campaign_id'   => $campaign_id,
 				'placement_id'  => $this->placement_id,
 				'revision_id'   => $creative_id,

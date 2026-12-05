@@ -14,12 +14,15 @@ use Aggressive\Ads\Portal\View_Data;
 use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Email_Change;
+use Aggressive\Ads\Tests\Redirect_Trap;
+use Aggressive\Ads\Portal\Email_Change_Actions;
 use WP_UnitTestCase;
 
 /**
  * Pins token issue, confirm, cancel and non-enumeration around email change.
  */
 final class PortalEmailChangeTest extends WP_UnitTestCase {
+	use Redirect_Trap;
 
 	/**
 	 * Email-change workflow.
@@ -148,7 +151,74 @@ final class PortalEmailChangeTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->changes->request( $user_id, 'taken@example.test' ) );
 		$this->assertSame( array(), $this->mail );
-		$this->assertNull( $this->users->email_change( $user_id ) );
+		$this->assertSame( 'taken@example.test', $this->users->email_change( $user_id )['new_email'] );
+	}
+
+	/** A later account read must not undo the request's non-enumerating response. */
+	public function test_email_availability_is_not_revealed_by_pending_view_state(): void {
+		$this->make_advertiser( 'occupied@example.test' );
+		$user_id = $this->make_advertiser( 'requester@example.test' );
+		wp_set_current_user( $user_id );
+		foreach ( array( 'unused@example.test', 'occupied@example.test' ) as $email ) {
+			$this->assertTrue( $this->changes->request( $user_id, $email ) );
+			$this->assertSame( $email, $this->view->account()['pending_email'], 'Pending state disclosed whether the address has an account.' );
+			$this->assertSame( 'requester@example.test', get_userdata( $user_id )->user_email );
+			$this->assertTrue( $this->changes->cancel( $user_id ) );
+		}
+	}
+
+	/** Mail failure must not distinguish an available address from a suppressed one. */
+	public function test_email_availability_stays_opaque_when_mail_fails(): void {
+		$this->make_advertiser( 'occupied@example.test' );
+		$user_id = $this->make_advertiser( 'requester@example.test' );
+		wp_set_current_user( $user_id );
+		add_filter( 'pre_wp_mail', '__return_false', 20 );
+		try {
+			foreach ( array( 'unused@example.test', 'occupied@example.test' ) as $email ) {
+				$this->assertTrue( $this->changes->request( $user_id, $email ) );
+				$this->assertSame( $email, $this->view->account()['pending_email'] );
+				$this->assertTrue( $this->changes->cancel( $user_id ) );
+			}
+			$events = Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Audit_Repository::class )->for_object( 'user', $user_id, 0 );
+			$failed = array_values( array_filter( $events, static fn ( array $event ): bool => 'portal.email_change_mail_failed' === $event['event'] ) );
+			$this->assertCount( 1, $failed );
+			$this->assertSame( 'failed', $failed[0]['outcome'] );
+		} finally {
+			remove_filter( 'pre_wp_mail', '__return_false', 20 );
+		}
+	}
+
+	/** The form redirect and the account notice preserve the same opaque receipt. */
+	public function test_email_request_form_and_notice_do_not_disclose_availability(): void {
+		$this->make_advertiser( 'occupied@example.test' );
+		$user_id = $this->make_advertiser( 'requester@example.test' );
+		wp_set_current_user( $user_id );
+		try {
+			foreach ( array( false, true ) as $mail_failure ) {
+				if ( $mail_failure ) {
+					add_filter( 'pre_wp_mail', '__return_false', 20 );
+				}
+				foreach ( array( 'unused@example.test', 'occupied@example.test' ) as $email ) {
+					$request   = array(
+						'new_email' => $email,
+						'_wpnonce'  => wp_create_nonce( Email_Change_Actions::REQUEST_ACTION ),
+					);
+					$_POST     = $request;
+					$_REQUEST  = $request;
+					$redirects = $this->trap_redirects( static fn () => do_action( 'admin_post_' . Email_Change_Actions::REQUEST_ACTION ) );
+					$this->assertCount( 1, $redirects );
+					parse_str( (string) wp_parse_url( $redirects[0], PHP_URL_QUERY ), $query );
+					$_GET = $query;
+					$this->assertSame( 'email_requested', Email_Change_Actions::account_notice() );
+					$this->assertSame( $email, $this->view->account()['pending_email'] );
+				}
+			}
+		} finally {
+			remove_filter( 'pre_wp_mail', '__return_false', 20 );
+			$_POST    = array();
+			$_GET     = array();
+			$_REQUEST = array();
+		}
 	}
 
 	/** Cancel clears pending state; view data exposes it only while fresh. */
