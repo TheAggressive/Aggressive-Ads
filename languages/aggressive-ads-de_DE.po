@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T20:17:33+00:00\n"
+"POT-Creation-Date: 2026-12-06T20:58:46+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1871,7 +1871,7 @@ msgstr "Nicht geplant"
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
 #: inc/Admin/class-review-data.php:321
 #: inc/Portal/class-campaign-list-view-data.php:315
-#: inc/Workflow/class-campaign-editor.php:720
+#: inc/Workflow/class-campaign-editor.php:740
 #, php-format
 msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
@@ -4712,8 +4712,8 @@ msgid "You do not have permission to end that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu beenden."
 
 #: inc/Portal/class-campaign-actions.php:525
-#: inc/Workflow/class-campaign-copier.php:65
-#: inc/Workflow/class-campaign-editor.php:93
+#: inc/Workflow/class-campaign-copier.php:67
+#: inc/Workflow/class-campaign-editor.php:95
 #: inc/Workflow/class-storefront-request.php:37
 msgid "You do not have permission to create a campaign."
 msgstr "Sie haben keine Berechtigung, eine Kampagne zu erstellen."
@@ -4722,12 +4722,12 @@ msgstr "Sie haben keine Berechtigung, eine Kampagne zu erstellen."
 #: inc/Portal/class-campaign-actions.php:580
 #: inc/Portal/class-campaign-actions.php:632
 #: inc/Portal/class-campaign-actions.php:648
-#: inc/Workflow/class-campaign-editor.php:358
+#: inc/Workflow/class-campaign-editor.php:370
 msgid "You do not have permission to edit that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu bearbeiten."
 
 #: inc/Portal/class-campaign-actions.php:558
-#: inc/Workflow/class-campaign-copier.php:69
+#: inc/Workflow/class-campaign-copier.php:71
 msgid "You do not have permission to copy that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu kopieren."
 
@@ -4742,13 +4742,13 @@ msgstr "Sie haben keine Berechtigung, diese Kampagne zurückzuziehen."
 
 #: inc/Portal/class-campaign-actions.php:816
 #: inc/Portal/class-campaign-change-form.php:121
-#: inc/Workflow/class-campaign-editor.php:382
+#: inc/Workflow/class-campaign-editor.php:394
 msgid "Enter a campaign name."
 msgstr "Geben Sie einen Kampagnennamen ein."
 
 #: inc/Portal/class-campaign-actions.php:817
-#: inc/Workflow/class-campaign-editor.php:151
-#: inc/Workflow/class-campaign-editor.php:386
+#: inc/Workflow/class-campaign-editor.php:153
+#: inc/Workflow/class-campaign-editor.php:398
 msgid "Use 160 characters or fewer for the campaign name."
 msgstr "Verwenden Sie für den Kampagnennamen maximal 160 Zeichen."
 
@@ -4760,7 +4760,7 @@ msgstr "Wählen Sie ein Enddatum."
 
 #: inc/Portal/class-campaign-actions.php:819
 #: inc/Portal/class-campaign-change-form.php:126
-#: inc/Workflow/class-campaign-editor.php:455
+#: inc/Workflow/class-campaign-editor.php:475
 #: inc/Workflow/class-campaign-validator.php:245
 msgid "The end date must be after the start date."
 msgstr "Das Enddatum muss nach dem Startdatum liegen."
@@ -4818,8 +4818,8 @@ msgstr ""
 "Paket oder setzen Sie sich mit uns in Verbindung."
 
 #: inc/Portal/class-campaign-actions.php:830
-#: inc/Workflow/class-campaign-editor.php:574
-#: inc/Workflow/class-campaign-editor.php:579
+#: inc/Workflow/class-campaign-editor.php:594
+#: inc/Workflow/class-campaign-editor.php:599
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
 "Fügen Sie für jede Größe im Paket ein Werbemittel hinzu, bevor Sie "
@@ -4844,12 +4844,12 @@ msgstr ""
 "aktuellen Werte und speichern Sie erneut."
 
 #: inc/Portal/class-campaign-actions.php:833
-#: inc/Workflow/class-campaign-editor.php:100
+#: inc/Workflow/class-campaign-editor.php:102
 msgid "Your account is not connected to an organization."
 msgstr "Ihr Konto ist nicht mit einer Organisation verbunden."
 
 #: inc/Portal/class-campaign-actions.php:834
-#: inc/Workflow/class-campaign-editor.php:145
+#: inc/Workflow/class-campaign-editor.php:147
 msgid "This organization cannot create campaigns. Please get in touch."
 msgstr ""
 "Diese Organisation kann keine Kampagnen erstellen. Bitte nehmen Sie Kontakt "
@@ -4871,7 +4871,7 @@ msgstr ""
 "werden."
 
 #: inc/Portal/class-campaign-actions.php:837
-#: inc/Workflow/class-campaign-copier.php:332
+#: inc/Workflow/class-campaign-copier.php:339
 msgid "The campaign could not be copied. Please try again."
 msgstr ""
 "Die Kampagne konnte nicht kopiert werden. Bitte versuchen Sie es erneut."
@@ -4920,7 +4920,7 @@ msgid "There is no request to withdraw."
 msgstr "Es liegt keine Rückzugsanfrage vor."
 
 #: inc/Portal/class-campaign-actions.php:847
-#: inc/Workflow/class-campaign-editor.php:263
+#: inc/Workflow/class-campaign-editor.php:265
 msgid "The campaign could not be saved. Please try again."
 msgstr ""
 "Die Kampagne konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
@@ -4962,7 +4962,7 @@ msgstr ""
 "ein späteres Enddatum oder ein Paket, das länger läuft."
 
 #: inc/Portal/class-campaign-change-form.php:129
-#: inc/Workflow/class-campaign-editor.php:477
+#: inc/Workflow/class-campaign-editor.php:497
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr ""
 "Geben Sie einen gültigen http- oder https-Link ein, z. B. https://"
@@ -5567,7 +5567,7 @@ msgstr "Diese Platzierung ist für diese Kampagne nicht verfügbar."
 
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
-#: inc/Workflow/class-campaign-editor.php:362
+#: inc/Workflow/class-campaign-editor.php:374
 #: inc/Workflow/class-creative-manager.php:449
 #: inc/Workflow/class-creative-manager.php:575
 #: inc/Workflow/class-creative-manager.php:654
@@ -6228,7 +6228,7 @@ msgid "That token has already been used."
 msgstr "Dieses Token wurde bereits verwendet."
 
 #: inc/REST/class-campaigns-controller.php:344
-#: inc/Workflow/class-campaign-editor.php:127
+#: inc/Workflow/class-campaign-editor.php:129
 msgid "That advertiser could not be found."
 msgstr "Dieser Werbetreibende konnte nicht gefunden werden."
 
@@ -6929,48 +6929,58 @@ msgstr "Enddatum"
 msgid "Open-ended"
 msgstr "Offen"
 
-#: inc/Workflow/class-campaign-copier.php:262
-#: inc/Workflow/class-campaign-editor.php:161
+#: inc/Workflow/class-campaign-copier.php:269
+#: inc/Workflow/class-campaign-editor.php:163
 msgid "Untitled campaign"
 msgstr "Unbenannte Kampagne"
 
-#: inc/Workflow/class-campaign-editor.php:120
+#: inc/Workflow/class-campaign-editor.php:122
 msgid "You do not have permission to create a campaign for an advertiser."
 msgstr ""
 "Sie haben keine Berechtigung, eine Kampagne für einen Werbetreibenden zu "
 "erstellen."
 
-#: inc/Workflow/class-campaign-editor.php:174
+#: inc/Workflow/class-campaign-editor.php:176
 msgid "The campaign could not be created. Please try again."
 msgstr ""
 "Die Kampagne konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
 
-#: inc/Workflow/class-campaign-editor.php:180
+#: inc/Workflow/class-campaign-editor.php:182
 msgid "The campaign delivery strategy could not be created. Please try again."
 msgstr ""
 "Die Auslieferungsstrategie der Kampagne konnte nicht erstellt werden. Bitte "
 "versuchen Sie es erneut."
 
-#: inc/Workflow/class-campaign-editor.php:220
-#: inc/Workflow/class-campaign-editor.php:240
+#: inc/Workflow/class-campaign-editor.php:222
+#: inc/Workflow/class-campaign-editor.php:242
 msgid "This campaign changed in another window. Reload it before saving again."
 msgstr ""
 "Diese Kampagne wurde in einem anderen Fenster geändert. Laden Sie sie neu, "
 "bevor Sie sie erneut speichern."
 
-#: inc/Workflow/class-campaign-editor.php:397
+#: inc/Workflow/class-campaign-editor.php:291
+#, fuzzy
+msgid ""
+"The campaign was saved, but its delivery settings could not be updated. "
+"Reload it and save the package again."
+msgstr ""
+"Die Auslieferungsstrategie der Kampagne konnte nicht erstellt werden. Bitte "
+"versuchen Sie es erneut."
+
+#: inc/Workflow/class-campaign-editor.php:409
 msgid "One of the selected placements is not available."
 msgstr "Eine der ausgewählten Platzierungen ist nicht verfügbar."
 
-#: inc/Workflow/class-campaign-editor.php:502
+#: inc/Workflow/class-campaign-editor.php:522
 msgid "That campaign step is not valid."
 msgstr "Dieser Kampagnenschritt ist nicht gültig."
 
-#: inc/Workflow/class-campaign-editor.php:671
+#: inc/Workflow/class-campaign-editor.php:691
 msgid "That package is not available."
 msgstr "Dieses Paket ist nicht verfügbar."
 
-#: inc/Workflow/class-campaign-editor.php:682
+#: inc/Workflow/class-campaign-editor.php:702
+#: inc/Workflow/class-package-terms.php:107
 msgid ""
 "That package is not configured completely. Please choose another package or "
 "get in touch."
@@ -6978,7 +6988,7 @@ msgstr ""
 "Dieses Paket ist nicht vollständig konfiguriert. Bitte wählen Sie ein "
 "anderes Paket oder setzen Sie sich mit uns in Verbindung."
 
-#: inc/Workflow/class-campaign-editor.php:687
+#: inc/Workflow/class-campaign-editor.php:707
 msgid ""
 "That package includes a placement that is not available. Please choose "
 "another package or get in touch."
@@ -7626,69 +7636,73 @@ msgstr "Diese Organisation konnte nicht gefunden werden."
 msgid "The organization state could not be saved."
 msgstr "Der Zustand der Organisation konnte nicht gespeichert werden."
 
-#: inc/Workflow/class-package-manager.php:62
-#: inc/Workflow/class-package-manager.php:126
+#: inc/Workflow/class-package-manager.php:64
+#: inc/Workflow/class-package-manager.php:129
 msgid "You do not have permission to manage packages."
 msgstr "Sie haben keine Berechtigung, Pakete zu verwalten."
 
-#: inc/Workflow/class-package-manager.php:74
+#: inc/Workflow/class-package-manager.php:76
 msgid "The package catalogue is full."
 msgstr "Der Paketkatalog ist voll."
 
-#: inc/Workflow/class-package-manager.php:82
-#: inc/Workflow/class-package-manager.php:92
+#: inc/Workflow/class-package-manager.php:84
+#: inc/Workflow/class-package-manager.php:94
 msgid "The package could not be created."
 msgstr "Das Paket konnte nicht erstellt werden."
 
-#: inc/Workflow/class-package-manager.php:133
+#: inc/Workflow/class-package-manager.php:136
 msgid "That package could not be found."
 msgstr "Das Paket konnte nicht gefunden werden."
 
-#: inc/Workflow/class-package-manager.php:148
+#: inc/Workflow/class-package-manager.php:151
 msgid "The package could not be saved."
 msgstr "Das Paket konnte nicht gespeichert werden."
 
-#: inc/Workflow/class-package-manager.php:190
+#: inc/Workflow/class-package-manager.php:195
 msgid "Enter a package name."
 msgstr "Geben Sie einen Paketnamen ein."
 
 #. translators: %d: maximum placements in one package.
-#: inc/Workflow/class-package-manager.php:210
+#: inc/Workflow/class-package-manager.php:215
 #, php-format
 msgid "A package may include at most %d placements."
 msgstr "Ein Paket kann höchstens %d Platzierungen enthalten."
 
-#: inc/Workflow/class-package-manager.php:228
+#: inc/Workflow/class-package-manager.php:233
 msgid "Enter a duration in days, or mark the package as advertiser-scheduled."
 msgstr ""
 "Geben Sie eine Dauer in Tagen ein oder markieren Sie das Paket als vom "
 "Werbetreibenden geplant."
 
-#: inc/Workflow/class-package-manager.php:235
+#: inc/Workflow/class-package-manager.php:240
 msgid "Price must be an integer number of cents."
 msgstr "Der Preis muss eine ganze Zahl in Cent sein."
 
-#: inc/Workflow/class-package-manager.php:242
+#: inc/Workflow/class-package-manager.php:247
 msgid "Currency must be a three-letter ISO 4217 code."
 msgstr "Die Währung muss ein dreibuchstabiger ISO-4217-Code sein."
 
-#: inc/Workflow/class-package-manager.php:249
+#: inc/Workflow/class-package-manager.php:254
 msgid "Only an active package can be the catalogue default."
 msgstr "Nur ein aktives Paket kann als Katalogstandard festgelegt werden."
 
-#: inc/Workflow/class-package-manager.php:256
+#: inc/Workflow/class-package-manager.php:261
 msgid "An active package must include at least one placement."
 msgstr "Ein aktives Paket muss mindestens eine Platzierung enthalten."
 
-#: inc/Workflow/class-package-manager.php:264
+#: inc/Workflow/class-package-manager.php:269
 msgid "Choose placements that exist in the catalogue."
 msgstr "Wählen Sie Platzierungen, die im Katalog vorhanden sind."
 
-#: inc/Workflow/class-package-manager.php:271
+#: inc/Workflow/class-package-manager.php:276
 msgid "An active package may only include active placements with a valid size."
 msgstr ""
 "Ein aktives Paket darf nur aktive Platzierungen mit einer gültigen Größe "
 "enthalten."
+
+#: inc/Workflow/class-package-terms.php:173
+msgid "Choose delivery terms a line item supports."
+msgstr ""
 
 #: inc/Workflow/class-password-reset.php:42
 #: inc/Workflow/class-password-reset.php:48

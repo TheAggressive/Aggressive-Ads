@@ -342,6 +342,38 @@ final class PackagesWriteTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Delivery terms travel through the route, and only when sent.
+	 *
+	 * A PATCH from a screen that does not edit terms must not clear them, and
+	 * terms a line item would refuse come back as a 400 with nothing written.
+	 *
+	 * @return void
+	 */
+	public function test_delivery_terms_are_written_when_sent_and_kept_when_not(): void {
+		wp_set_current_user( $this->administrator );
+
+		$input                    = $this->valid_package();
+		$input['line_item_terms'] = array( 'pacing_mode' => 'asap' );
+
+		$created  = $this->write( self::CREATE, 'POST', $input );
+		$id       = (int) $created->get_data()['id'];
+		$packages = Plugin::instance()->container()->get( Package_Repository::class );
+
+		$this->assertSame( 201, $created->get_status() );
+		$this->assertSame( array( 'pacing_mode' => 'asap' ), $packages->line_item_terms( $id ) );
+
+		$this->assertSame( 200, $this->write( '/aggr/v1/packages/' . $id, 'PATCH', $this->valid_package() )->get_status() );
+		$this->assertSame( array( 'pacing_mode' => 'asap' ), $packages->line_item_terms( $id ), 'A PATCH without terms cleared them.' );
+
+		$input['line_item_terms'] = array( 'budget_cents' => 1 );
+		$refused                  = $this->write( '/aggr/v1/packages/' . $id, 'PATCH', $input );
+
+		$this->assertSame( 400, $refused->get_status() );
+		$this->assertSame( 'aggr_invalid_package_terms', $refused->get_data()['code'] );
+		$this->assertSame( 1, $packages->terms_version( $id ) );
+	}
+
+	/**
 	 * The route's own gate refuses, independently of the workflow behind it.
 	 *
 	 * This is asserted directly rather than through a dispatch because the two

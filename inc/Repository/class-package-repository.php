@@ -25,6 +25,12 @@ final class Package_Repository {
 	public const META_CUSTOM_DURATION = '_aggr_custom_duration';
 	public const META_IS_DEFAULT      = '_aggr_is_default';
 
+	/** JSON delivery terms a campaign on this package starts with; absent presets nothing. */
+	public const META_LINE_ITEM_TERMS = '_aggr_line_item_terms';
+
+	/** Increments on every change to the terms, so a campaign can record which it got. */
+	public const META_TERMS_VERSION = '_aggr_terms_version';
+
 	/**
 	 * A bounded configuration catalogue, not an unbounded content query.
 	 */
@@ -192,6 +198,75 @@ final class Package_Repository {
 	 */
 	public function currency( int $package_id ): string {
 		return strtoupper( (string) get_post_meta( $package_id, self::META_CURRENCY, true ) );
+	}
+
+	/**
+	 * The delivery terms as stored, or empty when the package presets nothing.
+	 *
+	 * Not proof of what wrote them: `Workflow\Package_Terms` validates these
+	 * again before they reach a line item.
+	 *
+	 * @param int $package_id Package post id.
+	 * @return array<mixed>
+	 */
+	public function line_item_terms( int $package_id ): array {
+		$raw     = get_post_meta( $package_id, self::META_LINE_ITEM_TERMS, true );
+		$decoded = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true, 4 ) : null;
+
+		return is_array( $decoded ) ? $decoded : array();
+	}
+
+	/**
+	 * How many times the terms have changed; zero for a package that never had any.
+	 *
+	 * @param int $package_id Package post id.
+	 */
+	public function terms_version( int $package_id ): int {
+		return max( 0, (int) get_post_meta( $package_id, self::META_TERMS_VERSION, true ) );
+	}
+
+	/**
+	 * Replaces the delivery terms, versioning a change and only a change.
+	 *
+	 * Saving the same terms again keeps the version, so re-saving a package
+	 * for an unrelated field does not make every draft on it look out of date.
+	 * Clearing terms is a change: the version moves and the terms go.
+	 *
+	 * @param int                  $package_id Package post id.
+	 * @param array<string, mixed> $terms      Validated terms, or empty to clear.
+	 * @return int|false The version now stored, or false when the write did not read back.
+	 */
+	public function save_terms( int $package_id, array $terms ): int|false {
+		if ( ! $this->exists( $package_id ) ) {
+			return false;
+		}
+
+		ksort( $terms );
+
+		$encoded = array() === $terms ? '' : (string) wp_json_encode( $terms );
+		$version = $this->terms_version( $package_id );
+
+		$stored = (string) get_post_meta( $package_id, self::META_LINE_ITEM_TERMS, true );
+
+		if ( $stored === $encoded ) {
+			return $version;
+		}
+
+		if ( '' === $encoded ) {
+			delete_post_meta( $package_id, self::META_LINE_ITEM_TERMS );
+		} else {
+			// Slashed: the policy fields are JSON text inside JSON, and update_post_meta() unslashes.
+			update_post_meta( $package_id, self::META_LINE_ITEM_TERMS, wp_slash( $encoded ) );
+		}
+
+		update_post_meta( $package_id, self::META_TERMS_VERSION, $version + 1 );
+
+		$stored = (string) get_post_meta( $package_id, self::META_LINE_ITEM_TERMS, true );
+
+		return $stored === $encoded
+			&& $this->terms_version( $package_id ) === $version + 1
+			? $version + 1
+			: false;
 	}
 
 	/**

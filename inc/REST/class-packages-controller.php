@@ -204,7 +204,7 @@ final class Packages_Controller implements Service {
 			}
 		}
 
-		return array(
+		$fields = array(
 			'name'            => isset( $body['name'] ) && is_string( $body['name'] ) ? $body['name'] : '',
 			'placement_ids'   => $placements,
 			'duration_days'   => isset( $body['duration_days'] ) ? absint( $body['duration_days'] ) : 0,
@@ -214,6 +214,13 @@ final class Packages_Controller implements Service {
 			'is_active'       => ! empty( $body['is_active'] ),
 			'is_default'      => ! empty( $body['is_default'] ),
 		);
+
+		// Only when sent: a client that does not edit terms leaves them as they are.
+		if ( array_key_exists( 'line_item_terms', $body ) ) {
+			$fields['line_item_terms'] = $body['line_item_terms'];
+		}
+
+		return $fields;
 	}
 
 	/**

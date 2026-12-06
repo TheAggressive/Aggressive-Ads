@@ -67,6 +67,7 @@ final class Campaign_Editor {
 	 * @param Fill_Cache                $cache      Native fill cache.
 	 * @param Rate_Limiter              $limiter    Shared draft creation budget.
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
+	 * @param Package_Terms|null        $terms      Delivery terms a package presets.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -78,7 +79,8 @@ final class Campaign_Editor {
 		private readonly Edit_Window $window,
 		private readonly Fill_Cache $cache,
 		private readonly Rate_Limiter $limiter,
-		private readonly ?Line_Item_Repository $line_items = null
+		private readonly ?Line_Item_Repository $line_items = null,
+		private readonly ?Package_Terms $terms = null
 	) {
 	}
 
@@ -279,6 +281,16 @@ final class Campaign_Editor {
 			$this->line_items->sync_default_from_campaign( $campaign_id );
 		}
 
+		/*
+		 * The campaign is saved either way, and its revision has moved, so a
+		 * failure here says so rather than pretending the save failed. The
+		 * terms were validated before anything was written, and applying them
+		 * is idempotent, so saving the package again finishes the job.
+		 */
+		if ( null !== $this->terms && array_key_exists( 'package_id', $clean ) && ! $this->terms->apply( $campaign_id, (int) $clean['package_id'] ) ) {
+			return $this->error( 'aggr_package_terms_not_applied', __( 'The campaign was saved, but its delivery settings could not be updated. Reload it and save the package again.', 'aggressive-ads' ), 500, 'package_id' );
+		}
+
 		$this->record_edit( $campaign_id, array_keys( $clean ) );
 
 		return $revision;
@@ -406,6 +418,14 @@ final class Campaign_Editor {
 
 			if ( is_wp_error( $package ) ) {
 				return $package;
+			}
+
+			// Refused before anything is claimed or written, so a package whose
+			// stored terms no longer validate cannot leave a half-applied save.
+			$strategy = null !== $this->terms && $package['package_id'] > 0 ? $this->terms->strategy_for( $package['package_id'] ) : array();
+
+			if ( is_wp_error( $strategy ) ) {
+				return $strategy;
 			}
 
 			$clean = array_merge( $clean, $package );

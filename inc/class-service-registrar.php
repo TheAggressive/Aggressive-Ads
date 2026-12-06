@@ -532,7 +532,8 @@ final class Service_Registrar {
 				$c->get( Edit_Window::class ),
 				$c->get( Fill_Cache::class ),
 				$c->get( Rate_Limiter::class ),
-				$c->get( Line_Item_Repository::class )
+				$c->get( Line_Item_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class )
 			)
 		);
 
@@ -585,7 +586,8 @@ final class Service_Registrar {
 				$c->get( Creative_Source::class ),
 				$c->get( Private_Storage::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Line_Item_Repository::class )
+				$c->get( Line_Item_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class )
 			)
 		);
 

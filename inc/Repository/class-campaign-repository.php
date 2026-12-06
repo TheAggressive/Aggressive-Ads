@@ -73,6 +73,9 @@ final class Campaign_Repository {
 	 * the wizard's, so it follows the plan until the advertiser renames it.
 	 */
 	public const META_TITLE_IS_AUTOMATIC = '_aggr_title_is_automatic';
+
+	/** Which package's delivery terms the default line item last received, as `package:version`. */
+	public const META_APPLIED_TERMS      = '_aggr_applied_package_terms';
 	public const META_PENDING_EDITS_SENT = '_aggr_pending_edits_submitted';
 	public const META_ACTION_REQUEST     = '_aggr_action_request';
 	public const META_REQUEST_REVISION   = '_aggr_request_revision';
@@ -359,6 +362,25 @@ final class Campaign_Repository {
 	 */
 	public function title_is_automatic( int $campaign_id ): bool {
 		return '' !== (string) get_post_meta( $campaign_id, self::META_TITLE_IS_AUTOMATIC, true );
+	}
+
+	/**
+	 * Which package's terms the default line item last received, or empty.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 */
+	public function applied_package_terms( int $campaign_id ): string {
+		return (string) get_post_meta( $campaign_id, self::META_APPLIED_TERMS, true );
+	}
+
+	/**
+	 * Records which package's terms the default line item received.
+	 *
+	 * @param int    $campaign_id Campaign post id.
+	 * @param string $marker      `package:version`.
+	 */
+	public function set_applied_package_terms( int $campaign_id, string $marker ): void {
+		update_post_meta( $campaign_id, self::META_APPLIED_TERMS, $marker );
 	}
 
 	/**
