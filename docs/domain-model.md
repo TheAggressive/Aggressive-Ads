@@ -285,6 +285,21 @@ access table so two concurrent signups cannot create the same tenant. Exact and
 unambiguous fuzzy matches create a pending access request rather than a second
 organization or an automatic membership.
 
+**An organization staff create has no owner until somebody joins it.** Most
+organizations come from a signup, which creates the owner and the organization
+together. Staff with `aggr_manage_orgs` can also create one by name for a
+business that has not signed up — from "Create a campaign for an advertiser" —
+so its campaigns can be run before, or without, anybody from it having an
+account (`Workflow\Advertiser_Creation`, `POST /aggr/v1/organizations`). It is
+active, its name is reserved exactly as a signup's, and a name matching an
+existing organization exactly or unambiguously is refused with that
+organization named. It has no `_aggr_owner_user_id` key at all. The first person
+granted access — by invitation or an approved request — becomes its owner
+(`Org_Repository::claim_ownership()`), after the grant commits; owner and member
+lists still never share a user. Staff may give a contact email at creation, which
+sends the ordinary invitation; a refused or undelivered invitation leaves the
+advertiser in place and says so.
+
 ### Placement — `aggr_placement`
 
 `_aggr_size` string `{width}x{height}` · `_aggr_position_label` string · `_aggr_max_concurrent` int · `_aggr_is_active` int `0|1` · `_aggr_sort_order` int · `_aggr_refresh_enabled` int `0|1` · `_aggr_refresh_seconds` int · `_aggr_refresh_max_per_view` int · `_aggr_house_attachment_id` int · `_aggr_house_click_url` string · `_aggr_house_alt` string · `_aggr_max_bytes` int

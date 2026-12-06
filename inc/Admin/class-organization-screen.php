@@ -181,6 +181,7 @@ final class Organization_Screen implements Service {
 				'saveFailed'      => __( 'That organization could not be updated.', 'aggressive-ads' ),
 				'retry'           => __( 'Try again', 'aggressive-ads' ),
 				'ownerColumn'     => __( 'Owner', 'aggressive-ads' ),
+				'noOwnerYet'      => __( 'No owner yet', 'aggressive-ads' ),
 				'campaignsColumn' => __( 'Campaigns', 'aggressive-ads' ),
 
 				/*

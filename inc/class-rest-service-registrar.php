@@ -165,7 +165,8 @@ final class Rest_Service_Registrar {
 			static fn ( Service_Container $c ): Organizations_Controller => new Organizations_Controller(
 				$c->get( Organization_State_Manager::class ),
 				$c->get( Organization_Data::class ),
-				$c->get( Organization_Membership::class )
+				$c->get( Organization_Membership::class ),
+				$c->get( \Aggressive\Ads\Workflow\Advertiser_Creation::class )
 			)
 		);
 		$container->register(

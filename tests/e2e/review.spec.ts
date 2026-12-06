@@ -531,3 +531,64 @@ test( 'a reviewer creates a campaign for an advertiser', async ( { page } ) => {
 		page.getByRole( 'heading', { level: 1, name: 'Created for a client' } )
 	).toBeVisible();
 } );
+
+/**
+ * Creating a campaign for an advertiser who has not signed up.
+ *
+ * Staff who manage organizations name the business in the same dialog; the
+ * advertiser is created first and the campaign second. No contact email here,
+ * so nobody is invited and the run sends no mail.
+ */
+test( 'staff create a campaign for an advertiser who has not signed up', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
+	await page.getByRole( 'button', { name: 'Create campaign' } ).click();
+
+	const dialog = page.getByRole( 'dialog' );
+	const submit = dialog.getByRole( 'button', { name: 'Create and open' } );
+
+	await dialog
+		.getByLabel( 'Advertiser' )
+		.selectOption( { label: 'New advertiser…' } );
+
+	// A new advertiser needs a name before anything can be created.
+	await expect( submit ).toBeDisabled();
+	await expectModalA11y( page );
+
+	await dialog
+		.getByLabel( 'Business name' )
+		.fill( `Goldrich Gallery ${ Date.now() }` );
+	await dialog.getByLabel( 'Campaign name' ).fill( 'The Goldrich December' );
+	await submit.click();
+
+	await expect( page ).toHaveURL( /\/campaigns\/\d+\/?$/ );
+	await expect(
+		page.getByRole( 'heading', { level: 1, name: 'The Goldrich December' } )
+	).toBeVisible();
+} );
+
+/** A business that is already an advertiser is selected, not created twice. */
+test( 'naming an existing advertiser selects it instead of creating another', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
+	await page.getByRole( 'button', { name: 'Create campaign' } ).click();
+
+	const dialog = page.getByRole( 'dialog' );
+	const advertiser = dialog.getByLabel( 'Advertiser' );
+
+	await advertiser.selectOption( { label: 'New advertiser…' } );
+	await dialog.getByLabel( 'Business name' ).fill( 'bright angle media' );
+	await dialog.getByRole( 'button', { name: 'Create and open' } ).click();
+
+	await expect(
+		dialog.getByText( /is already an advertiser/ ).first()
+	).toBeVisible();
+	await expect( advertiser.locator( 'option:checked' ) ).toHaveText(
+		'Bright Angle Media'
+	);
+	await expect( page ).toHaveURL( /page=aggr-review/ );
+} );

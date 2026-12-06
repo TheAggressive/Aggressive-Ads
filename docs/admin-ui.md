@@ -104,6 +104,15 @@ Cards, not a table, because a catalogue is a handful of offers and the portal
 shows advertisers the same packages as cards. If catalogues grow to dozens,
 revisit this.
 
+**Create a campaign for an advertiser** (Campaign review) also creates the
+advertiser when it has not signed up, for staff who manage organizations:
+"New advertiser…" asks for the business name and, optionally, a contact to
+invite. The advertiser is created first, then the campaign. If the invitation is
+not sent, or the name is already an advertiser, the dialog stays open with that
+advertiser selected and says why. Organizations shows "No owner yet" until
+somebody joins. The fallback text used to send staff to Organizations to add
+one, which had no way to.
+
 **Reports** put its only action, the CSV download, at the very bottom, under
 every table. It now sits in a toolbar beside the filters it exports. The two
 fill-rate tiles share the width with a meter under each rate, and the two
