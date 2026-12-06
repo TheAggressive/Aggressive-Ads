@@ -430,15 +430,21 @@ pass and no credential beyond the run's own `GITHUB_TOKEN`.
 When publishing is explicitly requested, the pipeline plans the version, builds
 and verifies the package, and installs that exact ZIP in a separate disposable
 WordPress environment. Release jobs consume those accepted assets rather than
-rebuilding them. Semantic Release creates a draft with the ZIP and SHA-256
-sidecar; the publishing script attests the ZIP, downloads both assets again,
-compares them with the accepted build and verifies provenance before publishing.
+rebuilding them. The release job signs the ZIP with the `production`
+environment's `AGGR_UPDATE_SIGNING_KEY` (`bin/release/sign-package.mjs`), and
+Semantic Release creates a draft with the ZIP, SHA-256 and signature sidecars;
+the publishing script attests the ZIP, downloads all three assets again,
+compares them with the accepted build, verifies the signature against the key
+pinned in the plugin and verifies provenance before publishing. Installed sites
+refuse an update whose signature does not verify; see
+[threat-model.md](threat-model.md#plugin-updates) and the runbook's signing-key
+section.
 A failed release stays invisible to the updater. Published assets are immutable.
 
 The artifact invariant is:
 
-> The ZIP accepted by CI is the same ZIP checksummed, attested, remotely
-> verified, and published.
+> The ZIP accepted by CI is the same ZIP checksummed, signed, attested,
+> remotely verified, and published.
 
 The release job uses the `production` GitHub environment. Its deployment branch
 policy permits only `master`, matching the Aggressive Apparel repository.

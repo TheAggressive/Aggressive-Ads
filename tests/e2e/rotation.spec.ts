@@ -361,3 +361,98 @@ test( 'a placement that forbids refresh never starts a timer', async ( {
 		`A forbidden placement refetched ${ fills.length } times; the publisher's policy did not reach the timer.`
 	).toBe( 1 );
 } );
+
+/**
+ * Fill requests for the rotating fixture slot after its first fill.
+ *
+ * @param fills Every fill URL the page requested.
+ */
+const rotationsIn = ( fills: string[] ): string[] =>
+	fills.filter( ( url ) => sequenceOf( url ) !== '0' );
+
+test( 'a rotating slot can be paused, and waits while keyboard focus is on its ad', async ( {
+	page,
+} ) => {
+	const fills: string[] = [];
+
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( `/aggr/v1/fill/${ PLACEMENT }` ) ) {
+			fills.push( request.url() );
+		}
+	} );
+
+	await page.goto( '/e2e-rotation/' );
+
+	const slot = page.locator( `[data-aggr-slot="${ PLACEMENT }"]` ).first();
+	const ad = slot.locator( '.aggr-slot__canvas a' );
+	const toggle = slot.getByRole( 'button', { name: 'Pause ad rotation' } );
+
+	await expect( ad ).toBeVisible();
+	await expect( toggle ).toBeVisible();
+	await expect( slot.locator( '.aggr-slot__label' ) ).toHaveText(
+		'Advertisement'
+	);
+
+	/*
+	 * WCAG 2.4.3. The fixture rotates every two seconds, so three intervals
+	 * on a focused link would have replaced it — and sent focus to <body> —
+	 * if the gate did not hold.
+	 */
+	await ad.focus();
+	const before = rotationsIn( fills ).length;
+	await page.waitForTimeout( 6_000 );
+	expect( rotationsIn( fills ) ).toHaveLength( before );
+	await expect( ad ).toBeFocused();
+
+	// WCAG 2.2.2. Paused from the control, rotation stays stopped after focus
+	// leaves the slot, and resumes when asked.
+	await toggle.click();
+	await expect(
+		slot.getByRole( 'button', { name: 'Resume ad rotation' } )
+	).toBeVisible();
+	await page.evaluate(
+		() => ( document.activeElement as HTMLElement | null )?.blur()
+	);
+	await page.mouse.move( 0, 0 );
+	const paused = rotationsIn( fills ).length;
+	await page.waitForTimeout( 6_000 );
+	expect( rotationsIn( fills ) ).toHaveLength( paused );
+
+	await slot.getByRole( 'button', { name: 'Resume ad rotation' } ).click();
+	await page.evaluate(
+		() => ( document.activeElement as HTMLElement | null )?.blur()
+	);
+	await page.mouse.move( 0, 0 );
+	await expect
+		.poll( () => rotationsIn( fills ).length, {
+			timeout: 15_000,
+			intervals: [ 250 ],
+		} )
+		.toBeGreaterThan( paused );
+} );
+
+test( 'a visitor who asked for reduced motion is shown one ad that stays', async ( {
+	page,
+} ) => {
+	const fills: string[] = [];
+
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( `/aggr/v1/fill/${ PLACEMENT }` ) ) {
+			fills.push( request.url() );
+		}
+	} );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( '/e2e-rotation/' );
+
+	const slot = page.locator( `[data-aggr-slot="${ PLACEMENT }"]` ).first();
+
+	await expect( slot.locator( 'img' ) ).toBeVisible();
+	await page.waitForTimeout( 6_000 );
+
+	expect( rotationsIn( fills ) ).toHaveLength( 0 );
+	// Nothing rotates, so there is nothing to pause: the control is not offered.
+	await expect(
+		slot.getByRole( 'button', { name: 'Pause ad rotation' } )
+	).toBeHidden();
+} );

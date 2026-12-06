@@ -3,6 +3,7 @@
 import { webcrypto, createHash } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 import { renderPayload } from '../fill.js';
+import { captionLabel } from '../native-video.js';
 
 const media = new TextEncoder().encode( 'Reviewed media bytes' );
 const hash = createHash( 'sha256' ).update( media ).digest( 'hex' );
@@ -219,5 +220,15 @@ describe( 'native video byte binding and lifecycle', () => {
 				call[ 1 ].get( 'event' )
 			)
 		).toEqual( [ null, 'native_vid_start' ] );
+	} );
+
+	it( 'names the captions track in the page language rather than by its code', () => {
+		document.documentElement.lang = 'en-US';
+		expect( captionLabel( 'en' ) ).toBe( 'English' );
+		expect( captionLabel( 'fr-CA' ) ).toBe( 'Canadian French' );
+		document.documentElement.lang = 'de-DE';
+		expect( captionLabel( 'en' ) ).toBe( 'Englisch' );
+		document.documentElement.lang = '';
+		expect( captionLabel( 'zz' ) ).toBe( 'zz' );
 	} );
 } );

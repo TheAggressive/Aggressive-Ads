@@ -60,5 +60,13 @@ export const settleEmptySlot = ( root, context ) => {
 
 	root.classList.add( EMPTY_CLASS );
 
+	/*
+	 * The slot stays, but there is no advertisement in it to announce. Removed
+	 * here rather than hidden by a rule keyed on `EMPTY_CLASS`: block styles are
+	 * inlined into the page, and the server's HTML must not carry that class
+	 * before the client has decided anything.
+	 */
+	root.querySelector( ':scope > .aggr-slot__label' )?.remove();
+
 	return false;
 };

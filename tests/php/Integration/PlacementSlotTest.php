@@ -16,6 +16,7 @@ use Aggressive\Ads\Domain\Refresh_Policy;
 use Aggressive\Ads\Domain\Slot_Options;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Placement_Repository;
+use Aggressive\Ads\Workflow\Fill_Service;
 use Aggressive\Ads\Workflow\Placement_Slot;
 use WP_Block_Type_Registry;
 use WP_UnitTestCase;
@@ -176,6 +177,30 @@ final class PlacementSlotTest extends WP_UnitTestCase {
 			'&quot;maxRefreshes&quot;:' . Refresh_Policy::LEGACY_CLIENT_MAX_PER_VIEW,
 			$html
 		);
+	}
+
+	/**
+	 * A rotating slot carries the control that pauses it; every slot is named.
+	 *
+	 * WCAG 2.2.2: content that changes on its own needs a way to stop it. The
+	 * control is server-rendered so its words are translated, and a slot that
+	 * cannot rotate must not offer one.
+	 *
+	 * @return void
+	 */
+	public function test_a_rotating_slot_offers_a_pause_control_and_every_slot_is_labelled(): void {
+		$this->place( 'paused-leaderboard' );
+
+		$rotating = do_blocks( '<!-- wp:aggr/ad-slot {"slot":"paused-leaderboard","rotate":true} /-->' );
+		$still    = do_blocks( '<!-- wp:aggr/ad-slot {"slot":"paused-leaderboard"} /-->' );
+
+		$this->assertStringContainsString( '<span class="aggr-slot__label">Advertisement</span>', $rotating );
+		$this->assertStringContainsString( '<span class="aggr-slot__label">Advertisement</span>', $still );
+		$this->assertStringContainsString(
+			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle data-pause-label="Pause ad rotation" data-resume-label="Resume ad rotation">Pause ad rotation</button>',
+			$rotating
+		);
+		$this->assertStringNotContainsString( 'data-aggr-rotation-toggle', $still );
 	}
 
 	/**
@@ -506,6 +531,30 @@ final class PlacementSlotTest extends WP_UnitTestCase {
 			$html,
 			'A slot showing a house advertisement was marked as showing nothing.'
 		);
+	}
+
+	/**
+	 * A house advertisement saved without a description still names its link.
+	 *
+	 * The image is the link's only content. Both renderers read the same
+	 * fallback, so the scripted fill payload is asserted beside the markup.
+	 *
+	 * @return void
+	 */
+	public function test_a_house_advertisement_without_alt_text_still_names_its_link(): void {
+		$placement_id = $this->place( 'nameless-house' );
+		$this->give_it_a_house( $placement_id );
+		update_post_meta( $placement_id, Placement_Repository::META_HOUSE_ALT, '  ' );
+
+		$html = do_blocks( '<!-- wp:aggr/ad-slot {"slot":"nameless-house"} /-->' );
+		$fill = Plugin::instance()->container()->get( Fill_Service::class );
+
+		$this->assertStringContainsString( 'alt="Advertisement linking to example.test"', $html );
+		$this->assertSame( 'Advertisement linking to example.test', $fill->house_alt( $placement_id ) );
+
+		update_post_meta( $placement_id, Placement_Repository::META_HOUSE_ALT, 'Spring gala tickets' );
+
+		$this->assertSame( 'Spring gala tickets', $fill->house_alt( $placement_id ), 'A written description was replaced.' );
 	}
 
 	/**

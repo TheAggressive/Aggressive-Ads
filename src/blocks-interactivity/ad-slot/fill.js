@@ -285,6 +285,13 @@ export const renderPayload = async ( root, payload ) => {
 	if ( ! root.isConnected ) {
 		return NOTHING;
 	}
+
+	/*
+	 * Rotation waits while focus is in the slot, but focus can arrive while a
+	 * request is in flight. Removing the focused link would send keyboard
+	 * focus to the top of the document, so it moves to the new ad instead.
+	 */
+	const hadFocus = canvas.contains( document.activeElement );
 	if ( rich ) {
 		image?.remove();
 		ad.setAttribute( 'aria-label', creative.alt ?? '' );
@@ -299,6 +306,12 @@ export const renderPayload = async ( root, payload ) => {
 
 	if ( creative.format === 'video-native' ) {
 		mountNativeVideo( creative, ad, canvas, payload.beacon );
+	}
+
+	if ( hadFocus && ! canvas.contains( document.activeElement ) ) {
+		canvas
+			.querySelector( 'a[href], button, video' )
+			?.focus( { preventScroll: true } );
 	}
 
 	if ( payload.beacon && creative.token ) {

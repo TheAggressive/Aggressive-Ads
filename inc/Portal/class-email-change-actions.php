@@ -60,7 +60,7 @@ final class Email_Change_Actions implements Service {
 			$this->redirect_account( 'email_error', $result );
 		}
 
-		$this->redirect_account( 'email_sent' );
+		$this->redirect_account( 'email_requested' );
 	}
 
 	/** Cancel a pending challenge. */
@@ -114,7 +114,7 @@ final class Email_Change_Actions implements Service {
 
 		return in_array(
 			$value,
-			array( 'email_sent', 'email_cancelled', 'email_changed', 'email_error', 'rate_limited' ),
+			array( 'email_requested', 'email_cancelled', 'email_changed', 'email_error', 'rate_limited' ),
 			true
 		) ? $value : '';
 	}
@@ -126,7 +126,7 @@ final class Email_Change_Actions implements Service {
 	 */
 	public static function account_notice_message( string $notice ): string {
 		return match ( $notice ) {
-			'email_sent'      => __( 'Check the new inbox for a confirmation link. You must be signed in to finish.', 'aggressive-ads' ),
+			'email_requested' => __( 'Your request was received. If that address can be used, check its inbox for a confirmation link. You must be signed in to finish.', 'aggressive-ads' ),
 			'email_cancelled' => __( 'The pending email change was cancelled.', 'aggressive-ads' ),
 			'email_changed'   => __( 'Your email address was updated.', 'aggressive-ads' ),
 			'rate_limited'    => __( 'Too many email change requests. Please wait before trying again.', 'aggressive-ads' ),
@@ -143,7 +143,6 @@ final class Email_Change_Actions implements Service {
 		return match ( $code ) {
 			'aggr_invalid_email'             => __( 'Enter a valid email address.', 'aggressive-ads' ),
 			'aggr_email_unchanged'           => __( 'That is already your email address.', 'aggressive-ads' ),
-			'aggr_email_change_mail_failed'  => __( 'The confirmation email could not be sent. Please try again shortly.', 'aggressive-ads' ),
 			'aggr_email_change_not_saved'    => __( 'The email change could not be started.', 'aggressive-ads' ),
 			'aggr_invalid_email_change'      => __( 'This confirmation link is invalid or has expired.', 'aggressive-ads' ),
 			'aggr_email_taken'               => __( 'That email address is no longer available.', 'aggressive-ads' ),

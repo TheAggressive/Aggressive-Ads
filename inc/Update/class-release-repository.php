@@ -144,7 +144,7 @@ final class Release_Repository {
 
 		return null === $version
 			? false
-			: $this->asset_url( $release, "aggressive-ads-{$version}.zip", false );
+			: $this->asset_url( $release, "aggressive-ads-{$version}.zip", '' );
 	}
 
 	/**
@@ -158,7 +158,21 @@ final class Release_Repository {
 
 		return null === $version
 			? false
-			: $this->asset_url( $release, "aggressive-ads-{$version}.zip.sha256", true );
+			: $this->asset_url( $release, "aggressive-ads-{$version}.zip.sha256", '.sha256' );
+	}
+
+	/**
+	 * Exact Ed25519 signature sidecar URL for a release.
+	 *
+	 * @param array<string, mixed> $release GitHub release.
+	 * @return string|false
+	 */
+	public function signature_url( array $release ) {
+		$version = $this->version( $release );
+
+		return null === $version
+			? false
+			: $this->asset_url( $release, "aggressive-ads-{$version}.zip" . Update_Signature::SUFFIX, Update_Signature::SUFFIX );
 	}
 
 	/**
@@ -167,16 +181,7 @@ final class Release_Repository {
 	 * @param string $url Candidate URL.
 	 */
 	public function is_allowed_package_url( string $url ): bool {
-		return $this->is_allowed_release_url( $url, false );
-	}
-
-	/**
-	 * Whether a URL is a checksum asset from this repository.
-	 *
-	 * @param string $url Candidate URL.
-	 */
-	public function is_allowed_checksum_url( string $url ): bool {
-		return $this->is_allowed_release_url( $url, true );
+		return $this->is_allowed_release_url( $url, '' );
 	}
 
 	/**
@@ -209,10 +214,10 @@ final class Release_Repository {
 	 *
 	 * @param array<string, mixed> $release GitHub release.
 	 * @param string               $name    Expected filename.
-	 * @param bool                 $checksum Whether this is a checksum.
+	 * @param string               $suffix  Sidecar suffix after `.zip`, or '' for the package.
 	 * @return string|false
 	 */
-	private function asset_url( array $release, string $name, bool $checksum ) {
+	private function asset_url( array $release, string $name, string $suffix ) {
 		$assets = $release['assets'] ?? null;
 		if ( ! is_array( $assets ) ) {
 			return false;
@@ -228,11 +233,7 @@ final class Release_Repository {
 				return false;
 			}
 
-			$allowed = $checksum
-				? $this->is_allowed_checksum_url( $url )
-				: $this->is_allowed_package_url( $url );
-
-			return $allowed ? $url : false;
+			return $this->is_allowed_release_url( $url, $suffix ) ? $url : false;
 		}
 
 		return false;
@@ -241,10 +242,14 @@ final class Release_Repository {
 	/**
 	 * Validate the immutable origin, repository path, tag, and filename.
 	 *
-	 * @param string $url      Candidate URL.
-	 * @param bool   $checksum Whether the URL is for a checksum sidecar.
+	 * @param string $url    Candidate URL.
+	 * @param string $suffix Sidecar suffix after `.zip`, or '' for the package.
 	 */
-	private function is_allowed_release_url( string $url, bool $checksum ): bool {
+	private function is_allowed_release_url( string $url, string $suffix ): bool {
+		if ( ! in_array( $suffix, array( '', '.sha256', Update_Signature::SUFFIX ), true ) ) {
+			return false;
+		}
+
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) ) {
 			return false;
@@ -279,10 +284,7 @@ final class Release_Repository {
 			return false;
 		}
 
-		$expected = "aggressive-ads-{$matches[1]}.zip";
-		if ( $checksum ) {
-			$expected .= '.sha256';
-		}
+		$expected = "aggressive-ads-{$matches[1]}.zip{$suffix}";
 
 		return hash_equals( $expected, $matches[2] );
 	}

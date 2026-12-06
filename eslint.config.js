@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 
@@ -112,6 +113,30 @@ export default [
 				{ argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
 			],
 			'@typescript-eslint/consistent-type-imports': 'error',
+		},
+	},
+	/*
+	 * Accessibility rules for every component that renders JSX: the staff
+	 * screens and the block editor UI. The browser suite runs axe on rendered
+	 * pages, which catches what reached the DOM; these catch the authoring
+	 * mistakes before then, including in states a test never renders.
+	 */
+	{
+		files: [ 'src/**/*.{js,jsx,ts,tsx}' ],
+		ignores: [ 'src/**/__tests__/**', 'src/**/*.{test,spec}.{js,ts,tsx}' ],
+		...jsxA11y.flatConfigs.recommended,
+		rules: {
+			...jsxA11y.flatConfigs.recommended.rules,
+
+			/*
+			 * A named `region` that scrolls sideways must take focus, or a
+			 * keyboard user cannot scroll it (axe: scrollable-region-focusable).
+			 * The upstream default allows only `tabpanel`.
+			 */
+			'jsx-a11y/no-noninteractive-tabindex': [
+				'error',
+				{ tags: [], roles: [ 'tabpanel', 'region' ] },
+			],
 		},
 	},
 	{

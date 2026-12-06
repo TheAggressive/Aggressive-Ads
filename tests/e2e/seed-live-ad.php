@@ -27,6 +27,7 @@ use Aggressive\Ads\Workflow\Campaign_State_Machine;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
+use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 
@@ -99,6 +100,23 @@ update_post_meta( $aggr_campaign_id, Campaign_Repository::META_START_TS, time() 
 update_post_meta( $aggr_campaign_id, Campaign_Repository::META_END_TS, time() + ( 30 * DAY_IN_SECONDS ) );
 
 /*
+ * Assignments hang off the campaign's real line item, the one
+ * `Creative_Assignment_Migrator` gives every creative. Writing the campaign id
+ * in its place pointed delivery at a line item that does not exist, and
+ * delivery refuses a candidate whose policy it cannot read
+ * (`eligibility_policy_unavailable`) rather than serving it unrestricted. The
+ * transition below syncs this row's status through `Line_Item_Lifecycle`.
+ */
+$aggr_line_items = Plugin::instance()->container()->get( Line_Item_Repository::class );
+$aggr_line_item  = $aggr_line_items->ensure_default( (int) $aggr_campaign_id );
+
+if ( null === $aggr_line_item ) {
+	echo '0';
+
+	return;
+}
+
+/*
  * An approved creative, which means the artwork is a Media Library attachment
  * and the private original is gone. That is the shape a serving ad actually has.
  *
@@ -159,7 +177,7 @@ global $wpdb;
 $wpdb->insert(
 	$aggr_assignments->table_name(),
 	array(
-		'line_item_id'  => (int) $aggr_campaign_id,
+		'line_item_id'  => (int) $aggr_line_item['id'],
 		'campaign_id'   => (int) $aggr_campaign_id,
 		'placement_id'  => $aggr_placement_id,
 		'revision_id'   => (int) $aggr_creative_id,
@@ -216,7 +234,7 @@ update_post_meta( $aggr_forbidden_id, Placement_Repository::META_SIZE, '728x90' 
 $wpdb->insert(
 	$aggr_assignments->table_name(),
 	array(
-		'line_item_id'  => (int) $aggr_campaign_id,
+		'line_item_id'  => (int) $aggr_line_item['id'],
 		'campaign_id'   => (int) $aggr_campaign_id,
 		'placement_id'  => $aggr_forbidden_id,
 		'revision_id'   => (int) $aggr_creative_id,
@@ -264,7 +282,7 @@ update_post_meta( $aggr_lonely_id, Placement_Repository::META_SIZE, '728x90' );
 $wpdb->insert(
 	$aggr_assignments->table_name(),
 	array(
-		'line_item_id'  => (int) $aggr_campaign_id,
+		'line_item_id'  => (int) $aggr_line_item['id'],
 		'campaign_id'   => (int) $aggr_campaign_id,
 		'placement_id'  => $aggr_lonely_id,
 		'revision_id'   => (int) $aggr_creative_id,
@@ -340,7 +358,7 @@ update_post_meta( $aggr_second_creative_id, Creative_Repository::META_REVIEW_STA
 $wpdb->insert(
 	$aggr_assignments->table_name(),
 	array(
-		'line_item_id'  => (int) $aggr_campaign_id,
+		'line_item_id'  => (int) $aggr_line_item['id'],
 		'campaign_id'   => (int) $aggr_campaign_id,
 		'placement_id'  => $aggr_placement_id,
 		'revision_id'   => (int) $aggr_second_creative_id,
@@ -677,6 +695,15 @@ if ( array() !== $aggr_carrier_placement ) {
 	update_post_meta( $aggr_carrier_campaign_id, Campaign_Repository::META_START_TS, time() - DAY_IN_SECONDS );
 	update_post_meta( $aggr_carrier_campaign_id, Campaign_Repository::META_END_TS, time() + ( 30 * DAY_IN_SECONDS ) );
 
+	// Its own real line item, for the reason given at the live fixture's.
+	$aggr_carrier_line_item = $aggr_line_items->ensure_default( (int) $aggr_carrier_campaign_id );
+
+	if ( null === $aggr_carrier_line_item ) {
+		echo '0';
+
+		return;
+	}
+
 	// The same artwork as the live fixture: this spec is about the URL a click
 	// produces, and a second image would only be a second thing to keep in size.
 	$aggr_carrier_creative_id = wp_insert_post(
@@ -703,7 +730,7 @@ if ( array() !== $aggr_carrier_placement ) {
 	$wpdb->insert(
 		$aggr_assignments->table_name(),
 		array(
-			'line_item_id'  => (int) $aggr_carrier_campaign_id,
+			'line_item_id'  => (int) $aggr_carrier_line_item['id'],
 			'campaign_id'   => (int) $aggr_carrier_campaign_id,
 			'placement_id'  => $aggr_carrier_placement_id,
 			'revision_id'   => (int) $aggr_carrier_creative_id,

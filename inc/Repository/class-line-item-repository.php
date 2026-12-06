@@ -212,11 +212,19 @@ final class Line_Item_Repository {
 
 		global $wpdb;
 
-		$table        = $this->table_name();
-		$rollups      = $wpdb->prefix . Schema::ROLLUPS_TABLE;
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$day          = '' !== $day_utc ? $day_utc : gmdate( 'Y-m-d' );
-		$args         = array_merge( array( $day ), $ids );
+		$table          = $this->table_name();
+		$rollups        = $wpdb->prefix . Schema::ROLLUPS_TABLE;
+		$placeholders   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$day            = '' !== $day_utc ? $day_utc : gmdate( 'Y-m-d' );
+		$args           = array_merge( array( $day ), $ids );
+		$policy_columns = $wpdb->prepare(
+			'CASE WHEN OCTET_LENGTH(l.targeting_rules) <= %d THEN l.targeting_rules ELSE NULL END AS targeting_rules,
+			CASE WHEN OCTET_LENGTH(l.frequency_policy) <= %d THEN l.frequency_policy ELSE NULL END AS frequency_policy,
+			CASE WHEN OCTET_LENGTH(l.delivery_settings) <= %d THEN l.delivery_settings ELSE NULL END AS delivery_settings',
+			Line_Item_Rules::MAX_POLICY_BYTES,
+			Line_Item_Rules::MAX_POLICY_BYTES,
+			Line_Item_Rules::MAX_POLICY_BYTES
+		);
 
 		/*
 		 * Policy and counters in one statement rather than two. The decision
@@ -226,19 +234,19 @@ final class Line_Item_Repository {
 		 * Grouped by the primary key, so every non-aggregated column is
 		 * functionally dependent and `ONLY_FULL_GROUP_BY` is satisfied.
 		 */
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Both table names are prefix+constant; placeholders are a fixed %d list matching $ids.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names are prefix+constant; policy columns are prepared above; placeholders are a fixed %d list matching $ids.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT l.id, l.priority, l.pacing_mode, l.goal_type, l.goal_amount,
-					l.daily_cap, l.lifetime_cap, l.targeting_rules, l.frequency_policy,
-					l.delivery_settings,
+					l.daily_cap, l.lifetime_cap,
+					{$policy_columns},
 					COALESCE(SUM(r.impressions), 0) AS delivered_lifetime,
 					COALESCE(SUM(CASE WHEN r.day_utc = %s THEN r.impressions ELSE 0 END), 0) AS delivered_today
 				FROM {$table} l
 				LEFT JOIN {$rollups} r ON r.line_item_id = l.id
 				WHERE l.id IN ({$placeholders})
 				GROUP BY l.id",
-				...$args
+				$args
 			),
 			ARRAY_A
 		);
@@ -250,6 +258,13 @@ final class Line_Item_Repository {
 			foreach ( $rows as $row ) {
 				if ( ! is_array( $row ) ) {
 					continue;
+				}
+				foreach ( array( 'targeting_rules', 'frequency_policy', 'delivery_settings' ) as $field ) {
+					$raw = $row[ $field ] ?? null;
+					if ( ! is_string( $raw ) || strlen( $raw ) > Line_Item_Rules::MAX_POLICY_BYTES
+						|| array() !== Line_Item_Rules::validate_policy( $field, json_decode( $raw, true, Line_Item_Rules::MAX_POLICY_DEPTH ) ) ) {
+						continue 2;
+					}
 				}
 
 				$policies[ (int) ( $row['id'] ?? 0 ) ] = array(

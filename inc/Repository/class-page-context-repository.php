@@ -52,7 +52,8 @@ final class Page_Context_Repository {
 
 		$post = get_post( $post_id );
 
-		if ( ! $post instanceof \WP_Post || 'publish' !== $post->post_status ) {
+		// Public delivery cannot vary with the caller's login or password cookie.
+		if ( ! $post instanceof \WP_Post || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			return array();
 		}
 
@@ -62,7 +63,7 @@ final class Page_Context_Repository {
 		$qualified  = array();
 
 		foreach ( get_object_taxonomies( $post->post_type, 'objects' ) as $taxonomy ) {
-			if ( ! $taxonomy->public ) {
+			if ( ! $taxonomy->public || ! is_taxonomy_viewable( $taxonomy ) ) {
 				continue;
 			}
 
@@ -132,7 +133,7 @@ final class Page_Context_Repository {
 
 		$taxonomy = get_taxonomy( $term->taxonomy );
 
-		if ( ! $taxonomy instanceof \WP_Taxonomy || ! $taxonomy->public ) {
+		if ( ! $taxonomy instanceof \WP_Taxonomy || ! $taxonomy->public || ! is_taxonomy_viewable( $taxonomy ) ) {
 			return array();
 		}
 

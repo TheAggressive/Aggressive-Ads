@@ -15,7 +15,12 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 import { fillSlot, renderPayload } from './fill.js';
 import { pageDecisions } from './batch.js';
 import { settleEmptySlot } from './empty.js';
-import { rotationCap, rotationInterval } from './rotation.js';
+import {
+	prefersReducedMotion,
+	rotationCap,
+	rotationGate,
+	rotationInterval,
+} from './rotation.js';
 
 export {
 	MAX_ROTATIONS,
@@ -134,6 +139,14 @@ const run = async ( root, context ) => {
 		return;
 	}
 
+	/*
+	 * Reduced motion means no rotation: the first ad stays, and the pause
+	 * control never appears because there is nothing to pause.
+	 */
+	if ( prefersReducedMotion() ) {
+		return;
+	}
+
 	startRotation( root, context );
 };
 
@@ -176,11 +189,16 @@ store( 'aggr/ad-slot', {
  *   The same signal P11 measures viewability with, used here to decide whether
  *   the next impression would be worth recording at all.
  *
+ * A third, `rotationGate()`, is about the visitor rather than the impression:
+ * it waits while they pause the slot, point at it, focus inside it or watch
+ * its video.
+ *
  * @param {HTMLElement} root    Slot wrapper.
  * @param {Object}      context Block context carrying the interval.
  */
 const startRotation = ( root, context ) => {
 	const seconds = rotationInterval( context.rotateSeconds );
+	const gate = rotationGate( root );
 	let onScreen = true;
 	let rotations = 0;
 	let busy = false;
@@ -197,12 +215,13 @@ const startRotation = ( root, context ) => {
 	}
 
 	const timer = window.setInterval( async () => {
-		if ( busy || document.hidden || ! onScreen ) {
+		if ( busy || document.hidden || ! onScreen || ! gate.allows() ) {
 			return;
 		}
 
 		if ( rotations >= rotationCap( context.maxRefreshes ) ) {
 			window.clearInterval( timer );
+			gate.stop();
 
 			return;
 		}
@@ -224,6 +243,7 @@ const startRotation = ( root, context ) => {
 		 */
 		if ( rendered && servable < 2 ) {
 			window.clearInterval( timer );
+			gate.stop();
 		}
 
 		busy = false;

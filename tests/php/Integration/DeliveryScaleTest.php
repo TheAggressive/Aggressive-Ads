@@ -175,6 +175,8 @@ final class DeliveryScaleTest extends WP_UnitTestCase {
 				)
 			);
 			add_post_meta( $campaign_id, Campaign_Repository::META_PLACEMENT_ID, $placement_id );
+			$default = Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Line_Item_Repository::class )->ensure_default( $campaign_id );
+			$this->assertIsArray( $default );
 
 			$creative_id = (int) self::factory()->post->create(
 				array(
@@ -194,7 +196,7 @@ final class DeliveryScaleTest extends WP_UnitTestCase {
 			$wpdb->insert(
 				$assignments->table_name(),
 				array(
-					'line_item_id'  => $index + 1,
+					'line_item_id'  => (int) $default['id'],
 					'campaign_id'   => $campaign_id,
 					'placement_id'  => $placement_id,
 					'revision_id'   => $creative_id,

@@ -13,6 +13,7 @@ REPOSITORY="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 TAG="v${VERSION}"
 ZIP="release/${SLUG}-${VERSION}.zip"
 CHECKSUM="${ZIP}.sha256"
+SIGNATURE="${ZIP}.sig"
 
 if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 	echo "Invalid release version: ${VERSION}" >&2
@@ -24,7 +25,7 @@ if [[ ! "${REPOSITORY}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
 	exit 2
 fi
 
-for asset in "${ZIP}" "${CHECKSUM}"; do
+for asset in "${ZIP}" "${CHECKSUM}" "${SIGNATURE}"; do
 	if [[ ! -f "${asset}" ]]; then
 		echo "Missing release asset: ${asset}" >&2
 		exit 1
@@ -77,7 +78,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for asset in "${ZIP}" "${CHECKSUM}"; do
+for asset in "${ZIP}" "${CHECKSUM}" "${SIGNATURE}"; do
 	name="$(basename "${asset}")"
 	remote_id="$(asset_id "${name}")"
 	if [[ -z "${remote_id}" ]]; then
@@ -113,6 +114,9 @@ remote_zip="${DOWNLOAD_DIR}/$(basename "${ZIP}")"
 remote_checksum="${DOWNLOAD_DIR}/$(basename "${CHECKSUM}")"
 cmp "${ZIP}" "${remote_zip}"
 cmp "${CHECKSUM}" "${remote_checksum}"
+cmp "${SIGNATURE}" "${DOWNLOAD_DIR}/$(basename "${SIGNATURE}")"
+# What installed sites will check, run on the bytes GitHub now serves.
+node bin/release/sign-package.mjs verify "${VERSION}" "${DOWNLOAD_DIR}"
 gh attestation verify "${remote_zip}" --repo "${REPOSITORY}"
 
 gh api --method PATCH "repos/${REPOSITORY}/releases/${release_id}" \

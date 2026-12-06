@@ -1,6 +1,6 @@
 <?php
 /**
- * Integrity verification for GitHub update packages.
+ * Integrity and authenticity verification for GitHub update packages.
  *
  * @package Aggressive\Ads
  */
@@ -10,12 +10,21 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Update;
 
 /**
- * Resolves a release checksum and verifies the downloaded ZIP before install.
+ * Resolves a signed release checksum and verifies the downloaded ZIP before install.
+ *
+ * A checksum is trusted only once `Update_Signature` has verified the release's
+ * signature over it. Until then the release is not advertised and its package
+ * is not installed.
  */
 final class Package_Verifier {
 
-	/** Trusted update metadata transient. */
-	public const CACHE_KEY = 'aggr_update_package';
+	/**
+	 * Trusted update metadata transient.
+	 *
+	 * Versioned: entries written before signatures were required hold
+	 * checksums nothing authenticated, and must not outlive the upgrade.
+	 */
+	public const CACHE_KEY = 'aggr_update_package_signed';
 
 	/**
 	 * Release repository.
@@ -32,18 +41,27 @@ final class Package_Verifier {
 	private Update_Http_Client $http;
 
 	/**
+	 * Base64 Ed25519 key release signatures must verify against.
+	 *
+	 * @var string
+	 */
+	private string $public_key;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Release_Repository $releases Release repository.
-	 * @param Update_Http_Client $http     HTTP client.
+	 * @param Release_Repository $releases   Release repository.
+	 * @param Update_Http_Client $http       HTTP client.
+	 * @param string             $public_key Signing key; the pinned key outside tests.
 	 */
-	public function __construct( Release_Repository $releases, Update_Http_Client $http ) {
-		$this->releases = $releases;
-		$this->http     = $http;
+	public function __construct( Release_Repository $releases, Update_Http_Client $http, string $public_key = Update_Signature::PUBLIC_KEY ) {
+		$this->releases   = $releases;
+		$this->http       = $http;
+		$this->public_key = $public_key;
 	}
 
 	/**
-	 * Resolve the checksum for a package from cached or fresh release data.
+	 * Resolve the signed checksum for a package from cached or fresh release data.
 	 *
 	 * @param string                    $package Package URL.
 	 * @param array<string, mixed>|null $release GitHub release.
@@ -67,30 +85,52 @@ final class Package_Verifier {
 			return false;
 		}
 
-		$checksum_url = $this->releases->checksum_url( $release );
-		if ( ! is_string( $checksum_url ) ) {
+		$version       = $this->releases->version( $release );
+		$checksum_url  = $this->releases->checksum_url( $release );
+		$signature_url = $this->releases->signature_url( $release );
+		if ( null === $version || ! is_string( $checksum_url ) || ! is_string( $signature_url ) ) {
 			return false;
 		}
 
+		$body = $this->fetch( $checksum_url );
+		if ( null === $body || 1 !== preg_match( '/^\s*([a-f0-9]{64})(?:\s+\*?[^\r\n]+)?\s*$/i', $body, $matches ) ) {
+			return false;
+		}
+
+		$checksum  = strtolower( $matches[1] );
+		$signature = $this->fetch( $signature_url );
+
+		if (
+			! $this->valid_checksum( $checksum )
+			|| null === $signature
+			|| ! Update_Signature::verify( $signature, $version, $checksum, $this->public_key )
+		) {
+			return false;
+		}
+
+		return $checksum;
+	}
+
+	/**
+	 * A small release sidecar's body, or null on any failure.
+	 *
+	 * @param string $url Allowlisted asset URL.
+	 */
+	private function fetch( string $url ): ?string {
 		$response = $this->http->get(
-			$checksum_url,
+			$url,
 			array(
 				'headers' => array( 'User-Agent' => 'Aggressive-Ads-Updater' ),
 			)
 		);
 
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return false;
+			return null;
 		}
 
 		$body = wp_remote_retrieve_body( $response );
-		if ( ! is_string( $body ) || 1 !== preg_match( '/^\s*([a-f0-9]{64})(?:\s+\*?[^\r\n]+)?\s*$/i', $body, $matches ) ) {
-			return false;
-		}
 
-		$checksum = strtolower( $matches[1] );
-
-		return $this->valid_checksum( $checksum ) ? $checksum : false;
+		return is_string( $body ) && strlen( $body ) <= 1024 ? $body : null;
 	}
 
 	/**
@@ -132,7 +172,7 @@ final class Package_Verifier {
 		if ( ! is_string( $checksum ) ) {
 			return new \WP_Error(
 				'aggr_update_checksum_missing',
-				__( 'Aggressive Ads update is missing a valid SHA-256 checksum.', 'aggressive-ads' )
+				__( 'Aggressive Ads update is missing a valid signed SHA-256 checksum.', 'aggressive-ads' )
 			);
 		}
 

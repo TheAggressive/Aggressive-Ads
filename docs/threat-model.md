@@ -296,6 +296,31 @@ holding both review and provider-publication authority approves it. Provider
 read-back failure restores the previous reviewed artifact; rejection requires
 feedback and changes no public state.
 
+## Plugin updates
+
+An update runs as code on every installed site, so whoever can publish a
+release controls them all. The SHA-256 sidecar travels in the same GitHub
+release as the ZIP, which makes it an integrity check only: anyone able to
+upload one asset can upload both.
+
+**Releases are signed.** The release job signs a statement binding the package
+name, the version and the ZIP's SHA-256 with an Ed25519 key that exists only as
+the `production` environment secret `AGGR_UPDATE_SIGNING_KEY`
+(`bin/release/sign-package.mjs`). `Update\Package_Verifier` trusts a checksum,
+and so advertises or installs a release, only after `Update\Update_Signature`
+verifies the `.zip.sig` against the public key pinned in the plugin. A missing,
+malformed or foreign signature hides the release. Binding the version stops a
+signed older package being re-published under a newer tag to roll sites back.
+The signer checks its output against the pinned key before writing it, so a
+mismatched secret fails the release instead of every site's updater.
+
+**Residual risk.** Code running inside the release job holds the secret and can
+sign. The controls on that job are the protected `master` branch, the
+`production` environment's branch policy and pinned actions. Moving signing off
+GitHub (an offline key and a manual signing step) would close it at the cost of
+an unattended release. Tests: `UpdateSignatureTest`, `PluginUpdatesTest`,
+`bin/release/update-signature.test.mjs`, which share one signing vector.
+
 ## Structural mitigations
 
 Some risks are removed by design rather than defended:

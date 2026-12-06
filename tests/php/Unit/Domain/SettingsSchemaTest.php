@@ -127,6 +127,29 @@ final class SettingsSchemaTest extends TestCase {
 	}
 
 	/**
+	 * Stored colours are printed into a stylesheet, so a value written around
+	 * the Settings screen must not reach it as anything but a hex colour.
+	 *
+	 * @return void
+	 */
+	public function test_merge_replaces_a_stored_colour_that_is_not_hex(): void {
+		$defaults = Settings_Schema::defaults()['brand'];
+		$merged   = Settings_Schema::merge(
+			array(
+				'brand' => array(
+					'accent'  => '#000;}</style><script>alert(1)</script>',
+					'canvas'  => 'red',
+					'surface' => ' #ABCDEF ',
+				),
+			)
+		);
+
+		$this->assertSame( $defaults['accent'], $merged['brand']['accent'] );
+		$this->assertSame( $defaults['canvas'], $merged['brand']['canvas'] );
+		$this->assertSame( '#abcdef', $merged['brand']['surface'] );
+	}
+
+	/**
 	 * An empty product name is not a white-label, it is a missing mark.
 	 *
 	 * @return void

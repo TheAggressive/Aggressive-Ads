@@ -13,10 +13,11 @@ use Aggressive\Ads\Update\Package_Verifier;
 use Aggressive\Ads\Update\Plugin_Updates;
 use Aggressive\Ads\Update\Release_Repository;
 use Aggressive\Ads\Update\Update_Http_Client;
+use Aggressive\Ads\Update\Update_Signature;
 use WP_UnitTestCase;
 
 /**
- * The updater advertises only exact, checksummed, stable release artifacts.
+ * The updater advertises only exact, checksummed, signed, stable release artifacts.
  */
 final class PluginUpdatesTest extends WP_UnitTestCase {
 
@@ -42,6 +43,13 @@ final class PluginUpdatesTest extends WP_UnitTestCase {
 	private Plugin_Updates $updates;
 
 	/**
+	 * Ed25519 key pair standing in for the release key.
+	 *
+	 * @var string
+	 */
+	private string $keypair;
+
+	/**
 	 * Build updater collaborators with real WordPress HTTP filters.
 	 */
 	public function set_up(): void {
@@ -51,8 +59,10 @@ final class PluginUpdatesTest extends WP_UnitTestCase {
 		delete_transient( Package_Verifier::CACHE_KEY );
 
 		$http           = new Update_Http_Client();
+		$this->keypair  = sodium_crypto_sign_keypair();
 		$this->releases = new Release_Repository( $http );
-		$this->packages = new Package_Verifier( $this->releases, $http );
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Test public key.
+		$this->packages = new Package_Verifier( $this->releases, $http, base64_encode( sodium_crypto_sign_publickey( $this->keypair ) ) );
 		$this->updates  = new Plugin_Updates( $this->releases, $this->packages );
 	}
 
@@ -68,7 +78,7 @@ final class PluginUpdatesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A newer stable release with both exact assets reaches WordPress.
+	 * A newer stable release with all three exact assets reaches WordPress.
 	 */
 	public function test_advertises_an_exact_checksummed_release(): void {
 		$this->mock_github( $this->release( '1.4.0' ), str_repeat( 'a', 64 ) );
@@ -126,6 +136,55 @@ final class PluginUpdatesTest extends WP_UnitTestCase {
 		$result             = $this->updates->check( $transient );
 
 		$this->assertFalse( property_exists( $result, 'response' ) );
+	}
+
+	/**
+	 * A release with no signature is not offered: its checksum proves nothing
+	 * about who published it.
+	 */
+	public function test_missing_signature_asset_fails_closed(): void {
+		$release           = $this->release( '1.4.0' );
+		$release['assets'] = array_slice( $release['assets'], 0, 2 );
+		$this->mock_github( $release, str_repeat( 'a', 64 ) );
+
+		$this->assertFalse( property_exists( $this->offer( '1.3.0' ), 'response' ) );
+		$this->assertFalse( get_transient( Package_Verifier::CACHE_KEY ) );
+	}
+
+	/**
+	 * A signature by any key but the pinned one is refused, as is a valid
+	 * signature for another version: an older signed package re-published
+	 * under a newer tag must not roll a site back.
+	 *
+	 * @param string $signed_version Version the signature was made for.
+	 * @param bool   $other_key      Whether a different key signed it.
+	 * @dataProvider data_forged_signatures
+	 */
+	public function test_forged_or_replayed_signatures_fail_closed( string $signed_version, bool $other_key ): void {
+		$key = $other_key ? sodium_crypto_sign_keypair() : $this->keypair;
+		$this->mock_github( $this->release( '1.4.0' ), str_repeat( 'a', 64 ), $this->sign( $signed_version, str_repeat( 'a', 64 ), $key ) );
+
+		$this->assertFalse( property_exists( $this->offer( '1.3.0' ), 'response' ) );
+
+		$verified = $this->packages->verify_download(
+			false,
+			'https://github.com/TheAggressive/Aggressive-Ads/releases/download/v1.4.0/aggressive-ads-1.4.0.zip'
+		);
+
+		$this->assertWPError( $verified );
+		$this->assertSame( 'aggr_update_checksum_missing', $verified->get_error_code(), 'An unauthenticated package was downloaded.' );
+	}
+
+	/**
+	 * Forged signature cases.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function data_forged_signatures(): array {
+		return array(
+			'another key'           => array( '1.4.0', true ),
+			'replayed older signed' => array( '1.3.0', false ),
+		);
 	}
 
 	/**
@@ -199,30 +258,74 @@ final class PluginUpdatesTest extends WP_UnitTestCase {
 					'name'                 => "{$zip}.sha256",
 					'browser_download_url' => "{$base}/{$zip}.sha256",
 				),
+				array(
+					'name'                 => "{$zip}.sig",
+					'browser_download_url' => "{$base}/{$zip}.sig",
+				),
 			),
 		);
 	}
 
 	/**
-	 * Mock only GitHub API and checksum requests; unexpected traffic fails.
+	 * Runs the update check as WordPress would from an installed version.
 	 *
-	 * @param array<mixed> $releases Release or release list.
-	 * @param string       $checksum Checksum response.
+	 * @param string $installed Installed version.
+	 * @return \stdClass
 	 */
-	private function mock_github( array $releases, string $checksum ): void {
+	private function offer( string $installed ): \stdClass {
+		$transient          = new \stdClass();
+		$transient->checked = array( plugin_basename( AGGR_PLUGIN_FILE ) => $installed );
+
+		return $this->updates->check( $transient );
+	}
+
+	/**
+	 * A `.zip.sig` body for a version and checksum.
+	 *
+	 * @param string $version  Version signed.
+	 * @param string $checksum Checksum signed.
+	 * @param string $keypair  Signing key pair.
+	 */
+	private function sign( string $version, string $checksum, string $keypair ): string {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The signature asset is base64 text.
+		return base64_encode(
+			sodium_crypto_sign_detached(
+				Update_Signature::statement( $version, $checksum ),
+				sodium_crypto_sign_secretkey( $keypair )
+			)
+		) . "\n";
+	}
+
+	/**
+	 * Mock only GitHub API, checksum and signature requests; unexpected traffic fails.
+	 *
+	 * Each release is signed for its own version by the test key unless a
+	 * signature is given.
+	 *
+	 * @param array<mixed> $releases  Release or release list.
+	 * @param string       $checksum  Checksum response.
+	 * @param string|null  $signature Signature response for every release.
+	 */
+	private function mock_github( array $releases, string $checksum, ?string $signature = null ): void {
 		if ( isset( $releases['tag_name'] ) ) {
 			$releases = array( $releases );
 		}
 
+		$keypair = $this->keypair;
+
 		add_filter(
 			'pre_http_request',
-			static function ( $preempt, array $_args, string $url ) use ( $releases, $checksum ) {
+			function ( $preempt, array $_args, string $url ) use ( $releases, $checksum, $signature, $keypair ) {
 				if ( str_contains( $url, 'api.github.com/repos/' ) ) {
 					return self::response( (string) wp_json_encode( $releases ) );
 				}
 
 				if ( str_ends_with( $url, '.zip.sha256' ) ) {
 					return self::response( $checksum . '  package.zip' );
+				}
+
+				if ( str_ends_with( $url, '.zip.sig' ) && 1 === preg_match( '#/v(\d+\.\d+\.\d+)/#', $url, $tag ) ) {
+					return self::response( $signature ?? $this->sign( $tag[1], $checksum, $keypair ) );
 				}
 
 				return new \WP_Error( 'unexpected_updater_request', $url );

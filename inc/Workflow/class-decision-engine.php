@@ -104,7 +104,8 @@ final class Decision_Engine {
 			 * narrower than the line item's by construction, and overwriting it
 			 * here would silently widen what an advertiser was refused.
 			 */
-			$rows[ $index ] = array_merge( $policy, $row );
+			$rows[ $index ]                       = array_merge( $policy, $row );
+			$rows[ $index ]['policy_unavailable'] = ! isset( $policies[ $line_item_id ] );
 		}
 
 		return $rows;
@@ -298,10 +299,10 @@ final class Decision_Engine {
 				),
 				$now
 			);
-			$this->cache->put(
-				$placement_id,
-				array( 'assignment_rows' => $rows )
-			);
+			// Failed or refused policy reads must be retried, never cached as unrestricted rows.
+			if ( ! in_array( true, array_column( $rows, 'policy_unavailable' ), true ) ) {
+				$this->cache->put( $placement_id, array( 'assignment_rows' => $rows ) );
+			}
 
 			return $rows;
 		} finally {

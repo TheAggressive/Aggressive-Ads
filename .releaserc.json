@@ -26,6 +26,10 @@
 					{
 						"path": "release/aggressive-ads-*.zip.sha256",
 						"label": "Aggressive Ads Plugin SHA-256"
+					},
+					{
+						"path": "release/aggressive-ads-*.zip.sig",
+						"label": "Aggressive Ads Plugin Signature"
 					}
 				]
 			}

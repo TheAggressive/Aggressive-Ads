@@ -330,6 +330,24 @@ final class Fill_Service {
 	}
 
 	/**
+	 * The house advertisement's text alternative, never empty.
+	 *
+	 * The image is the only content of its link, so an empty `alt` leaves the
+	 * link with no accessible name. The Placements screen flags a missing
+	 * description without refusing to save, so the gap is closed here, with
+	 * the same destination-based wording advertiser creatives fall back to.
+	 *
+	 * @param int $placement_id Placement post id.
+	 */
+	public function house_alt( int $placement_id ): string {
+		$alt = trim( $this->placements->house_alt( $placement_id ) );
+
+		return '' !== $alt
+			? $alt
+			: Creative_Manager::automatic_alt_text( $this->placements->house_click_url( $placement_id ) );
+	}
+
+	/**
 	 * Chooses one creative through the assignment decision engine.
 	 *
 	 * @param int $placement_id   Placement post id.
@@ -500,7 +518,7 @@ final class Fill_Service {
 
 		return array(
 			'image'     => $image,
-			'alt'       => $this->placements->house_alt( $placement_id ),
+			'alt'       => $this->house_alt( $placement_id ),
 			'placement' => $placement_id,
 			'campaign'  => 0,
 			'creative'  => 0,

@@ -121,8 +121,15 @@ headers are not trusted by the plugin. See
   browser.
 - The release workflow never rebuilds the plugin. It downloads the exact ZIP
   accepted by the successful `master` CI run, verifies its SHA-256 sidecar,
-  creates a provenance attestation, compares the uploaded assets byte-for-byte,
-  and only then publishes the release.
+  signs it, creates a provenance attestation, compares the uploaded assets
+  byte-for-byte, and only then publishes the release.
+- Installed sites install an update only when its Ed25519 signature verifies
+  against the public key pinned in `Update\Update_Signature`. The SHA-256 sidecar
+  ships in the same release as the ZIP, so on its own it proves the download
+  intact, not who published it. The private key is the `AGGR_UPDATE_SIGNING_KEY`
+  secret on the `production` environment; a leaked token or a hand-edited
+  release cannot sign. A compromise of the release job itself can, which is the
+  residual risk; see [threat-model.md](docs/threat-model.md#plugin-updates).
 - The protected release branch requires signed linear history, squash-only pull
   requests, resolved review threads, and successful CI and workflow-security
   checks.

@@ -245,6 +245,8 @@ final class WeightedVariantDeliveryTest extends WP_UnitTestCase {
 			)
 		);
 
+		$default = Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Line_Item_Repository::class )->ensure_default( $this->campaign_id );
+		$this->assertIsArray( $default );
 		update_post_meta( $revision_id, Creative_Repository::META_CAMPAIGN_ID, $this->campaign_id );
 		update_post_meta( $revision_id, Creative_Repository::META_PLACEMENT_ID, $this->placement_id );
 		update_post_meta( $revision_id, Creative_Repository::META_CLICK_URL, 'https://example.com/' . strtolower( $label ) );
@@ -259,7 +261,7 @@ final class WeightedVariantDeliveryTest extends WP_UnitTestCase {
 		$wpdb->insert(
 			$assignments->table_name(),
 			array(
-				'line_item_id'  => $this->campaign_id,
+				'line_item_id'  => (int) $default['id'],
 				'campaign_id'   => $this->campaign_id,
 				'placement_id'  => $this->placement_id,
 				'revision_id'   => $revision_id,

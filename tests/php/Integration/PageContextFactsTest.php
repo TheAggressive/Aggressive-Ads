@@ -265,6 +265,31 @@ final class PageContextFactsTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->context->facts_for( $draft ) );
 	}
 
+	/** A public label does not make a non-queryable taxonomy public context. */
+	public function test_nonviewable_taxonomy_is_not_a_context_fact(): void {
+		register_taxonomy(
+			'aggr_nonviewable',
+			'post',
+			array(
+				'public'             => true,
+				'publicly_queryable' => false,
+			)
+		);
+		try {
+			$id    = $this->post_in_category();
+			$terms = wp_set_object_terms( $id, array( 'hidden-filing' ), 'aggr_nonviewable', false );
+			$this->assertNotWPError( $terms );
+			$term = get_term_by( 'slug', 'hidden-filing', 'aggr_nonviewable' );
+			$this->assertInstanceOf( \WP_Term::class, $term );
+			$this->assertSame( array(), $this->context->facts_for_term( (int) $term->term_id ) );
+			$facts = $this->context->facts_for( $id );
+			$this->assertNotContains( 'aggr_nonviewable:hidden-filing', $facts['terms'] );
+			$this->assertContains( 'category:sports', $facts['terms'] );
+		} finally {
+			unregister_taxonomy( 'aggr_nonviewable' );
+		}
+	}
+
 	/** A post with no terms still reports its type, and empty lists. */
 	public function test_a_post_with_no_terms_reports_empty_lists(): void {
 		$post_id = (int) self::factory()->post->create(

@@ -124,6 +124,7 @@ final class No_Fill_Reason {
 			Exclusion_Reason::PAGE_DUPLICATE_ASSET => self::COMPETITIVE_EXCLUDE,
 
 			Exclusion_Reason::ELIGIBILITY_STAGE_ERROR,
+			Exclusion_Reason::ELIGIBILITY_POLICY_UNAVAILABLE,
 			Exclusion_Reason::SCHEDULE_STAGE_ERROR,
 			Exclusion_Reason::TARGETING_STAGE_ERROR,
 			Exclusion_Reason::FREQUENCY_STAGE_ERROR,
