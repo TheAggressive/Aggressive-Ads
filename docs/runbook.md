@@ -48,6 +48,26 @@ advance on a reindex failure. If the stored key is malformed, restore its known
 value from backup before retrying. Do not delete the registry, reset the key or
 rotate auth salts as a workaround: existing lookup keys must remain reproducible.
 
+### Delivery policy read failures
+
+The staff decision trace reports `eligibility_policy_unavailable` when a
+candidate's line item is missing, unreadable, malformed or exceeds the 16 KiB
+per-policy / 32-level JSON limits. Other eligible candidates can still serve.
+Restore database/schema availability first; then repair the affected policy
+through its authorized editor or restore the correct record from backup.
+Failed reads are not cached, so restored sources are retried immediately.
+Database diagnostic output is suppressed around the schema and policy reads;
+the caller's prior setting is restored afterward. Keep public debug display off
+and use the bounded staff trace rather than exposing SQL to visitors.
+
+On rollback to code predating this boundary, pause affected campaigns before
+invalidating their fill caches. Older code can interpret missing policy data
+as unrestricted delivery. No schema migration is introduced by these guards.
+
+The destination link checker also needs host egress rules that deny private and
+special-use networks. URL/DNS checks do not pin the HTTP connection address;
+see the accepted DNS-rebinding risk in the threat model.
+
 ## 1. Verify the artifact before it reaches the server
 
 The archive is the product; the repository is not. Verify the bytes you are
