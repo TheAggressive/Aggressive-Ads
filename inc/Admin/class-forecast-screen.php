@@ -20,9 +20,9 @@ use Aggressive\Ads\Security\Capabilities;
  * and the same one `Booking_Service` requires, so a person who can see the
  * outlook is a person who could act on it.
  *
- * This is the surface P16 was missing. `Forecast_Recorder` and
- * `Booking_Service` were reachable only from tests until something in
- * production called them.
+ * This is the surface P16 was missing: `Forecast_Recorder` was reachable only
+ * from tests until something in production called it. `Booking_Service` still
+ * is: nothing in production books inventory yet.
  */
 final class Forecast_Screen implements Service {
 

@@ -459,7 +459,10 @@ final class Runtime_Service_Registrar {
 			static fn ( Service_Container $c ): Event_Retention => new Event_Retention(
 				$c->get( Event_Repository::class ),
 				$c->get( Settings::class ),
-				$c->get( Rollup_Reconciler::class )
+				$c->get( Rollup_Reconciler::class ),
+				$c->get( \Aggressive\Ads\Repository\Decision_Rollup_Repository::class ),
+				$c->get( Report_Bucket_Repository::class ),
+				$c->get( Conversion_Repository::class )
 			)
 		);
 	}

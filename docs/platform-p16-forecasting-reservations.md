@@ -153,12 +153,17 @@ wrong about later, so the row would only add a version whose error can never be
 computed, and a history of them would make an unmeasurable placement look
 re-forecast.
 
-Recording is deliberately not automatic. Nothing forecasts on a schedule: a
-snapshot is a claim somebody made, so it is written when staff ask for a
-figure. Maturing needs no judgement, only a closed window, so that half is a
-bounded batch a job can drive — and a missed run costs nothing, because the
-window stays in `awaiting_actuals()` and nothing tracks a watermark that could
-be wrong.
+`Forecast_Scheduler` records a snapshot of the outlook window daily, so a
+forecast exists before somebody asks for one, then matures every closed window.
+Maturing needs no judgement, only a closed window, and a missed run costs
+nothing, because the window stays in `awaiting_actuals()` and nothing tracks a
+watermark that could be wrong.
+
+The same job clears up. A daily version per placement and kind grows the table
+for as long as the site runs, so snapshots whose window ended outside the
+delivery log retention are purged, in bounded batches; the accuracy history
+covers the same span as the events behind it. Holds whose window has passed are
+expired, so a claim nobody confirmed stops reading as live.
 
 ### Two mutants survived a filter that hid them
 

@@ -101,8 +101,11 @@ correct it and the day would be counted twice. That delete matches only
 retention keeps its counters rather than being rebuilt as zero — and skips any
 row whose creative the ledger still has, so the frozen `org_id` on it survives.
 
-Retention runs hourly in batches of 10,000 rows, up to 100,000 rows per run,
-and never deletes beyond the last reconciled day. At sustained rates above
+Retention runs hourly in batches of 10,000 rows, up to 100,000 rows per run
+for each table it prunes (events, conversions, report buckets and decision
+counters), and never deletes beyond the last reconciled day. Report buckets are
+selected by a plain read and deleted by primary key: no index leads with
+`bucket_utc`, and a ranged delete would lock the live quarter-hour. At sustained rates above
 2.4 million retained events per day, increase worker frequency through a real
 cron after measuring delete latency; do not increase an individual transaction
 without measuring locks and replica lag.
