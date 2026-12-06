@@ -19,6 +19,7 @@
  *   I18N_LOCAL_MODEL=…                (model id the server serves)
  *   I18N_LOCAL_API_KEY=…              (optional bearer token)
  *   I18N_LOCAL_TIMEOUT_MS=180000      (per-request timeout)
+ *   I18N_LOCAL_REASONING_EFFORT=none  (optional; skips a reasoning model's thinking)
  *   I18N_LOCAL_RETRY_DELAYS_MS=…      (optional backoff override, comma list)
  *   I18N_MT_DELAY_MS=0                (pause between requests)
  *

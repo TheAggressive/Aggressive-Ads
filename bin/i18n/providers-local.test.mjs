@@ -50,6 +50,7 @@ beforeEach( () => {
 		'I18N_LOCAL_URL',
 		'I18N_LOCAL_MODEL',
 		'I18N_LOCAL_API_KEY',
+		'I18N_LOCAL_REASONING_EFFORT',
 		'I18N_MT_PROVIDER',
 		'I18N_LOCAL_RETRY_DELAYS_MS',
 		'I18N_MT_DELAY_MS',
@@ -62,6 +63,7 @@ beforeEach( () => {
 	process.env.I18N_LOCAL_URL = URL_BASE;
 	process.env.I18N_LOCAL_MODEL = MODEL;
 	delete process.env.I18N_LOCAL_API_KEY;
+	delete process.env.I18N_LOCAL_REASONING_EFFORT;
 
 	// Two quick retries rather than two minutes of real backoff.
 	process.env.I18N_LOCAL_RETRY_DELAYS_MS = '0,0';
@@ -124,6 +126,22 @@ test( 'it sends an OpenAI-compatible chat completion at temperature 0', async ()
 	// The user message is exactly the text to translate, nothing wrapped round
 	// it that the model might translate or echo back.
 	assert.equal( body.messages[ 1 ].content, 'Save changes' );
+
+	// Nothing a server might not know is sent unless it was configured.
+	assert.equal( 'reasoning_effort' in body, false );
+} );
+
+test( 'a configured reasoning effort is sent with every string', async () => {
+	process.env.I18N_LOCAL_REASONING_EFFORT = ' none ';
+
+	const calls = server( {
+		role: 'assistant',
+		content: 'Änderungen speichern',
+	} );
+
+	await mt( 'Save changes', 'de_DE' );
+
+	assert.equal( JSON.parse( calls[ 0 ].init.body ).reasoning_effort, 'none' );
 } );
 
 test( 'only the answer is kept, never the reasoning', async () => {
