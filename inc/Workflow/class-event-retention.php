@@ -1,6 +1,7 @@
 <?php
 /**
- * Deletes native fill events past the configured retention window.
+ * Deletes native fill events, and the records only they can rebuild, past the
+ * configured retention window.
  *
  * @package Aggressive\Ads
  */
@@ -11,11 +12,21 @@ namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Repository\Conversion_Repository;
+use Aggressive\Ads\Repository\Decision_Rollup_Repository;
 use Aggressive\Ads\Repository\Event_Repository;
+use Aggressive\Ads\Repository\Report_Bucket_Repository;
 
 /**
- * Bounded hourly retention for aggr_events. Only days already reconciled into
- * rollups are eligible for deletion.
+ * Bounded hourly retention for the delivery ledgers and their rebuildable
+ * projections. Only days already reconciled into rollups are eligible.
+ *
+ * One cutoff for all of them: `aggr_events`, `aggr_conversions`, the
+ * quarter-hour `aggr_report_buckets` and the `aggr_decision_rollups` counters.
+ * A projection kept after its ledger is gone could never be rebuilt, and each
+ * of these otherwise grew for as long as the site ran. The daily
+ * `aggr_rollups` are not purged: they are the permanent reporting history, and
+ * what a report falls back to for days the buckets no longer cover.
  */
 final class Event_Retention implements Service {
 
@@ -28,14 +39,20 @@ final class Event_Retention implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Event_Repository  $events   Append-only log.
-	 * @param Settings          $settings   Retention days.
-	 * @param Rollup_Reconciler $reconciler Closed-day projection repair.
+	 * @param Event_Repository           $events     Append-only log.
+	 * @param Settings                   $settings   Retention days.
+	 * @param Rollup_Reconciler          $reconciler Closed-day projection repair.
+	 * @param Decision_Rollup_Repository $decisions  Per-day decision counters.
+	 * @param Report_Bucket_Repository   $buckets    Quarter-hour report projection.
+	 * @param Conversion_Repository      $conversions Attributed-conversion ledger.
 	 */
 	public function __construct(
 		private readonly Event_Repository $events,
 		private readonly Settings $settings,
-		private readonly Rollup_Reconciler $reconciler
+		private readonly Rollup_Reconciler $reconciler,
+		private readonly Decision_Rollup_Repository $decisions,
+		private readonly Report_Bucket_Repository $buckets,
+		private readonly Conversion_Repository $conversions
 	) {
 	}
 
@@ -84,7 +101,7 @@ final class Event_Retention implements Service {
 		$this->reconciler->run();
 
 		// A failed history probe must not let retention erase data needed by its retry.
-		if ( false === get_option( \Aggressive\Ads\Repository\Report_Bucket_Repository::OPTION_SINCE, false ) ) {
+		if ( false === get_option( Report_Bucket_Repository::OPTION_SINCE, false ) ) {
 			return;
 		}
 
@@ -97,14 +114,29 @@ final class Event_Retention implements Service {
 
 		$cutoff = min( time() - ( $days * DAY_IN_SECONDS ), $safe );
 
-		$backfill = (int) get_option( \Aggressive\Ads\Repository\Report_Bucket_Repository::OPTION_NEXT, 0 );
+		$backfill = (int) get_option( Report_Bucket_Repository::OPTION_NEXT, 0 );
 
 		if ( $backfill > 0 ) {
 			$cutoff = min( $cutoff, $backfill );
 		}
 
+		// Whole days only: the day the cutoff falls in still has events.
+		$last_day = gmdate( 'Y-m-d', $cutoff - DAY_IN_SECONDS );
+
+		$this->in_batches( fn (): int => $this->events->purge_before( $cutoff, self::BATCH_SIZE ) );
+		$this->in_batches( fn (): int => $this->conversions->purge_before( $cutoff, self::BATCH_SIZE ) );
+		$this->in_batches( fn (): int => $this->buckets->purge_before( $cutoff, self::BATCH_SIZE ) );
+		$this->in_batches( fn (): int => $this->decisions->purge_through( $last_day, self::BATCH_SIZE ) );
+	}
+
+	/**
+	 * Repeats a bounded delete until a batch comes back short or the run's cap.
+	 *
+	 * @param callable(): int $purge One batch; returns rows deleted.
+	 */
+	private function in_batches( callable $purge ): void {
 		for ( $batch = 0; $batch < self::MAX_BATCHES_PER_RUN; ++$batch ) {
-			if ( self::BATCH_SIZE !== $this->events->purge_before( $cutoff, self::BATCH_SIZE ) ) {
+			if ( self::BATCH_SIZE !== $purge() ) {
 				break;
 			}
 		}

@@ -211,4 +211,31 @@ final class Conversion_Repository {
 
 		return is_numeric( $count ) ? (int) $count : 0;
 	}
+
+	/**
+	 * Deletes conversions received and attributed before a cutoff, in one batch.
+	 *
+	 * Runs with event retention and at its cutoff, never past the reconciliation
+	 * watermark, so every day it touches is already projected into the rollups.
+	 * Dropping a row cannot reopen its idempotency key: attribution needs the
+	 * interaction event, and that is older than the conversion and gone first.
+	 *
+	 * @param int $before_ts UTC Unix seconds.
+	 * @param int $limit     Maximum rows removed by one statement.
+	 * @return int Rows deleted.
+	 */
+	public function purge_before( int $before_ts, int $limit ): int {
+		global $wpdb;
+
+		if ( $before_ts <= 0 || $limit < 1 || $limit > 100_000 ) {
+			return 0;
+		}
+
+		$table = $this->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bounded retention delete over the created index; the name is prefix + constant.
+		$deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at_ts < %d AND occurred_at_ts < %d ORDER BY created_at_ts ASC, id ASC LIMIT %d", $before_ts, $before_ts, $limit ) );
+
+		return is_int( $deleted ) ? $deleted : 0;
+	}
 }

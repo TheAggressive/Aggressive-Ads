@@ -275,7 +275,8 @@ final class Reservation_Repository {
 	 * booking, not an abandoned one, and expiring it would rewrite history into
 	 * something that looks like a claim nobody honoured.
 	 *
-	 * @param string $through_utc Last day that counts as passed, `Y-m-d`.
+	 * @param string $through_utc First day that has not passed, `Y-m-d`: holds
+	 *                            whose window ended before it expire.
 	 * @param int    $limit       Rows in one pass.
 	 * @return int Rows expired.
 	 */

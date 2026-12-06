@@ -23,6 +23,7 @@ use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Forecast_Recorder;
+use Aggressive\Ads\Workflow\Forecast_Scheduler;
 use Aggressive\Ads\Workflow\Rollup_Reconciler;
 use WP_UnitTestCase;
 
@@ -410,6 +411,27 @@ final class ForecastSnapshotTest extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $removed );
 		$this->assertSame( array(), $this->recorder->history_for( $placement, Opportunity::PAGE, $this->day( 7 ), $this->day( 1 ) ) );
+	}
+
+	/**
+	 * The daily job purges snapshots past tracking retention.
+	 *
+	 * It writes a version per placement and kind every day; without the purge
+	 * `aggr_forecasts` grew by that much for as long as the site ran.
+	 */
+	public function test_the_daily_job_purges_snapshots_past_tracking_retention(): void {
+		$placement = $this->placement();
+
+		$this->record_days( $placement, 160, 0, 500 );
+		$this->recorder->snapshot( $placement, Opportunity::PAGE, $this->day( 125 ), $this->day( 120 ), 30 );
+		$this->recorder->snapshot( $placement, Opportunity::PAGE, $this->day( 15 ), $this->day( 10 ), 30 );
+
+		$this->assertCount( 1, $this->recorder->history_for( $placement, Opportunity::PAGE, $this->day( 125 ), $this->day( 120 ) ) );
+
+		Plugin::instance()->container()->get( Forecast_Scheduler::class )->run();
+
+		$this->assertSame( array(), $this->recorder->history_for( $placement, Opportunity::PAGE, $this->day( 125 ), $this->day( 120 ) ), 'A snapshot past retention was kept.' );
+		$this->assertCount( 1, $this->recorder->history_for( $placement, Opportunity::PAGE, $this->day( 15 ), $this->day( 10 ) ), 'A snapshot inside retention was purged.' );
 	}
 
 	public function test_purging_leaves_a_window_that_has_not_ended(): void {
