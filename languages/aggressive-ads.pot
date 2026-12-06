@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T19:54:05+00:00\n"
+"POT-Creation-Date: 2026-12-06T20:17:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -2839,7 +2839,7 @@ msgid "Delivery log retention (days)"
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:332
-msgid "How long individual impression and click rows are kept after they have been counted. Dashboard and CSV totals come from the daily rollups and survive this."
+msgid "How long individual impression, click and conversion rows, and the quarter-hour detail behind site-timezone reports, are kept after they have been counted. Totals come from the daily rollups and survive this; older periods are reported by UTC day."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:333

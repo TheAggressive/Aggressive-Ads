@@ -221,8 +221,12 @@ The event row is the durable ledger; the synchronous rollup upsert is a
 low-latency projection. An hourly restartable reconciler rebuilds closed UTC
 days exactly after a ten-minute midnight grace period and stores its non-autoloaded watermark in
 `aggr_rollups_reconciled_through`. Retention runs hourly in bounded 10,000-row
-deletes and never purges beyond that watermark. Rollups are not purged with
-events. See [delivery-performance.md](delivery-performance.md).
+deletes and never purges beyond that watermark. The conversions ledger, the
+quarter-hour buckets and the decision counters are purged at the same cutoff,
+because none of them can be rebuilt once the events are gone; purging buckets
+moves `aggr_report_buckets_since` up to the cutoff, so reports say where
+local-day history now starts. Daily rollups are not purged: they are the
+permanent reporting history, and what older periods are reported from. See [delivery-performance.md](delivery-performance.md).
 
 ## Campaign line items
 

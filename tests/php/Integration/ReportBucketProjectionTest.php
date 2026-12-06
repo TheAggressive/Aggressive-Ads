@@ -183,6 +183,54 @@ final class ReportBucketProjectionTest extends WP_UnitTestCase {
 		$this->assertSame( 1, ( new Rollup_Report_Repository() )->totals_for_org( 1200, $period )['impressions'] );
 	}
 
+	/**
+	 * Quarter-hours and conversions leave with the events, and local-day
+	 * history says where it now starts.
+	 *
+	 * Neither table had a purge, so both grew for as long as the site ran. The
+	 * daily rollups keep those days' totals; only local-day splits are lost.
+	 */
+	public function test_retention_purges_buckets_and_conversions_and_moves_the_history_boundary(): void {
+		global $wpdb;
+
+		$buckets     = new Report_Bucket_Repository();
+		$conversions = new Conversion_Repository();
+		$old         = time() - 120 * DAY_IN_SECONDS;
+		$recent      = time() - 10 * DAY_IN_SECONDS;
+
+		update_option( Report_Bucket_Repository::OPTION_SINCE, time() - 200 * DAY_IN_SECONDS, false );
+		update_option( \Aggressive\Ads\Workflow\Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ), false );
+
+		foreach ( array( $old, $recent ) as $at ) {
+			$this->assertTrue( $buckets->increment( 'impressions', 12, 120, gmdate( 'Y-m-d H:i:s', $at - ( $at % 900 ) ), 0, 1200 ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Fixture: a conversion received on a chosen day, which `insert()` stamps as now.
+			$wpdb->insert(
+				$conversions->table_name(),
+				array(
+					'created_at_ts'   => $at,
+					'occurred_at_ts'  => $at,
+					'definition_id'   => 7,
+					'idempotency_key' => 'k' . $at,
+					'campaign_id'     => 120,
+					'token_hash'      => hash( 'sha256', 'c' . $at ),
+				)
+			);
+		}
+
+		\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Event_Retention::class )->run();
+
+		$table = $buckets->table_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Exact fixture assertion.
+		$this->assertSame( array( gmdate( 'Y-m-d H:i:s', $recent - ( $recent % 900 ) ) ), $wpdb->get_col( "SELECT bucket_utc FROM {$table} WHERE campaign_id = 120" ), 'Retention kept a quarter-hour past the window, or deleted one inside it.' );
+
+		$this->assertFalse( $conversions->exists( 7, 'k' . $old ), 'A conversion past the window was kept.' );
+		$this->assertTrue( $conversions->exists( 7, 'k' . $recent ), 'Retention deleted a conversion inside the window.' );
+
+		$since = (int) get_option( Report_Bucket_Repository::OPTION_SINCE );
+		$this->assertGreaterThan( $old, $since, 'Local-day history still claims to start before the purged quarter-hours.' );
+		$this->assertLessThanOrEqual( time() - 90 * DAY_IN_SECONDS, $since );
+	}
+
 	/** Retention cannot erase a ledger day that its new projection still needs. */
 	public function test_retention_waits_for_the_reporting_backfill(): void {
 		$old     = gmdate( 'Y-m-d', time() - 140 * DAY_IN_SECONDS );

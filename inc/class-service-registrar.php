@@ -353,7 +353,10 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): Forecast_Scheduler => new Forecast_Scheduler(
 				$c->get( Placement_Repository::class ),
 				$c->get( Forecast_Recorder::class ),
-				$c->get( Forecast_Data::class )
+				$c->get( Forecast_Data::class ),
+				$c->get( Forecast_Repository::class ),
+				$c->get( Reservation_Repository::class ),
+				$c->get( Settings::class )
 			)
 		);
 

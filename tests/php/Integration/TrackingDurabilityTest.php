@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Integration;
 
+use Aggressive\Ads\Domain\Decision_Outcome;
 use Aggressive\Ads\Domain\Measurement_Event_Type;
 use Aggressive\Ads\Plugin;
+use Aggressive\Ads\Repository\Decision_Rollup_Repository;
 use Aggressive\Ads\Repository\Event_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
 use Aggressive\Ads\Workflow\Event_Retention;
@@ -150,6 +152,40 @@ final class TrackingDurabilityTest extends WP_UnitTestCase {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Exact integration assertion for the watermark fixture.
 		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE token_hash = %s", $token ) ) );
+	}
+
+	/**
+	 * Decision counters leave with the events of the same days.
+	 *
+	 * P13 promised this table was bounded because retention prunes it; until
+	 * the purge was called, it grew by placements × outcomes every day.
+	 */
+	public function test_retention_prunes_decision_counters_with_the_events(): void {
+		$decisions = Plugin::instance()->container()->get( Decision_Rollup_Repository::class );
+		$old       = gmdate( 'Y-m-d', time() - ( 120 * DAY_IN_SECONDS ) );
+		$recent    = gmdate( 'Y-m-d', time() - ( 10 * DAY_IN_SECONDS ) );
+
+		$decisions->add( $old, 61, array( Decision_Outcome::FILL => 1 ) );
+		$decisions->add( $recent, 61, array( Decision_Outcome::FILL => 1 ) );
+
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ), false );
+		Plugin::instance()->container()->get( Event_Retention::class )->run();
+
+		$this->assertSame( array(), $decisions->totals( $old, $old ), 'A day past retention kept its decision counters.' );
+		$this->assertSame( array( Decision_Outcome::FILL => 1 ), $decisions->totals( $recent, $recent ), 'Retention deleted counters inside the window.' );
+	}
+
+	/** Decision counters wait for the reconciliation watermark, as events do. */
+	public function test_decision_counters_wait_for_the_reconciliation_watermark(): void {
+		$decisions = Plugin::instance()->container()->get( Decision_Rollup_Repository::class );
+		$old       = gmdate( 'Y-m-d', time() - ( 120 * DAY_IN_SECONDS ) );
+
+		$decisions->add( $old, 62, array( Decision_Outcome::FILL => 1 ) );
+
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - ( 150 * DAY_IN_SECONDS ) ), false );
+		Plugin::instance()->container()->get( Event_Retention::class )->run();
+
+		$this->assertSame( array( Decision_Outcome::FILL => 1 ), $decisions->totals( $old, $old ) );
 	}
 
 	/** Projection and retention schedules are both wired and hourly. */

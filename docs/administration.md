@@ -178,7 +178,7 @@ down.
 
 ## What runs on a schedule
 
-Six recurring events, plus two that run only while an upgrade is finishing. If
+Eight recurring events, plus two that run only while an upgrade is finishing. If
 none of them are firing, the symptom is that campaigns stop changing status by
 themselves — which looks like a bug in approval, not a cron problem.
 
@@ -187,9 +187,11 @@ themselves — which looks like a bug in approval, not a cron problem.
 | `aggr_reconcile_campaigns` | hourly | approved → scheduled → live → complete. **Without this, status freezes at approval** |
 | `aggr_notify_ending_soon` | hourly | One reminder per end date, seven days out |
 | `aggr_reconcile_fill_rollups` | hourly | Rebuilds closed UTC days exactly from the event ledger |
-| `aggr_purge_fill_events` | hourly | Bounded deletion of raw events past retention, never beyond the last reconciled day |
+| `aggr_purge_fill_events` | hourly | Bounded deletion past the delivery log retention, never beyond the last reconciled day: raw events, conversions, the quarter-hour report buckets and the per-day decision counters. Daily rollups are kept |
 | `aggr_purge_private_creatives` | daily | Deletes private creative bytes for terminal campaigns older than ninety days. Records, checksums and Media Library attachments remain |
-| `aggr_verify_private_storage` | daily | Re-runs the private-storage probe and raises an admin notice if creative became publicly reachable |
+| `aggr_purge_audit_log` | daily | Deletes audit rows older than the audit retention setting; does nothing while it is set to keep everything |
+| `aggr_forecast_inventory` | daily | Writes forecast snapshots, matures closed windows, expires holds whose window has passed and purges snapshots older than the delivery log retention |
+| `aggr_send_scheduled_reports` | every five minutes | Sends advertiser reports that have come due |
 | `aggr_migrate_line_items` | one-off, re-queued a minute after each batch | The P1 backfill. Not recurring: each batch schedules the next, and the last one schedules nothing, so a settled site does not carry it |
 | `aggr_migrate_creative_assignments` | one-off, same shape | The P2 backfill: an asset and an assignment row for every existing creative. Nothing serving reads them yet, so an unfinished walk cannot blank a slot |
 

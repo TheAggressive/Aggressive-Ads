@@ -19,6 +19,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Security\Roles;
+use Aggressive\Ads\Workflow\Forecast_Scheduler;
 use WP_UnitTestCase;
 
 /**
@@ -438,6 +439,34 @@ final class ReservationTest extends WP_UnitTestCase {
 			$after_conf['status'],
 			'A confirmed reservation whose window ended is a delivered booking. Expiring it rewrites history into a claim nobody honoured.'
 		);
+	}
+
+	/**
+	 * The daily forecast job expires lapsed holds.
+	 *
+	 * `expire_through()` had no production caller, so a hold nobody confirmed
+	 * stayed `held` for good after its window ended.
+	 */
+	public function test_the_daily_job_expires_holds_whose_window_has_passed(): void {
+		$placement = $this->placement();
+		$day       = static fn ( int $offset ): string => gmdate( 'Y-m-d', time() + ( $offset * DAY_IN_SECONDS ) );
+
+		$past    = array(
+			'from' => $day( -40 ),
+			'to'   => $day( -10 ),
+		);
+		$current = array(
+			'from' => $day( -1 ),
+			'to'   => $day( 20 ),
+		);
+
+		$lapsed = $this->reservations->claim( $this->claim( $placement, 100, 10000, $past ) );
+		$live   = $this->reservations->claim( $this->claim( $placement, 100, 10000, $current ) );
+
+		Plugin::instance()->container()->get( Forecast_Scheduler::class )->run();
+
+		$this->assertSame( Reservation_Rules::EXPIRED, $this->reservations->find( $lapsed['id'] )['status'] ?? null );
+		$this->assertSame( Reservation_Rules::HELD, $this->reservations->find( $live['id'] )['status'] ?? null, 'A hold still inside its window was expired.' );
 	}
 
 	public function test_expiry_leaves_a_window_that_has_not_passed(): void {
