@@ -1,6 +1,7 @@
 <?php
 /**
- * Produces forecast snapshots, and closes the ones whose windows have run.
+ * Produces forecast snapshots, closes the ones whose windows have run, and
+ * clears planning rows that have outlived their use.
  *
  * @package Aggressive\Ads
  */
@@ -11,8 +12,11 @@ namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Admin\Forecast_Data;
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
+use Aggressive\Ads\Repository\Reservation_Repository;
 
 /**
  * The job that gives the outlook screen something to read.
@@ -29,6 +33,13 @@ use Aggressive\Ads\Repository\Placement_Repository;
  * where the last run got to. A missed day costs the version that day would
  * have written; the next run forecasts the window as it stands then, and
  * maturing finds every closed window still waiting.
+ *
+ * **It also clears up after itself.** Every run writes a new version for every
+ * placement and kind, so without a purge `aggr_forecasts` grows by that much a
+ * day for as long as the site runs. Snapshots whose window ended outside the
+ * tracking retention period go; the accuracy history they fed covers the same
+ * span as the events behind it. A hold whose window has passed is expired, so
+ * a claim nobody confirmed stops reading as live.
  */
 final class Forecast_Scheduler implements Service {
 
@@ -41,17 +52,29 @@ final class Forecast_Scheduler implements Service {
 	/** Placements forecast in one pass, so a large catalogue cannot stall cron. */
 	public const MAX_PER_RUN = 50;
 
+	/** Rows purged or expired in one batch. */
+	private const BATCH_SIZE = 1_000;
+
+	/** Batches per run, so a backlog clears over several days without a long lock. */
+	private const MAX_BATCHES_PER_RUN = 10;
+
 	/**
 	 * Reads the catalogue and writes the snapshots.
 	 *
-	 * @param Placement_Repository $placements Active placements.
-	 * @param Forecast_Recorder    $recorder   Snapshot writer.
-	 * @param Forecast_Data        $windows    Supplies the window staff will read.
+	 * @param Placement_Repository   $placements   Active placements.
+	 * @param Forecast_Recorder      $recorder     Snapshot writer.
+	 * @param Forecast_Data          $windows      Supplies the window staff will read.
+	 * @param Forecast_Repository    $forecasts    Snapshot storage, for the purge.
+	 * @param Reservation_Repository $reservations Holds to expire.
+	 * @param Settings               $settings     Tracking retention.
 	 */
 	public function __construct(
 		private readonly Placement_Repository $placements,
 		private readonly Forecast_Recorder $recorder,
-		private readonly Forecast_Data $windows
+		private readonly Forecast_Data $windows,
+		private readonly Forecast_Repository $forecasts,
+		private readonly Reservation_Repository $reservations,
+		private readonly Settings $settings
 	) {}
 
 	/** Registers and repairs the daily schedule. */
@@ -128,6 +151,36 @@ final class Forecast_Scheduler implements Service {
 		 */
 		$this->recorder->mature( gmdate( 'Y-m-d' ) );
 
+		$this->clear_up();
+
 		return $written;
+	}
+
+	/**
+	 * Expires lapsed holds and purges snapshots past retention, in bounded batches.
+	 */
+	private function clear_up(): void {
+		$today = gmdate( 'Y-m-d' );
+
+		for ( $batch = 0; $batch < self::MAX_BATCHES_PER_RUN; ++$batch ) {
+			// The repository caps a pass at its own row limit, so that is the batch.
+			if ( Reservation_Repository::MAX_ROWS !== $this->reservations->expire_through( $today, Reservation_Repository::MAX_ROWS ) ) {
+				break;
+			}
+		}
+
+		$days = $this->settings->retention_days();
+
+		if ( $days <= 0 ) {
+			return;
+		}
+
+		$through = gmdate( 'Y-m-d', time() - ( $days * DAY_IN_SECONDS ) );
+
+		for ( $batch = 0; $batch < self::MAX_BATCHES_PER_RUN; ++$batch ) {
+			if ( self::BATCH_SIZE !== $this->forecasts->purge_through( $through, self::BATCH_SIZE ) ) {
+				break;
+			}
+		}
 	}
 }

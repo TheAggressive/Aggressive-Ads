@@ -342,6 +342,54 @@ final class Report_Bucket_Repository {
 	}
 
 	/**
+	 * Deletes quarter-hours before a cutoff, in one batch, and moves the
+	 * history boundary up to it.
+	 *
+	 * Runs with event retention and at its cutoff: once the events behind a
+	 * bucket are gone it can never be rebuilt, and the UTC daily rollups still
+	 * hold those days' totals. `OPTION_SINCE` moves first, so a report never
+	 * claims complete local-day history for a range this is part-way through.
+	 *
+	 * No index leads with `bucket_utc`, so the ids are found with a plain read
+	 * and deleted by primary key. A `DELETE … WHERE bucket_utc < …` would lock
+	 * every row it scanned, including the live quarter-hour being incremented.
+	 *
+	 * @param int $before_ts UTC Unix seconds.
+	 * @param int $limit     Maximum rows removed in one batch.
+	 * @return int Rows deleted.
+	 */
+	public function purge_before( int $before_ts, int $limit ): int {
+		global $wpdb;
+
+		if ( $before_ts <= 0 || $limit < 1 || $limit > 10_000 ) {
+			return 0;
+		}
+
+		$boundary = $before_ts - ( $before_ts % 900 );
+		$since    = get_option( self::OPTION_SINCE, false );
+
+		if ( false !== $since && (int) $since < $boundary ) {
+			update_option( self::OPTION_SINCE, $boundary, false );
+		}
+
+		$table = $this->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Non-locking read of a bounded id batch; the name is prefix + constant.
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE bucket_utc < %s ORDER BY id ASC LIMIT %d", gmdate( 'Y-m-d H:i:s', $boundary ), $limit ) );
+
+		if ( ! is_array( $ids ) || array() === $ids ) {
+			return 0;
+		}
+
+		$ids = array_map( 'intval', $ids );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Primary-key delete; every id is an integer this method just read.
+		$deleted = $wpdb->query( "DELETE FROM {$table} WHERE id IN (" . implode( ',', $ids ) . ')' );
+
+		return is_int( $deleted ) ? $deleted : 0;
+	}
+
+	/**
 	 * Initializes a restartable backfill without aggregating on an upgrade request.
 	 * The oldest retained timestamp is the limit of what can be reconstructed.
 	 */

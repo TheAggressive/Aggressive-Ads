@@ -329,7 +329,7 @@ final class Settings_Screen implements Service {
 				'retention'         => __( 'Retention', 'aggressive-ads' ),
 				'retentionHelp'     => __( 'How long delivery detail and unapproved artwork are kept. Reported totals are never affected.', 'aggressive-ads' ),
 				'retentionDays'     => __( 'Delivery log retention (days)', 'aggressive-ads' ),
-				'retentionDaysHelp' => __( 'How long individual impression and click rows are kept after they have been counted. Dashboard and CSV totals come from the daily rollups and survive this.', 'aggressive-ads' ),
+				'retentionDaysHelp' => __( 'How long individual impression, click and conversion rows, and the quarter-hour detail behind site-timezone reports, are kept after they have been counted. Totals come from the daily rollups and survive this; older periods are reported by UTC day.', 'aggressive-ads' ),
 				'auditDays'         => __( 'Audit log retention', 'aggressive-ads' ),
 				'auditDaysHelp'     => __( 'How long the record of who approved what is kept. Refused actions are never deleted, whatever this is set to, because those are the entries an investigation needs.', 'aggressive-ads' ),
 				'creativeDays'      => __( 'Unapproved creative retention (days)', 'aggressive-ads' ),
