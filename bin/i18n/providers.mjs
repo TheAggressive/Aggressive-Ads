@@ -595,9 +595,20 @@ async function translateLocal( text, locale, context = null, notes = '' ) {
 		10
 	);
 
+	/*
+	 * A reasoning model thinks before every string, and for a short label the
+	 * thinking is most of the work: qwen3.8-27b spent 228 tokens on "Pause ad
+	 * rotation" by default and 9 with `reasoning_effort: "none"`, which LM
+	 * Studio honours (it ignored `chat_template_kwargs.enable_thinking`). Only
+	 * sent when configured, because a server that does not know the field may
+	 * reject the request.
+	 */
+	const effort = ( process.env.I18N_LOCAL_REASONING_EFFORT || '' ).trim();
+
 	const body = JSON.stringify( {
 		model,
 		temperature: 0,
+		...( effort ? { reasoning_effort: effort } : {} ),
 		messages: [
 			{
 				role: 'system',
