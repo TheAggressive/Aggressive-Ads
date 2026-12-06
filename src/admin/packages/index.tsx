@@ -29,6 +29,14 @@ import { SaveError, setStrings, t, useAction } from '../shared/save';
 import { Icon } from '../shared/icon';
 import { Empty } from '../shared/empty';
 import { State } from '../shared/state';
+import {
+	compileTerms,
+	presetFor,
+	PRESETS,
+	readTerms,
+	type Terms,
+	type TermsDraft,
+} from './terms';
 import './style.css';
 
 type Placement = {
@@ -48,6 +56,7 @@ type Package = {
 	currency: string;
 	is_active: boolean;
 	is_default: boolean;
+	line_item_terms: Terms;
 };
 
 type View = {
@@ -82,6 +91,7 @@ const BLANK: Package = {
 	currency: 'USD',
 	is_active: false,
 	is_default: false,
+	line_item_terms: {},
 };
 
 /**
@@ -109,7 +119,11 @@ function toCents( amount: string ): number {
 }
 
 /** The body the REST route allowlists. */
-function body( draft: Package, amount: string ): Record< string, unknown > {
+function body(
+	draft: Package,
+	amount: string,
+	terms: TermsDraft
+): Record< string, unknown > {
 	return {
 		name: draft.name,
 		placement_ids: draft.placement_ids,
@@ -119,7 +133,106 @@ function body( draft: Package, amount: string ): Record< string, unknown > {
 		currency: draft.currency,
 		is_active: draft.is_active,
 		is_default: draft.is_default,
+		line_item_terms: compileTerms( terms, draft.line_item_terms ),
 	};
+}
+
+/**
+ * The strategy campaigns sold from a package start with.
+ *
+ * The same four fields, words and help as the review screen's delivery editor,
+ * because these become exactly that line item's values and staff change them
+ * there afterwards. Rules this form does not show are kept (see `terms.ts`).
+ */
+function DeliveryDefaults( {
+	value,
+	onChange,
+}: {
+	value: TermsDraft;
+	onChange: ( next: TermsDraft ) => void;
+} ): ReactElement {
+	const set = ( patch: Partial< TermsDraft > ): void =>
+		onChange( { ...value, ...patch } );
+
+	return (
+		<fieldset className="aggr-package-terms">
+			<legend>{ t( 'deliveryDefaults' ) }</legend>
+			<VStack spacing={ 3 }>
+				<ToggleControl
+					label={ t( 'deliveryDefaultsOn' ) }
+					help={ t( 'deliveryDefaultsHelp' ) }
+					checked={ value.enabled }
+					__nextHasNoMarginBottom
+					onChange={ ( enabled: boolean ) => set( { enabled } ) }
+				/>
+
+				{ value.enabled ? (
+					<>
+						<TextControl
+							label={ t( 'priority' ) }
+							help={ t( 'priorityHelp' ) }
+							type="number"
+							min={ 1 }
+							value={ value.priority }
+							onChange={ ( priority: string ) =>
+								set( { priority } )
+							}
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+						<SelectControl
+							label={ t( 'pacingMode' ) }
+							help={ t( 'pacingHelp' ) }
+							value={ value.pacing }
+							options={ [
+								{ label: t( 'pacingEven' ), value: 'even' },
+								{ label: t( 'pacingAsap' ), value: 'asap' },
+							] }
+							onChange={ ( pacing: string ) =>
+								set( {
+									pacing: 'asap' === pacing ? 'asap' : 'even',
+								} )
+							}
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+						<HStack
+							justify="flex-start"
+							alignment="flex-start"
+							spacing={ 3 }
+							wrap
+						>
+							<TextControl
+								label={ t( 'dailyCap' ) }
+								type="number"
+								min={ 0 }
+								value={ value.dailyCap }
+								onChange={ ( dailyCap: string ) =>
+									set( { dailyCap } )
+								}
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+							<TextControl
+								label={ t( 'lifetimeCap' ) }
+								type="number"
+								min={ 0 }
+								value={ value.lifetimeCap }
+								onChange={ ( lifetimeCap: string ) =>
+									set( { lifetimeCap } )
+								}
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+						</HStack>
+						<p className="aggr-package-terms__help">
+							{ t( 'capHelp' ) }
+						</p>
+					</>
+				) : null }
+			</VStack>
+		</fieldset>
+	);
 }
 
 function PlacementPicker( {
@@ -138,7 +251,12 @@ function PlacementPicker( {
 	return (
 		<fieldset>
 			<legend>{ t( 'placements' ) }</legend>
-			<VStack spacing={ 1 }>
+			{ /*
+			 * 12px apart, not 4. The checkbox is 16px, so at 4px the 24px target
+			 * areas of neighbours overlapped (WCAG 2.5.8); 28px between centres
+			 * clears it without enlarging the control.
+			 */ }
+			<VStack spacing={ 3 }>
 				{ placements.map( ( placement ) => (
 					<CheckboxControl
 						key={ placement.id }
@@ -186,17 +304,62 @@ function PackageForm( {
 	placements: Placement[];
 	currencies: Array< { label: string; value: string } >;
 	submitLabel: string;
-	onSubmit: ( draft: Package, amount: string ) => void;
+	onSubmit: ( draft: Package, amount: string, terms: TermsDraft ) => void;
 	busy: boolean;
 } ): ReactElement {
 	const [ draft, setDraft ] = useState( value );
 	const [ amount, setAmount ] = useState( toAmount( value.price_cents ) );
+	const [ terms, setTerms ] = useState( () =>
+		readTerms( value.line_item_terms )
+	);
+	const [ preset, setPreset ] = useState( '' );
 
 	const set = ( patch: Partial< Package > ): void =>
 		setDraft( { ...draft, ...patch } );
 
+	/*
+	 * A preset fills an ordinary form and nothing else: the run length and
+	 * the delivery defaults, plus a name if none is typed yet. Placements and
+	 * price are the publisher's to choose, so it never touches them.
+	 */
+	const choose = ( key: string ): void => {
+		setPreset( key );
+
+		const chosen = presetFor( key );
+
+		if ( ! chosen ) {
+			return;
+		}
+
+		setDraft( {
+			...draft,
+			name: '' === draft.name.trim() ? t( chosen.key ) : draft.name,
+			duration_days: chosen.durationDays,
+			custom_duration: false,
+		} );
+		setTerms( { enabled: true, ...chosen.draft } );
+	};
+
 	return (
 		<VStack spacing={ 4 }>
+			{ 0 === value.id ? (
+				<SelectControl
+					label={ t( 'startFrom' ) }
+					help={ t( 'startFromHelp' ) }
+					value={ preset }
+					options={ [
+						{ label: t( 'startBlank' ), value: '' },
+						...PRESETS.map( ( option ) => ( {
+							label: t( option.key ),
+							value: option.key,
+						} ) ),
+					] }
+					onChange={ choose }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			) : null }
+
 			<TextControl
 				label={ t( 'name' ) }
 				value={ draft.name }
@@ -293,12 +456,14 @@ function PackageForm( {
 				onChange={ ( is_default: boolean ) => set( { is_default } ) }
 			/>
 
+			<DeliveryDefaults value={ terms } onChange={ setTerms } />
+
 			<HStack justify="flex-start">
 				<Button
 					variant="primary"
 					__next40pxDefaultSize
 					disabled={ busy }
-					onClick={ () => onSubmit( draft, amount ) }
+					onClick={ () => onSubmit( draft, amount, terms ) }
 				>
 					{ submitLabel }
 				</Button>
@@ -370,6 +535,12 @@ function PackageCard( {
 					: sprintfDays( row.duration_days ) }
 			</p>
 
+			{ Object.keys( row.line_item_terms ).length > 0 ? (
+				<p className="aggr-package-card__meta">
+					{ termsSummary( readTerms( row.line_item_terms ) ) }
+				</p>
+			) : null }
+
 			{ included.length > 0 ? (
 				<ul
 					className="aggr-package-card__placements"
@@ -402,6 +573,14 @@ function PackageCard( {
 			</div>
 		</article>
 	);
+}
+
+/** One line naming a package's delivery defaults, for its card. */
+function termsSummary( terms: TermsDraft ): string {
+	return [
+		`${ t( 'priority' ) } ${ terms.priority }`,
+		'asap' === terms.pacing ? t( 'pacingAsap' ) : t( 'pacingEven' ),
+	].join( ' · ' );
 }
 
 /** "30 days", in the translator's plural form. */
@@ -539,19 +718,27 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 										: t( 'save' )
 								}
 								busy={ busy }
-								onSubmit={ ( draft, amount ) => {
+								onSubmit={ ( draft, amount, terms ) => {
 									clearError();
 									void write(
 										null === current
 											? {
 													path: `${ data.restPath }/catalogue`,
 													method: 'POST',
-													data: body( draft, amount ),
+													data: body(
+														draft,
+														amount,
+														terms
+													),
 											  }
 											: {
 													path: `${ data.restPath }/${ current.id }`,
 													method: 'PATCH',
-													data: body( draft, amount ),
+													data: body(
+														draft,
+														amount,
+														terms
+													),
 											  },
 										null === current
 											? t( 'created' )

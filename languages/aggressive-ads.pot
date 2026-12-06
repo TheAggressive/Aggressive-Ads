@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T20:58:46+00:00\n"
+"POT-Creation-Date: 2026-12-06T21:19:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -966,7 +966,7 @@ msgstr ""
 #: inc/Admin/class-package-screen.php:92
 #: inc/Admin/class-package-screen.php:93
 #: inc/Admin/class-package-screen.php:125
-#: inc/Admin/class-package-screen.php:190
+#: inc/Admin/class-package-screen.php:211
 #: inc/Core/class-post-types.php:200
 #: templates/portal/screens/inventory.php:103
 msgid "Packages"
@@ -1101,11 +1101,106 @@ msgstr ""
 msgid "That package could not be saved."
 msgstr ""
 
+#: inc/Admin/class-package-screen.php:186
+msgid "Delivery defaults"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:187
+msgid "Set delivery defaults"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:188
+msgid "Campaigns sold from this package start with these settings. Each campaign can still be changed on its review page."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:189
+#: inc/Admin/class-review-screen.php:381
+msgid "Priority"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:190
+#: inc/Admin/class-review-screen.php:382
+msgid "When more than one campaign fits, the smaller number is served first."
+msgstr ""
+
 #: inc/Admin/class-package-screen.php:191
-msgid "What advertisers can buy in the campaign wizard, and at what price."
+#: inc/Admin/class-review-screen.php:319
+#: inc/Admin/class-review-screen.php:383
+#: templates/portal/partials/campaign-status.php:294
+msgid "Pacing"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:192
+#: inc/Admin/class-review-screen.php:384
+msgid "Spread across the schedule"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:193
+#: inc/Admin/class-review-screen.php:385
+msgid "As fast as the caps allow"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:194
+#: inc/Admin/class-review-screen.php:386
+msgid "Spreading the schedule holds impressions back so a cap is not spent on the first day. As fast as the caps allow serves until a cap is reached."
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:195
+#: inc/Admin/class-review-screen.php:387
+msgid "Daily impression limit"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:196
+#: inc/Admin/class-review-screen.php:388
+msgid "Lifetime impression limit"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:197
+#: inc/Admin/class-review-screen.php:389
+msgid "0 means no limit. The daily limit cannot be higher than the lifetime limit."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:198
+msgid "Start from"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:199
+msgid "Fills in the run length and delivery defaults. Choose the placements and price yourself."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:200
+msgid "A blank package"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:201
+msgid "Homepage takeover"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:202
+msgid "Sidebar campaign"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:203
+msgid "Article sponsorship"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:204
+msgid "Fixed-impression package"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:205
+msgid "Monthly local-business package"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:206
+msgid "Multi-placement sponsorship"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:212
+msgid "What advertisers can buy in the campaign wizard, and at what price."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:216
 msgid "The packages screen needs JavaScript enabled."
 msgstr ""
 
@@ -1909,12 +2004,6 @@ msgstr ""
 msgid "Goal"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:319
-#: inc/Admin/class-review-screen.php:383
-#: templates/portal/partials/campaign-status.php:294
-msgid "Pacing"
-msgstr ""
-
 #: inc/Admin/class-review-screen.php:320
 #: inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15
@@ -2171,38 +2260,6 @@ msgstr ""
 
 #: inc/Admin/class-review-screen.php:380
 msgid "These settings decide when a live campaign may fill a slot. Leave a section alone to place no limit."
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:381
-msgid "Priority"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:382
-msgid "When more than one campaign fits, the smaller number is served first."
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:384
-msgid "Spread across the schedule"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:385
-msgid "As fast as the caps allow"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:386
-msgid "Spreading the schedule holds impressions back so a cap is not spent on the first day. As fast as the caps allow serves until a cap is reached."
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:387
-msgid "Daily impression limit"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:388
-msgid "Lifetime impression limit"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:389
-msgid "0 means no limit. The daily limit cannot be higher than the lifetime limit."
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:390
