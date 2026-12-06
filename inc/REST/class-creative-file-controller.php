@@ -310,7 +310,7 @@ final class Creative_File_Controller implements Service {
 
 		$name = \Locale::getDisplayLanguage( $code, str_replace( '_', '-', get_user_locale() ) );
 
-		return is_string( $name ) && '' !== $name && strtolower( $name ) !== strtolower( $code ) ? $name : $code;
+		return is_string( $name ) && '' !== $name ? $name : $code;
 	}
 
 	/**

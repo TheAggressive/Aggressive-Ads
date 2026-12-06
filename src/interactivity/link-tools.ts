@@ -155,7 +155,7 @@ interface StageResult {
  * @param fetcher Network access.
  * @return Whether it was staged, and the refusal when not.
  */
-export async function stageLink(
+async function stageLink(
 	form: HTMLFormElement,
 	fetcher: Fetcher
 ): Promise< { ok: boolean; notice: string } > {

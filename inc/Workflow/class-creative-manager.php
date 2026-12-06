@@ -156,36 +156,13 @@ final class Creative_Manager {
 			return $this->error( 'aggr_alt_text_too_long', __( 'Use 500 characters or fewer for the ad creative description.', 'aggressive-ads' ), 422, 'alt_text' );
 		}
 
-		$accepted = $this->uploader->accept( $file, $this->placements->max_bytes( $placement_id ), $this->placements->size( $placement_id ), array_values( $this->placements->size_map( $placement_id )->breakpoints() ), $click_url );
+		$accepted = $this->accept_for_placement( $file, $placement_id, $click_url );
 
 		if ( is_wp_error( $accepted ) ) {
-			$data = $accepted->get_error_data();
-			$accepted->add_data( array_merge( array( 'status' => 422 ), is_array( $data ) ? $data : array() ), $accepted->get_error_code() );
-
 			return $accepted;
 		}
 
 		$required_size = $this->placements->size( $placement_id );
-
-		if ( ! Campaign_Rules::size_matches( $accepted['width'], $accepted['height'], $required_size ) ) {
-			$this->storage->delete( $accepted['path'] );
-
-			return new WP_Error(
-				'aggr_creative_size_mismatch',
-				sprintf(
-					/* translators: 1: uploaded dimensions. 2: required dimensions. */
-					__( 'Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again.', 'aggressive-ads' ),
-					$accepted['width'] . ' × ' . $accepted['height'],
-					$required_size
-				),
-				array(
-					'status'   => 422,
-					'field'    => 'file',
-					'uploaded' => array( $accepted['width'], $accepted['height'] ),
-					'required' => $required_size,
-				)
-			);
-		}
 
 		$creative_id = $this->creatives->create(
 			$campaign_id,
@@ -360,6 +337,51 @@ final class Creative_Manager {
 	}
 
 	/**
+	 * Validates an upload against a placement and stores it privately.
+	 *
+	 * Shared by upload and replace, which must refuse the same files with the
+	 * same messages. A file of the wrong size is deleted before the refusal.
+	 *
+	 * @param array<string, mixed> $file         One entry from $_FILES.
+	 * @param int                  $placement_id Placement the creative serves in.
+	 * @param string               $click_url    Destination, for native VAST.
+	 * @return array{path:string,token:string,sha256:string,bytes:int,mime:string,width:int,height:int,name:string,manifest?:array<string,mixed>,html5?:array<string,mixed>,video?:array<string,mixed>}|WP_Error
+	 */
+	private function accept_for_placement( array $file, int $placement_id, string $click_url ): array|WP_Error {
+		$required_size = $this->placements->size( $placement_id );
+		$accepted      = $this->uploader->accept( $file, $this->placements->max_bytes( $placement_id ), $required_size, array_values( $this->placements->size_map( $placement_id )->breakpoints() ), $click_url );
+
+		if ( is_wp_error( $accepted ) ) {
+			$data = $accepted->get_error_data();
+			$accepted->add_data( array_merge( array( 'status' => 422 ), is_array( $data ) ? $data : array() ), $accepted->get_error_code() );
+
+			return $accepted;
+		}
+
+		if ( ! Campaign_Rules::size_matches( $accepted['width'], $accepted['height'], $required_size ) ) {
+			$this->storage->delete( $accepted['path'] );
+
+			return new WP_Error(
+				'aggr_creative_size_mismatch',
+				sprintf(
+					/* translators: 1: uploaded dimensions. 2: required dimensions. */
+					__( 'Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again.', 'aggressive-ads' ),
+					$accepted['width'] . ' × ' . $accepted['height'],
+					$required_size
+				),
+				array(
+					'status'   => 422,
+					'field'    => 'file',
+					'uploaded' => array( $accepted['width'], $accepted['height'] ),
+					'required' => $required_size,
+				)
+			);
+		}
+
+		return $accepted;
+	}
+
+	/**
 	 * Supplies concise accessibility text without asking advertisers for copy.
 	 *
 	 * A linked image cannot safely have an empty alt attribute. The validated
@@ -446,35 +468,10 @@ final class Creative_Manager {
 
 		$previous = $this->creatives->storage_details( $creative_id );
 
-		$accepted = $this->uploader->accept( $file, $this->placements->max_bytes( $placement_id ), $this->placements->size( $placement_id ), array_values( $this->placements->size_map( $placement_id )->breakpoints() ), (string) $creative['click_url'] );
+		$accepted = $this->accept_for_placement( $file, $placement_id, (string) $creative['click_url'] );
 
 		if ( is_wp_error( $accepted ) ) {
-			$data = $accepted->get_error_data();
-			$accepted->add_data( array_merge( array( 'status' => 422 ), is_array( $data ) ? $data : array() ), $accepted->get_error_code() );
-
 			return $accepted;
-		}
-
-		$required_size = $this->placements->size( $placement_id );
-
-		if ( ! Campaign_Rules::size_matches( $accepted['width'], $accepted['height'], $required_size ) ) {
-			$this->storage->delete( $accepted['path'] );
-
-			return new WP_Error(
-				'aggr_creative_size_mismatch',
-				sprintf(
-					/* translators: 1: uploaded dimensions. 2: required dimensions. */
-					__( 'Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again.', 'aggressive-ads' ),
-					$accepted['width'] . ' × ' . $accepted['height'],
-					$required_size
-				),
-				array(
-					'status'   => 422,
-					'field'    => 'file',
-					'uploaded' => array( $accepted['width'], $accepted['height'] ),
-					'required' => $required_size,
-				)
-			);
 		}
 
 		$accepted['expected_sha256'] = $previous['sha256'] ?? '';

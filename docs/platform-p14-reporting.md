@@ -168,8 +168,8 @@ separate projection and are not rebucketed by this change.
 
 Freshness compares the local period's exclusive UTC end to the exclusive end
 of the sealed UTC day. A Pacific day is not marked final merely because its
-local date matches the reconciliation watermark. `Reporting_Rules::utc_day_keys()`
-is unchanged; calendar arithmetic lives on `Report_Period` and `Report_Zone`.
+local date matches the reconciliation watermark. Calendar arithmetic, including
+a period's day keys, lives on `Report_Period` and `Report_Zone`.
 
 ## Decision: three absences, never conflated
 

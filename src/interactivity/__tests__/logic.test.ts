@@ -3,18 +3,13 @@
  */
 
 import {
-	addDays,
 	checkCreativeFile,
 	debounce,
 	isWizardStep,
-	nextStep,
 	matchFilesToSizes,
 	nearMiss,
 	normaliseLink,
 	parsePixelSize,
-	previousStep,
-	runEndDate,
-	stepIndex,
 } from '../logic';
 
 describe( 'destination links', () => {
@@ -56,39 +51,6 @@ describe( 'wizard steps', () => {
 		// let a stale link or a stored resume point address a step the wizard
 		// no longer renders.
 		expect( isWizardStep( 'package' ) ).toBe( false );
-	} );
-
-	it( 'walks forward and back without wrapping', () => {
-		expect( nextStep( 'details' ) ).toBe( 'creative' );
-		expect( nextStep( 'creative' ) ).toBe( 'review' );
-		expect( nextStep( 'review' ) ).toBeNull();
-		expect( nextStep( 'nope' ) ).toBeNull();
-		expect( previousStep( 'creative' ) ).toBe( 'details' );
-		expect( previousStep( 'details' ) ).toBeNull();
-		expect( stepIndex( 'creative' ) ).toBe( 1 );
-	} );
-} );
-
-describe( 'run end dates', () => {
-	it( 'counts the start day as the first day', () => {
-		expect( runEndDate( '2027-10-01', 30 ) ).toBe( '2027-10-30' );
-		expect( runEndDate( '2027-10-01', 1 ) ).toBe( '2027-10-01' );
-	} );
-
-	it( 'crosses months, years and leap days on the calendar', () => {
-		expect( addDays( '2027-12-25', 10 ) ).toBe( '2028-01-04' );
-		expect( addDays( '2028-02-28', 1 ) ).toBe( '2028-02-29' );
-		expect( addDays( '2027-02-28', 1 ) ).toBe( '2027-03-01' );
-		expect( addDays( '2027-03-10', -10 ) ).toBe( '2027-02-28' );
-	} );
-
-	it( 'refuses what is not a date or not a length', () => {
-		expect( addDays( '2027-02-31', 1 ) ).toBeNull();
-		expect( addDays( '', 1 ) ).toBeNull();
-		expect( addDays( '2027-1-1', 1 ) ).toBeNull();
-		expect( runEndDate( '2027-10-01', 0 ) ).toBeNull();
-		expect( runEndDate( '2027-10-01', 2.5 ) ).toBeNull();
-		expect( runEndDate( '', 30 ) ).toBeNull();
 	} );
 } );
 

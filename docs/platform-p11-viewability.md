@@ -75,9 +75,12 @@ ledger.
 
 ## Invariants
 
-- **A viewable requires a served.** Enforced server-side against the same token,
-  through `Measurement_Rules::can_follow()`. A client that beacons `viewable`
-  for a fill it never rendered is refused.
+- **A viewable implies a served.** The two beacons are independent and
+  unordered, so a `viewable` that arrives first records the `served` as well
+  rather than being refused (`REST\Beacon_Controller`): a refused
+  `sendBeacon` is never retried, and the view would be lost. This grants no
+  leverage, since a client could always beacon the delivery itself; the token
+  must still be one this site signed, and each event is spent once.
 - **Once per fill.** The `(token_hash, event)` unique key, not a client flag.
 - **The threshold is server-owned.** The client is told the percentage and the
   duration; it does not choose them.

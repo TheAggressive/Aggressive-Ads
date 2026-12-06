@@ -100,11 +100,8 @@ final class Package_Verifier {
 		$checksum  = strtolower( $matches[1] );
 		$signature = $this->fetch( $signature_url );
 
-		if (
-			! $this->valid_checksum( $checksum )
-			|| null === $signature
-			|| ! Update_Signature::verify( $signature, $version, $checksum, $this->public_key )
-		) {
+		// The pattern above already guarantees 64 hex characters.
+		if ( null === $signature || ! Update_Signature::verify( $signature, $version, $checksum, $this->public_key ) ) {
 			return false;
 		}
 

@@ -16,7 +16,7 @@
  * first new campaign, which is where the reader asked to go.
  */
 
-export const MAX_AUTO_LOADS = 3;
+const MAX_AUTO_LOADS = 3;
 
 type Fetcher = ( url: string ) => Promise< Response >;
 

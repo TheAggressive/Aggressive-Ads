@@ -11,7 +11,6 @@ namespace Aggressive\Ads\REST;
 
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Conversion_Credential;
-use Aggressive\Ads\Domain\Conversion_Definition;
 use Aggressive\Ads\Domain\Conversion_Rules;
 use Aggressive\Ads\Repository\Conversion_Definition_Repository;
 use Aggressive\Ads\Security\Rate_Limiter;
@@ -77,61 +76,37 @@ final class Server_Conversions_Controller implements Service {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'record' ),
 				'permission_callback' => array( $this, 'permission' ),
-				'args'                => array(
-					'token'           => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& strlen( $value ) <= Fill_Token::MAX_LENGTH
-							&& 1 === preg_match( '/^[0-9a-f.]+\z/', $value ),
-					),
-					'definition'      => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& Conversion_Definition::is_valid_public_key( $value ),
-					),
-					'idempotency_key' => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& Conversion_Rules::is_valid_idempotency_key( $value ),
-					),
-					'occurred_at'     => array(
-						'type'              => 'integer',
-						'required'          => false,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static fn ( mixed $value ): bool => is_numeric( $value ) && (int) $value > 0,
-					),
 
-					/*
-					 * The two parameters that exist here and nowhere else.
-					 *
-					 * Optional together: a reporter that states neither gets the
-					 * definition's default, which is what an integration
-					 * reporting signups rather than orders wants. Stating one
-					 * without the other is refused below rather than defaulted,
-					 * because a value with an assumed currency is how a shop
-					 * denominated in one currency silently reports totals in
-					 * another.
-					 */
-					'value_micros'    => array(
-						'type'              => 'integer',
-						'required'          => false,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static fn ( mixed $value ): bool => is_numeric( $value )
-							&& Conversion_Rules::is_valid_value_micros( (int) $value ),
-					),
-					'currency'        => array(
-						'type'              => 'string',
-						'required'          => false,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& Conversion_Rules::is_valid_currency( $value ),
-					),
+				/*
+				 * The shared report arguments, plus two that exist here and
+				 * nowhere else: `value_micros` and `currency`.
+				 *
+				 * Optional together: a reporter that states neither gets the
+				 * definition's default, which is what an integration
+				 * reporting signups rather than orders wants. Stating one
+				 * without the other is refused below rather than defaulted,
+				 * because a value with an assumed currency is how a shop
+				 * denominated in one currency silently reports totals in
+				 * another.
+				 */
+				'args'                => array_merge(
+					Conversions_Controller::report_args(),
+					array(
+						'value_micros' => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'sanitize_callback' => 'absint',
+							'validate_callback' => static fn ( mixed $value ): bool => is_numeric( $value )
+								&& Conversion_Rules::is_valid_value_micros( (int) $value ),
+						),
+						'currency'     => array(
+							'type'              => 'string',
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_text_field',
+							'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
+								&& Conversion_Rules::is_valid_currency( $value ),
+						),
+					)
 				),
 			)
 		);
