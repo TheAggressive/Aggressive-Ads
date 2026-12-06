@@ -79,44 +79,56 @@ final class Conversions_Controller implements Service {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'record' ),
 				'permission_callback' => array( $this, 'permission' ),
-				'args'                => array(
-					'token'           => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& strlen( $value ) <= Fill_Token::MAX_LENGTH
-							&& 1 === preg_match( '/^[0-9a-f.]+\z/', $value ),
-					),
-					'definition'      => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& Conversion_Definition::is_valid_public_key( $value ),
-					),
-					'idempotency_key' => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'sanitize_text_field',
-						'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
-							&& Conversion_Rules::is_valid_idempotency_key( $value ),
-					),
-
-					/*
-					 * Optional, and absent means now. A page reporting an
-					 * outcome as it happens has nothing useful to say here, and
-					 * requiring it would make every integration send a clock we
-					 * then have to distrust anyway.
-					 */
-					'occurred_at'     => array(
-						'type'              => 'integer',
-						'required'          => false,
-						'sanitize_callback' => 'absint',
-						'validate_callback' => static fn ( mixed $value ): bool => is_numeric( $value ) && (int) $value > 0,
-					),
-				),
+				'args'                => self::report_args(),
 			)
+		);
+	}
+
+	/**
+	 * The arguments every conversion report takes, browser or server.
+	 *
+	 * One definition, so the two routes cannot drift on what a valid token,
+	 * definition key or idempotency key is. The server route adds the value.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function report_args(): array {
+		return array(
+			'token'           => array(
+				'type'              => 'string',
+				'required'          => true,
+				'sanitize_callback' => 'sanitize_text_field',
+				'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
+					&& strlen( $value ) <= Fill_Token::MAX_LENGTH
+					&& 1 === preg_match( '/^[0-9a-f.]+\z/', $value ),
+			),
+			'definition'      => array(
+				'type'              => 'string',
+				'required'          => true,
+				'sanitize_callback' => 'sanitize_text_field',
+				'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
+					&& Conversion_Definition::is_valid_public_key( $value ),
+			),
+			'idempotency_key' => array(
+				'type'              => 'string',
+				'required'          => true,
+				'sanitize_callback' => 'sanitize_text_field',
+				'validate_callback' => static fn ( mixed $value ): bool => is_string( $value )
+					&& Conversion_Rules::is_valid_idempotency_key( $value ),
+			),
+
+			/*
+			 * Optional, and absent means now. A page reporting an outcome as
+			 * it happens has nothing useful to say here, and requiring it
+			 * would make every integration send a clock we then have to
+			 * distrust anyway. A server reporting late states it.
+			 */
+			'occurred_at'     => array(
+				'type'              => 'integer',
+				'required'          => false,
+				'sanitize_callback' => 'absint',
+				'validate_callback' => static fn ( mixed $value ): bool => is_numeric( $value ) && (int) $value > 0,
+			),
 		);
 	}
 

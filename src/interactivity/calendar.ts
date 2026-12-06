@@ -74,7 +74,7 @@ function format( moment: Date ): string {
 	return moment.toISOString().slice( 0, 10 );
 }
 
-export function isDay( value: string ): boolean {
+function isDay( value: string ): boolean {
 	return null !== utc( value );
 }
 
@@ -91,7 +91,7 @@ export function shiftDays( day: string, days: number ): string | null {
 }
 
 /** The first of the month `day` falls in. */
-export function monthOf( day: string ): string {
+function monthOf( day: string ): string {
 	return day.slice( 0, 8 ) + '01';
 }
 
@@ -204,7 +204,7 @@ export function endOf( range: Range, rules: Rules ): string {
  * @param rules    What the schedule allows.
  * @param range    The dates held now.
  */
-export function selectable( day: string, rules: Rules, range: Range ): boolean {
+function selectable( day: string, rules: Rules, range: Range ): boolean {
 	if ( day < rules.min ) {
 		return false;
 	}

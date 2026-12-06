@@ -24,7 +24,7 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 
 ## Transitions
 
-`Campaign_State_Machine::TRANSITIONS` is the single source of truth. An edge absent from this table cannot happen.
+`Domain\Transition_Table` is the single source of truth. An edge absent from this table cannot happen.
 
 | From | To | Actor | Capability | Guard |
 |---|---|---|---|---|

@@ -54,7 +54,7 @@ const OPERATORS: TargetingOperator[] = [
 ];
 
 /** Renders a stored object as the text a raw box edits. */
-export function asText( value: Record< string, unknown > ): string {
+function asText( value: Record< string, unknown > ): string {
 	if ( Object.keys( value ).length === 0 ) {
 		return '';
 	}
