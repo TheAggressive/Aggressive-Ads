@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T11:50:43+00:00\n"
+"POT-Creation-Date: 2026-12-06T19:46:25+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -101,20 +101,20 @@ msgstr "%1$s hat %2$s zur Prüfung eingereicht"
 #: inc/Admin/class-approval-readiness.php:92
 msgid "An ad’s artwork file is missing. Ask the advertiser to upload it again."
 msgstr ""
+"Die Datei des Werbemittels fehlt. Bitte bitten Sie den Werbetreibenden, sie "
+"erneut hochzuladen."
 
 #: inc/Admin/class-approval-readiness.php:122
 msgid "Campaign details"
 msgstr "Kampagnendetails"
 
 #: inc/Admin/class-approval-readiness.php:123
-#, fuzzy
 msgid "Advertiser account"
-msgstr "Notizen des Werbetreibenden"
+msgstr "Konto des Werbetreibenden"
 
 #: inc/Admin/class-approval-readiness.php:124
-#, fuzzy
 msgid "Package and price"
-msgstr "Paket gespeichert."
+msgstr "Paket und Preis"
 
 #: inc/Admin/class-approval-readiness.php:125
 #: inc/Admin/class-review-screen.php:322
@@ -139,9 +139,8 @@ msgid "Placements"
 msgstr "Platzierungen"
 
 #: inc/Admin/class-approval-readiness.php:127
-#, fuzzy
 msgid "Artwork and links"
-msgstr "Freigeben und veröffentlichen"
+msgstr "Werbemittel und Links"
 
 #: inc/Admin/class-audit-trail.php:78
 msgid "System"
@@ -154,15 +153,14 @@ msgid "Campaign moved from %1$s to %2$s."
 msgstr "Kampagne von %1$s auf %2$s verschoben."
 
 #: inc/Admin/class-audit-trail.php:148
-#, fuzzy
 msgctxt "audit outcome"
 msgid "Refused"
-msgstr "Pausiert"
+msgstr "Abgelehnt"
 
 #: inc/Admin/class-audit-trail.php:149
 msgctxt "audit outcome"
 msgid "Failed"
-msgstr ""
+msgstr "Fehlgeschlagen"
 
 #: inc/Admin/class-campaign-change-actions.php:51
 msgid "You do not have permission to review campaign changes."
@@ -359,9 +357,8 @@ msgid "No"
 msgstr "Nein"
 
 #: inc/Admin/class-conversions-screen.php:229
-#, fuzzy
 msgid "Conversion definitions"
-msgstr "Diese Konversionsdefinition ist nicht gültig."
+msgstr "Conversion-Definitionen"
 
 #: inc/Admin/class-conversions-screen.php:230
 msgid "Server-to-server credentials"
@@ -507,6 +504,8 @@ msgid ""
 "What counts as a conversion, and the credentials advertisers’ servers report "
 "them with."
 msgstr ""
+"Was als Conversion gilt und die Zugangsdaten, mit denen die Server der "
+"Werbetreibenden sie melden."
 
 #: inc/Admin/class-conversions-screen.php:265
 msgid "The conversions screen needs JavaScript enabled."
@@ -650,6 +649,8 @@ msgid ""
 "How many impressions each placement is forecast to offer, how many are "
 "already booked, and what is left to sell."
 msgstr ""
+"Wie viele Impressionen jede Platzierung laut Prognose anbieten wird, wie "
+"viele bereits gebucht sind und was noch zu verkaufen ist."
 
 #: inc/Admin/class-forecast-screen.php:140
 msgid "This screen needs JavaScript."
@@ -657,12 +658,11 @@ msgstr "Dieser Bildschirm benötigt JavaScript."
 
 #: inc/Admin/class-forecast-screen.php:158
 msgid "Page opportunities only"
-msgstr ""
+msgstr "Nur Seitenchancen"
 
 #: inc/Admin/class-forecast-screen.php:159
-#, fuzzy
 msgid "Manage placements"
-msgstr "Platzierung speichern"
+msgstr "Platzierungen verwalten"
 
 #: inc/Admin/class-forecast-screen.php:160
 #: inc/Admin/class-report-export.php:150 inc/Admin/class-reports-screen.php:303
@@ -672,11 +672,10 @@ msgstr "Platzierung speichern"
 #: templates/portal/screens/campaign.php:659
 #: templates/portal/screens/help.php:113
 #: src/blocks-interactivity/ad-slot/edit.js:141
-#, fuzzy
 msgid "Placement"
 msgid_plural "Placements"
 msgstr[0] "Platzierung"
-msgstr[1] "Platzierung"
+msgstr[1] "Platzierungen"
 
 #: inc/Admin/class-forecast-screen.php:161
 msgid "Forecast"
@@ -712,9 +711,8 @@ msgid "No active placements to forecast."
 msgstr "Keine aktiven Platzierungen zur Prognose."
 
 #: inc/Admin/class-forecast-screen.php:171
-#, fuzzy
 msgid "Outlook for each placement"
-msgstr "Platzierungen suchen"
+msgstr "Prognose für jede Platzierung"
 
 #. translators: shown instead of a number when a placement has never been forecast.
 #: inc/Admin/class-forecast-screen.php:174
@@ -746,7 +744,6 @@ msgid "High"
 msgstr "Hoch"
 
 #: inc/Admin/class-line-item-labels.php:37
-#, fuzzy
 msgctxt "line item status"
 msgid "Draft"
 msgstr "Entwurf"
@@ -754,34 +751,29 @@ msgstr "Entwurf"
 #: inc/Admin/class-line-item-labels.php:38
 msgctxt "line item status"
 msgid "Ready"
-msgstr ""
+msgstr "Bereit"
 
 #: inc/Admin/class-line-item-labels.php:39
-#, fuzzy
 msgctxt "line item status"
 msgid "Scheduled"
 msgstr "Geplant"
 
 #: inc/Admin/class-line-item-labels.php:40
-#, fuzzy
 msgctxt "line item status"
 msgid "Live"
-msgstr "Live"
+msgstr "Aktiv"
 
 #: inc/Admin/class-line-item-labels.php:41
-#, fuzzy
 msgctxt "line item status"
 msgid "Paused"
 msgstr "Pausiert"
 
 #: inc/Admin/class-line-item-labels.php:42
-#, fuzzy
 msgctxt "line item status"
 msgid "Completed"
 msgstr "Abgeschlossen"
 
 #: inc/Admin/class-line-item-labels.php:43
-#, fuzzy
 msgctxt "line item status"
 msgid "Cancelled"
 msgstr "Storniert"
@@ -789,41 +781,35 @@ msgstr "Storniert"
 #: inc/Admin/class-line-item-labels.php:47
 #: templates/portal/partials/campaign-status.php:54
 msgid "Flat fee"
-msgstr ""
+msgstr "Pauschalgebühr"
 
 #: inc/Admin/class-line-item-labels.php:48
-#, fuzzy
 msgid "Per thousand impressions (CPM)"
-msgstr "Impressionen"
+msgstr "Pro 1.000 Impressionen (CPM)"
 
 #: inc/Admin/class-line-item-labels.php:49
 msgid "Per click (CPC)"
-msgstr ""
+msgstr "Pro Klick (CPC)"
 
 #: inc/Admin/class-line-item-labels.php:50
-#, fuzzy
 msgid "Per conversion (CPA)"
-msgstr "Neue Conversion"
+msgstr "Pro Conversion (CPA)"
 
 #: inc/Admin/class-line-item-labels.php:51
-#, fuzzy
 msgid "Share of voice"
-msgstr "Rotationsanteil"
+msgstr "Marktanteil der Stimmen"
 
 #: inc/Admin/class-line-item-labels.php:55
-#, fuzzy
 msgctxt "line item goal"
 msgid "No delivery goal"
-msgstr "Auslieferungsrichtlinie speichern"
+msgstr "Kein Auslieferungsziel"
 
 #: inc/Admin/class-line-item-labels.php:56
-#, fuzzy
 msgctxt "line item goal"
 msgid "Impressions"
 msgstr "Impressionen"
 
 #: inc/Admin/class-line-item-labels.php:57
-#, fuzzy
 msgctxt "line item goal"
 msgid "Clicks"
 msgstr "Klicks"
@@ -835,16 +821,14 @@ msgid "Conversions"
 msgstr "Conversions"
 
 #: inc/Admin/class-line-item-labels.php:59
-#, fuzzy
 msgctxt "line item goal"
 msgid "Spend"
-msgstr "Aussetzen"
+msgstr "Ausgaben"
 
 #: inc/Admin/class-line-item-labels.php:60
-#, fuzzy
 msgctxt "line item goal"
 msgid "Share of voice"
-msgstr "Rotationsanteil"
+msgstr "Marktanteil"
 
 #: inc/Admin/class-organization-screen.php:101
 #: inc/Admin/class-organization-screen.php:102
@@ -1048,12 +1032,10 @@ msgid "Search organizations"
 msgstr "Organisationen suchen"
 
 #: inc/Admin/class-organization-screen.php:204
-#, fuzzy
 msgid ""
 "Advertiser accounts, who belongs to each one, and whether it may run "
 "campaigns."
-msgstr ""
-"Ein Werbetreibender hat Änderungen an einer laufenden Kampagne vorgeschlagen."
+msgstr "Werbekonten, wem jedes gehört und ob es Kampagnen schalten darf."
 
 #: inc/Admin/class-organization-screen.php:208
 msgid "The organizations screen needs JavaScript enabled."
@@ -1077,18 +1059,15 @@ msgid "New package"
 msgstr "Neues Paket"
 
 #: inc/Admin/class-package-screen.php:151
-#, fuzzy
 msgid "Edit package"
-msgstr "Neues Paket"
+msgstr "Paket bearbeiten"
 
 #: inc/Admin/class-package-screen.php:153
-#, fuzzy
 msgctxt "package badge: pre-selected in the wizard"
 msgid "Default"
 msgstr "Standard"
 
 #: inc/Admin/class-package-screen.php:154
-#, fuzzy
 msgctxt "package badge: hidden from advertisers"
 msgid "Inactive"
 msgstr "Inaktiv"
@@ -1102,15 +1081,16 @@ msgid "%d days"
 msgstr "%d Tage"
 
 #: inc/Admin/class-package-screen.php:159
-#, fuzzy
 msgid "No placements chosen yet."
-msgstr "Noch keine Platzierungen."
+msgstr "Noch keine Platzierungen ausgewählt."
 
 #: inc/Admin/class-package-screen.php:160
 msgid ""
 "Advertisers choose from these in the campaign wizard. Create one to open the "
 "catalogue."
 msgstr ""
+"Werbetreibende wählen aus diesen im Kampagnenassistenten. Erstellen Sie "
+"eine, um den Katalog zu öffnen."
 
 #: inc/Admin/class-package-screen.php:161
 msgid "Create package"
@@ -1209,6 +1189,8 @@ msgstr "Das Paket konnte nicht gespeichert werden."
 #: inc/Admin/class-package-screen.php:191
 msgid "What advertisers can buy in the campaign wizard, and at what price."
 msgstr ""
+"Was Werbetreibende im Kampagnenassistenten kaufen können und zu welchem "
+"Preis."
 
 #: inc/Admin/class-package-screen.php:195
 msgid "The packages screen needs JavaScript enabled."
@@ -1497,6 +1479,8 @@ msgid ""
 "Describe this advertisement. Until you do, screen readers hear only "
 "\"Advertisement linking to\" and the destination site."
 msgstr ""
+"Beschreiben Sie diese Anzeige. Bis Sie dies tun, hören Screenreader nur "
+"„Werbung mit Link zu“ und die Zielseite."
 
 #: inc/Admin/class-placement-screen.php:221
 msgid "Open in the same tab"
@@ -1522,6 +1506,8 @@ msgid ""
 "The slots a campaign can be bought into, and what each one shows when "
 "nothing is sold."
 msgstr ""
+"Die Platzierungen, in die eine Kampagne gebucht werden kann, und was jede "
+"anzeigt, wenn nichts verkauft ist."
 
 #: inc/Admin/class-placement-screen.php:238
 msgid "The placements screen needs JavaScript enabled."
@@ -1653,6 +1639,8 @@ msgid ""
 "How often each slot filled when it was asked for, and why it stayed empty "
 "when it did not."
 msgstr ""
+"Wie oft jede Platzierung bedient wurde, wenn sie angefragt wurde, und warum "
+"sie leer blieb, wenn nicht."
 
 #: inc/Admin/class-reports-screen.php:159
 msgid ""
@@ -1769,11 +1757,11 @@ msgstr "Teilen"
 
 #: inc/Admin/class-reports-screen.php:568
 msgid "Working as intended"
-msgstr ""
+msgstr "Funktioniert wie beabsichtigt"
 
 #: inc/Admin/class-reports-screen.php:568
 msgid "Worth a look"
-msgstr ""
+msgstr "Lohnt einen Blick"
 
 #: inc/Admin/class-reports-screen.php:600
 msgid "Utilisation by placement"
@@ -2050,9 +2038,8 @@ msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
 #: inc/Admin/class-review-screen.php:302
-#, fuzzy
 msgid "None chosen"
-msgstr "Noch nicht gespeichert…"
+msgstr "Keine ausgewählt"
 
 #: inc/Admin/class-review-screen.php:303
 msgid "Back to campaign review"
@@ -2175,14 +2162,13 @@ msgstr "Werbemittel unverändert — nur der Text unterscheidet sich"
 #: inc/Admin/class-review-screen.php:334
 #: templates/portal/partials/campaign-device-preview.php:48
 #: templates/portal/partials/campaign-review-step.php:324
-#, fuzzy
 msgid "Preview width"
-msgstr "Vorschau"
+msgstr "Vorschau-Breite"
 
 #: inc/Admin/class-review-screen.php:335
 #: templates/portal/partials/campaign-device-preview.php:40
 msgid "Phone"
-msgstr ""
+msgstr "Telefon"
 
 #: inc/Admin/class-review-screen.php:336
 #: templates/portal/partials/campaign-device-preview.php:41
@@ -2198,15 +2184,14 @@ msgstr ""
 #. translators: %s: the placement an ad runs in.
 #: inc/Admin/class-review-screen.php:339
 #: templates/portal/partials/campaign-device-preview.php:92
-#, fuzzy, php-format
+#, php-format
 msgid "Preview of the ad for %s"
-msgstr "Vorschau-Dialog für %s geöffnet"
+msgstr "Vorschau der Anzeige für %s"
 
 #: inc/Admin/class-review-screen.php:340
 #: templates/portal/partials/campaign-ad-history.php:40
-#, fuzzy
 msgid "Review history"
-msgstr "Prüfaktionen"
+msgstr "Prüfverlauf"
 
 #: inc/Admin/class-review-screen.php:341 inc/Core/class-post-statuses.php:209
 #: inc/Portal/class-campaign-history-view-data.php:145
@@ -2224,21 +2209,18 @@ msgstr "Nicht freigegeben"
 
 #: inc/Admin/class-review-screen.php:343
 #: templates/portal/partials/campaign-ad-history.php:48
-#, fuzzy
 msgid "Update approved"
-msgstr "Werbemittel-Update genehmigt."
+msgstr "Update genehmigt"
 
 #: inc/Admin/class-review-screen.php:344
 #: templates/portal/partials/campaign-ad-history.php:49
-#, fuzzy
 msgid "Update not approved"
-msgstr "Kampagne nicht freigegeben"
+msgstr "Update nicht genehmigt"
 
 #: inc/Admin/class-review-screen.php:345
 #: templates/portal/partials/campaign-ad-history.php:50
-#, fuzzy
 msgid "Reviewed"
-msgstr "Prüfer"
+msgstr "Geprüft"
 
 #: inc/Admin/class-review-screen.php:346
 msgid "Alt text"
@@ -2322,15 +2304,16 @@ msgid "Currently"
 msgstr "Aktuell"
 
 #: inc/Admin/class-review-screen.php:363
-#, fuzzy
 msgid "This change alters the ad sizes."
-msgstr "Diese Änderung ändert die Platzierungen."
+msgstr "Diese Änderung verändert die Anzeigenformate."
 
 #: inc/Admin/class-review-screen.php:364
 msgid ""
 "A size it adds runs no ad until the advertiser supplies one and it is "
 "reviewed."
 msgstr ""
+"Eine hinzugefügte Größe liefert keine Anzeige aus, bis der Werbetreibende "
+"ein Werbemittel bereitstellt und dieses geprüft wurde."
 
 #: inc/Admin/class-review-screen.php:365
 msgid "Approve changes"
@@ -2376,11 +2359,13 @@ msgstr "Feedback, das der Werbetreibende sieht"
 
 #: inc/Admin/class-review-screen.php:376
 msgid "Go back"
-msgstr ""
+msgstr "Zurück"
 
 #: inc/Admin/class-review-screen.php:377
 msgid "This cannot be undone: a cancelled campaign cannot be reopened."
 msgstr ""
+"Dies kann nicht rückgängig gemacht werden: Eine stornierte Kampagne kann "
+"nicht wieder geöffnet werden."
 
 #: inc/Admin/class-review-screen.php:378 inc/Admin/class-review-screen.php:464
 #: templates/portal/partials/campaign-overlays.php:263
@@ -2397,113 +2382,114 @@ msgid ""
 "These settings decide when a live campaign may fill a slot. Leave a section "
 "alone to place no limit."
 msgstr ""
+"Diese Einstellungen bestimmen, wann eine aktive Kampagne eine Platzierung "
+"befüllen darf. Lassen Sie einen Bereich unverändert, um keine Grenze zu "
+"setzen."
 
 #: inc/Admin/class-review-screen.php:381
 msgid "Priority"
-msgstr ""
+msgstr "Priorität"
 
 #: inc/Admin/class-review-screen.php:382
 msgid "When more than one campaign fits, the smaller number is served first."
 msgstr ""
+"Wenn mehr als eine Kampagne passt, wird die kleinere Nummer zuerst "
+"ausgeliefert."
 
 #: inc/Admin/class-review-screen.php:384
-#, fuzzy
 msgid "Spread across the schedule"
-msgstr "Zurück zum Zeitplan"
+msgstr "Über den gesamten Zeitraum verteilt"
 
 #: inc/Admin/class-review-screen.php:385
-#, fuzzy
 msgid "As fast as the caps allow"
-msgstr "Schnell wie möglich"
+msgstr "Schnellstmöglich, soweit die Caps es zulassen"
 
 #: inc/Admin/class-review-screen.php:386
 msgid ""
 "Spreading the schedule holds impressions back so a cap is not spent on the "
 "first day. As fast as the caps allow serves until a cap is reached."
 msgstr ""
+"Die Streuung des Zeitplans hält Impressionen zurück, damit ein Cap nicht am "
+"ersten Tag aufgebraucht wird. So schnell wie die Caps es zulassen, wird "
+"ausgeliefert, bis ein Cap erreicht ist."
 
 #: inc/Admin/class-review-screen.php:387
-#, fuzzy
 msgid "Daily impression limit"
-msgstr "Tägliche Impressionen, %1$s bis %2$s"
+msgstr "Tägliches Impressionen-Limit"
 
 #: inc/Admin/class-review-screen.php:388
-#, fuzzy
 msgid "Lifetime impression limit"
-msgstr "Gesamt-Impressions-Obergrenze (0 für keine)"
+msgstr "Gesamtlimit für Impressionen"
 
 #: inc/Admin/class-review-screen.php:389
 msgid ""
 "0 means no limit. The daily limit cannot be higher than the lifetime limit."
 msgstr ""
+"0 bedeutet kein Limit. Das Tageslimit darf nicht höher als das Gesamtlimit "
+"sein."
 
 #: inc/Admin/class-review-screen.php:390
 msgid "How often one visitor may see it"
-msgstr ""
+msgstr "Wie oft ein Besucher es sehen darf"
 
 #: inc/Admin/class-review-screen.php:391
 msgid "Limit repeat views"
-msgstr ""
+msgstr "Wiederholte Aufrufe begrenzen"
 
 #: inc/Admin/class-review-screen.php:392
 msgid "At most"
-msgstr ""
+msgstr "Maximal"
 
 #: inc/Admin/class-review-screen.php:393
-#, fuzzy
 msgid "times per"
-msgstr "%s Pixel"
+msgstr "Mal pro"
 
 #: inc/Admin/class-review-screen.php:394
-#, fuzzy
 msgid "visit"
-msgstr "Revision"
+msgstr "Besuchen"
 
 #: inc/Admin/class-review-screen.php:395
 msgid "hour"
-msgstr ""
+msgstr "Stunde"
 
 #: inc/Admin/class-review-screen.php:396
-#, fuzzy
 msgid "day"
-msgstr "Tage"
+msgstr "Tag"
 
 #: inc/Admin/class-review-screen.php:397
 msgid "counted across"
-msgstr ""
+msgstr "gezählt über"
 
 #: inc/Admin/class-review-screen.php:398
-#, fuzzy
 msgid "the whole campaign"
-msgstr "Kampagne verlängern"
+msgstr "die gesamte Kampagne"
 
 #: inc/Admin/class-review-screen.php:399
-#, fuzzy
 msgid "this line item"
-msgstr "Werbebuchung"
+msgstr "diese Werbebuchung"
 
 #: inc/Admin/class-review-screen.php:400
-#, fuzzy
 msgid "each creative"
-msgstr "Zurück zum Werbemittel"
+msgstr "jedes Werbemittel"
 
 #: inc/Admin/class-review-screen.php:401
 msgid ""
 "After this many views, that visitor stops seeing it until the period resets."
 msgstr ""
+"Nach dieser Anzahl an Impressionen sieht der Besucher es nicht mehr, bis der "
+"Zeitraum zurückgesetzt wird."
 
 #: inc/Admin/class-review-screen.php:402
 msgid "Enter how many times one visitor may see it."
-msgstr ""
+msgstr "Geben Sie ein, wie oft ein Besucher es sehen darf."
 
 #: inc/Admin/class-review-screen.php:403
-#, fuzzy
 msgid "When it may run"
-msgstr "Was es bedeutet"
+msgstr "Wann es laufen kann"
 
 #: inc/Admin/class-review-screen.php:404
 msgid "Only during certain hours"
-msgstr ""
+msgstr "Nur zu bestimmten Uhrzeiten"
 
 #: inc/Admin/class-review-screen.php:405
 #: templates/portal/partials/campaign-variant-window.php:59
@@ -2513,120 +2499,125 @@ msgstr "Von"
 
 #: inc/Admin/class-review-screen.php:406
 msgid "until"
-msgstr ""
+msgstr "bis"
 
 #: inc/Admin/class-review-screen.php:407
 msgid "Timezone"
-msgstr ""
+msgstr "Zeitzone"
 
 #: inc/Admin/class-review-screen.php:408
 msgid "Enter a start and end time, or leave a time blank."
-msgstr ""
+msgstr "Geben Sie eine Start- und Endzeit ein oder lassen Sie eine Zeit leer."
 
 #: inc/Admin/class-review-screen.php:409
 msgid ""
 "The end time has to be different from the start. To run overnight, set the "
 "end earlier than the start."
 msgstr ""
+"Die Endzeit muss sich von der Startzeit unterscheiden. Damit sie über Nacht "
+"läuft, setzen Sie die Endzeit früher als die Startzeit."
 
 #: inc/Admin/class-review-screen.php:410
 msgid "Mon"
-msgstr ""
+msgstr "Mo"
 
 #: inc/Admin/class-review-screen.php:411
 msgid "Tue"
-msgstr ""
+msgstr "Di"
 
 #: inc/Admin/class-review-screen.php:412
 msgid "Wed"
-msgstr ""
+msgstr "Mi"
 
 #: inc/Admin/class-review-screen.php:413
 msgid "Thu"
-msgstr ""
+msgstr "Do"
 
 #: inc/Admin/class-review-screen.php:414
 msgid "Fri"
-msgstr ""
+msgstr "Fr"
 
 #: inc/Admin/class-review-screen.php:415
-#, fuzzy
 msgid "Sat"
-msgstr "Status"
+msgstr "Sa"
 
 #: inc/Admin/class-review-screen.php:416
-#, fuzzy
 msgid "Sun"
-msgstr "Aussetzen"
+msgstr "Sonntag"
 
 #: inc/Admin/class-review-screen.php:417
 msgid ""
 "Blank hours mean all day. Leave the timezone blank for UTC. Use a name such "
 "as America/Los_Angeles."
 msgstr ""
+"Leere Stunden bedeuten den ganzen Tag. Lassen Sie die Zeitzone für UTC leer. "
+"Verwenden Sie einen Namen wie America/Los_Angeles."
 
 #: inc/Admin/class-review-screen.php:418
 msgid "Who can see it"
-msgstr ""
+msgstr "Wer kann es sehen"
 
 #: inc/Admin/class-review-screen.php:419
 msgid "Add a condition"
-msgstr ""
+msgstr "Bedingung hinzufügen"
 
 #: inc/Admin/class-review-screen.php:420
-#, fuzzy
 msgid "Remove condition"
-msgstr "Prüfaktionen"
+msgstr "Bedingung entfernen"
 
 #: inc/Admin/class-review-screen.php:421
 msgid "Each condition needs a value."
-msgstr ""
+msgstr "Jede Bedingung benötigt einen Wert."
 
 #: inc/Admin/class-review-screen.php:422
-#, fuzzy
 msgid "Page type"
-msgstr "Seite"
+msgstr "Seitentyp"
 
 #: inc/Admin/class-review-screen.php:423
 msgid "Category"
-msgstr ""
+msgstr "Kategorie"
 
 #: inc/Admin/class-review-screen.php:424
 msgid "Term"
-msgstr ""
+msgstr "Begriff"
 
 #: inc/Admin/class-review-screen.php:425
-#, fuzzy
 msgid "Ad size"
-msgstr "Größe hinzufügen"
+msgstr "Anzeigengröße"
 
 #: inc/Admin/class-review-screen.php:426
 msgid "is"
-msgstr ""
+msgstr "ist"
 
 #: inc/Admin/class-review-screen.php:427
 msgid "is not"
-msgstr ""
+msgstr "ist nicht"
 
 #: inc/Admin/class-review-screen.php:428
 msgid "includes"
-msgstr ""
+msgstr "enthält"
 
 #: inc/Admin/class-review-screen.php:429
 msgid "does not include"
-msgstr ""
+msgstr "enthält nicht"
 
 #: inc/Admin/class-review-screen.php:430
 msgid ""
 "Blank means everyone. A category is its slug. A term is taxonomy:slug, such "
 "as post_tag:news. A size is widthxheight, such as 300x250."
 msgstr ""
+"Leer bedeutet alle. Eine Kategorie ist ihr Slug. Ein Begriff ist "
+"taxonomy:slug, z. B. post_tag:news. Eine Größe ist Breite x Höhe, z. B. "
+"300x250."
 
 #: inc/Admin/class-review-screen.php:431
 msgid ""
 "This was saved in a shape the fields cannot show. Edit the JSON, or clear "
 "the box and save to start over."
 msgstr ""
+"Dies wurde in einer Struktur gespeichert, die die Felder nicht anzeigen "
+"können. Bearbeiten Sie das JSON, oder leeren Sie das Feld und speichern Sie, "
+"um von vorn zu beginnen."
 
 #: inc/Admin/class-review-screen.php:432
 msgid "Save delivery policy"
@@ -2651,13 +2642,15 @@ msgstr "Notizen vom Werbetreibenden"
 #: templates/portal/partials/campaign-review-step.php:162
 #: templates/portal/partials/campaign-status.php:260
 msgid "Click tracker"
-msgstr ""
+msgstr "Klick-Tracker"
 
 #: inc/Admin/class-review-screen.php:437
 msgid ""
 "Visitors are sent here first, then on to the destination. Check that you "
 "recognise the host before approving."
 msgstr ""
+"Besucher werden zuerst hierher und dann an das Ziel weitergeleitet. Prüfen "
+"Sie, dass Sie den Host erkennen, bevor Sie genehmigen."
 
 #: inc/Admin/class-review-screen.php:438
 msgid "The advertiser left no notes."
@@ -2689,140 +2682,136 @@ msgstr "Unbekannter Benutzer"
 
 #. translators: 1: how many identical entries were collapsed into one. 2: date and time of the earliest of them.
 #: inc/Admin/class-review-screen.php:446
-#, fuzzy, php-format
+#, php-format
 msgid "%1$d times since %2$s"
-msgstr "%1$s %2$s"
+msgstr "%1$d-mal seit %2$s"
 
 #. translators: %d: number of older audit entries not shown.
 #: inc/Admin/class-review-screen.php:448
 #, php-format
 msgid "Show %d earlier entries"
-msgstr ""
+msgstr "%d frühere Einträge anzeigen"
 
 #: inc/Admin/class-review-screen.php:449
 msgid "Show fewer"
-msgstr ""
+msgstr "Weniger anzeigen"
 
 #. translators: 1: current day of the schedule. 2: total days in the schedule.
 #: inc/Admin/class-review-screen.php:451
-#, fuzzy, php-format
+#, php-format
 msgid "Day %1$d of %2$d"
-msgstr "Schritt %1$s von %2$s: %3$s"
+msgstr "Tag %1$d von %2$d"
 
 #: inc/Admin/class-review-screen.php:452
 msgid "Before approval"
-msgstr ""
+msgstr "Vor der Freigabe"
 
 #: inc/Admin/class-review-screen.php:453
-#, fuzzy
 msgid "Ready to approve"
-msgstr "Werbemittel-Update genehmigt."
+msgstr "Bereit zur Freigabe"
 
 #: inc/Admin/class-review-screen.php:454
 msgid "Show what blocks it"
-msgstr ""
+msgstr "Blockaden anzeigen"
 
 #: inc/Admin/class-review-screen.php:455
 msgid "Artwork file missing"
-msgstr ""
+msgstr "Werbemitteldatei fehlt"
 
 #: inc/Admin/class-review-screen.php:456
-#, fuzzy
 msgid ""
 "This ad’s file is gone, so it cannot be previewed or published. Ask the "
 "advertiser to upload it again."
 msgstr ""
-"Diese Änderungen sind nicht mehr gültig und können nicht genehmigt werden. "
-"Bitten Sie den Werbetreibenden, sie erneut anzufordern."
+"Die Datei dieses Werbemittels ist nicht mehr vorhanden, daher kann es nicht "
+"vorgeschaut oder veröffentlicht werden. Bitte den Werbetreibenden bitten, "
+"sie erneut hochzuladen."
 
 #. translators: %d: number of readiness checks that block approval (one).
 #: inc/Admin/class-review-screen.php:458
 #, php-format
 msgid "%d check blocks approval"
-msgstr ""
+msgstr "%d Prüfung blockiert die Freigabe"
 
 #. translators: %d: number of readiness checks that block approval (more than one).
 #: inc/Admin/class-review-screen.php:460
 #, php-format
 msgid "%d checks block approval"
-msgstr ""
+msgstr "%d Prüfungen blockieren die Freigabe"
 
 #: inc/Admin/class-review-screen.php:461
 msgctxt "readiness check state, read after its name"
 msgid "(passed)"
-msgstr ""
+msgstr "(bestanden)"
 
 #: inc/Admin/class-review-screen.php:462
 msgctxt "readiness check state, read after its name"
 msgid "(blocks approval)"
-msgstr ""
+msgstr "(blockiert die Freigabe)"
 
 #: inc/Admin/class-review-screen.php:463
-#, fuzzy
 msgid "Edit delivery"
-msgstr "Native-Auslieferung"
+msgstr "Auslieferung bearbeiten"
 
 #. translators: %s: delivery priority number.
 #: inc/Admin/class-review-screen.php:466
-#, fuzzy, php-format
+#, php-format
 msgid "Priority %s"
-msgstr "Priorität (kleinere Werte haben Vorrang)"
+msgstr "Priorität %s"
 
 #. translators: %s: impressions per day.
 #: inc/Admin/class-review-screen.php:468
-#, fuzzy, php-format
+#, php-format
 msgid "%s a day"
-msgstr "%s Tag"
+msgstr "%s pro Tag"
 
 #. translators: %s: impressions in total.
 #: inc/Admin/class-review-screen.php:470
 #, php-format
 msgid "%s in total"
-msgstr ""
+msgstr "%s insgesamt"
 
 #: inc/Admin/class-review-screen.php:471
-#, fuzzy
 msgid "No impression limits"
-msgstr "Tägliche Impressionen, %1$s bis %2$s"
+msgstr "Keine Impression-Limits"
 
 #. translators: 1: most views per visitor. 2: the period, e.g. "day" or "visit".
 #: inc/Admin/class-review-screen.php:473
-#, fuzzy, php-format
+#, php-format
 msgid "At most %1$s per %2$s"
-msgstr "%1$s %2$s"
+msgstr "Maximal %1$s pro %2$s"
 
 #: inc/Admin/class-review-screen.php:474
 msgid "No repeat-view limit"
-msgstr ""
+msgstr "Keine Begrenzung für wiederholte Ansichten"
 
 #: inc/Admin/class-review-screen.php:475
 msgid "Any time"
-msgstr ""
+msgstr "Jederzeit"
 
 #: inc/Admin/class-review-screen.php:476
 msgid "Certain days and hours"
-msgstr ""
+msgstr "Bestimmte Tage und Uhrzeiten"
 
 #: inc/Admin/class-review-screen.php:477
 msgid "Everyone"
-msgstr ""
+msgstr "Alle"
 
 #. translators: %d: number of targeting conditions (one).
 #: inc/Admin/class-review-screen.php:479
 #, php-format
 msgid "%d targeting condition"
-msgstr ""
+msgstr "%d Zielgruppenbedingung"
 
 #. translators: %d: number of targeting conditions (more than one).
 #: inc/Admin/class-review-screen.php:481
 #, php-format
 msgid "%d targeting conditions"
-msgstr ""
+msgstr "%d Zielgruppenbedingungen"
 
 #: inc/Admin/class-review-screen.php:482
-#, fuzzy
 msgid "Custom rule"
-msgstr "Benutzerdefinierter Zeitplan"
+msgstr "Benutzerdefinierte Regel"
 
 #: inc/Admin/class-review-screen.php:483
 msgid "Campaign updated."
@@ -2885,33 +2874,29 @@ msgid "That change could not be saved."
 msgstr "Diese Änderung konnte nicht gespeichert werden."
 
 #: inc/Admin/class-screen-shell.php:108
-#, fuzzy
 msgctxt "admin screen group"
 msgid "Campaigns"
 msgstr "Kampagnen"
 
 #: inc/Admin/class-screen-shell.php:109
-#, fuzzy
 msgctxt "admin screen group"
 msgid "Inventory"
-msgstr "Inventar-Ausblick"
+msgstr "Inventar"
 
 #: inc/Admin/class-screen-shell.php:110
-#, fuzzy
 msgctxt "admin screen group"
 msgid "Advertisers"
-msgstr "Werbetreibender"
+msgstr "Werbetreibende"
 
 #: inc/Admin/class-screen-shell.php:111
-#, fuzzy
 msgctxt "admin screen group"
 msgid "Measurement"
-msgstr "Platzierung"
+msgstr "Messung"
 
 #: inc/Admin/class-screen-shell.php:112
 msgctxt "admin screen group"
 msgid "Setup"
-msgstr ""
+msgstr "Einrichtung"
 
 #: inc/Admin/class-settings-screen.php:69
 msgid "Keep forever"
@@ -2942,7 +2927,6 @@ msgstr "Einstellungen"
 
 #: inc/Admin/class-settings-screen.php:184
 #: inc/Admin/class-settings-screen.php:355
-#, fuzzy
 msgid "Advertising settings"
 msgstr "Werbeeinstellungen"
 
@@ -2992,16 +2976,16 @@ msgid "Destination URL"
 msgstr "Ziel-URL"
 
 #: inc/Admin/class-settings-screen.php:218
-#, fuzzy
 msgid ""
 "Repoints the click without replacing the artwork, including an agency click "
 "tracker in front of the landing page."
-msgstr "Verändert das Klickziel, ohne das Werbemittel zu ersetzen."
+msgstr ""
+"Verändert das Klickziel, ohne das Werbemittel zu ersetzen, und schaltet "
+"einen Agentur-Klick-Tracker vor der Zielseite ein."
 
 #: inc/Admin/class-settings-screen.php:219
-#, fuzzy
 msgid "Package (structural)"
-msgstr "Platzierungen (strukturell)"
+msgstr "Paket (strukturell)"
 
 #: inc/Admin/class-settings-screen.php:219
 msgid ""
@@ -3010,14 +2994,18 @@ msgid ""
 "current package until the change is approved, and both prices are recorded "
 "for billing."
 msgstr ""
+"Werbetreibende wechseln in ein anderes angebotenes Paket, indem sie auf- "
+"oder herabstufen; dessen Platzierungen und Werbegrößen wechseln mit. Die "
+"Kampagne läuft auf ihrem aktuellen Paket weiter, bis die Änderung genehmigt "
+"ist, und beide Preise werden für die Abrechnung erfasst."
 
 #: inc/Admin/class-settings-screen.php:229
 msgid "Accent (selection, focus and highlights)"
-msgstr ""
+msgstr "Akzent (Auswahl, Fokus und Hervorhebungen)"
 
 #: inc/Admin/class-settings-screen.php:234
 msgid "Accent for links and accented text"
-msgstr ""
+msgstr "Akzent für Links und akzentuierten Text"
 
 #: inc/Admin/class-settings-screen.php:239
 msgid "Canvas"
@@ -3204,9 +3192,8 @@ msgid "Nobody has been given review access yet."
 msgstr "Niemandem wurde noch Prüfrecht erteilt."
 
 #: inc/Admin/class-settings-screen.php:340
-#, fuzzy
 msgid "Preview of the advertiser portal in these colours"
-msgstr "Das Portal für Werbetreibende ist erreichbar"
+msgstr "Vorschau des Portals für Werbetreibende in diesen Farben"
 
 #: inc/Admin/class-settings-screen.php:341
 msgid "Always, as an administrator"
@@ -3242,36 +3229,35 @@ msgstr ""
 "neuesten Entwurf fortzufahren."
 
 #: inc/Assets/class-assets.php:414 templates/portal/screens/campaign.php:265
-#, fuzzy
 msgid "Rename campaign"
-msgstr "Kampagne verlängern"
+msgstr "Kampagne umbenennen"
 
 #: inc/Assets/class-assets.php:416 templates/portal/screens/campaign.php:409
-#, fuzzy
 msgid "Campaign renamed."
-msgstr "Kampagnenname"
+msgstr "Kampagne umbenannt."
 
 #: inc/Assets/class-assets.php:417 templates/portal/screens/campaign.php:270
 msgid "A campaign needs a name. The previous name was kept."
 msgstr ""
+"Eine Kampagne benötigt einen Namen. Der bisherige Name wurde beibehalten."
 
 #: inc/Assets/class-assets.php:418 templates/portal/screens/campaign.php:271
-#, fuzzy
 msgid "The name could not be saved. The previous name was kept."
 msgstr ""
-"Die Aktualisierung konnte nicht gespeichert werden. Die aktuelle Anzeige "
-"wurde wiederhergestellt."
+"Der Name konnte nicht gespeichert werden. Der bisherige Name wurde "
+"beibehalten."
 
 #: inc/Assets/class-assets.php:419
-#, fuzzy
 msgid "Link saved."
-msgstr "Nicht gespeichert."
+msgstr "Link gespeichert."
 
 #: inc/Assets/class-assets.php:420
 msgid ""
 "That is not a link we can use. Enter a web address, such as https://"
 "example.com."
 msgstr ""
+"Das ist kein Link, den wir verwenden können. Geben Sie eine Webadresse ein, "
+"z. B. https://example.com."
 
 #: inc/Assets/class-assets.php:436 templates/portal/partials/toast.php:75
 msgid "Dismiss this notice"
@@ -3349,34 +3335,37 @@ msgstr "Werbemittel wird hochgeladen."
 
 #. translators: %s: the file's name, e.g. skyscraper-160x600.png.
 #: inc/Assets/class-assets.php:518
-#, fuzzy, php-format
+#, php-format
 msgid "Uploading %s."
-msgstr "Hochgeladene Größe"
+msgstr "Lade %s hoch."
 
 #: inc/Assets/class-assets.php:519
 msgid "Uploaded. Showing your ad…"
-msgstr ""
+msgstr "Hochgeladen. Ihr Werbemittel wird angezeigt…"
 
 #: inc/Assets/class-assets.php:520
-#, fuzzy
 msgid "The upload did not finish. Check your connection and try again."
-msgstr "Der Upload wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."
+msgstr ""
+"Der Upload wurde nicht abgeschlossen. Bitte prüfen Sie Ihre Verbindung und "
+"versuchen Sie es erneut."
 
 #: inc/Assets/class-assets.php:521
-#, fuzzy
 msgid "Upload cancelled. Choose the file again when you are ready."
-msgstr "Datei ausgewählt. Laden Sie hoch, wenn Sie bereit sind."
+msgstr ""
+"Upload abgebrochen. Wählen Sie die Datei erneut aus, wenn Sie bereit sind."
 
 #: inc/Assets/class-assets.php:522
 msgid ""
 "The upload took too long and was stopped. Try again, or try a smaller file."
 msgstr ""
+"Der Upload dauerte zu lange und wurde gestoppt. Versuchen Sie es erneut oder "
+"verwenden Sie eine kleinere Datei."
 
 #. translators: %s: the file's name, e.g. skyscraper-160x600.png.
 #: inc/Assets/class-assets.php:524
-#, fuzzy, php-format
+#, php-format
 msgid "%s · matched by size"
-msgstr "%1$s · %2$s · %3$s"
+msgstr "%s · nach Größe gematcht"
 
 #: inc/Assets/class-assets.php:525
 msgid "Enter a complete destination URL to finish the upload."
@@ -3390,7 +3379,7 @@ msgstr "Wählen Sie eine Werbemittel-Datei zum Hochladen."
 #: inc/Assets/class-assets.php:528
 #, php-format
 msgid "Use an image in one of these formats: %s."
-msgstr ""
+msgstr "Verwenden Sie ein Bild in einem dieser Formate: %s."
 
 #: inc/Assets/class-assets.php:529
 msgid ""
@@ -3408,28 +3397,28 @@ msgstr ""
 
 #. translators: %s: a placement's name, e.g. Header.
 #: inc/Assets/class-assets.php:532
-#, fuzzy, php-format
+#, php-format
 msgid "Goes to %s."
-msgstr "Geht zu"
+msgstr "Geht an %s."
 
 #: inc/Assets/class-assets.php:533
 msgid "More than one placement is this size. Choose where it goes."
 msgstr ""
+"Mehr als eine Platzierung hat diese Größe. Wählen Sie die Zielplatzierung."
 
 #. translators: %s: a file name, e.g. banner-728x90.png.
 #: inc/Assets/class-assets.php:535
-#, fuzzy, php-format
+#, php-format
 msgid "Placement for %s"
-msgstr "Platzierungen"
+msgstr "Platzierung für %s"
 
 #: inc/Assets/class-assets.php:536
-#, fuzzy
 msgid "Choose a placement"
-msgstr "Platzierung erstellen"
+msgstr "Platzierung auswählen"
 
 #: inc/Assets/class-assets.php:537
 msgid "All of them"
-msgstr ""
+msgstr "Alle"
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 1456 × 180. 3: a placement's name. 4: the size it needs, e.g. 728 × 90. 5: how many times too large, e.g. 2.
 #: inc/Assets/class-assets.php:539
@@ -3438,70 +3427,79 @@ msgid ""
 "%1$s is %2$s, %5$s times the %4$s %3$s needs, so it was not used. Save it at "
 "%4$s and add it again."
 msgstr ""
+"%1$s ist %2$s, %5$s-mal die %4$s %3$s benötigt, und wurde daher nicht "
+"verwendet. Speichern Sie es unter %4$s und fügen Sie es erneut hinzu."
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 728 × 91. 3: a placement's name. 4: the size it needs, e.g. 728 × 90.
 #: inc/Assets/class-assets.php:541
 #, php-format
 msgid "%1$s is %2$s, so it was not used. %3$s needs exactly %4$s."
 msgstr ""
+"%1$s ist %2$s, daher wurde sie nicht verwendet. %3$s benötigt genau %4$s."
 
 #. translators: %s: a file name.
 #: inc/Assets/class-assets.php:543
-#, fuzzy, php-format
+#, php-format
 msgid "Not used: %s. No size in this campaign is waiting for it."
-msgstr "Das kann diese Kampagne im Moment nicht."
+msgstr "Nicht verwendet: %s. Keine Größe in dieser Kampagne wartet darauf."
 
 #. translators: %s: file names, separated by commas.
 #: inc/Assets/class-assets.php:545
 #, php-format
 msgid "Not used: %s. No size in this campaign is waiting for them."
 msgstr ""
+"Nicht verwendet: %s. Kein Werbemittel in dieser Kampagne wartet darauf."
 
 #: inc/Assets/class-assets.php:546
 msgid ""
 "Add the link your ads go to, above. Your files upload as soon as it is in."
 msgstr ""
+"Fügen Sie oben den Link hinzu, zu dem Ihre Anzeigen weiterleiten. Ihre "
+"Dateien werden hochgeladen, sobald er eingegeben ist."
 
 #. translators: %s: a placement's name, or several separated by commas.
 #: inc/Assets/class-assets.php:548
 #, php-format
 msgid "Goes to %s once the link is added."
-msgstr ""
+msgstr "Geht zu %s, sobald der Link hinzugefügt wurde."
 
 #: inc/Assets/class-assets.php:549
-#, fuzzy
 msgid "Waiting to upload."
-msgstr "Werbemittel hochgeladen."
+msgstr "Warten auf Upload."
 
 #: inc/Assets/class-assets.php:550
-#, fuzzy
 msgid "Uploaded."
-msgstr "Hochgeladene Größe"
+msgstr "Hochgeladen."
 
 #: inc/Assets/class-assets.php:551
-#, fuzzy
 msgid "Not uploaded. The reason is shown once the others finish."
-msgstr "Nicht genehmigt. Der Grund steht in der Kampagne."
+msgstr ""
+"Nicht hochgeladen. Der Grund wird angezeigt, sobald die anderen "
+"abgeschlossen sind."
 
 #: inc/Assets/class-assets.php:552
 msgid "These files did not reach the server. Drop them again to retry."
 msgstr ""
+"Diese Dateien haben den Server nicht erreicht. Lassen Sie sie erneut fallen, "
+"um es zu versuchen."
 
 #: inc/Assets/class-assets.php:553
 msgid "Sent. Checking the result…"
-msgstr ""
+msgstr "Gesendet. Ergebnis wird geprüft…"
 
 #. translators: %s: file names, separated by commas.
 #: inc/Assets/class-assets.php:555
 #, php-format
 msgid "Not uploaded, the connection dropped: %s. Add them again."
 msgstr ""
+"Nicht hochgeladen, die Verbindung wurde getrennt: %s. Fügen Sie sie erneut "
+"hinzu."
 
 #. translators: %d: how many files were uploaded.
 #: inc/Assets/class-assets.php:557
 #, php-format
 msgid "Uploaded %d. Showing your ads…"
-msgstr ""
+msgstr "Hochgeladen: %d. Ihre Anzeigen werden angezeigt…"
 
 #: inc/Core/class-post-statuses.php:204
 #: inc/Portal/class-campaign-report-view-data.php:186
@@ -3655,51 +3653,52 @@ msgid ""
 "The accent is not readable behind button text in either dark or white. "
 "Choose a darker or lighter accent."
 msgstr ""
+"Der Akzent ist hinter dem Button-Text weder im dunklen noch im weißen Modus "
+"lesbar. Wählen Sie einen dunkleren oder helleren Akzent."
 
 #: inc/Core/class-settings.php:191
 msgid ""
 "The accent for links is too light to read on the surface colour. Choose a "
 "darker one."
 msgstr ""
+"Der Akzent für Links ist zu hell, um auf der Oberflächenfarbe lesbar zu "
+"sein. Wählen Sie eine dunklere."
 
 #: inc/Core/class-settings.php:192
 msgid "The text colour is too close to the canvas colour to read."
-msgstr ""
+msgstr "Die Textfarbe ist der Hintergrundfarbe zu ähnlich, um lesbar zu sein."
 
 #: inc/Core/class-settings.php:193
 msgid "The text colour is too close to the surface colour to read."
-msgstr ""
+msgstr "Die Textfarbe ist der Oberflächenfarbe zu ähnlich, um lesbar zu sein."
 
 #: inc/Core/class-settings.php:194
-#, fuzzy
 msgid "Enter a product name."
-msgstr "Geben Sie einen Platzierungsnamen ein."
+msgstr "Geben Sie einen Produktnamen ein."
 
 #. translators: %d: maximum characters.
 #: inc/Core/class-settings.php:197
-#, fuzzy, php-format
+#, php-format
 msgid "Use %d characters or fewer for the product name."
-msgstr "Verwenden Sie für den Kampagnennamen maximal 160 Zeichen."
+msgstr "Verwenden Sie für den Produktnamen höchstens %d Zeichen."
 
 #. translators: %d: maximum characters.
 #: inc/Core/class-settings.php:202
-#, fuzzy, php-format
+#, php-format
 msgid "Use %d characters or fewer for the tagline."
-msgstr "Verwenden Sie für den Kampagnennamen maximal 160 Zeichen."
+msgstr "Verwenden Sie %d Zeichen oder weniger für den Slogan."
 
 #: inc/Core/class-settings.php:205
-#, fuzzy
 msgid "The logo URL must be a complete http or https address."
-msgstr "Eine Ziel-URL ist keine gültige http- oder https-Adresse."
+msgstr "Die Logo-URL muss eine vollständige http- oder https-Adresse sein."
 
 #: inc/Core/class-settings.php:206
-#, fuzzy
 msgid "The support email is not a valid address."
-msgstr "Der Organisationsname ist nicht gültig."
+msgstr "Die Support-E-Mail ist keine gültige Adresse."
 
 #: inc/Core/class-settings.php:207
 msgid "Colours must be six-digit hex values, like #F05A28."
-msgstr ""
+msgstr "Farben müssen sechsstellige Hex-Werte sein, wie #F05A28."
 
 #: inc/Core/class-settings.php:216
 msgid "Those settings cannot be saved."
@@ -3727,9 +3726,8 @@ msgid "Static HTML5 runtime"
 msgstr "Laufzeit für statisches HTML5"
 
 #: inc/Install/class-assignment-health.php:70
-#, fuzzy
 msgid "Native video import"
-msgstr "Native-Auslieferung"
+msgstr "Import nativer Videos"
 
 #: inc/Install/class-assignment-health.php:86
 msgid "Static HTML5 runtime is available"
@@ -3761,35 +3759,31 @@ msgstr ""
 "Plugins."
 
 #: inc/Install/class-assignment-health.php:104
-#, fuzzy
 msgid "Native video import is available"
-msgstr "Diese Entscheidung ist nicht verfügbar."
+msgstr "Der native Video-Import ist verfügbar"
 
 #: inc/Install/class-assignment-health.php:104
-#, fuzzy
 msgid "Native video import is unavailable"
-msgstr "Diese Entscheidung ist nicht verfügbar."
+msgstr "Der Import nativer Videos ist nicht verfügbar"
 
 #: inc/Install/class-assignment-health.php:105
-#, fuzzy
 msgid ""
 "Staff may import the bounded native VAST profile from local public media. "
 "External media and trackers remain unavailable. This check does not inspect "
 "every published resource."
 msgstr ""
-"Mitarbeitende können unterstützte statische HTML5-Pakete mit einer geprüften "
-"Rastergrafik als Ersatz hochladen. Skripte und externe Inhalte bleiben "
-"deaktiviert. Diese Prüfung kontrolliert nicht jede veröffentlichte Ressource."
+"Mitarbeiter können das begrenzte native VAST-Profil aus lokalen öffentlichen "
+"Medien importieren. Externe Medien und Tracker bleiben nicht verfügbar. "
+"Diese Prüfung untersucht nicht jede veröffentlichte Ressource."
 
 #: inc/Install/class-assignment-health.php:106
 #: inc/Workflow/class-video-handler.php:50
-#, fuzzy
 msgid ""
 "Native video import is unavailable. Check the XML parser, WordPress media "
 "files and database upgrade."
 msgstr ""
-"Die Auslieferung von statischem HTML5 ist nicht verfügbar. Bitten Sie den "
-"Herausgeber, die Laufzeit und das Datenbank-Upgrade zu prüfen."
+"Der native Video-Import ist nicht verfügbar. Prüfen Sie den XML-Parser, die "
+"WordPress Mediendateien und die Datenbankaktualisierung."
 
 #: inc/Install/class-assignment-health.php:124
 msgid "Image eligibility upgrade is complete"
@@ -4652,9 +4646,9 @@ msgstr "%1$s — Zustellungsbericht für %2$s"
 #. translators: 1: first day of the range. 2: last day of the range. 3: timezone identifier, e.g. America/Los_Angeles.
 #: inc/Notification/class-scheduled-report-mailer.php:71
 #: inc/Portal/class-delivery-view-data.php:153
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s to %2$s (%3$s)"
-msgstr "%1$s bis %2$s (UTC)"
+msgstr "von %1$s bis %2$s (%3$s)"
 
 #. translators: %s: report freshness state.
 #: inc/Notification/class-scheduled-report-mailer.php:72
@@ -4761,9 +4755,8 @@ msgstr "Verwenden Sie für den Kampagnennamen maximal 160 Zeichen."
 #: inc/Portal/class-campaign-actions.php:818
 #: inc/Portal/class-campaign-change-form.php:125
 #: inc/Workflow/class-campaign-validator.php:242
-#, fuzzy
 msgid "Choose an end date."
-msgstr "Wählen Sie ein Startdatum."
+msgstr "Wählen Sie ein Enddatum."
 
 #: inc/Portal/class-campaign-actions.php:819
 #: inc/Portal/class-campaign-change-form.php:126
@@ -4829,6 +4822,8 @@ msgstr ""
 #: inc/Workflow/class-campaign-editor.php:579
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
+"Fügen Sie für jede Größe im Paket ein Werbemittel hinzu, bevor Sie "
+"fortfahren."
 
 #: inc/Portal/class-campaign-actions.php:831
 #: inc/Portal/class-campaign-change-form.php:130
@@ -4836,6 +4831,9 @@ msgid ""
 "That tracking link cannot be used. It must be a web address with {lpurl} in "
 "it exactly once, and no username or password."
 msgstr ""
+"Dieser Tracking-Link kann nicht verwendet werden. Er muss eine Webadresse "
+"sein, die {lpurl} genau einmal enthält und keinen Benutzernamen oder kein "
+"Passwort enthält."
 
 #: inc/Portal/class-campaign-actions.php:832
 msgid ""
@@ -4930,127 +4928,120 @@ msgstr ""
 #: inc/Portal/class-campaign-change-form.php:120
 msgid "Nothing has changed yet. Change something before you submit."
 msgstr ""
+"Es wurde noch nichts geändert. Ändern Sie etwas, bevor Sie es absenden."
 
 #: inc/Portal/class-campaign-change-form.php:122
-#, fuzzy
 msgid "Use 200 characters or fewer for the campaign name."
-msgstr "Verwenden Sie für den Kampagnennamen maximal 160 Zeichen."
+msgstr "Verwenden Sie für den Kampagnennamen höchstens 200 Zeichen."
 
 #: inc/Portal/class-campaign-change-form.php:123
-#, fuzzy
 msgid "Use 2,000 characters or fewer for your notes."
-msgstr "Verwenden Sie maximal 2.000 Zeichen für das Update-Feedback."
+msgstr "Verwenden Sie für Ihre Notizen höchstens 2.000 Zeichen."
 
 #: inc/Portal/class-campaign-change-form.php:124
-#, fuzzy
 msgid "The campaign has already started, so its start date cannot move."
-msgstr "Diese Kampagne hat bereits das Startdatum erreicht."
+msgstr ""
+"Die Kampagne hat bereits begonnen, daher kann ihr Startdatum nicht "
+"verschoben werden."
 
 #: inc/Portal/class-campaign-change-form.php:127
 msgid ""
 "Your package sets how long the campaign runs, so its end follows the start. "
 "To run longer, choose a package that runs longer."
 msgstr ""
+"Ihr Paket legt fest, wie lange die Kampagne läuft, daher richtet sich ihr "
+"Ende nach dem Start. Um länger zu laufen, wählen Sie ein Paket, das länger "
+"läuft."
 
 #: inc/Portal/class-campaign-change-form.php:128
 msgid ""
 "The campaign would end on a day that has already passed. Choose a later end "
 "date, or a package that runs longer."
 msgstr ""
+"Die Kampagne würde an einem Tag enden, der bereits vergangen ist. Wählen Sie "
+"ein späteres Enddatum oder ein Paket, das länger läuft."
 
 #: inc/Portal/class-campaign-change-form.php:129
 #: inc/Workflow/class-campaign-editor.php:477
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr ""
+"Geben Sie einen gültigen http- oder https-Link ein, z. B. https://"
+"example.com."
 
 #: inc/Portal/class-campaign-change-form.php:131
-#, fuzzy
 msgid "Keep at least one placement."
-msgstr "Wählen Sie vor dem Absenden mindestens eine Platzierung."
+msgstr "Behalten Sie mindestens eine Platzierung."
 
 #: inc/Portal/class-campaign-change-form.php:132
-#, fuzzy
 msgid "Choose placements your package includes."
-msgstr "Wählen Sie Platzierungen, die im Katalog vorhanden sind."
+msgstr "Wählen Sie die Platzierungen, die Ihr Paket enthält."
 
 #: inc/Portal/class-campaign-edit-steps.php:52
 #: templates/portal/screens/campaign.php:141
-#, fuzzy
 msgid "Package & dates"
-msgstr "Paket erstellt."
+msgstr "Paket & Datumsangaben"
 
 #: inc/Portal/class-campaign-edit-steps.php:56
 #: templates/portal/partials/campaign-changes.php:296
 #: templates/portal/partials/campaign-order-summary.php:196
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
-#, fuzzy
 msgid "Ads"
-msgstr "Anzeige"
+msgstr "Anzeigen"
 
 #: inc/Portal/class-campaign-edit-steps.php:59
 #: templates/portal/screens/campaign.php:143
-#, fuzzy
 msgid "Review & submit"
-msgstr "Prüfen und einreichen"
+msgstr "Prüfen & absenden"
 
 #: inc/Portal/class-campaign-history-view-data.php:140
-#, fuzzy
 msgid "Campaign created"
-msgstr "Kampagnenname"
+msgstr "Kampagne erstellt"
 
 #: inc/Portal/class-campaign-history-view-data.php:141
 #: templates/portal/partials/campaign-status.php:187
-#, fuzzy
 msgid "Submitted for review"
-msgstr "Zur Prüfung einreichen"
+msgstr "Zur Prüfung eingereicht"
 
 #: inc/Portal/class-campaign-history-view-data.php:142
-#, fuzzy
 msgid "Review started"
-msgstr "Prüfaktionen"
+msgstr "Prüfung gestartet"
 
 #: inc/Portal/class-campaign-history-view-data.php:144
-#, fuzzy
 msgid "Withdrawn for editing"
-msgstr "Zurückziehen und bearbeiten"
+msgstr "Zurückgezogen zur Bearbeitung"
 
 #: inc/Portal/class-campaign-history-view-data.php:147
-#, fuzzy
 msgid "Scheduled to start"
-msgstr "Start später geplant"
+msgstr "Start geplant"
 
 #: inc/Portal/class-campaign-history-view-data.php:148
 msgid "Started running"
-msgstr ""
+msgstr "Läuft"
 
 #: inc/Portal/class-campaign-history-view-data.php:150
-#, fuzzy
 msgid "Running again"
-msgstr "Erneut versuchen"
+msgstr "Läuft erneut"
 
 #: inc/Portal/class-campaign-history-view-data.php:153
 msgid "An ad was uploaded"
-msgstr ""
+msgstr "Ein Werbemittel wurde hochgeladen"
 
 #: inc/Portal/class-campaign-history-view-data.php:154
-#, fuzzy
 msgid "An ad was replaced"
-msgstr "Freigeben und ersetzen"
+msgstr "Eine Anzeige wurde ersetzt"
 
 #: inc/Portal/class-campaign-history-view-data.php:155
-#, fuzzy
 msgid "An ad was removed"
-msgstr "Kein Grund wurde erfasst"
+msgstr "Eine Anzeige wurde entfernt."
 
 #: inc/Portal/class-campaign-history-view-data.php:156
-#, fuzzy
 msgid "A destination link changed"
-msgstr "Ziel für %s"
+msgstr "Ein Ziellink wurde geändert"
 
 #: inc/Portal/class-campaign-history-view-data.php:174
 msgid "Automatically"
-msgstr ""
+msgstr "Automatisch"
 
 #: inc/Portal/class-campaign-history-view-data.php:178
 #: templates/portal/screens/organization.php:124
@@ -5058,38 +5049,30 @@ msgid "You"
 msgstr "Sie"
 
 #: inc/Portal/class-campaign-history-view-data.php:186
-#, fuzzy
 msgid "The review team"
-msgstr "Prüfteam fragen"
+msgstr "Das Prüfteam"
 
 #: inc/Portal/class-campaign-history-view-data.php:187
-#, fuzzy
 msgid "Your team"
-msgstr "Ihre Anzeigen"
+msgstr "Ihr Team"
 
 #: inc/Portal/class-campaign-list-view-data.php:173
-#, fuzzy
 msgid "The review team asked for changes."
-msgstr ""
-"Das Prüfungsteam hat Änderungen angefordert. Bearbeiten Sie es und reichen "
-"Sie es erneut ein."
+msgstr "Das Prüfungsteam hat Änderungen angefordert."
 
 #: inc/Portal/class-campaign-list-view-data.php:174
-#, fuzzy
 msgid "Not submitted yet."
-msgstr "Nicht eingereicht"
+msgstr "Noch nicht eingereicht."
 
 #: inc/Portal/class-campaign-list-view-data.php:175
 #: templates/portal/partials/campaign-table.php:140
-#, fuzzy
 msgid "Make changes"
-msgstr "Änderungen speichern"
+msgstr "Änderungen vornehmen"
 
 #: inc/Portal/class-campaign-list-view-data.php:175
 #: templates/portal/partials/campaign-table.php:138
-#, fuzzy
 msgid "Continue setup"
-msgstr "Weiter"
+msgstr "Einrichtung fortsetzen"
 
 #: inc/Portal/class-campaign-list-view-data.php:211
 #: templates/portal/partials/campaign-status.php:88
@@ -5115,9 +5098,9 @@ msgstr "Ab %s"
 
 #. translators: 1: campaign start date, e.g. Sep 6. 2: campaign end date, e.g. Oct 4.
 #: inc/Portal/class-campaign-list-view-data.php:282
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s → %2$s"
-msgstr "%1$s — %2$s"
+msgstr "%1$s → %2$s"
 
 #: inc/Portal/class-campaign-report-view-data.php:88
 msgid "Current plan status"
@@ -5267,7 +5250,7 @@ msgstr "Ziel erreicht"
 #: templates/portal/partials/campaign-creative-step.php:225
 #: templates/portal/partials/campaign-review-step.php:205
 msgid "Ready"
-msgstr ""
+msgstr "Bereit"
 
 #: inc/Portal/class-campaign-report-view-data.php:191
 msgid "Not started"
@@ -5326,13 +5309,12 @@ msgid "Yours to edit. Nobody else can see it yet."
 msgstr "Sie können es bearbeiten. Niemand anderes kann es noch sehen."
 
 #: inc/Portal/class-catalogue-view-data.php:200
-#, fuzzy
 msgid ""
 "Waiting for the review team. You can withdraw it until someone starts "
 "reviewing."
 msgstr ""
-"Warten auf das Prüfungsteam. Sie können es noch zurückziehen, bis jemand mit "
-"der Prüfung beginnt."
+"Warten auf das prüfende Team. Sie können es zurückziehen, bis jemand mit der "
+"Prüfung beginnt."
 
 #: inc/Portal/class-catalogue-view-data.php:201
 msgid "Someone is reviewing it now."
@@ -5340,7 +5322,6 @@ msgstr "Jemand prüft es gerade."
 
 #: inc/Portal/class-catalogue-view-data.php:202
 #: templates/portal/partials/campaign-status.php:109
-#, fuzzy
 msgid "The review team asked for changes. Edit it and submit again."
 msgstr ""
 "Das Prüfungsteam hat Änderungen angefordert. Bearbeiten Sie es und reichen "
@@ -5372,10 +5353,8 @@ msgstr ""
 
 #: inc/Portal/class-catalogue-view-data.php:208
 #: templates/portal/partials/campaign-status.php:114
-#, fuzzy
 msgid "Finished. Run it again from your campaign list."
-msgstr ""
-"Abgeschlossen. Duplizieren Sie die Kampagne, um sie erneut auszuführen."
+msgstr "Fertig. Führen Sie es erneut aus Ihrer Kampagnenliste aus."
 
 #: inc/Portal/class-catalogue-view-data.php:209
 #: templates/portal/partials/campaign-status.php:115
@@ -5393,6 +5372,8 @@ msgstr "Das ist keine Aktion, die Sie an einem Werbemittel durchführen können.
 msgid ""
 "Set to %1$d%% of this placement. The other ads share the remaining %2$d%%."
 msgstr ""
+"Auf %1$d%% dieser Platzierung festlegen. Die anderen Anzeigen teilen sich "
+"die verbleibenden %2$d%%."
 
 #: inc/Portal/class-creative-feedback.php:96
 #: templates/portal/partials/campaign-ad-card-draft.php:84
@@ -5559,11 +5540,9 @@ msgstr ""
 
 #. translators: %s: the accepted image formats, e.g. JPEG, PNG, GIF.
 #: inc/Portal/class-creative-feedback.php:289
-#, fuzzy, php-format
+#, php-format
 msgid "That file is not a readable image. Supported formats: %s."
-msgstr ""
-"Diese Datei ist kein lesbares Bild. Unterstützt werden JPEG, PNG, GIF und "
-"WebP."
+msgstr "Diese Datei ist kein gültiges Bild. Unterstützte Formate: %s."
 
 #: inc/Portal/class-creative-feedback.php:290
 msgid "The file contents do not match its filename, so it was not accepted."
@@ -5574,11 +5553,9 @@ msgstr ""
 #. translators: %s: the accepted image formats, e.g. JPEG, PNG, GIF.
 #: inc/Portal/class-creative-feedback.php:292
 #: inc/Workflow/class-creative-uploader.php:196
-#, fuzzy, php-format
+#, php-format
 msgid "That file type is not supported. Supported formats: %s."
-msgstr ""
-"Dieser Dateityp wird nicht unterstützt. Verwenden Sie JPEG, PNG, GIF oder "
-"WebP."
+msgstr "Dieser Dateityp wird nicht unterstützt. Unterstützte Formate: %s."
 
 #: inc/Portal/class-creative-feedback.php:293
 msgid "The upload did not complete. Try again."
@@ -5652,25 +5629,22 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:321
 #: inc/Workflow/class-creative-copies.php:89
-#, fuzzy
 msgid "That ad's file could not be read. Upload it to this size instead."
 msgstr ""
-"Dieser Anteil konnte nicht gespeichert werden. Laden Sie die Seite neu und "
-"versuchen Sie es erneut."
+"Die Datei dieser Anzeige konnte nicht gelesen werden. Laden Sie sie "
+"stattdessen in dieser Größe hoch."
 
 #: inc/Portal/class-creative-feedback.php:341
-#, fuzzy
 msgid "That ad is not delivering yet, so it has no share to set."
 msgstr ""
-"Dieses Werbemittel wird noch nicht ausgeliefert, daher gibt es keinen Anteil "
-"einzustellen."
+"Diese Anzeige wird noch nicht ausgeliefert, daher gibt es keinen Anteil zum "
+"Einstellen."
 
 #: inc/Portal/class-creative-feedback.php:342
 #: inc/Workflow/class-share-editor.php:155
-#, fuzzy
 msgid "Those shares could not be saved. Reload the page and try again."
 msgstr ""
-"Dieser Anteil konnte nicht gespeichert werden. Laden Sie die Seite neu und "
+"Diese Anteile konnten nicht gespeichert werden. Laden Sie die Seite neu und "
 "versuchen Sie es erneut."
 
 #. translators: 1: lowest permitted share, 2: highest permitted share.
@@ -5764,11 +5738,11 @@ msgstr "Benötigte Änderungen"
 
 #: inc/Portal/class-date-input.php:92
 msgid "11:59 PM"
-msgstr ""
+msgstr "23:59"
 
 #: inc/Portal/class-date-input.php:92
 msgid "12:00 AM"
-msgstr ""
+msgstr "00:00"
 
 #. translators: 1: first day of the range. 2: last day of the range.
 #: inc/Portal/class-delivery-view-data.php:145
@@ -5828,13 +5802,13 @@ msgid "An ad no longer on this placement"
 msgstr "Eine Anzeige, die nicht mehr auf dieser Platzierung ist"
 
 #: inc/Portal/class-email-change-actions.php:129
-#, fuzzy
 msgid ""
 "Your request was received. If that address can be used, check its inbox for "
 "a confirmation link. You must be signed in to finish."
 msgstr ""
-"Prüfen Sie Ihren neuen Posteingang auf einen Bestätigungslink. Sie müssen "
-"angemeldet sein, um fortzufahren."
+"Ihre Anfrage ist eingegangen. Falls diese Adresse verwendet werden kann, "
+"prüfen Sie den Posteingang auf einen Bestätigungslink. Sie müssen angemeldet "
+"sein, um abzuschließen."
 
 #: inc/Portal/class-email-change-actions.php:130
 msgid "The pending email change was cancelled."
@@ -5969,9 +5943,8 @@ msgstr ""
 "Link gesendet."
 
 #: inc/Portal/class-report-actions.php:112
-#, fuzzy
 msgid "There is no campaign to report on."
-msgstr "Es gibt keine Organisation zum Berichten."
+msgstr "Es gibt keine Kampagne, über die berichtet werden kann."
 
 #: inc/Portal/class-report-actions.php:128
 msgid "There is no organization to report on."
@@ -5996,9 +5969,9 @@ msgstr ""
 
 #. translators: %s: timezone identifier, e.g. America/Los_Angeles.
 #: inc/Portal/class-report-actions.php:249
-#, fuzzy, php-format
+#, php-format
 msgid "Date (%s)"
-msgstr "Datum (UTC)"
+msgstr "Datum (%s)"
 
 #: inc/Portal/class-report-actions.php:253
 msgid "Campaign ID"
@@ -6290,14 +6263,12 @@ msgid "Raster fallback"
 msgstr "Rastergrafik als Ersatz"
 
 #: inc/REST/class-creative-file-controller.php:237
-#, fuzzy
 msgid "Native video creative"
-msgstr "Werbemittel entfernen"
+msgstr "Natives Video-Werbemittel"
 
 #: inc/REST/class-creative-file-controller.php:323
-#, fuzzy
 msgid "Preview unavailable"
-msgstr "Auslieferungszahlen nicht verfügbar"
+msgstr "Vorschau nicht verfügbar"
 
 #: inc/REST/class-creative-file-controller.php:341
 msgid "Advertisement preview"
@@ -6329,9 +6300,8 @@ msgid "Eligibility check failed"
 msgstr "Eignungsprüfung fehlgeschlagen"
 
 #: inc/REST/class-decision-trace-controller.php:173
-#, fuzzy
 msgid "Delivery policy unavailable"
-msgstr "Auslieferungszahlen nicht verfügbar"
+msgstr "Auslieferungspolitik nicht verfügbar"
 
 #: inc/REST/class-decision-trace-controller.php:174
 msgid "Scheduled to start later"
@@ -6723,9 +6693,9 @@ msgstr ""
 "Der Upload konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
 
 #: inc/Update/class-package-verifier.php:175
-#, fuzzy
 msgid "Aggressive Ads update is missing a valid signed SHA-256 checksum."
-msgstr "Für das Aggressive Ads-Update fehlt eine gültige SHA-256-Prüfsumme."
+msgstr ""
+"Für das Update Aggressive Ads fehlt eine gültige signierte SHA-256-Prüfsumme."
 
 #: inc/Update/class-package-verifier.php:194
 msgid "Aggressive Ads update failed integrity verification."
@@ -6768,13 +6738,13 @@ msgstr ""
 
 #. translators: 1: smallest share, 2: largest share.
 #: inc/Workflow/class-assignment-editor.php:307
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "Use a whole number between %1$d and %2$d for this creative's share of the "
 "placement."
 msgstr ""
-"Verwenden Sie eine ganze Zahl zwischen %1$d und %2$d für das "
-"Rotationsgewicht."
+"Verwenden Sie für den Anteil dieses Werbemittels an der Platzierung eine "
+"ganze Zahl zwischen %1$d und %2$d."
 
 #: inc/Workflow/class-assignment-editor.php:321
 msgid "This creative cannot move to that state from where it is now."
@@ -6818,11 +6788,11 @@ msgstr "Diese Kampagne hat keine ausstehende Anfrage."
 
 #: inc/Workflow/class-campaign-action-requests.php:276
 msgid "Restart or cancel"
-msgstr ""
+msgstr "Neustart oder Abbrechen"
 
 #: inc/Workflow/class-campaign-action-requests.php:279
 msgid "Pause or cancel"
-msgstr ""
+msgstr "Pausieren oder abbrechen"
 
 #: inc/Workflow/class-campaign-action-requests.php:290
 msgid "Pause this campaign"
@@ -7135,30 +7105,37 @@ msgid ""
 "Add {lpurl} where the tracking link should send visitors on to your landing "
 "page."
 msgstr ""
+"Fügen Sie {lpurl} ein, wo der Tracking-Link Besucher auf Ihre Landingpage "
+"weiterleiten soll."
 
 #: inc/Workflow/class-click-tracker-validation.php:77
 msgid ""
 "Use {lpurl} once. The tracking link can only send visitors on to one landing "
 "page."
 msgstr ""
+"Verwenden Sie {lpurl} einmal. Der Tracking-Link kann Besucher nur auf eine "
+"Landing Page weiterleiten."
 
 #: inc/Workflow/class-click-tracker-validation.php:78
 msgid ""
 "Use {lpurl} for the landing page. Other forms are not supported, because the "
 "page address has to be encoded to survive inside the tracking link."
 msgstr ""
+"Verwenden Sie {lpurl} für die Landingpage. Andere Formen werden nicht "
+"unterstützt, da die Seitenadresse kodiert werden muss, um im Tracking-Link "
+"erhalten zu bleiben."
 
 #: inc/Workflow/class-click-tracker-validation.php:79
 msgid "That tracking link is too long. Ask your agency for a shorter one."
 msgstr ""
+"Dieser Tracking-Link ist zu lang. Bitten Sie Ihre Agentur um einen kürzeren."
 
 #: inc/Workflow/class-click-tracker-validation.php:80
-#, fuzzy
 msgid ""
 "Enter a valid http or https tracking link without a username or password."
 msgstr ""
-"Geben Sie eine gültige http- oder https-Ziel-URL ohne eingebettete "
-"Zugangsdaten ein."
+"Geben Sie einen gültigen http- oder https-Tracking-Link ohne Benutzername "
+"oder Passwort ein."
 
 #: inc/Workflow/class-conversion-credential-manager.php:68
 msgid "Give this credential a short name so it can be told apart later."
@@ -7421,11 +7398,9 @@ msgstr ""
 
 #. translators: %s: the accepted image formats, e.g. JPEG, PNG, GIF.
 #: inc/Workflow/class-creative-uploader.php:192
-#, fuzzy, php-format
+#, php-format
 msgid "That file is not an image we can read. Supported formats: %s."
-msgstr ""
-"Diese Datei ist kein Bild, das wir lesen können. JPEG, PNG, GIF und WebP "
-"werden unterstützt."
+msgstr "Diese Datei ist kein lesbares Bild. Unterstützte Formate: %s."
 
 #: inc/Workflow/class-creative-uploader.php:193
 msgid ""
@@ -7441,20 +7416,19 @@ msgstr "Der Upload wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."
 
 #: inc/Workflow/class-decision-engine.php:360
 msgid "Load video"
-msgstr ""
+msgstr "Video laden"
 
 #: inc/Workflow/class-decision-engine.php:361
-#, fuzzy
 msgid "Visit advertiser"
-msgstr "Ein Werbetreibender"
+msgstr "Besuchen Sie den Werbetreibenden"
 
 #: inc/Workflow/class-decision-engine.php:362
 msgid "Loading video…"
-msgstr ""
+msgstr "Video wird geladen…"
 
 #: inc/Workflow/class-decision-engine.php:363
 msgid "Video unavailable. The advertisement poster is shown."
-msgstr ""
+msgstr "Video nicht verfügbar. Das Poster des Werbemittels wird angezeigt."
 
 #: inc/Workflow/class-html5-handler.php:41
 msgid "Only campaign reviewers may upload HTML5 creative."
@@ -7531,7 +7505,7 @@ msgstr "Geben Sie einen positiven Zielbetrag für dieses Ziel ein."
 
 #: inc/Workflow/class-line-item-validator.php:178
 msgid "Keep each delivery policy within 16 KiB."
-msgstr ""
+msgstr "Halten Sie jede Auslieferungsrichtlinie innerhalb von 16 KiB."
 
 #: inc/Workflow/class-line-item-validator.php:185
 #: inc/Workflow/class-line-item-validator.php:206
@@ -7545,26 +7519,28 @@ msgid "That delivery policy cannot be used: %s"
 msgstr "Diese Auslieferungsrichtlinie kann nicht verwendet werden: %s"
 
 #: inc/Workflow/class-link-checker.php:142
-#, fuzzy
 msgid "Add a destination link first."
-msgstr "Ziel für %s"
+msgstr "Fügen Sie zuerst einen Ziellink hinzu."
 
 #: inc/Workflow/class-link-checker.php:150
 msgid ""
 "This link cannot be checked from here. Open it in a browser to make sure it "
 "works."
 msgstr ""
+"Dieser Link kann von hier aus nicht geprüft werden. Öffnen Sie ihn in einem "
+"Browser, um sicherzustellen, dass er funktioniert."
 
 #: inc/Workflow/class-link-checker.php:229
-#, fuzzy
 msgid "There is no campaign to check."
-msgstr "Es gibt keine Organisation zum Berichten."
+msgstr "Es gibt keine Kampagne zum Prüfen."
 
 #. translators: %s: the new package's price, e.g. USD 900.00.
 #: inc/Workflow/class-live-package-change.php:318
 #, php-format
 msgid "The new package costs %s. Nothing is charged yet: billing settles it."
 msgstr ""
+"Das neue Paket kostet %s. Es wird noch nichts berechnet: Die Abrechnung "
+"regelt das."
 
 #. translators: 1: price paid, e.g. USD 450.00. 2: new price. 3: signed difference, e.g. +USD 450.00.
 #: inc/Workflow/class-live-package-change.php:327
@@ -7573,6 +7549,8 @@ msgid ""
 "Price changes from %1$s to %2$s, a difference of %3$s. Nothing is charged or "
 "credited yet: billing settles it."
 msgstr ""
+"Der Preis ändert sich von %1$s auf %2$s, eine Differenz von %3$s. Es wird "
+"noch nichts berechnet oder gutgeschrieben: Die Abrechnung gleicht es aus."
 
 #: inc/Workflow/class-organization-membership.php:113
 #: inc/Workflow/class-organization-membership.php:209
@@ -7794,7 +7772,7 @@ msgstr "Das Haus-Werbemittel konnte nicht gespeichert werden."
 #: inc/Workflow/class-placement-manager.php:628
 #, php-format
 msgid "House creative must be an image in one of these formats: %s."
-msgstr ""
+msgstr "Das House-Werbemittel muss ein Bild in einem dieser Formate sein: %s."
 
 #: inc/Workflow/class-placement-slot.php:100
 msgid "Ad Slot"
@@ -7813,20 +7791,20 @@ msgid "Ad Slot (legacy)"
 msgstr "Platzierung (Legacy)"
 
 #: inc/Workflow/class-placement-slot.php:364
-#, fuzzy
 msgid "Pause ad rotation"
-msgstr "Rotierendes Werbemittel hinzufügen"
+msgstr "Werbemittelrotation pausieren"
 
 #: inc/Workflow/class-placement-slot.php:369
-#, fuzzy
 msgid "Resume ad rotation"
-msgstr "Rotierendes Werbemittel hinzufügen"
+msgstr "Anzeigenrotation fortsetzen"
 
 #: inc/Workflow/class-reporting-read.php:181
 msgid ""
 "Earlier delivery is being rebuilt for local days. These totals may be "
 "incomplete; UTC days retain the daily history."
 msgstr ""
+"Die frühere Auslieferung wird für lokale Tage neu aufgebaut. Diese Summen "
+"können unvollständig sein; UTC-Tage behalten die Tageshistorie."
 
 #. translators: %s: earliest retained timestamp in UTC.
 #: inc/Workflow/class-reporting-read.php:186
@@ -7835,6 +7813,9 @@ msgid ""
 "Local-day history is available from %s UTC. Earlier delivery cannot be "
 "reconstructed; UTC days retain the daily history."
 msgstr ""
+"Die Tageshistorie nach lokaler Zeit ist ab %s UTC verfügbar. Frühere "
+"Auslieferung kann nicht rekonstruiert werden; UTC-Tage behalten die tägliche "
+"Historie."
 
 #: inc/Workflow/class-reviewer-access.php:138
 msgid ""
@@ -7876,17 +7857,17 @@ msgid "This campaign has not reached its end date."
 msgstr "Diese Kampagne hat ihr Enddatum noch nicht erreicht."
 
 #: inc/Workflow/class-video-handler.php:47
-#, fuzzy
 msgid "Only campaign reviewers may import video creative."
-msgstr ""
-"Nur Personen mit Berechtigung zur Kampagnenprüfung dürfen HTML5-Werbemittel "
-"hochladen."
+msgstr "Nur Kampagnenprüfer dürfen Video-Werbemittel importieren."
 
 #: inc/Workflow/class-video-handler.php:292
 msgid ""
 "This video does not match the native VAST profile. Use one local MP4 or "
 "WebM, matching poster, native tracking and plain WebVTT captions for audio."
 msgstr ""
+"Dieses Video entspricht nicht dem nativen VAST-Profil. Verwenden Sie eine "
+"lokale MP4- oder WebM-Datei, ein passendes Poster, natives Tracking und "
+"einfache WebVTT-Untertitel für Audio."
 
 #: templates/portal/403.php:19
 msgid "No access"
@@ -7956,7 +7937,6 @@ msgid "Sign in"
 msgstr "Anmelden"
 
 #: templates/portal/partials/campaign-action-bar.php:31
-#, fuzzy
 msgid "Continue"
 msgstr "Weiter"
 
@@ -7966,39 +7946,38 @@ msgid "Edit destination"
 msgstr "Ziel bearbeiten"
 
 #: templates/portal/partials/campaign-ad-card-running.php:24
-#, fuzzy
 msgid "Update waiting for review"
-msgstr "Update zur Prüfung gesendet."
+msgstr "Update wartet auf Prüfung"
 
 #: templates/portal/partials/campaign-ad-card-running.php:25
-#, fuzzy
 msgid ""
 "The ad above is the update. The current one keeps running until the review "
 "team accepts it."
 msgstr ""
-"Änderungen zur Prüfung eingereicht. Ihre Kampagne läuft weiterhin wie "
-"genehmigt, bis das Prüfungsteam eine Entscheidung trifft."
+"Die obige Anzeige ist die Aktualisierung. Die aktuelle läuft weiter, bis das "
+"Prüfteam sie akzeptiert."
 
 #: templates/portal/partials/campaign-ad-card-running.php:31
 msgid "Withdraw update"
 msgstr "Update zurückziehen"
 
 #: templates/portal/partials/campaign-ad-card-running.php:39
-#, fuzzy
 msgid "This ad is not running. Select Update to supply a replacement."
-msgstr "Wählen Sie Update, um einen Ersatz bereitzustellen."
+msgstr ""
+"Diese Anzeige läuft nicht. Wählen Sie Aktualisieren, um einen Ersatz "
+"bereitzustellen."
 
 #. translators: %s: the placement an ad runs in.
 #: templates/portal/partials/campaign-ad-card.php:58
 #, php-format
 msgid "(%s)"
-msgstr ""
+msgstr "(%s)"
 
 #. translators: 1: file name. 2: file size, e.g. 54 KB.
 #: templates/portal/partials/campaign-ad-card.php:88
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s · %2$s"
-msgstr "%1$s %2$s"
+msgstr "%1$s · %2$s"
 
 #: templates/portal/partials/campaign-ad-updates.php:33
 #: templates/portal/partials/campaign-edit-ads.php:82
@@ -8007,104 +7986,98 @@ msgid "Your ads"
 msgstr "Ihre Anzeigen"
 
 #: templates/portal/partials/campaign-ad-updates.php:34
-#, fuzzy
 msgid ""
 "Select Update to change an ad's artwork or its link. The current ad keeps "
 "running until the review team accepts the new one."
 msgstr ""
-"Wählen Sie eine Anzeige aus, um deren Werbemittel oder Ziel zu ändern. Die "
-"aktuelle Anzeige läuft weiter, bis die Mitarbeiter den Ersatz genehmigen."
+"Wählen Sie Aktualisieren, um das Werbemittel oder den Link einer Anzeige zu "
+"ändern. Die aktuelle Anzeige läuft weiter, bis das Prüfteam die neue "
+"akzeptiert."
 
 #. translators: %s: number of days between the start and end dates, inclusive.
 #: templates/portal/partials/campaign-calendar.php:70
 #: templates/portal/partials/campaign-calendar.php:72
-#, fuzzy, php-format
+#, php-format
 msgid "%s day selected"
 msgid_plural "%s days selected"
-msgstr[0] "Nicht ausgewählt"
-msgstr[1] "Nicht ausgewählt"
+msgstr[0] "%s Tag ausgewählt"
+msgstr[1] "%s Tage ausgewählt"
 
 #: templates/portal/partials/campaign-calendar.php:85
-#, fuzzy
 msgid "first day"
-msgstr "%s Tag"
+msgstr "Erster Tag"
 
 #: templates/portal/partials/campaign-calendar.php:86
-#, fuzzy
 msgid "last day"
-msgstr "Letzte %d Tage"
+msgstr "Letzter Tag"
 
 #: templates/portal/partials/campaign-calendar.php:87
-#, fuzzy
 msgid "not available"
-msgstr "Verfügbar"
+msgstr "nicht verfügbar"
 
 #. translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day.
 #: templates/portal/partials/campaign-calendar.php:88
-#, fuzzy, php-format
+#, php-format
 msgid "Runs from %1$s through %2$s."
-msgstr "Abgeglichen bis %s (UTC)."
+msgstr "Läuft von %1$s bis %2$s."
 
 #. translators: %s: first day, e.g. Friday, September 18, 2026.
 #: templates/portal/partials/campaign-calendar.php:89
-#, fuzzy, php-format
+#, php-format
 msgid "Starts %s. Now choose an end date."
-msgstr "Start- und Enddatum"
+msgstr "Startet am %s. Wählen Sie jetzt ein Enddatum."
 
 #. translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day.
 #: templates/portal/partials/campaign-calendar.php:90
-#, fuzzy, php-format
+#, php-format
 msgid "Starts %1$s and runs through %2$s."
-msgstr "Abgeglichen bis %s (UTC)."
+msgstr "Beginnt am %1$s und läuft bis einschließlich %2$s."
 
 #: templates/portal/partials/campaign-calendar.php:94
 msgid "Quick picks"
-msgstr ""
+msgstr "Schnellauswahl"
 
 #: templates/portal/partials/campaign-calendar.php:98
-#, fuzzy
 msgid "Starts today"
-msgstr "Startdatum"
+msgstr "Startet heute"
 
 #: templates/portal/partials/campaign-calendar.php:99
 msgid "Next Monday"
-msgstr ""
+msgstr "Nächsten Montag"
 
 #: templates/portal/partials/campaign-calendar.php:100
 msgid "2 weeks"
-msgstr ""
+msgstr "2 Wochen"
 
 #: templates/portal/partials/campaign-calendar.php:101
 msgid "This month"
-msgstr ""
+msgstr "Diesen Monat"
 
 #: templates/portal/partials/campaign-calendar.php:114
-#, fuzzy
 msgid "Previous month"
-msgstr "Zurück"
+msgstr "Vormonat"
 
 #: templates/portal/partials/campaign-calendar.php:117
-#, fuzzy
 msgid "Next month"
-msgstr "Weiter"
+msgstr "Nächsten Monat"
 
 #: templates/portal/partials/campaign-calendar.php:123
 msgid "Arrow keys move between days. Page Up and Page Down change the month."
 msgstr ""
+"Mit den Pfeiltasten wechseln Sie zwischen den Tagen. Mit Page Up und Page "
+"Down wechseln Sie den Monat."
 
 #: templates/portal/partials/campaign-calendar.php:186
-#, fuzzy
 msgid "Selected"
-msgstr "Abgelehnt"
+msgstr "Ausgewählt"
 
 #: templates/portal/partials/campaign-calendar.php:187
 msgid "Limited availability"
-msgstr ""
+msgstr "Begrenzte Verfügbarkeit"
 
 #: templates/portal/partials/campaign-calendar.php:188
-#, fuzzy
 msgid "Sold out"
-msgstr "Abmelden"
+msgstr "Ausverkauft"
 
 #: templates/portal/partials/campaign-changes-pending.php:31
 #: templates/portal/partials/campaign-changes-pending.php:38
@@ -8130,33 +8103,31 @@ msgstr "Kampagne bearbeiten – Fortschritt"
 #. translators: 1: current step number. 2: number of steps.
 #: templates/portal/partials/campaign-changes-steps.php:43
 #: templates/portal/screens/campaign.php:323
-#, fuzzy, php-format
+#, php-format
 msgid "Step %1$d of %2$d"
-msgstr "Schritt %1$s von %2$s: %3$s"
+msgstr "Schritt %1$d von %2$d"
 
 #: templates/portal/partials/campaign-changes.php:107
-#, fuzzy
 msgid "Check your changes"
-msgstr "Änderungen ablehnen"
+msgstr "Änderungen überprüfen"
 
 #: templates/portal/partials/campaign-changes.php:108
-#, fuzzy
 msgid ""
 "The campaign keeps running exactly as approved until the review team accepts "
 "these."
 msgstr ""
-"Änderungen zur Prüfung eingereicht. Ihre Kampagne läuft weiterhin wie "
-"genehmigt, bis das Prüfungsteam eine Entscheidung trifft."
+"Die Kampagne läuft weiterhin genau so, wie genehmigt, bis das Prüfteam diese "
+"akzeptiert."
 
 #. translators: %s: comma-separated placements, e.g. Homepage leaderboard.
 #: templates/portal/partials/campaign-changes.php:115
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "New artwork is already with the review team for: %s. It does not need "
 "submitting again."
 msgstr ""
-"Diese Änderungen befinden sich bereits beim Prüfungsteam. Ziehen Sie sie "
-"zurück, um die Bearbeitung fortzusetzen."
+"Das neue Werbemittel ist bereits beim Prüfteam für: %s. Es muss nicht erneut "
+"eingereicht werden."
 
 #: templates/portal/partials/campaign-changes.php:124
 msgid "Nothing changed yet"
@@ -8176,9 +8147,9 @@ msgstr "Ändern zu"
 
 #. translators: %s: the card's number, e.g. 01.
 #: templates/portal/partials/campaign-changes.php:175
-#, fuzzy, php-format
+#, php-format
 msgid "%s · Package"
-msgstr "Paket"
+msgstr "%s · Paket"
 
 #. translators: %s: the card's number, e.g. 01.
 #: templates/portal/partials/campaign-changes.php:176
@@ -8190,54 +8161,52 @@ msgstr "Wählen Sie ein Paket"
 #: templates/portal/partials/campaign-changes.php:176
 #: templates/portal/partials/campaign-changes.php:186
 #: templates/portal/partials/campaign-package-grid.php:40
-#, fuzzy
 msgid "Your package"
-msgstr "Ihre Anzeigen"
+msgstr "Ihr Paket"
 
 #: templates/portal/partials/campaign-changes.php:180
-#, fuzzy
 msgid ""
 "Upgrade or change your package here. Your campaign keeps running on its "
 "current package, at its current price, until the review team accepts the "
 "change."
 msgstr ""
-"Änderungen zur Prüfung eingereicht. Ihre Kampagne läuft weiterhin wie "
-"genehmigt, bis das Prüfungsteam eine Entscheidung trifft."
+"Stufen Sie Ihr Paket hier auf oder ändern Sie es. Ihre Kampagne läuft mit "
+"ihrem aktuellen Paket und zum aktuellen Preis weiter, bis das Prüfungsteam "
+"die Änderung genehmigt."
 
 #. translators: %s: the card's number, e.g. 02.
 #: templates/portal/partials/campaign-changes.php:216
-#, fuzzy, php-format
+#, php-format
 msgid "%s · Schedule"
-msgstr "Zeitplan"
+msgstr "%s · Zeitplan"
 
 #. translators: %s: the card's number, e.g. 02.
 #: templates/portal/partials/campaign-changes.php:217
 #: templates/portal/partials/campaign-plan-step.php:112
 msgid "When should it run?"
-msgstr ""
+msgstr "Wann soll es ausgeführt werden?"
 
 #: templates/portal/partials/campaign-changes.php:222
 #: templates/portal/partials/campaign-plan-step.php:117
 msgid ""
 "The package sets how long it runs. The start day counts as the first day."
-msgstr ""
+msgstr "Das Paket legt die Laufzeit fest. Der Starttag zählt als erster Tag."
 
 #: templates/portal/partials/campaign-changes.php:223
 #: templates/portal/partials/campaign-plan-step.php:118
 msgid "A custom schedule: choose a start and an end."
-msgstr ""
+msgstr "Benutzerdefinierter Zeitplan: Start und Ende auswählen."
 
 #. translators: %s: the card's number, e.g. 03.
 #: templates/portal/partials/campaign-changes.php:270
-#, fuzzy, php-format
+#, php-format
 msgid "%s · Notes"
-msgstr "Zielseite"
+msgstr "%s · Notizen"
 
 #. translators: %s: the card's number, e.g. 03.
 #: templates/portal/partials/campaign-changes.php:271
-#, fuzzy
 msgid "Anything the review team should know?"
-msgstr "Prüfteam fragen"
+msgstr "Gibt es etwas, das das Prüfungsteam wissen sollte?"
 
 #: templates/portal/partials/campaign-changes.php:273
 #: templates/portal/partials/campaign-review-step.php:356
@@ -8255,18 +8224,16 @@ msgstr "Speichern und fortfahren"
 #: templates/portal/partials/campaign-changes.php:313
 #: templates/portal/partials/campaign-creative-step.php:84
 msgid "02 · Ads"
-msgstr ""
+msgstr "02 · Anzeigen"
 
 #: templates/portal/partials/campaign-changes.php:313
-#, fuzzy
 msgid "01 · Ads"
-msgstr "Paket"
+msgstr "01 · Anzeigen"
 
 #: templates/portal/partials/campaign-changes.php:320
 #: templates/portal/partials/campaign-creative-step.php:362
-#, fuzzy
 msgid "Back to package & dates"
-msgstr "Zurück zum Paket"
+msgstr "Zurück zu Paket & Datum"
 
 #: templates/portal/partials/campaign-changes.php:327
 #: templates/portal/partials/campaign-creative-step.php:376
@@ -8275,46 +8242,40 @@ msgid "Continue to review"
 msgstr "Weiter zur Prüfung"
 
 #: templates/portal/partials/campaign-changes.php:337
-#, fuzzy
 msgid "Your changes"
-msgstr "Ihre Anzeigen"
+msgstr "Ihre Änderungen"
 
 #: templates/portal/partials/campaign-changes.php:338
-#, fuzzy
 msgid "Editing"
 msgstr "Bearbeiten"
 
 #: templates/portal/partials/campaign-changes.php:341
-#, fuzzy
 msgid ""
 "Your campaign keeps running exactly as approved while you edit. Nothing "
 "changes until you submit these and the review team accepts them."
 msgstr ""
-"Ihre Kampagne wird während der Bearbeitung weiterhin genau so ausgeliefert, "
-"wie sie genehmigt wurde. Es ändert sich nichts, bis Sie diese Änderungen "
-"einreichen und das Prüfungsteam sie annimmt."
+"Ihre Kampagne läuft während der Bearbeitung weiterhin genau so, wie "
+"genehmigt. Es ändert sich nichts, bis Sie diese Änderungen einreichen und "
+"das Prüfungsteam sie akzeptiert."
 
 #: templates/portal/partials/campaign-changes.php:344
-#, fuzzy
 msgid "Nothing changed yet."
-msgstr "Noch keine Änderungen"
+msgstr "Noch keine Änderungen."
 
 #. translators: %s: the value before the change.
 #: templates/portal/partials/campaign-changes.php:357
 #: templates/portal/screens/campaign.php:268
 #, php-format
 msgid "was %s"
-msgstr ""
+msgstr "war %s"
 
 #: templates/portal/partials/campaign-changes.php:367
-#, fuzzy
 msgid "New artwork"
-msgstr "Neues Passwort"
+msgstr "Neues Werbemittel"
 
 #: templates/portal/partials/campaign-changes.php:370
-#, fuzzy
 msgid "with the review team"
-msgstr "Prüfteam fragen"
+msgstr "mit dem Prüfteam"
 
 #: templates/portal/partials/campaign-changes.php:384
 #: templates/portal/partials/campaign-order-summary.php:100
@@ -8328,34 +8289,34 @@ msgid "Discard these edits"
 msgstr "Diese Änderungen verwerfen"
 
 #: templates/portal/partials/campaign-changes.php:401
-#, fuzzy
 msgid "Back to the campaign"
-msgstr "Zurück zu den Kampagnen"
+msgstr "Zurück zur Kampagne"
 
 #: templates/portal/partials/campaign-creative-step.php:85
 #: templates/portal/partials/campaign-editor-modules.php:43
 #: templates/portal/screens/campaign.php:537
 #: templates/portal/screens/help.php:29
-#, fuzzy
 msgid "Add your ads"
-msgstr "Ihre Anzeigen"
+msgstr "Fügen Sie Ihre Anzeigen hinzu"
 
 #: templates/portal/partials/campaign-creative-step.php:86
 msgid ""
 "One image for each size. Files stay private until staff approve the campaign."
 msgstr ""
+"Ein Bild pro Größe. Dateien bleiben privat, bis das Personal die Kampagne "
+"genehmigt."
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
 #: templates/portal/partials/campaign-creative-step.php:94
 #, php-format
 msgid "%1$d of %2$d size ready"
 msgid_plural "%1$d of %2$d sizes ready"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d von %2$d Größen bereit"
+msgstr[1] "%1$d von %2$d Größen bereit"
 
 #: templates/portal/partials/campaign-creative-step.php:123
 msgid "Drop all your files here"
-msgstr ""
+msgstr "Ziehen Sie alle Dateien hierher"
 
 #. translators: 1: the accepted image formats, e.g. JPEG, PNG, GIF. 2: the largest file any size in this package accepts, e.g. 150 KB.
 #: templates/portal/partials/campaign-creative-step.php:128
@@ -8364,19 +8325,23 @@ msgid ""
 "Each file goes to the size it matches. %1$s · up to %2$s each · files stay "
 "private until approved"
 msgstr ""
+"Jede Datei wird der passenden Größe zugeordnet. %1$s · bis zu %2$s je Datei "
+"· Dateien bleiben privat, bis sie freigegeben sind"
 
 #: templates/portal/partials/campaign-creative-step.php:135
 msgid ""
 "Add the link your ads go to above. Files dropped before then wait for it."
 msgstr ""
+"Fügen Sie oben den Link hinzu, zu dem Ihre Anzeigen weiterleiten. Dateien, "
+"die davor abgelegt werden, warten darauf."
 
 #: templates/portal/partials/campaign-creative-step.php:138
 msgid "Browse files"
-msgstr ""
+msgstr "Dateien durchsuchen"
 
 #: templates/portal/partials/campaign-creative-step.php:141
 msgid "Blank templates"
-msgstr ""
+msgstr "Leervorlagen"
 
 #: templates/portal/partials/campaign-creative-step.php:151
 msgid "Choose a package first"
@@ -8392,18 +8357,16 @@ msgstr ""
 
 #: templates/portal/partials/campaign-creative-step.php:222
 #: templates/portal/partials/campaign-edit-ads.php:113
-#, fuzzy
 msgid "Needs a file"
-msgstr "Prüfung erforderlich"
+msgstr "Benötigt eine Datei"
 
 #: templates/portal/partials/campaign-creative-step.php:231
-#, fuzzy
 msgid ""
 "This placement is no longer available. Go back to package and dates and "
 "choose an available package."
 msgstr ""
-"Diese Platzierung ist nicht mehr verfügbar. Kehren Sie zum Paket-Schritt "
-"zurück und wählen Sie ein verfügbares Paket aus."
+"Diese Platzierung ist nicht mehr verfügbar. Gehen Sie zu Paket und "
+"Datumsangaben zurück und wählen Sie ein verfügbares Paket aus."
 
 #: templates/portal/partials/campaign-creative-step.php:271
 #: templates/portal/partials/campaign-edit-ads.php:182
@@ -8433,45 +8396,47 @@ msgstr "Rotierendes Werbemittel hinzufügen"
 #, php-format
 msgid "%d size still needs a file."
 msgid_plural "%d sizes still need a file."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d Größe benötigt noch eine Datei."
+msgstr[1] "%d Größen benötigen noch eine Datei."
 
 #: templates/portal/partials/campaign-destination-card.php:61
-#, fuzzy
 msgid "01 · Destination"
-msgstr "Zielseite"
+msgstr "01 · Ziel"
 
 #: templates/portal/partials/campaign-destination-card.php:62
 msgid "Where should people go when they click?"
-msgstr ""
+msgstr "Wohin sollen Nutzer bei einem Klick weitergeleitet werden?"
 
 #: templates/portal/partials/campaign-destination-card.php:66
 msgid ""
 "One link for every ad. Changing it moves every ad that uses it once the "
 "review team accepts it; an ad with its own link keeps it."
 msgstr ""
+"Ein Link für jede Anzeige. Ändern Sie ihn, wird jede Anzeige, die ihn "
+"verwendet, nach Freigabe durch das Prüfungsteam angepasst; eine Anzeige mit "
+"eigenem Link behält ihn."
 
 #: templates/portal/partials/campaign-destination-card.php:67
 msgid "One link for every ad. Any single size can still have its own."
 msgstr ""
+"Ein Link für jede Anzeige. Jede einzelne Größe kann trotzdem einen eigenen "
+"haben."
 
 #: templates/portal/partials/campaign-destination-card.php:106
-#, fuzzy
 msgid "Destination link for every ad"
-msgstr "Ziel für %s"
+msgstr "Ziellink für jede Anzeige"
 
 #. translators: 1: sizes whose ad goes to this link. 2: sizes in the package.
 #: templates/portal/partials/campaign-destination-card.php:111
-#, fuzzy, php-format
+#, php-format
 msgid "Used by %1$d of %2$d ad"
 msgid_plural "Used by %1$d of %2$d ads"
-msgstr[0] "Seite %1$s von %2$s"
-msgstr[1] "Seite %1$s von %2$s"
+msgstr[0] "Verwendet von %1$d von %2$d Anzeigen"
+msgstr[1] "Verwendet von %1$d von %2$d Anzeigen"
 
 #: templates/portal/partials/campaign-destination-card.php:115
-#, fuzzy
 msgid "Save link"
-msgstr "Name speichern"
+msgstr "Link speichern"
 
 #. translators: %d: a width in CSS pixels, e.g. 390.
 #: templates/portal/partials/campaign-device-preview.php:65
@@ -8486,37 +8451,42 @@ msgid ""
 "The ad is %s. The width above is the screen it is shown on, not the ad "
 "itself."
 msgstr ""
+"Die Anzeige ist %s. Die oben genannte Breite bezieht sich auf den "
+"Bildschirm, auf dem sie angezeigt wird, nicht auf die Anzeige selbst."
 
 #: templates/portal/partials/campaign-edit-ads.php:83
-#, fuzzy
 msgid ""
 "Select Update to send new artwork or a link of its own for one ad. The "
 "current ad keeps running until the review team accepts the new one."
 msgstr ""
-"Wählen Sie eine Anzeige aus, um deren Werbemittel oder Ziel zu ändern. Die "
-"aktuelle Anzeige läuft weiter, bis die Mitarbeiter den Ersatz genehmigen."
+"Wählen Sie Update aus, um für eine Anzeige ein neues Werbemittel oder einen "
+"eigenen Link zu senden. Die aktuelle Anzeige läuft weiter, bis das "
+"Prüfungsteam das neue Werbemittel freigibt."
 
 #: templates/portal/partials/campaign-edit-ads.php:109
-#, fuzzy
 msgid "Added by your change"
-msgstr "Änderungen ablehnen"
+msgstr "Hinzugefügt durch Ihre Änderung"
 
 #: templates/portal/partials/campaign-edit-ads.php:111
-#, fuzzy
 msgid "Removed by your change"
-msgstr "Änderungen ablehnen"
+msgstr "Durch Ihre Änderung entfernt"
 
 #: templates/portal/partials/campaign-edit-ads.php:130
 msgid ""
 "Your change adds this size. Once the review team accepts it, add an ad for "
 "it here; it is reviewed before it runs."
 msgstr ""
+"Ihre Änderung fügt diese Größe hinzu. Sobald das Prüfteam sie akzeptiert, "
+"fügen Sie hier eine Anzeige dafür hinzu; diese wird vor der Auslieferung "
+"geprüft."
 
 #: templates/portal/partials/campaign-edit-ads.php:137
 msgid ""
 "This size has no ad, so nothing runs here yet. The ad you add is reviewed "
 "before it runs."
 msgstr ""
+"Diese Größe hat keine Anzeige, daher läuft hier noch nichts. Die Anzeige, "
+"die Sie hinzufügen, wird vor der Auslieferung geprüft."
 
 #: templates/portal/partials/campaign-edit-ads.php:187
 msgid "Update"
@@ -8531,9 +8501,8 @@ msgstr "Schritt %1$s von %2$s: %3$s"
 #: templates/portal/partials/campaign-editor-modules.php:42
 #: templates/portal/screens/campaign.php:536
 #: templates/portal/screens/help.php:28
-#, fuzzy
 msgid "Choose a package and dates"
-msgstr "Wählen Sie ein Paket"
+msgstr "Wählen Sie ein Paket und einen Zeitraum"
 
 #: templates/portal/partials/campaign-editor-modules.php:44
 #: templates/portal/screens/campaign.php:538
@@ -8542,78 +8511,71 @@ msgid "Review and submit"
 msgstr "Prüfen und einreichen"
 
 #: templates/portal/partials/campaign-more-actions.php:49
-#, fuzzy
 msgid "More actions"
-msgstr "Prüfaktionen"
+msgstr "Weitere Aktionen"
 
 #: templates/portal/partials/campaign-order-summary.php:88
 #: templates/portal/partials/campaign-plan-step.php:148
-#, fuzzy
 msgid "Continue to ads"
-msgstr "Absenden fortsetzen"
+msgstr "Weiter zu den Anzeigen"
 
 #: templates/portal/partials/campaign-order-summary.php:105
 msgid "You can change any of this until you submit."
-msgstr ""
+msgstr "Sie können dies bis zum Absenden ändern."
 
 #: templates/portal/partials/campaign-order-summary.php:106
-#, fuzzy
 msgid "The submission checks run again when you press it."
 msgstr ""
-"Die Einreichungsprüfungen werden erneut ausgeführt, wenn Sie auf die "
-"Schaltfläche unten klicken."
+"Die Einreichungsprüfungen werden erneut ausgeführt, wenn Sie darauf klicken."
 
 #. translators: %s: the size still missing its file, e.g. 720×300.
 #: templates/portal/partials/campaign-order-summary.php:114
-#, fuzzy, php-format
+#, php-format
 msgid "Add the %s file to submit."
-msgstr "Änderungen zum Einreichen"
+msgstr "Fügen Sie die Datei für %s hinzu, um einzureichen."
 
 #. translators: %d: number of problems still to resolve.
 #: templates/portal/partials/campaign-order-summary.php:119
 #, php-format
 msgid "%d thing left before you can submit."
 msgid_plural "%d things left before you can submit."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Noch %d Problem, bevor Sie einreichen können."
+msgstr[1] "%d Probleme verbleiben, bevor Sie einreichen können."
 
 #: templates/portal/partials/campaign-order-summary.php:128
-#, fuzzy
 msgid "Order summary"
-msgstr "Zusammenfassung"
+msgstr "Bestellübersicht"
 
 #: templates/portal/partials/campaign-order-summary.php:137
 #: templates/portal/partials/campaign-review-step.php:109
-#, fuzzy
 msgid "Not chosen yet"
-msgstr "Noch nicht gespeichert…"
+msgstr "Noch nicht ausgewählt"
 
 #. translators: 1: number of days the campaign runs. 2: the site's timezone on the first day, e.g. PDT.
 #: templates/portal/partials/campaign-order-summary.php:155
 #: templates/portal/partials/campaign-status.php:243
-#, fuzzy, php-format
+#, php-format
 msgid "%1$d day · %2$s"
 msgid_plural "%1$d days · %2$s"
-msgstr[0] "%1$s · %2$s · %3$s"
-msgstr[1] "%1$s · %2$s · %3$s"
+msgstr[0] "%1$d Tage · %2$s"
+msgstr[1] "%1$d Tage · %2$s"
 
 #: templates/portal/partials/campaign-order-summary.php:165
 #: templates/portal/partials/campaign-table.php:55
-#, fuzzy
 msgid "Sizes"
-msgstr "Größe"
+msgstr "Größen"
 
 #: templates/portal/partials/campaign-order-summary.php:168
 msgid "Sizes come with the package"
-msgstr ""
+msgstr "Größen sind im Paket enthalten"
 
 #. translators: %d: number of placements in the package.
 #: templates/portal/partials/campaign-order-summary.php:173
-#, fuzzy, php-format
+#, php-format
 msgid "%d placement"
 msgid_plural "%d placements"
-msgstr[0] "Werbemittelplatzierung"
-msgstr[1] "Werbemittelplatzierung"
+msgstr[0] "%d Platzierung"
+msgstr[1] "%d Platzierungen"
 
 #: templates/portal/partials/campaign-order-summary.php:182
 #: templates/portal/partials/campaign-status.php:254
@@ -8622,23 +8584,22 @@ msgstr ""
 
 #: templates/portal/partials/campaign-order-summary.php:185
 msgid "Added on the next step"
-msgstr ""
+msgstr "Im nächsten Schritt hinzugefügt"
 
 #: templates/portal/partials/campaign-order-summary.php:189
-#, fuzzy
 msgid "Shared by every ad"
-msgstr "Freigabe gespeichert."
+msgstr "Von jeder Anzeige geteilt"
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
 #: templates/portal/partials/campaign-order-summary.php:201
 #, php-format
 msgid "%1$d of %2$d ready"
-msgstr ""
+msgstr "%1$d von %2$d bereit"
 
 #: templates/portal/partials/campaign-order-summary.php:214
 #: templates/portal/partials/campaign-status.php:301
 msgid "Total"
-msgstr ""
+msgstr "Gesamt"
 
 #. translators: %s: placement name.
 #: templates/portal/partials/campaign-overlays.php:163
@@ -8680,7 +8641,7 @@ msgstr "Werbemittel hinzufügen-Dialog geöffnet für %s"
 #: templates/portal/partials/campaign-overlays.php:193
 #, php-format
 msgid "%s dialog opened"
-msgstr ""
+msgstr "Dialog für %s geöffnet"
 
 #. translators: %s: placement name.
 #: templates/portal/partials/campaign-overlays.php:198
@@ -8742,11 +8703,9 @@ msgstr "Ersatz-Werbemittel (optional)"
 
 #. translators: 1: required creative dimensions, for example 728x90. 2: the accepted image formats, e.g. JPEG, PNG, GIF.
 #: templates/portal/partials/campaign-overlays.php:344
-#, fuzzy, php-format
+#, php-format
 msgid "Exactly %1$s. %2$s. Leave this empty to change only the destination."
-msgstr ""
-"Genau %s. JPEG, PNG, GIF oder WebP. Lassen Sie dieses Feld leer, um nur das "
-"Ziel zu ändern."
+msgstr "Exakt %1$s. %2$s. Lassen Sie dies leer, um nur das Ziel zu ändern."
 
 #: templates/portal/partials/campaign-package-grid.php:42
 msgid "Recommended"
@@ -8755,27 +8714,28 @@ msgstr "Empfohlen"
 #. translators: 1: duration, e.g. 30 days. 2: number of ad sizes.
 #: templates/portal/partials/campaign-package-grid.php:49
 #: templates/portal/screens/dashboard.php:202
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s · %2$d size"
 msgid_plural "%1$s · %2$d sizes"
-msgstr[0] "%1$s · %2$s · %3$s"
-msgstr[1] "%1$s · %2$s · %3$s"
+msgstr[0] "%1$s · %2$d Größen"
+msgstr[1] "%1$s · %2$d Größen"
 
 #. translators: %s: a size, e.g. 300 × 250. The ad for it is not uploaded yet.
 #: templates/portal/partials/campaign-page-preview-tile.php:30
-#, fuzzy, php-format
+#, php-format
 msgid "%s · needs a file"
-msgstr "Prüfung erforderlich"
+msgstr "%s · benötigt eine Datei"
 
 #: templates/portal/partials/campaign-plan-step.php:85
-#, fuzzy
 msgid "01 · Package"
-msgstr "Paket"
+msgstr "01 · Paket"
 
 #: templates/portal/partials/campaign-plan-step.php:88
 msgid ""
 "Its price and ad sizes are locked into this campaign when you choose it."
 msgstr ""
+"Ihr Preis und Ihre Werbegrößen werden in dieser Kampagne festgelegt, wenn "
+"Sie sie auswählen."
 
 #: templates/portal/partials/campaign-plan-step.php:92
 #: templates/portal/screens/inventory.php:31
@@ -8791,9 +8751,8 @@ msgstr ""
 "später wieder oder kontaktieren Sie uns."
 
 #: templates/portal/partials/campaign-plan-step.php:111
-#, fuzzy
 msgid "02 · Schedule"
-msgstr "Zeitplan"
+msgstr "02 · Zeitplan"
 
 #: templates/portal/partials/campaign-renditions.php:31
 msgid "Responsive renditions (optional)"
@@ -8827,6 +8786,7 @@ msgstr "Neueste Auslieferungspläne"
 #: templates/portal/partials/campaign-request-form.php:51
 msgid "The review team does it for you. Tell them what you need."
 msgstr ""
+"Das Prüfteam übernimmt das für Sie. Sagen Sie dem Team, was Sie benötigen."
 
 #: templates/portal/partials/campaign-request-form.php:68
 msgid "What do you need?"
@@ -8841,9 +8801,8 @@ msgid "Send request"
 msgstr "Anfrage senden"
 
 #: templates/portal/partials/campaign-request.php:32
-#, fuzzy
 msgid "Your request"
-msgstr "%s Anfragen"
+msgstr "Ihre Anfrage"
 
 #. translators: %s: what was requested, e.g. Pause this campaign.
 #: templates/portal/partials/campaign-request.php:39
@@ -8864,71 +8823,67 @@ msgstr "Diese Anfrage zurückziehen"
 #, php-format
 msgid "%1$d of %2$d size ready."
 msgid_plural "%1$d of %2$d sizes ready."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d von %2$d Größen bereit."
+msgstr[1] "%1$d von %2$d Größen bereit."
 
 #. translators: %s: placement names still without a file, comma-separated.
 #: templates/portal/partials/campaign-review-step.php:94
 #, php-format
 msgid "%s still needs a file."
 msgid_plural "%s still need a file."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s benötigt noch eine Datei."
+msgstr[1] "%s benötigen noch eine Datei."
 
 #: templates/portal/partials/campaign-review-step.php:111
 #: templates/portal/partials/campaign-review-step.php:124
 #: templates/portal/partials/campaign-review-step.php:131
 #: templates/portal/partials/campaign-review-step.php:138
 #: templates/portal/partials/campaign-review-step.php:165
-#, fuzzy
 msgid "Change"
-msgstr "Benötigte Änderungen"
+msgstr "Ändern"
 
 #: templates/portal/partials/campaign-review-step.php:129
 msgid "Given with your first ad"
-msgstr ""
+msgstr "Mit Ihrer ersten Anzeige gegeben"
 
 #: templates/portal/partials/campaign-review-step.php:199
 msgid "Ready check"
-msgstr ""
+msgstr "Bereitschaftscheck"
 
 #: templates/portal/partials/campaign-review-step.php:202
 msgid "Everything the review team needs, checked as you go."
-msgstr ""
+msgstr "Alles, was das Prüfteam benötigt, wird laufend geprüft."
 
 #. translators: %d: number of things still to resolve.
 #: templates/portal/partials/campaign-review-step.php:211
 #, php-format
 msgid "%d thing left"
 msgid_plural "%d things left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "noch %d offene Punkte"
+msgstr[1] "%d offen"
 
 #: templates/portal/partials/campaign-review-step.php:238
 msgid "done"
-msgstr ""
+msgstr "Erledigt"
 
 #: templates/portal/partials/campaign-review-step.php:238
-#, fuzzy
 msgid "needs attention"
-msgstr "Benötigt Ihre Aufmerksamkeit"
+msgstr "Benötigt Aufmerksamkeit"
 
 #: templates/portal/partials/campaign-review-step.php:252
-#, fuzzy
 msgid "Add file"
-msgstr "Größe hinzufügen"
+msgstr "Datei hinzufügen"
 
 #: templates/portal/partials/campaign-review-step.php:252
 msgid "Fix"
-msgstr ""
+msgstr "Beheben"
 
 #: templates/portal/partials/campaign-review-step.php:281
-#, fuzzy
 msgid ""
 "Only your team and the review team see this. It is not shown with the ad."
 msgstr ""
-"Verwenden Sie einen Namen, den Ihr Team wiedererkennt. Dieser wird nicht mit "
-"der Anzeige angezeigt."
+"Nur Ihr Team und das Prüfteam sehen dies. Es wird nicht mit der Anzeige "
+"angezeigt."
 
 #: templates/portal/partials/campaign-review-step.php:295
 #: templates/portal/screens/organization.php:346
@@ -8937,53 +8892,48 @@ msgstr "Name speichern"
 
 #: templates/portal/partials/campaign-review-step.php:304
 msgid "See it on the page"
-msgstr ""
+msgstr "Auf der Seite ansehen"
 
 #. translators: %s: the site's name.
 #: templates/portal/partials/campaign-review-step.php:309
 #, php-format
 msgid "Your ads in their placements on a %s article."
-msgstr ""
+msgstr "Ihre Anzeigen in ihren Platzierungen auf einem %s-Artikel."
 
 #: templates/portal/partials/campaign-review-step.php:331
 msgid "Mobile"
-msgstr ""
+msgstr "Mobil"
 
 #: templates/portal/partials/campaign-review-step.php:334
 msgid "An illustration of the page. The list below names every ad."
-msgstr ""
+msgstr "Eine Illustration der Seite. Die Liste unten nennt jede Anzeige."
 
 #: templates/portal/partials/campaign-review-step.php:357
 msgid "Optional"
 msgstr ""
 
 #: templates/portal/partials/campaign-review-step.php:376
-#, fuzzy
 msgid "Anything that helps the team review this campaign."
-msgstr ""
-"Optional. Geben Sie alles an, was dem Team bei der Prüfung dieser Kampagne "
-"hilft."
+msgstr "Alles, was dem Team hilft, diese Kampagne zu prüfen."
 
 #: templates/portal/partials/campaign-review-step.php:380
 #: templates/portal/partials/campaign-review-step.php:387
-#, fuzzy
 msgid "Back to ads"
-msgstr "Zurück zu den Details"
+msgstr "Zurück zu den Anzeigen"
 
 #: templates/portal/partials/campaign-review-step.php:394
 msgid "Editing pauses while the campaign is in review."
-msgstr ""
+msgstr "Die Bearbeitung wird pausiert, während die Kampagne in Prüfung ist."
 
 #: templates/portal/partials/campaign-review-step.php:398
 msgid "Withdraw it any time before a reviewer starts."
-msgstr ""
+msgstr "Ziehen Sie es jederzeit zurück, bevor ein Prüfer beginnt."
 
 #: templates/portal/partials/campaign-review-step.php:402
 msgid "You are notified if changes are needed."
-msgstr ""
+msgstr "Sie werden benachrichtigt, wenn Änderungen erforderlich sind."
 
 #: templates/portal/partials/campaign-rich-fallback.php:24
-#, fuzzy
 msgid ""
 "For static HTML5, choose a ZIP as the creative file and a matching raster "
 "fallback here. Review covers both; all files in an approved package become "
@@ -8993,29 +8943,36 @@ msgid ""
 "WebVTT attachments. The poster must match the placement. Leave this field "
 "empty for an image creative."
 msgstr ""
-"Wählen Sie für statisches HTML5 eine ZIP-Datei als Werbemittel und hier eine "
-"passende Rastergrafik als Ersatz. Beides wird geprüft; alle Dateien eines "
-"freigegebenen Pakets werden öffentlich. Verwenden Sie eine index.html sowie "
-"unterstützte lokale Stile und Rasterbilder. Skripte und externe Ressourcen "
-"sind nicht verfügbar. Lassen Sie dieses Feld für Bildwerbemittel leer."
+"Für statisches HTML5 wählen Sie hier eine ZIP als Werbemitteldatei und einen "
+"passenden Raster-Fallback. Die Prüfung umfasst beide; alle Dateien in einem "
+"genehmigten Paket werden öffentlich. Verwenden Sie eine index.html, "
+"unterstützte lokale Stile und Rastergrafiken. Skripte und externe Ressourcen "
+"sind nicht verfügbar. Für natives Video wählen Sie VAST 4.3 XML (bis zu 64 "
+"KiB), das die öffentlichen MP4/WebM- und WebVTT-Anhänge dieser Website "
+"referenziert. Das Poster muss zur Platzierung passen. Lassen Sie dieses Feld "
+"für ein Bild-Werbemittel leer."
 
 #: templates/portal/partials/campaign-rich-fallback.php:25
 msgid "Native VAST impression and playback tracking must use this endpoint:"
 msgstr ""
+"Natives VAST-Impression- und Playback-Tracking muss diesen Endpoint "
+"verwenden:"
 
 #. translators: %d: how many ads are on this size.
 #: templates/portal/partials/campaign-rotation-note.php:33
-#, fuzzy, php-format
+#, php-format
 msgid "%d ad rotating"
 msgid_plural "%d ads rotating"
-msgstr[0] "Rotierendes Werbemittel hinzufügen"
-msgstr[1] "Rotierendes Werbemittel hinzufügen"
+msgstr[0] "%d Anzeigen rotieren"
+msgstr[1] "%d Anzeigen rotieren"
 
 #: templates/portal/partials/campaign-rotation-note.php:39
 msgid ""
 "Each visitor sees one of these. The shares below decide how often each is "
 "chosen."
 msgstr ""
+"Jeder Besucher sieht eines dieser Werbemittel. Die unten stehenden Anteile "
+"bestimmen, wie häufig jedes ausgewählt wird."
 
 #. translators: %s: one placement's name, or several separated by commas, e.g. Break, Footer.
 #: templates/portal/partials/campaign-same-file-note.php:34
@@ -9027,189 +8984,177 @@ msgid_plural ""
 "Only this placement changes. %s keep the current file; change them there too "
 "if they should match."
 msgstr[0] ""
+"Nur diese Platzierung wird geändert. %s behält die aktuelle Datei; ändern "
+"Sie die Datei dort auch, wenn sie übereinstimmen soll."
 msgstr[1] ""
+"Nur diese Platzierung ändert sich. %s behält die aktuelle Datei; ändern Sie "
+"sie dort auch, wenn sie übereinstimmen sollen."
 
 #: templates/portal/partials/campaign-same-file-remove.php:30
 msgid ""
 "The same file is on other placements. Removing it here leaves them as they "
 "are unless you tick them."
 msgstr ""
+"Die gleiche Datei ist auf anderen Platzierungen. Wenn Sie sie hier "
+"entfernen, bleiben diese unverändert, es sei denn, Sie haken sie ab."
 
 #. translators: %s: a placement's name, e.g. Break.
 #: templates/portal/partials/campaign-same-file-remove.php:38
 #, php-format
 msgid "%s keeps its copy: it has been approved."
-msgstr ""
+msgstr "%s behält seinen Text: Er wurde genehmigt."
 
 #. translators: %s: a placement's name, e.g. Break.
 #: templates/portal/partials/campaign-same-file-remove.php:47
-#, fuzzy, php-format
+#, php-format
 msgid "Also remove it from %s"
-msgstr "Zugriff für %s entfernt"
+msgstr "Entfernen Sie es auch aus %s"
 
 #: templates/portal/partials/campaign-same-file.php:56
 msgid ""
 "Same size as another placement. Use its file here too, or upload a different "
 "one below."
 msgstr ""
+"Gleiche Größe wie eine andere Platzierung. Verwenden Sie deren Datei hier "
+"ebenfalls oder laden Sie unten eine andere hoch."
 
 #. translators: 1: a placement's name, e.g. Header. 2: a file name.
 #: templates/portal/partials/campaign-same-file.php:72
 #, php-format
 msgid "Same file as %1$s (%2$s)"
-msgstr ""
+msgstr "Gleiche Datei wie %1$s (%2$s)"
 
 #. translators: %s: a placement's name, e.g. Header.
 #: templates/portal/partials/campaign-same-file.php:74
-#, fuzzy, php-format
+#, php-format
 msgid "Same file as %s"
-msgstr "Maximale Dateigröße (KB)"
+msgstr "Gleiche Datei wie %s"
 
 #: templates/portal/partials/campaign-schedule-fields.php:41
 msgid "It has already started, so the start stays as it is."
-msgstr ""
+msgstr "Es hat bereits begonnen, daher bleibt der Start unverändert."
 
 #: templates/portal/partials/campaign-schedule-fields.php:42
-#, fuzzy
 msgid "The campaign begins at the start of this day."
-msgstr ""
-"Pflichtfeld. Die Kampagne beginnt zu Beginn dieses Tages in der Zeitzone der "
-"Website."
+msgstr "Die Kampagne beginnt zu Beginn dieses Tages."
 
 #: templates/portal/partials/campaign-schedule-fields.php:70
-#, fuzzy
 msgid "The campaign runs through the end of this day."
-msgstr ""
-"Pflichtfeld. Die Kampagne beginnt zu Beginn dieses Tages in der Zeitzone der "
-"Website."
+msgstr "Die Kampagne läuft bis zum Ende dieses Tages."
 
 #. translators: %s: the campaign's last day, e.g. October 30, 2026.
 #: templates/portal/partials/campaign-schedule-fields.php:96
 #: templates/portal/partials/campaign-schedule-fields.php:104
-#, fuzzy, php-format
+#, php-format
 msgid "Runs through %s."
-msgstr "Abgeglichen bis %s (UTC)."
+msgstr "Läuft bis %s."
 
 #. translators: date and time of a campaign event, as a PHP date format (https://www.php.net/manual/datetime.format.php), e.g. Sep 16 · 2:05 PM.
 #. translators: date and time of a campaign event, as a PHP date format, e.g. Sep 16 · 2:05 PM.
 #: templates/portal/partials/campaign-status.php:42
 #: templates/portal/screens/campaign.php:293
 msgid "M j · g:i A"
-msgstr ""
+msgstr "j. M. · H:i"
 
 #: templates/portal/partials/campaign-status.php:55
-#, fuzzy
 msgid "Per 1,000 impressions"
-msgstr "Impressionen"
+msgstr "Pro 1.000 Impressionen"
 
 #: templates/portal/partials/campaign-status.php:56
 msgid "Per click"
-msgstr ""
+msgstr "Pro Klick"
 
 #: templates/portal/partials/campaign-status.php:57
-#, fuzzy
 msgid "Per conversion"
-msgstr "Neue Conversion"
+msgstr "Pro Conversion"
 
 #: templates/portal/partials/campaign-status.php:58
-#, fuzzy
 msgid "Share of the placement"
-msgstr "Platzierung erstellen"
+msgstr "Anteil der Platzierung"
 
 #: templates/portal/partials/campaign-status.php:62
 msgid "Spread evenly over the dates"
-msgstr ""
+msgstr "Gleichmäßig über die Daten verteilen"
 
 #: templates/portal/partials/campaign-status.php:63
 msgid "As fast as possible"
 msgstr "Schnell wie möglich"
 
 #: templates/portal/partials/campaign-status.php:92
-#, fuzzy
 msgid "Complete"
-msgstr "Abgeschlossen"
+msgstr "Abschließen"
 
 #: templates/portal/partials/campaign-status.php:107
-#, fuzzy
 msgid ""
 "The review team has your campaign. You can withdraw it to edit until a "
 "reviewer starts."
 msgstr ""
-"Warten auf das Prüfungsteam. Sie können es noch zurückziehen, bis jemand mit "
-"der Prüfung beginnt."
+"Das Prüfteam hat Ihre Kampagne. Sie können sie zurückziehen, um sie zu "
+"bearbeiten, bis ein Prüfer beginnt."
 
 #: templates/portal/partials/campaign-status.php:108
-#, fuzzy
 msgid "Someone on the review team is looking at it now."
-msgstr "Jemand prüft es gerade."
+msgstr "Jemand aus dem Prüfteam sieht es sich gerade an."
 
 #: templates/portal/partials/campaign-status.php:110
-#, fuzzy
 msgid "Not approved. The reason is in the notes from the review team."
-msgstr "Nicht genehmigt. Der Grund steht in der Kampagne."
+msgstr "Nicht genehmigt. Der Grund ist in den Anmerkungen des Prüfungsteams."
 
 #: templates/portal/partials/campaign-status.php:111
-#, fuzzy
 msgid "Approved. It starts by itself on its start date."
-msgstr ""
-"Sobald sie genehmigt wurde, startet sie automatisch an Ihrem Startdatum und "
-"endet an Ihrem Enddatum."
+msgstr "Freigegeben. Sie startet automatisch am Startdatum."
 
 #: templates/portal/partials/campaign-status.php:123
 msgid "Where it has got to"
-msgstr ""
+msgstr "Wohin es sich entwickelt hat"
 
 #: templates/portal/partials/campaign-status.php:124
 msgid "Each stage is dated as it happens."
-msgstr ""
+msgstr "Jede Stufe wird bei ihrem Eintreffen datiert."
 
 #: templates/portal/partials/campaign-status.php:136
 #: templates/portal/partials/sparkline.php:182
-#, fuzzy
 msgid "Now"
-msgstr "Nein"
+msgstr "Jetzt"
 
 #: templates/portal/partials/campaign-status.php:148
 #: templates/portal/screens/campaign.php:337
-#, fuzzy
 msgid "Withdraw to edit"
-msgstr "Zurückziehen und bearbeiten"
+msgstr "Zurückziehen zum Bearbeiten"
 
 #: templates/portal/partials/campaign-status.php:155
-#, fuzzy
 msgid "Activity"
-msgstr "Aktiv"
+msgstr "Aktivität"
 
 #: templates/portal/partials/campaign-status.php:186
 msgid "Submitted for review with a note for the team"
-msgstr ""
+msgstr "Zur Prüfung eingereicht mit einer Notiz für das Team"
 
 #. translators: %s: package name.
 #: templates/portal/partials/campaign-status.php:202
-#, fuzzy, php-format
+#, php-format
 msgid "Draft started from %s"
-msgstr "Entwurf gespeichert."
+msgstr "Entwurf gestartet von %s"
 
 #: templates/portal/partials/campaign-status.php:205
-#, fuzzy
 msgid "Draft started"
-msgstr "Entwurf gespeichert."
+msgstr "Entwurf gestartet"
 
 #. translators: %s: number of ads on the campaign.
 #: templates/portal/partials/campaign-status.php:273
 #, php-format
 msgid "%s ad"
 msgid_plural "%s ads"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s Anzeigen"
+msgstr[1] "%s Anzeigen"
 
 #. translators: %d: number of ad sizes.
 #: templates/portal/partials/campaign-status.php:316
-#, fuzzy, php-format
+#, php-format
 msgid "%d size"
 msgid_plural "%d sizes"
-msgstr[0] "Größe hinzufügen"
-msgstr[1] "Größe hinzufügen"
+msgstr[0] "%d Größe"
+msgstr[1] "%d Größen"
 
 #: templates/portal/partials/campaign-table.php:35
 msgid "No campaigns yet"
@@ -9225,23 +9170,20 @@ msgid "Campaigns table"
 msgstr "Kampagnentabelle"
 
 #: templates/portal/partials/campaign-table.php:66
-#, fuzzy
 msgid "Next step"
-msgstr "Weiter"
+msgstr "Nächster Schritt"
 
 #: templates/portal/partials/campaign-table.php:147
-#, fuzzy
 msgid "Run again"
-msgstr "Erneut versuchen"
+msgstr "Erneut ausführen"
 
 #: templates/portal/partials/campaign-tracker-card.php:49
 msgid "Use an ad-server click tracker (optional)"
-msgstr ""
+msgstr "Click-Tracker des Ad-Servers verwenden (optional)"
 
 #: templates/portal/partials/campaign-tracker-card.php:59
-#, fuzzy
 msgid "Tracking link"
-msgstr "Name speichern"
+msgstr "Tracking-Link"
 
 #: templates/portal/partials/campaign-tracker-card.php:63
 msgid ""
@@ -9249,6 +9191,10 @@ msgid ""
 "where your tracker expects the destination — exactly once. The campaign "
 "keeps using the current tracker until the review team accepts this change."
 msgstr ""
+"Ein Klick geht zuerst zu diesem Link und dann weiter zu Ihrem Ziel. Fügen "
+"Sie {lpurl} dort ein, wo Ihr Tracker das Ziel erwartet — genau einmal. Die "
+"Kampagne nutzt weiterhin den aktuellen Tracker, bis das Prüfteam diese "
+"Änderung akzeptiert."
 
 #: templates/portal/partials/campaign-tracker-card.php:64
 msgid ""
@@ -9256,24 +9202,26 @@ msgid ""
 "where your tracker expects the destination — exactly once. The review team "
 "sees this link before approving."
 msgstr ""
+"Ein Klick wird zuerst an diesen Link weitergeleitet und anschließend an Ihr "
+"Ziel. Fügen Sie {lpurl} dort ein, wo Ihr Tracker das Ziel erwartet – genau "
+"einmal. Das Prüfungsteam sieht diesen Link vor der Freigabe."
 
 #: templates/portal/partials/campaign-tracker-card.php:84
-#, fuzzy
 msgid "Save tracker"
-msgstr "Paket speichern"
+msgstr "Tracker speichern"
 
 #: templates/portal/partials/campaign-update-history.php:17
 msgid "Ad update history"
 msgstr "Änderungsverlauf der Werbung"
 
 #: templates/portal/partials/campaign-upload-form.php:82
-#, fuzzy
 msgid ""
 "Choose image artwork, a static HTML5 ZIP or native VAST XML and its raster "
 "fallback, then select Upload creative."
 msgstr ""
-"Wählen Sie ein Bildwerbemittel oder ein statisches HTML5-ZIP mit "
-"Rastergrafik als Ersatz und anschließend „Werbemittel hochladen“."
+"Wählen Sie ein Bild-Werbemittel, ein statisches HTML5-ZIP oder natives VAST "
+"XML samt Raster-Fallback aus und wählen Sie dann die Option Werbemittel "
+"hochladen."
 
 #: templates/portal/partials/campaign-upload-form.php:82
 msgid ""
@@ -9288,12 +9236,16 @@ msgid ""
 "Uploads by itself: choose a file, enter its link, and the upload starts when "
 "you leave the link field."
 msgstr ""
+"Uploads allein: Wählen Sie eine Datei aus, geben Sie deren Link ein, und der "
+"Upload beginnt, wenn Sie das Linkfeld verlassen."
 
 #: templates/portal/partials/campaign-upload-form.php:85
 msgid ""
 "Uploads as soon as you choose a file, linking to the address below unless "
 "you change it first."
 msgstr ""
+"Lädt hoch, sobald Sie eine Datei auswählen, und verlinkt auf die unten "
+"stehende Adresse, sofern Sie diese nicht vorher ändern."
 
 #: templates/portal/partials/campaign-upload-form.php:91
 msgid "Ad creative file"
@@ -9301,39 +9253,37 @@ msgstr "Werbemitteldatei"
 
 #. translators: %s: this placement's maximum file size, e.g. 150 KB.
 #: templates/portal/partials/campaign-upload-form.php:96
-#, fuzzy, php-format
+#, php-format
 msgid "Maximum file size: %s."
-msgstr "Maximale Dateigröße (KB)"
+msgstr "Maximale Dateigröße: %s."
 
 #: templates/portal/partials/campaign-upload-form.php:127
-#, fuzzy
 msgid "Uploading"
-msgstr "Hochgeladen"
+msgstr "Wird hochgeladen"
 
 #. translators: %s: required image dimensions, e.g. 728x90.
 #: templates/portal/partials/campaign-upload-form.php:132
 #, php-format
 msgid "Upload progress for %s"
-msgstr ""
+msgstr "Upload-Fortschritt für %s"
 
 #: templates/portal/partials/campaign-upload-form.php:135
-#, fuzzy
 msgid "Cancel upload"
-msgstr "Storniert"
+msgstr "Upload abbrechen"
 
 #: templates/portal/partials/campaign-upload-form.php:143
 msgid "Download template"
-msgstr ""
+msgstr "Vorlage herunterladen"
 
 #. translators: %s: required image dimensions, e.g. 728x90.
 #: templates/portal/partials/campaign-upload-form.php:147
 #, php-format
 msgid "for %s"
-msgstr ""
+msgstr "für %s"
 
 #: templates/portal/partials/campaign-upload-form.php:171
 msgid "Use a different link"
-msgstr ""
+msgstr "Andere Verknüpfung verwenden"
 
 #: templates/portal/partials/campaign-upload-form.php:176
 msgid ""
@@ -9378,29 +9328,26 @@ msgid "Share of rotation"
 msgstr "Rotationsanteil"
 
 #: templates/portal/partials/campaign-variant-destination.php:63
-#, fuzzy
 msgid "Destination URL for this ad"
-msgstr "Ziel für %s"
+msgstr "Ziel-URL für diese Anzeige"
 
 #: templates/portal/partials/campaign-variant-destination.php:84
 msgid "Save destination"
 msgstr "Speicherort"
 
 #: templates/portal/partials/campaign-variant-share.php:65
-#, fuzzy
 msgid "Share of this placement"
-msgstr "Platzierung erstellen"
+msgstr "Anteil dieser Platzierung"
 
 #. translators: %d: a share of one placement, e.g. 70.
 #: templates/portal/partials/campaign-variant-share.php:92
 #, php-format
 msgid "%d%%"
-msgstr ""
+msgstr "%d%%"
 
 #: templates/portal/partials/campaign-variant-share.php:106
-#, fuzzy
 msgid "Save"
-msgstr "Gespeichert."
+msgstr "Speichern"
 
 #. translators: %s: file names of ads that are not running, separated by commas.
 #: templates/portal/partials/campaign-variant-share.php:143
@@ -9408,7 +9355,8 @@ msgstr "Gespeichert."
 msgid "While %s is not running, this ad takes its share too."
 msgid_plural "While %s are not running, this ad takes their share too."
 msgstr[0] ""
-msgstr[1] ""
+"Während %s nicht läuft, erhält diese Anzeige ebenfalls ihren Anteil."
+msgstr[1] "Während %s nicht laufen, erhält diese Anzeige auch deren Anteil."
 
 #: templates/portal/partials/campaign-variant-status.php:58
 msgid "Resume this creative"
@@ -9446,36 +9394,34 @@ msgstr "Datumsangaben speichern"
 #: templates/portal/partials/delivery-card.php:64
 #, php-format
 msgid "Each day starts at %s your time."
-msgstr ""
+msgstr "Jeder Tag beginnt um %s Ihrer Zeit."
 
 #. translators: %s: midnight UTC as the viewer's local time, e.g. 5:00 PM.
 #: templates/portal/partials/delivery-card.php:65
 msgid "Each day runs midnight to midnight UTC."
-msgstr ""
+msgstr "Jeder Tag läuft von Mitternacht bis Mitternacht UTC."
 
 #. translators: %s: timezone identifier, e.g. America/Los_Angeles.
 #: templates/portal/partials/delivery-card.php:72
 #, php-format
 msgid "Each day follows this site's timezone (%s)."
-msgstr ""
+msgstr "Jeder Tag folgt der Zeitzone dieser Website (%s)."
 
 #: templates/portal/partials/delivery-card.php:93
-#, fuzzy
 msgid "View site days"
-msgstr "%s Tag"
+msgstr "Seitentage anzeigen"
 
 #: templates/portal/partials/delivery-card.php:110
 msgid "View UTC days"
-msgstr ""
+msgstr "UTC-Tage anzeigen"
 
 #: templates/portal/partials/delivery-card.php:117
 msgid "Choose a reporting window"
 msgstr "Wählen Sie einen Berichtszeitraum"
 
 #: templates/portal/partials/delivery-card.php:157
-#, fuzzy
 msgid "Custom"
-msgstr "Benutzerdefinierte Größe"
+msgstr "Benutzerdefiniert"
 
 #: templates/portal/partials/delivery-card.php:160
 msgid "From (UTC)"
@@ -9500,139 +9446,133 @@ msgstr "Impressionen und Klicks aus der nativen Auslieferung"
 
 #. translators: %s: a date and time in the viewer's zone, e.g. Sep 16, 5:00 PM.
 #: templates/portal/partials/delivery-card.php:226
-#, fuzzy, php-format
+#, php-format
 msgid "Figures since %s (your time) are still coming in."
-msgstr "Zahlen ab %s werden noch gezählt."
+msgstr "Die Zahlen seit %s (Ihre Zeit) werden noch erfasst."
 
 #. translators: %s: a UTC date, e.g. September 17.
 #: templates/portal/partials/delivery-card.php:231
-#, fuzzy, php-format
+#, php-format
 msgid "Figures from %s (UTC) onward are still coming in."
-msgstr "Zahlen ab %s werden noch gezählt."
+msgstr "Zahlen ab %s (UTC) werden noch erfasst."
 
 #: templates/portal/partials/destination-field.php:49
 #: templates/portal/partials/destination-field.php:81
 msgid "Link works"
-msgstr ""
+msgstr "Link funktioniert"
 
 #: templates/portal/partials/destination-field.php:51
 #: templates/portal/partials/destination-field.php:83
-#, fuzzy
 msgid "Could not be read"
-msgstr "Ihr Konto konnte nicht abgerufen werden."
+msgstr "Konnte nicht gelesen werden"
 
 #: templates/portal/partials/destination-field.php:52
 #: templates/portal/partials/destination-field.php:84
 msgid "The site returned an error"
-msgstr ""
+msgstr "Die Seite hat einen Fehler zurückgegeben."
 
 #: templates/portal/partials/destination-field.php:53
 #: templates/portal/partials/destination-field.php:85
 msgid "No answer"
-msgstr ""
+msgstr "Keine Antwort"
 
 #: templates/portal/partials/destination-field.php:54
-#, fuzzy
 msgid "Checking…"
-msgstr "Wird gespeichert…"
+msgstr "Prüfe…"
 
 #: templates/portal/partials/destination-field.php:55
 msgid "Could not check it"
-msgstr ""
+msgstr "Konnte nicht überprüft werden"
 
 #: templates/portal/partials/destination-field.php:87
 msgid "Valid link"
-msgstr ""
+msgstr "Gültiger Link"
 
 #: templates/portal/partials/destination-field.php:113
-#, fuzzy
 msgid "Check link"
-msgstr "Name speichern"
+msgstr "Link prüfen"
 
 #: templates/portal/partials/destination-field.php:141
-#, fuzzy
 msgid "Where it came from"
-msgstr "Es gibt ein Problem"
+msgstr "Herkunft"
 
 #: templates/portal/partials/destination-field.php:142
 msgid "How it was shown"
-msgstr ""
+msgstr "Wie es angezeigt wurde"
 
 #: templates/portal/partials/destination-field.php:143
-#, fuzzy
 msgid "Which campaign"
-msgstr "Kampagne bearbeiten"
+msgstr "Welche Kampagne"
 
 #: templates/portal/partials/destination-field.php:144
 msgid "Which ad, when you run more than one"
-msgstr ""
+msgstr "Welche Anzeige, wenn Sie mehrere ausliefern"
 
 #: templates/portal/partials/destination-field.php:145
 msgid "Keyword, if your team uses one"
-msgstr ""
+msgstr "Schlagwort, falls Ihr Team eines verwendet"
 
 #: templates/portal/partials/destination-field.php:168
 msgid "Add tracking tags"
-msgstr ""
+msgstr "Tracking-Tags hinzufügen"
 
 #. translators: %s: comma-separated parameter names, e.g. utm_source, utm_medium.
 #: templates/portal/partials/destination-field.php:173
 #, php-format
 msgid "Already on your link, so it was left alone: %s"
-msgstr ""
+msgstr "Bereits in Ihrem Link vorhanden, daher wurden sie nicht geändert: %s"
 
 #: templates/portal/partials/destination-field.php:175
 msgid ""
 "These tell your analytics where a visit came from. Filled in from this "
 "campaign — change them if your team uses different words."
 msgstr ""
+"Diese geben Ihrer Analyse an, woher ein Besuch stammt. Aus dieser Kampagne "
+"übernommen — ändern Sie sie, wenn Ihr Team andere Begriffe verwendet."
 
 #: templates/portal/partials/destination-field.php:184
-#, fuzzy
 msgid "More options"
-msgstr "Prüfaktionen"
+msgstr "Weitere Optionen"
 
 #: templates/portal/partials/destination-field.php:194
 msgid "Which ad"
-msgstr ""
+msgstr "Welche Anzeige"
 
 #: templates/portal/partials/destination-field.php:195
-#, fuzzy
 msgid "Which placement"
-msgstr "Platzierung bearbeiten"
+msgstr "Welche Platzierung"
 
 #: templates/portal/partials/destination-field.php:196
-#, fuzzy
 msgid "Campaign id"
-msgstr "Kampagne"
+msgstr "Kampagnen-ID"
 
 #: templates/portal/partials/destination-field.php:197
 msgid "Time of the click"
-msgstr ""
+msgstr "Klickzeitpunkt"
 
 #: templates/portal/partials/destination-field.php:198
 msgid "Cache buster"
-msgstr ""
+msgstr "Cache-Buster"
 
 #: templates/portal/partials/destination-field.php:199
-#, fuzzy
 msgid "Click id"
-msgstr "Klicks"
+msgstr "Klick-ID"
 
 #: templates/portal/partials/destination-field.php:202
 msgid ""
 "Add a value that is filled in when somebody clicks, so your reports name the "
 "ad that earned the visit."
 msgstr ""
+"Fügen Sie einen Wert hinzu, der ausgefüllt wird, wenn jemand klickt, damit "
+"Ihre Berichte die Anzeige benennen, die den Besuch eingebracht hat."
 
 #: templates/portal/partials/destination-field.php:221
 msgid "Add tags to link"
-msgstr ""
+msgstr "Tags zum Link hinzufügen"
 
 #: templates/portal/partials/rail.php:47
-#, fuzzy
 msgid "Advertising portal"
-msgstr "Werbungsberichte"
+msgstr "Werbeportal"
 
 #: templates/portal/partials/rail.php:62
 msgid "Acting for"
@@ -9650,9 +9590,8 @@ msgstr "Portal"
 #: templates/portal/screens/campaign.php:218
 #: templates/portal/screens/campaigns.php:107
 #: templates/portal/screens/dashboard.php:80
-#, fuzzy
 msgid "New campaign"
-msgstr "Kampagne verlängern"
+msgstr "Neue Kampagne"
 
 #: templates/portal/partials/report-preferences.php:24
 msgid "Report emails"
@@ -9723,43 +9662,40 @@ msgstr "Tägliche Impressionen, %1$s bis %2$s"
 #: templates/portal/partials/sparkline.php:69
 #, php-format
 msgid "%sk"
-msgstr ""
+msgstr "%s Tsd"
 
 #: templates/portal/partials/sparkline.php:80
-#, fuzzy
 msgid "Impressions per day"
-msgstr "Impressionen"
+msgstr "Impressionen pro Tag"
 
 #: templates/portal/partials/sparkline.php:82
 #: templates/portal/partials/sparkline.php:149
-#, fuzzy
 msgid "This period"
-msgstr "%s Pixel"
+msgstr "Dieser Zeitraum"
 
 #: templates/portal/partials/sparkline.php:84
-#, fuzzy
 msgid "Previous period"
-msgstr "%s%% ggü. Vorperiode"
+msgstr "Vorheriger Zeitraum"
 
 #: templates/portal/partials/sparkline.php:87
 msgid "Still being counted"
-msgstr ""
+msgstr "Wird noch gezählt"
 
 #. translators: 1: impressions count. 2: clicks count.
 #: templates/portal/partials/sparkline.php:129
-#, fuzzy, php-format
+#, php-format
 msgid "Impressions: %1$s · Clicks: %2$s"
-msgstr "Tägliche Impressionen, %1$s bis %2$s"
+msgstr "Impressionen: %1$s · Klicks: %2$s"
 
 #. translators: 1: the compared day, e.g. Fri, Sep 4. 2: its impressions and clicks.
 #: templates/portal/partials/sparkline.php:138
-#, fuzzy, php-format
+#, php-format
 msgid "Previous period, %1$s: %2$s"
-msgstr "%s%% ggü. Vorperiode"
+msgstr "Vorheriger Zeitraum, %1$s: %2$s"
 
 #: templates/portal/partials/sparkline.php:184
 msgid "Before"
-msgstr ""
+msgstr "Vor"
 
 #. translators: %d: number of days covered by the export.
 #: templates/portal/partials/sparkline.php:222
@@ -9805,9 +9741,8 @@ msgid "Your details"
 msgstr "Ihre Angaben"
 
 #: templates/portal/screens/account.php:82
-#, fuzzy
 msgid "How your name appears to your team and the review team."
-msgstr "Ihre Notizen für das Prüfungsteam"
+msgstr "So erscheint Ihr Name Ihrem Team und dem Prüfungsteam."
 
 #: templates/portal/screens/account.php:89
 msgid "Name to display"
@@ -9834,6 +9769,8 @@ msgstr "Anmelden"
 #: templates/portal/screens/account.php:135
 msgid "The address you sign in with and where we send notices."
 msgstr ""
+"Die Adresse, mit der Sie sich anmelden und an die wir Benachrichtigungen "
+"senden."
 
 #: templates/portal/screens/account.php:139
 #: templates/portal/screens/organization.php:101
@@ -9868,14 +9805,12 @@ msgid "Send confirmation link"
 msgstr "Bestätigungslink senden"
 
 #: templates/portal/screens/account.php:196
-#, fuzzy
 msgid ""
 "We email a one-time link to the new address. Your current address stays "
 "active until you confirm it while signed in."
 msgstr ""
-"Wir senden einen einmaligen Bestätigungslink an die neue Adresse. Sie müssen "
-"angemeldet sein, um den Vorgang abzuschließen, und Ihre aktuelle Adresse "
-"bleibt bis dahin aktiv."
+"Wir senden per E-Mail einen Einmal-Link an die neue Adresse. Ihre aktuelle "
+"Adresse bleibt aktiv, bis Sie sie im angemeldeten Zustand bestätigen."
 
 #: templates/portal/screens/account.php:207
 #: templates/portal/screens/login.php:56
@@ -9883,20 +9818,18 @@ msgid "Password"
 msgstr "Passwort"
 
 #: templates/portal/screens/account.php:208
-#, fuzzy
 msgid "We email you a link to set a new one. It works once."
 msgstr ""
-"Wir senden Ihnen per E-Mail einen Link zum Festlegen eines neuen Passworts. "
-"Der Link kann nur einmal verwendet werden."
+"Wir senden Ihnen per E-Mail einen Link, um einen neuen zu setzen. Er "
+"funktioniert nur einmal."
 
 #: templates/portal/screens/account.php:214
-#, fuzzy
 msgid "Email me a reset link"
-msgstr "Senden Sie mir einen Link zum Zurücksetzen des Passworts"
+msgstr "Senden Sie mir einen Reset-Link per E-Mail"
 
 #: templates/portal/screens/account.php:221
 msgid "Your profile"
-msgstr ""
+msgstr "Ihr Profil"
 
 #: templates/portal/screens/account.php:232
 #: templates/portal/screens/organization.php:102
@@ -9922,20 +9855,18 @@ msgstr "Brotkrumen"
 
 #. translators: %s: the value before the change.
 #: templates/portal/screens/campaign.php:269
-#, fuzzy
 msgid "New name added to your changes."
-msgstr "Änderungen ablehnen"
+msgstr "Neuer Name zu Ihren Änderungen hinzugefügt."
 
 #: templates/portal/screens/campaign.php:286
-#, fuzzy
 msgid "All changes saved"
-msgstr "Paket gespeichert."
+msgstr "Alle Änderungen gespeichert"
 
 #. translators: %s: when the campaign was submitted, e.g. Sep 13 · 10:42.
 #: templates/portal/screens/campaign.php:292
-#, fuzzy, php-format
+#, php-format
 msgid "Submitted %s"
-msgstr "Eingereicht"
+msgstr "Eingereicht am %s"
 
 #: templates/portal/screens/campaign.php:312
 msgid "Campaign creation progress"
@@ -9970,16 +9901,16 @@ msgstr "Diese Kampagne beibehalten"
 
 #: templates/portal/screens/campaign.php:406
 msgid "Campaign created. Choose a package and when it should run."
-msgstr ""
+msgstr "Kampagne erstellt. Wählen Sie ein Paket und wann sie laufen soll."
 
 #: templates/portal/screens/campaign.php:407
-#, fuzzy
 msgid "Campaign copied. Choose new dates to continue."
-msgstr "Kampagne kopiert. Wählen Sie neue Daten aus, bevor Sie einreichen."
+msgstr "Kampagne kopiert. Wählen Sie neue Daten, um fortzufahren."
 
 #: templates/portal/screens/campaign.php:408
 msgid "Your ads are in. Check everything below, then submit."
 msgstr ""
+"Ihre Anzeigen sind eingegangen. Prüfen Sie alles unten, und senden Sie es ab."
 
 #: templates/portal/screens/campaign.php:410
 msgid "Campaign submitted. It is now in the review queue."
@@ -10015,7 +9946,7 @@ msgstr ""
 
 #: templates/portal/screens/campaign.php:415
 msgid "Saved. Now add an ad for each size."
-msgstr ""
+msgstr "Gespeichert. Fügen Sie jetzt für jede Größe eine Anzeige hinzu."
 
 #: templates/portal/screens/campaign.php:426
 msgid "Creative uploaded and stored privately."
@@ -10070,9 +10001,8 @@ msgstr ""
 "deren Audit-Verlauf als Bearbeitung durch das Personal."
 
 #: templates/portal/screens/campaign.php:605
-#, fuzzy
 msgid "Delivery"
-msgstr "Auslieferungsrichtlinie"
+msgstr "Auslieferung"
 
 #: templates/portal/screens/campaign.php:651
 msgid "No creatives yet"
@@ -10097,9 +10027,8 @@ msgstr ""
 "allem, was sie ausgeliefert hat."
 
 #: templates/portal/screens/campaigns.php:75
-#, fuzzy
 msgid "Every campaign, and where each one has got to."
-msgstr "Ihre Kampagnen und der Stand jeder einzelnen."
+msgstr "Jede Kampagne und wo sie gerade steht."
 
 #. translators: %s: the slice being shown, e.g. Needs your attention.
 #: templates/portal/screens/campaigns.php:91
@@ -10113,91 +10042,82 @@ msgid "Show all campaigns"
 msgstr "Alle Kampagnen anzeigen"
 
 #: templates/portal/screens/campaigns.php:123
-#, fuzzy
 msgid "All"
-msgstr "Zulässig"
+msgstr "Alle"
 
 #: templates/portal/screens/campaigns.php:137
-#, fuzzy
 msgid "Filter campaigns"
-msgstr "Kampagne löschen"
+msgstr "Kampagnen filtern"
 
 #: templates/portal/screens/campaigns.php:169
-#, fuzzy
 msgid "Search campaigns by name"
-msgstr "Diese Kampagne neu starten"
+msgstr "Kampagnen nach Name suchen"
 
 #: templates/portal/screens/campaigns.php:170
-#, fuzzy
 msgid "Search campaigns"
-msgstr "Diese Kampagne neu starten"
+msgstr "Kampagnen suchen"
 
 #: templates/portal/screens/campaigns.php:171
 msgid "Search"
-msgstr ""
+msgstr "Suche"
 
 #. translators: 1: number of campaigns found. 2: the words searched for.
 #: templates/portal/screens/campaigns.php:180
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s campaign named like “%2$s”."
 msgid_plural "%1$s campaigns named like “%2$s”."
-msgstr[0] "[%1$s] Neue Kampagne eingereicht: %2$s"
-msgstr[1] "[%1$s] Neue Kampagne eingereicht: %2$s"
+msgstr[0] "%1$s Kampagne mit Namen wie „%2$s“."
+msgstr[1] "%1$s Kampagnen mit Namen wie „%2$s“."
 
 #: templates/portal/screens/campaigns.php:185
 msgid "Clear search"
-msgstr ""
+msgstr "Suche löschen"
 
 #: templates/portal/screens/campaigns.php:199
-#, fuzzy
 msgid "No campaigns match"
-msgstr "Noch keine Kampagnen"
+msgstr "Keine passenden Kampagnen"
 
 #: templates/portal/screens/campaigns.php:224
-#, fuzzy
 msgid "Show more campaigns"
-msgstr "Alle Kampagnen anzeigen"
+msgstr "Weitere Kampagnen anzeigen"
 
 #: templates/portal/screens/campaigns.php:225
-#, fuzzy
 msgid "Loading more campaigns…"
-msgstr "Wechseln Sie zu Ihren Kampagnen"
+msgstr "Weitere Kampagnen werden geladen…"
 
 #: templates/portal/screens/campaigns.php:226
-#, fuzzy
 msgid "More campaigns could not be loaded. Try again, or use the page links."
 msgstr ""
-"Platzierungen konnten nicht geladen werden. Versuchen Sie es nach dem "
-"Aktualisieren des Editors erneut."
+"Weitere Kampagnen konnten nicht geladen werden. Versuchen Sie es erneut oder "
+"verwenden Sie die Seitenlinks."
 
 #. translators: 1: first campaign shown. 2: last campaign shown. 3: campaigns in this view.
 #: templates/portal/screens/campaigns.php:227
 #: templates/portal/screens/campaigns.php:235
-#, fuzzy, php-format
+#, php-format
 msgid "Showing %1$s–%2$s of %3$s"
-msgstr "Seite %1$s von %2$s"
+msgstr "Zeige %1$s–%2$s von %3$s"
 
 #. translators: 1: campaigns just added. 2: campaigns now shown. 3: campaigns in this view.
 #: templates/portal/screens/campaigns.php:228
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s more campaigns loaded. Showing %2$s of %3$s."
-msgstr "[%1$s] Kampagne endet bald: %2$s"
+msgstr "%1$s weitere Kampagnen geladen. %2$s von %3$s werden angezeigt."
 
 #. translators: %s: number of campaigns shown.
 #: templates/portal/screens/campaigns.php:229
-#, fuzzy, php-format
+#, php-format
 msgid "All %s campaigns shown."
-msgstr "Alle Kampagnen"
+msgstr "Alle %s Kampagnen angezeigt."
 
 #: templates/portal/screens/campaigns.php:243
-#, fuzzy
 msgid "Campaign pages"
-msgstr "Kampagnenname"
+msgstr "Kampagnenseiten"
 
 #: templates/portal/screens/campaigns.php:263
-#, fuzzy
 msgid "Delivery figures are all-time, from native delivery."
-msgstr "Impressionen und Klicks aus der nativen Auslieferung"
+msgstr ""
+"Die Auslieferungszahlen sind gesamt und stammen aus der nativen Auslieferung."
 
 #: templates/portal/screens/confirm-email.php:59
 msgid ""
@@ -10233,17 +10153,15 @@ msgstr "E-Mail-Änderung bestätigen"
 
 #: templates/portal/screens/dashboard.php:46
 msgid "Live or paused"
-msgstr ""
+msgstr "Aktiv oder pausiert"
 
 #: templates/portal/screens/dashboard.php:47
-#, fuzzy
 msgid "With the review team"
-msgstr "Prüfteam fragen"
+msgstr "Mit dem Prüfteam"
 
 #: templates/portal/screens/dashboard.php:56
-#, fuzzy
 msgid "Overview"
-msgstr "Prüfung"
+msgstr "Übersicht"
 
 #. translators: %s: the advertiser's display name.
 #: templates/portal/screens/dashboard.php:61
@@ -10261,7 +10179,7 @@ msgstr "Ihre Kampagnen und wie sie ausgeliefert werden."
 
 #: templates/portal/screens/dashboard.php:113
 msgid "Since you joined"
-msgstr ""
+msgstr "Seit Ihrem Beitritt"
 
 #: templates/portal/screens/dashboard.php:120
 msgid "Native delivery"
@@ -10272,26 +10190,24 @@ msgid "Your campaigns"
 msgstr "Ihre Kampagnen"
 
 #: templates/portal/screens/dashboard.php:142
-#, fuzzy
 msgid "View all"
-msgstr "sichtbar"
+msgstr "Alle anzeigen"
 
 #. translators: %s: number of further campaigns needing attention.
 #: templates/portal/screens/dashboard.php:175
-#, fuzzy, php-format
+#, php-format
 msgid "And %s more"
 msgid_plural "And %s more"
-msgstr[0] "und %s weitere warten"
-msgstr[1] "und %s weitere warten"
+msgstr[0] "Und %s weitere"
+msgstr[1] "Und %s weitere"
 
 #: templates/portal/screens/dashboard.php:187
-#, fuzzy
 msgid "Start a campaign"
-msgstr "Diese Kampagne neu starten"
+msgstr "Kampagne starten"
 
 #: templates/portal/screens/dashboard.php:188
 msgid "Pick a package. Dates and ads come next."
-msgstr ""
+msgstr "Wählen Sie ein Paket. Termine und Anzeigen folgen."
 
 #: templates/portal/screens/dashboard.php:188
 msgid "Browse inventory and check dates"
@@ -10313,47 +10229,44 @@ msgid "Back to sign in"
 msgstr "Zurück zur Anmeldung"
 
 #: templates/portal/screens/help.php:28
-#, fuzzy
 msgid "The package sets the price and where your ads appear."
 msgstr ""
-"Wählen Sie ein Paket. Damit werden der Preis und die Platzierung Ihrer "
-"Anzeige festgelegt."
+"Das Paket legt den Preis und die Position fest, an der Ihre Anzeigen "
+"erscheinen."
 
 #: templates/portal/screens/help.php:29
 msgid "One file per size. They all link to one address unless you change one."
 msgstr ""
+"Eine Datei pro Größe. Alle verlinken auf dieselbe Adresse, es sei denn, Sie "
+"ändern eine."
 
 #: templates/portal/screens/help.php:30
-#, fuzzy
 msgid "Check everything on one page, then send it to the review team."
-msgstr "Diese Änderungen sind bereits beim Prüfungsteam."
+msgstr ""
+"Prüfen Sie alles auf einer Seite und senden Sie es anschließend an das "
+"Prüfungsteam."
 
 #: templates/portal/screens/help.php:31
-#, fuzzy
 msgid "The team checks the artwork, the links and the dates."
-msgstr ""
-"Reichen Sie es ein. Das Prüfungsteam prüft das Werbemittel, die Links und "
-"die Daten."
+msgstr "Das Team prüft das Werbemittel, die Links und die Daten."
 
 #: templates/portal/screens/help.php:32
-#, fuzzy
 msgid "Once approved it starts by itself on your start date."
 msgstr ""
-"Sobald sie genehmigt wurde, startet sie automatisch an Ihrem Startdatum und "
-"endet an Ihrem Enddatum."
+"Sobald sie genehmigt wurde, startet sie automatisch an Ihrem Startdatum."
 
 #: templates/portal/screens/help.php:33
 msgid "Live, then complete"
-msgstr ""
+msgstr "Live, dann abgeschlossen"
 
 #: templates/portal/screens/help.php:33
 msgid "It stops on its end date. Run it again from your campaign list."
 msgstr ""
+"Sie endet am Enddatum. Starten Sie sie erneut aus Ihrer Kampagnenliste."
 
 #: templates/portal/screens/help.php:39
-#, fuzzy
 msgid "Support"
-msgstr "Support-E-Mail"
+msgstr "Hilfe"
 
 #: templates/portal/screens/help.php:41
 msgid "How advertising here works, and what your artwork needs to be."
@@ -10371,15 +10284,14 @@ msgstr "So läuft eine Kampagne ab"
 
 #: templates/portal/screens/help.php:53
 msgid "Three steps from you, then the review team takes it from there."
-msgstr ""
+msgstr "Drei Schritte von Ihnen, dann übernimmt das Prüfungsteam."
 
 #: templates/portal/screens/help.php:73
-#, fuzzy
 msgid ""
 "We email you when changes are requested, and when your campaign is approved, "
 "starts and finishes."
 msgstr ""
-"Wir senden Ihnen eine E-Mail, wenn das Prüfteam Änderungen anfordert und "
+"Wir benachrichtigen Sie per E-Mail, wenn Änderungen angefordert werden und "
 "wenn Ihre Kampagne genehmigt wird, startet und endet."
 
 #: templates/portal/screens/help.php:78
@@ -10387,48 +10299,42 @@ msgid "What your artwork needs"
 msgstr "Was Ihr Werbemittel benötigt"
 
 #: templates/portal/screens/help.php:79
-#, fuzzy
 msgid "Each ad must be exactly the size of its placement."
-msgstr ""
-"Das Werbemittel muss der erforderlichen Pixelgröße dieser Platzierung "
-"entsprechen."
+msgstr "Jedes Werbemittel muss exakt die Größe seiner Platzierung haben."
 
 #: templates/portal/screens/help.php:84
 msgid "Formats"
-msgstr ""
+msgstr "Formate"
 
 #: templates/portal/screens/help.php:86
 msgid "Images only"
-msgstr ""
+msgstr "Nur Bilder"
 
 #: templates/portal/screens/help.php:89
-#, fuzzy
 msgid "Dimensions"
-msgstr "Impressionen"
+msgstr "Abmessungen"
 
 #: templates/portal/screens/help.php:90
 msgid "Exact pixel size"
-msgstr ""
+msgstr "Exakte Pixelgröße"
 
 #: templates/portal/screens/help.php:91
 msgid "Checked as you upload"
-msgstr ""
+msgstr "Beim Hochladen geprüft"
 
 #: templates/portal/screens/help.php:94
-#, fuzzy
 msgid "File size"
-msgstr "Erforderliche Größe"
+msgstr "Dateigröße"
 
 #. translators: %s: the largest file any placement accepts, e.g. 2 MB.
 #: templates/portal/screens/help.php:99
 #, php-format
 msgid "Up to %s"
-msgstr ""
+msgstr "Bis zu %s"
 
 #: templates/portal/screens/help.php:104
-#, fuzzy
 msgid "Most placements ask for less"
-msgstr "Keine aktiven Platzierungen zur Prognose."
+msgstr "Die meisten Platzierungen verlangen weniger"
 
 #: templates/portal/screens/help.php:109
 msgid "Artwork requirements table"
@@ -10440,7 +10346,7 @@ msgstr "Größte Datei"
 
 #: templates/portal/screens/help.php:116 templates/portal/screens/help.php:129
 msgid "Template"
-msgstr ""
+msgstr "Vorlage"
 
 #: templates/portal/screens/help.php:142
 msgid "What each status means"
@@ -10448,7 +10354,7 @@ msgstr "Bedeutung jedes Status"
 
 #: templates/portal/screens/help.php:143
 msgid "The label on every campaign, and what it asks of you."
-msgstr ""
+msgstr "Das Label auf jeder Kampagne und was es von Ihnen verlangt."
 
 #: templates/portal/screens/help.php:166
 msgid "Still stuck?"
@@ -10587,18 +10493,19 @@ msgid "People"
 msgstr "Personen"
 
 #: templates/portal/screens/organization.php:83
-#, fuzzy
 msgid ""
 "Everyone here can create, edit and submit this organization’s campaigns."
-msgstr "Wer kann an den Kampagnen dieser Organisation arbeiten."
+msgstr ""
+"Alle hier können Kampagnen dieser Organisation erstellen, bearbeiten und "
+"einreichen."
 
 #. translators: %s: number of people in the organization.
 #: templates/portal/screens/organization.php:89
-#, fuzzy, php-format
+#, php-format
 msgid "%s person"
 msgid_plural "%s people"
-msgstr[0] "%s Pixel"
-msgstr[1] "%s Pixel"
+msgstr[0] "%s Person"
+msgstr[1] "%s Personen"
 
 #: templates/portal/screens/organization.php:96
 msgid "Organization members table"
@@ -10609,18 +10516,17 @@ msgid "Pending access"
 msgstr "Ausstehender Zugriff"
 
 #: templates/portal/screens/organization.php:174
-#, fuzzy
 msgid ""
 "Name matches are suggestions only. Check the email before granting access."
 msgstr ""
-"Namensübereinstimmungen sind lediglich Vorschläge. Prüfen Sie die E-Mail, "
-"bevor Sie den Zugriff gewähren."
+"Namensübereinstimmungen sind nur Vorschläge. Prüfen Sie die E-Mail, bevor "
+"Sie Zugriff gewähren."
 
 #. translators: %s: number of pending requests and invitations.
 #: templates/portal/screens/organization.php:180
-#, fuzzy, php-format
+#, php-format
 msgid "%s waiting"
-msgstr "und %s weitere warten"
+msgstr "%s wartend"
 
 #: templates/portal/screens/organization.php:187
 msgid "Pending invitations table"
@@ -10636,33 +10542,31 @@ msgstr "Läuft ab"
 
 #: templates/portal/screens/organization.php:212
 msgid "Asked to join"
-msgstr ""
+msgstr "Zur Teilnahme aufgefordert"
 
 #. translators: %s: the name of a member of this organization the requester resembles.
 #: templates/portal/screens/organization.php:216
 #, php-format
 msgid "Asked to join · matches the name “%s”"
-msgstr ""
+msgstr "Um Beitritt gebeten · entspricht dem Namen „%s“"
 
 #: templates/portal/screens/organization.php:221
-#, fuzzy
 msgid "Invited by you"
-msgstr "Person einladen"
+msgstr "Von Ihnen eingeladen"
 
 #: templates/portal/screens/organization.php:223
-#, fuzzy
 msgid "Invited by the site team"
-msgstr "Prüfteam fragen"
+msgstr "Vom Website-Team eingeladen"
 
 #. translators: %s: the name of the member who sent the invitation.
 #: templates/portal/screens/organization.php:228
-#, fuzzy, php-format
+#, php-format
 msgid "Invited by %s"
-msgstr "Person einladen"
+msgstr "Eingeladen von %s"
 
 #: templates/portal/screens/organization.php:233
 msgid "Invited"
-msgstr ""
+msgstr "Eingeladen"
 
 #: templates/portal/screens/organization.php:240
 msgid "Access request"
@@ -10681,14 +10585,12 @@ msgid "Deny"
 msgstr "Ablehnen"
 
 #: templates/portal/screens/organization.php:280
-#, fuzzy
 msgid ""
 "Only the owner can rename the organization, invite people, approve requests, "
 "remove members, or transfer ownership."
 msgstr ""
-"Nur der Inhaber der Organisation kann die Organisation umbenennen, Personen "
-"einladen, Anfragen genehmigen, Mitglieder entfernen oder die "
-"Eigentümerschaft übertragen."
+"Nur der Inhaber kann die Organisation umbenennen, Personen einladen, "
+"Anfragen genehmigen, Mitglieder entfernen oder die Inhaberschaft übertragen."
 
 #: templates/portal/screens/organization.php:287
 msgid "Summary"
@@ -10699,14 +10601,12 @@ msgid "Invite a person"
 msgstr "Person einladen"
 
 #: templates/portal/screens/organization.php:309
-#, fuzzy
 msgid ""
 "A single-use invitation that expires after three days. They join only once "
 "they accept it."
 msgstr ""
-"Wir senden Ihnen per E-Mail eine einmalige Einladung, die nach drei Tagen "
-"abläuft. Die Mitgliedschaft wird erst gewährt, nachdem der Empfänger sie "
-"abgeschlossen hat."
+"Eine einmalige Einladung, die nach drei Tagen abläuft. Die Teilnahme erfolgt "
+"erst nach Annahme."
 
 #: templates/portal/screens/organization.php:333
 msgid "Display name"
@@ -10716,6 +10616,8 @@ msgstr "Anzeigename"
 msgid ""
 "Stored in uppercase. A name another organization already uses is refused."
 msgstr ""
+"Wird in Großbuchstaben gespeichert. Ein Name, der von einer anderen "
+"Organisation bereits verwendet wird, wird abgelehnt."
 
 #: templates/portal/screens/placeholder.php:15
 msgid "This part of the portal is not ready yet."
