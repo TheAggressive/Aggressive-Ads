@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T19:46:25+00:00\n"
+"POT-Creation-Date: 2026-12-06T20:17:33+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1578,7 +1578,7 @@ msgstr "Kein Grund wurde erfasst"
 #: inc/Workflow/class-campaign-state-machine.php:245
 #: inc/Workflow/class-campaign-state-machine.php:263
 #: inc/Workflow/class-creative-copies.php:83
-#: inc/Workflow/class-creative-manager.php:758
+#: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-review-actions.php:62
 msgid "You do not have permission to do that."
@@ -5389,7 +5389,7 @@ msgstr "Eigene Laufdaten hinzufügen"
 #: inc/Workflow/class-creative-change-manager.php:162
 #: inc/Workflow/class-creative-change-manager.php:495
 #: inc/Workflow/class-creative-manager.php:145
-#: inc/Workflow/class-creative-manager.php:593
+#: inc/Workflow/class-creative-manager.php:590
 msgid "Enter the destination URL for this creative."
 msgstr "Geben Sie die Ziel-URL für dieses Werbemittel ein."
 
@@ -5397,7 +5397,7 @@ msgstr "Geben Sie die Ziel-URL für dieses Werbemittel ein."
 #: inc/Workflow/class-creative-change-manager.php:166
 #: inc/Workflow/class-creative-change-manager.php:499
 #: inc/Workflow/class-creative-manager.php:149
-#: inc/Workflow/class-creative-manager.php:597
+#: inc/Workflow/class-creative-manager.php:594
 msgid ""
 "Enter a valid http or https destination URL without embedded credentials."
 msgstr ""
@@ -5431,17 +5431,17 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:316
 #: inc/Portal/class-creative-feedback.php:340
 #: inc/Portal/class-creative-feedback.php:349
-#: inc/Workflow/class-creative-manager.php:414
-#: inc/Workflow/class-creative-manager.php:420
-#: inc/Workflow/class-creative-manager.php:566
-#: inc/Workflow/class-creative-manager.php:572
+#: inc/Workflow/class-creative-manager.php:436
+#: inc/Workflow/class-creative-manager.php:442
+#: inc/Workflow/class-creative-manager.php:563
+#: inc/Workflow/class-creative-manager.php:569
 #: inc/Workflow/class-share-editor.php:69
 #: inc/Workflow/class-share-editor.php:75
 msgid "You do not have permission to change that creative."
 msgstr "Sie haben keine Berechtigung, dieses Werbemittel zu ändern."
 
 #: inc/Portal/class-creative-feedback.php:272
-#: inc/Workflow/class-creative-manager.php:433
+#: inc/Workflow/class-creative-manager.php:455
 msgid ""
 "This ad has already been approved, so new artwork is submitted as an update "
 "for review rather than swapped in here."
@@ -5450,15 +5450,15 @@ msgstr ""
 "Update zur Prüfung eingereicht, anstatt hier ausgetauscht zu werden."
 
 #: inc/Portal/class-creative-feedback.php:273
-#: inc/Workflow/class-creative-manager.php:503
-#: inc/Workflow/class-creative-manager.php:610
+#: inc/Workflow/class-creative-manager.php:500
+#: inc/Workflow/class-creative-manager.php:607
 msgid "The new artwork could not be saved. Please try again."
 msgstr ""
 "Das neue Werbemittel konnte nicht gespeichert werden. Bitte versuchen Sie es "
 "erneut."
 
 #: inc/Portal/class-creative-feedback.php:274
-#: inc/Workflow/class-creative-manager.php:584
+#: inc/Workflow/class-creative-manager.php:581
 msgid ""
 "This ad has already been approved, so its destination is changed by "
 "requesting an update rather than edited here."
@@ -5568,10 +5568,10 @@ msgstr "Diese Platzierung ist für diese Kampagne nicht verfügbar."
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
 #: inc/Workflow/class-campaign-editor.php:362
-#: inc/Workflow/class-creative-manager.php:427
-#: inc/Workflow/class-creative-manager.php:578
-#: inc/Workflow/class-creative-manager.php:657
-#: inc/Workflow/class-creative-manager.php:762
+#: inc/Workflow/class-creative-manager.php:449
+#: inc/Workflow/class-creative-manager.php:575
+#: inc/Workflow/class-creative-manager.php:654
+#: inc/Workflow/class-creative-manager.php:759
 #: inc/Workflow/class-line-item-editor.php:73
 #: inc/Workflow/class-share-editor.php:81
 msgid "This campaign cannot be changed right now."
@@ -5589,27 +5589,27 @@ msgstr ""
 "Sie haben keine Berechtigung, Werbemittel für diese Kampagne hochzuladen."
 
 #: inc/Portal/class-creative-feedback.php:315
-#: inc/Workflow/class-creative-manager.php:645
-#: inc/Workflow/class-creative-manager.php:651
+#: inc/Workflow/class-creative-manager.php:642
+#: inc/Workflow/class-creative-manager.php:648
 msgid "You do not have permission to remove that creative."
 msgstr "Sie haben keine Berechtigung, dieses Werbemittel zu entfernen."
 
 #: inc/Portal/class-creative-feedback.php:317
-#: inc/Workflow/class-creative-manager.php:661
+#: inc/Workflow/class-creative-manager.php:658
 msgid "A published creative cannot be removed from this draft workflow."
 msgstr ""
 "Ein veröffentlichtes Werbemittel kann nicht aus diesem Entwurfsworkflow "
 "entfernt werden."
 
 #: inc/Portal/class-creative-feedback.php:318
-#: inc/Workflow/class-creative-manager.php:671
-#: inc/Workflow/class-creative-manager.php:680
+#: inc/Workflow/class-creative-manager.php:668
+#: inc/Workflow/class-creative-manager.php:677
 msgid "The creative could not be removed. Please try again."
 msgstr ""
 "Das Werbemittel konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
 
 #: inc/Portal/class-creative-feedback.php:319
-#: inc/Workflow/class-creative-manager.php:677
+#: inc/Workflow/class-creative-manager.php:674
 msgid ""
 "The creative record and file could not be reconciled. Please contact an "
 "administrator."
@@ -5619,8 +5619,8 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:320
 #: inc/Portal/class-creative-feedback.php:361
-#: inc/Workflow/class-creative-manager.php:232
-#: inc/Workflow/class-creative-manager.php:277
+#: inc/Workflow/class-creative-manager.php:209
+#: inc/Workflow/class-creative-manager.php:254
 #: inc/Workflow/class-image-handler.php:139
 msgid "The creative could not be saved. Please try again."
 msgstr ""
@@ -6195,10 +6195,10 @@ msgid "The account could not be created."
 msgstr "Das Konto konnte nicht erstellt werden."
 
 #: inc/REST/class-beacon-controller.php:108
-#: inc/REST/class-conversions-controller.php:143
+#: inc/REST/class-conversions-controller.php:155
 #: inc/REST/class-decisions-controller.php:130
 #: inc/REST/class-fill-controller.php:162
-#: inc/REST/class-server-conversions-controller.php:155
+#: inc/REST/class-server-conversions-controller.php:130
 msgid "Native delivery is off."
 msgstr "Die Native-Auslieferung ist deaktiviert."
 
@@ -6248,8 +6248,8 @@ msgid "You do not have permission to manage conversion credentials."
 msgstr ""
 "Sie haben keine Berechtigung, Zugangsdaten für Conversions zu verwalten."
 
-#: inc/REST/class-conversions-controller.php:248
-#: inc/REST/class-server-conversions-controller.php:339
+#: inc/REST/class-conversions-controller.php:260
+#: inc/REST/class-server-conversions-controller.php:314
 msgid "That conversion could not be recorded."
 msgstr "Diese Conversion konnte nicht erfasst werden."
 
@@ -6412,11 +6412,11 @@ msgstr "Diese Änderung konnte nicht vorgenommen werden."
 msgid "That campaign could not be found."
 msgstr "Diese Kampagne konnte nicht gefunden werden."
 
-#: inc/REST/class-server-conversions-controller.php:267
+#: inc/REST/class-server-conversions-controller.php:242
 msgid "State value_micros and currency together, or neither."
 msgstr "Geben Sie value_micros und currency zusammen an oder keines davon."
 
-#: inc/REST/class-server-conversions-controller.php:322
+#: inc/REST/class-server-conversions-controller.php:297
 msgid "That credential is not usable."
 msgstr "Diese Zugangsdaten sind nicht verwendbar."
 
@@ -6692,12 +6692,12 @@ msgid "The upload could not be saved. Please try again."
 msgstr ""
 "Der Upload konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
 
-#: inc/Update/class-package-verifier.php:175
+#: inc/Update/class-package-verifier.php:172
 msgid "Aggressive Ads update is missing a valid signed SHA-256 checksum."
 msgstr ""
 "Für das Update Aggressive Ads fehlt eine gültige signierte SHA-256-Prüfsumme."
 
-#: inc/Update/class-package-verifier.php:194
+#: inc/Update/class-package-verifier.php:191
 msgid "Aggressive Ads update failed integrity verification."
 msgstr "Aggressive Ads Update fehlgeschlagen: Integritätsprüfung."
 
@@ -7300,30 +7300,29 @@ msgstr ""
 "Entfernen Sie eines, bevor Sie ein weiteres hochladen."
 
 #. translators: 1: uploaded dimensions. 2: required dimensions.
-#: inc/Workflow/class-creative-manager.php:177
-#: inc/Workflow/class-creative-manager.php:467
+#: inc/Workflow/class-creative-manager.php:368
 #, php-format
 msgid "Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again."
 msgstr ""
 "Hochgeladen: %1$s. Erforderlich: %2$s. Passen Sie die Größe des Werbemittels "
 "an und versuchen Sie es erneut."
 
-#: inc/Workflow/class-creative-manager.php:381
+#: inc/Workflow/class-creative-manager.php:403
 #: inc/Workflow/class-placement-slot.php:351
 msgid "Advertisement"
 msgstr "Anzeige"
 
 #. translators: %s: destination website hostname.
-#: inc/Workflow/class-creative-manager.php:384
+#: inc/Workflow/class-creative-manager.php:406
 #, php-format
 msgid "Advertisement linking to %s"
 msgstr "Anzeige mit Link zu %s"
 
-#: inc/Workflow/class-creative-manager.php:766
+#: inc/Workflow/class-creative-manager.php:763
 msgid "That placement is not available."
 msgstr "Diese Platzierung ist nicht verfügbar."
 
-#: inc/Workflow/class-creative-manager.php:770
+#: inc/Workflow/class-creative-manager.php:767
 msgid "That placement is not part of this campaign."
 msgstr "Diese Platzierung ist nicht Teil dieser Kampagne."
 

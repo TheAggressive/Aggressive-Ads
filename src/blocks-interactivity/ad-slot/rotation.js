@@ -66,11 +66,6 @@ export const rotationCap = ( requested ) => {
 };
 
 /**
- * The media query under which a slot does not rotate at all.
- */
-export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-/**
  * Whether the visitor has asked for less motion.
  *
  * Read on every tick rather than once, so changing the setting with the page
@@ -79,7 +74,9 @@ export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
  * @return {boolean} Whether motion is reduced.
  */
 export const prefersReducedMotion = () =>
-	Boolean( window.matchMedia?.( REDUCED_MOTION ).matches );
+	Boolean(
+		window.matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches
+	);
 
 /**
  * Whether a visitor is watching a video the slot is showing.

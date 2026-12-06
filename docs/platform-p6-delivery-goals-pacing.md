@@ -32,7 +32,7 @@ Serving paths evaluate pacing in constant time without executing `COUNT(*)` over
 - **Pacing domain rules (`Pacing_Rules`)**: Pure domain evaluation of goal progress, lifetime/daily caps, and `EVEN`/`ASAP` schedule velocity;
 - **Pacing exclusion taxonomy**: `PACING_DAILY_CAP_REACHED`, `PACING_LIFETIME_CAP_REACHED`, `PACING_BEHIND_PACE`, `PACING_THROTTLED`, `PACING_STAGE_ERROR`, and `PACING_UNAVAILABLE`;
 - **In-memory and bounded counter abstractions**: Pure testable contract avoiding SQL aggregation during fill decisions; and
-- **Comprehensive unit test suites**: Proving cap enforcement, even distribution curves, and zero side-effects on other pipeline stages.
+- **Unit tests**: cap enforcement, even distribution curves, and no side effects on other pipeline stages.
 
 **This phase does not own:**
 

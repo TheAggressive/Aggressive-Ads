@@ -38,7 +38,7 @@ export const captionLabel = ( code ) => {
 			type: 'language',
 		} ).of( code );
 
-		return name && name !== code ? name : code;
+		return name || code;
 	} catch {
 		return code;
 	}
