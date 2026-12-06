@@ -115,35 +115,29 @@ final class Line_Item_Repository {
 		try {
 			// The unique (campaign_id, default_key) key turns concurrent lazy
 			// creation into one winner and one harmless duplicate-key refusal.
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom-table persistence with an explicit format list.
+			$row = array_merge(
+				array(
+					'campaign_id'     => $campaign_id,
+					'organization_id' => $this->campaigns->org_id( $campaign_id ),
+					'name'            => $this->default_name( $campaign_id ),
+					'name_is_derived' => 1,
+					'status'          => Line_Item_Rules::status_for_campaign( $this->campaigns->status( $campaign_id ) ),
+					'start_at_ts'     => $this->campaigns->start_ts( $campaign_id ),
+					'end_at_ts'       => $this->campaigns->end_ts( $campaign_id ),
+					'budget_cents'    => $this->campaigns->budget_cents( $campaign_id ),
+					'revision'        => 1,
+					'default_key'     => 1,
+					'created_at_ts'   => $now,
+					'updated_at_ts'   => $now,
+				),
+				Line_Item_Rules::STRATEGY_DEFAULTS
+			);
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom-table persistence with formats derived from each value's type.
 			$wpdb->insert(
 				$this->table_name(),
-				array(
-					'campaign_id'       => $campaign_id,
-					'organization_id'   => $this->campaigns->org_id( $campaign_id ),
-					'name'              => $this->default_name( $campaign_id ),
-					'name_is_derived'   => 1,
-					'status'            => Line_Item_Rules::status_for_campaign( $this->campaigns->status( $campaign_id ) ),
-					'start_at_ts'       => $this->campaigns->start_ts( $campaign_id ),
-					'end_at_ts'         => $this->campaigns->end_ts( $campaign_id ),
-					'pricing_model'     => 'flat',
-					'goal_type'         => 'none',
-					'goal_amount'       => 0,
-					'budget_cents'      => $this->campaigns->budget_cents( $campaign_id ),
-					'daily_cap'         => 0,
-					'lifetime_cap'      => 0,
-					'priority'          => 100,
-					'pacing_mode'       => 'even',
-					'weight'            => 100,
-					'targeting_rules'   => '{}',
-					'frequency_policy'  => '{}',
-					'delivery_settings' => '{}',
-					'revision'          => 1,
-					'default_key'       => 1,
-					'created_at_ts'     => $now,
-					'updated_at_ts'     => $now,
-				),
-				array( '%d', '%d', '%s', '%d', '%s', '%d', '%d', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d' )
+				$row,
+				array_map( static fn ( int|string $value ): string => is_int( $value ) ? '%d' : '%s', array_values( $row ) )
 			);
 		} finally {
 			$wpdb->suppress_errors( $was_suppressing );

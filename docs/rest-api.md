@@ -39,6 +39,8 @@ Routes marked “planned” remain contracts for later phases. Every other row i
 | `GET` | `/placements` | `aggr_access_portal` **or** `edit_posts` **or** `edit_theme_options` | Active placements only; includes public `slug` for the slot block; no AdSanity ad-group IDs, and no `aggr_placement_group` terms either — a group is the publisher's own filing and an advertiser has no business reading it |
 | `GET` | `/placements/{id}/decision` | `aggr_review_campaigns` | Staff-only replay of one fill decision and trace for a placement. Optional `at` (UTC seconds) and `seed`. Missing and forbidden are both 404. Never cached |
 | `GET` | `/packages` | `aggr_access_portal` | Active, completely configured packages only; includes advertiser-facing placement labels, duration and integer-cent price |
+| `POST` | `/packages/catalogue` | `aggr_manage_packages` | Creates a package through `Package_Manager`. Optional `line_item_terms`: the delivery strategy campaigns on it start with (below) |
+| `PATCH` | `/packages/{id}` | `aggr_manage_packages` | Replaces the catalogue fields. `line_item_terms` is written only when sent, so a client that does not edit terms leaves them alone; `{}` clears them |
 | `GET` | `/conversion-definitions` | `aggr_manage_settings` | Every definition, unpaged and bounded at 200. **`no-store`** — the response carries the public keys pages report against |
 | `POST` | `/conversion-definitions` | `aggr_manage_settings` | Creates one. `public_key`, `id` and `revision` are server-owned and ignored if sent. `no-store` |
 | `PATCH` | `/conversion-definitions/{id}` | `aggr_manage_settings` | `revision` is required; a stale one is `409`. A missing definition is `404`, not enumerable. `no-store` |
@@ -112,6 +114,15 @@ campaign. Inactive or malformed packages are omitted from `GET /packages` and
 are still rejected if their ids are posted directly. Catalogue rows expose
 `custom_duration` and `is_default` booleans alongside `duration_days`; consumers
 must not infer a custom schedule merely from a zero duration.
+
+`line_item_terms` is an object of line-item strategy fields: `pricing_model`,
+`goal_type`, `goal_amount`, `pacing_mode`, `daily_cap`, `lifetime_cap`,
+`priority`, `weight`, `targeting_rules`, `frequency_policy` and
+`delivery_settings`. `Line_Item_Validator` judges them exactly as it judges a
+line-item edit, against the line-item defaults for anything left out, so a
+package cannot store a strategy a line item would refuse. `name` and
+`budget_cents` are refused: the campaign owns both. A refused set is
+`aggr_invalid_package_terms` with nothing written.
 
 The server-rendered form calls the same `Campaign_Editor` workflow. It converts
 HTML dates from the WordPress timezone to UTC Unix integers before saving, so

@@ -63,6 +63,28 @@ final class Line_Item_Rules {
 	public const PACING_MODES   = array( 'even', 'asap' );
 
 	/**
+	 * The delivery strategy a line item starts with, field by field.
+	 *
+	 * One definition for the two writers that need it: a new default line item,
+	 * and a package selection that resets the strategy because the package it
+	 * moved to sets none. The keys are also exactly what a package may preset;
+	 * `name` and `budget_cents` are not strategy, so they are not here.
+	 */
+	public const STRATEGY_DEFAULTS = array(
+		'pricing_model'     => 'flat',
+		'goal_type'         => 'none',
+		'goal_amount'       => 0,
+		'daily_cap'         => 0,
+		'lifetime_cap'      => 0,
+		'priority'          => 100,
+		'pacing_mode'       => 'even',
+		'weight'            => 100,
+		'targeting_rules'   => '{}',
+		'frequency_policy'  => '{}',
+		'delivery_settings' => '{}',
+	);
+
+	/**
 	 * All line-item statuses.
 	 *
 	 * @return array<int, string>

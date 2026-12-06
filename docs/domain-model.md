@@ -312,7 +312,27 @@ Flat rather than hierarchical on purpose: a nested group makes every roll-up ask
 
 ### Package — `aggr_package`
 
-`_aggr_placement_id` int **repeated** · `_aggr_duration_days` int · `_aggr_custom_duration` int `0|1` · `_aggr_price_cents` int · `_aggr_currency` string · `_aggr_is_active` int `0|1` · `_aggr_is_default` int `0|1`
+`_aggr_placement_id` int **repeated** · `_aggr_duration_days` int · `_aggr_custom_duration` int `0|1` · `_aggr_price_cents` int · `_aggr_currency` string · `_aggr_is_active` int `0|1` · `_aggr_is_default` int `0|1` · `_aggr_line_item_terms` JSON · `_aggr_terms_version` int
+
+**A package is the sales product, and its delivery terms are a preset, not a
+second campaign model (#281).** `_aggr_line_item_terms` holds the line-item
+strategy fields a campaign sold from the package starts with, validated by
+`Line_Item_Validator`; absent means the package presets nothing.
+`_aggr_terms_version` moves on every change to them and only on a change, so
+re-saving a package for its price does not make every draft on it look out of
+date. Nothing reads a package at serve time.
+
+`Workflow\Package_Terms` writes the terms onto a campaign's default line item
+when a package selection is saved and the campaign has not already received
+that package's current terms, recorded on the campaign as
+`_aggr_applied_package_terms` (`package:version`). Re-saving the same package
+therefore keeps a line-item edit; moving to another package, or to one whose
+terms changed, rewrites the strategy; moving to a package that presets nothing
+resets it to `Line_Item_Rules::STRATEGY_DEFAULTS`, so one package's caps do not
+travel to the next. A package that has never had terms leaves a line item
+alone. A copy starts with its package's current terms. A running campaign's
+package change goes through `Live_Package_Change` and does not rewrite its
+strategy.
 
 `_aggr_duration_days = 0` is valid only when
 `_aggr_custom_duration = 1`; this means the advertiser chooses the start
@@ -394,7 +414,7 @@ These hold at all times and are asserted in the repositories, not merely assumed
 
     Two consequences worth stating separately, because both are load-bearing during an upgrade. **A renamed Line Item never resumes following its Campaign title**, while a derived name keeps following it — `name_is_derived` is the record of which writer wrote last, and the migration that backfills it only ever clears the flag, never sets it. And **a Campaign with no Line Item yet still works**: it can be viewed, edited and served, because nothing on those paths reads the table. That is what lets the backfill run in batches on a live site instead of during activation.
 6. **Timestamps are UTC Unix integers everywhere.** No date strings, no site-local times, no `DateTime` in storage. Formatting happens at the display layer via `wp_date()`.
-7. **Package selection creates a campaign snapshot.** The selected package must be active and completely configured, and every included placement must be active. Its package id, repeated placement ids, integer-cent price, and currency are copied onto the campaign in one editor operation. Later package edits never mutate an existing campaign implicitly.
+7. **Package selection creates a campaign snapshot.** The selected package must be active and completely configured, and every included placement must be active. Its package id, repeated placement ids, integer-cent price, and currency are copied onto the campaign in one editor operation, and its delivery terms onto the default line item. Later package edits never mutate an existing campaign implicitly.
 8. **An editable campaign has at most one creative per selected placement.** Upload validates exact dimensions before creating the record. Removal deletes private bytes before the record, and neither operation is allowed after the campaign leaves an advertiser-editable state.
 9. **A portal account belongs to exactly one organization**, enforced by `Organization_Membership::eligible_for_org()`. Staff correct a mis-assignment by removing the member and inviting them to the other organization, and the screen says so rather than offering a "move" button.
 

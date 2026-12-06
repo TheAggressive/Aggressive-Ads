@@ -34,6 +34,7 @@ final class Campaign_Copier {
 	 * @param Private_Storage           $storage   Private file storage.
 	 * @param Audit_Repository          $audit     Audit persistence.
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
+	 * @param Package_Terms|null        $terms      Delivery terms the package presets.
 	 */
 	public function __construct(
 		private readonly Campaign_Editor $editor,
@@ -42,7 +43,8 @@ final class Campaign_Copier {
 		private readonly Creative_Source $sources,
 		private readonly Private_Storage $storage,
 		private readonly Audit_Repository $audit,
-		private readonly ?Line_Item_Repository $line_items = null
+		private readonly ?Line_Item_Repository $line_items = null,
+		private readonly ?Package_Terms $terms = null
 	) {
 	}
 
@@ -124,6 +126,11 @@ final class Campaign_Copier {
 		if ( null !== $this->line_items ) {
 			$this->line_items->sync_default_from_campaign( $campaign_id );
 		}
+
+		// A copy is a campaign made from the package, so it starts with the
+		// package's current terms. Best effort: the copy is complete without
+		// them, and the next package save applies them.
+		$this->terms?->apply( $campaign_id, $this->campaigns->package_id( $campaign_id ) );
 
 		return $campaign_id;
 	}

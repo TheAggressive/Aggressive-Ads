@@ -33,11 +33,13 @@ final class Package_Manager {
 	 * @param Package_Repository   $packages   Package persistence.
 	 * @param Placement_Repository $placements Placement catalogue.
 	 * @param Audit_Repository     $audit      Audit persistence.
+	 * @param Package_Terms        $terms      Delivery terms the package presets.
 	 */
 	public function __construct(
 		private readonly Package_Repository $packages,
 		private readonly Placement_Repository $placements,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Package_Terms $terms
 	) {
 	}
 
@@ -83,7 +85,7 @@ final class Package_Manager {
 			);
 		}
 
-		if ( ! $this->packages->save( $package_id, $fields ) ) {
+		if ( ! $this->packages->save( $package_id, self::catalogue_fields( $fields ) ) || false === $this->save_terms( $package_id, $fields ) ) {
 			$this->packages->delete( $package_id );
 			$this->record( $package_id, Audit_Event::OUTCOME_FAILED, 'Package create failed.' );
 
@@ -100,8 +102,9 @@ final class Package_Manager {
 				object_id: $package_id,
 				message: 'Package created.',
 				context: array(
-					'is_active'  => $fields['is_active'],
-					'is_default' => $fields['is_default'],
+					'is_active'     => $fields['is_active'],
+					'is_default'    => $fields['is_default'],
+					'terms_version' => $this->packages->terms_version( $package_id ),
 				),
 				actor_user_id: get_current_user_id()
 			)
@@ -140,7 +143,7 @@ final class Package_Manager {
 			return $fields;
 		}
 
-		if ( ! $this->packages->save( $package_id, $fields ) ) {
+		if ( ! $this->packages->save( $package_id, self::catalogue_fields( $fields ) ) || false === $this->save_terms( $package_id, $fields ) ) {
 			$this->record( $package_id, Audit_Event::OUTCOME_FAILED, 'Package update failed.' );
 
 			return new WP_Error(
@@ -156,8 +159,9 @@ final class Package_Manager {
 				object_id: $package_id,
 				message: 'Package updated.',
 				context: array(
-					'is_active'  => $fields['is_active'],
-					'is_default' => $fields['is_default'],
+					'is_active'     => $fields['is_active'],
+					'is_default'    => $fields['is_default'],
+					'terms_version' => $this->packages->terms_version( $package_id ),
 				),
 				actor_user_id: get_current_user_id()
 			)
@@ -178,7 +182,8 @@ final class Package_Manager {
 	 *   price_cents: int,
 	 *   currency: string,
 	 *   is_active: bool,
-	 *   is_default: bool
+	 *   is_default: bool,
+	 *   line_item_terms: array<string, int|string>|null
 	 * }|WP_Error
 	 */
 	private function validated( array $input ) {
@@ -273,6 +278,17 @@ final class Package_Manager {
 			}
 		}
 
+		// Absent means unchanged: a client that does not edit terms must not clear them.
+		$terms = null;
+
+		if ( array_key_exists( 'line_item_terms', $input ) ) {
+			$terms = $this->terms->clean( $input['line_item_terms'] );
+
+			if ( is_wp_error( $terms ) ) {
+				return $terms;
+			}
+		}
+
 		return array(
 			'name'            => $name,
 			'placement_ids'   => $placement_ids,
@@ -282,7 +298,31 @@ final class Package_Manager {
 			'currency'        => $currency,
 			'is_active'       => $is_active,
 			'is_default'      => $is_default,
+			'line_item_terms' => $terms,
 		);
+	}
+
+	/**
+	 * The fields `Package_Repository::save()` writes; terms have their own versioned write.
+	 *
+	 * @param array{name: string, placement_ids: array<int, int>, duration_days: int, custom_duration: bool, price_cents: int, currency: string, is_active: bool, is_default: bool, line_item_terms: array<string, int|string>|null} $fields Validated fields.
+	 * @return array{name: string, placement_ids: array<int, int>, duration_days: int, custom_duration: bool, price_cents: int, currency: string, is_active: bool, is_default: bool}
+	 */
+	private static function catalogue_fields( array $fields ): array {
+		unset( $fields['line_item_terms'] );
+
+		return $fields;
+	}
+
+	/**
+	 * Writes submitted terms; leaves them alone when none were submitted.
+	 *
+	 * @param int                                                    $package_id Package post id.
+	 * @param array{line_item_terms: array<string, int|string>|null} $fields     Validated fields.
+	 * @return int|false|null The stored version, false on a failed write, null when untouched.
+	 */
+	private function save_terms( int $package_id, array $fields ): int|false|null {
+		return null === $fields['line_item_terms'] ? null : $this->packages->save_terms( $package_id, $fields['line_item_terms'] );
 	}
 
 	/**

@@ -232,11 +232,22 @@ final class Runtime_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Package_Terms::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Package_Terms => new \Aggressive\Ads\Workflow\Package_Terms(
+				$c->get( Package_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Line_Item_Validator::class )
+			)
+		);
+
+		$container->register(
 			Package_Manager::class,
 			static fn ( Service_Container $c ): Package_Manager => new Package_Manager(
 				$c->get( Package_Repository::class ),
 				$c->get( Placement_Repository::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class )
 			)
 		);
 
