@@ -122,7 +122,7 @@ The route **takes no URL**. It names a campaign and reads that campaign's stored
 
 **Redirects are followed by the plugin, one hop at a time, and every hop meets (1) and (2) again** — at most three, after which the link is `unreachable`. They used to be left to WordPress, which judges a hop by `wp_http_validate_url()` alone. Before WordPress 7.0 that list stopped at loopback and RFC 1918, so on every supported version below it a public page answering `302 Location: http://169.254.169.254/…` was followed, and its status code returned to the advertiser who chose it: a blind SSRF into link-local and shared address space. `LinkCheckTest` plants a redirect to every refused target and asserts none is requested.
 
-**Accepted residual risk: DNS rebinding.** Between (2) and (3) a name can change what it answers with. Layer (3) is WordPress's own resolution and validation at connection time, which is why the check is not left to this plugin's resolution alone. What survives is an unauthenticated HEAD, or a short GET, of a page the advertiser chose.
+**Accepted residual risk: DNS rebinding.** WordPress validates each URL, but these checks do not pin the address used by the HTTP transport. A DNS answer can change between validation and connection. Production egress controls must deny private and special-use destinations independently of application DNS checks. The checker sends no credentials and returns no response body; those limits reduce disclosure but do not prevent a blind internal request.
 
 **What the caller learns** is one of `works`, `missing`, `private`, `broken` or `unreachable` and the status code — for their own link, on their own campaign. No body, no headers, no redirect chain. Checks are rate-limited (`Rate_Limiter::ACTION_LINK_CHECK`, 30 an hour per user), which is what bounds this site as a source of traffic to somebody else's server. The tracking-tag helper beside it is entirely client-side and never fetches anything.
 
@@ -151,7 +151,7 @@ Public fill, beacon, and click hop are always registered. Native delivery is not
 | Impression XOR click (v4 unique `token_hash`) | Schema v5 unique `(token_hash, event)` | `InstallerTest::test_event_token_uniqueness_migration_replaces_the_v4_index`, `FillRoutesTest::test_one_token_can_impression_and_click_once_each` |
 | Destination replays `/ads/c/{token}` from Referer | `Referrer-Policy: no-referrer` on the hop | `FillRoutesTest::test_click_hop_redirects_to_the_house_url` |
 | Leftover token after pause | Beacon and hop call `Fill_Service::accepts()` | `FillRoutesTest::test_beacon_rejects_a_token_that_is_no_longer_live` |
-| Cross-origin fill/beacon | Origin host must match `home_url()`; beacon also refuses `Sec-Fetch-Site: cross-site` | `FillRoutesTest::test_fill_and_beacon_reject_a_cross_origin_browser` |
+| Cross-origin fill/beacon/decisions | Origin scheme, host and effective port must match `home_url()`; malformed and opaque origins are refused; beacon also refuses `Sec-Fetch-Site: cross-site` | `FillRoutesTest::test_delivery_checks_the_complete_origin` |
 | Beacon/click flood | Per-client rate limits (`ACTION_BEACON` 300/hour, `ACTION_CLICK` 120/hour). A client is its connecting address — never a forwarded header — and **an IPv6 client is its /64**, since a host may use any address in a prefix it is given; an IPv4 address written as IPv6 counts as itself, so dual-stack servers do not pool every IPv4 visitor into one bucket. Persistent caches use atomic increment; the database-lock fallback is a degraded mode surfaced in Site Health. Over-limit clicks still redirect and do not count | `RateLimitRepositoryTest`, `PortalLoginTest::test_an_ipv6_client_is_counted_by_its_network` |
 | Prefetch counted as a view | `Sec-Purpose` and `Purpose` | `FillRoutesTest` prefetch tests |
 | Cooperative crawler counted as a person | Conservative known-bot User-Agent tokens refuse beacons and suppress click counts; edge bot management remains required for hostile clients | `FillRoutesTest::test_beacon_rejects_an_obvious_bot` |
@@ -277,8 +277,11 @@ tenant through that workflow.
 Self-service email change is portal-owned: a rate-limited request stores only a
 salted HMAC plus destination and expiry in user meta, mails the new address a
 `/advertiser/confirm-email/` link, and completes only when that token matches
-the signed-in account. Taken addresses receive the same opaque success response
-without mail. Audit events never include the raw token or either address. The
+the signed-in account. Available addresses, occupied addresses and failed mail
+produce the same request receipt and pending account view. Occupied addresses
+receive no mail; failed mail is audited without claiming delivery. The pending
+challenge alone grants nothing, and confirmation rechecks address availability.
+Audit events never include the raw token or either address. The
 account details save path still cannot set `user_email` or `role`.
 
 Password recovery is a separate nonce-protected, rate-limited public action.
@@ -404,6 +407,29 @@ against a definition that organization owns.
 No cross-visit identifier exists. That is why view-through attribution is
 defined and deliberately unshipped — it needs the identifier P11 declined to
 invent, and P27 is its gate.
+
+## Public delivery policy reads
+
+`Line_Item_Rules::validate_policy()` bounds each policy to 16 KiB and 32 JSON
+levels on writes and stored reads, and applies the existing targeting,
+frequency and schedule validators. SQL refuses oversized policy text before
+transferring it into PHP. Missing, malformed or unreadable policies exclude
+the affected candidate with `eligibility_policy_unavailable`; they never
+become unrestricted delivery or enter the candidate cache. A new cache
+namespace discards entries created before this rule.
+
+The line-item schema probe and policy SELECT suppress database diagnostic
+output only for the duration of the read, restoring the caller's setting in
+`finally`. A failed read therefore cannot print query text into public output.
+`DecisionPolicyInputsTest` injects both query failures with diagnostics enabled,
+checks refusal and error-policy restoration, and verifies recovery.
+
+Page context uses WordPress's public-viewability checks for posts and
+taxonomies. Password-protected posts supply no facts, including for a logged-in
+caller or a caller with a password cookie: public fill must not become an
+oracle for restricted content through ad selection. `DecisionServingTest`
+exercises both single and batch delivery; `PageContextFactsTest` covers
+non-queryable taxonomy definitions.
 
 ## Campaign goal summaries
 

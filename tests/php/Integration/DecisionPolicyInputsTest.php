@@ -199,6 +199,53 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * Public delivery must not inherit diagnostic SQL output from a failed policy read.
+	 *
+	 * @dataProvider policy_read_failures
+	 */
+	public function test_policy_read_errors_do_not_disclose_sql_or_change_error_policy( string $source, bool $suppressed ): void {
+		global $wpdb;
+		$repo                 = new Line_Item_Repository( Plugin::instance()->container()->get( Campaign_Repository::class ) );
+		$fail                 = static function ( string $sql ) use ( $source ): string {
+			if ( 'schema' === $source && str_starts_with( $sql, 'SHOW TABLES LIKE' ) && str_contains( $sql, 'aggr_line_items' ) ) {
+				return 'SHOW AGGR_UNAVAILABLE_TABLES';
+			}
+			return 'policy' === $source && str_contains( $sql, 'COALESCE(SUM(r.impressions), 0) AS delivered_lifetime' ) ? str_replace( 'l.daily_cap,', 'l.nonexistent_policy_column,', $sql ) : $sql;
+		};
+		$previous_show        = $wpdb->show_errors( true );
+		$previous_suppression = $wpdb->suppress_errors( $suppressed );
+		add_filter( 'query', $fail );
+		ob_start();
+		try {
+			$policies = $repo->delivery_policies_for( array( $this->line_item_id ) );
+			$this->assertSame( array(), $policies );
+			$this->assertSame( $suppressed, $wpdb->suppress_errors );
+		} finally {
+			$output = ob_get_clean();
+			remove_filter( 'query', $fail );
+			$wpdb->show_errors( $previous_show );
+			$wpdb->suppress_errors( $previous_suppression );
+		}
+		$this->assertSame( '', $output, 'A failed policy read printed SQL into the public response.' );
+		$next_request = new Line_Item_Repository( Plugin::instance()->container()->get( Campaign_Repository::class ) );
+		$this->assertArrayHasKey( $this->line_item_id, $next_request->delivery_policies_for( array( $this->line_item_id ) ) );
+	}
+
+	/**
+	 * Both policy queries and schema probes preserve either incoming error policy.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function policy_read_failures(): array {
+		return array(
+			'policy, diagnostics enabled' => array( 'policy', false ),
+			'schema, diagnostics enabled' => array( 'schema', false ),
+			'policy, already suppressed'  => array( 'policy', true ),
+			'schema, already suppressed'  => array( 'schema', true ),
+		);
+	}
+
 	/** Writes delivery policy straight onto the line item. */
 	private function set_policy( array $columns ): void {
 		global $wpdb;

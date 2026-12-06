@@ -55,8 +55,13 @@ final class Line_Item_Repository {
 		global $wpdb;
 		$table = $this->table_name();
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom-table schema introspection.
-		$this->table_exists = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		$previous_suppression = $wpdb->suppress_errors( true );
+		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom-table schema introspection.
+			$this->table_exists = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		} finally {
+			$wpdb->suppress_errors( $previous_suppression );
+		}
 
 		return $this->table_exists;
 	}
@@ -234,10 +239,13 @@ final class Line_Item_Repository {
 		 * Grouped by the primary key, so every non-aggregated column is
 		 * functionally dependent and `ONLY_FULL_GROUP_BY` is satisfied.
 		 */
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names are prefix+constant; policy columns are prepared above; placeholders are a fixed %d list matching $ids.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT l.id, l.priority, l.pacing_mode, l.goal_type, l.goal_amount,
+		// This read also runs during anonymous delivery; diagnostics cannot become response bytes.
+		$previous_suppression = $wpdb->suppress_errors( true );
+		try {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names are prefix+constant; policy columns are prepared above; placeholders are a fixed %d list matching $ids.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT l.id, l.priority, l.pacing_mode, l.goal_type, l.goal_amount,
 					l.daily_cap, l.lifetime_cap,
 					{$policy_columns},
 					COALESCE(SUM(r.impressions), 0) AS delivered_lifetime,
@@ -246,11 +254,14 @@ final class Line_Item_Repository {
 				LEFT JOIN {$rollups} r ON r.line_item_id = l.id
 				WHERE l.id IN ({$placeholders})
 				GROUP BY l.id",
-				$args
-			),
-			ARRAY_A
-		);
-		// phpcs:enable
+					$args
+				),
+				ARRAY_A
+			);
+			// phpcs:enable
+		} finally {
+			$wpdb->suppress_errors( $previous_suppression );
+		}
 
 		$policies = array();
 

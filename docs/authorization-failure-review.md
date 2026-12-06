@@ -211,6 +211,58 @@ one counter — a deployment concern for the host. Staff brute force on
 Each was run against the unfixed code and failed, and each fix was reverted
 once to confirm the test goes red without it.
 
+## Security follow-up — 2026-12-05
+
+The implementation review started at `c365357`, after native VAST merged.
+[PR #391](https://github.com/TheAggressive/Aggressive-Ads/pull/391) merged the
+main corrections as `0bfbc8a`. The earlier review tables above describe their
+dated snapshots; this follow-up supersedes their affected control descriptions.
+
+| Finding | Confirmed boundary and correction |
+|---|---|
+| Unavailable delivery policy became unrestricted fill | A real failed SQL read admitted a candidate without its targeting/cap policy. Missing or refused policies now exclude the affected candidate, stay out of cache and recover on a successful retry. |
+| Policy text had no byte ceiling | An advertiser's real REST write accepted oversized JSON. Write/read validation now shares a 16 KiB / 32-level contract; SQL limits transfer before PHP decoding. Exact-limit, refusal, retained revision and repair paths are tested. |
+| Origin comparison omitted scheme and port | Same-host origins could reach routes intended for the site's own origin. Full origin comparison covers fill, beacon and batch decisions without treating it as authentication or general bot prevention. |
+| Restricted content influenced public targeting | Password-protected posts and non-viewable post types/taxonomies supplied facts that could be inferred through ad selection. Both single and batch delivery now withhold those facts. No private post body was returned by this path. |
+| Email availability leaked after an opaque response | The account page's pending state distinguished occupied addresses, and failed mail gave a different result. Request, redirect and pending views now remain equivalent; confirmation still requires the mailed token and current signed-in account. Mail failure remains audited. |
+| SQL diagnostics could enter public output | Failure injection after #391 reproduced query text emitted by the line-item schema probe and policy read when database diagnostics were enabled. Each read now scopes suppression with `try/finally`; refusal, setting restoration and recovery are covered. |
+
+The origin, policy and email-change patterns also exist in the `v1.5.0` source.
+That is a source comparison, not an end-to-end reproduction against a deployed
+stable installation. Contextual page facts were absent from that tag. No
+production exploitation or data compromise was established by this review.
+
+PR #391 additionally introduced Ed25519 update signatures binding package,
+version and checksum, and revalidated stored brand colours before CSS output.
+The former strengthens the release trust boundary beyond a same-release
+checksum; code with access to the production signing job can still sign.
+The latter covers stored-option tampering outside the validated settings writer;
+the normal settings form was not shown to accept a malicious colour.
+
+### Evidence and limits
+
+The initial four attack/failure regressions failed against `c365357`; the
+taxonomy and email-state regressions also failed before their corrections.
+The SQL-output follow-up failed for both the schema probe and policy query with
+diagnostics enabled, while the already-suppressed cases preserved their state.
+Tests use real WordPress writers/readers and real MySQL query failures rather
+than fixtures supplying the behavior under test. Older ad fixtures were repaired
+to create real line items instead of assigning nonexistent ids.
+
+The merged #391 head passed its complete CI pipeline, including installed
+artifact acceptance. The follow-up requires its own current-head CI before
+merge. Dependency audits completed with no new advisory exceptions; the
+documented, source-checked `adm-zip` exception remains.
+
+Authorization, private-file, upload/parser, token/replay, report/export,
+outbound-fetch and update paths were reviewed through source tracing and the
+repository's regression suites. This is not a claim of complete ASVS
+conformance, a production penetration test, or proof that every path is free of
+vulnerabilities. DNS rebinding, client-attested measurement, permitted advertiser
+destinations, deployment cron/cache/private-storage/mail/backup requirements and
+manual assistive-technology qualification remain as documented. Release
+qualification stays open in #388.
+
 ## Review rule going forward
 
 Any new route, public form, capability, object type, staff action or system hook
