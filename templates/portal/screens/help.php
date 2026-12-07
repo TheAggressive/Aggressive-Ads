@@ -77,6 +77,8 @@ $aggr_statuses_half = (int) ceil( count( $aggr_help['statuses'] ) / 2 );
 		<section id="aggr-help-artwork" class="aggr-panel aggr-panel--padded" aria-labelledby="aggr-help-artwork-heading">
 			<h2 id="aggr-help-artwork-heading" class="aggr-step-card__title"><?php esc_html_e( 'What your artwork needs', 'aggressive-ads' ); ?></h2>
 			<p class="aggr-hint"><?php esc_html_e( 'Each ad must be exactly the size of its placement.', 'aggressive-ads' ); ?></p>
+			<?php // The rotation pause control sits over this corner (Placement_Slot::rotation_toggle()); rotation is set per slot, so it applies to every placement. ?>
+			<p class="aggr-hint"><?php esc_html_e( 'Keep the bottom-right corner, 32 × 32 px, free of text and buttons. Where ads take turns in a space, a small pause button sits there.', 'aggressive-ads' ); ?></p>
 
 			<?php // Derived from the upload rules, so a rule change updates this strip by itself. ?>
 			<dl class="aggr-specs">

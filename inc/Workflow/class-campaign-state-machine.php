@@ -53,6 +53,22 @@ final class Campaign_State_Machine implements Service {
 	);
 
 	/**
+	 * Most clock edges one campaign can travel at once.
+	 *
+	 * Approved after its whole window passed, a campaign crosses
+	 * approved → live → complete in one go. Bounded rather than `while (true)`:
+	 * a guard that wrongly reported true forever must not take the site down.
+	 */
+	private const MAX_CLOCK_HOPS = 4;
+
+	/**
+	 * Notices held while apply() settles a campaign, keyed by campaign id.
+	 *
+	 * @var array<int, array<int, array{0: string, 1: string, 2: array<string, mixed>}>>
+	 */
+	private array $held = array();
+
+	/**
 	 * Depth of in-flight apply() status writes.
 	 *
 	 * Static, and deliberately so. "The state machine is writing right now" is
@@ -104,7 +120,110 @@ final class Campaign_State_Machine implements Service {
 	 * @return true|WP_Error
 	 */
 	public function apply( int $campaign_id, string $to, array $context = array() ) {
-		return $this->transition( $campaign_id, $to, $context, false );
+		// Re-entered for the same campaign from a transition listener: the
+		// outer call is already holding its notices and will send them.
+		if ( isset( $this->held[ $campaign_id ] ) ) {
+			return $this->transition( $campaign_id, $to, $context, false );
+		}
+
+		$this->held[ $campaign_id ] = array();
+
+		try {
+			$applied = $this->transition( $campaign_id, $to, $context, false );
+
+			// A person's transition can land on a status the clock has already
+			// moved past: approving a campaign whose start date has arrived.
+			// Left for the hourly sweep, it sat approved — not served — for up
+			// to an hour after "Approve and publish".
+			if ( true === $applied ) {
+				$this->settle( $campaign_id );
+			}
+		} finally {
+			$held = $this->held[ $campaign_id ];
+			unset( $this->held[ $campaign_id ] );
+		}
+
+		$this->notify_once( $campaign_id, $held );
+
+		return $applied;
+	}
+
+	/**
+	 * Sends one notice for a person's transition and the clock steps it set off.
+	 *
+	 * Approving a started campaign is approved → live in one request, and the
+	 * advertiser should hear one thing — that it is running — not "approved,
+	 * will run on its dates" and "now running" in the same second. The notice
+	 * spans from the first status to the last and names every status between,
+	 * so the recipient can decide which of them is worth announcing.
+	 *
+	 * @param int                                                              $campaign_id Campaign post id.
+	 * @param array<int, array{0: string, 1: string, 2: array<string, mixed>}> $held        Notices, in order.
+	 */
+	private function notify_once( int $campaign_id, array $held ): void {
+		if ( array() === $held ) {
+			return;
+		}
+
+		[ $from, , $context ] = $held[0];
+		$to                   = $held[ count( $held ) - 1 ][1];
+
+		if ( count( $held ) > 1 ) {
+			$context['passed_through'] = array_map( static fn ( array $notice ): string => $notice[1], array_slice( $held, 0, -1 ) );
+		}
+
+		$this->notify( $campaign_id, $from, $to, $context );
+	}
+
+	/**
+	 * Advances a campaign along the clock edges as far as the time now allows.
+	 *
+	 * The guards decide, not this method: scheduled versus live is
+	 * GUARD_STARTED versus GUARD_NOT_STARTED, which are mutually exclusive.
+	 *
+	 * "Not due yet" is the normal answer, so an edge is only attempted once
+	 * its guards already pass. Attempting it anyway audited a denial for every
+	 * running campaign on every hourly sweep, and would put one under the
+	 * reviewer's name on every approval. The locked transition checks again.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return bool Whether the campaign moved at all.
+	 */
+	public function settle( int $campaign_id ): bool {
+		$moved = false;
+
+		for ( $hop = 0; $hop < self::MAX_CLOCK_HOPS; $hop++ ) {
+			$status = $this->campaigns->status( $campaign_id );
+
+			if ( '' === $status || ! $this->advance_by_clock( $campaign_id, $status ) ) {
+				break;
+			}
+
+			$moved = true;
+		}
+
+		return $moved;
+	}
+
+	/**
+	 * Tries every clock edge out of a status, stopping at the first that takes.
+	 *
+	 * @param int    $campaign_id Campaign post id.
+	 * @param string $status      Current status.
+	 * @return bool Whether an edge was taken.
+	 */
+	private function advance_by_clock( int $campaign_id, string $status ): bool {
+		foreach ( Transition_Table::available_to( $status, Transition_Table::ACTOR_SYSTEM ) as $transition ) {
+			if ( true !== $this->guards->check( $transition->guards, $campaign_id, array() ) ) {
+				continue;
+			}
+
+			if ( true === $this->apply_system( $campaign_id, $transition->to ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -319,7 +438,9 @@ final class Campaign_State_Machine implements Service {
 				to_state: $to,
 				message: sprintf( 'Campaign moved from %1$s to %2$s.', $from, $to ),
 				context: array( 'transition' => $transition->id() ),
-				actor_user_id: get_current_user_id()
+				// The clock moved it, not whoever's request it ran in: approval
+				// settles a started campaign live in the reviewer's request.
+				actor_user_id: $as_system ? 0 : get_current_user_id()
 			)
 		);
 
@@ -327,8 +448,13 @@ final class Campaign_State_Machine implements Service {
 		do_action( 'aggr_campaign_transitioned', $campaign_id, $from, $to, $context );
 
 		// 10. Notifications, whose failure must never reverse a business fact
-		// that has already happened.
-		$this->notify( $campaign_id, $from, $to, $context );
+		// that has already happened. Held while apply() settles the campaign,
+		// so a transition and the clock steps it sets off send one notice.
+		if ( isset( $this->held[ $campaign_id ] ) ) {
+			$this->held[ $campaign_id ][] = array( $from, $to, $context );
+		} else {
+			$this->notify( $campaign_id, $from, $to, $context );
+		}
 
 		return true;
 	}

@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Workflow;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Repository\Campaign_Lifecycle_Repository;
-use Aggressive\Ads\Repository\Campaign_Repository;
 
 /**
  * The reconciler behind approved → scheduled → live → complete.
@@ -50,8 +49,9 @@ final class Campaign_Clock implements Service {
 	 * How often the sweep runs.
 	 *
 	 * Hourly, matching the granularity anyone schedules a campaign at. A
-	 * campaign therefore goes live within an hour of its start date, which is
-	 * the resolution the portal promises — the date picker has no time field.
+	 * scheduled campaign therefore goes live within an hour of its start date,
+	 * which is the resolution the portal promises — the date picker has no
+	 * time field. One approved after its start date goes live on approval.
 	 */
 	public const RECURRENCE = 'hourly';
 
@@ -64,26 +64,14 @@ final class Campaign_Clock implements Service {
 	public const BATCH = 100;
 
 	/**
-	 * Most edges one campaign can travel in a single sweep.
-	 *
-	 * A campaign approved after its own start date has to cross two edges at
-	 * once — approved → live → complete when the window closed while it sat in
-	 * review. Bounded rather than `while (true)`: a guard that wrongly reports
-	 * true forever must not take the site down with it.
-	 */
-	private const MAX_HOPS = 4;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_State_Machine        $machine    The lifecycle.
-	 * @param Campaign_Lifecycle_Repository $lifecycle  Batch campaign lookups.
-	 * @param Campaign_Repository           $campaigns  Campaign status reads.
+	 * @param Campaign_State_Machine        $machine   The lifecycle.
+	 * @param Campaign_Lifecycle_Repository $lifecycle Batch campaign lookups.
 	 */
 	public function __construct(
 		private readonly Campaign_State_Machine $machine,
-		private readonly Campaign_Lifecycle_Repository $lifecycle,
-		private readonly Campaign_Repository $campaigns
+		private readonly Campaign_Lifecycle_Repository $lifecycle
 	) {
 	}
 
@@ -170,49 +158,14 @@ final class Campaign_Clock implements Service {
 	/**
 	 * Advances one campaign as far as the clock currently allows.
 	 *
+	 * The state machine owns the walk, because approving a campaign whose
+	 * start date has arrived takes the same steps at once; see
+	 * Campaign_State_Machine::settle().
+	 *
 	 * @param int $campaign_id Campaign post id.
 	 * @return bool Whether the campaign moved at all.
 	 */
 	public function reconcile_campaign( int $campaign_id ): bool {
-		$moved = false;
-
-		for ( $hop = 0; $hop < self::MAX_HOPS; $hop++ ) {
-			$status = $this->campaigns->status( $campaign_id );
-
-			if ( '' === $status || ! $this->advance( $campaign_id, $status ) ) {
-				break;
-			}
-
-			$moved = true;
-		}
-
-		return $moved;
-	}
-
-	/**
-	 * Tries every system edge out of a status, stopping at the first that takes.
-	 *
-	 * The guards decide, not this method, and that is the point: whether a
-	 * campaign is scheduled or live is the difference between GUARD_STARTED and
-	 * GUARD_NOT_STARTED, which are mutually exclusive and already tested. A
-	 * reconciler that decided for itself would be a second lifecycle, and the
-	 * two would disagree the first time one of them changed.
-	 *
-	 * A refusal is expected and silent: most campaigns in these statuses are
-	 * simply not due yet. Only a genuine fault is worth a word, and the state
-	 * machine has already written the audit row for it.
-	 *
-	 * @param int    $campaign_id Campaign post id.
-	 * @param string $status      Current status.
-	 * @return bool Whether an edge was taken.
-	 */
-	private function advance( int $campaign_id, string $status ): bool {
-		foreach ( Transition_Table::available_to( $status, Transition_Table::ACTOR_SYSTEM ) as $transition ) {
-			if ( true === $this->machine->apply_system( $campaign_id, $transition->to ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->machine->settle( $campaign_id );
 	}
 }

@@ -100,8 +100,8 @@ const watching = ( root ) =>
  * somebody came to read, so they need a way to stop it, and it must never
  * pull something they are using out from under them:
  *
- * - **The control.** A server-rendered button (`data-aggr-rotation-toggle`)
- *   pauses and resumes. Its space is reserved from first paint and it only
+ * - **The control.** A server-rendered icon button (`data-aggr-rotation-toggle`)
+ *   over the ad's corner pauses and resumes. It takes no space and only
  *   becomes visible here, so the page does not shift when rotation starts.
  * - **Pointer or keyboard inside the slot.** Hovering pauses, and so does
  *   focus on anything in the slot other than the control. Replacing a focused
@@ -126,9 +126,11 @@ export const rotationGate = ( root ) => {
 	if ( toggle ) {
 		toggle.addEventListener( 'click', () => {
 			paused = ! paused;
-			toggle.textContent = paused
-				? toggle.dataset.resumeLabel
-				: toggle.dataset.pauseLabel;
+			toggle.setAttribute(
+				'aria-label',
+				paused ? toggle.dataset.resumeLabel : toggle.dataset.pauseLabel
+			);
+			toggle.classList.toggle( 'is-paused', paused );
 		} );
 		toggle.classList.add( 'is-active' );
 	}

@@ -20,6 +20,8 @@ use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Clock;
+use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Transition_Guards;
 use WP_UnitTestCase;
 
 /**
@@ -78,6 +80,17 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		update_post_meta( $this->org_id, Org_Repository::META_OWNER_USER, $advertiser );
 
 		Plugin::instance()->container()->get( Ownership::class )->flush_cache();
+	}
+
+	/**
+	 * Signs out the administrator an approval test signs in.
+	 *
+	 * @return void
+	 */
+	public function tear_down(): void {
+		wp_set_current_user( 0 );
+
+		parent::tear_down();
 	}
 
 	/**
@@ -250,6 +263,24 @@ final class CampaignClockTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A sweep that finds nothing due writes nothing.
+	 *
+	 * Every running campaign is "not ended" every hour. Recording each of those
+	 * as a refused transition filled the audit log with rows that said nothing.
+	 *
+	 * @return void
+	 */
+	public function test_a_sweep_with_nothing_due_records_no_refusals(): void {
+		$campaign_id = $this->campaign( Post_Statuses::LIVE, time() - DAY_IN_SECONDS, time() + WEEK_IN_SECONDS );
+		$scheduled   = $this->campaign( Post_Statuses::SCHEDULED, time() + DAY_IN_SECONDS, time() + WEEK_IN_SECONDS );
+
+		$this->assertSame( 0, $this->clock->reconcile() );
+
+		$this->assertSame( 0, $this->audit_rows( $campaign_id, 'campaign.transition_denied' ) );
+		$this->assertSame( 0, $this->audit_rows( $scheduled, 'campaign.transition_denied' ) );
+	}
+
+	/**
 	 * Every transition the clock makes is recorded.
 	 *
 	 * "When did this go live" is a billing question, and a status written
@@ -329,5 +360,132 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		$this->clock->ensure_scheduled();
 
 		$this->assertSame( Campaign_Clock::RECURRENCE, wp_get_schedule( Campaign_Clock::HOOK ) );
+	}
+
+	/**
+	 * Counts audit rows for a campaign and event.
+	 *
+	 * @param int    $campaign_id Campaign post id.
+	 * @param string $event       Event name.
+	 * @return int
+	 */
+	private function audit_rows( int $campaign_id, string $event ): int {
+		global $wpdb;
+
+		$table = ( new Audit_Repository() )->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test assertion over the audit table.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from the repository.
+				"SELECT COUNT(*) FROM {$table} WHERE object_id = %d AND event = %s",
+				$campaign_id,
+				$event
+			)
+		);
+	}
+
+	/**
+	 * Approves a campaign in review with the given window, as an administrator.
+	 *
+	 * Validation and publication are stand-ins: what is under test is what
+	 * happens after approval succeeds.
+	 *
+	 * @param int $start Start timestamp.
+	 * @param int $end   End timestamp.
+	 * @return int The campaign.
+	 */
+	private function approve( int $start, int $end ): int {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$campaign_id = $this->campaign( Post_Statuses::REVIEW, $start, $end );
+
+		$machine = new Campaign_State_Machine(
+			$this->campaigns,
+			new Audit_Repository(),
+			new Transition_Guards( $this->campaigns, array( Transition_Table::GUARD_APPROVABLE => static fn (): bool => true ) ),
+			array( Transition_Table::EFFECT_PUBLISH => static fn (): bool => true )
+		);
+
+		$this->assertTrue( $machine->apply( $campaign_id, Post_Statuses::APPROVED ) );
+
+		return $campaign_id;
+	}
+
+	/**
+	 * **Approving a campaign whose start date has arrived puts it live then.**
+	 *
+	 * Only live campaigns are served. Left for the hourly sweep, "Approve and
+	 * publish" showed nothing on the site for up to an hour.
+	 *
+	 * @return void
+	 */
+	public function test_approving_a_started_campaign_puts_it_live_at_once(): void {
+		$notices = array();
+		$listen  = static function ( int $id, string $from, string $to, array $context ) use ( &$notices ): void {
+			$notices[] = array( $from, $to, $context['passed_through'] ?? array() );
+		};
+
+		add_action( 'aggr_notify_campaign_transitioned', $listen, 1, 4 );
+		$campaign_id = $this->approve( time() - HOUR_IN_SECONDS, time() + WEEK_IN_SECONDS );
+		remove_action( 'aggr_notify_campaign_transitioned', $listen, 1 );
+
+		$this->assertSame(
+			array( array( Post_Statuses::REVIEW, Post_Statuses::LIVE, array( Post_Statuses::APPROVED ) ) ),
+			$notices,
+			'Approval and going live sent separate notices rather than one.'
+		);
+
+		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign_id ) );
+		$this->assertSame( 2, $this->audit_rows( $campaign_id, 'campaign.transitioned' ), 'Approval and going live are two facts and both need a row.' );
+		$this->assertSame( 0, $this->audit_rows( $campaign_id, 'campaign.transition_denied' ), 'Trying an edge that was not due recorded a refusal.' );
+		$this->assertSame( array( get_current_user_id(), 0 ), $this->transition_actors( $campaign_id ), 'Going live was credited to the reviewer rather than the clock.' );
+	}
+
+	/**
+	 * Who each recorded transition is credited to, oldest first.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return array<int, int>
+	 */
+	private function transition_actors( int $campaign_id ): array {
+		global $wpdb;
+
+		$table = ( new Audit_Repository() )->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test assertion over the audit table.
+		$actors = $wpdb->get_col(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from the repository.
+				"SELECT actor_user_id FROM {$table} WHERE object_id = %d AND event = %s ORDER BY id",
+				$campaign_id,
+				'campaign.transitioned'
+			)
+		);
+
+		return array_map( 'intval', $actors );
+	}
+
+	/**
+	 * Approving a campaign that starts later schedules it, and no further.
+	 *
+	 * @return void
+	 */
+	public function test_approving_a_future_campaign_schedules_it(): void {
+		$campaign_id = $this->approve( time() + DAY_IN_SECONDS, time() + WEEK_IN_SECONDS );
+
+		$this->assertSame( Post_Statuses::SCHEDULED, $this->campaigns->status( $campaign_id ) );
+		$this->assertSame( 0, $this->audit_rows( $campaign_id, 'campaign.transition_denied' ) );
+	}
+
+	/**
+	 * Approving one whose whole window already passed completes it.
+	 *
+	 * @return void
+	 */
+	public function test_approving_a_finished_campaign_completes_it(): void {
+		$campaign_id = $this->approve( time() - ( 2 * WEEK_IN_SECONDS ), time() - WEEK_IN_SECONDS );
+
+		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $campaign_id ) );
 	}
 }
