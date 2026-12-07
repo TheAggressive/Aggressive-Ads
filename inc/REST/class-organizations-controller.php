@@ -13,6 +13,7 @@ use Aggressive\Ads\Admin\Organization_Data;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Security\Capabilities;
+use Aggressive\Ads\Workflow\Advertiser_Creation;
 use Aggressive\Ads\Workflow\Organization_Membership;
 use Aggressive\Ads\Workflow\Organization_State_Manager;
 use WP_Error;
@@ -39,11 +40,13 @@ final class Organizations_Controller implements Service {
 	 * @param Organization_State_Manager $manager Suspension workflow.
 	 * @param Organization_Data          $data       List view for the staff screen.
 	 * @param Organization_Membership    $membership Roster workflow.
+	 * @param Advertiser_Creation        $creation   Staff-created advertisers.
 	 */
 	public function __construct(
 		private readonly Organization_State_Manager $manager,
 		private readonly Organization_Data $data,
-		private readonly Organization_Membership $membership
+		private readonly Organization_Membership $membership,
+		private readonly Advertiser_Creation $creation
 	) {
 	}
 
@@ -104,6 +107,28 @@ final class Organizations_Controller implements Service {
 				'callback'            => array( $this, 'index' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => self::paging_args(),
+			)
+		);
+
+		Creative_File_Controller::register_route(
+			'/organizations',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'create' ),
+				'permission_callback' => array( $this, 'permission' ),
+				'args'                => array(
+					'name'  => array(
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'email' => array(
+						'type'              => 'string',
+						'required'          => false,
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_email',
+					),
+				),
 			)
 		);
 
@@ -411,6 +436,23 @@ final class Organizations_Controller implements Service {
 			),
 			$request
 		);
+	}
+
+	/**
+	 * Creates an advertiser that has not signed up, inviting its contact when given.
+	 *
+	 * 201 even when the invitation failed: the advertiser exists either way,
+	 * and `invite_error` says what did not happen.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function create( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = $this->creation->create( (string) $request->get_param( 'name' ), (string) $request->get_param( 'email' ) );
+
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 201 );
 	}
 
 	/**

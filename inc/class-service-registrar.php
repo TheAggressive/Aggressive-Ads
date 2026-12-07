@@ -474,6 +474,15 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Advertiser_Creation::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Advertiser_Creation => new \Aggressive\Ads\Workflow\Advertiser_Creation(
+				$c->get( Org_Repository::class ),
+				$c->get( Organization_Membership::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			Advertiser_Registration::class,
 			static fn ( Service_Container $c ): Advertiser_Registration => new Advertiser_Registration(
 				$c->get( User_Repository::class ),

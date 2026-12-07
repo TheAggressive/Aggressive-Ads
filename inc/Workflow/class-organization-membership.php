@@ -561,7 +561,40 @@ final class Organization_Membership {
 			)
 		);
 
+		$this->claim_if_unowned( $org_id, $user_id );
+
 		return true;
+	}
+
+	/**
+	 * Makes the first person granted access the owner of an organization staff created.
+	 *
+	 * After the grant has committed, deliberately: a claim that fails leaves a
+	 * valid member and an organization still without an owner, which the next
+	 * grant claims. Rolling the membership back over it would lose an accepted
+	 * invitation for a reason the person accepting it cannot fix.
+	 *
+	 * @param int $org_id  Organization id.
+	 * @param int $user_id The member just granted access.
+	 */
+	private function claim_if_unowned( int $org_id, int $user_id ): void {
+		if ( 0 !== $this->organizations->owner_user_id( $org_id ) ) {
+			return;
+		}
+
+		$claimed = $this->organizations->claim_ownership( $org_id, $user_id );
+
+		$this->audit->insert(
+			new Audit_Event(
+				event: $claimed ? 'organization.owner_claimed' : 'organization.owner_claim_failed',
+				outcome: $claimed ? Audit_Event::OUTCOME_OK : Audit_Event::OUTCOME_FAILED,
+				object_type: 'organization',
+				object_id: $org_id,
+				org_id: $org_id,
+				message: $claimed ? 'The first member became the owner of an organization staff created.' : 'The first member could not be made owner; the organization still has none.',
+				context: array( 'user_id' => $user_id )
+			)
+		);
 	}
 
 	/**
