@@ -52,6 +52,14 @@ test( 'every file dropped at once lands on the size it matches', async ( {
 	const zone = page.locator( '[data-aggr-bulk][data-aggr-upload-ready]' );
 	const link = page.getByLabel( 'Destination link for every ad' );
 
+	// The link is entered on this step, so the summary must not defer it.
+	await expect( page.locator( '.aggr-summary' ) ).toContainText(
+		'Not added yet'
+	);
+	await expect( page.locator( '.aggr-summary' ) ).not.toContainText(
+		'Added on the next step'
+	);
+
 	// No link yet, and the zone says so before anything is dropped.
 	await expect( zone.locator( '[data-aggr-bulk-link-hint]' ) ).toBeVisible();
 	const input = zone.locator( 'input[data-aggr-bulk-input]' );

@@ -182,7 +182,8 @@ $aggr_cta = array(
 			<dt><?php esc_html_e( 'Link', 'aggressive-ads' ); ?></dt>
 			<dd>
 				<?php if ( '' === $aggr_summary_link ) : ?>
-					<span class="aggr-summary__muted"><?php esc_html_e( 'Added on the next step', 'aggressive-ads' ); ?></span>
+					<?php // The link is entered on the ads step, so only the step before it may promise "next". ?>
+					<span class="aggr-summary__muted"><?php echo esc_html( 'details' === $aggr_step ? __( 'Added on the next step', 'aggressive-ads' ) : __( 'Not added yet', 'aggressive-ads' ) ); ?></span>
 				<?php else : ?>
 					<span class="aggr-summary__link"><?php echo esc_html( $aggr_summary_link ); ?></span>
 					<?php if ( 'creative' === $aggr_step ) : ?>
