@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T21:35:21+00:00\n"
+"POT-Creation-Date: 2026-12-07T00:08:23+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1047,7 +1047,7 @@ msgstr "La schermata delle organizzazioni richiede JavaScript abilitato."
 
 #: inc/Admin/class-package-screen.php:92 inc/Admin/class-package-screen.php:93
 #: inc/Admin/class-package-screen.php:125
-#: inc/Admin/class-package-screen.php:190 inc/Core/class-post-types.php:200
+#: inc/Admin/class-package-screen.php:211 inc/Core/class-post-types.php:200
 #: templates/portal/screens/inventory.php:103
 msgid "Packages"
 msgstr "Pacchetti"
@@ -1188,13 +1188,118 @@ msgstr "Non salvato."
 msgid "That package could not be saved."
 msgstr "Il pacchetto non è stato salvato."
 
-#: inc/Admin/class-package-screen.php:191
+#: inc/Admin/class-package-screen.php:186
+#, fuzzy
+msgid "Delivery defaults"
+msgstr "Strategia di erogazione"
+
+#: inc/Admin/class-package-screen.php:187
+#, fuzzy
+msgid "Set delivery defaults"
+msgstr "Piani di pubblicazione più recenti"
+
+#: inc/Admin/class-package-screen.php:188
+msgid ""
+"Campaigns sold from this package start with these settings. Each campaign "
+"can still be changed on its review page."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:189 inc/Admin/class-review-screen.php:393
+msgid "Priority"
+msgstr "Priorità"
+
+#: inc/Admin/class-package-screen.php:190 inc/Admin/class-review-screen.php:394
+msgid "When more than one campaign fits, the smaller number is served first."
+msgstr ""
+"Quando più di una campagna è idonea, viene erogato per primo il numero "
+"minore."
+
+#: inc/Admin/class-package-screen.php:191 inc/Admin/class-review-screen.php:331
+#: inc/Admin/class-review-screen.php:395
+#: templates/portal/partials/campaign-status.php:294
+msgid "Pacing"
+msgstr "Ritmo di erogazione"
+
+#: inc/Admin/class-package-screen.php:192 inc/Admin/class-review-screen.php:396
+msgid "Spread across the schedule"
+msgstr "Distribuire su tutta la pianificazione"
+
+#: inc/Admin/class-package-screen.php:193 inc/Admin/class-review-screen.php:397
+msgid "As fast as the caps allow"
+msgstr "Il più velocemente possibile, nei limiti consentiti"
+
+#: inc/Admin/class-package-screen.php:194 inc/Admin/class-review-screen.php:398
+msgid ""
+"Spreading the schedule holds impressions back so a cap is not spent on the "
+"first day. As fast as the caps allow serves until a cap is reached."
+msgstr ""
+"La distribuzione della pianificazione trattiene le impressioni in modo che "
+"un limite non venga esaurito il primo giorno. Eroga al massimo della "
+"velocità consentita dai limiti, fino al raggiungimento di un limite."
+
+#: inc/Admin/class-package-screen.php:195 inc/Admin/class-review-screen.php:399
+msgid "Daily impression limit"
+msgstr "Limite giornaliero di impressioni"
+
+#: inc/Admin/class-package-screen.php:196 inc/Admin/class-review-screen.php:400
+msgid "Lifetime impression limit"
+msgstr "Limite di impressioni a vita"
+
+#: inc/Admin/class-package-screen.php:197 inc/Admin/class-review-screen.php:401
+msgid ""
+"0 means no limit. The daily limit cannot be higher than the lifetime limit."
+msgstr ""
+"0 significa nessun limite. Il limite giornaliero non può essere superiore al "
+"limite di durata."
+
+#: inc/Admin/class-package-screen.php:198
+#, fuzzy
+msgid "Start from"
+msgstr "Avvii la revisione"
+
+#: inc/Admin/class-package-screen.php:199
+msgid ""
+"Fills in the run length and delivery defaults. Choose the placements and "
+"price yourself."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:200
+#, fuzzy
+msgid "A blank package"
+msgstr "Salvare pacchetto"
+
+#: inc/Admin/class-package-screen.php:201
+msgid "Homepage takeover"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:202
+#, fuzzy
+msgid "Sidebar campaign"
+msgstr "Ricerca campagne"
+
+#: inc/Admin/class-package-screen.php:203
+msgid "Article sponsorship"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:204
+msgid "Fixed-impression package"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:205
+msgid "Monthly local-business package"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:206
+msgid "Multi-placement sponsorship"
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:212
 msgid "What advertisers can buy in the campaign wizard, and at what price."
 msgstr ""
 "Cosa gli inserzionisti possono acquistare nella procedura guidata della "
 "campagna e a quale prezzo."
 
-#: inc/Admin/class-package-screen.php:195
+#: inc/Admin/class-package-screen.php:216
 msgid "The packages screen needs JavaScript enabled."
 msgstr "La schermata dei pacchetti richiede che JavaScript sia abilitato."
 
@@ -2142,11 +2247,6 @@ msgstr "Prezzi"
 msgid "Goal"
 msgstr "Obiettivo"
 
-#: inc/Admin/class-review-screen.php:331 inc/Admin/class-review-screen.php:395
-#: templates/portal/partials/campaign-status.php:294
-msgid "Pacing"
-msgstr "Ritmo di erogazione"
-
 #: inc/Admin/class-review-screen.php:332 inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15 templates/portal/partials/rail.php:36
 #: templates/portal/screens/account.php:143
@@ -2423,48 +2523,6 @@ msgid ""
 msgstr ""
 "Queste impostazioni determinano quando una campagna attiva può occupare un "
 "posizionamento. Lasci una sezione invariata per non impostare alcun limite."
-
-#: inc/Admin/class-review-screen.php:393
-msgid "Priority"
-msgstr "Priorità"
-
-#: inc/Admin/class-review-screen.php:394
-msgid "When more than one campaign fits, the smaller number is served first."
-msgstr ""
-"Quando più di una campagna è idonea, viene erogato per primo il numero "
-"minore."
-
-#: inc/Admin/class-review-screen.php:396
-msgid "Spread across the schedule"
-msgstr "Distribuire su tutta la pianificazione"
-
-#: inc/Admin/class-review-screen.php:397
-msgid "As fast as the caps allow"
-msgstr "Il più velocemente possibile, nei limiti consentiti"
-
-#: inc/Admin/class-review-screen.php:398
-msgid ""
-"Spreading the schedule holds impressions back so a cap is not spent on the "
-"first day. As fast as the caps allow serves until a cap is reached."
-msgstr ""
-"La distribuzione della pianificazione trattiene le impressioni in modo che "
-"un limite non venga esaurito il primo giorno. Eroga al massimo della "
-"velocità consentita dai limiti, fino al raggiungimento di un limite."
-
-#: inc/Admin/class-review-screen.php:399
-msgid "Daily impression limit"
-msgstr "Limite giornaliero di impressioni"
-
-#: inc/Admin/class-review-screen.php:400
-msgid "Lifetime impression limit"
-msgstr "Limite di impressioni a vita"
-
-#: inc/Admin/class-review-screen.php:401
-msgid ""
-"0 means no limit. The daily limit cannot be higher than the lifetime limit."
-msgstr ""
-"0 significa nessun limite. Il limite giornaliero non può essere superiore al "
-"limite di durata."
 
 #: inc/Admin/class-review-screen.php:402
 msgid "How often one visitor may see it"

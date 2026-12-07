@@ -32,7 +32,7 @@ final class Package_Data {
 	/**
 	 * Complete package-screen state.
 	 *
-	 * @return array{default_id: int, placements: array<int, array{id: int, name: string, size: string, active: bool}>, rows: array<int, array{id: int, name: string, placement_ids: array<int, int>, duration_days: int, custom_duration: bool, price_cents: int, currency: string, is_active: bool, is_default: bool}>}
+	 * @return array{default_id: int, placements: array<int, array{id: int, name: string, size: string, active: bool}>, rows: array<int, array{id: int, name: string, placement_ids: array<int, int>, duration_days: int, custom_duration: bool, price_cents: int, currency: string, is_active: bool, is_default: bool, line_item_terms: object}>}
 	 */
 	public function view(): array {
 		$placements = array();
@@ -60,6 +60,10 @@ final class Package_Data {
 				'currency'        => $this->packages->currency( $package_id ),
 				'is_active'       => $this->packages->is_active( $package_id ),
 				'is_default'      => $package_id === $default_id,
+
+				// An object even when empty: the screen reads it as a map, and
+				// an empty PHP array would arrive as a JSON list.
+				'line_item_terms' => (object) $this->packages->line_item_terms( $package_id ),
 			);
 		}
 
