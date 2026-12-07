@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T05:15:35+00:00\n"
+"POT-Creation-Date: 2026-12-07T06:07:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -118,7 +118,7 @@ msgstr ""
 #: inc/Admin/class-placement-screen.php:116
 #: inc/Admin/class-placement-screen.php:148
 #: inc/Admin/class-placement-screen.php:233
-#: inc/Admin/class-reports-screen.php:624
+#: inc/Admin/class-reports-screen.php:629
 #: inc/Admin/class-review-screen.php:333
 #: inc/Core/class-post-types.php:199
 #: inc/Workflow/class-campaign-change-summary.php:86
@@ -603,7 +603,7 @@ msgstr ""
 #: inc/Admin/class-forecast-screen.php:160
 #: inc/Admin/class-report-export.php:150
 #: inc/Admin/class-reports-screen.php:303
-#: inc/Admin/class-reports-screen.php:618
+#: inc/Admin/class-reports-screen.php:623
 #: inc/Admin/class-review-screen.php:301
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:266
@@ -1212,7 +1212,7 @@ msgstr ""
 #. translators: 1: configured goal amount. 2: native goal unit.
 #. translators: 1: a time of day, e.g. 12:00 AM. 2: the site's timezone for that day, e.g. PDT.
 #: inc/Admin/class-pending-work.php:147
-#: inc/Portal/class-campaign-report-view-data.php:174
+#: inc/Portal/class-campaign-report-view-data.php:175
 #: inc/Portal/class-date-input.php:91
 #, php-format
 msgid "%1$s %2$s"
@@ -1349,7 +1349,7 @@ msgid "A responsive placement needs a row starting at 0, or it serves its single
 msgstr ""
 
 #: inc/Admin/class-placement-screen.php:201
-#: inc/Admin/class-reports-screen.php:619
+#: inc/Admin/class-reports-screen.php:624
 msgid "Groups"
 msgstr ""
 
@@ -1511,8 +1511,8 @@ msgstr ""
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-report-actions.php:81
 #: inc/Portal/class-report-preference-actions.php:47
-#: inc/Workflow/class-campaign-state-machine.php:245
-#: inc/Workflow/class-campaign-state-machine.php:263
+#: inc/Workflow/class-campaign-state-machine.php:364
+#: inc/Workflow/class-campaign-state-machine.php:382
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
@@ -1561,7 +1561,7 @@ msgid "Requested"
 msgstr ""
 
 #: inc/Admin/class-report-export.php:199
-#: inc/Admin/class-reports-screen.php:621
+#: inc/Admin/class-reports-screen.php:626
 msgid "Filled"
 msgstr ""
 
@@ -1671,73 +1671,73 @@ msgstr ""
 msgid "Every refresh request was filled."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:548
+#: inc/Admin/class-reports-screen.php:553
 msgid "Reason"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:549
+#: inc/Admin/class-reports-screen.php:554
 msgid "Requests"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:550
+#: inc/Admin/class-reports-screen.php:555
 msgid "Share"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:568
+#: inc/Admin/class-reports-screen.php:573
 msgid "Working as intended"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:568
+#: inc/Admin/class-reports-screen.php:573
 msgid "Worth a look"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:600
+#: inc/Admin/class-reports-screen.php:605
 msgid "Utilisation by placement"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:604
+#: inc/Admin/class-reports-screen.php:609
 msgid "Page opportunities only. A refresh fills the same slot again on a timer, so it is delivery rather than new inventory and is deliberately not counted here."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:610
+#: inc/Admin/class-reports-screen.php:615
 msgid "No placements are configured yet."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:620
+#: inc/Admin/class-reports-screen.php:625
 msgid "Page requests"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:622
+#: inc/Admin/class-reports-screen.php:627
 msgid "Utilisation"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:623
+#: inc/Admin/class-reports-screen.php:628
 msgid "Group"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:625
+#: inc/Admin/class-reports-screen.php:630
 msgid "Utilisation by group"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:626
+#: inc/Admin/class-reports-screen.php:631
 msgid "Utilisation detail"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:627
+#: inc/Admin/class-reports-screen.php:632
 msgid "Group totals"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:633
+#: inc/Admin/class-reports-screen.php:638
 msgid "The utilisation tables need JavaScript enabled. Every other figure on this page is above."
 msgstr ""
 
 #. translators: %s: a count of page requests recorded against deleted placements.
-#: inc/Admin/class-reports-screen.php:669
+#: inc/Admin/class-reports-screen.php:674
 #, php-format
 msgid "%s page requests belong to placements that no longer exist, so they are counted in the totals above but cannot appear in any row. This is normal after a placement is deleted."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:683
+#: inc/Admin/class-reports-screen.php:688
 #: inc/Portal/class-campaign-report-view-data.php:97
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:563
@@ -1752,7 +1752,7 @@ msgstr ""
 #. translators: %s: percent of the configured goal recorded, possibly above 100.
 #. translators: %s: click-through rate as a percentage, e.g. 1.2.
 #. translators: %s: share of impressions that were viewable, e.g. 62.5.
-#: inc/Admin/class-reports-screen.php:688
+#: inc/Admin/class-reports-screen.php:693
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:631
 #: inc/Portal/class-delivery-view-data.php:648
@@ -1763,7 +1763,7 @@ msgid "%s%%"
 msgstr ""
 
 #. translators: %s: a count of requests with no recorded outcome.
-#: inc/Admin/class-reports-screen.php:712
+#: inc/Admin/class-reports-screen.php:717
 #, php-format
 msgid "%s requests have no recorded outcome. This is a defect worth reporting: every request should be either a fill or a reason."
 msgstr ""
@@ -3090,7 +3090,7 @@ msgstr ""
 #. translators: %s: this placement's maximum file size, e.g. 150 KB.
 #: inc/Assets/class-assets.php:503
 #, php-format
-msgid "That file is larger than %s. Choose a smaller ad creative."
+msgid "The limit for this size is %s. Save a smaller version and try again."
 msgstr ""
 
 #: inc/Assets/class-assets.php:515
@@ -3147,102 +3147,114 @@ msgstr ""
 msgid "That ad creative is too large in pixels to process safely. Choose a smaller one."
 msgstr ""
 
-#: inc/Assets/class-assets.php:530
+#. translators: %s: the chosen file's size, e.g. 205 KB. Followed by the size's limit.
+#: inc/Assets/class-assets.php:531
+#, php-format
+msgid "This file is %s."
+msgstr ""
+
+#: inc/Assets/class-assets.php:532
 msgid "The ad creative must match the required pixel size for this placement."
 msgstr ""
 
 #. translators: %s: a placement's name, e.g. Header.
-#: inc/Assets/class-assets.php:532
+#: inc/Assets/class-assets.php:534
 #, php-format
 msgid "Goes to %s."
 msgstr ""
 
-#: inc/Assets/class-assets.php:533
+#: inc/Assets/class-assets.php:535
 msgid "More than one placement is this size. Choose where it goes."
 msgstr ""
 
 #. translators: %s: a file name, e.g. banner-728x90.png.
-#: inc/Assets/class-assets.php:535
+#: inc/Assets/class-assets.php:537
 #, php-format
 msgid "Placement for %s"
 msgstr ""
 
-#: inc/Assets/class-assets.php:536
+#: inc/Assets/class-assets.php:538
 msgid "Choose a placement"
 msgstr ""
 
-#: inc/Assets/class-assets.php:537
+#: inc/Assets/class-assets.php:539
 msgid "All of them"
 msgstr ""
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 1456 × 180. 3: a placement's name. 4: the size it needs, e.g. 728 × 90. 5: how many times too large, e.g. 2.
-#: inc/Assets/class-assets.php:539
+#: inc/Assets/class-assets.php:541
 #, php-format
 msgid "%1$s is %2$s, %5$s times the %4$s %3$s needs, so it was not used. Save it at %4$s and add it again."
 msgstr ""
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 728 × 91. 3: a placement's name. 4: the size it needs, e.g. 728 × 90.
-#: inc/Assets/class-assets.php:541
+#: inc/Assets/class-assets.php:543
 #, php-format
 msgid "%1$s is %2$s, so it was not used. %3$s needs exactly %4$s."
 msgstr ""
 
 #. translators: %s: a file name.
-#: inc/Assets/class-assets.php:543
+#: inc/Assets/class-assets.php:545
 #, php-format
 msgid "Not used: %s. No size in this campaign is waiting for it."
 msgstr ""
 
 #. translators: %s: file names, separated by commas.
-#: inc/Assets/class-assets.php:545
+#: inc/Assets/class-assets.php:547
 #, php-format
 msgid "Not used: %s. No size in this campaign is waiting for them."
 msgstr ""
 
-#: inc/Assets/class-assets.php:546
+#: inc/Assets/class-assets.php:548
 msgid "Add the link your ads go to, above. Your files upload as soon as it is in."
 msgstr ""
 
 #. translators: %s: a placement's name, or several separated by commas.
-#: inc/Assets/class-assets.php:548
+#: inc/Assets/class-assets.php:550
 #, php-format
 msgid "Goes to %s once the link is added."
 msgstr ""
 
-#: inc/Assets/class-assets.php:549
+#: inc/Assets/class-assets.php:551
 msgid "Waiting to upload."
 msgstr ""
 
-#: inc/Assets/class-assets.php:550
+#: inc/Assets/class-assets.php:552
 msgid "Uploaded."
 msgstr ""
 
-#: inc/Assets/class-assets.php:551
+#: inc/Assets/class-assets.php:553
 msgid "Not uploaded. The reason is shown once the others finish."
 msgstr ""
 
-#: inc/Assets/class-assets.php:552
+#: inc/Assets/class-assets.php:554
 msgid "These files did not reach the server. Drop them again to retry."
 msgstr ""
 
-#: inc/Assets/class-assets.php:553
+#: inc/Assets/class-assets.php:555
 msgid "Sent. Checking the result…"
 msgstr ""
 
 #. translators: %s: file names, separated by commas.
-#: inc/Assets/class-assets.php:555
+#: inc/Assets/class-assets.php:557
 #, php-format
 msgid "Not uploaded, the connection dropped: %s. Add them again."
 msgstr ""
 
+#. translators: 1: a file name. 2: why it was refused, e.g. that it is too large.
+#: inc/Assets/class-assets.php:559
+#, php-format
+msgid "%1$s was not uploaded. %2$s"
+msgstr ""
+
 #. translators: %d: how many files were uploaded.
-#: inc/Assets/class-assets.php:557
+#: inc/Assets/class-assets.php:561
 #, php-format
 msgid "Uploaded %d. Showing your ads…"
 msgstr ""
 
 #: inc/Core/class-post-statuses.php:204
-#: inc/Portal/class-campaign-report-view-data.php:186
+#: inc/Portal/class-campaign-report-view-data.php:187
 #: templates/portal/partials/campaign-status.php:86
 msgid "Draft"
 msgstr ""
@@ -3264,18 +3276,18 @@ msgstr ""
 
 #: inc/Core/class-post-statuses.php:212
 #: inc/Portal/class-campaign-history-view-data.php:149
-#: inc/Portal/class-campaign-report-view-data.php:188
+#: inc/Portal/class-campaign-report-view-data.php:189
 msgid "Paused"
 msgstr ""
 
 #: inc/Core/class-post-statuses.php:213
-#: inc/Portal/class-campaign-report-view-data.php:189
+#: inc/Portal/class-campaign-report-view-data.php:190
 msgid "Completed"
 msgstr ""
 
 #: inc/Core/class-post-statuses.php:214
 #: inc/Portal/class-campaign-history-view-data.php:152
-#: inc/Portal/class-campaign-report-view-data.php:190
+#: inc/Portal/class-campaign-report-view-data.php:191
 msgid "Cancelled"
 msgstr ""
 
@@ -3780,7 +3792,7 @@ msgstr ""
 
 #. translators: %s: organization name.
 #: inc/Notification/class-creative-mailer.php:346
-#: inc/Notification/class-notification-service.php:601
+#: inc/Notification/class-notification-service.php:642
 #: inc/Notification/class-request-mailer.php:331
 #, php-format
 msgid "Organization: %s"
@@ -3789,15 +3801,15 @@ msgstr ""
 #. translators: %s: campaign title.
 #: inc/Notification/class-creative-mailer.php:348
 #: inc/Notification/class-ending-soon-mailer.php:275
-#: inc/Notification/class-notification-service.php:519
-#: inc/Notification/class-notification-service.php:603
+#: inc/Notification/class-notification-service.php:560
+#: inc/Notification/class-notification-service.php:644
 #: inc/Notification/class-request-mailer.php:333
 #, php-format
 msgid "Campaign: %s"
 msgstr ""
 
 #: inc/Notification/class-creative-mailer.php:350
-#: inc/Notification/class-notification-service.php:607
+#: inc/Notification/class-notification-service.php:648
 #: inc/Notification/class-request-mailer.php:355
 msgid "Review campaign:"
 msgstr ""
@@ -3840,86 +3852,85 @@ msgid "Ends on: %s"
 msgstr ""
 
 #: inc/Notification/class-ending-soon-mailer.php:279
-#: inc/Notification/class-notification-service.php:531
+#: inc/Notification/class-notification-service.php:572
 msgid "Open your campaign:"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:500
+#: inc/Notification/class-notification-service.php:541
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:143
-#: templates/portal/screens/dashboard.php:48
 msgid "Changes requested"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:501
+#: inc/Notification/class-notification-service.php:542
 msgid "Campaign not approved"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:502
+#: inc/Notification/class-notification-service.php:543
 msgid "Campaign approved"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:503
+#: inc/Notification/class-notification-service.php:544
 msgid "Campaign is now running"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:504
+#: inc/Notification/class-notification-service.php:545
 msgid "Campaign finished"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:508
+#: inc/Notification/class-notification-service.php:549
 msgid "The review team has asked for changes before this campaign can run."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:509
+#: inc/Notification/class-notification-service.php:550
 msgid "The review team was not able to approve this campaign."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:510
+#: inc/Notification/class-notification-service.php:551
 msgid "This campaign has been approved and will run on its scheduled dates."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:511
+#: inc/Notification/class-notification-service.php:552
 msgid "This campaign is now being shown on the site."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:512
+#: inc/Notification/class-notification-service.php:553
 msgid "This campaign has reached its end date and is no longer being shown."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:526
+#: inc/Notification/class-notification-service.php:567
 msgid "Feedback from the review team:"
 msgstr ""
 
 #. translators: 1: site name. 2: headline, e.g. Changes requested. 3: campaign title.
-#: inc/Notification/class-notification-service.php:538
+#: inc/Notification/class-notification-service.php:579
 #: inc/Notification/class-request-mailer.php:366
 #, php-format
 msgid "[%1$s] %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:587
+#: inc/Notification/class-notification-service.php:628
 #, php-format
 msgid "[%1$s] Campaign resubmitted: %2$s"
 msgstr ""
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:590
+#: inc/Notification/class-notification-service.php:631
 #, php-format
 msgid "[%1$s] New campaign submitted: %2$s"
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:594
+#: inc/Notification/class-notification-service.php:635
 msgid "A revised advertising campaign is ready for review."
 msgstr ""
 
-#: inc/Notification/class-notification-service.php:595
+#: inc/Notification/class-notification-service.php:636
 msgid "A new advertising campaign is ready for review."
 msgstr ""
 
 #. translators: %s: campaign revision number.
-#: inc/Notification/class-notification-service.php:605
+#: inc/Notification/class-notification-service.php:646
 #, php-format
 msgid "Revision: %s"
 msgstr ""
@@ -4405,7 +4416,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-edit-steps.php:56
 #: templates/portal/partials/campaign-changes.php:296
-#: templates/portal/partials/campaign-order-summary.php:196
+#: templates/portal/partials/campaign-order-summary.php:197
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
 msgid "Ads"
@@ -4502,12 +4513,12 @@ msgid "In review"
 msgstr ""
 
 #: inc/Portal/class-campaign-list-view-data.php:212
-#: templates/portal/screens/dashboard.php:158
+#: templates/portal/screens/dashboard.php:159
 msgid "Needs your attention"
 msgstr ""
 
 #: inc/Portal/class-campaign-list-view-data.php:213
-#: templates/portal/screens/dashboard.php:111
+#: templates/portal/screens/dashboard.php:112
 msgid "All campaigns"
 msgstr ""
 
@@ -4539,8 +4550,8 @@ msgstr ""
 #. translators: 1: unsupported goal type. 2: measurement availability.
 #: inc/Portal/class-campaign-report-view-data.php:97
 #: inc/Portal/class-campaign-report-view-data.php:101
-#: inc/Portal/class-campaign-report-view-data.php:172
-#: inc/Portal/class-campaign-report-view-data.php:197
+#: inc/Portal/class-campaign-report-view-data.php:173
+#: inc/Portal/class-campaign-report-view-data.php:198
 #: inc/Portal/class-delivery-view-data.php:320
 #: inc/Portal/class-delivery-view-data.php:666
 #: inc/Portal/class-delivery-view-data.php:688
@@ -4572,110 +4583,116 @@ msgstr ""
 msgid "Default delivery plan"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:128
+#: inc/Portal/class-campaign-report-view-data.php:129
 msgid "Even pacing compares goal completion with elapsed schedule, allowing 10 percentage points. ASAP plans have no even-schedule target."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:129
+#: inc/Portal/class-campaign-report-view-data.php:130
 msgid "Delivery plans are listed newest first, regardless of whether they delivered during the selected period."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:130
+#: inc/Portal/class-campaign-report-view-data.php:131
 msgid "Goals, schedules and pacing use current settings, not settings reconstructed at the end of the selected period."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:131
+#: inc/Portal/class-campaign-report-view-data.php:132
 msgid "Current goal progress uses retained UTC daily delivery, includes the open day, and may change as reconciliation finishes. Spend and share-of-voice progress are not measured."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:134
+#: inc/Portal/class-campaign-report-view-data.php:135
 msgid "Some delivery totals exceed the summary read limit and are shown as Not measured. No partial total is presented as complete."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:137
+#: inc/Portal/class-campaign-report-view-data.php:138
 msgid "Some campaign history predates delivery-plan attribution. Progress for those plans is Not measured."
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:149
+#: inc/Portal/class-campaign-report-view-data.php:150
 #: templates/portal/partials/campaign-reports.php:31
 msgid "Campaign goals and delivery"
 msgstr ""
 
 #. translators: 1: first selected date. 2: last selected date. 3: reporting timezone.
-#: inc/Portal/class-campaign-report-view-data.php:150
+#: inc/Portal/class-campaign-report-view-data.php:151
 #, php-format
 msgid "Selected-period delivery: %1$s to %2$s (%3$s)"
 msgstr ""
 
 #. translators: %s: generation timestamp in UTC.
-#: inc/Portal/class-campaign-report-view-data.php:151
+#: inc/Portal/class-campaign-report-view-data.php:152
 #, php-format
 msgid "Current settings and recorded progress, generated %s UTC."
 msgstr ""
 
 #. translators: %s: maximum delivery plans displayed in a summary.
-#: inc/Portal/class-campaign-report-view-data.php:158
+#: inc/Portal/class-campaign-report-view-data.php:159
 #, php-format
 msgid "Showing up to %s delivery plans. Additional plans are available on the next page."
 msgstr ""
 
 #. translators: 1: unsupported goal type. 2: measurement availability.
-#: inc/Portal/class-campaign-report-view-data.php:172
+#: inc/Portal/class-campaign-report-view-data.php:173
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:184
+#: inc/Portal/class-campaign-report-view-data.php:185
 msgid "No delivery goal"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:185
+#: inc/Portal/class-campaign-report-view-data.php:186
 msgid "Goal met"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:187
+#: inc/Portal/class-campaign-report-view-data.php:188
 #: templates/portal/partials/campaign-creative-step.php:225
 #: templates/portal/partials/campaign-review-step.php:205
 msgid "Ready"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:191
+#: inc/Portal/class-campaign-report-view-data.php:192
 msgid "Not started"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:192
+#: inc/Portal/class-campaign-report-view-data.php:193
 msgid "As soon as possible"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:193
+#: inc/Portal/class-campaign-report-view-data.php:194
 msgid "No complete schedule"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:194
+#: inc/Portal/class-campaign-report-view-data.php:195
 msgid "Ahead of schedule"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:195
+#: inc/Portal/class-campaign-report-view-data.php:196
 msgid "Behind schedule"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:196
+#: inc/Portal/class-campaign-report-view-data.php:197
 msgid "Within schedule tolerance"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:209
-#: inc/Portal/class-campaign-report-view-data.php:210
+#. translators: %s: percent of the delivery goal recorded so far, possibly above 100.
+#: inc/Portal/class-campaign-report-view-data.php:218
+#, php-format
+msgid "%s%% of goal"
+msgstr ""
+
+#: inc/Portal/class-campaign-report-view-data.php:236
+#: inc/Portal/class-campaign-report-view-data.php:237
 msgid "Not set"
 msgstr ""
 
 #. translators: 1: current start date/time. 2: current end date/time.
-#: inc/Portal/class-campaign-report-view-data.php:211
+#: inc/Portal/class-campaign-report-view-data.php:238
 #, php-format
 msgid "%1$s to %2$s"
 msgstr ""
 
-#: inc/Portal/class-campaign-report-view-data.php:226
-#: templates/portal/partials/campaign-reports.php:42
+#: inc/Portal/class-campaign-report-view-data.php:253
+#: templates/portal/partials/campaign-reports.php:46
 msgid "No delivery plans are available in this summary."
 msgstr ""
 
@@ -6066,26 +6083,26 @@ msgstr ""
 msgid "That package includes a placement that is not available. Please choose another package or get in touch."
 msgstr ""
 
-#: inc/Workflow/class-campaign-state-machine.php:143
-#: inc/Workflow/class-campaign-state-machine.php:182
+#: inc/Workflow/class-campaign-state-machine.php:262
+#: inc/Workflow/class-campaign-state-machine.php:301
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-state-machine.php:158
+#: inc/Workflow/class-campaign-state-machine.php:277
 msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-state-machine.php:197
-#: inc/Workflow/class-campaign-state-machine.php:223
+#: inc/Workflow/class-campaign-state-machine.php:316
+#: inc/Workflow/class-campaign-state-machine.php:342
 msgid "That is not something this campaign can do right now."
 msgstr ""
 
-#: inc/Workflow/class-campaign-state-machine.php:304
+#: inc/Workflow/class-campaign-state-machine.php:423
 msgid "The campaign could not be updated."
 msgstr ""
 
-#: inc/Workflow/class-campaign-state-machine.php:399
+#: inc/Workflow/class-campaign-state-machine.php:525
 #: inc/Workflow/class-transition-guards.php:92
 msgid "This action cannot be completed yet."
 msgstr ""
@@ -7123,12 +7140,12 @@ msgid "01 · Ads"
 msgstr ""
 
 #: templates/portal/partials/campaign-changes.php:320
-#: templates/portal/partials/campaign-creative-step.php:362
+#: templates/portal/partials/campaign-creative-step.php:373
 msgid "Back to package & dates"
 msgstr ""
 
 #: templates/portal/partials/campaign-changes.php:327
-#: templates/portal/partials/campaign-creative-step.php:376
+#: templates/portal/partials/campaign-creative-step.php:387
 #: templates/portal/partials/campaign-order-summary.php:94
 msgid "Continue to review"
 msgstr ""
@@ -7252,12 +7269,16 @@ msgstr ""
 msgid "This placement has the maximum of %d creatives. Remove one to add another."
 msgstr ""
 
-#: templates/portal/partials/campaign-creative-step.php:340
+#: templates/portal/partials/campaign-creative-step.php:325
+msgid "Upload this size separately"
+msgstr ""
+
+#: templates/portal/partials/campaign-creative-step.php:351
 msgid "Add a rotating creative"
 msgstr ""
 
 #. translators: %d: sizes that still need a file.
-#: templates/portal/partials/campaign-creative-step.php:356
+#: templates/portal/partials/campaign-creative-step.php:367
 #: templates/portal/partials/campaign-order-summary.php:109
 #, php-format
 msgid "%d size still needs a file."
@@ -7422,21 +7443,25 @@ msgstr[1] ""
 msgid "Link"
 msgstr ""
 
-#: templates/portal/partials/campaign-order-summary.php:185
+#: templates/portal/partials/campaign-order-summary.php:186
 msgid "Added on the next step"
 msgstr ""
 
-#: templates/portal/partials/campaign-order-summary.php:189
+#: templates/portal/partials/campaign-order-summary.php:186
+msgid "Not added yet"
+msgstr ""
+
+#: templates/portal/partials/campaign-order-summary.php:190
 msgid "Shared by every ad"
 msgstr ""
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-order-summary.php:201
+#: templates/portal/partials/campaign-order-summary.php:202
 #, php-format
 msgid "%1$d of %2$d ready"
 msgstr ""
 
-#: templates/portal/partials/campaign-order-summary.php:214
+#: templates/portal/partials/campaign-order-summary.php:215
 #: templates/portal/partials/campaign-status.php:301
 msgid "Total"
 msgstr ""
@@ -7548,7 +7573,7 @@ msgstr ""
 
 #. translators: 1: duration, e.g. 30 days. 2: number of ad sizes.
 #: templates/portal/partials/campaign-package-grid.php:49
-#: templates/portal/screens/dashboard.php:202
+#: templates/portal/screens/dashboard.php:203
 #, php-format
 msgid "%1$s · %2$d size"
 msgid_plural "%1$s · %2$d sizes"
@@ -7592,15 +7617,19 @@ msgstr ""
 msgid "Add up to five different sizes from: %s. Include the base image above. Each file must meet the placement limit; all images together must be at most 2 MB. Review covers the whole set."
 msgstr ""
 
-#: templates/portal/partials/campaign-reports.php:58
+#: templates/portal/partials/campaign-reports.php:39
+msgid "How these figures are calculated"
+msgstr ""
+
+#: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
 msgstr ""
 
-#: templates/portal/partials/campaign-reports.php:63
+#: templates/portal/partials/campaign-reports.php:70
 msgid "Older delivery plans"
 msgstr ""
 
-#: templates/portal/partials/campaign-reports.php:66
+#: templates/portal/partials/campaign-reports.php:73
 msgid "Newest delivery plans"
 msgstr ""
 
@@ -8305,7 +8334,7 @@ msgstr ""
 #: templates/portal/partials/rail.php:116
 #: templates/portal/screens/campaign.php:218
 #: templates/portal/screens/campaigns.php:107
-#: templates/portal/screens/dashboard.php:80
+#: templates/portal/screens/dashboard.php:81
 msgid "New campaign"
 msgstr ""
 
@@ -8801,57 +8830,61 @@ msgstr ""
 msgid "With the review team"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:56
+#: templates/portal/screens/dashboard.php:49
+msgid "Drafts or changes requested"
+msgstr ""
+
+#: templates/portal/screens/dashboard.php:57
 msgid "Overview"
 msgstr ""
 
 #. translators: %s: the advertiser's display name.
-#: templates/portal/screens/dashboard.php:61
+#: templates/portal/screens/dashboard.php:62
 #, php-format
 msgid "Welcome back, %s"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:69
+#: templates/portal/screens/dashboard.php:70
 msgid "Your campaigns and where each one has got to."
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:70
+#: templates/portal/screens/dashboard.php:71
 msgid "Your campaigns, and how they are delivering."
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:113
+#: templates/portal/screens/dashboard.php:114
 msgid "Since you joined"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:120
+#: templates/portal/screens/dashboard.php:121
 msgid "Native delivery"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:140
+#: templates/portal/screens/dashboard.php:141
 msgid "Your campaigns"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:142
+#: templates/portal/screens/dashboard.php:143
 msgid "View all"
 msgstr ""
 
 #. translators: %s: number of further campaigns needing attention.
-#: templates/portal/screens/dashboard.php:175
+#: templates/portal/screens/dashboard.php:176
 #, php-format
 msgid "And %s more"
 msgid_plural "And %s more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/portal/screens/dashboard.php:187
+#: templates/portal/screens/dashboard.php:188
 msgid "Start a campaign"
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:188
+#: templates/portal/screens/dashboard.php:189
 msgid "Pick a package. Dates and ads come next."
 msgstr ""
 
-#: templates/portal/screens/dashboard.php:188
+#: templates/portal/screens/dashboard.php:189
 msgid "Browse inventory and check dates"
 msgstr ""
 

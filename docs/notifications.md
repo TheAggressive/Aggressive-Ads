@@ -6,6 +6,22 @@ state machine's `aggr_notify_campaign_transitioned` hook. That hook runs
 last, after the status, transition metadata, audit row, domain event, and any
 publisher effects have succeeded.
 
+## One notice per action
+
+A person's transition can carry a campaign through several statuses at once:
+approving a campaign whose start date has arrived ends `aggr_live`, and one whose
+whole window has passed ends `aggr_complete` (`Campaign_State_Machine::settle()`).
+The state machine holds the notices of that request and fires the hook once, from
+the first status to the last, with the statuses between in
+`$context['passed_through']`.
+
+The advertiser hears the latest status worth an email
+(`changes`, `rejected`, `approved`, `live`, `complete`). Approval that goes live
+sends only "Campaign is now running"; approval that ends scheduled still sends
+"Campaign approved", because scheduled is not news on its own. A retried
+approval email still goes once the campaign is scheduled, for the same reason;
+any other status change since the failure cancels it.
+
 ## Submission notifications
 
 The staff queue is notified for these advertiser actions only:

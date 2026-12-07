@@ -500,7 +500,7 @@ final class Assets implements Service {
 				 */
 				'sizeMessage'  => sprintf(
 					/* translators: %s: this placement's maximum file size, e.g. 150 KB. */
-					__( 'That file is larger than %s. Choose a smaller ad creative.', 'aggressive-ads' ),
+					__( 'The limit for this size is %s. Save a smaller version and try again.', 'aggressive-ads' ),
 					$slot['max_size']
 				),
 			);
@@ -527,6 +527,8 @@ final class Assets implements Service {
 						/* translators: %s: the accepted image formats, e.g. JPEG, PNG, GIF. */
 						'type'            => sprintf( __( 'Use an image in one of these formats: %s.', 'aggressive-ads' ), Upload_Rules::type_list() ),
 						'pixels'          => __( 'That ad creative is too large in pixels to process safely. Choose a smaller one.', 'aggressive-ads' ),
+						/* translators: %s: the chosen file's size, e.g. 205 KB. Followed by the size's limit. */
+						'fileIs'          => __( 'This file is %s.', 'aggressive-ads' ),
 						'dimensions'      => __( 'The ad creative must match the required pixel size for this placement.', 'aggressive-ads' ),
 						/* translators: %s: a placement's name, e.g. Header. */
 						'bulkGoesTo'      => __( 'Goes to %s.', 'aggressive-ads' ),
@@ -553,6 +555,8 @@ final class Assets implements Service {
 						'bulkSentUnknown' => __( 'Sent. Checking the result…', 'aggressive-ads' ),
 						/* translators: %s: file names, separated by commas. */
 						'bulkLost'        => __( 'Not uploaded, the connection dropped: %s. Add them again.', 'aggressive-ads' ),
+						/* translators: 1: a file name. 2: why it was refused, e.g. that it is too large. */
+						'bulkNotUsed'     => __( '%1$s was not uploaded. %2$s', 'aggressive-ads' ),
 						/* translators: %d: how many files were uploaded. */
 						'bulkDone'        => __( 'Uploaded %d. Showing your ads…', 'aggressive-ads' ),
 					),

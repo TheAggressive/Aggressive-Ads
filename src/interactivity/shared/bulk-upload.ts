@@ -19,6 +19,7 @@ import {
 	nearMiss,
 	normaliseLink,
 	parsePixelSize,
+	sizeRefusal,
 	type FileMatch,
 	type SizeTarget,
 } from '@aggr/logic';
@@ -63,6 +64,16 @@ interface Entry {
 
 	// Why a file that nearly fits a waiting size was not used; empty otherwise.
 	warning: string;
+
+	/*
+	 * Could not be sent this round: refused by the check before sending, or
+	 * lost on the way. It gives its sizes back — a corrected file dropped
+	 * next must be able to take them — and leaves at the next drop.
+	 */
+	failed: boolean;
+
+	// Why the check refused it; empty when it was lost or never refused.
+	refusal: string;
 }
 
 /** Everything sent this round, so the page moves on once, at the end. */
@@ -278,7 +289,7 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 		const claimed = new Set< string >();
 
 		for ( const entry of entries ) {
-			if ( entry.queued ) {
+			if ( entry.queued && ! entry.failed ) {
 				( entry.chosen ?? [] ).forEach( ( id ) => claimed.add( id ) );
 			}
 		}
@@ -440,9 +451,14 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 
 		if ( '' !== refusal ) {
 			next.pending = [];
+			next.failed = true;
+			next.refusal = refusal;
 			next.status.textContent = refusal;
 			next.row.classList.add( 'is-error' );
-			pump();
+
+			// Its size is free again: a file in this drop set aside as a
+			// duplicate of the refused one is matched again and can take it.
+			refresh();
 			return;
 		}
 
@@ -467,6 +483,13 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 			if ( ! round.waitingForLink ) {
 				round.waitingForLink = true;
 				window.addEventListener( 'beforeunload', guard );
+
+				// The status now says it, with the files in hand: the standing
+				// hint saying the same above it was the step's message twice.
+				if ( linkHint ) {
+					linkHint.hidden = true;
+				}
+
 				say( t( 'bulkNeedsUrl' ) ?? '' );
 				campaignLink()?.focus();
 			}
@@ -512,6 +535,7 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 			} else if ( 'unknown' === outcome ) {
 				round.unknown++;
 			} else {
+				next.failed = true;
 				round.failed.push( next.file.name );
 			}
 
@@ -649,6 +673,24 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 				message: entry.warning,
 				level: 'warning' as const,
 			} ) );
+
+		/*
+		 * The check's refusal is only on its row, and the row is gone once the
+		 * page moves on for the files that did land. Carried, so a file too
+		 * large to send does not vanish without a word.
+		 */
+		for ( const entry of entries ) {
+			if ( '' !== entry.refusal ) {
+				notes.unshift( {
+					message: format(
+						t( 'bulkNotUsed' ),
+						entry.file.name,
+						entry.refusal
+					),
+					level: 'warning',
+				} );
+			}
+		}
 		const unused = [
 			...entries
 				.filter(
@@ -700,7 +742,7 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 		}
 
 		return 'size' === result.code
-			? upload.sizeMessage
+			? sizeRefusal( upload.sizeMessage, t( 'fileIs' ), entry.file.size )
 			: t( result.code ) ?? '';
 	};
 
@@ -710,14 +752,20 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 		}
 
 		/*
-		 * A new drop is a new answer. Files the last one left out, or warned
-		 * about, have been seen; carrying them into this round's summary would
-		 * name them again under files that have nothing to do with them.
+		 * A new drop is a new answer. Files the last one left out, warned
+		 * about, refused or lost have been seen; carrying them into this
+		 * round's summary would name them again under files that have nothing
+		 * to do with them. A refused file kept here also kept its size, so the
+		 * corrected file dropped to replace it was turned away as a duplicate.
 		 */
 		for ( let i = entries.length - 1; i >= 0; i-- ) {
 			const entry = entries[ i ];
 
-			if ( entry && ! entry.queued && entry.match?.kind !== 'choose' ) {
+			if (
+				entry &&
+				( entry.failed ||
+					( ! entry.queued && entry.match?.kind !== 'choose' ) )
+			) {
 				entry.row.remove();
 				entries.splice( i, 1 );
 			}
@@ -753,6 +801,8 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 					pending: [],
 					queued: false,
 					warning: '',
+					failed: false,
+					refusal: '',
 				} );
 			} catch {
 				// Not an image: not used, named with the others at the end.

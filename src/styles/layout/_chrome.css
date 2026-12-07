@@ -103,8 +103,9 @@
 		flex-direction: row;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: var(--aggr-space-sm);
+		padding: var(--aggr-space-sm) var(--aggr-space-md);
 	}
-
 
 	.aggr-main {
 		padding: var(--aggr-space-lg) var(--aggr-space-md);
@@ -255,6 +256,34 @@
 .aggr-nav__link[aria-current="page"] .aggr-nav__icon {
 	background: var(--aggr-color-accent-rail);
 	color: var(--aggr-color-on-accent-rail);
+}
+
+/*
+ * The phone strip the rail's own media rule promises. After the list's base
+ * rules, not inside that rule: the list kept its desktop column there, because
+ * the base rules below it won the cascade, and six full-width rows filled a
+ * phone's first screen. Wrapped rather than scrolled sideways (WCAG 1.4.10).
+ */
+@media (max-width: 782px) {
+	.aggr-rail > nav {
+		order: 3;
+		width: 100%;
+	}
+
+	.aggr-nav__list {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+
+	.aggr-nav__link {
+		gap: var(--aggr-space-xs);
+		font-size: 13px;
+	}
+
+	.aggr-nav__icon {
+		width: 24px;
+		height: 24px;
+	}
 }
 
 .aggr-org {

@@ -45,7 +45,8 @@ $aggr_can_create = current_user_can( Capabilities::SUBMIT_CAMPAIGN );
 $aggr_tile_hints = array(
 	Campaign_Filter::RUNNING   => __( 'Live or paused', 'aggressive-ads' ),
 	Campaign_Filter::IN_REVIEW => __( 'With the review team', 'aggressive-ads' ),
-	Campaign_Filter::ATTENTION => __( 'Changes requested', 'aggressive-ads' ),
+	// Drafts count too: `Post_Statuses::advertiser_editable()`.
+	Campaign_Filter::ATTENTION => __( 'Drafts or changes requested', 'aggressive-ads' ),
 );
 
 // Every campaign waiting on the advertiser, the first few named with why.

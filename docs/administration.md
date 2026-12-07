@@ -184,7 +184,7 @@ themselves — which looks like a bug in approval, not a cron problem.
 
 | Hook | Runs | Does |
 |---|---|---|
-| `aggr_reconcile_campaigns` | hourly | approved → scheduled → live → complete. **Without this, status freezes at approval** |
+| `aggr_reconcile_campaigns` | hourly | scheduled → live → complete as dates arrive. Approval already settles a campaign whose start date has arrived. **Without this, a scheduled campaign never goes live** |
 | `aggr_notify_ending_soon` | hourly | One reminder per end date, seven days out |
 | `aggr_reconcile_fill_rollups` | hourly | Rebuilds closed UTC days exactly from the event ledger |
 | `aggr_purge_fill_events` | hourly | Bounded deletion past the delivery log retention, never beyond the last reconciled day: raw events, conversions, the quarter-hour report buckets and the per-day decision counters. Daily rollups are kept |

@@ -32,18 +32,25 @@ if ( array() === $aggr_campaign_report ) {
 	<?php if ( is_wp_error( $aggr_campaign_report ) ) : ?>
 		<p role="alert"><?php echo esc_html( $aggr_campaign_report->get_error_message() ); ?></p>
 	<?php else : ?>
-		<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_report['snapshot'] ); ?></p>
 		<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_report['period'] ); ?></p>
 		<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_report['freshness'] ); ?></p>
-		<?php foreach ( $aggr_campaign_report['notes'] as $aggr_campaign_note ) : ?>
-			<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_note ); ?></p>
-		<?php endforeach; ?>
+		<?php // Method notes, folded: seven paragraphs of them stood between the heading and the plans. ?>
+		<details class="aggr-report-method">
+			<summary><?php esc_html_e( 'How these figures are calculated', 'aggressive-ads' ); ?></summary>
+			<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_report['snapshot'] ); ?></p>
+			<?php foreach ( $aggr_campaign_report['notes'] as $aggr_campaign_note ) : ?>
+				<p class="aggr-hint"><?php echo esc_html( $aggr_campaign_note ); ?></p>
+			<?php endforeach; ?>
+		</details>
 		<?php if ( array() === $aggr_campaign_report['rows'] ) : ?>
 			<p><?php esc_html_e( 'No delivery plans are available in this summary.', 'aggressive-ads' ); ?></p>
 		<?php endif; ?>
 		<?php foreach ( $aggr_campaign_report['rows'] as $aggr_campaign_row ) : ?>
 			<details>
-				<summary><?php echo esc_html( $aggr_campaign_row['campaign'] . ' — ' . $aggr_campaign_row['plan'] ); ?></summary>
+				<summary>
+					<span class="aggr-plan-row__name"><?php echo esc_html( $aggr_campaign_row['campaign'] . ' — ' . $aggr_campaign_row['plan'] ); ?></span>
+					<span class="aggr-plan-row__glance"><?php echo esc_html( implode( ' · ', $aggr_campaign_row['glance'] ) ); ?></span>
+				</summary>
 				<dl class="aggr-plan-summary">
 					<?php foreach ( $aggr_campaign_row['fields'] as $aggr_goal_field ) : ?>
 						<div><dt><?php echo esc_html( $aggr_goal_field['label'] ); ?></dt><dd><?php echo esc_html( $aggr_goal_field['value'] ); ?></dd></div>

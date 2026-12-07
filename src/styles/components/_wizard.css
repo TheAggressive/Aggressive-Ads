@@ -567,6 +567,22 @@
 	grid-column: 1 / -1;
 }
 
+/*
+ * A size's own upload form, folded under the drop zone that does the same
+ * job (`foldOwnUploads()`). Open, the summary is a plain heading-like action
+ * above the form; folded, it is the only line the card adds.
+ */
+.aggr-upload-card__own > summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--aggr-control-min);
+	cursor: pointer;
+}
+
+.aggr-upload-card__own[open] > summary {
+	margin-bottom: var(--aggr-space-sm);
+}
+
 .aggr-upload-card__stage {
 	display: flex;
 	align-items: center;
