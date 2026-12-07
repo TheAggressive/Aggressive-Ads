@@ -39,6 +39,8 @@ const EMPTY: Bootstrap = {
 	queue: { rows: [], total: 0, pages: 1, page: 1 },
 	campaign: null,
 	advertisers: [],
+	canCreateAdvertiser: false,
+	organizationsPath: '',
 	portalBase: '',
 	preview: { widths: {}, sandbox: '' },
 	i18n: {},
@@ -527,6 +529,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					onPage={ ( page ) => void loadQueue( filter, page ) }
 					onOpen={ ( id ) => void loadCampaign( id ) }
 					advertisers={ data.advertisers }
+					canCreateAdvertiser={ data.canCreateAdvertiser }
+					organizationsPath={ data.organizationsPath }
 					busy={ busy }
 					onCreate={ ( orgId, title ) =>
 						void createCampaign( orgId, title )

@@ -719,7 +719,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				type: 'text',
 				render: ( { item }: { item: Organization } ) =>
 					'' === item.owner_name ? (
-						<></>
+						// Created by staff, and nobody has joined yet.
+						<Text variant="muted">{ t( 'noOwnerYet' ) }</Text>
 					) : (
 						<Named name={ item.owner_name } />
 					),

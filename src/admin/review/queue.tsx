@@ -19,6 +19,7 @@
  */
 
 import type { ReactElement } from 'react';
+import apiFetch from '@wordpress/api-fetch';
 import { useState } from '@wordpress/element';
 import {
 	Button,
@@ -30,28 +31,110 @@ import { QueueTable } from './queue-table';
 import { t } from '../shared/save';
 import type { Advertiser, Queue, Tab } from './types';
 
+/** "New advertiser" in the select: not an organization id. */
+const NEW = -1;
+
+/** What `POST /organizations` answers. */
+type Created = { id: number; name: string; invite_error: string };
+
+/** A refusal from apiFetch, as far as this dialog reads one. */
+type Refusal = { code?: string; message?: string; data?: { org_id?: number } };
+
 /**
- * Creating a campaign for an advertiser.
+ * Creating a campaign for an advertiser, who may not exist yet.
  *
  * The advertiser is chosen here and nowhere else. Every other campaign write
  * in the plugin reads the organization off an object that already has one, so
  * this is the single point where organization identity comes from input — the
  * reason the server re-checks the capability and the organization rather than
  * trusting that this dialog was only shown to staff.
+ *
+ * **A new advertiser is created first, then the campaign.** Staff who manage
+ * organizations can name a business that has not signed up, and optionally
+ * invite its contact (`Advertiser_Creation`). When the invitation does not go
+ * out, or the name is already an advertiser, the dialog stays open with that
+ * advertiser selected and says why, so nothing typed is lost and the next
+ * press creates the campaign.
  */
 function CreateDialog( {
 	advertisers,
+	canCreateAdvertiser,
+	organizationsPath,
 	busy,
 	onClose,
 	onCreate,
 }: {
 	advertisers: Advertiser[];
+	canCreateAdvertiser: boolean;
+	organizationsPath: string;
 	busy: boolean;
 	onClose: () => void;
 	onCreate: ( orgId: number, title: string ) => void;
 } ): ReactElement {
-	const [ orgId, setOrgId ] = useState( 0 );
+	const [ known, setKnown ] = useState( advertisers );
+	const [ orgId, setOrgId ] = useState(
+		0 === advertisers.length && canCreateAdvertiser ? NEW : 0
+	);
 	const [ title, setTitle ] = useState( '' );
+	const [ name, setName ] = useState( '' );
+	const [ email, setEmail ] = useState( '' );
+	const [ saving, setSaving ] = useState( false );
+	// Both kinds ask for action, so both use the screen's error notice.
+	const [ notice, setNotice ] = useState< string | null >( null );
+
+	const working = busy || saving;
+	const offers = known.length > 0 || canCreateAdvertiser;
+
+	const select = ( id: number ): void => {
+		setOrgId( id );
+		setNotice( null );
+	};
+
+	const submit = async (): Promise< void > => {
+		if ( NEW !== orgId ) {
+			onCreate( orgId, title );
+			return;
+		}
+
+		setSaving( true );
+		setNotice( null );
+
+		try {
+			const created = await apiFetch< Created >( {
+				path: organizationsPath,
+				method: 'POST',
+				data: { name, email },
+			} );
+
+			if ( '' === created.invite_error ) {
+				onCreate( created.id, title );
+				return;
+			}
+
+			setKnown( [ ...known, { id: created.id, name: created.name } ] );
+			setOrgId( created.id );
+			setNotice(
+				t( 'advertiserInviteFailed' ).replace(
+					'%s',
+					created.invite_error
+				)
+			);
+		} catch ( reason ) {
+			const refusal = reason as Refusal;
+			const existing = known.find(
+				( advertiser ) => advertiser.id === refusal.data?.org_id
+			);
+
+			// Already an advertiser: select it, rather than make staff find it.
+			if ( 'aggr_org_exists' === refusal.code && existing ) {
+				setOrgId( existing.id );
+			}
+
+			setNotice( refusal.message ?? t( 'advertiserNotCreated' ) );
+		} finally {
+			setSaving( false );
+		}
+	};
 
 	return (
 		<Modal
@@ -60,25 +143,66 @@ function CreateDialog( {
 			focusOnMount="firstContentElement"
 			onRequestClose={ onClose }
 		>
-			{ 0 === advertisers.length ? (
-				<p>{ t( 'noAdvertisers' ) }</p>
-			) : (
+			{ /*
+			 * The screen's own notice, as FlashNotice draws it: Review keeps
+			 * to its design system and takes only the dialog from core.
+			 */ }
+			{ notice ? (
+				<div className="aggr-flash aggr-flash--error" role="status">
+					<p className="aggr-flash__message">{ notice }</p>
+				</div>
+			) : null }
+
+			{ offers ? (
 				<div className="aggr-review-modal__fields">
 					<SelectControl
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 						label={ t( 'advertiserLabel' ) }
 						value={ String( orgId ) }
-						disabled={ busy }
+						disabled={ working }
 						options={ [
 							{ value: '0', label: t( 'advertiserChoose' ) },
-							...advertisers.map( ( advertiser ) => ( {
+							...known.map( ( advertiser ) => ( {
 								value: String( advertiser.id ),
 								label: advertiser.name,
 							} ) ),
+							...( canCreateAdvertiser
+								? [
+										{
+											value: String( NEW ),
+											label: t( 'advertiserNew' ),
+										},
+								  ]
+								: [] ),
 						] }
-						onChange={ ( value ) => setOrgId( Number( value ) ) }
+						onChange={ ( value ) => select( Number( value ) ) }
 					/>
+
+					{ NEW === orgId ? (
+						<>
+							<TextControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								label={ t( 'advertiserNameLabel' ) }
+								value={ name }
+								disabled={ working }
+								autoComplete="organization"
+								onChange={ setName }
+							/>
+							<TextControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								type="email"
+								label={ t( 'advertiserEmailLabel' ) }
+								help={ t( 'advertiserEmailHint' ) }
+								value={ email }
+								disabled={ working }
+								autoComplete="email"
+								onChange={ setEmail }
+							/>
+						</>
+					) : null }
 
 					<TextControl
 						__next40pxDefaultSize
@@ -86,10 +210,12 @@ function CreateDialog( {
 						label={ t( 'campaignNameLabel' ) }
 						help={ t( 'campaignNameHint' ) }
 						value={ title }
-						disabled={ busy }
+						disabled={ working }
 						onChange={ setTitle }
 					/>
 				</div>
+			) : (
+				<p>{ t( 'noAdvertisers' ) }</p>
 			) }
 
 			<div className="aggr-review-modal__actions">
@@ -97,16 +223,20 @@ function CreateDialog( {
 					__next40pxDefaultSize
 					variant="tertiary"
 					onClick={ onClose }
-					disabled={ busy }
+					disabled={ working }
 				>
 					{ t( 'cancel' ) }
 				</Button>
-				{ 0 < advertisers.length ? (
+				{ offers ? (
 					<Button
 						__next40pxDefaultSize
 						variant="primary"
-						disabled={ busy || 0 === orgId }
-						onClick={ () => onCreate( orgId, title ) }
+						disabled={
+							working ||
+							0 === orgId ||
+							( NEW === orgId && '' === name.trim() )
+						}
+						onClick={ () => void submit() }
 					>
 						{ t( 'createAndOpen' ) }
 					</Button>
@@ -157,6 +287,8 @@ export function QueueView( {
 	onPage,
 	onOpen,
 	advertisers,
+	canCreateAdvertiser,
+	organizationsPath,
 	busy,
 	onCreate,
 }: {
@@ -167,6 +299,8 @@ export function QueueView( {
 	onPage: ( page: number ) => void;
 	onOpen: ( id: number ) => void;
 	advertisers: Advertiser[];
+	canCreateAdvertiser: boolean;
+	organizationsPath: string;
 	busy: boolean;
 	onCreate: ( orgId: number, title: string ) => void;
 } ): ReactElement {
@@ -217,6 +351,8 @@ export function QueueView( {
 			{ creating ? (
 				<CreateDialog
 					advertisers={ advertisers }
+					canCreateAdvertiser={ canCreateAdvertiser }
+					organizationsPath={ organizationsPath }
 					busy={ busy }
 					onClose={ () => setCreating( false ) }
 					onCreate={ onCreate }

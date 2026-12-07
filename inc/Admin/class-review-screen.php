@@ -214,19 +214,24 @@ final class Review_Screen implements Service {
 		$campaign_id = $this->request_campaign_id();
 
 		$payload = array(
-			'filter'      => $filter,
-			'paged'       => $page,
-			'campaignId'  => $campaign_id,
-			'queueUrl'    => self::queue_url(),
-			'restPath'    => '/' . Api::NAMESPACE . '/review',
-			'tabs'        => $this->data->tabs(),
-			'queue'       => $campaign_id > 0 ? self::empty_queue( $page ) : $this->data->queue( $filter, $page ),
-			'campaign'    => $campaign_id > 0 ? $this->data->campaign( $campaign_id ) : null,
+			'filter'              => $filter,
+			'paged'               => $page,
+			'campaignId'          => $campaign_id,
+			'queueUrl'            => self::queue_url(),
+			'restPath'            => '/' . Api::NAMESPACE . '/review',
+			'tabs'                => $this->data->tabs(),
+			'queue'               => $campaign_id > 0 ? self::empty_queue( $page ) : $this->data->queue( $filter, $page ),
+			'campaign'            => $campaign_id > 0 ? $this->data->campaign( $campaign_id ) : null,
 			// Only the queue offers creation, and the detail view is opened
 			// straight from a link — listing every advertiser there would put a
 			// query and a payload behind a control that is not on the screen.
-			'advertisers' => $campaign_id > 0 ? array() : $this->data->advertisers(),
-			'portalBase'  => Routes::url( 'campaigns' ),
+			'advertisers'         => $campaign_id > 0 ? array() : $this->data->advertisers(),
+
+			// Creating an advertiser is organization administration, which a
+			// reviewer does not hold. The route checks it again regardless.
+			'canCreateAdvertiser' => current_user_can( Capabilities::MANAGE_ORGS ),
+			'organizationsPath'   => '/' . Api::NAMESPACE . '/organizations',
+			'portalBase'          => Routes::url( 'campaigns' ),
 
 			/*
 			 * The widths and the sandbox the preview frame uses, from the
@@ -234,11 +239,11 @@ final class Review_Screen implements Service {
 			 * the same frame from PHP, and a phone that is 390 pixels in one
 			 * and 375 in the other is two answers to one question.
 			 */
-			'preview'     => array(
+			'preview'             => array(
 				'widths'  => Preview_Frame::widths(),
 				'sandbox' => Preview_Frame::SANDBOX,
 			),
-			'i18n'        => self::strings(),
+			'i18n'                => self::strings(),
 		);
 
 		printf(
@@ -308,7 +313,14 @@ final class Review_Screen implements Service {
 			'campaignNameLabel'        => __( 'Campaign name', 'aggressive-ads' ),
 			'campaignNameHint'         => __( 'Optional. You can change this in the campaign.', 'aggressive-ads' ),
 			'createAndOpen'            => __( 'Create and open', 'aggressive-ads' ),
-			'noAdvertisers'            => __( 'No active advertisers yet. Add one from Organizations first.', 'aggressive-ads' ),
+			'noAdvertisers'            => __( 'No active advertisers yet. Someone who manages organizations can create one here.', 'aggressive-ads' ),
+			'advertiserNew'            => __( 'New advertiser…', 'aggressive-ads' ),
+			'advertiserNameLabel'      => __( 'Business name', 'aggressive-ads' ),
+			'advertiserEmailLabel'     => __( 'Contact email (optional)', 'aggressive-ads' ),
+			'advertiserEmailHint'      => __( 'They are emailed an invitation to sign in and see their campaigns. Leave it blank to manage the advertiser yourself; you can invite someone later from Organizations.', 'aggressive-ads' ),
+			/* translators: %s: why the invitation was not sent. */
+			'advertiserInviteFailed'   => __( 'The advertiser was created, but the invitation was not sent: %s Create the campaign now, and invite them later from Organizations.', 'aggressive-ads' ),
+			'advertiserNotCreated'     => __( 'The advertiser could not be created. Please try again.', 'aggressive-ads' ),
 			'editCampaign'             => __( 'Edit', 'aggressive-ads' ),
 			'campaignSummary'          => __( 'Campaign summary', 'aggressive-ads' ),
 			'deliveryStrategy'         => __( 'Delivery strategy', 'aggressive-ads' ),
