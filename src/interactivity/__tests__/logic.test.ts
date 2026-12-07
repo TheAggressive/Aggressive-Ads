@@ -10,6 +10,8 @@ import {
 	nearMiss,
 	normaliseLink,
 	parsePixelSize,
+	fileSizeLabel,
+	sizeRefusal,
 } from '../logic';
 
 describe( 'destination links', () => {
@@ -251,5 +253,29 @@ describe( 'files that nearly fit a size still waiting', () => {
 				{ ...header, open: false },
 			] )
 		).toBeNull();
+	} );
+} );
+
+describe( 'file size refusal', () => {
+	it( 'writes sizes the way the limit beside them is written', () => {
+		expect( fileSizeLabel( 512, 'en' ) ).toBe( '512 B' );
+		expect( fileSizeLabel( 209920, 'en' ) ).toBe( '205 KB' );
+		expect( fileSizeLabel( 1468006, 'en' ) ).toBe( '1.4 MB' );
+	} );
+
+	it( 'says how big the file is before the limit', () => {
+		expect(
+			sizeRefusal(
+				'The limit for this size is 150 KB.',
+				'This file is %s.',
+				209920
+			)
+		).toBe( 'This file is 205 KB. The limit for this size is 150 KB.' );
+	} );
+
+	it( 'falls back to the limit alone without a template', () => {
+		expect( sizeRefusal( 'The limit is 150 KB.', undefined, 209920 ) ).toBe(
+			'The limit is 150 KB.'
+		);
 	} );
 } );

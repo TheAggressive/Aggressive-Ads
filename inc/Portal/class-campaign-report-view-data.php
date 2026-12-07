@@ -19,7 +19,7 @@ use Aggressive\Ads\Workflow\Reporting_Read;
  * Current settings are labelled separately from selected-period delivery.
  *
  * @phpstan-type Field array{label: string, value: string}
- * @phpstan-type CampaignRow array{id: int, campaign_id: int, campaign: string, plan: string, url: string, fields: list<Field>, metrics: list<Field>}
+ * @phpstan-type CampaignRow array{id: int, campaign_id: int, campaign: string, plan: string, url: string, fields: list<Field>, glance: list<string>, metrics: list<Field>}
  * @phpstan-type Summary array{title: string, period: string, snapshot: string, freshness: string, notes: list<string>, rows: list<CampaignRow>, more: bool, next_url: string, reset_url: string, limit_note: string}
  */
 final class Campaign_Report_View_Data {
@@ -121,6 +121,7 @@ final class Campaign_Report_View_Data {
 				'plan'        => $plan['name_is_derived'] ? __( 'Default delivery plan', 'aggressive-ads' ) : sanitize_text_field( wp_specialchars_decode( (string) $plan['name'], ENT_QUOTES ) ),
 				'url'         => Routes::url( Request::ROUTE_CAMPAIGNS, (int) $plan['campaign_id'] ),
 				'fields'      => $fields,
+				'glance'      => $this->glance( (string) $plan['status_label'], $goal ),
 				'metrics'     => array_values( $this->display->metric_values( $measured ) ),
 			);
 		}
@@ -196,6 +197,32 @@ final class Campaign_Report_View_Data {
 			'on_pace' => __( 'Within schedule tolerance', 'aggressive-ads' ),
 			default => __( 'Not measured', 'aggressive-ads' ),
 		};
+	}
+
+	/**
+	 * What a collapsed plan row says about itself: status, progress, pacing.
+	 *
+	 * Every row used to read "Campaign — Default delivery plan" and nothing
+	 * else, so finding the plan that was behind meant opening each one. A
+	 * pacing state that only repeats the status ("Draft · Draft") is dropped.
+	 *
+	 * @param string                                       $status Plan status label.
+	 * @param array{state: string, completion: float|null} $goal   Evaluated goal.
+	 * @return list<string>
+	 */
+	private function glance( string $status, array $goal ): array {
+		$parts = array( $status );
+
+		if ( null !== $goal['completion'] ) {
+			/* translators: %s: percent of the delivery goal recorded so far, possibly above 100. */
+			$parts[] = sprintf( __( '%s%% of goal', 'aggressive-ads' ), number_format_i18n( $goal['completion'] * 100, 0 ) );
+		}
+
+		if ( 'no_goal' !== $goal['state'] ) {
+			$parts[] = $this->pace_label( $goal['state'] );
+		}
+
+		return array_values( array_unique( array_filter( $parts, static fn ( string $part ): bool => '' !== $part ) ) );
 	}
 
 	/**

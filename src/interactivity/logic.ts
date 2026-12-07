@@ -276,3 +276,50 @@ export function debounce< T extends ( ...args: never[] ) => void >(
 
 	return wrapped;
 }
+
+/**
+ * A file's size as the upload limits are written, e.g. `205 KB`, `1.4 MB`.
+ *
+ * Base 1024 and whole kilobytes, like WordPress's `size_format()` that writes
+ * the limit beside it, so the two numbers are comparable at a glance.
+ *
+ * @param bytes  File size in bytes.
+ * @param locale Number formatting locale; the document's by default.
+ */
+export function fileSizeLabel( bytes: number, locale?: string ): string {
+	const number = ( value: number, digits: number ): string =>
+		new Intl.NumberFormat( locale, {
+			maximumFractionDigits: digits,
+		} ).format( value );
+
+	if ( bytes < 1024 ) {
+		return `${ number( bytes, 0 ) } B`;
+	}
+
+	if ( bytes < 1024 * 1024 ) {
+		return `${ number( Math.round( bytes / 1024 ), 0 ) } KB`;
+	}
+
+	return `${ number( bytes / ( 1024 * 1024 ), 1 ) } MB`;
+}
+
+/**
+ * A file-size refusal that says how big the file is, not only the limit.
+ *
+ * "Larger than 150 KB" left the advertiser guessing how much to cut.
+ *
+ * @param limit    The size's own sentence about its limit.
+ * @param template `This file is %s.`, or nothing to say the limit alone.
+ * @param bytes    The refused file's size.
+ */
+export function sizeRefusal(
+	limit: string,
+	template: string | undefined,
+	bytes: number
+): string {
+	if ( ! template ) {
+		return limit;
+	}
+
+	return `${ template.replace( '%s', fileSizeLabel( bytes ) ) } ${ limit }`;
+}

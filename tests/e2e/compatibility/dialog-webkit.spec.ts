@@ -81,6 +81,8 @@ test( 'the shared creative dialog works in WebKit', async ( { page } ) => {
 		upload.getByRole( 'button', { name: 'Upload creative' } )
 	).toBeHidden();
 
+	// Folded under the drop zone once it works; opened as a person would.
+	await upload.locator( 'details[data-aggr-own-upload] > summary' ).click();
 	await upload.getByLabel( 'Ad creative file' ).setInputFiles( {
 		name: 'webkit-sidebar.png',
 		mimeType: 'image/png',

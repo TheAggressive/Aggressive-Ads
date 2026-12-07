@@ -31,15 +31,13 @@ declare module '@aggr/logic' {
 		| { ok: true }
 		| { ok: false; code: FileCheckCode };
 	export function isWizardStep( value: string ): value is WizardStep;
-	export function stepIndex( step: string ): number;
-	export function nextStep( current: string ): WizardStep | null;
-	export function previousStep( current: string ): WizardStep | null;
-	export function addDays( date: string, days: number ): string | null;
 	export function normaliseLink( value: string ): string | null;
-	export function runEndDate(
-		start: string,
-		durationDays: number
-	): string | null;
+	export function fileSizeLabel( bytes: number, locale?: string ): string;
+	export function sizeRefusal(
+		limit: string,
+		template: string | undefined,
+		bytes: number
+	): string;
 	export function parsePixelSize(
 		value: string
 	): { width: number; height: number } | null;
