@@ -72,6 +72,12 @@ test( 'advertiser reads and edits their account, organization and help', async (
 			name: /Welcome back, Dana from Bright Angle/,
 		} )
 	).toBeVisible();
+
+	// The attention tile counts drafts as well as changes requested, and
+	// used to be captioned as if it counted only the latter.
+	await expect(
+		page.getByText( 'Drafts or changes requested' )
+	).toBeVisible();
 } );
 
 /**

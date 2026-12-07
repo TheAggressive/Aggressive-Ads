@@ -379,6 +379,35 @@ final class PublisherReportTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Requests with no outcome are not "every request was filled".
+	 *
+	 * With no reason rows, the group used to say every request was filled
+	 * beside a fill rate below 100% and the count of requests with no outcome.
+	 *
+	 * @return void
+	 */
+	public function test_requests_with_no_outcome_are_not_called_all_filled(): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
+
+		$this->rollups->add(
+			gmdate( 'Y-m-d' ),
+			9,
+			array(
+				Decision_Outcome::REQUEST => 50,
+				Decision_Outcome::FILL    => 30,
+			),
+			Opportunity::REFRESH
+		);
+
+		ob_start();
+		$this->screen->render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'Every refresh request was filled.', $html );
+		$this->assertStringContainsString( '20 requests have no recorded outcome', $html );
+	}
+
+	/**
 	 * An out-of-range window is refused rather than answered.
 	 *
 	 * The value comes from a query string. Clamping it to the nearest legal

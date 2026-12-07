@@ -525,7 +525,12 @@ final class Reports_Screen implements Service {
 		);
 
 		if ( array() === $figures['reasons'] ) {
-			printf( '<p>%s</p>', esc_html( $filled ) );
+			// "Every request was filled" beside requests with no outcome at
+			// all — and a fill rate below 100% — contradicted itself.
+			if ( $figures['unaccounted'] <= 0 ) {
+				printf( '<p>%s</p>', esc_html( $filled ) );
+			}
+
 			$this->render_unaccounted( $figures['unaccounted'] );
 			echo '</section>';
 
