@@ -197,7 +197,7 @@ final class PlacementSlotTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<span class="aggr-slot__label">Advertisement</span>', $rotating );
 		$this->assertStringContainsString( '<span class="aggr-slot__label">Advertisement</span>', $still );
 		$this->assertStringContainsString(
-			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle data-pause-label="Pause ad rotation" data-resume-label="Resume ad rotation">Pause ad rotation</button>',
+			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle aria-label="Pause ad rotation" data-pause-label="Pause ad rotation" data-resume-label="Resume ad rotation"><svg class="aggr-slot__rotation-icon aggr-slot__rotation-icon--pause"',
 			$rotating
 		);
 		$this->assertStringNotContainsString( 'data-aggr-rotation-toggle', $still );

@@ -394,6 +394,35 @@ test( 'a rotating slot can be paused, and waits while keyboard focus is on its a
 	);
 
 	/*
+	 * The control sits over the ad's bottom-right corner and the slot is no
+	 * taller than the ad. It used to reserve a row of its own, which stayed
+	 * as an empty gap under every slot that had only one advertiser.
+	 */
+	const canvas = await slot.locator( '.aggr-slot__canvas' ).boundingBox();
+	const control = await toggle.boundingBox();
+	const whole = await slot.boundingBox();
+
+	expect( canvas && control && whole ).toBeTruthy();
+
+	if ( canvas && control && whole ) {
+		expect( control.x + control.width ).toBeLessThanOrEqual(
+			canvas.x + canvas.width
+		);
+		expect( control.y + control.height ).toBeLessThanOrEqual(
+			canvas.y + canvas.height
+		);
+		expect(
+			canvas.x + canvas.width - ( control.x + control.width )
+		).toBeLessThan( 8 );
+		expect(
+			canvas.y + canvas.height - ( control.y + control.height )
+		).toBeLessThan( 8 );
+		expect( Math.abs( whole.height - canvas.height ) ).toBeLessThanOrEqual(
+			1
+		);
+	}
+
+	/*
 	 * WCAG 2.4.3. The fixture rotates every two seconds, so three intervals
 	 * on a focused link would have replaced it — and sent focus to <body> —
 	 * if the gate did not hold.

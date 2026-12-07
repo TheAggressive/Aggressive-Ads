@@ -100,8 +100,10 @@ final class Notification_Service implements Service {
 	 * @throws RuntimeException When one or more messages cannot be queued.
 	 */
 	public function campaign_transitioned( int $campaign_id, string $from, string $to, array $context = array() ): void {
-		if ( in_array( $to, self::ADVERTISER_STATUSES, true ) ) {
-			$this->notify_advertiser( $campaign_id, $to );
+		$announced = $this->announced_status( $to, $context );
+
+		if ( '' !== $announced ) {
+			$this->notify_advertiser( $campaign_id, $announced );
 
 			return;
 		}
@@ -119,6 +121,45 @@ final class Notification_Service implements Service {
 
 			throw $exception;
 		}
+	}
+
+	/**
+	 * The status an advertiser hears about, or empty for none.
+	 *
+	 * One person's transition can carry the campaign through several statuses
+	 * at once — approval of a campaign whose start date has arrived ends live
+	 * (`Campaign_State_Machine::notify_once()`). The latest one worth an email
+	 * is the news: "now running" says it was approved, while an approval that
+	 * ends scheduled is still announced as an approval.
+	 *
+	 * @param string               $to      Final status.
+	 * @param array<string, mixed> $context Transition context, with any `passed_through` statuses.
+	 */
+	private function announced_status( string $to, array $context ): string {
+		$passed = isset( $context['passed_through'] ) && is_array( $context['passed_through'] ) ? $context['passed_through'] : array();
+
+		foreach ( array_reverse( array( ...$passed, $to ) ) as $status ) {
+			if ( is_string( $status ) && in_array( $status, self::ADVERTISER_STATUSES, true ) ) {
+				return $status;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a campaign still stands where a notice about it left it.
+	 *
+	 * Scheduled is where an approval lands when the start date is ahead, and
+	 * the clock takes it there in the same request: an approval email retried
+	 * then is still true, not a stale one about a state already left behind.
+	 *
+	 * @param string $announced Status the notice announces.
+	 * @param string $current   Campaign status now.
+	 */
+	private static function still_announces( string $announced, string $current ): bool {
+		return $announced === $current
+			|| ( Post_Statuses::APPROVED === $announced && Post_Statuses::SCHEDULED === $current );
 	}
 
 	/**
@@ -165,7 +206,7 @@ final class Notification_Service implements Service {
 		if (
 			$attempt < 1
 			|| $attempt > Notification_Delivery::MAX_RETRIES
-			|| $status !== $this->campaigns->status( $campaign_id )
+			|| ! self::still_announces( $status, $this->campaigns->status( $campaign_id ) )
 			|| $revision !== $this->campaigns->revision( $campaign_id )
 		) {
 			return;

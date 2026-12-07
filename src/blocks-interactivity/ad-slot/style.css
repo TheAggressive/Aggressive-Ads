@@ -7,6 +7,7 @@
 }
 
 .aggr-slot > .aggr-slot__canvas {
+	grid-area: 1 / 1;
 	min-width: 0;
 }
 
@@ -24,32 +25,75 @@
 }
 
 /*
- * Space reserved from first paint; visible and reachable only once rotation
- * starts (`rotationGate()` adds `is-active`), so showing it shifts nothing.
+ * Laid over the ad's bottom-right corner, sharing the canvas's grid cell, so
+ * it takes no space: a reserved row stayed empty under every slot with a
+ * single advertiser. Visible and reachable only once rotation starts
+ * (`rotationGate()` adds `is-active`).
  */
 .aggr-slot > .aggr-slot__rotation {
+	grid-area: 1 / 1;
+	align-self: end;
 	justify-self: end;
-	min-height: 24px;
-	padding: 2px 0;
-	margin: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	font-size: 0.8125rem;
-	text-decoration: underline;
-	text-underline-offset: 2px;
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	margin: 4px;
+	border: 1px solid rgb(255 255 255 / 80%);
+	border-radius: 4px;
+	background: rgb(0 0 0 / 65%);
+	color: #fff;
 	cursor: pointer;
 	visibility: hidden;
+}
+
+/* A video's own controls own the bottom edge; fullscreen sits bottom right. */
+.aggr-slot:has( video ) > .aggr-slot__rotation {
+	align-self: start;
 }
 
 .aggr-slot > .aggr-slot__rotation.is-active {
 	visibility: visible;
 }
 
+.aggr-slot > .aggr-slot__rotation:hover {
+	background: rgb(0 0 0 / 85%);
+}
+
 .aggr-slot > .aggr-slot__rotation:focus-visible {
-	outline: 2px solid currentcolor;
-	outline-offset: 2px;
+	outline: 2px solid #fff;
+	outline-offset: 1px;
+	box-shadow: 0 0 0 4px #000;
+}
+
+.aggr-slot__rotation-icon {
+	fill: currentcolor;
+}
+
+.aggr-slot__rotation-icon--play,
+.aggr-slot__rotation.is-paused .aggr-slot__rotation-icon--pause {
+	display: none;
+}
+
+.aggr-slot__rotation.is-paused .aggr-slot__rotation-icon--play {
+	display: block;
+}
+
+@media (forced-colors: active) {
+	.aggr-slot > .aggr-slot__rotation {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+
+	.aggr-slot > .aggr-slot__rotation:focus-visible {
+		outline-color: Highlight;
+	}
 }
 
 @media (max-width: 782px) {
