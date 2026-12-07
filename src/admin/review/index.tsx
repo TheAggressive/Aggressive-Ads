@@ -90,6 +90,7 @@ function FlashNotice( { flash }: { flash: Flash } ): ReactElement | null {
 
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ filter, setFilter ] = useState( data.filter );
+	const [ search, setSearch ] = useState( '' );
 	const [ tabs, setTabs ] = useState< Tab[] >( data.tabs );
 	const [ queue, setQueue ] = useState< Queue >( data.queue );
 	const [ campaign, setCampaign ] = useState< Campaign | null >(
@@ -140,9 +141,18 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		async (
 			nextFilter: string,
 			page: number,
-			navigate = true
+			navigate = true,
+			nextSearch = ''
 		): Promise< void > => {
-			const known = cache.current.get( nextFilter, page );
+			/*
+			 * A search is answered by the server and never cached: the cache
+			 * shows a tab instantly while it refreshes, and a remembered
+			 * search result shown as a tab would be the wrong list.
+			 */
+			const searching = '' !== nextSearch;
+			const known = searching
+				? undefined
+				: cache.current.get( nextFilter, page );
 
 			if ( known ) {
 				setFilter( nextFilter );
@@ -165,13 +175,19 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						data.restPath
 					}/queue?filter=${ encodeURIComponent(
 						nextFilter
-					) }&paged=${ page }`,
+					) }&paged=${ page }${
+						searching
+							? `&search=${ encodeURIComponent( nextSearch ) }`
+							: ''
+					}`,
 				} );
 
-				cache.current.put( nextFilter, page, {
-					queue: result.queue,
-					tabs: result.tabs,
-				} );
+				if ( ! searching ) {
+					cache.current.put( nextFilter, page, {
+						queue: result.queue,
+						tabs: result.tabs,
+					} );
+				}
 
 				/*
 				 * A superseded answer is remembered but never shown. Clicking
@@ -184,6 +200,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				}
 
 				setFilter( result.filter );
+				setSearch( nextSearch );
 				setTabs( result.tabs );
 				setQueue( result.queue );
 				setCampaign( null );
@@ -384,9 +401,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			/*
 			 * **A decision invalidates every tab, not the one being looked at.**
 			 *
-			 * Approving moves a campaign out of Pending and into Decided and
+			 * Approving moves a campaign out of Pending and into Running and
 			 * changes both counts, so a remembered Pending page would still
-			 * list it and a remembered Decided page would still be missing it.
+			 * list it and a remembered Running page would still be missing it.
 			 * Whichever tab is opened next has to ask.
 			 */
 			cache.current.clear();
@@ -450,7 +467,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					campaign={ campaign }
 					preview={ data.preview }
 					busy={ busy }
-					onBack={ () => void loadQueue( filter, queue.page ) }
+					onBack={ () =>
+						void loadQueue( filter, queue.page, true, search )
+					}
 					onEdit={ () =>
 						void actFor( campaign.org_id ).then( () => {
 							if ( ! navigateSameOrigin( campaign.edit_url ) ) {
@@ -525,8 +544,16 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					tabs={ tabs }
 					queue={ queue }
 					filter={ filter }
-					onFilter={ ( key ) => void loadQueue( key, 1 ) }
-					onPage={ ( page ) => void loadQueue( filter, page ) }
+					search={ search }
+					onFilter={ ( key ) =>
+						void loadQueue( key, 1, true, search )
+					}
+					onPage={ ( page ) =>
+						void loadQueue( filter, page, true, search )
+					}
+					onSearch={ ( words ) =>
+						void loadQueue( filter, 1, true, words.trim() )
+					}
 					onOpen={ ( id ) => void loadCampaign( id ) }
 					advertisers={ data.advertisers }
 					canCreateAdvertiser={ data.canCreateAdvertiser }

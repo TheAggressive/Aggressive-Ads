@@ -68,8 +68,17 @@ final class Review_Data {
 			Post_Statuses::PAUSED,
 		),
 		'changes'  => array( Post_Statuses::CHANGES ),
-		'decided'  => array( Post_Statuses::APPROVED, Post_Statuses::REJECTED ),
-		'running'  => array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED ),
+
+		/*
+		 * Rejections only, under the key bookmarks already use. Approval now
+		 * settles a campaign straight on to scheduled or live
+		 * (`Campaign_State_Machine::settle()`), so a tab of "approved and
+		 * rejected" held almost nothing but rejections; an approved campaign
+		 * the clock has not reached yet is on its way to running, and is
+		 * listed there.
+		 */
+		'decided'  => array( Post_Statuses::REJECTED ),
+		'running'  => array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED ),
 		'finished' => array( Post_Statuses::COMPLETE, Post_Statuses::CANCELLED ),
 	);
 
@@ -191,14 +200,16 @@ final class Review_Data {
 	 *
 	 * @param string $filter Filter key.
 	 * @param int    $page   1-based page number.
+	 * @param string $search Words the campaign title must contain, or empty.
 	 * @return array{rows: array<int, array<string, mixed>>, total: int, pages: int, page: int}
 	 */
-	public function queue( string $filter, int $page = 1 ): array {
+	public function queue( string $filter, int $page = 1, string $search = '' ): array {
 		$result = $this->campaigns->for_review(
 			self::statuses_for( $filter ),
 			$page,
 			'updates' === $filter,
-			'requests' === $filter
+			'requests' === $filter,
+			$search
 		);
 		$rows   = array();
 
@@ -670,7 +681,7 @@ final class Review_Data {
 			'updates'  => __( 'Ad updates', 'aggressive-ads' ),
 			'requests' => __( 'Advertiser requests', 'aggressive-ads' ),
 			'changes'  => __( 'With the advertiser', 'aggressive-ads' ),
-			'decided'  => __( 'Decided', 'aggressive-ads' ),
+			'decided'  => __( 'Rejected', 'aggressive-ads' ),
 			'running'  => __( 'Running', 'aggressive-ads' ),
 			default    => __( 'Finished', 'aggressive-ads' ),
 		};

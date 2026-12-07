@@ -99,6 +99,12 @@ final class Review_Controller implements Service {
 						'required'          => false,
 						'sanitize_callback' => 'absint',
 					),
+					'search' => array(
+						'type'              => 'string',
+						'required'          => false,
+						'maxLength'         => 100,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
 				),
 			)
 		);
@@ -239,6 +245,7 @@ final class Review_Controller implements Service {
 	public function queue( WP_REST_Request $request ): WP_REST_Response {
 		$filter = (string) ( $request->get_param( 'filter' ) ?? '' );
 		$paged  = (int) ( $request->get_param( 'paged' ) ?? 1 );
+		$search = trim( (string) ( $request->get_param( 'search' ) ?? '' ) );
 
 		// An unknown filter falls back rather than erroring: the tab set is
 		// display state, and a stale bookmark should show the default queue
@@ -251,7 +258,7 @@ final class Review_Controller implements Service {
 			array(
 				'filter' => $filter,
 				'tabs'   => $this->data->tabs(),
-				'queue'  => $this->data->queue( $filter, max( 1, $paged ) ),
+				'queue'  => $this->data->queue( $filter, max( 1, $paged ), $search ),
 			),
 			200
 		);

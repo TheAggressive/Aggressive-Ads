@@ -68,6 +68,21 @@ test( 'the fill report is operable, labelled and reflows', async ( {
 
 	await page.keyboard.press( 'Tab' );
 	await expect( page.getByRole( 'button', { name: 'Show' } ) ).toBeFocused();
+
+	/*
+	 * Worst utilisation first means the worst rate, not "no rate": a
+	 * placement nobody requested has nothing to sell and sorts last. It
+	 * used to fill the top of the table.
+	 */
+	const firstRate = page
+		.locator( '.aggr-reports-utilisation' )
+		.first()
+		.locator( '.dataviews-view-table__row:has(td)' )
+		.first()
+		.locator( 'td' )
+		.last();
+
+	await expect( firstRate ).toHaveText( /\d%$/ );
 } );
 
 test( 'the fill report offers a download of what is on screen', async ( {

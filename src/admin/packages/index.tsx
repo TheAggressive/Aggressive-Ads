@@ -511,7 +511,8 @@ function PackageCard( {
 				<h2 id={ headingId }>{ row.name }</h2>
 				<span className="aggr-package-card__badges">
 					{ row.is_default ? (
-						<State tone="attention">{ t( 'defaultBadge' ) }</State>
+						// Neutral: being the default is a fact, not a warning.
+						<State tone="neutral">{ t( 'defaultBadge' ) }</State>
 					) : null }
 					{ row.is_active ? (
 						<State tone="live">{ t( 'active' ) }</State>

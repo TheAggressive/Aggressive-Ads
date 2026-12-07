@@ -24,9 +24,10 @@ final class Campaign_Query_Repository {
 	 * @param int                $page Page number.
 	 * @param bool               $pending_updates_only Pending creative updates only.
 	 * @param bool               $pending_requests_only Advertiser requests awaiting a decision only.
+	 * @param string             $search Words the campaign title must contain, or empty for every campaign.
 	 * @return array{ids: array<int, int>, total: int, pages: int}
 	 */
-	public function for_review( array $statuses, int $page, bool $pending_updates_only, bool $pending_requests_only = false ): array {
+	public function for_review( array $statuses, int $page, bool $pending_updates_only, bool $pending_requests_only = false, string $search = '' ): array {
 		$wanted = array_values(
 			array_filter( $statuses, static fn ( $status ): bool => is_string( $status ) && Post_Statuses::is_valid( $status ) )
 		);
@@ -51,6 +52,16 @@ final class Campaign_Query_Repository {
 			),
 			'update_post_term_cache' => false,
 		);
+
+		/*
+		 * In the query, not over the page it returns: searching the twenty
+		 * rows on screen would find a campaign only if it happened to be on
+		 * the page already. Titles only, which is what the queue lists.
+		 */
+		if ( '' !== $search ) {
+			$args['s']              = $search;
+			$args['search_columns'] = array( 'post_title' );
+		}
 
 		if ( $pending_updates_only ) {
 			/*
