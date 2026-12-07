@@ -32,8 +32,8 @@ describe( 'rotation gate', () => {
 			<div class="aggr-slot">
 				<span class="aggr-slot__label">Advertisement</span>
 				<div class="aggr-slot__canvas"><a href="/ads/c/token"><img alt="Spring sale"></a></div>
-				<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle
-					data-pause-label="Pause ad rotation" data-resume-label="Resume ad rotation">Pause ad rotation</button>
+				<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle aria-label="Pause ad rotation"
+					data-pause-label="Pause ad rotation" data-resume-label="Resume ad rotation"></button>
 			</div>`;
 		root = document.querySelector( '.aggr-slot' );
 		toggle = root.querySelector( '[data-aggr-rotation-toggle]' );
@@ -58,10 +58,16 @@ describe( 'rotation gate', () => {
 		toggle.click();
 		document.getElementById( 'outside' ).focus();
 		expect( gate.allows() ).toBe( false );
-		expect( toggle.textContent ).toBe( 'Resume ad rotation' );
+		expect( toggle.getAttribute( 'aria-label' ) ).toBe(
+			'Resume ad rotation'
+		);
+		expect( toggle.classList.contains( 'is-paused' ) ).toBe( true );
 
 		toggle.click();
-		expect( toggle.textContent ).toBe( 'Pause ad rotation' );
+		expect( toggle.getAttribute( 'aria-label' ) ).toBe(
+			'Pause ad rotation'
+		);
+		expect( toggle.classList.contains( 'is-paused' ) ).toBe( false );
 		expect( gate.allows() ).toBe( true );
 	} );
 
