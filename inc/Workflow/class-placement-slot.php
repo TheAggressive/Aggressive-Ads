@@ -354,20 +354,26 @@ final class Placement_Slot implements Service {
 	/**
 	 * The control that pauses a rotating slot. WCAG 2.2.2.
 	 *
-	 * Rendered here so its words are translated, and kept invisible until
-	 * `rotationGate()` marks it active: `visibility` rather than `hidden`
-	 * reserves its row from first paint, so the page does not shift when a
-	 * slot starts rotating, and a slot that never rotates shows nothing a
-	 * visitor can reach.
+	 * An icon button laid over the ad's bottom-right corner, not a row of its
+	 * own. The row it used to reserve, so the page would not shift when
+	 * rotation began, stayed empty under every slot with one advertiser —
+	 * rotation needs two — and read as a broken gap. Over the ad it takes no
+	 * space either way. It stays invisible until `rotationGate()` marks it
+	 * active, so a slot that never rotates shows nothing a visitor can reach.
+	 *
+	 * The name is `aria-label` because there is no visible text; both words are
+	 * rendered here so they are translated, and the script swaps between them.
 	 */
 	private static function rotation_toggle(): string {
 		$pause = __( 'Pause ad rotation', 'aggressive-ads' );
 
 		return sprintf(
-			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle data-pause-label="%1$s" data-resume-label="%2$s">%3$s</button>',
+			'<button type="button" class="aggr-slot__rotation" data-aggr-rotation-toggle aria-label="%1$s" data-pause-label="%1$s" data-resume-label="%2$s">'
+				. '<svg class="aggr-slot__rotation-icon aggr-slot__rotation-icon--pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>'
+				. '<svg class="aggr-slot__rotation-icon aggr-slot__rotation-icon--play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>'
+				. '</button>',
 			esc_attr( $pause ),
-			esc_attr__( 'Resume ad rotation', 'aggressive-ads' ),
-			esc_html( $pause )
+			esc_attr__( 'Resume ad rotation', 'aggressive-ads' )
 		);
 	}
 

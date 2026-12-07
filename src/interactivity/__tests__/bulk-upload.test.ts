@@ -62,13 +62,18 @@ const i18n: Record< string, string > = {
 	bulkPartial: 'These files did not reach the server.',
 	bulkLost: 'Lost: %s.',
 	bulkDone: 'Uploaded %d.',
+	bulkNotUsed: '%1$s was not uploaded. %2$s',
 	uploadFailed: 'Failed.',
 };
 
 const sizes: Record< string, { width: number; height: number } > = {
 	'header.png': { width: 728, height: 90 },
 	'side.png': { width: 300, height: 250 },
+	'header-heavy.png': { width: 728, height: 90 },
 };
+
+// Over the placements' 150 000-byte limit; every other fixture is one byte.
+const HEAVY = 'header-heavy.png';
 
 function page( link: string ): HTMLElement {
 	document.body.innerHTML = `
@@ -98,7 +103,14 @@ function page( link: string ): HTMLElement {
 
 async function drop( zone: HTMLElement, names: string[] ): Promise< void > {
 	const files = names.map(
-		( name ) => new File( [ 'x' ], name, { type: 'image/png' } )
+		( name ) =>
+			new File(
+				[ HEAVY === name ? new Uint8Array( 150001 ) : 'x' ],
+				name,
+				{
+					type: 'image/png',
+				}
+			)
 	);
 	const event = new Event( 'drop' ) as Event & {
 		dataTransfer: { files: File[] };
@@ -220,5 +232,65 @@ describe( 'the drop zone round', () => {
 
 		expect( mockSent ).toHaveLength( 2 );
 		expect( mockNavigate ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'lets a corrected file replace one refused as too large', async () => {
+		const zone = page( 'https://example.com' );
+
+		await drop( zone, [ HEAVY ] );
+
+		expect( mockSent ).toHaveLength( 0 );
+		expect( zone.textContent ).toContain( 'Too big.' );
+
+		await drop( zone, [ 'header.png' ] );
+
+		// Once taken by the refused file, Header turned the new one away.
+		expect( mockSent ).toHaveLength( 1 );
+		expect( ( mockSent[ 0 ]!.body.get( 'file' ) as File ).name ).toBe(
+			'header.png'
+		);
+		expect( zone.textContent ).not.toContain( 'Too big.' );
+		expect( zone.textContent ).not.toContain( HEAVY );
+	} );
+
+	it( 'sends the others past a refused file and says why on the next page', async () => {
+		const zone = page( 'https://example.com' );
+
+		await drop( zone, [ HEAVY, 'side.png' ] );
+
+		expect( mockSent ).toHaveLength( 1 );
+		mockSent[ 0 ]!.on.done(
+			'',
+			JSON.stringify( { ok: true, redirect: '/c/7/' } )
+		);
+
+		expect( mockNavigate ).toHaveBeenCalledWith( '/c/7/' );
+		expect(
+			window.sessionStorage.getItem( 'aggr-bulk-notes:/c/7/' )
+		).toContain( `${ HEAVY } was not uploaded. Too big.` );
+	} );
+
+	it( 'retries a lost file when it is dropped again', async () => {
+		const zone = page( 'https://example.com' );
+
+		await drop( zone, [ 'header.png' ] );
+		mockSent[ 0 ]!.on.fail( 'error' );
+		await drop( zone, [ 'header.png' ] );
+
+		expect( mockSent ).toHaveLength( 2 );
+		expect( zone.querySelectorAll( '.aggr-dropzone__item' ) ).toHaveLength(
+			1
+		);
+	} );
+
+	it( 'sends a same-size file from the same drop in place of a refused one', async () => {
+		const zone = page( 'https://example.com' );
+
+		await drop( zone, [ HEAVY, 'header.png' ] );
+
+		expect( mockSent ).toHaveLength( 1 );
+		expect( ( mockSent[ 0 ]!.body.get( 'file' ) as File ).name ).toBe(
+			'header.png'
+		);
 	} );
 } );
