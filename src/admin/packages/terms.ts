@@ -7,7 +7,8 @@
  *
  * **What the form does not show is kept.** A package's terms may carry
  * targeting, frequency or schedule rules written through the API. The form
- * edits priority, pacing and the two caps, and a save merges those onto the
+ * edits priority, pacing, the two caps and the delivery goal, and a save
+ * merges those onto the
  * stored terms rather than replacing them, so it cannot flatten a rule it did
  * not display — the same promise the review screen's delivery editor makes.
  */
@@ -22,7 +23,24 @@ export type TermsDraft = {
 	pacing: 'even' | 'asap';
 	dailyCap: string;
 	lifetimeCap: string;
+
+	/*
+	 * What the campaign is sold to deliver, which is what its reports measure
+	 * progress and pacing against (`Report_Goal`): the package's reporting
+	 * expectation. A `Line_Item_Rules::GOAL_TYPES` key.
+	 */
+	goalType: string;
+	goalAmount: string;
 };
+
+/**
+ * The goals a report can measure, and so the ones a package offers.
+ *
+ * Spend and share of voice are valid line-item goals, but every report reads
+ * them as "Not measured"; a package presetting one would promise a report it
+ * cannot show. A stored one is still offered, so a save does not change it.
+ */
+export const MEASURABLE_GOALS = [ 'impressions', 'clicks', 'conversions' ];
 
 export type Preset = {
 	/** Stable key; also the i18n key of its label and suggested name. */
@@ -54,6 +72,8 @@ export const PRESETS: Preset[] = [
 			pacing: 'asap',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		},
 	},
 	{
@@ -64,6 +84,8 @@ export const PRESETS: Preset[] = [
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		},
 	},
 	{
@@ -74,6 +96,8 @@ export const PRESETS: Preset[] = [
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		},
 	},
 	{
@@ -84,6 +108,10 @@ export const PRESETS: Preset[] = [
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '',
+			// The impressions sold are both what it reports against and where
+			// it stops; the amount follows the lifetime limit as it is typed.
+			goalType: 'impressions',
+			goalAmount: '',
 		},
 	},
 	{
@@ -94,6 +122,8 @@ export const PRESETS: Preset[] = [
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		},
 	},
 	{
@@ -104,6 +134,8 @@ export const PRESETS: Preset[] = [
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		},
 	},
 ];
@@ -122,6 +154,60 @@ export function readTerms( terms: Terms ): TermsDraft {
 		pacing: 'asap' === terms.pacing_mode ? 'asap' : 'even',
 		dailyCap: numberText( terms.daily_cap, 0 ),
 		lifetimeCap: numberText( terms.lifetime_cap, 0 ),
+		goalType:
+			'string' === typeof terms.goal_type && '' !== terms.goal_type
+				? terms.goal_type
+				: 'none',
+		goalAmount: numberText( terms.goal_amount, 0 ),
+	};
+}
+
+/**
+ * The goal choices: none, the measurable ones, and whatever is stored.
+ *
+ * @param labels  Every goal's name, from `Line_Item_Labels::goal_labels()`.
+ * @param current The goal the form holds now.
+ */
+export function goalOptions(
+	labels: Record< string, string >,
+	current: string
+): Array< { label: string; value: string } > {
+	const keys = [ 'none', ...MEASURABLE_GOALS ];
+
+	if ( ! keys.includes( current ) ) {
+		keys.push( current );
+	}
+
+	return keys.map( ( key ) => ( {
+		value: key,
+		label: labels[ key ] ?? key,
+	} ) );
+}
+
+/**
+ * A new lifetime limit, carrying an impressions goal that was following it.
+ *
+ * A fixed-impression package sells one number: where delivery stops and what
+ * the reports measure. Typed once into the limit, it fills the goal too, for
+ * as long as the goal still matched the limit (or was empty). A goal changed
+ * on purpose is left alone.
+ *
+ * @param draft       The form's state.
+ * @param lifetimeCap The limit as now typed.
+ */
+export function withLifetimeCap(
+	draft: TermsDraft,
+	lifetimeCap: string
+): TermsDraft {
+	const following =
+		'impressions' === draft.goalType &&
+		( '' === draft.goalAmount.trim() ||
+			draft.goalAmount === draft.lifetimeCap );
+
+	return {
+		...draft,
+		lifetimeCap,
+		goalAmount: following ? lifetimeCap : draft.goalAmount,
 	};
 }
 
@@ -150,6 +236,9 @@ export function compileTerms( draft: TermsDraft, stored: Terms ): Terms {
 		pacing_mode: draft.pacing,
 		daily_cap: whole( draft.dailyCap ),
 		lifetime_cap: whole( draft.lifetimeCap ),
+		goal_type: draft.goalType,
+		// No goal has no amount; the validator zeroes it too.
+		goal_amount: 'none' === draft.goalType ? 0 : whole( draft.goalAmount ),
 	};
 }
 

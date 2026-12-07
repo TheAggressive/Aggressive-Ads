@@ -337,6 +337,14 @@ strategy fields a campaign sold from the package starts with, validated by
 re-saving a package for its price does not make every draft on it look out of
 date. Nothing reads a package at serve time.
 
+The terms' delivery goal (`goal_type`, `goal_amount`) is the package's
+**reporting expectation**: it is what the campaign's dashboard, emailed summary
+and pacing measure against (`Report_Goal`). The package screen offers only the
+goals a report can measure (impressions, clicks, conversions); spend and share
+of voice stay valid line-item goals but report as not measured. Scheduled
+report emails are not part of a package: they are each member's own opt-in
+([scheduled advertiser reports](scheduled-advertiser-reports.md)).
+
 `Workflow\Package_Terms` writes the terms onto a campaign's default line item
 when a package selection is saved and the campaign has not already received
 that package's current terms, recorded on the campaign as

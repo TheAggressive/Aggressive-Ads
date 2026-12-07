@@ -146,6 +146,7 @@ final class Package_Screen implements Service {
 				__( 'Choose a currency', 'aggressive-ads' )
 			),
 			'defaultCurrency' => Currency_Options::default_for( $priced ),
+			'goalLabels'      => Line_Item_Labels::goal_labels(),
 			'i18n'            => array(
 				'newPackage'               => __( 'New package', 'aggressive-ads' ),
 				'editPackage'              => __( 'Edit package', 'aggressive-ads' ),
@@ -195,6 +196,11 @@ final class Package_Screen implements Service {
 				'dailyCap'                 => __( 'Daily impression limit', 'aggressive-ads' ),
 				'lifetimeCap'              => __( 'Lifetime impression limit', 'aggressive-ads' ),
 				'capHelp'                  => __( '0 means no limit. The daily limit cannot be higher than the lifetime limit.', 'aggressive-ads' ),
+				'goalType'                 => __( 'Delivery goal', 'aggressive-ads' ),
+				'goalHelp'                 => __( 'What the campaign is sold to deliver. Its reports show progress and pacing against this goal.', 'aggressive-ads' ),
+				'goalAmount'               => __( 'Goal amount', 'aggressive-ads' ),
+				/* translators: 1: a goal amount, e.g. 100,000. 2: what it counts, e.g. Impressions. */
+				'goalSummary'              => __( '%2$s goal: %1$s', 'aggressive-ads' ),
 				'startFrom'                => __( 'Start from', 'aggressive-ads' ),
 				'startFromHelp'            => __( 'Fills in the run length and delivery defaults. Choose the placements and price yourself.', 'aggressive-ads' ),
 				'startBlank'               => __( 'A blank package', 'aggressive-ads' ),

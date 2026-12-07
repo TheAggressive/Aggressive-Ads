@@ -101,4 +101,22 @@ test( 'the fixed-impression preset will not save until the impressions sold are 
 		dialog.getByText( 'Use a non-negative whole number.' )
 	).toBeVisible();
 	await expect( dialog ).toBeVisible();
+
+	/*
+	 * The impressions sold are typed once. They are where delivery stops and
+	 * what the campaign's reports measure progress against, so the goal
+	 * follows the limit, and the card states the goal the package sells.
+	 */
+	await expect( dialog.getByLabel( 'Delivery goal' ) ).toHaveValue(
+		'impressions'
+	);
+	await dialog.getByLabel( 'Lifetime impression limit' ).fill( '10000' );
+	await expect( dialog.getByLabel( 'Goal amount' ) ).toHaveValue( '10000' );
+	await expectModalA11y( page );
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+
+	await expect( dialog ).toBeHidden();
+	await expect(
+		page.locator( '.aggr-package-card' ).filter( { hasText: 'Fixed ' } )
+	).toContainText( 'Impressions goal: 10,000' );
 } );
