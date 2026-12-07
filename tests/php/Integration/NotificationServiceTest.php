@@ -542,6 +542,59 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * **An approval that went straight to running sends one email, not two.**
+	 *
+	 * Approving a campaign whose start date has arrived settles it live in the
+	 * same request. "Approved, will run on its dates" and "now running" in the
+	 * same second tell the advertiser one thing twice.
+	 *
+	 * @return void
+	 */
+	public function test_an_approval_that_went_live_sends_only_the_running_email(): void {
+		$campaign = $this->campaign( Post_Statuses::LIVE );
+
+		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::LIVE, array( 'passed_through' => array( Post_Statuses::APPROVED ) ) );
+
+		$this->assertCount( 1, $this->mail );
+		$this->assertStringContainsString( 'Campaign is now running', (string) $this->mail[0]['subject'] );
+	}
+
+	/**
+	 * An approval that ends scheduled is still announced as an approval.
+	 *
+	 * Scheduled is not news on its own, so the latest status worth an email is
+	 * the approval it passed through.
+	 *
+	 * @return void
+	 */
+	public function test_an_approval_that_ended_scheduled_announces_the_approval(): void {
+		$campaign = $this->campaign( Post_Statuses::SCHEDULED );
+
+		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::SCHEDULED, array( 'passed_through' => array( Post_Statuses::APPROVED ) ) );
+
+		$this->assertCount( 1, $this->mail );
+		$this->assertStringContainsString( 'Campaign approved', (string) $this->mail[0]['subject'] );
+	}
+
+	/**
+	 * A retried approval email still goes once the campaign is scheduled.
+	 *
+	 * Approval takes a future campaign to scheduled in the same request, so a
+	 * retry that required the campaign to still be approved would never send.
+	 *
+	 * @return void
+	 */
+	public function test_an_approval_retry_still_sends_after_the_campaign_is_scheduled(): void {
+		$campaign = $this->campaign( Post_Statuses::SCHEDULED );
+		$revision = Plugin::instance()->container()->get( Campaign_Repository::class )->revision( $campaign );
+
+		$this->service->retry_advertiser_notice( $campaign, Post_Statuses::APPROVED, $revision, 1 );
+
+		$this->assertCount( 1, $this->mail );
+		$this->assertStringContainsString( 'Campaign approved', (string) $this->mail[0]['subject'] );
+	}
+
+	/**
 	 * **Queue management is not news.**
 	 *
 	 * A reviewer claiming a campaign and putting it back moves it through two

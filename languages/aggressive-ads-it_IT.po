@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T21:19:16+00:00\n"
+"POT-Creation-Date: 2026-12-07T03:03:35+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1675,8 +1675,8 @@ msgstr "Nessun motivo è stato registrato"
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-report-actions.php:81
 #: inc/Portal/class-report-preference-actions.php:47
-#: inc/Workflow/class-campaign-state-machine.php:245
-#: inc/Workflow/class-campaign-state-machine.php:263
+#: inc/Workflow/class-campaign-state-machine.php:364
+#: inc/Workflow/class-campaign-state-machine.php:382
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
@@ -4260,7 +4260,7 @@ msgstr ""
 
 #. translators: %s: organization name.
 #: inc/Notification/class-creative-mailer.php:346
-#: inc/Notification/class-notification-service.php:601
+#: inc/Notification/class-notification-service.php:642
 #: inc/Notification/class-request-mailer.php:331
 #, php-format
 msgid "Organization: %s"
@@ -4269,15 +4269,15 @@ msgstr "Organizzazione: %s"
 #. translators: %s: campaign title.
 #: inc/Notification/class-creative-mailer.php:348
 #: inc/Notification/class-ending-soon-mailer.php:275
-#: inc/Notification/class-notification-service.php:519
-#: inc/Notification/class-notification-service.php:603
+#: inc/Notification/class-notification-service.php:560
+#: inc/Notification/class-notification-service.php:644
 #: inc/Notification/class-request-mailer.php:333
 #, php-format
 msgid "Campaign: %s"
 msgstr "Campagna: %s"
 
 #: inc/Notification/class-creative-mailer.php:350
-#: inc/Notification/class-notification-service.php:607
+#: inc/Notification/class-notification-service.php:648
 #: inc/Notification/class-request-mailer.php:355
 msgid "Review campaign:"
 msgstr "Revisione campagna:"
@@ -4330,90 +4330,90 @@ msgid "Ends on: %s"
 msgstr "Scade il: %s"
 
 #: inc/Notification/class-ending-soon-mailer.php:279
-#: inc/Notification/class-notification-service.php:531
+#: inc/Notification/class-notification-service.php:572
 msgid "Open your campaign:"
 msgstr "Apri la Sua campagna:"
 
-#: inc/Notification/class-notification-service.php:500
+#: inc/Notification/class-notification-service.php:541
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:143
 #: templates/portal/screens/dashboard.php:48
 msgid "Changes requested"
 msgstr "Modifiche richieste"
 
-#: inc/Notification/class-notification-service.php:501
+#: inc/Notification/class-notification-service.php:542
 msgid "Campaign not approved"
 msgstr "Campagna non approvata"
 
-#: inc/Notification/class-notification-service.php:502
+#: inc/Notification/class-notification-service.php:543
 msgid "Campaign approved"
 msgstr "Campagna approvata"
 
-#: inc/Notification/class-notification-service.php:503
+#: inc/Notification/class-notification-service.php:544
 msgid "Campaign is now running"
 msgstr "La campagna è ora attiva"
 
-#: inc/Notification/class-notification-service.php:504
+#: inc/Notification/class-notification-service.php:545
 msgid "Campaign finished"
 msgstr "Campagna terminata"
 
-#: inc/Notification/class-notification-service.php:508
+#: inc/Notification/class-notification-service.php:549
 msgid "The review team has asked for changes before this campaign can run."
 msgstr ""
 "Il team di revisione ha richiesto modifiche prima che questa campagna possa "
 "essere avviata."
 
-#: inc/Notification/class-notification-service.php:509
+#: inc/Notification/class-notification-service.php:550
 msgid "The review team was not able to approve this campaign."
 msgstr ""
 "Il team di revisione non è stato in grado di approvare questa campagna."
 
-#: inc/Notification/class-notification-service.php:510
+#: inc/Notification/class-notification-service.php:551
 msgid "This campaign has been approved and will run on its scheduled dates."
 msgstr ""
 "Questa campagna è stata approvata e sarà erogata nelle date programmate."
 
-#: inc/Notification/class-notification-service.php:511
+#: inc/Notification/class-notification-service.php:552
 msgid "This campaign is now being shown on the site."
 msgstr "Questa campagna è ora visualizzata sul sito."
 
-#: inc/Notification/class-notification-service.php:512
+#: inc/Notification/class-notification-service.php:553
 msgid "This campaign has reached its end date and is no longer being shown."
 msgstr "Questa campagna ha raggiunto la data di fine e non viene più mostrata."
 
-#: inc/Notification/class-notification-service.php:526
+#: inc/Notification/class-notification-service.php:567
 msgid "Feedback from the review team:"
 msgstr "Feedback del team di revisione:"
 
 #. translators: 1: site name. 2: headline, e.g. Changes requested. 3: campaign title.
-#: inc/Notification/class-notification-service.php:538
+#: inc/Notification/class-notification-service.php:579
 #: inc/Notification/class-request-mailer.php:366
 #, php-format
 msgid "[%1$s] %2$s: %3$s"
 msgstr "[%1$s] %2$s: %3$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:587
+#: inc/Notification/class-notification-service.php:628
 #, php-format
 msgid "[%1$s] Campaign resubmitted: %2$s"
 msgstr "[%1$s] Campagna reinviata: %2$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:590
+#: inc/Notification/class-notification-service.php:631
 #, php-format
 msgid "[%1$s] New campaign submitted: %2$s"
 msgstr "[%1$s] Nuova campagna inviata: %2$s"
 
-#: inc/Notification/class-notification-service.php:594
+#: inc/Notification/class-notification-service.php:635
 msgid "A revised advertising campaign is ready for review."
 msgstr "Una campagna pubblicitaria rivista è pronta per la revisione."
 
-#: inc/Notification/class-notification-service.php:595
+#: inc/Notification/class-notification-service.php:636
 msgid "A new advertising campaign is ready for review."
 msgstr "Una nuova campagna pubblicitaria è pronta per la revisione."
 
 #. translators: %s: campaign revision number.
-#: inc/Notification/class-notification-service.php:605
+#: inc/Notification/class-notification-service.php:646
 #, php-format
 msgid "Revision: %s"
 msgstr "Revisione: %s"
@@ -6963,27 +6963,27 @@ msgstr ""
 "Quel pacchetto include un posizionamento non disponibile. La prego di "
 "scegliere un altro pacchetto o di contattarci."
 
-#: inc/Workflow/class-campaign-state-machine.php:143
-#: inc/Workflow/class-campaign-state-machine.php:182
+#: inc/Workflow/class-campaign-state-machine.php:262
+#: inc/Workflow/class-campaign-state-machine.php:301
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Campagna non trovata."
 
-#: inc/Workflow/class-campaign-state-machine.php:158
+#: inc/Workflow/class-campaign-state-machine.php:277
 msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 "Un'altra richiesta sta già aggiornando questa campagna. Riprovi, per favore."
 
-#: inc/Workflow/class-campaign-state-machine.php:197
-#: inc/Workflow/class-campaign-state-machine.php:223
+#: inc/Workflow/class-campaign-state-machine.php:316
+#: inc/Workflow/class-campaign-state-machine.php:342
 msgid "That is not something this campaign can do right now."
 msgstr "Non è qualcosa che questa campagna può fare al momento."
 
-#: inc/Workflow/class-campaign-state-machine.php:304
+#: inc/Workflow/class-campaign-state-machine.php:423
 msgid "The campaign could not be updated."
 msgstr "La campagna non è stata aggiornata."
 
-#: inc/Workflow/class-campaign-state-machine.php:399
+#: inc/Workflow/class-campaign-state-machine.php:525
 #: inc/Workflow/class-transition-guards.php:92
 msgid "This action cannot be completed yet."
 msgstr "Questa azione non può ancora essere completata."

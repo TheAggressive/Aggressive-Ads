@@ -636,8 +636,7 @@ final class Service_Registrar {
 			Campaign_Clock::class,
 			static fn ( Service_Container $c ): Campaign_Clock => new Campaign_Clock(
 				$c->get( Campaign_State_Machine::class ),
-				$c->get( Campaign_Lifecycle_Repository::class ),
-				$c->get( Campaign_Repository::class )
+				$c->get( Campaign_Lifecycle_Repository::class )
 			)
 		);
 
