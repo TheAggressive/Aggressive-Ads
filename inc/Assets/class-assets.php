@@ -553,6 +553,8 @@ final class Assets implements Service {
 						'bulkSentUnknown' => __( 'Sent. Checking the result…', 'aggressive-ads' ),
 						/* translators: %s: file names, separated by commas. */
 						'bulkLost'        => __( 'Not uploaded, the connection dropped: %s. Add them again.', 'aggressive-ads' ),
+						/* translators: 1: a file name. 2: why it was refused, e.g. that it is too large. */
+						'bulkNotUsed'     => __( '%1$s was not uploaded. %2$s', 'aggressive-ads' ),
 						/* translators: %d: how many files were uploaded. */
 						'bulkDone'        => __( 'Uploaded %d. Showing your ads…', 'aggressive-ads' ),
 					),

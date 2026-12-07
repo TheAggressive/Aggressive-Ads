@@ -193,3 +193,85 @@ test( 'every file dropped at once lands on the size it matches', async ( {
 	// Nothing left to drop onto, so the zone is gone.
 	await expect( page.locator( '[data-aggr-bulk]' ) ).toHaveCount( 0 );
 } );
+
+test( 'a file refused as too large gives its size back to the one dropped next', async ( {
+	page,
+} ) => {
+	/*
+	 * The reported defect, step by step. A refused file stayed on the list
+	 * holding its size, so the corrected file dropped next was turned away as
+	 * a duplicate and the refusal never cleared.
+	 *
+	 * The oversized PNG is the right dimensions with bytes after IEND, which
+	 * browsers ignore when decoding: only its weight is wrong.
+	 */
+	await page.goto( '/advertiser/' );
+	await signIn( page, 'advertiser@example.test', 'advertiser' );
+
+	await page
+		.getByRole( 'region', { name: 'Start a campaign' } )
+		.getByRole( 'button', { name: /Launch bundle/ } )
+		.click();
+	await expect(
+		page.locator( 'form[data-aggr-autosave][data-aggr-autosave-ready]' )
+	).toBeAttached();
+
+	await page.getByLabel( 'Start date' ).fill( futureDate( 12 ) );
+	await page
+		.getByRole( 'button', { name: 'Continue to ads', exact: true } )
+		.click();
+
+	const zone = page.locator( '[data-aggr-bulk][data-aggr-upload-ready]' );
+	const input = zone.locator( 'input[data-aggr-bulk-input]' );
+	const rows = zone.locator( '.aggr-dropzone__item' );
+
+	await input.setInputFiles( [
+		{
+			name: 'e2e-heavy-leaderboard.png',
+			mimeType: 'image/png',
+			buffer: Buffer.concat( [
+				solidPng( 728, 90 ),
+				Buffer.alloc( 200 * 1024 ),
+			] ),
+		},
+		{
+			name: 'e2e-fix-sidebar.png',
+			mimeType: 'image/png',
+			buffer: solidPng( 300, 250 ),
+		},
+	] );
+
+	const heavy = rows.filter( { hasText: 'e2e-heavy-leaderboard.png' } );
+
+	await expect( heavy ).toHaveClass( /is-error/ );
+	await expect(
+		rows.filter( { hasText: 'e2e-fix-sidebar.png' } )
+	).toContainText( 'Goes to Article sidebar once the link is added.' );
+
+	await input.setInputFiles( [
+		{
+			name: 'e2e-fix-leaderboard.png',
+			mimeType: 'image/png',
+			buffer: solidPng( 728, 90 ),
+		},
+	] );
+
+	// The refusal is gone, and the corrected file takes the size.
+	await expect( heavy ).toHaveCount( 0 );
+	await expect(
+		rows.filter( { hasText: 'e2e-fix-leaderboard.png' } )
+	).toContainText( 'Goes to Homepage leaderboard once the link is added.' );
+	await expectPortalA11y( page );
+
+	const link = page.getByLabel( 'Destination link for every ad' );
+
+	await link.fill( 'www.example.com/fixed' );
+	await link.blur();
+
+	await expect( page.locator( '.aggr-ads-progress' ) ).toContainText(
+		'2 of 2 sizes ready'
+	);
+	await expect(
+		page.getByRole( 'region', { name: 'Homepage leaderboard' } )
+	).toContainText( 'e2e-fix-leaderboard.png' );
+} );

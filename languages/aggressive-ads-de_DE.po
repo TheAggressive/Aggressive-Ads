@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-06T21:19:16+00:00\n"
+"POT-Creation-Date: 2026-12-07T03:14:38+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3553,8 +3553,14 @@ msgstr ""
 "Nicht hochgeladen, die Verbindung wurde getrennt: %s. Fügen Sie sie erneut "
 "hinzu."
 
-#. translators: %d: how many files were uploaded.
+#. translators: 1: a file name. 2: why it was refused, e.g. that it is too large.
 #: inc/Assets/class-assets.php:557
+#, fuzzy, php-format
+msgid "%1$s was not uploaded. %2$s"
+msgstr "%1$s bis %2$s"
+
+#. translators: %d: how many files were uploaded.
+#: inc/Assets/class-assets.php:559
 #, php-format
 msgid "Uploaded %d. Showing your ads…"
 msgstr "Hochgeladen: %d. Ihre Anzeigen werden angezeigt…"
