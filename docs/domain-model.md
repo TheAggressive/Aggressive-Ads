@@ -341,7 +341,9 @@ The terms' delivery goal (`goal_type`, `goal_amount`) is the package's
 **reporting expectation**: it is what the campaign's dashboard, emailed summary
 and pacing measure against (`Report_Goal`). The package screen offers only the
 goals a report can measure (impressions, clicks, conversions); spend and share
-of voice stay valid line-item goals but report as not measured. Scheduled
+of voice stay valid line-item goals but report as not measured. Its `targeting_rules` is a targeting preset in the
+same `Targeting_Rules` tree a line item stores, validated the same way and
+written onto the line item with the rest of the terms. Scheduled
 report emails are not part of a package: they are each member's own opt-in
 ([scheduled advertiser reports](scheduled-advertiser-reports.md)).
 

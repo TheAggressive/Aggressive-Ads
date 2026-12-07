@@ -31,7 +31,7 @@ import {
 	type FrequencyWindow,
 	type ScheduleDraft,
 	type TargetingRow,
-} from './policy';
+} from '../shared/policy';
 import type { LineItem } from './types';
 
 type Props = {

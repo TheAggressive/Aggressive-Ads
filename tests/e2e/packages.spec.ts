@@ -120,3 +120,56 @@ test( 'the fixed-impression preset will not save until the impressions sold are 
 		page.locator( '.aggr-package-card' ).filter( { hasText: 'Fixed ' } )
 	).toContainText( 'Impressions goal: 10,000' );
 } );
+
+test( 'a package presets who its campaigns are shown to, and keeps it', async ( {
+	page,
+} ) => {
+	const dialog = await startFrom( page, 'Monthly local-business package' );
+	const name = `Local ${ Date.now() }`;
+	const targeting = dialog.getByRole( 'group', { name: 'Who can see it' } );
+
+	await dialog.getByLabel( 'Name', { exact: true } ).fill( name );
+	await dialog
+		.getByRole( 'checkbox', { name: new RegExp( placementName ) } )
+		.first()
+		.check();
+	await dialog.getByLabel( 'Price' ).fill( '150.00' );
+	await dialog.getByLabel( 'Currency' ).selectOption( 'USD' );
+
+	await targeting.getByRole( 'button', { name: 'Add a condition' } ).click();
+	await targeting
+		.getByRole( 'combobox', { name: 'Who can see it' } )
+		.selectOption( 'categories' );
+	await expectModalA11y( page );
+
+	// A condition with nothing to match is refused beside it, not sent.
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+	await expect( targeting.getByRole( 'alert' ) ).toHaveText(
+		'Each condition needs a value.'
+	);
+	await expect( dialog ).toBeVisible();
+
+	await targeting.getByRole( 'textbox' ).fill( 'local' );
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+	await expect(
+		page.locator( '.components-notice' ).getByText( 'Package created.' )
+	).toBeVisible();
+
+	// Opened again, the condition is the one saved.
+	await page
+		.getByRole( 'article', { name } )
+		.getByRole( 'button', { name: 'Edit' } )
+		.click();
+
+	const reopened = page
+		.getByRole( 'dialog', { name: 'Edit package' } )
+		.getByRole( 'group', { name: 'Who can see it' } );
+
+	await expect(
+		reopened.getByRole( 'combobox', { name: 'Who can see it' } )
+	).toHaveValue( 'categories' );
+	await expect(
+		reopened.getByRole( 'combobox', { name: 'is' } )
+	).toHaveValue( 'yes' );
+	await expect( reopened.getByRole( 'textbox' ) ).toHaveValue( 'local' );
+} );

@@ -48,12 +48,18 @@ final class ReviewStringsTest extends TestCase {
 	 * The catalog the review screen ships to the browser.
 	 *
 	 * Read from the source rather than by booting WordPress, so this stays in
-	 * the unit suite where it costs nothing to run.
+	 * the unit suite where it costs nothing to run. The targeting editor's
+	 * words are `Targeting_Copy`'s, merged into the screen's strings, because
+	 * the package screen shows the same editor.
 	 *
 	 * @return string
 	 */
 	private function catalog(): string {
-		return (string) file_get_contents( AGGR_PLUGIN_DIR . 'inc/Admin/class-review-screen.php' );
+		$screen = (string) file_get_contents( AGGR_PLUGIN_DIR . 'inc/Admin/class-review-screen.php' );
+
+		$this->assertStringContainsString( 'Targeting_Copy::strings() +', $screen, 'The review screen no longer merges the shared targeting strings.' );
+
+		return $screen . (string) file_get_contents( AGGR_PLUGIN_DIR . 'inc/Admin/class-targeting-copy.php' );
 	}
 
 	/**

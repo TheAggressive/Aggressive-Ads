@@ -35,10 +35,12 @@ import {
 	presetFor,
 	PRESETS,
 	readTerms,
+	targetingProblem,
 	type Terms,
 	type TermsDraft,
 	withLifetimeCap,
 } from './terms';
+import { TargetingDefaults } from './targeting';
 import './style.css';
 
 type Placement = {
@@ -151,10 +153,12 @@ function body(
 function DeliveryDefaults( {
 	value,
 	goalLabels,
+	problem,
 	onChange,
 }: {
 	value: TermsDraft;
 	goalLabels: Record< string, string >;
+	problem: string;
 	onChange: ( next: TermsDraft ) => void;
 } ): ReactElement {
 	const set = ( patch: Partial< TermsDraft > ): void =>
@@ -263,6 +267,11 @@ function DeliveryDefaults( {
 								__next40pxDefaultSize
 							/>
 						) : null }
+						<TargetingDefaults
+							view={ value.targeting }
+							problem={ problem }
+							onChange={ ( targeting ) => set( { targeting } ) }
+						/>
 					</>
 				) : null }
 			</VStack>
@@ -346,6 +355,7 @@ function PackageForm( {
 } ): ReactElement {
 	const [ draft, setDraft ] = useState( value );
 	const [ amount, setAmount ] = useState( toAmount( value.price_cents ) );
+	const [ problem, setProblem ] = useState( '' );
 	const [ terms, setTerms ] = useState( () =>
 		readTerms( value.line_item_terms )
 	);
@@ -374,7 +384,8 @@ function PackageForm( {
 			duration_days: chosen.durationDays,
 			custom_duration: false,
 		} );
-		setTerms( { enabled: true, ...chosen.draft } );
+		// A preset says nothing about who sees the ads, so the targeting stays.
+		setTerms( { ...terms, enabled: true, ...chosen.draft } );
 	};
 
 	return (
@@ -496,7 +507,11 @@ function PackageForm( {
 			<DeliveryDefaults
 				value={ terms }
 				goalLabels={ goalLabels }
-				onChange={ setTerms }
+				problem={ problem }
+				onChange={ ( next ) => {
+					setTerms( next );
+					setProblem( '' );
+				} }
 			/>
 
 			<HStack justify="flex-start">
@@ -504,7 +519,17 @@ function PackageForm( {
 					variant="primary"
 					__next40pxDefaultSize
 					disabled={ busy }
-					onClick={ () => onSubmit( draft, amount, terms ) }
+					onClick={ () => {
+						// Refused here, beside the condition, not by the server
+						// as a policy error about a field nobody can see.
+						const found = targetingProblem( terms );
+
+						setProblem( found );
+
+						if ( '' === found ) {
+							onSubmit( draft, amount, terms );
+						}
+					} }
 				>
 					{ submitLabel }
 				</Button>
