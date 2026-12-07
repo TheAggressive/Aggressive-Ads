@@ -273,12 +273,13 @@ final class PackageTermsTest extends WP_UnitTestCase {
 	 */
 	public static function invalid_terms(): array {
 		return array(
-			'not an object'                  => array( 'asap' ),
-			'the campaign owns the budget'   => array( array( 'budget_cents' => 100 ) ),
-			'the line item owns its name'    => array( array( 'name' => 'Takeover' ) ),
-			'an unsupported pacing mode'     => array( array( 'pacing_mode' => 'burst' ) ),
-			'a goal with no amount'          => array( array( 'goal_type' => 'impressions' ) ),
-			'a daily cap above the lifetime' => array(
+			'not an object'                    => array( 'asap' ),
+			'the campaign owns the budget'     => array( array( 'budget_cents' => 100 ) ),
+			'the line item owns its name'      => array( array( 'name' => 'Takeover' ) ),
+			'an unsupported pacing mode'       => array( array( 'pacing_mode' => 'burst' ) ),
+			'a goal with no amount'            => array( array( 'goal_type' => 'impressions' ) ),
+			'targeting the engine cannot read' => array( array( 'targeting_rules' => array( 'value' => 'local' ) ) ),
+			'a daily cap above the lifetime'   => array(
 				array(
 					'daily_cap'    => 500,
 					'lifetime_cap' => 100,
@@ -345,6 +346,30 @@ final class PackageTermsTest extends WP_UnitTestCase {
 		$this->assertSame( 50000, $strategy['lifetime_cap'] );
 		$this->assertSame( Line_Item_Rules::STRATEGY_DEFAULTS['priority'], $strategy['priority'], 'A field the package leaves out is not the line item default.' );
 		$this->assertSame( $package_id . ':1', get_post_meta( $campaign_id, Campaign_Repository::META_APPLIED_TERMS, true ) );
+	}
+
+	public function test_a_package_targeting_preset_reaches_the_line_item(): void {
+		$rules       = array(
+			'operator' => 'AND',
+			'rules'    => array(
+				array(
+					'dimension' => 'categories',
+					'operator'  => 'contains',
+					'value'     => 'local',
+				),
+				array(
+					'dimension' => 'size',
+					'operator'  => 'eq',
+					'value'     => '300x250',
+				),
+			),
+		);
+		$package_id  = $this->package_with_terms( 'Monthly local-business package', array( 'targeting_rules' => $rules ) );
+		$campaign_id = $this->draft();
+
+		$this->assertIsInt( $this->select( $campaign_id, $package_id ) );
+
+		$this->assertSame( $rules, json_decode( $this->strategy( $campaign_id )['targeting_rules'], true ) );
 	}
 
 	public function test_saving_the_same_package_again_keeps_a_staff_edit(): void {

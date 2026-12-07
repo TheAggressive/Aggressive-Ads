@@ -6,12 +6,20 @@
  * (`Line_Item_Validator`); this file decides what the form sends.
  *
  * **What the form does not show is kept.** A package's terms may carry
- * targeting, frequency or schedule rules written through the API. The form
- * edits priority, pacing, the two caps and the delivery goal, and a save
- * merges those onto the
+ * frequency or schedule rules written through the API. The form edits
+ * priority, pacing, the two caps, the delivery goal and the targeting, and a
+ * save merges those onto the
  * stored terms rather than replacing them, so it cannot flatten a rule it did
  * not display — the same promise the review screen's delivery editor makes.
  */
+
+import {
+	compileTargeting,
+	parseObject,
+	readTargeting,
+	type FieldView,
+	type TargetingRow,
+} from '../shared/policy';
 
 /** Stored terms, as the REST view returns them. */
 export type Terms = Record< string, unknown >;
@@ -31,6 +39,13 @@ export type TermsDraft = {
 	 */
 	goalType: string;
 	goalAmount: string;
+
+	/*
+	 * Who a campaign sold from the package is shown to: the same rule tree a
+	 * line item's targeting is (`Targeting_Rules`), read by the review screen's
+	 * own logic. A tree the rows cannot show stays as JSON text.
+	 */
+	targeting: FieldView< TargetingRow[] >;
 };
 
 /**
@@ -46,7 +61,7 @@ export type Preset = {
 	/** Stable key; also the i18n key of its label and suggested name. */
 	key: string;
 	durationDays: number;
-	draft: Omit< TermsDraft, 'enabled' >;
+	draft: Omit< TermsDraft, 'enabled' | 'targeting' >;
 };
 
 /** What a line item starts with: `Line_Item_Rules::STRATEGY_DEFAULTS`. */
@@ -159,7 +174,64 @@ export function readTerms( terms: Terms ): TermsDraft {
 				? terms.goal_type
 				: 'none',
 		goalAmount: numberText( terms.goal_amount, 0 ),
+		targeting: readStoredTargeting( terms.targeting_rules ),
 	};
+}
+
+/**
+ * Stored targeting, which the line-item rules keep as JSON text.
+ *
+ * Text that is not an object is shown as it is, for the server to refuse,
+ * rather than read as "no targeting" and lost on the next save.
+ *
+ * @param stored `targeting_rules` as the view returns it.
+ */
+function readStoredTargeting( stored: unknown ): FieldView< TargetingRow[] > {
+	if ( 'string' === typeof stored ) {
+		const parsed = parseObject( stored );
+
+		return parsed.ok
+			? readTargeting( parsed.value )
+			: { mode: 'raw', text: stored };
+	}
+
+	if ( 'object' === typeof stored && null !== stored ) {
+		return readTargeting( stored as Record< string, unknown > );
+	}
+
+	return { mode: 'form', value: [] };
+}
+
+/**
+ * Why the targeting cannot be sent, as an i18n key, or '' when it can.
+ *
+ * A condition with no value is refused here, where it is: sent, it would be
+ * the server's general policy error about a field the reader cannot see.
+ * Raw text that is not JSON is the server's to refuse, by name.
+ *
+ * @param draft The form's state.
+ */
+export function targetingProblem( draft: TermsDraft ): string {
+	if ( ! draft.enabled || 'raw' === draft.targeting.mode ) {
+		return '';
+	}
+
+	const compiled = compileTargeting( draft.targeting.value );
+
+	return compiled.ok ? '' : compiled.error;
+}
+
+/** The targeting a save sends: an object, or raw text as typed. */
+function targetingTerms( view: FieldView< TargetingRow[] > ): unknown {
+	if ( 'raw' === view.mode ) {
+		const parsed = parseObject( view.text );
+
+		return parsed.ok ? parsed.value : view.text;
+	}
+
+	const compiled = compileTargeting( view.value );
+
+	return compiled.ok ? compiled.value : {};
 }
 
 /**
@@ -239,6 +311,7 @@ export function compileTerms( draft: TermsDraft, stored: Terms ): Terms {
 		goal_type: draft.goalType,
 		// No goal has no amount; the validator zeroes it too.
 		goal_amount: 'none' === draft.goalType ? 0 : whole( draft.goalAmount ),
+		targeting_rules: targetingTerms( draft.targeting ),
 	};
 }
 

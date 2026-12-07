@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-07T07:06:19+00:00\n"
+"POT-Creation-Date: 2026-12-07T07:19:44+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -990,7 +990,7 @@ msgstr "Esa organización no se pudo actualizar."
 #: inc/Admin/class-organization-screen.php:182
 #: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:228
-#: inc/Admin/class-review-screen.php:509
+#: inc/Admin/class-review-screen.php:495
 #: inc/Admin/class-settings-screen.php:312
 msgid "Try again"
 msgstr "Inténtelo de nuevo"
@@ -2519,7 +2519,7 @@ msgid "This cannot be undone: a cancelled campaign cannot be reopened."
 msgstr ""
 "Esto no se puede deshacer: una campaña cancelada no puede ser reabierta."
 
-#: inc/Admin/class-review-screen.php:390 inc/Admin/class-review-screen.php:476
+#: inc/Admin/class-review-screen.php:390 inc/Admin/class-review-screen.php:462
 #: templates/portal/partials/campaign-overlays.php:263
 #: templates/portal/partials/campaign-request-form.php:103
 msgid "Close"
@@ -2665,95 +2665,30 @@ msgstr ""
 "para UTC. Use un nombre como America/Los_Angeles."
 
 #: inc/Admin/class-review-screen.php:430
-msgid "Who can see it"
-msgstr "¿Quién puede verlo?"
-
-#: inc/Admin/class-review-screen.php:431
-msgid "Add a condition"
-msgstr "Añadir una condición"
-
-#: inc/Admin/class-review-screen.php:432
-msgid "Remove condition"
-msgstr "Eliminar condición"
-
-#: inc/Admin/class-review-screen.php:433
-msgid "Each condition needs a value."
-msgstr "Cada condición necesita un valor."
-
-#: inc/Admin/class-review-screen.php:434
-msgid "Page type"
-msgstr "Tipo de página"
-
-#: inc/Admin/class-review-screen.php:435
-msgid "Category"
-msgstr "Categoría"
-
-#: inc/Admin/class-review-screen.php:436
-msgid "Term"
-msgstr "Término"
-
-#: inc/Admin/class-review-screen.php:437
-msgid "Ad size"
-msgstr "Tamaño del anuncio"
-
-#: inc/Admin/class-review-screen.php:438
-msgid "is"
-msgstr "es"
-
-#: inc/Admin/class-review-screen.php:439
-msgid "is not"
-msgstr "no es"
-
-#: inc/Admin/class-review-screen.php:440
-msgid "includes"
-msgstr "Incluye"
-
-#: inc/Admin/class-review-screen.php:441
-msgid "does not include"
-msgstr "no incluye"
-
-#: inc/Admin/class-review-screen.php:442
-msgid ""
-"Blank means everyone. A category is its slug. A term is taxonomy:slug, such "
-"as post_tag:news. A size is widthxheight, such as 300x250."
-msgstr ""
-"En blanco significa todos. Una categoría es su slug. Un término es "
-"taxonomía:slug, por ejemplo post_tag:news. Un tamaño es anchoxalto, por "
-"ejemplo 300x250."
-
-#: inc/Admin/class-review-screen.php:443
-msgid ""
-"This was saved in a shape the fields cannot show. Edit the JSON, or clear "
-"the box and save to start over."
-msgstr ""
-"Se guardó en un formato que los campos no pueden mostrar. Edite el JSON, o "
-"vacíe el cuadro y guarde para empezar de nuevo."
-
-#: inc/Admin/class-review-screen.php:444
 msgid "Save delivery policy"
 msgstr "Guardar política de publicación"
 
-#: inc/Admin/class-review-screen.php:445
+#: inc/Admin/class-review-screen.php:431
 msgid "Delivery policy saved."
 msgstr "Política de publicación guardada."
 
-#: inc/Admin/class-review-screen.php:446
+#: inc/Admin/class-review-screen.php:432
 msgid "One of the JSON fields is not valid JSON. Fix it and save again."
 msgstr ""
 "Uno de los campos JSON no es JSON válido. Corríjalo y guárdelo de nuevo."
 
-#: inc/Admin/class-review-screen.php:447
+#: inc/Admin/class-review-screen.php:433
 msgid "Notes from the advertiser"
 msgstr "Notas del anunciante"
 
-#: inc/Admin/class-review-screen.php:448
+#: inc/Admin/class-review-screen.php:434
 #: inc/Workflow/class-campaign-change-summary.php:84
 #: templates/portal/partials/campaign-review-step.php:162
 #: templates/portal/partials/campaign-status.php:260
 msgid "Click tracker"
 msgstr "Rastreador de clics"
 
-#: inc/Admin/class-review-screen.php:449
+#: inc/Admin/class-review-screen.php:435
 msgid ""
 "Visitors are sent here first, then on to the destination. Check that you "
 "recognise the host before approving."
@@ -2761,73 +2696,73 @@ msgstr ""
 "Los visitantes son enviados primero aquí y luego al destino. Compruebe que "
 "reconoce el host antes de aprobar."
 
-#: inc/Admin/class-review-screen.php:450
+#: inc/Admin/class-review-screen.php:436
 msgid "The advertiser left no notes."
 msgstr "El anunciante no dejó notas."
 
-#: inc/Admin/class-review-screen.php:451
+#: inc/Admin/class-review-screen.php:437
 msgid "Internal notes"
 msgstr "Notas internas"
 
-#: inc/Admin/class-review-screen.php:452
+#: inc/Admin/class-review-screen.php:438
 msgid "Visible to staff only"
 msgstr "Solo visible para el personal"
 
-#: inc/Admin/class-review-screen.php:453
+#: inc/Admin/class-review-screen.php:439
 msgid "Save internal notes"
 msgstr "Guardar notas internas"
 
-#: inc/Admin/class-review-screen.php:454
+#: inc/Admin/class-review-screen.php:440
 msgid "Audit timeline"
 msgstr "Cronología de auditoría"
 
-#: inc/Admin/class-review-screen.php:455
+#: inc/Admin/class-review-screen.php:441
 msgid "No audit events have been recorded for this campaign."
 msgstr "No se han registrado eventos de auditoría para esta campaña."
 
-#: inc/Admin/class-review-screen.php:456
+#: inc/Admin/class-review-screen.php:442
 msgid "Unknown user"
 msgstr "Usuario desconocido"
 
 #. translators: 1: how many identical entries were collapsed into one. 2: date and time of the earliest of them.
-#: inc/Admin/class-review-screen.php:458
+#: inc/Admin/class-review-screen.php:444
 #, php-format
 msgid "%1$d times since %2$s"
 msgstr "%1$d veces desde %2$s"
 
 #. translators: %d: number of older audit entries not shown.
-#: inc/Admin/class-review-screen.php:460
+#: inc/Admin/class-review-screen.php:446
 #, php-format
 msgid "Show %d earlier entries"
 msgstr "Mostrar %d entradas anteriores"
 
-#: inc/Admin/class-review-screen.php:461
+#: inc/Admin/class-review-screen.php:447
 msgid "Show fewer"
 msgstr "Mostrar menos"
 
 #. translators: 1: current day of the schedule. 2: total days in the schedule.
-#: inc/Admin/class-review-screen.php:463
+#: inc/Admin/class-review-screen.php:449
 #, php-format
 msgid "Day %1$d of %2$d"
 msgstr "Día %1$d de %2$d"
 
-#: inc/Admin/class-review-screen.php:464
+#: inc/Admin/class-review-screen.php:450
 msgid "Before approval"
 msgstr "Antes de la aprobación"
 
-#: inc/Admin/class-review-screen.php:465
+#: inc/Admin/class-review-screen.php:451
 msgid "Ready to approve"
 msgstr "Listo para aprobar"
 
-#: inc/Admin/class-review-screen.php:466
+#: inc/Admin/class-review-screen.php:452
 msgid "Show what blocks it"
 msgstr "Mostrar qué lo bloquea"
 
-#: inc/Admin/class-review-screen.php:467
+#: inc/Admin/class-review-screen.php:453
 msgid "Artwork file missing"
 msgstr "Falta el archivo de creatividad"
 
-#: inc/Admin/class-review-screen.php:468
+#: inc/Admin/class-review-screen.php:454
 msgid ""
 "This ad’s file is gone, so it cannot be previewed or published. Ask the "
 "advertiser to upload it again."
@@ -2836,120 +2771,120 @@ msgstr ""
 "previsualizar ni publicar. Solicite al anunciante que vuelva a subirlo."
 
 #. translators: %d: number of readiness checks that block approval (one).
-#: inc/Admin/class-review-screen.php:470
+#: inc/Admin/class-review-screen.php:456
 #, php-format
 msgid "%d check blocks approval"
 msgstr "%d comprobación impide la aprobación"
 
 #. translators: %d: number of readiness checks that block approval (more than one).
-#: inc/Admin/class-review-screen.php:472
+#: inc/Admin/class-review-screen.php:458
 #, php-format
 msgid "%d checks block approval"
 msgstr "%d comprobaciones bloquean la aprobación"
 
-#: inc/Admin/class-review-screen.php:473
+#: inc/Admin/class-review-screen.php:459
 msgctxt "readiness check state, read after its name"
 msgid "(passed)"
 msgstr "(superado)"
 
-#: inc/Admin/class-review-screen.php:474
+#: inc/Admin/class-review-screen.php:460
 msgctxt "readiness check state, read after its name"
 msgid "(blocks approval)"
 msgstr "(bloquea la aprobación)"
 
-#: inc/Admin/class-review-screen.php:475
+#: inc/Admin/class-review-screen.php:461
 msgid "Edit delivery"
 msgstr "Editar publicación"
 
 #. translators: %s: delivery priority number.
-#: inc/Admin/class-review-screen.php:478
+#: inc/Admin/class-review-screen.php:464
 #, php-format
 msgid "Priority %s"
 msgstr "Prioridad %s"
 
 #. translators: %s: impressions per day.
-#: inc/Admin/class-review-screen.php:480
+#: inc/Admin/class-review-screen.php:466
 #, php-format
 msgid "%s a day"
 msgstr "%s al día"
 
 #. translators: %s: impressions in total.
-#: inc/Admin/class-review-screen.php:482
+#: inc/Admin/class-review-screen.php:468
 #, php-format
 msgid "%s in total"
 msgstr "%s en total"
 
-#: inc/Admin/class-review-screen.php:483
+#: inc/Admin/class-review-screen.php:469
 msgid "No impression limits"
 msgstr "Sin límites de impresiones"
 
 #. translators: 1: most views per visitor. 2: the period, e.g. "day" or "visit".
-#: inc/Admin/class-review-screen.php:485
+#: inc/Admin/class-review-screen.php:471
 #, php-format
 msgid "At most %1$s per %2$s"
 msgstr "Como máximo %1$s por %2$s"
 
-#: inc/Admin/class-review-screen.php:486
+#: inc/Admin/class-review-screen.php:472
 msgid "No repeat-view limit"
 msgstr "Sin límite de impresiones repetidas"
 
-#: inc/Admin/class-review-screen.php:487
+#: inc/Admin/class-review-screen.php:473
 msgid "Any time"
 msgstr "Cualquier momento"
 
-#: inc/Admin/class-review-screen.php:488
+#: inc/Admin/class-review-screen.php:474
 msgid "Certain days and hours"
 msgstr "Días y horas específicos"
 
-#: inc/Admin/class-review-screen.php:489
+#: inc/Admin/class-review-screen.php:475
 msgid "Everyone"
 msgstr "Todos"
 
 #. translators: %d: number of targeting conditions (one).
-#: inc/Admin/class-review-screen.php:491
+#: inc/Admin/class-review-screen.php:477
 #, php-format
 msgid "%d targeting condition"
 msgstr "%d condición de segmentación"
 
 #. translators: %d: number of targeting conditions (more than one).
-#: inc/Admin/class-review-screen.php:493
+#: inc/Admin/class-review-screen.php:479
 #, php-format
 msgid "%d targeting conditions"
 msgstr "%d condiciones de segmentación"
 
-#: inc/Admin/class-review-screen.php:494
+#: inc/Admin/class-review-screen.php:480
 msgid "Custom rule"
 msgstr "Regla personalizada"
 
-#: inc/Admin/class-review-screen.php:495
+#: inc/Admin/class-review-screen.php:481
 msgid "Campaign updated."
 msgstr "Campaña actualizada."
 
-#: inc/Admin/class-review-screen.php:496
+#: inc/Admin/class-review-screen.php:482
 msgid "Internal notes saved."
 msgstr "Notas internas guardadas."
 
-#: inc/Admin/class-review-screen.php:497
+#: inc/Admin/class-review-screen.php:483
 msgid "Campaign changes approved."
 msgstr "Cambios de campaña aprobados."
 
-#: inc/Admin/class-review-screen.php:498
+#: inc/Admin/class-review-screen.php:484
 msgid "Campaign changes rejected."
 msgstr "Cambios de campaña rechazados."
 
-#: inc/Admin/class-review-screen.php:499
+#: inc/Admin/class-review-screen.php:485
 msgid "The advertiser request was declined."
 msgstr "La solicitud del anunciante fue denegada."
 
-#: inc/Admin/class-review-screen.php:500
+#: inc/Admin/class-review-screen.php:486
 msgid "Ad update approved."
 msgstr "Actualización del anuncio aprobada."
 
-#: inc/Admin/class-review-screen.php:501
+#: inc/Admin/class-review-screen.php:487
 msgid "Publish this advertisement"
 msgstr "Publicar este anuncio"
 
-#: inc/Admin/class-review-screen.php:502
+#: inc/Admin/class-review-screen.php:488
 msgid ""
 "Added after this campaign went live, so it has not been published yet and is "
 "not being served."
@@ -2957,27 +2892,27 @@ msgstr ""
 "Añadido después de que esta campaña entrara en vigor, por lo que todavía no "
 "se ha publicado y no se está publicando."
 
-#: inc/Admin/class-review-screen.php:503
+#: inc/Admin/class-review-screen.php:489
 msgid "Advertisement published."
 msgstr "Anuncio publicado."
 
-#: inc/Admin/class-review-screen.php:504
+#: inc/Admin/class-review-screen.php:490
 msgid "Do not publish"
 msgstr "No publique"
 
-#: inc/Admin/class-review-screen.php:505
+#: inc/Admin/class-review-screen.php:491
 msgid "Why not? The advertiser will read this."
 msgstr "¿Por qué no? El anunciante lo leerá."
 
-#: inc/Admin/class-review-screen.php:506
+#: inc/Admin/class-review-screen.php:492
 msgid "Advertisement turned down."
 msgstr "Anuncio rechazado."
 
-#: inc/Admin/class-review-screen.php:507
+#: inc/Admin/class-review-screen.php:493
 msgid "Ad update rejected."
 msgstr "Actualización del anuncio rechazada."
 
-#: inc/Admin/class-review-screen.php:508
+#: inc/Admin/class-review-screen.php:494
 msgid "That change could not be saved."
 msgstr "No se pudo guardar ese cambio."
 
@@ -3310,6 +3245,71 @@ msgstr "Siempre, como administrador"
 #: inc/Admin/class-settings-screen.php:362
 msgid "Advertising settings need JavaScript enabled."
 msgstr "La configuración de publicidad requiere JavaScript habilitado."
+
+#: inc/Admin/class-targeting-copy.php:30
+msgid "Who can see it"
+msgstr "¿Quién puede verlo?"
+
+#: inc/Admin/class-targeting-copy.php:31
+msgid "Add a condition"
+msgstr "Añadir una condición"
+
+#: inc/Admin/class-targeting-copy.php:32
+msgid "Remove condition"
+msgstr "Eliminar condición"
+
+#: inc/Admin/class-targeting-copy.php:33
+msgid "Each condition needs a value."
+msgstr "Cada condición necesita un valor."
+
+#: inc/Admin/class-targeting-copy.php:34
+msgid "Page type"
+msgstr "Tipo de página"
+
+#: inc/Admin/class-targeting-copy.php:35
+msgid "Category"
+msgstr "Categoría"
+
+#: inc/Admin/class-targeting-copy.php:36
+msgid "Term"
+msgstr "Término"
+
+#: inc/Admin/class-targeting-copy.php:37
+msgid "Ad size"
+msgstr "Tamaño del anuncio"
+
+#: inc/Admin/class-targeting-copy.php:38
+msgid "is"
+msgstr "es"
+
+#: inc/Admin/class-targeting-copy.php:39
+msgid "is not"
+msgstr "no es"
+
+#: inc/Admin/class-targeting-copy.php:40
+msgid "includes"
+msgstr "Incluye"
+
+#: inc/Admin/class-targeting-copy.php:41
+msgid "does not include"
+msgstr "no incluye"
+
+#: inc/Admin/class-targeting-copy.php:42
+msgid ""
+"Blank means everyone. A category is its slug. A term is taxonomy:slug, such "
+"as post_tag:news. A size is widthxheight, such as 300x250."
+msgstr ""
+"En blanco significa todos. Una categoría es su slug. Un término es "
+"taxonomía:slug, por ejemplo post_tag:news. Un tamaño es anchoxalto, por "
+"ejemplo 300x250."
+
+#: inc/Admin/class-targeting-copy.php:43
+msgid ""
+"This was saved in a shape the fields cannot show. Edit the JSON, or clear "
+"the box and save to start over."
+msgstr ""
+"Se guardó en un formato que los campos no pueden mostrar. Edite el JSON, o "
+"vacíe el cuadro y guarde para empezar de nuevo."
 
 #: inc/Assets/class-assets.php:355
 msgid "Dialog opened"

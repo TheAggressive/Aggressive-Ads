@@ -281,7 +281,7 @@ final class Review_Screen implements Service {
 	 * @return array<string, string>
 	 */
 	private static function strings(): array {
-		return array(
+		return Targeting_Copy::strings() + array(
 			'queueTitle'               => __( 'Campaign review', 'aggressive-ads' ),
 			'queueSection'             => Screen_Shell::section( 'campaigns' ),
 			'queueLede'                => __( 'Review advertiser submissions, provide clear feedback, and approve campaigns into the live set.', 'aggressive-ads' ),
@@ -427,20 +427,6 @@ final class Review_Screen implements Service {
 			'daySat'                   => __( 'Sat', 'aggressive-ads' ),
 			'daySun'                   => __( 'Sun', 'aggressive-ads' ),
 			'deliverySettingsHelp'     => __( 'Blank hours mean all day. Leave the timezone blank for UTC. Use a name such as America/Los_Angeles.', 'aggressive-ads' ),
-			'targetingRules'           => __( 'Who can see it', 'aggressive-ads' ),
-			'targetingAdd'             => __( 'Add a condition', 'aggressive-ads' ),
-			'targetingRemove'          => __( 'Remove condition', 'aggressive-ads' ),
-			'targetingValueMissing'    => __( 'Each condition needs a value.', 'aggressive-ads' ),
-			'dimensionPageType'        => __( 'Page type', 'aggressive-ads' ),
-			'dimensionCategory'        => __( 'Category', 'aggressive-ads' ),
-			'dimensionTerm'            => __( 'Term', 'aggressive-ads' ),
-			'dimensionSize'            => __( 'Ad size', 'aggressive-ads' ),
-			'matchIs'                  => __( 'is', 'aggressive-ads' ),
-			'matchIsNot'               => __( 'is not', 'aggressive-ads' ),
-			'matchIncludes'            => __( 'includes', 'aggressive-ads' ),
-			'matchExcludes'            => __( 'does not include', 'aggressive-ads' ),
-			'targetingHelp'            => __( 'Blank means everyone. A category is its slug. A term is taxonomy:slug, such as post_tag:news. A size is widthxheight, such as 300x250.', 'aggressive-ads' ),
-			'policyRaw'                => __( 'This was saved in a shape the fields cannot show. Edit the JSON, or clear the box and save to start over.', 'aggressive-ads' ),
 			'saveDeliveryPolicy'       => __( 'Save delivery policy', 'aggressive-ads' ),
 			'deliveryPolicySaved'      => __( 'Delivery policy saved.', 'aggressive-ads' ),
 			'deliveryPolicyNotJson'    => __( 'One of the JSON fields is not valid JSON. Fix it and save again.', 'aggressive-ads' ),
