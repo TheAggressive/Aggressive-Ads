@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T03:16:51+00:00\n"
+"POT-Creation-Date: 2026-12-07T04:49:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -608,7 +608,7 @@ msgstr ""
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:266
 #: templates/portal/screens/campaign.php:659
-#: templates/portal/screens/help.php:113
+#: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
 msgid_plural "Placements"
@@ -2075,7 +2075,7 @@ msgid "This campaign cannot be approved until every placement has creative."
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:343
-#: templates/portal/screens/help.php:114
+#: templates/portal/screens/help.php:116
 msgid "Required size"
 msgstr ""
 
@@ -6738,11 +6738,11 @@ msgstr ""
 msgid "Ad Slot (legacy)"
 msgstr ""
 
-#: inc/Workflow/class-placement-slot.php:364
+#: inc/Workflow/class-placement-slot.php:368
 msgid "Pause ad rotation"
 msgstr ""
 
-#: inc/Workflow/class-placement-slot.php:369
+#: inc/Workflow/class-placement-slot.php:376
 msgid "Resume ad rotation"
 msgstr ""
 
@@ -8910,7 +8910,7 @@ msgid "How advertising here works, and what your artwork needs to be."
 msgstr ""
 
 #: templates/portal/screens/help.php:45
-#: templates/portal/screens/help.php:171
+#: templates/portal/screens/help.php:173
 msgid "Go to your campaigns"
 msgstr ""
 
@@ -8934,66 +8934,70 @@ msgstr ""
 msgid "Each ad must be exactly the size of its placement."
 msgstr ""
 
-#: templates/portal/screens/help.php:84
-msgid "Formats"
+#: templates/portal/screens/help.php:81
+msgid "Keep the bottom-right corner, 32 × 32 px, free of text and buttons. Where ads take turns in a space, a small pause button sits there."
 msgstr ""
 
 #: templates/portal/screens/help.php:86
+msgid "Formats"
+msgstr ""
+
+#: templates/portal/screens/help.php:88
 msgid "Images only"
 msgstr ""
 
-#: templates/portal/screens/help.php:89
+#: templates/portal/screens/help.php:91
 msgid "Dimensions"
 msgstr ""
 
-#: templates/portal/screens/help.php:90
+#: templates/portal/screens/help.php:92
 msgid "Exact pixel size"
 msgstr ""
 
-#: templates/portal/screens/help.php:91
+#: templates/portal/screens/help.php:93
 msgid "Checked as you upload"
 msgstr ""
 
-#: templates/portal/screens/help.php:94
+#: templates/portal/screens/help.php:96
 msgid "File size"
 msgstr ""
 
 #. translators: %s: the largest file any placement accepts, e.g. 2 MB.
-#: templates/portal/screens/help.php:99
+#: templates/portal/screens/help.php:101
 #, php-format
 msgid "Up to %s"
 msgstr ""
 
-#: templates/portal/screens/help.php:104
+#: templates/portal/screens/help.php:106
 msgid "Most placements ask for less"
 msgstr ""
 
-#: templates/portal/screens/help.php:109
+#: templates/portal/screens/help.php:111
 msgid "Artwork requirements table"
 msgstr ""
 
-#: templates/portal/screens/help.php:115
+#: templates/portal/screens/help.php:117
 msgid "Largest file"
 msgstr ""
 
-#: templates/portal/screens/help.php:116
-#: templates/portal/screens/help.php:129
+#: templates/portal/screens/help.php:118
+#: templates/portal/screens/help.php:131
 msgid "Template"
 msgstr ""
 
-#: templates/portal/screens/help.php:142
+#: templates/portal/screens/help.php:144
 msgid "What each status means"
 msgstr ""
 
-#: templates/portal/screens/help.php:143
+#: templates/portal/screens/help.php:145
 msgid "The label on every campaign, and what it asks of you."
 msgstr ""
 
-#: templates/portal/screens/help.php:166
+#: templates/portal/screens/help.php:168
 msgid "Still stuck?"
 msgstr ""
 
-#: templates/portal/screens/help.php:167
+#: templates/portal/screens/help.php:169
 msgid "Email us and we will help."
 msgstr ""
 
