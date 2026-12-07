@@ -51,14 +51,7 @@ final class Line_Item_Labels {
 			'share_of_voice' => __( 'Share of voice', 'aggressive-ads' ),
 		);
 
-		$goals = array(
-			'none'           => _x( 'No delivery goal', 'line item goal', 'aggressive-ads' ),
-			'impressions'    => _x( 'Impressions', 'line item goal', 'aggressive-ads' ),
-			'clicks'         => _x( 'Clicks', 'line item goal', 'aggressive-ads' ),
-			'conversions'    => _x( 'Conversions', 'line item goal', 'aggressive-ads' ),
-			'spend'          => _x( 'Spend', 'line item goal', 'aggressive-ads' ),
-			'share_of_voice' => _x( 'Share of voice', 'line item goal', 'aggressive-ads' ),
-		);
+		$goals = self::goal_labels();
 
 		$readable = static fn ( string $slug ): string => ucfirst( str_replace( '_', ' ', $slug ) );
 
@@ -67,5 +60,24 @@ final class Line_Item_Labels {
 		$item['goal_label']    = $goals[ $goal ] ?? $readable( $goal );
 
 		return $item;
+	}
+
+	/**
+	 * Every goal type's name, keyed by `Line_Item_Rules::GOAL_TYPES`.
+	 *
+	 * Shared with the package screen, so a package's delivery goal and the
+	 * line item it becomes are called the same thing.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function goal_labels(): array {
+		return array(
+			'none'           => _x( 'No delivery goal', 'line item goal', 'aggressive-ads' ),
+			'impressions'    => _x( 'Impressions', 'line item goal', 'aggressive-ads' ),
+			'clicks'         => _x( 'Clicks', 'line item goal', 'aggressive-ads' ),
+			'conversions'    => _x( 'Conversions', 'line item goal', 'aggressive-ads' ),
+			'spend'          => _x( 'Spend', 'line item goal', 'aggressive-ads' ),
+			'share_of_voice' => _x( 'Share of voice', 'line item goal', 'aggressive-ads' ),
+		);
 	}
 }

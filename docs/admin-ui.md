@@ -105,7 +105,8 @@ shows advertisers the same packages as cards. If catalogues grow to dozens,
 revisit this.
 
 The dialog also sets a package's **delivery defaults** (#281): priority,
-pacing and the two impression limits, with the review screen's own words and
+pacing, the two impression limits and the **delivery goal** its campaigns
+report against, with the review screen's own words and
 help, because they become that line item's values and staff change them there
 afterwards. Rules the form does not show (targeting, frequency, schedule) are
 kept on save, as the review screen's editor keeps them. A new package can
@@ -113,7 +114,9 @@ kept on save, as the review screen's editor keeps them. A new package can
 run length and the delivery defaults only, and a name if none is typed;
 placements and price are never guessed. The fixed-impression preset leaves the
 lifetime limit blank, so it cannot be saved until the impressions sold are
-entered. `tests/e2e/packages.spec.ts` drives both and axes the open dialog,
+entered; its goal is impressions, and the goal amount follows the limit as it
+is typed, so the number sold is entered once. The card states the goal.
+`tests/e2e/packages.spec.ts` drives both and axes the open dialog,
 which found the placement checkboxes 4px apart (WCAG 2.5.8); they are 12px
 apart now.
 
