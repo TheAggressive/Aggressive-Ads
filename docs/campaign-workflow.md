@@ -225,9 +225,12 @@ This is cheap defence against another plugin's bulk-edit, a WP-CLI script, or a 
 
 `aggr_scheduled → aggr_live → aggr_complete` are pure functions of the clock. There is no moment at which something must run for them to be true.
 
-Native fill also reads campaign status at request time. `Campaign_Clock::reconcile()` runs whenever a campaign is read, so any surface that displays a campaign shows the correct state.
+Delivery serves only `aggr_live`, so the status has to be written, and two paths write it. Both walk the same `Campaign_State_Machine::settle()`, so there is exactly one implementation of "this campaign is now live":
 
-An hourly `aggr_reconcile_campaigns` cron event also exists — not because correctness needs it, but because dashboards, counts, and future billing should be right without waiting for someone to open a page. Both paths funnel through `apply()`, so there is exactly one implementation of "this campaign is now live."
+- **A person's transition settles at once.** `apply()` settles the campaign after every successful transition. Approving a campaign whose start date has arrived puts it live in the same request, and its fill cache is busted by that transition, so "Approve and publish" shows on the site straight away. One starting later becomes `aggr_scheduled`; one whose whole window has passed ends `aggr_complete`.
+- **The hourly `aggr_reconcile_campaigns` sweep** moves the rest as their dates arrive: scheduled to live, live to complete. WP-Cron runs on site traffic, so a quiet site can lag past the hour; a real system cron removes that.
+
+`settle()` only attempts an edge whose guards already pass. A campaign that is not due yet is the normal case, not a refusal, and is not audited as one.
 
 ## Validation
 
