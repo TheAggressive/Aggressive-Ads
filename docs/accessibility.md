@@ -168,10 +168,13 @@ Ads this portal publishes will not need it: accessible text is generated during 
 An ad slot is content on somebody else's page, so it is held to the same
 target as the portal:
 
-- **Rotation can be stopped (WCAG 2.2.2).** A rotating slot renders a
-  "Pause ad rotation" button. Its row is reserved from first paint with
-  `visibility: hidden` and revealed only when rotation starts, so it costs no
-  layout shift and is never reachable while it does nothing.
+- **Rotation can be stopped (WCAG 2.2.2).** A rotating slot renders a 24px
+  pause icon button, named "Pause ad rotation" and then "Resume ad rotation",
+  over the ad's bottom-right corner (top right over a video, whose own
+  controls own the bottom edge). Over the ad it takes no space, so it costs no
+  layout shift; it used to reserve a row under the slot, which stayed empty
+  wherever only one advertiser was eligible. It is `visibility: hidden` until
+  rotation starts, so it is never reachable while it does nothing.
   `rotationGate()` (`ad-slot/rotation.js`) also holds rotation while a pointer
   is over the slot, while focus is inside it, and while a video the visitor
   started has not ended. `prefers-reduced-motion: reduce` turns rotation off:
