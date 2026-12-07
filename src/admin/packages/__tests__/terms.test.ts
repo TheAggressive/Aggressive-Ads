@@ -1,4 +1,11 @@
-import { compileTerms, presetFor, PRESETS, readTerms } from '../terms';
+import {
+	compileTerms,
+	goalOptions,
+	presetFor,
+	PRESETS,
+	readTerms,
+	withLifetimeCap,
+} from '../terms';
 
 describe( 'package delivery terms', () => {
 	it( 'reads empty terms as no defaults, at the line-item starting values', () => {
@@ -8,6 +15,8 @@ describe( 'package delivery terms', () => {
 			pacing: 'even',
 			dailyCap: '0',
 			lifetimeCap: '0',
+			goalType: 'none',
+			goalAmount: '0',
 		} );
 	} );
 
@@ -24,6 +33,8 @@ describe( 'package delivery terms', () => {
 			pacing: 'asap',
 			dailyCap: '0',
 			lifetimeCap: '50000',
+			goalType: 'none',
+			goalAmount: '0',
 		} );
 	} );
 
@@ -52,6 +63,8 @@ describe( 'package delivery terms', () => {
 			pacing_mode: 'even',
 			daily_cap: 0,
 			lifetime_cap: 0,
+			goal_type: 'none',
+			goal_amount: 0,
 			frequency_policy: '{"max":3,"window":"day"}',
 			targeting_rules: '{"all":[]}',
 		} );
@@ -85,5 +98,80 @@ describe( 'package delivery terms', () => {
 		expect( presetFor( 'presetFixedImpressions' )?.draft.lifetimeCap ).toBe(
 			''
 		);
+	} );
+
+	it( 'sells the fixed-impression package against an impressions goal', () => {
+		const preset = presetFor( 'presetFixedImpressions' );
+
+		expect( preset?.draft.goalType ).toBe( 'impressions' );
+		expect( preset?.draft.goalAmount ).toBe( '' );
+	} );
+
+	it( 'fills the goal from the lifetime limit while it is following it', () => {
+		const start = {
+			...readTerms( {} ),
+			enabled: true,
+			goalType: 'impressions',
+			goalAmount: '',
+			lifetimeCap: '',
+		};
+
+		const typed = withLifetimeCap( withLifetimeCap( start, '1' ), '10000' );
+
+		expect( typed.goalAmount ).toBe( '10000' );
+		expect( compileTerms( typed, {} ) ).toMatchObject( {
+			lifetime_cap: 10000,
+			goal_type: 'impressions',
+			goal_amount: 10000,
+		} );
+	} );
+
+	it( 'leaves a goal changed on purpose, and any goal that is not impressions', () => {
+		const own = {
+			...readTerms( {} ),
+			enabled: true,
+			goalType: 'impressions',
+			goalAmount: '8000',
+			lifetimeCap: '10000',
+		};
+
+		expect( withLifetimeCap( own, '12000' ).goalAmount ).toBe( '8000' );
+		expect(
+			withLifetimeCap(
+				{ ...own, goalType: 'clicks', goalAmount: '10000' },
+				'12000'
+			).goalAmount
+		).toBe( '10000' );
+	} );
+
+	it( 'sends no amount for no goal', () => {
+		expect(
+			compileTerms(
+				{
+					...readTerms( {} ),
+					enabled: true,
+					goalType: 'none',
+					goalAmount: '500',
+				},
+				{}
+			).goal_amount
+		).toBe( 0 );
+	} );
+
+	it( 'offers the goals a report can measure, and keeps a stored other one', () => {
+		const labels = {
+			none: 'No delivery goal',
+			impressions: 'Impressions',
+			clicks: 'Clicks',
+			conversions: 'Conversions',
+			spend: 'Spend',
+		};
+
+		expect(
+			goalOptions( labels, 'none' ).map( ( option ) => option.value )
+		).toEqual( [ 'none', 'impressions', 'clicks', 'conversions' ] );
+		expect(
+			goalOptions( labels, 'spend' ).map( ( option ) => option.value )
+		).toContain( 'spend' );
 	} );
 } );

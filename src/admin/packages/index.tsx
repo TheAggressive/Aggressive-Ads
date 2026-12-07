@@ -31,11 +31,13 @@ import { Empty } from '../shared/empty';
 import { State } from '../shared/state';
 import {
 	compileTerms,
+	goalOptions,
 	presetFor,
 	PRESETS,
 	readTerms,
 	type Terms,
 	type TermsDraft,
+	withLifetimeCap,
 } from './terms';
 import './style.css';
 
@@ -70,6 +72,7 @@ type Bootstrap = {
 	restPath: string;
 	currencies: Array< { label: string; value: string } >;
 	defaultCurrency: string;
+	goalLabels: Record< string, string >;
 	i18n: Record< string, string >;
 };
 
@@ -78,6 +81,7 @@ const EMPTY: Bootstrap = {
 	restPath: '',
 	currencies: [],
 	defaultCurrency: '',
+	goalLabels: {},
 	i18n: {},
 };
 
@@ -146,9 +150,11 @@ function body(
  */
 function DeliveryDefaults( {
 	value,
+	goalLabels,
 	onChange,
 }: {
 	value: TermsDraft;
+	goalLabels: Record< string, string >;
 	onChange: ( next: TermsDraft ) => void;
 } ): ReactElement {
 	const set = ( patch: Partial< TermsDraft > ): void =>
@@ -219,7 +225,9 @@ function DeliveryDefaults( {
 								min={ 0 }
 								value={ value.lifetimeCap }
 								onChange={ ( lifetimeCap: string ) =>
-									set( { lifetimeCap } )
+									onChange(
+										withLifetimeCap( value, lifetimeCap )
+									)
 								}
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
@@ -228,6 +236,33 @@ function DeliveryDefaults( {
 						<p className="aggr-package-terms__help">
 							{ t( 'capHelp' ) }
 						</p>
+						<SelectControl
+							label={ t( 'goalType' ) }
+							help={ t( 'goalHelp' ) }
+							value={ value.goalType }
+							options={ goalOptions(
+								goalLabels,
+								value.goalType
+							) }
+							onChange={ ( goalType: string ) =>
+								set( { goalType } )
+							}
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+						{ 'none' !== value.goalType ? (
+							<TextControl
+								label={ t( 'goalAmount' ) }
+								type="number"
+								min={ 1 }
+								value={ value.goalAmount }
+								onChange={ ( goalAmount: string ) =>
+									set( { goalAmount } )
+								}
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+						) : null }
 					</>
 				) : null }
 			</VStack>
@@ -296,6 +331,7 @@ function PackageForm( {
 	value,
 	placements,
 	currencies,
+	goalLabels,
 	submitLabel,
 	onSubmit,
 	busy,
@@ -303,6 +339,7 @@ function PackageForm( {
 	value: Package;
 	placements: Placement[];
 	currencies: Array< { label: string; value: string } >;
+	goalLabels: Record< string, string >;
 	submitLabel: string;
 	onSubmit: ( draft: Package, amount: string, terms: TermsDraft ) => void;
 	busy: boolean;
@@ -456,7 +493,11 @@ function PackageForm( {
 				onChange={ ( is_default: boolean ) => set( { is_default } ) }
 			/>
 
-			<DeliveryDefaults value={ terms } onChange={ setTerms } />
+			<DeliveryDefaults
+				value={ terms }
+				goalLabels={ goalLabels }
+				onChange={ setTerms }
+			/>
 
 			<HStack justify="flex-start">
 				<Button
@@ -487,10 +528,12 @@ function PackageForm( {
 function PackageCard( {
 	row,
 	placements,
+	goalLabels,
 	onEdit,
 }: {
 	row: Package;
 	placements: Placement[];
+	goalLabels: Record< string, string >;
 	onEdit: () => void;
 } ): ReactElement {
 	const headingId = `aggr-package-${ row.id }`;
@@ -538,7 +581,10 @@ function PackageCard( {
 
 			{ Object.keys( row.line_item_terms ).length > 0 ? (
 				<p className="aggr-package-card__meta">
-					{ termsSummary( readTerms( row.line_item_terms ) ) }
+					{ termsSummary(
+						readTerms( row.line_item_terms ),
+						goalLabels
+					) }
 				</p>
 			) : null }
 
@@ -577,11 +623,35 @@ function PackageCard( {
 }
 
 /** One line naming a package's delivery defaults, for its card. */
-function termsSummary( terms: TermsDraft ): string {
-	return [
+function termsSummary(
+	terms: TermsDraft,
+	goalLabels: Record< string, string >
+): string {
+	const parts = [
 		`${ t( 'priority' ) } ${ terms.priority }`,
 		'asap' === terms.pacing ? t( 'pacingAsap' ) : t( 'pacingEven' ),
-	].join( ' · ' );
+	];
+
+	// The reporting expectation, when the package sells one.
+	if ( 'none' !== terms.goalType ) {
+		const amount = Number( terms.goalAmount );
+
+		parts.push(
+			t( 'goalSummary' )
+				.replace(
+					'%1$s',
+					Number.isFinite( amount )
+						? amount.toLocaleString()
+						: terms.goalAmount
+				)
+				.replace(
+					'%2$s',
+					goalLabels[ terms.goalType ] ?? terms.goalType
+				)
+		);
+	}
+
+	return parts.join( ' · ' );
 }
 
 /** "30 days", in the translator's plural form. */
@@ -677,6 +747,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 								key={ row.id }
 								row={ row }
 								placements={ view.placements }
+								goalLabels={ data.goalLabels }
 								onEdit={ () => open( row.id ) }
 							/>
 						) ) }
@@ -713,6 +784,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 								}
 								placements={ view.placements }
 								currencies={ data.currencies }
+								goalLabels={ data.goalLabels }
 								submitLabel={
 									null === current
 										? t( 'create' )
