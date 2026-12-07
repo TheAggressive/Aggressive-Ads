@@ -77,6 +77,19 @@ artifact_environment() {
 	bash "${REPO_ROOT}/bin/ci/environment.sh" "$@"
 }
 
+# Swaps the plugin's files the way WordPress's own updater does: behind
+# maintenance mode. `wp plugin install --force` deletes the old copy before
+# extracting the new one and, unlike Plugin_Upgrader::upgrade(), does not hold
+# maintenance mode while it does. The container healthcheck requests the front
+# page every two seconds, and one landing in that window loaded a half-removed
+# plugin and logged a fatal the smoke test then failed on — intermittently, and
+# naming whichever class happened to be missing.
+swap_plugin() {
+	artifact_environment wp maintenance-mode activate
+	artifact_environment wp plugin install "$1" --activate --force
+	artifact_environment wp maintenance-mode deactivate
+}
+
 cleanup() {
 	artifact_environment exec chown -R "$(id -u):$(id -g)" /var/www/html/wp-content/plugins >/dev/null 2>&1 || true
 	if ! artifact_environment stop; then
@@ -100,13 +113,11 @@ artifact_environment wp plugin install /var/www/html/wp-content/aggr-artifacts/a
 # Include keeps the fixture's strict_types declaration valid under WP-CLI.
 artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php seed
 
-artifact_environment wp plugin install \
-	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
+swap_plugin "/var/www/html/wp-content/aggr-artifacts/${package_name}"
 
 artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php verify
 artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-seed
-artifact_environment wp plugin install \
-	"/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate --force
+swap_plugin "/var/www/html/wp-content/aggr-artifacts/${package_name}"
 artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-verify
 
 actual_version="$(artifact_environment wp plugin get "${SLUG}" --field=version | tail -n 1 | tr -d '\r')"

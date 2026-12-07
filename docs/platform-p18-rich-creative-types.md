@@ -553,6 +553,12 @@ captions for speech; do not autoplay audio. Respect reduced motion through a
 static fallback. All critical ingestion/review actions retain server-rendered
 forms; browser delivery's existing JavaScript requirement is unchanged.
 
+A rotating slot lays its 24px pause control (WCAG 2.2.2) over the creative's
+bottom-right corner, top right over a video. Advertisers are asked, on the
+portal's Help page, to keep a 32 × 32 px corner free of text and buttons. It is
+guidance, not an upload check: the corner's content cannot be judged from
+pixels, and rotation is a slot setting the creative cannot know about.
+
 ## Required executable evidence
 
 | Boundary | Evidence required before that slice ships |

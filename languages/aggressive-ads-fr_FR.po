@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-07T04:24:15+00:00\n"
+"POT-Creation-Date: 2026-12-07T05:34:34+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -672,7 +672,7 @@ msgstr "Gérer les emplacements"
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:266
 #: templates/portal/screens/campaign.php:659
-#: templates/portal/screens/help.php:113
+#: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
 msgid_plural "Placements"
@@ -1685,8 +1685,8 @@ msgstr "Aucune raison n'a été enregistrée"
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-report-actions.php:81
 #: inc/Portal/class-report-preference-actions.php:47
-#: inc/Workflow/class-campaign-state-machine.php:245
-#: inc/Workflow/class-campaign-state-machine.php:263
+#: inc/Workflow/class-campaign-state-machine.php:364
+#: inc/Workflow/class-campaign-state-machine.php:382
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
@@ -2294,7 +2294,7 @@ msgstr ""
 "Cette campagne ne peut pas être approuvée jusqu'à ce que chaque emplacement "
 "ait une création publicitaire."
 
-#: inc/Admin/class-review-screen.php:343 templates/portal/screens/help.php:114
+#: inc/Admin/class-review-screen.php:343 templates/portal/screens/help.php:116
 msgid "Required size"
 msgstr "Taille requise"
 
@@ -3596,8 +3596,14 @@ msgid "Not uploaded, the connection dropped: %s. Add them again."
 msgstr ""
 "Non téléversés, la connexion a été interrompue : %s. Ajoutez-les à nouveau."
 
-#. translators: %d: how many files were uploaded.
+#. translators: 1: a file name. 2: why it was refused, e.g. that it is too large.
 #: inc/Assets/class-assets.php:557
+#, fuzzy, php-format
+msgid "%1$s was not uploaded. %2$s"
+msgstr "%1$s à %2$s"
+
+#. translators: %d: how many files were uploaded.
+#: inc/Assets/class-assets.php:559
 #, php-format
 msgid "Uploaded %d. Showing your ads…"
 msgstr "Téléchargé %d. Affichage de vos publicités…"
@@ -4309,7 +4315,7 @@ msgstr ""
 
 #. translators: %s: organization name.
 #: inc/Notification/class-creative-mailer.php:346
-#: inc/Notification/class-notification-service.php:601
+#: inc/Notification/class-notification-service.php:642
 #: inc/Notification/class-request-mailer.php:331
 #, php-format
 msgid "Organization: %s"
@@ -4318,15 +4324,15 @@ msgstr "Organisation : %s"
 #. translators: %s: campaign title.
 #: inc/Notification/class-creative-mailer.php:348
 #: inc/Notification/class-ending-soon-mailer.php:275
-#: inc/Notification/class-notification-service.php:519
-#: inc/Notification/class-notification-service.php:603
+#: inc/Notification/class-notification-service.php:560
+#: inc/Notification/class-notification-service.php:644
 #: inc/Notification/class-request-mailer.php:333
 #, php-format
 msgid "Campaign: %s"
 msgstr "Campagne : %s"
 
 #: inc/Notification/class-creative-mailer.php:350
-#: inc/Notification/class-notification-service.php:607
+#: inc/Notification/class-notification-service.php:648
 #: inc/Notification/class-request-mailer.php:355
 msgid "Review campaign:"
 msgstr "Examiner la campagne :"
@@ -4378,87 +4384,87 @@ msgid "Ends on: %s"
 msgstr "Se termine le : %s"
 
 #: inc/Notification/class-ending-soon-mailer.php:279
-#: inc/Notification/class-notification-service.php:531
+#: inc/Notification/class-notification-service.php:572
 msgid "Open your campaign:"
 msgstr "Ouvrez votre campagne :"
 
-#: inc/Notification/class-notification-service.php:500
+#: inc/Notification/class-notification-service.php:541
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:143
 msgid "Changes requested"
 msgstr "Modifications demandées"
 
-#: inc/Notification/class-notification-service.php:501
+#: inc/Notification/class-notification-service.php:542
 msgid "Campaign not approved"
 msgstr "Campagne non approuvée"
 
-#: inc/Notification/class-notification-service.php:502
+#: inc/Notification/class-notification-service.php:543
 msgid "Campaign approved"
 msgstr "Campagne approuvée"
 
-#: inc/Notification/class-notification-service.php:503
+#: inc/Notification/class-notification-service.php:544
 msgid "Campaign is now running"
 msgstr "La campagne est maintenant en cours"
 
-#: inc/Notification/class-notification-service.php:504
+#: inc/Notification/class-notification-service.php:545
 msgid "Campaign finished"
 msgstr "Campagne terminée"
 
-#: inc/Notification/class-notification-service.php:508
+#: inc/Notification/class-notification-service.php:549
 msgid "The review team has asked for changes before this campaign can run."
 msgstr ""
 "L'équipe de révision a demandé des modifications avant que cette campagne "
 "puisse être diffusée."
 
-#: inc/Notification/class-notification-service.php:509
+#: inc/Notification/class-notification-service.php:550
 msgid "The review team was not able to approve this campaign."
 msgstr "L'équipe de révision n'a pas pu approuver cette campagne."
 
-#: inc/Notification/class-notification-service.php:510
+#: inc/Notification/class-notification-service.php:551
 msgid "This campaign has been approved and will run on its scheduled dates."
 msgstr "Cette campagne a été approuvée et sera diffusée aux dates prévues."
 
-#: inc/Notification/class-notification-service.php:511
+#: inc/Notification/class-notification-service.php:552
 msgid "This campaign is now being shown on the site."
 msgstr "Cette campagne est maintenant diffusée sur le site."
 
-#: inc/Notification/class-notification-service.php:512
+#: inc/Notification/class-notification-service.php:553
 msgid "This campaign has reached its end date and is no longer being shown."
 msgstr "Cette campagne a atteint sa date de fin et n'est plus diffusée."
 
-#: inc/Notification/class-notification-service.php:526
+#: inc/Notification/class-notification-service.php:567
 msgid "Feedback from the review team:"
 msgstr "Retours de l'équipe de révision :"
 
 #. translators: 1: site name. 2: headline, e.g. Changes requested. 3: campaign title.
-#: inc/Notification/class-notification-service.php:538
+#: inc/Notification/class-notification-service.php:579
 #: inc/Notification/class-request-mailer.php:366
 #, php-format
 msgid "[%1$s] %2$s: %3$s"
 msgstr "[%1$s] %2$s: %3$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:587
+#: inc/Notification/class-notification-service.php:628
 #, php-format
 msgid "[%1$s] Campaign resubmitted: %2$s"
 msgstr "[%1$s] Campagne resoumise : %2$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:590
+#: inc/Notification/class-notification-service.php:631
 #, php-format
 msgid "[%1$s] New campaign submitted: %2$s"
 msgstr "[%1$s] Nouvelle campagne soumise : %2$s"
 
-#: inc/Notification/class-notification-service.php:594
+#: inc/Notification/class-notification-service.php:635
 msgid "A revised advertising campaign is ready for review."
 msgstr "Une campagne publicitaire révisée est prête à être examinée."
 
-#: inc/Notification/class-notification-service.php:595
+#: inc/Notification/class-notification-service.php:636
 msgid "A new advertising campaign is ready for review."
 msgstr "Une nouvelle campagne publicitaire est prête à être examinée."
 
 #. translators: %s: campaign revision number.
-#: inc/Notification/class-notification-service.php:605
+#: inc/Notification/class-notification-service.php:646
 #, php-format
 msgid "Revision: %s"
 msgstr "Révision : %s"
@@ -7072,27 +7078,27 @@ msgstr ""
 "Ce forfait inclut un emplacement qui n'est pas disponible. Veuillez choisir "
 "un autre forfait ou nous contacter."
 
-#: inc/Workflow/class-campaign-state-machine.php:143
-#: inc/Workflow/class-campaign-state-machine.php:182
+#: inc/Workflow/class-campaign-state-machine.php:262
+#: inc/Workflow/class-campaign-state-machine.php:301
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Campagne introuvable."
 
-#: inc/Workflow/class-campaign-state-machine.php:158
+#: inc/Workflow/class-campaign-state-machine.php:277
 msgid "Another request is already updating this campaign. Please try again."
 msgstr "Une autre demande met déjà à jour cette campagne. Veuillez réessayer."
 
-#: inc/Workflow/class-campaign-state-machine.php:197
-#: inc/Workflow/class-campaign-state-machine.php:223
+#: inc/Workflow/class-campaign-state-machine.php:316
+#: inc/Workflow/class-campaign-state-machine.php:342
 msgid "That is not something this campaign can do right now."
 msgstr ""
 "Ce n'est pas quelque chose que cette campagne peut faire pour le moment."
 
-#: inc/Workflow/class-campaign-state-machine.php:304
+#: inc/Workflow/class-campaign-state-machine.php:423
 msgid "The campaign could not be updated."
 msgstr "La campagne n'a pas pu être mise à jour."
 
-#: inc/Workflow/class-campaign-state-machine.php:399
+#: inc/Workflow/class-campaign-state-machine.php:525
 #: inc/Workflow/class-transition-guards.php:92
 msgid "This action cannot be completed yet."
 msgstr "Cette action ne peut pas encore être effectuée."
@@ -7870,11 +7876,11 @@ msgstr ""
 msgid "Ad Slot (legacy)"
 msgstr "Emplacement publicitaire (légacy)"
 
-#: inc/Workflow/class-placement-slot.php:364
+#: inc/Workflow/class-placement-slot.php:368
 msgid "Pause ad rotation"
 msgstr "Mettre en pause la rotation des annonces"
 
-#: inc/Workflow/class-placement-slot.php:369
+#: inc/Workflow/class-placement-slot.php:376
 msgid "Resume ad rotation"
 msgstr "Reprendre la rotation des annonces"
 
@@ -10381,7 +10387,7 @@ msgstr ""
 "Comment fonctionne la publicité ici, et ce que votre création publicitaire "
 "doit être."
 
-#: templates/portal/screens/help.php:45 templates/portal/screens/help.php:171
+#: templates/portal/screens/help.php:45 templates/portal/screens/help.php:173
 msgid "Go to your campaigns"
 msgstr "Accédez à vos campagnes"
 
@@ -10409,65 +10415,71 @@ msgstr "Ce dont votre création publicitaire a besoin"
 msgid "Each ad must be exactly the size of its placement."
 msgstr "Chaque publicité doit être exactement de la taille de son emplacement."
 
-#: templates/portal/screens/help.php:84
-msgid "Formats"
+#: templates/portal/screens/help.php:81
+msgid ""
+"Keep the bottom-right corner, 32 × 32 px, free of text and buttons. Where "
+"ads take turns in a space, a small pause button sits there."
 msgstr ""
 
 #: templates/portal/screens/help.php:86
+msgid "Formats"
+msgstr ""
+
+#: templates/portal/screens/help.php:88
 msgid "Images only"
 msgstr "Images uniquement"
 
-#: templates/portal/screens/help.php:89
+#: templates/portal/screens/help.php:91
 msgid "Dimensions"
 msgstr ""
 
-#: templates/portal/screens/help.php:90
+#: templates/portal/screens/help.php:92
 msgid "Exact pixel size"
 msgstr "Taille exacte en pixels"
 
-#: templates/portal/screens/help.php:91
+#: templates/portal/screens/help.php:93
 msgid "Checked as you upload"
 msgstr "Vérifié lors de l'envoi"
 
-#: templates/portal/screens/help.php:94
+#: templates/portal/screens/help.php:96
 msgid "File size"
 msgstr "Taille du fichier"
 
 #. translators: %s: the largest file any placement accepts, e.g. 2 MB.
-#: templates/portal/screens/help.php:99
+#: templates/portal/screens/help.php:101
 #, php-format
 msgid "Up to %s"
 msgstr "Jusqu'à %s"
 
-#: templates/portal/screens/help.php:104
+#: templates/portal/screens/help.php:106
 msgid "Most placements ask for less"
 msgstr "La plupart des emplacements demandent moins"
 
-#: templates/portal/screens/help.php:109
+#: templates/portal/screens/help.php:111
 msgid "Artwork requirements table"
 msgstr "Tableau des exigences de création publicitaire"
 
-#: templates/portal/screens/help.php:115
+#: templates/portal/screens/help.php:117
 msgid "Largest file"
 msgstr "Plus grand fichier"
 
-#: templates/portal/screens/help.php:116 templates/portal/screens/help.php:129
+#: templates/portal/screens/help.php:118 templates/portal/screens/help.php:131
 msgid "Template"
 msgstr "Modèle"
 
-#: templates/portal/screens/help.php:142
+#: templates/portal/screens/help.php:144
 msgid "What each status means"
 msgstr "Ce que signifie chaque statut"
 
-#: templates/portal/screens/help.php:143
+#: templates/portal/screens/help.php:145
 msgid "The label on every campaign, and what it asks of you."
 msgstr "L'étiquette sur chaque campagne, et ce qu'elle vous demande."
 
-#: templates/portal/screens/help.php:166
+#: templates/portal/screens/help.php:168
 msgid "Still stuck?"
 msgstr "Toujours bloqué ?"
 
-#: templates/portal/screens/help.php:167
+#: templates/portal/screens/help.php:169
 msgid "Email us and we will help."
 msgstr "Envoyez-nous un e-mail et nous vous aiderons."
 
