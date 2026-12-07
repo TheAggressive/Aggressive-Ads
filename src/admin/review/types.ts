@@ -219,6 +219,10 @@ export type Bootstrap = {
 	queue: Queue;
 	campaign: Campaign | null;
 	advertisers: Advertiser[];
+	/** Whether this user may create an advertiser (`aggr_manage_orgs`). */
+	canCreateAdvertiser: boolean;
+	/** `POST` here creates an advertiser. */
+	organizationsPath: string;
 	portalBase: string;
 
 	/**

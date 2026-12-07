@@ -148,6 +148,59 @@ final class Org_Repository {
 	 * @return int|WP_Error
 	 */
 	public function create_for_owner( string $name, int $owner_user_id ): int|WP_Error {
+		return $owner_user_id > 0 ? $this->create( $name, $owner_user_id ) : new WP_Error( 'aggr_invalid_org_owner' );
+	}
+
+	/**
+	 * Creates an organization staff set up for an advertiser, with no owner yet.
+	 *
+	 * The first person granted access becomes its owner (`claim_ownership()`).
+	 * Its name is reserved exactly as a signup's is, so a later signup with the
+	 * same name requests access to it instead of creating a second one.
+	 *
+	 * @param string $name Organization display name.
+	 * @return int|WP_Error
+	 */
+	public function create_unowned( string $name ): int|WP_Error {
+		return $this->create( $name, 0 );
+	}
+
+	/**
+	 * Makes a member the owner of an organization that has none.
+	 *
+	 * Owner and member lists never share a user, as `transfer_ownership()`
+	 * keeps them, so the member entry is removed as the owner is set.
+	 *
+	 * @param int $org_id  Organization id.
+	 * @param int $user_id A current member.
+	 */
+	public function claim_ownership( int $org_id, int $user_id ): bool {
+		if ( $user_id <= 0 || ! $this->exists( $org_id ) || $this->owner_user_id( $org_id ) > 0 ) {
+			return false;
+		}
+
+		if ( ! in_array( $user_id, array_map( 'intval', get_post_meta( $org_id, self::META_MEMBER_USER, false ) ), true ) ) {
+			return false;
+		}
+
+		if ( ! update_post_meta( $org_id, self::META_OWNER_USER, $user_id ) ) {
+			return false;
+		}
+
+		delete_post_meta( $org_id, self::META_MEMBER_USER, $user_id );
+		$this->flush_cache();
+
+		return $this->is_owner( $org_id, $user_id );
+	}
+
+	/**
+	 * Creates and verifies one organization, owned or not.
+	 *
+	 * @param string $name          Organization display name.
+	 * @param int    $owner_user_id Owner, or zero for none yet.
+	 * @return int|WP_Error
+	 */
+	private function create( string $name, int $owner_user_id ): int|WP_Error {
 		$name      = self::display_name( $name );
 		$canonical = self::canonical_name( $name );
 
@@ -173,7 +226,8 @@ final class Org_Repository {
 			return $org_id;
 		}
 
-		$owner_written = add_post_meta( $org_id, self::META_OWNER_USER, $owner_user_id, true );
+		// No owner yet is no owner key, not a stored zero.
+		$owner_written = 0 === $owner_user_id || add_post_meta( $org_id, self::META_OWNER_USER, $owner_user_id, true );
 		$state_written = add_post_meta( $org_id, self::META_ORG_STATE, self::STATE_ACTIVE, true );
 		$name_written  = add_post_meta( $org_id, self::META_CANONICAL_NAME, $canonical, true );
 		$verified      = Post_Types::ORGANIZATION === get_post_type( $org_id )
