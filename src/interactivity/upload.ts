@@ -9,7 +9,7 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { checkCreativeFile, parsePixelSize } from '@aggr/logic';
+import { checkCreativeFile, parsePixelSize, sizeRefusal } from '@aggr/logic';
 import { sendWithProgress } from './shared/upload-send';
 import { wireBulkUpload } from './shared/bulk-upload';
 import { navigateSameOrigin } from '../admin/shared/navigate';
@@ -303,12 +303,15 @@ function revealButton( id: string ): void {
  */
 function messageFor(
 	id: string,
-	code: 'type' | 'size' | 'pixels' | 'dimensions' | 'empty'
+	code: 'type' | 'size' | 'pixels' | 'dimensions' | 'empty',
+	bytes = 0
 ): string {
 	if ( 'size' === code ) {
 		const perSlot = state.uploads[ id ]?.sizeMessage;
 		if ( perSlot ) {
-			return perSlot;
+			return bytes > 0
+				? sizeRefusal( perSlot, state.i18n.fileIs, bytes )
+				: perSlot;
 		}
 	}
 
@@ -357,7 +360,7 @@ async function applyFile( id: string, file: File ): Promise< void > {
 		file.size > current.maxBytes
 	) {
 		input.value = '';
-		announce( id, messageFor( id, 'size' ), 'error' );
+		announce( id, messageFor( id, 'size', file.size ), 'error' );
 		input.setAttribute( 'aria-invalid', 'true' );
 		return;
 	}
@@ -397,7 +400,7 @@ async function applyFile( id: string, file: File ): Promise< void > {
 
 		if ( ! result.ok ) {
 			input.value = '';
-			announce( id, messageFor( id, result.code ), 'error' );
+			announce( id, messageFor( id, result.code, file.size ), 'error' );
 			input.setAttribute( 'aria-invalid', 'true' );
 
 			/*
@@ -608,6 +611,29 @@ function bootAllUploads(): void {
 				i18n: () => state.i18n,
 				readImageSize,
 			} );
+			foldOwnUploads();
+		} );
+}
+
+/**
+ * Folds each size's own upload form once the drop zone above it works.
+ *
+ * Every empty size used to show a file picker and a link field under a drop
+ * zone that already does the same job, which made the step twice as long as
+ * the task. Folded by script rather than by the server, so the forms stay
+ * open wherever the zone cannot run. A form the server reopened to show an
+ * error stays open, and so does one the zone cannot fill: responsive and
+ * staff formats upload through their own form only.
+ */
+function foldOwnUploads(): void {
+	document
+		.querySelectorAll< HTMLDetailsElement >(
+			'details[data-aggr-own-upload]:not([data-aggr-keep-open])'
+		)
+		.forEach( ( fold ) => {
+			if ( ! fold.querySelector( '[data-aggr-responsive]' ) ) {
+				fold.open = false;
+			}
 		} );
 }
 

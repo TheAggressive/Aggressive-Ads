@@ -69,9 +69,16 @@
 	color: var(--aggr-color-accent-contrast);
 }
 
-.aggr-portal .aggr-summary__cta:disabled {
+/*
+ * The phone action bar draws the same locked action as the summary's, and
+ * looked ready to press while the desktop button beside the same state was
+ * greyed out.
+ */
+.aggr-portal .aggr-summary__cta:disabled,
+.aggr-portal .aggr-actionbar--wizard .aggr-button:disabled {
 	background: var(--aggr-color-surface-inset);
 	color: var(--aggr-color-text-muted);
+	cursor: not-allowed;
 }
 
 .aggr-portal .aggr-start__choice {

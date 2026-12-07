@@ -24,8 +24,12 @@ test( 'campaign goals keep period delivery separate, match email, and paginate a
 			name: 'Campaign goals and delivery',
 		} );
 		await expect( panel ).toBeVisible();
-		await expect( panel.locator( 'details' ) ).toHaveCount( 10 );
-		const first = panel.locator( 'details' ).first();
+		await expect(
+			panel.locator( 'details:not(.aggr-report-method)' )
+		).toHaveCount( 10 );
+		const first = panel
+			.locator( 'details:not(.aggr-report-method)' )
+			.first();
 		await expect( first.locator( 'summary' ) ).toContainText(
 			'E2E browser campaign goals 11'
 		);
@@ -69,9 +73,9 @@ test( 'campaign goals keep period delivery separate, match email, and paginate a
 		await panel
 			.getByRole( 'link', { name: 'Newest delivery plans' } )
 			.click();
-		await expect( panel.locator( 'details' ).first() ).toContainText(
-			'E2E browser campaign goals 11'
-		);
+		await expect(
+			panel.locator( 'details:not(.aggr-report-method)' ).first()
+		).toContainText( 'E2E browser campaign goals 11' );
 	} finally {
 		wp( 'post', 'delete', ...fixture.campaigns.map( String ), '--force' );
 	}

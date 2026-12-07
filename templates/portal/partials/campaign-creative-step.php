@@ -313,10 +313,21 @@ foreach ( $aggr_slots as $aggr_counted_slot ) {
 										<?php endif; ?>
 										<?php
 										$aggr_reuse_slots = $aggr_slots;
+										$aggr_own_keep    = in_array( $aggr_creative_error_for, array( 'aggr-file-' . $aggr_slot['id'], 'aggr-click-' . $aggr_slot['id'] ), true );
 
-										require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-same-file.php';
-										require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-upload-form.php';
+										/*
+										 * Open as drawn, so the form is there without script.
+										 * `foldOwnUploads()` folds it once the drop zone is
+										 * working, unless it holds this size's error.
+										 */
 										?>
+										<details class="aggr-upload-card__own" data-aggr-own-upload open<?php echo $aggr_own_keep ? ' data-aggr-keep-open' : ''; ?>>
+											<summary class="aggr-card-action"><?php esc_html_e( 'Upload this size separately', 'aggressive-ads' ); ?></summary>
+											<?php
+											require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-same-file.php';
+											require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-upload-form.php';
+											?>
+										</details>
 									<?php else : ?>
 										<?php
 										$aggr_add_id     = 'aggr-add-' . (int) $aggr_slot['id'];

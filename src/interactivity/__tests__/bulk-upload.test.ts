@@ -74,6 +74,7 @@ function page( link: string ): HTMLElement {
 	document.body.innerHTML = `
 		<input id="aggr-campaign-link" type="url" value="${ link }">
 		<div data-aggr-bulk>
+			<span data-aggr-bulk-link-hint>Add the link above.</span>
 			<button data-aggr-bulk-browse></button>
 			<input type="file" data-aggr-bulk-input>
 			<p data-aggr-bulk-status></p>
@@ -184,6 +185,12 @@ describe( 'the drop zone round', () => {
 
 		expect( mockSent ).toHaveLength( 0 );
 		expect( status( zone ) ).toBe( 'Add the link.' );
+
+		// Said once: the standing hint steps aside for the status.
+		expect(
+			zone.querySelector< HTMLElement >( '[data-aggr-bulk-link-hint]' )
+				?.hidden
+		).toBe( true );
 		expect( zone.textContent ).toContain(
 			'Goes to Header once the link is added.'
 		);

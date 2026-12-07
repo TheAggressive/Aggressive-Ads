@@ -19,6 +19,7 @@ import {
 	nearMiss,
 	normaliseLink,
 	parsePixelSize,
+	sizeRefusal,
 	type FileMatch,
 	type SizeTarget,
 } from '@aggr/logic';
@@ -467,6 +468,13 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 			if ( ! round.waitingForLink ) {
 				round.waitingForLink = true;
 				window.addEventListener( 'beforeunload', guard );
+
+				// The status now says it, with the files in hand: the standing
+				// hint saying the same above it was the step's message twice.
+				if ( linkHint ) {
+					linkHint.hidden = true;
+				}
+
 				say( t( 'bulkNeedsUrl' ) ?? '' );
 				campaignLink()?.focus();
 			}
@@ -700,7 +708,7 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 		}
 
 		return 'size' === result.code
-			? upload.sizeMessage
+			? sizeRefusal( upload.sizeMessage, t( 'fileIs' ), entry.file.size )
 			: t( result.code ) ?? '';
 	};
 

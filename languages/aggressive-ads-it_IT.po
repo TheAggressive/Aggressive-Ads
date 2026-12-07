@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-07T00:08:23+00:00\n"
+"POT-Creation-Date: 2026-12-07T04:53:46+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1307,7 +1307,7 @@ msgstr "La schermata dei pacchetti richiede che JavaScript sia abilitato."
 #. translators: 1: configured goal amount. 2: native goal unit.
 #. translators: 1: a time of day, e.g. 12:00 AM. 2: the site's timezone for that day, e.g. PDT.
 #: inc/Admin/class-pending-work.php:147
-#: inc/Portal/class-campaign-report-view-data.php:174
+#: inc/Portal/class-campaign-report-view-data.php:175
 #: inc/Portal/class-date-input.php:91
 #, php-format
 msgid "%1$s %2$s"
@@ -3413,9 +3413,10 @@ msgstr "Aggiornamento ritirato."
 
 #. translators: %s: this placement's maximum file size, e.g. 150 KB.
 #: inc/Assets/class-assets.php:503
-#, php-format
-msgid "That file is larger than %s. Choose a smaller ad creative."
-msgstr "Questo file è più grande di %s. Sceglia una creatività più piccola."
+#, fuzzy, php-format
+msgid "The limit for this size is %s. Save a smaller version and try again."
+msgstr ""
+"Il file è più grande di %s. Salvi a una dimensione inferiore e riprovi."
 
 #: inc/Assets/class-assets.php:515
 msgid "File selected. Add a destination URL to upload it."
@@ -3480,40 +3481,46 @@ msgstr ""
 "Quella creatività è troppo grande in pixel per essere elaborata in modo "
 "sicuro. Sceglia una più piccola."
 
-#: inc/Assets/class-assets.php:530
+#. translators: %s: the chosen file's size, e.g. 205 KB. Followed by the size's limit.
+#: inc/Assets/class-assets.php:531
+#, fuzzy, php-format
+msgid "This file is %s."
+msgstr "Stesso file di %s"
+
+#: inc/Assets/class-assets.php:532
 msgid "The ad creative must match the required pixel size for this placement."
 msgstr ""
 "La creatività pubblicitaria deve corrispondere alla dimensione in pixel "
 "richiesta per questo posizionamento."
 
 #. translators: %s: a placement's name, e.g. Header.
-#: inc/Assets/class-assets.php:532
+#: inc/Assets/class-assets.php:534
 #, php-format
 msgid "Goes to %s."
 msgstr "Vada a %s."
 
-#: inc/Assets/class-assets.php:533
+#: inc/Assets/class-assets.php:535
 msgid "More than one placement is this size. Choose where it goes."
 msgstr ""
 "Più di un posizionamento ha questa dimensione. Scegliere in quale "
 "posizionamento inserirlo."
 
 #. translators: %s: a file name, e.g. banner-728x90.png.
-#: inc/Assets/class-assets.php:535
+#: inc/Assets/class-assets.php:537
 #, php-format
 msgid "Placement for %s"
 msgstr "Posizionamento per %s"
 
-#: inc/Assets/class-assets.php:536
+#: inc/Assets/class-assets.php:538
 msgid "Choose a placement"
 msgstr "Scegliere un posizionamento"
 
-#: inc/Assets/class-assets.php:537
+#: inc/Assets/class-assets.php:539
 msgid "All of them"
 msgstr "Tutti"
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 1456 × 180. 3: a placement's name. 4: the size it needs, e.g. 728 × 90. 5: how many times too large, e.g. 2.
-#: inc/Assets/class-assets.php:539
+#: inc/Assets/class-assets.php:541
 #, php-format
 msgid ""
 "%1$s is %2$s, %5$s times the %4$s %3$s needs, so it was not used. Save it at "
@@ -3523,7 +3530,7 @@ msgstr ""
 "utilizzata. Salvi a %4$s e aggiunga di nuovo."
 
 #. translators: 1: a file name. 2: its dimensions, e.g. 728 × 91. 3: a placement's name. 4: the size it needs, e.g. 728 × 90.
-#: inc/Assets/class-assets.php:541
+#: inc/Assets/class-assets.php:543
 #, php-format
 msgid "%1$s is %2$s, so it was not used. %3$s needs exactly %4$s."
 msgstr ""
@@ -3531,7 +3538,7 @@ msgstr ""
 "esattamente %4$s."
 
 #. translators: %s: a file name.
-#: inc/Assets/class-assets.php:543
+#: inc/Assets/class-assets.php:545
 #, php-format
 msgid "Not used: %s. No size in this campaign is waiting for it."
 msgstr ""
@@ -3539,14 +3546,14 @@ msgstr ""
 "esso."
 
 #. translators: %s: file names, separated by commas.
-#: inc/Assets/class-assets.php:545
+#: inc/Assets/class-assets.php:547
 #, php-format
 msgid "Not used: %s. No size in this campaign is waiting for them."
 msgstr ""
 "Non utilizzati: %s. Nessuna dimensione in questa campagna è in attesa di "
 "essi."
 
-#: inc/Assets/class-assets.php:546
+#: inc/Assets/class-assets.php:548
 msgid ""
 "Add the link your ads go to, above. Your files upload as soon as it is in."
 msgstr ""
@@ -3554,49 +3561,49 @@ msgstr ""
 "verranno caricati non appena sarà inserito."
 
 #. translators: %s: a placement's name, or several separated by commas.
-#: inc/Assets/class-assets.php:548
+#: inc/Assets/class-assets.php:550
 #, php-format
 msgid "Goes to %s once the link is added."
 msgstr "Verrà inviato a %s una volta aggiunto il link."
 
-#: inc/Assets/class-assets.php:549
+#: inc/Assets/class-assets.php:551
 msgid "Waiting to upload."
 msgstr "In attesa di caricamento"
 
-#: inc/Assets/class-assets.php:550
+#: inc/Assets/class-assets.php:552
 msgid "Uploaded."
 msgstr "Caricato."
 
-#: inc/Assets/class-assets.php:551
+#: inc/Assets/class-assets.php:553
 msgid "Not uploaded. The reason is shown once the others finish."
 msgstr ""
 "Non caricato. Il motivo viene visualizzato una volta completati gli altri."
 
-#: inc/Assets/class-assets.php:552
+#: inc/Assets/class-assets.php:554
 msgid "These files did not reach the server. Drop them again to retry."
 msgstr ""
 "Questi file non sono arrivati al server. Trascini di nuovo i file per "
 "riprovare."
 
-#: inc/Assets/class-assets.php:553
+#: inc/Assets/class-assets.php:555
 msgid "Sent. Checking the result…"
 msgstr "Inviato. Verifica del risultato…"
 
 #. translators: %s: file names, separated by commas.
-#: inc/Assets/class-assets.php:555
+#: inc/Assets/class-assets.php:557
 #, php-format
 msgid "Not uploaded, the connection dropped: %s. Add them again."
 msgstr ""
 "Non caricati, la connessione è stata interrotta: %s. Aggiunga di nuovo."
 
 #. translators: %d: how many files were uploaded.
-#: inc/Assets/class-assets.php:557
+#: inc/Assets/class-assets.php:559
 #, php-format
 msgid "Uploaded %d. Showing your ads…"
 msgstr "Caricati %d. Visualizzazione dei Suoi annunci…"
 
 #: inc/Core/class-post-statuses.php:204
-#: inc/Portal/class-campaign-report-view-data.php:186
+#: inc/Portal/class-campaign-report-view-data.php:187
 #: templates/portal/partials/campaign-status.php:86
 msgid "Draft"
 msgstr "Bozza"
@@ -3622,18 +3629,18 @@ msgstr "Programmato"
 
 #: inc/Core/class-post-statuses.php:212
 #: inc/Portal/class-campaign-history-view-data.php:149
-#: inc/Portal/class-campaign-report-view-data.php:188
+#: inc/Portal/class-campaign-report-view-data.php:189
 msgid "Paused"
 msgstr "In pausa"
 
 #: inc/Core/class-post-statuses.php:213
-#: inc/Portal/class-campaign-report-view-data.php:189
+#: inc/Portal/class-campaign-report-view-data.php:190
 msgid "Completed"
 msgstr "Completato"
 
 #: inc/Core/class-post-statuses.php:214
 #: inc/Portal/class-campaign-history-view-data.php:152
-#: inc/Portal/class-campaign-report-view-data.php:190
+#: inc/Portal/class-campaign-report-view-data.php:191
 msgid "Cancelled"
 msgstr "Annullato"
 
@@ -5198,8 +5205,8 @@ msgstr "Unità dell’obiettivo registrate finora"
 #. translators: 1: unsupported goal type. 2: measurement availability.
 #: inc/Portal/class-campaign-report-view-data.php:97
 #: inc/Portal/class-campaign-report-view-data.php:101
-#: inc/Portal/class-campaign-report-view-data.php:172
-#: inc/Portal/class-campaign-report-view-data.php:197
+#: inc/Portal/class-campaign-report-view-data.php:173
+#: inc/Portal/class-campaign-report-view-data.php:198
 #: inc/Portal/class-delivery-view-data.php:320
 #: inc/Portal/class-delivery-view-data.php:666
 #: inc/Portal/class-delivery-view-data.php:688
@@ -5231,7 +5238,7 @@ msgstr "Non disponibile"
 msgid "Default delivery plan"
 msgstr "Piano di pubblicazione predefinito"
 
-#: inc/Portal/class-campaign-report-view-data.php:128
+#: inc/Portal/class-campaign-report-view-data.php:129
 msgid ""
 "Even pacing compares goal completion with elapsed schedule, allowing 10 "
 "percentage points. ASAP plans have no even-schedule target."
@@ -5240,7 +5247,7 @@ msgstr ""
 "trascorso del programma, con una tolleranza di 10 punti percentuali. I piani "
 "ASAP non hanno un obiettivo di ritmo uniforme."
 
-#: inc/Portal/class-campaign-report-view-data.php:129
+#: inc/Portal/class-campaign-report-view-data.php:130
 msgid ""
 "Delivery plans are listed newest first, regardless of whether they delivered "
 "during the selected period."
@@ -5248,7 +5255,7 @@ msgstr ""
 "I piani di pubblicazione sono elencati dal più recente, indipendentemente "
 "dalla pubblicazione nel periodo selezionato."
 
-#: inc/Portal/class-campaign-report-view-data.php:130
+#: inc/Portal/class-campaign-report-view-data.php:131
 msgid ""
 "Goals, schedules and pacing use current settings, not settings reconstructed "
 "at the end of the selected period."
@@ -5256,7 +5263,7 @@ msgstr ""
 "Obiettivi, programmi e ritmi usano le impostazioni attuali, non quelle "
 "ricostruite alla fine del periodo selezionato."
 
-#: inc/Portal/class-campaign-report-view-data.php:131
+#: inc/Portal/class-campaign-report-view-data.php:132
 msgid ""
 "Current goal progress uses retained UTC daily delivery, includes the open "
 "day, and may change as reconciliation finishes. Spend and share-of-voice "
@@ -5267,7 +5274,7 @@ msgstr ""
 "riconciliazione. Il progresso della spesa e della quota di visibilità non "
 "viene misurato."
 
-#: inc/Portal/class-campaign-report-view-data.php:134
+#: inc/Portal/class-campaign-report-view-data.php:135
 msgid ""
 "Some delivery totals exceed the summary read limit and are shown as Not "
 "measured. No partial total is presented as complete."
@@ -5276,7 +5283,7 @@ msgstr ""
 "sono indicati come Non misurati. Nessun totale parziale viene presentato "
 "come completo."
 
-#: inc/Portal/class-campaign-report-view-data.php:137
+#: inc/Portal/class-campaign-report-view-data.php:138
 msgid ""
 "Some campaign history predates delivery-plan attribution. Progress for those "
 "plans is Not measured."
@@ -5284,25 +5291,25 @@ msgstr ""
 "Parte della cronologia delle campagne precede l’attribuzione ai piani di "
 "pubblicazione. Il progresso di questi piani è indicato come Non misurato."
 
-#: inc/Portal/class-campaign-report-view-data.php:149
+#: inc/Portal/class-campaign-report-view-data.php:150
 #: templates/portal/partials/campaign-reports.php:31
 msgid "Campaign goals and delivery"
 msgstr "Obiettivi e pubblicazione delle campagne"
 
 #. translators: 1: first selected date. 2: last selected date. 3: reporting timezone.
-#: inc/Portal/class-campaign-report-view-data.php:150
+#: inc/Portal/class-campaign-report-view-data.php:151
 #, php-format
 msgid "Selected-period delivery: %1$s to %2$s (%3$s)"
 msgstr "Pubblicazione nel periodo selezionato: da %1$s a %2$s (%3$s)"
 
 #. translators: %s: generation timestamp in UTC.
-#: inc/Portal/class-campaign-report-view-data.php:151
+#: inc/Portal/class-campaign-report-view-data.php:152
 #, php-format
 msgid "Current settings and recorded progress, generated %s UTC."
 msgstr "Impostazioni attuali e progresso registrato, generati il %s UTC."
 
 #. translators: %s: maximum delivery plans displayed in a summary.
-#: inc/Portal/class-campaign-report-view-data.php:158
+#: inc/Portal/class-campaign-report-view-data.php:159
 #, php-format
 msgid ""
 "Showing up to %s delivery plans. Additional plans are available on the next "
@@ -5312,62 +5319,68 @@ msgstr ""
 "disponibili nella pagina successiva."
 
 #. translators: 1: unsupported goal type. 2: measurement availability.
-#: inc/Portal/class-campaign-report-view-data.php:172
+#: inc/Portal/class-campaign-report-view-data.php:173
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: inc/Portal/class-campaign-report-view-data.php:184
+#: inc/Portal/class-campaign-report-view-data.php:185
 msgid "No delivery goal"
 msgstr "Nessun obiettivo di pubblicazione"
 
-#: inc/Portal/class-campaign-report-view-data.php:185
+#: inc/Portal/class-campaign-report-view-data.php:186
 msgid "Goal met"
 msgstr "Obiettivo raggiunto"
 
-#: inc/Portal/class-campaign-report-view-data.php:187
+#: inc/Portal/class-campaign-report-view-data.php:188
 #: templates/portal/partials/campaign-creative-step.php:225
 #: templates/portal/partials/campaign-review-step.php:205
 msgid "Ready"
 msgstr "Pronto"
 
-#: inc/Portal/class-campaign-report-view-data.php:191
+#: inc/Portal/class-campaign-report-view-data.php:192
 msgid "Not started"
 msgstr "Non avviato"
 
-#: inc/Portal/class-campaign-report-view-data.php:192
+#: inc/Portal/class-campaign-report-view-data.php:193
 msgid "As soon as possible"
 msgstr "Il prima possibile"
 
-#: inc/Portal/class-campaign-report-view-data.php:193
+#: inc/Portal/class-campaign-report-view-data.php:194
 msgid "No complete schedule"
 msgstr "Programma incompleto"
 
-#: inc/Portal/class-campaign-report-view-data.php:194
+#: inc/Portal/class-campaign-report-view-data.php:195
 msgid "Ahead of schedule"
 msgstr "In anticipo sul programma"
 
-#: inc/Portal/class-campaign-report-view-data.php:195
+#: inc/Portal/class-campaign-report-view-data.php:196
 msgid "Behind schedule"
 msgstr "In ritardo sul programma"
 
-#: inc/Portal/class-campaign-report-view-data.php:196
+#: inc/Portal/class-campaign-report-view-data.php:197
 msgid "Within schedule tolerance"
 msgstr "Entro la tolleranza del programma"
 
-#: inc/Portal/class-campaign-report-view-data.php:209
-#: inc/Portal/class-campaign-report-view-data.php:210
+#. translators: %s: percent of the delivery goal recorded so far, possibly above 100.
+#: inc/Portal/class-campaign-report-view-data.php:218
+#, php-format
+msgid "%s%% of goal"
+msgstr ""
+
+#: inc/Portal/class-campaign-report-view-data.php:236
+#: inc/Portal/class-campaign-report-view-data.php:237
 msgid "Not set"
 msgstr "Non impostato"
 
 #. translators: 1: current start date/time. 2: current end date/time.
-#: inc/Portal/class-campaign-report-view-data.php:211
+#: inc/Portal/class-campaign-report-view-data.php:238
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "Da %1$s a %2$s"
 
-#: inc/Portal/class-campaign-report-view-data.php:226
-#: templates/portal/partials/campaign-reports.php:42
+#: inc/Portal/class-campaign-report-view-data.php:253
+#: templates/portal/partials/campaign-reports.php:46
 msgid "No delivery plans are available in this summary."
 msgstr "Nessun piano di pubblicazione disponibile in questo riepilogo."
 
@@ -8256,12 +8269,12 @@ msgid "01 · Ads"
 msgstr "01 · Annunci"
 
 #: templates/portal/partials/campaign-changes.php:320
-#: templates/portal/partials/campaign-creative-step.php:362
+#: templates/portal/partials/campaign-creative-step.php:373
 msgid "Back to package & dates"
 msgstr "Torna a pacchetto e date"
 
 #: templates/portal/partials/campaign-changes.php:327
-#: templates/portal/partials/campaign-creative-step.php:376
+#: templates/portal/partials/campaign-creative-step.php:387
 #: templates/portal/partials/campaign-order-summary.php:94
 msgid "Continue to review"
 msgstr "Continui a rivedere"
@@ -8411,12 +8424,17 @@ msgstr ""
 "Questo posizionamento ha raggiunto il massimo di %d creatività. Rimuova una "
 "per aggiungerne un'altra."
 
-#: templates/portal/partials/campaign-creative-step.php:340
+#: templates/portal/partials/campaign-creative-step.php:325
+#, fuzzy
+msgid "Upload this size separately"
+msgstr "Caricamento della creatività."
+
+#: templates/portal/partials/campaign-creative-step.php:351
 msgid "Add a rotating creative"
 msgstr "Aggiunga una creatività a rotazione"
 
 #. translators: %d: sizes that still need a file.
-#: templates/portal/partials/campaign-creative-step.php:356
+#: templates/portal/partials/campaign-creative-step.php:367
 #: templates/portal/partials/campaign-order-summary.php:109
 #, php-format
 msgid "%d size still needs a file."
@@ -8799,15 +8817,19 @@ msgstr ""
 "tutte le immagini insieme non devono superare 2 MB. La revisione riguarda "
 "l’intero insieme."
 
-#: templates/portal/partials/campaign-reports.php:58
+#: templates/portal/partials/campaign-reports.php:39
+msgid "How these figures are calculated"
+msgstr ""
+
+#: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
 msgstr "Apri campagna"
 
-#: templates/portal/partials/campaign-reports.php:63
+#: templates/portal/partials/campaign-reports.php:70
 msgid "Older delivery plans"
 msgstr "Piani di pubblicazione precedenti"
 
-#: templates/portal/partials/campaign-reports.php:66
+#: templates/portal/partials/campaign-reports.php:73
 msgid "Newest delivery plans"
 msgstr "Piani di pubblicazione più recenti"
 
@@ -10891,6 +10913,10 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#, php-format
+#~ msgid "That file is larger than %s. Choose a smaller ad creative."
+#~ msgstr "Questo file è più grande di %s. Sceglia una creatività più piccola."
 
 #~ msgid "HTML5 raster fallback"
 #~ msgstr "Immagine di riserva HTML5"

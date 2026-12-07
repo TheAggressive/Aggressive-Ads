@@ -567,6 +567,32 @@
 	overflow-wrap: anywhere;
 }
 
+/* A collapsed plan says where it stands, so the one behind schedule is found without opening each. */
+.aggr-plan-row__name {
+	display: inline;
+}
+
+.aggr-plan-row__glance {
+	display: block;
+	margin-block-start: var(--aggr-space-2xs);
+	color: var(--aggr-color-text-subtle);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+/* Method notes, folded under the period they qualify. */
+.aggr-campaign-reports .aggr-report-method {
+	padding-block: 0;
+	margin-block-end: var(--aggr-space-sm);
+	border-block-end: 0;
+}
+
+.aggr-campaign-reports .aggr-report-method > summary {
+	color: var(--aggr-color-text-subtle);
+	font-size: 13px;
+	font-weight: 600;
+}
+
 .aggr-campaign-reports .aggr-plan-summary > div {
 	max-width: 100%;
 	overflow-wrap: anywhere;

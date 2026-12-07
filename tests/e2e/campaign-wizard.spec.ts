@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
 	expectDialogKeyboard,
 	expectOpenDialogA11y,
@@ -15,6 +15,19 @@ import { wp } from './wp-cli';
  * @param days Days from now.
  * @return `YYYY-MM-DD`.
  */
+/**
+ * Opens a size's own upload form, folded under the drop zone once it works.
+ *
+ * @param card The size's region.
+ */
+async function uploadSeparately( card: Locator ): Promise< void > {
+	const fold = card.locator( 'details[data-aggr-own-upload]' );
+
+	await expect( fold ).not.toHaveAttribute( 'open', '' );
+	await fold.locator( '> summary' ).click();
+	await expect( fold ).toHaveAttribute( 'open', '' );
+}
+
 function futureDate( days: number ): string {
 	return new Date( Date.now() + days * 24 * 60 * 60 * 1000 )
 		.toISOString()
@@ -252,6 +265,7 @@ test( 'the first link given is the link every other size starts from', async ( {
 		leaderboard.getByRole( 'button', { name: 'Upload creative' } )
 	).toBeHidden();
 
+	await uploadSeparately( leaderboard );
 	await leaderboard.getByLabel( 'Ad creative file' ).setInputFiles( {
 		name: 'e2e-leaderboard.png',
 		mimeType: 'image/png',
@@ -270,6 +284,7 @@ test( 'the first link given is the link every other size starts from', async ( {
 	).toBeVisible();
 
 	// The second card starts from that address, folded.
+	await uploadSeparately( sidebar );
 	const fold = sidebar.locator( 'details.aggr-upload-destination' );
 
 	await expect( fold ).toBeVisible();
@@ -586,6 +601,8 @@ test( 'advertiser completes and submits the accessible three-step wizard', async
 		'0 of 1 ready'
 	);
 	const upload = page.getByRole( 'region', { name: 'Article sidebar' } );
+
+	await uploadSeparately( upload );
 
 	/*
 	 * Hidden from the markup, not by the module, so it never paints: it used

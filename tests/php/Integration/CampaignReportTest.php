@@ -110,6 +110,16 @@ final class CampaignReportTest extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( 32 * 1024, strlen( $message['body'] ) );
 	}
 
+	/** A collapsed plan row says where it stands without being opened. */
+	public function test_a_collapsed_plan_states_its_status_progress_and_pacing(): void {
+		$plan = $this->plan();
+		$this->deliver( $plan, '2026-11-10', 50 );
+		$row    = $this->summary()['rows'][0];
+		$fields = array_column( $row['fields'], 'value', 'label' );
+
+		$this->assertSame( array( $fields['Current plan status'], '50% of goal', 'Within schedule tolerance' ), $row['glance'] );
+	}
+
 	/** Distinct goal units never share a denominator or each other's counters. */
 	public function test_multiple_plans_keep_goal_units_and_delivery_isolated(): void {
 		$first  = $this->plan();
