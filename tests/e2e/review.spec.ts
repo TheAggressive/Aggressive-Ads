@@ -592,3 +592,37 @@ test( 'naming an existing advertiser selects it instead of creating another', as
 	);
 	await expect( page ).toHaveURL( /page=aggr-review/ );
 } );
+
+test( 'the queue is searched by the server, and an empty answer keeps the search box', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
+
+	const rows = page.locator( '.dataviews-view-table__row' );
+
+	await expect( rows ).not.toHaveCount( 0 );
+
+	const first = (
+		await rows.locator( '.aggr-linkbutton' ).first().innerText()
+	).trim();
+	const search = page.getByRole( 'searchbox' );
+
+	// The search asks the queue route, so the answer covers the whole tab.
+	const asked = page.waitForRequest(
+		( request ) =>
+			request.url().includes( '/review/queue' ) &&
+			new URL( request.url() ).searchParams.get( 'search' ) === first
+	);
+
+	await search.fill( first );
+	await asked;
+	await expect( rows.locator( '.aggr-linkbutton' ) ).toHaveText( [ first ] );
+
+	// Nothing found is a table with no rows, not the empty-tab message: the
+	// box stays to change the words.
+	await search.fill( 'zzzz no campaign is called this' );
+	await expect( rows ).toHaveCount( 0 );
+	await expect( search ).toBeVisible();
+	await expectAdminA11y( page );
+} );

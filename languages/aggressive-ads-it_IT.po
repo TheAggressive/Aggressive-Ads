@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-07T03:16:42+00:00\n"
+"POT-Creation-Date: 2026-12-07T05:15:35+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1966,7 +1966,7 @@ msgstr ""
 "%s richieste non hanno un esito registrato. Questo è un difetto che è "
 "opportuno segnalare: ogni richiesta deve essere o un fill o un motivo."
 
-#: inc/Admin/class-review-data.php:310
+#: inc/Admin/class-review-data.php:321
 #: inc/Portal/class-campaign-list-view-data.php:267
 #: inc/Portal/class-campaign-list-view-data.php:299
 msgid "Not scheduled"
@@ -1974,77 +1974,77 @@ msgstr "Non pianificata"
 
 #. translators: 1: campaign start date. 2: campaign end date.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
-#: inc/Admin/class-review-data.php:321
+#: inc/Admin/class-review-data.php:332
 #: inc/Portal/class-campaign-list-view-data.php:315
 #: inc/Workflow/class-campaign-editor.php:740
 #, php-format
 msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
 
-#: inc/Admin/class-review-data.php:669
+#: inc/Admin/class-review-data.php:680
 msgid "Needs review"
 msgstr "Da revisionare"
 
-#: inc/Admin/class-review-data.php:670 inc/Admin/class-review-screen.php:305
+#: inc/Admin/class-review-data.php:681 inc/Admin/class-review-screen.php:305
 msgid "Ad updates"
 msgstr "Aggiornamenti annunci"
 
-#: inc/Admin/class-review-data.php:671
+#: inc/Admin/class-review-data.php:682
 msgid "Advertiser requests"
 msgstr "Richieste inserzionista"
 
-#: inc/Admin/class-review-data.php:672
+#: inc/Admin/class-review-data.php:683
 msgid "With the advertiser"
 msgstr "Con l'inserzionista"
 
-#: inc/Admin/class-review-data.php:673
-msgid "Decided"
-msgstr "Deciso"
+#: inc/Admin/class-review-data.php:684 inc/Core/class-post-statuses.php:208
+msgid "Rejected"
+msgstr "Rifiutata"
 
-#: inc/Admin/class-review-data.php:674
+#: inc/Admin/class-review-data.php:685
 #: inc/Portal/class-campaign-list-view-data.php:210
 #: inc/Portal/class-creative-view-data.php:355
 msgid "Running"
 msgstr "In esecuzione"
 
-#: inc/Admin/class-review-data.php:675
+#: inc/Admin/class-review-data.php:686
 #: inc/Portal/class-campaign-history-view-data.php:151
 msgid "Finished"
 msgstr "Completato"
 
-#: inc/Admin/class-review-data.php:691
+#: inc/Admin/class-review-data.php:702
 msgid "Start review"
 msgstr "Avvii la revisione"
 
-#: inc/Admin/class-review-data.php:692
+#: inc/Admin/class-review-data.php:703
 msgid "Release back to the queue"
 msgstr "Rilasci di nuovo nella coda"
 
-#: inc/Admin/class-review-data.php:693
+#: inc/Admin/class-review-data.php:704
 msgid "Request changes"
 msgstr "Richieda modifiche"
 
-#: inc/Admin/class-review-data.php:694
+#: inc/Admin/class-review-data.php:705
 msgid "Reject"
 msgstr "Rifiuti"
 
-#: inc/Admin/class-review-data.php:695
+#: inc/Admin/class-review-data.php:706
 msgid "Approve and publish"
 msgstr "Approvi e pubblichi"
 
-#: inc/Admin/class-review-data.php:696
+#: inc/Admin/class-review-data.php:707
 msgid "Reopen as a draft"
 msgstr "Riapra come bozza"
 
-#: inc/Admin/class-review-data.php:697
+#: inc/Admin/class-review-data.php:708
 msgid "Pause campaign"
 msgstr "Sospenda la campagna"
 
-#: inc/Admin/class-review-data.php:698
+#: inc/Admin/class-review-data.php:709
 msgid "Resume campaign"
 msgstr "Riprendi campagna"
 
-#: inc/Admin/class-review-data.php:699 inc/Portal/class-view-data.php:375
+#: inc/Admin/class-review-data.php:710 inc/Portal/class-view-data.php:375
 msgid "Cancel campaign"
 msgstr "Annulli la campagna"
 
@@ -3608,10 +3608,6 @@ msgstr "In revisione"
 #: inc/Core/class-post-statuses.php:207
 msgid "Changes Requested"
 msgstr "Modifiche richieste"
-
-#: inc/Core/class-post-statuses.php:208
-msgid "Rejected"
-msgstr "Rifiutata"
 
 #: inc/Core/class-post-statuses.php:210
 #: inc/Portal/class-report-preference-actions.php:110
@@ -6438,8 +6434,8 @@ msgstr "Quella organizzazione non esiste più."
 msgid "That change could not be made."
 msgstr "Non è stato possibile apportare tale modifica."
 
-#: inc/REST/class-review-controller.php:274
-#: inc/REST/class-review-controller.php:356
+#: inc/REST/class-review-controller.php:281
+#: inc/REST/class-review-controller.php:363
 msgid "That campaign could not be found."
 msgstr "Quella campagna non è stata trovata."
 
@@ -10897,6 +10893,9 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "Decided"
+#~ msgstr "Deciso"
 
 #~ msgid "HTML5 raster fallback"
 #~ msgstr "Immagine di riserva HTML5"

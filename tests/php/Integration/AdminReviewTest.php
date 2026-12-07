@@ -294,6 +294,29 @@ final class AdminReviewTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Approved campaigns are listed as running; the other tab is rejections.
+	 *
+	 * Approval settles a campaign on to scheduled or live at once, so a tab of
+	 * "approved and rejected" held almost nothing but rejections.
+	 *
+	 * @return void
+	 */
+	public function test_an_approved_campaign_is_running_and_the_rejected_tab_is_rejections(): void {
+		$approved = $this->campaign( Post_Statuses::APPROVED, 'Approved before the clock' );
+		$rejected = $this->campaign( Post_Statuses::REJECTED, 'Turned down' );
+
+		wp_set_current_user( $this->reviewer );
+
+		$running = array_column( $this->data->queue( 'running' )['rows'], 'id' );
+		$decided = array_column( $this->data->queue( 'decided' )['rows'], 'id' );
+
+		$this->assertContains( $approved, $running );
+		$this->assertNotContains( $approved, $decided );
+		$this->assertSame( array( $rejected ), $decided );
+		$this->assertSame( array( Post_Statuses::REJECTED ), Review_Data::statuses_for( 'decided' ) );
+	}
+
+	/**
 	 * A pending creative is previewed through authenticated streaming only.
 	 *
 	 * @return void

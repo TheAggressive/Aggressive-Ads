@@ -189,6 +189,34 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The queue is searched by the server, across every page of the tab.
+	 *
+	 * Searching only the rows on screen would find a campaign only when it was
+	 * already on the page being looked at.
+	 *
+	 * @return void
+	 */
+	public function test_the_queue_is_searched_by_title_across_the_whole_tab(): void {
+		$match = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::CAMPAIGN,
+				'post_status' => get_post_status( $this->campaign ),
+				'post_title'  => 'Goldrich gallery reopening',
+			)
+		);
+		update_post_meta( $match, Campaign_Repository::META_ORG_ID, $this->org_id );
+
+		wp_set_current_user( $this->reviewer );
+
+		$found = $this->call( 'GET', self::QUEUE, array(), array( 'search' => 'goldrich' ) )->get_data();
+		$all   = $this->call( 'GET', self::QUEUE )->get_data();
+
+		$this->assertSame( array( $match ), array_column( $found['queue']['rows'], 'id' ) );
+		$this->assertSame( 1, $found['queue']['total'] );
+		$this->assertGreaterThan( 1, $all['queue']['total'], 'Without words the whole tab is listed.' );
+	}
+
+	/**
 	 * An unknown filter falls back rather than failing.
 	 *
 	 * A stale bookmark should show the default queue, not an error the reader

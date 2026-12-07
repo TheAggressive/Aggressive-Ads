@@ -9,9 +9,10 @@
  * control that silently means something narrower than it says is worse than no
  * control.
  *
- * So the pagination is handed to DataViews rather than computed by it, and the
- * sort and search affordances stay off until the server can answer them.
- * Honest sorting is a server change, not a component swap.
+ * So the pagination is handed to DataViews rather than computed by it, and so
+ * is search: the words go to the server, which searches every campaign title
+ * in the tab and pages the answer. Sorting stays off until the server can
+ * answer it too. Honest sorting is a server change, not a component swap.
  *
  * The status pill is rendered by this plugin's own design system through the
  * field's `render`, which is what keeps the queue looking like the rest of the
@@ -34,17 +35,21 @@ import type { Queue, QueueRow } from './types';
 export function QueueTable( {
 	queue,
 	busy,
+	search,
 	onPage,
+	onSearch,
 	onOpen,
 }: {
 	queue: Queue;
 	busy: boolean;
+	search: string;
 	onPage: ( page: number ) => void;
+	onSearch: ( words: string ) => void;
 	onOpen: ( id: number ) => void;
 } ): ReactElement {
 	const [ view, setView ] = useState< DataView >( {
 		type: 'table',
-		search: '',
+		search,
 		page: queue.page,
 		perPage: queue.rows.length > 0 ? queue.rows.length : 20,
 		filters: [],
@@ -64,6 +69,7 @@ export function QueueTable( {
 		() => [
 			{
 				id: 'title',
+				enableGlobalSearch: true,
 				label: t( 'colCampaign' ),
 				enableSorting: false,
 				render: ( { item }: { item: QueueRow } ) => (
@@ -76,17 +82,29 @@ export function QueueTable( {
 					</button>
 				),
 			},
+			/*
+			 * An empty cell read as a rendering fault. A draft with no
+			 * advertiser or placement yet says so with the dash every other
+			 * staff table uses for "nothing here".
+			 */
 			{
 				id: 'org_name',
 				label: t( 'colAdvertiser' ),
 				enableSorting: false,
+				render: ( { item }: { item: QueueRow } ) => (
+					<>{ item.org_name || '—' }</>
+				),
 			},
 			{
 				id: 'placements',
 				label: t( 'colPlacement' ),
 				enableSorting: false,
 				render: ( { item }: { item: QueueRow } ) => (
-					<>{ item.placements.join( ', ' ) }</>
+					<>
+						{ item.placements.length > 0
+							? item.placements.join( ', ' )
+							: '—' }
+					</>
 				),
 			},
 			{
@@ -147,6 +165,14 @@ export function QueueTable( {
 			onChangeView={ ( next: DataView ) => {
 				setView( next );
 
+				// Searching is the server's answer too: the whole queue, not the
+				// twenty rows on this page.
+				if ( ( next.search ?? '' ) !== view.search ) {
+					onSearch( next.search ?? '' );
+
+					return;
+				}
+
 				// Paging is the server's answer, so a page change is a request
 				// rather than a slice of what is already here.
 				if ( next.page && next.page !== queue.page ) {
@@ -168,7 +194,6 @@ export function QueueTable( {
 			 * happening — which reads as lag rather than as loading.
 			 */
 			isLoading={ busy }
-			search={ false }
 		/>
 	);
 }

@@ -283,8 +283,10 @@ export function QueueView( {
 	tabs,
 	queue,
 	filter,
+	search,
 	onFilter,
 	onPage,
+	onSearch,
 	onOpen,
 	advertisers,
 	canCreateAdvertiser,
@@ -295,8 +297,10 @@ export function QueueView( {
 	tabs: Tab[];
 	queue: Queue;
 	filter: string;
+	search: string;
 	onFilter: ( key: string ) => void;
 	onPage: ( page: number ) => void;
+	onSearch: ( words: string ) => void;
 	onOpen: ( id: number ) => void;
 	advertisers: Advertiser[];
 	canCreateAdvertiser: boolean;
@@ -378,7 +382,12 @@ export function QueueView( {
 					) }
 				</h2>
 
-				{ 0 === queue.rows.length ? (
+				{ /*
+				 * The empty state is for an empty tab. A search that finds
+				 * nothing keeps the table, so its search box is still there to
+				 * change the words.
+				 */ }
+				{ 0 === queue.rows.length && '' === search ? (
 					<div className="aggr-empty">
 						<h3 className="aggr-empty__title">
 							{ t( 'queueEmptyTitle' ) }
@@ -389,7 +398,9 @@ export function QueueView( {
 					<QueueTable
 						queue={ queue }
 						busy={ busy }
+						search={ search }
 						onPage={ onPage }
+						onSearch={ onSearch }
 						onOpen={ onOpen }
 					/>
 				) }

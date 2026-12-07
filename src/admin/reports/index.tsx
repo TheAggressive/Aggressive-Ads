@@ -142,6 +142,13 @@ function Placements( { rows }: { rows: PlacementRow[] } ): ReactElement {
 				id: 'fill_rate',
 				label: t( 'utilisation' ),
 				type: 'number',
+				/*
+				 * No requests means no rate, not the worst one. Sorted as the
+				 * lowest, every never-requested placement filled the top of a
+				 * table opened to find what is not selling.
+				 */
+				getValue: ( { item }: { item: PlacementRow } ) =>
+					item.fill_rate ?? Number.POSITIVE_INFINITY,
 				render: ( { item }: { item: PlacementRow } ) => (
 					<RateCell value={ item.fill_rate } />
 				),
@@ -222,6 +229,13 @@ function Groups( { rows }: { rows: GroupRow[] } ): ReactElement | null {
 				id: 'fill_rate',
 				label: t( 'utilisation' ),
 				type: 'number',
+				/*
+				 * No requests means no rate, not the worst one. Sorted as the
+				 * lowest, every never-requested placement filled the top of a
+				 * table opened to find what is not selling.
+				 */
+				getValue: ( { item }: { item: GroupRow } ) =>
+					item.fill_rate ?? Number.POSITIVE_INFINITY,
 				render: ( { item }: { item: GroupRow } ) => (
 					<RateCell value={ item.fill_rate } />
 				),
