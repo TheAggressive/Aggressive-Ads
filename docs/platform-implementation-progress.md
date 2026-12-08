@@ -168,7 +168,7 @@ into phase definitions:
 
 - #279 scheduled white-label advertiser reporting;
 - #280 advertiser inventory storefront and booking;
-- #281 reusable campaign templates / sales-product presets;
+- #281 reusable campaign templates / sales-product presets (complete);
 - #282 proposal, quote and insertion-order workflow;
 - #283 publisher sales and revenue dashboard;
 - #284 deterministic renewal and sales intelligence;
