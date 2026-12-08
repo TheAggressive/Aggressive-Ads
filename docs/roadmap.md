@@ -174,9 +174,14 @@ and provides bounded availability answers. Reservations remain staff-managed;
 no reach or inventory quantity is promised. See
 [request semantics and limits](advertiser-inventory-storefront.md).
 
+Completed: #281 sales-product presets as an extension of Package, not a second
+campaign model: versioned line-item delivery terms (#399), the package screen's
+presets and delivery defaults (#400), the delivery goal campaigns report against
+(#411) and targeting conditions (#412). See the Package section of the
+[domain model](domain-model.md).
+
 Current product issues include:
 
-- #281 campaign templates / reusable sales-product presets;
 - #282 proposal, quote and insertion-order workflow;
 - #283 publisher sales/revenue dashboard;
 - #284 deterministic renewal/sales intelligence;

@@ -93,7 +93,9 @@ publisher platform without duplicating P17–P34:
   [scheduled advertiser reports](scheduled-advertiser-reports.md));
 - #280 advertiser inventory storefront and requests (complete; reservations
   remain staff-managed, as described in the [storefront contract](advertiser-inventory-storefront.md));
-- #281 reusable campaign templates / sales-product presets;
+- #281 reusable campaign templates / sales-product presets (complete; package
+  presets, versioned delivery terms, goal and targeting — see the
+  [domain model](domain-model.md));
 - #282 proposal, quote and insertion-order workflow;
 - #283 publisher sales and revenue dashboard;
 - #284 deterministic renewal and sales intelligence;
@@ -104,12 +106,12 @@ publisher platform without duplicating P17–P34:
 
 ## Recommended execution order
 
-The near-term competitive work (#279 and #280) is complete. Issue numbers are
+The near-term competitive work (#279, #280 and #281) is complete. Issue numbers are
 identifiers, not priority. The remaining dependency order is:
 
 1. P18 rich creatives: #262.
 2. P19 billing/commercial domain: #263.
-3. Commercial product layer: #281 and #282.
+3. Commercial product layer: #282 (#281 is complete).
 4. P20 publisher workflow: #264.
 5. Sales operations: #283 and #284.
 6. P21 RBAC: #265.
