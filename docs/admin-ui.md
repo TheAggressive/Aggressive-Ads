@@ -66,7 +66,7 @@ Cancel is an outline until its dialog confirms it.
 The delivery policy is fields — caps, "at most N per visit", days and hours,
 targeting conditions — and any stored shape the fields cannot show stays as
 JSON, so saving cannot flatten a rule the form did not understand
-(`policy.ts`). The audit trail (`activity.tsx`, `trail.ts`) heads each day once,
+(`src/admin/shared/policy.ts`, shared with the Packages screen). The audit trail (`activity.tsx`, `trail.ts`) heads each day once,
 draws status changes as pills, folds runs of identical entries into one with a
 count, and labels refusals in words.
 
@@ -83,7 +83,7 @@ gives a reason the list does not show.
 The delivery policy is collapsed to a row of facts from the saved line item
 ("Priority 100", "No impression limits", "Everyone"); **Edit delivery** opens
 the form. A stored shape the fields cannot show reads "Custom rule", never
-something simpler than it is (`policyFacts()` in `policy.ts`). The summary
+something simpler than it is (`policyFacts()` in `shared/policy.ts`). The summary
 panel holds the record once — no organization (the header has it), no pacing
 (the policy says it), and the line item's name only when it was renamed — in
 translated labels. On a narrow screen the summary moves above the main column.
@@ -116,6 +116,14 @@ placements and price are never guessed. The fixed-impression preset leaves the
 lifetime limit blank, so it cannot be saved until the impressions sold are
 entered; its goal is impressions, and the goal amount follows the limit as it
 is typed, so the number sold is entered once. The card states the goal.
+**Who can see it** presets the targeting as conditions (page type, category,
+term, ad size; is / includes), read and written by the review screen's own
+`shared/policy.ts`, so a tree the rows cannot show stays as JSON and a save
+never flattens it. The controls are `@wordpress/components`, like the rest of
+the dialog, rather than the review screen's design-system rows; the strings
+come from `Targeting_Copy`, shared by both screens. A condition with no value
+is refused beside it before anything is sent. A preset leaves the targeting as
+it is.
 `tests/e2e/packages.spec.ts` drives both and axes the open dialog,
 which found the placement checkboxes 4px apart (WCAG 2.5.8); they are 12px
 apart now.

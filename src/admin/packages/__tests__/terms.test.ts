@@ -4,6 +4,7 @@ import {
 	presetFor,
 	PRESETS,
 	readTerms,
+	targetingProblem,
 	withLifetimeCap,
 } from '../terms';
 
@@ -17,6 +18,7 @@ describe( 'package delivery terms', () => {
 			lifetimeCap: '0',
 			goalType: 'none',
 			goalAmount: '0',
+			targeting: { mode: 'form', value: [] },
 		} );
 	} );
 
@@ -35,6 +37,7 @@ describe( 'package delivery terms', () => {
 			lifetimeCap: '50000',
 			goalType: 'none',
 			goalAmount: '0',
+			targeting: { mode: 'form', value: [] },
 		} );
 	} );
 
@@ -53,7 +56,7 @@ describe( 'package delivery terms', () => {
 		const stored = {
 			priority: 100,
 			frequency_policy: '{"max":3,"window":"day"}',
-			targeting_rules: '{"all":[]}',
+			delivery_settings: '{"timezone":"UTC"}',
 		};
 
 		expect(
@@ -65,8 +68,9 @@ describe( 'package delivery terms', () => {
 			lifetime_cap: 0,
 			goal_type: 'none',
 			goal_amount: 0,
+			targeting_rules: {},
 			frequency_policy: '{"max":3,"window":"day"}',
-			targeting_rules: '{"all":[]}',
+			delivery_settings: '{"timezone":"UTC"}',
 		} );
 	} );
 
@@ -173,5 +177,83 @@ describe( 'package delivery terms', () => {
 		expect(
 			goalOptions( labels, 'spend' ).map( ( option ) => option.value )
 		).toContain( 'spend' );
+	} );
+
+	it( 'reads stored targeting, which the rules keep as JSON text, into conditions', () => {
+		const stored = {
+			targeting_rules:
+				'{"operator":"AND","rules":[{"dimension":"categories","operator":"contains","value":"local"},{"dimension":"size","operator":"eq","value":"300x250"}]}',
+		};
+
+		const draft = readTerms( stored );
+
+		expect( draft.targeting ).toEqual( {
+			mode: 'form',
+			value: [
+				{
+					dimension: 'categories',
+					operator: 'contains',
+					value: 'local',
+				},
+				{ dimension: 'size', operator: 'eq', value: '300x250' },
+			],
+		} );
+		expect( compileTerms( draft, stored ).targeting_rules ).toEqual( {
+			operator: 'AND',
+			rules: [
+				{
+					dimension: 'categories',
+					operator: 'contains',
+					value: 'local',
+				},
+				{ dimension: 'size', operator: 'eq', value: '300x250' },
+			],
+		} );
+	} );
+
+	it( 'keeps a rule the conditions cannot show as its JSON, and sends it back unchanged', () => {
+		const tree = {
+			operator: 'OR',
+			rules: [
+				{ dimension: 'post_type', operator: 'eq', value: 'post' },
+			],
+		};
+		const draft = readTerms( { targeting_rules: JSON.stringify( tree ) } );
+
+		expect( draft.targeting.mode ).toBe( 'raw' );
+		expect( compileTerms( draft, {} ).targeting_rules ).toEqual( tree );
+	} );
+
+	it( 'sends unreadable JSON as typed, for the server to refuse by name', () => {
+		const draft = {
+			...readTerms( {} ),
+			enabled: true,
+			targeting: { mode: 'raw' as const, text: '{ not json' },
+		};
+
+		expect( compileTerms( draft, {} ).targeting_rules ).toBe(
+			'{ not json'
+		);
+		expect( targetingProblem( draft ) ).toBe( '' );
+	} );
+
+	it( 'refuses a condition with no value before anything is sent', () => {
+		const draft = {
+			...readTerms( {} ),
+			enabled: true,
+			targeting: {
+				mode: 'form' as const,
+				value: [
+					{
+						dimension: 'post_type' as const,
+						operator: 'eq' as const,
+						value: ' ',
+					},
+				],
+			},
+		};
+
+		expect( targetingProblem( draft ) ).toBe( 'targetingValueMissing' );
+		expect( targetingProblem( { ...draft, enabled: false } ) ).toBe( '' );
 	} );
 } );

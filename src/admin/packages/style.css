@@ -156,3 +156,59 @@
 	color: var(--aggr-color-text-muted);
 	font-size: 12px;
 }
+
+/*
+ * Targeting conditions: a fact, a match and a value on one line, wrapping on
+ * a narrow dialog. The value gives way first, so the row's own Remove button
+ * stays on the row it removes. Pixel values and the admin colour tokens: the
+ * dialog renders outside the screen's wrap, where only those reach.
+ */
+.aggr-package-targeting {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* The same label every other control in the dialog has. */
+.aggr-package-targeting legend {
+	padding: 0;
+	margin-bottom: 4px;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.aggr-package-targeting__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+/* Wrapped on a phone, a condition's controls still read as one condition. */
+.aggr-package-targeting__row + .aggr-package-targeting__row {
+	padding-top: 12px;
+	border-top: 1px solid var(--aggr-border-color);
+}
+
+.aggr-package-targeting__row > * {
+	flex: 0 0 auto;
+}
+
+.aggr-package-targeting__row > :nth-child(3) {
+	flex: 1 1 8rem;
+	min-width: 0;
+}
+
+.aggr-package-targeting > .components-button {
+	justify-self: start;
+}
+
+.aggr-package-targeting__problem {
+	margin: 0;
+	color: var(--aggr-color-danger);
+	font-weight: 600;
+}

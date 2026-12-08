@@ -147,7 +147,7 @@ final class Package_Screen implements Service {
 			),
 			'defaultCurrency' => Currency_Options::default_for( $priced ),
 			'goalLabels'      => Line_Item_Labels::goal_labels(),
-			'i18n'            => array(
+			'i18n'            => Targeting_Copy::strings() + array(
 				'newPackage'               => __( 'New package', 'aggressive-ads' ),
 				'editPackage'              => __( 'Edit package', 'aggressive-ads' ),
 				'edit'                     => __( 'Edit', 'aggressive-ads' ),
