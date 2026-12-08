@@ -1,0 +1,469 @@
+# P19 — Billing domain
+
+## Status
+
+- Phase: **P19 — Billing domain**; tracking: #263.
+- Roadmap state: `[ ]` — this document defines future work.
+- Owner: plugin maintainers.
+- Last audited: 2026-12-07, against master `9087ecf`.
+- Authoritative environments: the CI lanes in
+  [build and release](build-and-release.md); Stripe's test mode for provider
+  behaviour; real MySQL for ledger and lock evidence.
+
+This defines the phase contract. It does not claim any of it is built. The
+shared boundaries it must respect are in the
+[inventory and commerce contract](platform-inventory-commerce-contract.md).
+
+## Decisions taken before implementation
+
+The commerce contract requires these to be settled first. They were decided on
+2026-12-07 and are the scope this phase implements.
+
+| Question | Decision |
+|---|---|
+| When an advertiser pays | **Per-advertiser terms.** The default is *prepay*: an approved campaign does not go live until its invoice is paid. Staff may give an organization *invoice terms* (net N days): its campaigns go live on approval and are invoiced. A capability-gated, expiring override can release a held campaign under either. |
+| Tax and legal invoicing | **Stripe issues them.** The legal invoice, receipt and any tax calculation (Stripe Tax, if the publisher enables it in their Stripe account) are Stripe's. The plugin records amounts and references and never calls its own pages tax invoices or receipts. |
+| Currencies | **The campaign's own currency.** Each order bills in the currency snapshotted on its campaign. The ledger keeps balances per currency and never converts. Only currencies with a declared exponent (below) and Stripe support can be billed. |
+| Revenue recognition | **Not claimed.** The ledger records what was billed, collected, credited and refunded. It does not recognise revenue over a flight, and no screen says it does. |
+| Payment provider | **Stripe first, hosted only.** Stripe-hosted invoice pages collect payment. No card data, payment-method form or Stripe.js in the plugin. |
+
+## Outcome
+
+A publisher can sell a direct campaign and be paid for it inside the same
+workflow that approves it. An approved campaign produces an order and a Stripe
+invoice; the advertiser pays on Stripe's hosted page; the payment reaches the
+plugin through a signed webhook; and the campaign goes live when its terms
+allow, without delivery ever calling Stripe. Staff see what each advertiser
+owes and has paid, can credit or refund through Stripe, and can prove every
+balance from an immutable ledger.
+
+## Scope boundary
+
+This phase owns:
+
+- a commercial account per organization: billing terms, provider customer
+  reference;
+- an order per approved campaign: what was bought, at what amount, in what
+  currency, under which terms;
+- Stripe invoices, payments, credit notes and refunds as provider-correlated
+  records;
+- an immutable, balanced, per-currency ledger;
+- durable, signed, replay-safe webhook intake and reconciliation;
+- a local commercial-eligibility projection that the lifecycle reads before a
+  campaign goes live, with an expiring, audited override;
+- currency exponents, and correcting stored zero-decimal amounts; and
+- the staff and advertiser screens for the above.
+
+This phase does not own:
+
+- renewals, underdelivery and make-goods (P20, #264), which build on these
+  records;
+- proposals, quotes and insertion orders (#282);
+- sales and revenue dashboards (#283);
+- tax calculation, legal invoice numbering or receipts (Stripe's);
+- revenue recognition, accounting exports or general-ledger integration;
+- usage-based billing (CPM/CPC actuals) — an order bills the campaign's fixed
+  price; metered billing would be a later decision;
+- per-site Stripe accounts on a multisite network (one account per network;
+  see *Multisite*); and
+- any card, bank or payment-method handling inside the plugin.
+
+**Compatibility:** billing is off until a site configures Stripe and turns it on.
+While it is off, every campaign is commercially eligible and nothing in this
+phase changes behaviour. Campaigns already approved when billing is turned on
+are grandfathered (see *Migration*).
+
+## Entry criteria
+
+- The P0 regression baseline is green on master.
+- Campaign price and currency are snapshotted at package selection (#281 and
+  the package model): `_aggr_budget_cents`, `_aggr_currency`.
+- The lifecycle has one writer and clock guards (`Campaign_State_Machine`,
+  `Transition_Guards`), which this phase extends rather than bypasses.
+- **Currency exponents are fixed first** (see *Currency*): no amount may be
+  sent to Stripe until stored zero-decimal amounts are correct.
+- A Stripe account with test-mode keys is available to CI as secrets, and the
+  production keys can be supplied as `wp-config.php` constants.
+
+## Canonical model and ownership
+
+Every table is per site (`$wpdb->prefix`), created by `Installer` under the
+schema version that introduces it. Amounts are signed integers in the
+currency's **minor units** (see *Currency*), always beside an ISO 4217 code.
+
+### Commercial account — `aggr_commercial_accounts`
+
+One row per organization that has been billed or given terms.
+
+`org_id` (unique) · `terms` (`prepay` | `invoice`) · `net_days` (1–90, only
+with `invoice`) · `provider` (`stripe`) · `provider_customer` (Stripe customer
+id, nullable until first invoice) · `revision` · `updated_by` · timestamps.
+
+Writer: `Workflow\Commercial_Accounts`. Terms changes are audited and affect
+orders created afterwards only; an order snapshots its terms.
+
+### Order — `aggr_orders`
+
+What one approval sold. One open order per campaign; a campaign re-approved
+after rejection reuses its order if the amount and currency are unchanged.
+
+`id` · `org_id` · `campaign_id` (unique among non-void orders) · `currency` ·
+`amount_minor` · `terms` · `net_days` · `state` (`open` | `invoiced` | `paid` |
+`void`) · `created_by` · timestamps.
+
+Writer: `Workflow\Orders`, called from the approval transition's effects. The
+amount comes from the campaign's snapshot, never from the request.
+
+### Invoice — `aggr_invoices`
+
+A provider invoice for an order, and the advertiser's link to pay it.
+
+`id` · `order_id` · `provider_invoice` (unique) · `hosted_url` · `number`
+(Stripe's, for display) · `currency` · `amount_due_minor` ·
+`amount_paid_minor` · `due_at` · `state` (mirrors Stripe: `draft`, `open`,
+`paid`, `uncollectible`, `void`) · `provider_updated_at` · timestamps.
+
+Writer: `Workflow\Invoices` for creation; webhook processing for state. The
+plugin never edits an invoice's amount after Stripe finalises it.
+
+### Payment, credit and refund — `aggr_money_movements`
+
+One row per provider money movement: `kind` (`payment` | `credit_note` |
+`refund`) · `invoice_id` · `provider_ref` (charge, credit note or refund id;
+unique per kind) · `currency` · `amount_minor` · `state` · `occurred_at`.
+
+Writer: webhook processing only. Staff actions that create credits or refunds
+call Stripe and wait for the webhook; they do not write these rows directly.
+
+### Ledger — `aggr_ledger_entries`
+
+Immutable, double-entry, per currency.
+
+`id` · `transaction_id` · `account` · `org_id` · `currency` · `amount_minor`
+(signed) · `source_kind` · `source_ref` · `idempotency_key` · `created_at`.
+
+Accounts are a closed list: `receivable` (per organization), `billed` (the
+contra account for amounts invoiced), `cash_provider` (settled through Stripe),
+`credits_issued`, `refunds_paid` and `write_off`. Postings:
+
+| Event | Debit | Credit |
+|---|---|---|
+| Invoice finalised | `receivable` | `billed` |
+| Payment succeeded | `cash_provider` | `receivable` |
+| Credit note issued | `credits_issued` | `receivable` |
+| Refund succeeded | `refunds_paid` | `cash_provider` |
+| Marked uncollectible | `write_off` | `receivable` |
+
+`billed` keeps every transaction balanced without claiming revenue: it records
+that an amount was invoiced, not that it was earned. Writer: `Workflow\Ledger::post()`, the only code that
+inserts entries. No update or delete path exists; a correction is a new
+transaction that references the one it corrects.
+
+A balance (what an organization owes, per currency) is the sum of its
+`receivable` entries — a projection, rebuildable at any time.
+
+### Provider events — `aggr_provider_events`
+
+The durable inbox.
+
+`provider` · `event_id` (unique with provider) · `type` · `object_ref` ·
+`received_at` · `payload` (encrypted with the plugin's existing private-storage
+key) · `payload_hash` · `state` (`received` | `processed` | `ignored` |
+`failed`) · `attempts` · `last_error_code` · `processed_at`.
+
+Writer: the webhook route (insert) and the event worker (state).
+
+### Commercial eligibility — `aggr_commercial_eligibility`
+
+The projection the lifecycle reads. One row per campaign that has an order.
+
+`campaign_id` (unique) · `state` (`eligible` | `held`) · `basis` (`terms` |
+`paid` | `override` | `grandfathered` | `billing_off`) · `override_until` ·
+`override_by` · `override_reason` · `updated_at`.
+
+Writer: `Workflow\Commercial_Eligibility`, recomputed from the order, its
+invoice and any override whenever one of them changes. Rebuild path: recompute
+every row from orders, invoices and overrides; the result must be identical.
+
+## Currency
+
+`Money::format()` divides every amount by 100. That is wrong for zero-decimal
+currencies the package screen already offers (JPY, KRW): a ¥50,000 package is
+stored as 5,000,000 and shown as "JPY 50,000.00". Display is consistent, but
+Stripe reads JPY amounts in yen, so sending the stored value would charge 100
+times the price.
+
+This phase introduces `Core\Currency::exponent( string $code ): int`, a closed
+ISO 4217 table covering every code `Currency_Options::names()` offers, and:
+
+- `Money::format()` and every amount input use the exponent;
+- a migration rewrites stored package prices and campaign budgets in
+  zero-decimal currencies (`amount / 100`, exact; a remainder blocks the
+  migration and is reported for that object rather than rounded); and
+- the Stripe adapter refuses any currency Stripe does not support or whose
+  Stripe minor units differ from the table, by name.
+
+Billing cannot be enabled while that migration is incomplete.
+
+## Lifecycle and eligibility
+
+Approval is unchanged for a reviewer. When billing is on:
+
+1. **Approve** (`review → approved`) creates the order and, for `prepay`, a
+   Stripe invoice due on receipt; for `invoice`, one due in `net_days`.
+   Invoice creation is a failable effect: if Stripe cannot be reached, the
+   approval still succeeds, the order stays `open` and the invoice is retried
+   (see *Failure*). Approval never waits on Stripe longer than its request
+   timeout.
+2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on the clock edges that
+   put a campaign live (`approved → live`, `scheduled → live`). `settle()` and
+   the hourly sweep already attempt only edges whose guards pass, so a held
+   campaign stays `approved` or `scheduled` and nothing is audited as a refusal.
+3. A held campaign shows **Awaiting payment** to staff and the advertiser, with
+   the invoice's hosted link for the advertiser.
+4. The payment webhook makes the campaign eligible and settles it: if its start
+   date has arrived it goes live then, through `apply_system()`, without waiting
+   for the hourly sweep.
+
+Eligibility is checked when a campaign goes live, not on every fill. A live
+campaign whose override expires, or whose invoice-terms invoice becomes overdue,
+keeps serving; it is flagged to staff, who may pause it with the existing pause
+action. Stopping a live campaign automatically for money is a P20 decision.
+
+**Override:** `aggr_override_commercial_hold` may mark a held campaign eligible
+until a date (at most 30 days ahead) with a reason. It is audited, shown on the
+campaign and expires by itself; it does not create a payment or a ledger entry.
+
+## Invariants
+
+- Every ledger transaction balances per currency (sum of entries = 0); this is
+  checked inside `Ledger::post()` before insert and by a database-level sweep.
+- Ledger entries are never updated or deleted. The plugin has no code path that
+  does either, and uninstall is the only thing that drops the table.
+- Every provider-caused posting is idempotent on the provider's object id and
+  event type; replaying an event, or receiving two events for one object, posts
+  once.
+- An order's amount and currency come from the campaign's snapshot at approval
+  and never from client input.
+- Fill and delivery never call Stripe, never read a provider table and never
+  wait on billing. The only billing read on the go-live path is one
+  `aggr_commercial_eligibility` row by campaign id.
+- No card number, CVC, bank detail or payment-method token is received, stored
+  or logged. The plugin renders no payment form.
+- Tenant integrity: an advertiser reads only their own organization's orders,
+  invoices and balance; every read is scoped by `org_id` through `Ownership`.
+- A refund, credit note or write-off never removes the original invoice,
+  payment or ledger history.
+- Webhook signature, timestamp tolerance and event-id uniqueness are checked
+  before the event is stored; an unsigned or stale request stores nothing.
+
+WordPress tables carry no foreign keys. `Orders`, `Invoices` and `Ledger`
+verify their parents in the same transaction, and deletion tests prove that
+deleting a campaign or organization never deletes commercial rows (both are
+already soft-deleted in this plugin).
+
+## Provider integration (Stripe)
+
+- **Keys** are `wp-config.php` constants: `AGGR_STRIPE_SECRET_KEY`,
+  `AGGR_STRIPE_WEBHOOK_SECRET`. They are never stored in options, shown in
+  admin, logged or exported. Test-mode and live-mode keys are distinguished by
+  prefix; a live key on a site whose Settings say *test* refuses to run.
+- **Outbound calls** (create customer, create and finalise invoice, create
+  credit note, create refund, retrieve an object) go through one
+  `Billing\Stripe_Client` with a timeout, an idempotency key derived from the
+  local record, and no retries inside a request. Only workers and staff actions
+  call it.
+- **Webhook route:** `POST /aggr/v1/billing/stripe/events`, public by design and
+  listed in the authorization-surface inventory. It verifies `Stripe-Signature`
+  (HMAC-SHA256, five-minute tolerance), caps the body at 256 KiB, stores the
+  event and answers `200` before any processing. A duplicate event id answers
+  `200` and stores nothing.
+- **Processing** is a worker over `received` events, oldest first, bounded per
+  run. Stripe does not guarantee order, so a worker **retrieves the current
+  object** from Stripe before projecting it, and applies a state only if it is
+  newer than the local `provider_updated_at`. Events for objects the plugin did
+  not create are marked `ignored`.
+- **Reconciliation** runs daily: every invoice not `paid` or `void` is
+  retrieved and projected; a difference between Stripe and the local projection
+  is corrected through the same projection code and audited.
+
+## Workflows and API
+
+All routes are under `/aggr/v1/billing`, require a nonce for cookie
+authentication, are rate-limited per user, and answer non-enumerating `404` for
+missing and foreign-tenant objects.
+
+| Operation | Who | Notes |
+|---|---|---|
+| Set an organization's terms | `aggr_manage_billing` | Optimistic revision; audited; affects new orders only. |
+| See an organization's orders, invoices, balance | `aggr_manage_billing`; the organization's members (own only) | Advertisers see invoice number, amount, due date, state and the hosted link. Never the customer id, ledger rows or other organizations. |
+| Resend or reopen an invoice link | `aggr_manage_billing` | Calls Stripe; the email is Stripe's. |
+| Issue a credit note | `aggr_manage_billing` | Amount ≤ amount paid less previous credits; reason required; posts on webhook. |
+| Refund a payment | `aggr_manage_billing` | Amount ≤ refundable remainder; reason required; posts on webhook. |
+| Mark uncollectible | `aggr_manage_billing` | Through Stripe; posts a write-off on webhook. |
+| Override a hold | `aggr_override_commercial_hold` | Expiring, reasoned, audited. |
+| Reconcile now | `aggr_manage_billing` | Queues the reconciliation worker. |
+
+New capabilities `aggr_manage_billing` and `aggr_override_commercial_hold` are
+granted to administrators on install and upgrade, not to `aggr_reviewer`:
+approving a campaign does not entitle a reviewer to move money. Both appear in
+[roles and capabilities](roles-and-capabilities.md).
+
+## Screens
+
+- **Settings → Billing** (`aggr_manage_settings`): off/test/live, the default
+  terms for new organizations, and a read-only health panel (keys present,
+  webhook last received, reconciliation last run, events failed).
+- **Organizations**: terms and balance per organization; its invoices.
+- **Campaign review**: the order, its invoice state and link, *Awaiting
+  payment* when held, the override control for those who hold it.
+- **Billing** (staff): invoices and payments across organizations, filterable
+  by state and due date; credit, refund and write-off actions.
+- **Portal → Billing** (advertiser): the organization's invoices with *Pay*
+  links to Stripe's hosted page; the campaign screen says *Awaiting payment*
+  with the same link.
+
+No screen labels a plugin page an invoice or receipt; the invoice is Stripe's
+page, linked.
+
+## Migration and compatibility contract
+
+- **Schema:** five tables above plus the eligibility projection, under one new
+  `DB_VERSION`. Fresh install and real-version upgrade create them; multisite
+  creates them per site on activation and on new sites; site deletion drops them
+  with the site.
+- **Currency correction:** a batched, resumable migration over packages and
+  campaigns in zero-decimal currencies, cursor by id, idempotent (a marker per
+  object), audited per object, visible in Site Health while incomplete. A
+  remainder that is not divisible by 100 stops that object, not the batch.
+- **Grandfathering:** when billing is first enabled, every campaign already
+  `approved`, `scheduled`, `live` or `paused` gets eligibility `grandfathered`
+  and no order. Only approvals after enablement create orders.
+- **Turning billing off** leaves every commercial record intact and makes every
+  campaign eligible (`billing_off`); turning it on again restores the stored
+  states.
+- **Rollback:** a plugin rollback to a version without P19 leaves the tables in
+  place and unread; re-upgrading resumes them. The currency correction is not
+  reversed by rollback and is documented as a one-way data fix.
+
+## Security, privacy and abuse cases
+
+- **Forged or replayed webhooks:** signature, timestamp tolerance and event-id
+  uniqueness before storage; tests with a wrong secret, a stale timestamp, a
+  replayed id and a body edited after signing.
+- **Tenant crossing:** every advertiser read scoped by organization; tests
+  read another organization's invoice by id and through list filters.
+- **Price tampering:** order amount from the snapshot; a test posts an amount.
+- **Money-moving abuse:** credits and refunds bounded by what was paid,
+  reason-required, capability-gated, rate-limited and audited; tests at the
+  bound and one minor unit over it.
+- **Privacy:** Stripe receives the organization's name and its billing contact's
+  email, and nothing about visitors. The privacy policy text the plugin offers
+  publishers gains a billing paragraph. Encrypted event payloads are deleted
+  after 90 days; ledger and invoice rows are kept (financial records).
+- **Secrets and logs:** keys only as constants; audit and logs carry local ids
+  and Stripe object ids, never payloads, emails or amounts in error messages.
+- **Resource exhaustion:** webhook body cap, per-IP rate limit on the event
+  route, bounded worker batches.
+
+## Failure, recovery and rollback
+
+| Dependency fails | Behaviour |
+|---|---|
+| Stripe unreachable at approval | Approval succeeds; order `open`; invoice creation retried with backoff (5 min, 30 min, 2 h, then daily); staff see *Invoice not created yet*. Prepay campaigns stay held. |
+| Stripe unreachable for a staff credit or refund | Explicit error; nothing posted; the action can be retried. |
+| Webhook not delivered | Daily reconciliation retrieves open invoices and projects them. |
+| Event processing throws | Event `failed` with an error code; retried with backoff; after the last attempt it stays `failed` and is shown in the health panel with a *Retry* action. |
+| Ledger post would not balance | The transaction is refused, the event marked `failed`, an alarm raised; nothing partial is written. |
+| Fill during any outage | Unaffected: fill reads neither Stripe nor billing tables. |
+
+Ordering is durable-first: the event is stored before it is acknowledged; the
+projection and its ledger posting commit in one database transaction per
+event; eligibility is recomputed after commit.
+
+## Performance and scale contract
+
+- Expected cardinality: tens of organizations, hundreds to low thousands of
+  orders per year per site; events roughly 5× invoices.
+- Fill hot path: **zero** added queries.
+- Go-live transition: one indexed read of `aggr_commercial_eligibility`.
+- Webhook route: signature check plus one insert; p95 under 100 ms on CI
+  hardware.
+- Worker: at most 50 events per run, one Stripe retrieve each, under the
+  existing cron budget.
+- Indexes: `aggr_ledger_entries (org_id, currency, account)`,
+  `(transaction_id)`, unique `(idempotency_key)`; `aggr_provider_events` unique
+  `(provider, event_id)` and `(state, received_at)`; `aggr_invoices`
+  `(order_id)`, unique `(provider_invoice)`, `(state, due_at)`.
+- Large fixture: 5,000 orders, 25,000 ledger entries; balances and lists within
+  the screen query budgets.
+
+## Observability and operations
+
+Site Health: billing mode, keys present (yes/no only), last webhook received,
+failed events, last reconciliation, currency-migration progress, ledger balance
+check. Audit events for terms changes, overrides, credits, refunds,
+write-offs, reconciliation corrections and failures. The runbook gains: rotate
+Stripe keys and webhook secret, replay failed events, run reconciliation,
+recover from a webhook outage, and what turning billing off does. Never logged:
+payloads, keys, customer emails, hosted URLs.
+
+## Accessibility and internationalization
+
+New staff and portal screens follow [admin UI](admin-ui.md) and the portal
+design system; amounts are formatted with the currency exponent and the site's
+locale; invoice states use text, not colour alone; *Pay* opens Stripe's page in
+the same tab with a stated destination. Every new string is translatable, and
+the release checklist gains rows for the billing screens.
+
+## Required executable evidence
+
+- Pure tests: ledger posting rules, balance per currency, currency exponents,
+  eligibility state from (terms, invoice, override, mode).
+- Schema and index tests on real MySQL; fresh install, v1.5.0 → candidate
+  upgrade, multisite and new-site creation.
+- Currency migration: JPY/KRW packages and campaigns corrected exactly; a
+  non-divisible amount stops only its object; resumption after interruption.
+- Webhook: valid, wrong secret, stale, replayed, oversized, unknown object,
+  out-of-order (paid before finalised), duplicate payment events.
+- Stripe test mode in CI: approval → invoice → hosted payment (test card) →
+  webhook → campaign goes live; credit note; partial refund; uncollectible.
+- Idempotency and concurrency: two workers on one event, a staff refund racing
+  its webhook, approval retried while invoice creation is in flight.
+- Outages: Stripe unreachable at approval, during processing, and during a
+  staff refund — each with its stated behaviour.
+- Tenant isolation and capability tests for every route; the authorization
+  surface inventory includes the event route.
+- Proof that fill makes no billing query (query log assertion during a fill).
+- Browser and axe coverage for every new screen; keyboard paths for credit,
+  refund and override dialogs.
+- The complete P0 baseline, packaging and installed-artifact acceptance.
+
+## Documentation deliverables
+
+`domain-model.md`, `data-schema.md`, `rest-api.md`, `roles-and-capabilities.md`,
+`threat-model.md`, `administration.md`, `runbook.md`, `testing-strategy.md`,
+`campaign-workflow.md` (eligibility guard), the publisher privacy text, the
+release checklist, and `platform-implementation-progress.md`.
+
+## Exit criteria
+
+P19 may move to `[x]` only when:
+
+1. An approved campaign is invoiced, paid on Stripe's hosted page and goes live
+   from the webhook, end to end in Stripe test mode in CI.
+2. Prepay holds, invoice terms release, and overrides expire, as stated.
+3. The ledger is immutable, balanced per currency and replay-safe, proven by
+   tests and by the balance sweep.
+4. Zero-decimal currencies are billed at the right amount, and existing amounts
+   are corrected exactly.
+5. Fill is proven to make no billing or provider call.
+6. Every outage has its stated behaviour, proven.
+7. Tenant isolation, capabilities and webhook authenticity are proven.
+8. The P0 baseline, packaging and installed-artifact acceptance are green.
+9. Documentation describes the shipped scope, including what Stripe — not the
+   plugin — provides.
+
+## Exit evidence and decision
+
+Not started.
