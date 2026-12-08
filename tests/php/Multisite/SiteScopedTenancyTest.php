@@ -649,6 +649,8 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 					'line_items'           => ( new Line_Item_Repository( new Campaign_Repository() ) )->table_name(),
 					'creative_assets'      => ( new Creative_Asset_Repository() )->table_name(),
 					'creative_assignments' => ( new Creative_Assignment_Repository() )->table_name(),
+					'ledger_transactions'  => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->transactions_table(),
+					'ledger_entries'       => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->entries_table(),
 				);
 
 				$suppress = $wpdb->suppress_errors();
@@ -682,6 +684,8 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 			'line_items'           => $expected,
 			'creative_assets'      => $expected,
 			'creative_assignments' => $expected,
+			'ledger_transactions'  => $expected,
+			'ledger_entries'       => $expected,
 		);
 	}
 

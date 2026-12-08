@@ -479,6 +479,15 @@ final class Migration_Map {
 				$c->get( Minor_Unit_Migrator::class )->run();
 			},
 
+			/*
+			 * The commercial ledger (P19): two new tables, empty, and nothing
+			 * existing changes. A rollback leaves them unread; uninstall is
+			 * the only thing that drops them.
+			 */
+			37 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class )->install_tables();
+			},
+
 		);
 	}
 }

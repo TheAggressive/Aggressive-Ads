@@ -278,6 +278,19 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Ledger_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Ledger_Repository => new \Aggressive\Ads\Repository\Ledger_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Ledger::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Ledger => new \Aggressive\Ads\Workflow\Ledger(
+				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Repository\Minor_Unit_Repository::class,
 			static fn (): \Aggressive\Ads\Repository\Minor_Unit_Repository => new \Aggressive\Ads\Repository\Minor_Unit_Repository()
 		);
