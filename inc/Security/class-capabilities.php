@@ -46,6 +46,14 @@ final class Capabilities {
 	public const VIEW_REPORTS = 'aggr_view_reports';
 
 	/**
+	 * Change billing terms, and later issue invoices, credits and refunds.
+	 *
+	 * Administrators only, not reviewers: approving a campaign is a judgement
+	 * about an ad, and moving money is a different trust. P19.
+	 */
+	public const MANAGE_BILLING = 'aggr_manage_billing';
+
+	/**
 	 * Derived shell cap for the unified admin parent. Not granted on a role.
 	 */
 	public const ACCESS_STAFF = 'aggr_access_staff';
@@ -101,6 +109,7 @@ final class Capabilities {
 			self::VIEW_AUDIT_LOG,
 			self::MANAGE_SETTINGS,
 			self::VIEW_REPORTS,
+			self::MANAGE_BILLING,
 		);
 	}
 

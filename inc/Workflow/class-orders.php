@@ -1,0 +1,164 @@
+<?php
+/**
+ * An order for every campaign sold, recorded when it is approved.
+ *
+ * @package Aggressive\Ads
+ */
+
+declare(strict_types=1);
+
+namespace Aggressive\Ads\Workflow;
+
+use Aggressive\Ads\Audit\Audit_Event;
+use Aggressive\Ads\Core\Post_Statuses;
+use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Settings_Schema;
+use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Order_Repository;
+
+/**
+ * Records what an approval sold: the campaign's price, currency and terms.
+ *
+ * **After the approval, never in its way.** It listens to the transition's
+ * domain event rather than running as one of its effects, so an approval is
+ * never refused for a billing reason; a sale that cannot be recorded is
+ * audited and left for the billing screens.
+ *
+ * **The amount is the campaign's own snapshot** (`_aggr_budget_cents`, from the
+ * package when it was chosen), never anything a request supplied.
+ *
+ * **Off until billing is.** With the billing module off, approval records
+ * nothing, which is every site until P19 lets a publisher turn it on.
+ *
+ * Approving the same campaign again keeps its open order if the sale is
+ * unchanged, and voids and replaces it if the price or currency moved. An
+ * order already invoiced is never replaced here: changing what was billed is a
+ * provider action (credit note) and a P20 workflow.
+ */
+final class Orders implements Service {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Order_Repository    $orders    Order persistence.
+	 * @param Campaign_Repository $campaigns Campaign persistence.
+	 * @param Commercial_Accounts $accounts  Billing terms.
+	 * @param Settings            $settings  The billing switch.
+	 * @param Audit_Repository    $audit     Audit persistence.
+	 */
+	public function __construct(
+		private readonly Order_Repository $orders,
+		private readonly Campaign_Repository $campaigns,
+		private readonly Commercial_Accounts $accounts,
+		private readonly Settings $settings,
+		private readonly Audit_Repository $audit
+	) {
+	}
+
+	/** Listens for approvals. */
+	public function init(): void {
+		add_action( 'aggr_campaign_transitioned', array( $this, 'on_transition' ), 20, 3 );
+	}
+
+	/**
+	 * The transition listener.
+	 *
+	 * Optional arguments: the hook is also fired with only a campaign id, and
+	 * a listener that required more would fatal every such caller.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param string $from        Previous status.
+	 * @param string $to          New status.
+	 */
+	public function on_transition( int $campaign_id, string $from = '', string $to = '' ): void {
+		if ( Post_Statuses::APPROVED !== $to ) {
+			return;
+		}
+
+		$this->record_sale( $campaign_id );
+	}
+
+	/**
+	 * Records the sale an approval made, or keeps the one already recorded.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return int The open order's id, or 0 when nothing is billed.
+	 */
+	public function record_sale( int $campaign_id ): int {
+		if ( ! $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ) ) {
+			return 0;
+		}
+
+		$amount   = $this->campaigns->budget_cents( $campaign_id );
+		$currency = strtoupper( $this->campaigns->currency( $campaign_id ) );
+		$org_id   = $this->campaigns->org_id( $campaign_id );
+
+		// Nothing to bill: a free campaign, or one without a priced package.
+		if ( $amount <= 0 || 1 !== preg_match( '/^[A-Z]{3}$/', $currency ) || $org_id <= 0 ) {
+			return 0;
+		}
+
+		$open = $this->orders->open_for_campaign( $campaign_id );
+
+		if ( null !== $open ) {
+			if ( $open['amount_minor'] === $amount && $open['currency'] === $currency ) {
+				return $open['id'];
+			}
+
+			if ( Order_Repository::OPEN !== $open['state'] || ! $this->orders->void_open( $open['id'] ) ) {
+				$this->record( 'order.reapproved_after_billing', 'A campaign was approved again after it was invoiced; the order was left as billed.', $open['id'], $org_id, $campaign_id );
+
+				return $open['id'];
+			}
+
+			$this->record( 'order.voided', 'The sale changed on re-approval; the open order was voided and replaced.', $open['id'], $org_id, $campaign_id );
+		}
+
+		$terms = $this->accounts->terms_for( $org_id );
+		$id    = $this->orders->create(
+			array(
+				'org_id'       => $org_id,
+				'campaign_id'  => $campaign_id,
+				'currency'     => $currency,
+				'amount_minor' => $amount,
+				'terms'        => $terms['terms'],
+				'net_days'     => $terms['net_days'],
+				'created_by'   => get_current_user_id(),
+			)
+		);
+
+		if ( 0 === $id ) {
+			// A racing approval recorded it first.
+			return $this->orders->open_for_campaign( $campaign_id )['id'] ?? 0;
+		}
+
+		$this->record( 'order.created', 'Approval recorded a sale.', $id, $org_id, $campaign_id );
+
+		return $id;
+	}
+
+	/**
+	 * Audits an order event, without amounts.
+	 *
+	 * @param string $event       Event name.
+	 * @param string $message     Fixed summary.
+	 * @param int    $order_id    Order.
+	 * @param int    $org_id      Organization.
+	 * @param int    $campaign_id Campaign.
+	 */
+	private function record( string $event, string $message, int $order_id, int $org_id, int $campaign_id ): void {
+		$this->audit->insert(
+			new Audit_Event(
+				event: $event,
+				object_type: 'order',
+				object_id: $order_id,
+				org_id: $org_id,
+				message: $message,
+				context: array( 'campaign_id' => $campaign_id ),
+				actor_user_id: get_current_user_id()
+			)
+		);
+	}
+}

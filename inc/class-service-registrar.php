@@ -291,6 +291,36 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Commercial_Account_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Commercial_Account_Repository => new \Aggressive\Ads\Repository\Commercial_Account_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Order_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Order_Repository => new \Aggressive\Ads\Repository\Order_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Commercial_Accounts::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Commercial_Accounts => new \Aggressive\Ads\Workflow\Commercial_Accounts(
+				$c->get( \Aggressive\Ads\Repository\Commercial_Account_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Orders::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Orders => new \Aggressive\Ads\Workflow\Orders(
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Accounts::class ),
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Repository\Minor_Unit_Repository::class,
 			static fn (): \Aggressive\Ads\Repository\Minor_Unit_Repository => new \Aggressive\Ads\Repository\Minor_Unit_Repository()
 		);

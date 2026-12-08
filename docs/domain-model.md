@@ -460,6 +460,17 @@ idempotency key; the same key with different amounts is refused and audited.
 Tables and atomicity: [data schema](data-schema.md#commercial-ledger--schema-37-p19).
 Scope and the remaining billing model: [P19 definition](platform-p19-billing-domain.md).
 
+### Commercial accounts and orders
+
+An organization **prepays** unless staff holding `aggr_manage_billing` give it
+**invoice** terms of 1–90 days (`Workflow\Commercial_Accounts`, revision-guarded
+and audited). When the billing module is on, approving a campaign records an
+**order** (`Workflow\Orders`, listening to the transition's domain event so an
+approval is never refused for a billing reason): the campaign's own price and
+currency and the organization's terms at that moment. Approving again keeps an
+unchanged sale, voids and replaces a changed one, and never rewrites an order
+already invoiced. A free campaign is not billed.
+
 ## Money
 
 An integer in the currency's **minor unit** plus an ISO 4217 code. Never a float, never a formatted string. Nothing in Phase 1 charges anyone, but the fields exist now because retrofitting a currency onto data already stored as `19.99` is materially worse than carrying two unused columns.

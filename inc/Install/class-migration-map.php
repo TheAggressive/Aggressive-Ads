@@ -488,6 +488,15 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class )->install_tables();
 			},
 
+			/*
+			 * Commercial accounts and orders (P19): two new, empty tables.
+			 * Nothing writes an order until the billing module is on.
+			 */
+			38 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Commercial_Account_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class )->install_table();
+			},
+
 		);
 	}
 }

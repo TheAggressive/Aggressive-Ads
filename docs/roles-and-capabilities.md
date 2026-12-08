@@ -17,6 +17,7 @@ Declared once in `inc/Security/class-capabilities.php`, which is the source of t
 | `aggr_view_audit_log` | Read the audit log |
 | `aggr_manage_settings` | Change plugin settings (Settings screen under Advertising) |
 | `aggr_view_reports` | Read the Reports screen: fill rate, and why a slot stayed empty |
+| `aggr_manage_billing` | Change an organization's billing terms; later, invoices, credits and refunds (P19). Administrators only: reviewers approve ads, they do not move money |
 
 `aggr_access_staff` is **not** a primitive. It is derived at `user_has_cap` when the user holds any Advertising submenu capability, so the parent menu appears without a second install-time grant. It is never stored on a role.
 

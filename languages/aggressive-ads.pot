@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T07:33:32+00:00\n"
+"POT-Creation-Date: 2026-12-08T07:52:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -6213,6 +6213,24 @@ msgstr ""
 
 #: inc/Workflow/class-click-tracker-validation.php:80
 msgid "Enter a valid http or https tracking link without a username or password."
+msgstr ""
+
+#: inc/Workflow/class-commercial-accounts.php:78
+msgid "You do not have permission to change billing terms."
+msgstr ""
+
+#: inc/Workflow/class-commercial-accounts.php:82
+msgid "Organization not found."
+msgstr ""
+
+#. translators: %d: the longest invoice term in days, e.g. 90.
+#: inc/Workflow/class-commercial-accounts.php:90
+#, php-format
+msgid "Choose prepay, or invoice terms of 1 to %d days."
+msgstr ""
+
+#: inc/Workflow/class-commercial-accounts.php:101
+msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
 #: inc/Workflow/class-conversion-credential-manager.php:68
