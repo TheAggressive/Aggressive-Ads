@@ -460,6 +460,25 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Install\Image_Projection_Migrator::class )->start();
 			},
 
+			/*
+			 * Amounts in yen and won, in yen and won.
+			 *
+			 * Every amount was treated as cents, so a zero-decimal price was
+			 * stored at a hundred times its value; display divided it back, so
+			 * nothing looked wrong until a payment provider would have read
+			 * the stored integer (P19). Packages and campaigns priced in a
+			 * zero-decimal currency are divided by 100 from their kept
+			 * original, so an interrupted run cannot divide twice, and an
+			 * amount that does not divide exactly is left for a person.
+			 *
+			 * One-way: a rollback does not multiply them back. An older build
+			 * would show these amounts a hundred times too small, which is
+			 * visible and harmless, where the reverse is a charge.
+			 */
+			36 => static function () use ( $c ): void {
+				$c->get( Minor_Unit_Migrator::class )->run();
+			},
+
 		);
 	}
 }

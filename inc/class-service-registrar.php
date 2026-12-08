@@ -278,6 +278,20 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Minor_Unit_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Minor_Unit_Repository => new \Aggressive\Ads\Repository\Minor_Unit_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Install\Minor_Unit_Migrator::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Minor_Unit_Migrator => new \Aggressive\Ads\Install\Minor_Unit_Migrator(
+				$c->get( \Aggressive\Ads\Repository\Minor_Unit_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			Creative_Assignment_Migrator::class,
 			static fn ( Service_Container $c ): Creative_Assignment_Migrator => new Creative_Assignment_Migrator(
 				$c->get( Creative_Repository::class ),

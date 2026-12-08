@@ -12,6 +12,7 @@ namespace Aggressive\Ads\Tests\Upgrade;
 use Aggressive\Ads\Install\Image_Projection_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Install\Migration_Map;
+use Aggressive\Ads\Install\Schema;
 use Aggressive\Ads\Install\Upgrader;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -53,7 +54,8 @@ final class ImageProjectionUpgradeTest extends WP_UnitTestCase {
 			$this->assertSame( 34, Installer::stored_db_version() );
 			$this->assertFalse( ( new Image_Projection_Repository() )->available() );
 			Plugin::instance()->container()->get( Upgrader::class )->maybe_upgrade();
-			$this->assertSame( 35, Installer::stored_db_version() );
+			// Through every later step too, to the current schema.
+			$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
 			$this->assertTrue( ( new Image_Projection_Repository() )->available() );
 			$steps = Migration_Map::steps( Plugin::instance()->container() );
 			$steps[35]();

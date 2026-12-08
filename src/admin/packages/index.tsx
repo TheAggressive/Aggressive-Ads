@@ -41,6 +41,7 @@ import {
 	withLifetimeCap,
 } from './terms';
 import { TargetingDefaults } from './targeting';
+import { exponentFor, toAmount, toMinor } from './money';
 import './style.css';
 
 type Placement = {
@@ -73,6 +74,7 @@ type Bootstrap = {
 	view: View;
 	restPath: string;
 	currencies: Array< { label: string; value: string } >;
+	currencyExponents: Record< string, number >;
 	defaultCurrency: string;
 	goalLabels: Record< string, string >;
 	i18n: Record< string, string >;
@@ -82,6 +84,7 @@ const EMPTY: Bootstrap = {
 	view: { default_id: 0, placements: [], rows: [] },
 	restPath: '',
 	currencies: [],
+	currencyExponents: {},
 	defaultCurrency: '',
 	goalLabels: {},
 	i18n: {},
@@ -101,27 +104,17 @@ const BLANK: Package = {
 };
 
 /**
- * Cents as an editable decimal string.
+ * Each currency's decimal places, from the server, set once at boot.
  *
- * Money is stored and sent as an integer number of cents and only ever becomes
- * a decimal for display. Parsing "12.34" with floating point and multiplying by
- * 100 is how a price becomes 1233 cents, so the split happens on the string.
+ * Module state rather than a prop through every component, the way the
+ * screen's strings are: it is configuration for the whole page, and the
+ * same for every package on it.
  */
-function toAmount( cents: number ): string {
-	return ( Math.round( cents ) / 100 ).toFixed( 2 );
-}
+let exponents: Record< string, number > = {};
 
-function toCents( amount: string ): number {
-	const match = /^(-?)(\d*)(?:\.(\d{0,2}))?$/.exec( amount.trim() );
-
-	if ( ! match ) {
-		return Number.NaN;
-	}
-
-	const whole = Number( match[ 2 ] || '0' );
-	const part = Number( ( match[ 3 ] ?? '' ).padEnd( 2, '0' ) || '0' );
-
-	return ( '-' === match[ 1 ] ? -1 : 1 ) * ( whole * 100 + part );
+/** Decimal places of a currency's minor unit. */
+function decimalsOf( currency: string ): number {
+	return exponentFor( exponents, currency );
 }
 
 /** The body the REST route allowlists. */
@@ -135,7 +128,7 @@ function body(
 		placement_ids: draft.placement_ids,
 		duration_days: draft.duration_days,
 		custom_duration: draft.custom_duration,
-		price_cents: toCents( amount ),
+		price_cents: toMinor( amount, decimalsOf( draft.currency ) ),
 		currency: draft.currency,
 		is_active: draft.is_active,
 		is_default: draft.is_default,
@@ -354,7 +347,9 @@ function PackageForm( {
 	busy: boolean;
 } ): ReactElement {
 	const [ draft, setDraft ] = useState( value );
-	const [ amount, setAmount ] = useState( toAmount( value.price_cents ) );
+	const [ amount, setAmount ] = useState(
+		toAmount( value.price_cents, decimalsOf( value.currency ) )
+	);
 	const [ problem, setProblem ] = useState( '' );
 	const [ terms, setTerms ] = useState( () =>
 		readTerms( value.line_item_terms )
@@ -594,7 +589,7 @@ function PackageCard( {
 				<span className="aggr-package-card__currency">
 					{ row.currency }
 				</span>{ ' ' }
-				{ toAmount( row.price_cents ) }
+				{ toAmount( row.price_cents, decimalsOf( row.currency ) ) }
 			</p>
 
 			<p className="aggr-package-card__meta">
@@ -867,5 +862,6 @@ if ( root ) {
 	}
 
 	setStrings( data.i18n ?? {} );
+	exponents = data.currencyExponents ?? {};
 	createRoot( root ).render( <App data={ data } /> );
 }

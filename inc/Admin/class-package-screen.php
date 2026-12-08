@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Admin\Currency_Options;
+use Aggressive\Ads\Core\Currency;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\REST\Api;
 use Aggressive\Ads\Security\Capabilities;
@@ -139,15 +140,17 @@ final class Package_Screen implements Service {
 		$priced = $this->data->currencies_in_use();
 
 		$payload = array(
-			'view'            => $this->data->view(),
-			'restPath'        => '/' . Api::NAMESPACE . '/packages',
-			'currencies'      => Currency_Options::options(
+			'view'              => $this->data->view(),
+			'restPath'          => '/' . Api::NAMESPACE . '/packages',
+			'currencies'        => Currency_Options::options(
 				$priced,
 				__( 'Choose a currency', 'aggressive-ads' )
 			),
-			'defaultCurrency' => Currency_Options::default_for( $priced ),
-			'goalLabels'      => Line_Item_Labels::goal_labels(),
-			'i18n'            => Targeting_Copy::strings() + array(
+			'defaultCurrency'   => Currency_Options::default_for( $priced ),
+			// Prices are typed in the unit and stored in the minor unit; yen has none.
+			'currencyExponents' => Currency::exponents( array_keys( Currency_Options::names() ) ),
+			'goalLabels'        => Line_Item_Labels::goal_labels(),
+			'i18n'              => Targeting_Copy::strings() + array(
 				'newPackage'               => __( 'New package', 'aggressive-ads' ),
 				'editPackage'              => __( 'Edit package', 'aggressive-ads' ),
 				'edit'                     => __( 'Edit', 'aggressive-ads' ),
@@ -171,7 +174,7 @@ final class Package_Screen implements Service {
 				'customDurationHelp'       => __( 'Leave off to sell a fixed run length.', 'aggressive-ads' ),
 				'durationDays'             => __( 'Duration (days)', 'aggressive-ads' ),
 				'price'                    => __( 'Price', 'aggressive-ads' ),
-				'priceHelp'                => __( 'Stored as whole cents. Two decimal places.', 'aggressive-ads' ),
+				'priceHelp'                => __( 'In the currency itself: 450.00 for dollars or euros, 50000 for yen or won, which have no decimals.', 'aggressive-ads' ),
 				'currency'                 => __( 'Currency', 'aggressive-ads' ),
 				'active'                   => __( 'Active', 'aggressive-ads' ),
 				'activeHelp'               => __( 'Inactive packages are hidden from advertisers.', 'aggressive-ads' ),
