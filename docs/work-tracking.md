@@ -67,7 +67,7 @@ operations and documentation as applicable.
 |---|---:|---|
 | P17 Creative experience | #260 | Closed 2026-09-22. Four slices built. |
 | P18 Rich creative types | #262 | [Detailed contract](platform-p18-rich-creative-types.md); responsive images #374 and constrained static HTML5 #375; native video #377 is under qualification; tags #376 remain. Script/external modes retain browser/P27 gates. |
-| P19 Billing domain | #263 | Authoritative commercial model for later workflow/revenue work. |
+| P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (draft for review): per-advertiser prepay/invoice terms, Stripe-hosted invoices, immutable per-currency ledger, eligibility gate on go-live. |
 | P20 Publisher workflow | #264 | Blocked on P19 for renewals/make-goods with commercial meaning. |
 | P21 Organization RBAC | #265 | Replaces the one-org-per-user invariant. |
 | P22 Public API/service accounts | #266 | Blocked on P21 authorization semantics. |
@@ -93,7 +93,9 @@ publisher platform without duplicating P17–P34:
   [scheduled advertiser reports](scheduled-advertiser-reports.md));
 - #280 advertiser inventory storefront and requests (complete; reservations
   remain staff-managed, as described in the [storefront contract](advertiser-inventory-storefront.md));
-- #281 reusable campaign templates / sales-product presets;
+- #281 reusable campaign templates / sales-product presets (complete; package
+  presets, versioned delivery terms, goal and targeting — see the
+  [domain model](domain-model.md));
 - #282 proposal, quote and insertion-order workflow;
 - #283 publisher sales and revenue dashboard;
 - #284 deterministic renewal and sales intelligence;
@@ -104,12 +106,12 @@ publisher platform without duplicating P17–P34:
 
 ## Recommended execution order
 
-The near-term competitive work (#279 and #280) is complete. Issue numbers are
+The near-term competitive work (#279, #280 and #281) is complete. Issue numbers are
 identifiers, not priority. The remaining dependency order is:
 
 1. P18 rich creatives: #262.
 2. P19 billing/commercial domain: #263.
-3. Commercial product layer: #281 and #282.
+3. Commercial product layer: #282 (#281 is complete).
 4. P20 publisher workflow: #264.
 5. Sales operations: #283 and #284.
 6. P21 RBAC: #265.
