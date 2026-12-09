@@ -54,6 +54,14 @@ final class Capabilities {
 	public const MANAGE_BILLING = 'aggr_manage_billing';
 
 	/**
+	 * Release a campaign held for payment, until a date, with a reason.
+	 *
+	 * Separate from MANAGE_BILLING so a site can let someone vouch for an
+	 * advertiser without letting them change terms or refund money. P19.
+	 */
+	public const OVERRIDE_COMMERCIAL_HOLD = 'aggr_override_commercial_hold';
+
+	/**
 	 * Derived shell cap for the unified admin parent. Not granted on a role.
 	 */
 	public const ACCESS_STAFF = 'aggr_access_staff';
@@ -110,6 +118,7 @@ final class Capabilities {
 			self::MANAGE_SETTINGS,
 			self::VIEW_REPORTS,
 			self::MANAGE_BILLING,
+			self::OVERRIDE_COMMERCIAL_HOLD,
 		);
 	}
 

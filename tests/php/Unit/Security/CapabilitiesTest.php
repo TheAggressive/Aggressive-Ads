@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class CapabilitiesTest extends TestCase {
 
 	/**
-	 * The twelve primitives, by literal name.
+	 * The thirteen primitives, by literal name.
 	 *
 	 * Written out rather than derived, deliberately: this test exists to fail
 	 * when a capability is renamed, and deriving the expectation from the same
@@ -44,6 +44,7 @@ final class CapabilitiesTest extends TestCase {
 				'aggr_manage_settings',
 				'aggr_view_reports',
 				'aggr_manage_billing',
+				'aggr_override_commercial_hold',
 			),
 			Capabilities::primitives()
 		);
@@ -160,7 +161,7 @@ final class CapabilitiesTest extends TestCase {
 		$all = Capabilities::all();
 
 		$this->assertSame( $all, array_unique( $all ) );
-		$this->assertCount( 12 + ( 5 * 11 ), $all );
+		$this->assertCount( 13 + ( 5 * 11 ), $all );
 	}
 
 	/**

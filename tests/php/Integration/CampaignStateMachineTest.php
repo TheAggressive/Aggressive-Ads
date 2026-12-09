@@ -97,7 +97,8 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 	 * Builds a state machine with the given guard and effect stand-ins.
 	 *
 	 * The validator and the publisher land in later phases; injecting them is
-	 * how the ordering gets tested before they exist.
+	 * how the ordering gets tested before they exist. Commercial eligibility
+	 * passes unless a test says otherwise; billing has its own suite.
 	 *
 	 * @param array<string, callable> $guards  Guard overrides.
 	 * @param array<string, callable> $effects Effect handlers.
@@ -107,7 +108,7 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 		return new Campaign_State_Machine(
 			$this->campaigns,
 			$this->audit,
-			new Transition_Guards( $this->campaigns, $guards ),
+			new Transition_Guards( $this->campaigns, $guards + array( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->passing_guard() ) ),
 			$effects
 		);
 	}

@@ -161,6 +161,7 @@ final class Uninstaller {
 		( new \Aggressive\Ads\Repository\Ledger_Repository() )->drop_tables();
 		( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Order_Repository() )->drop_table();
+		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->drop_table();
 		( new Org_Access_Repository() )->drop_table();
 		( new Event_Repository() )->drop_table();
 		( new Rollup_Repository() )->drop_table();

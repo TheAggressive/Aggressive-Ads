@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T01:58:23+00:00\n"
+"POT-Creation-Date: 2026-12-09T02:07:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -5503,6 +5503,10 @@ msgstr ""
 msgid "Not found."
 msgstr ""
 
+#: inc/REST/class-commercial-overrides-controller.php:54
+msgid "When the release ends, as an ISO 8601 date and time."
+msgstr ""
+
 #: inc/REST/class-conversion-credentials-controller.php:118
 #: inc/Workflow/class-conversion-credential-manager.php:58
 #: inc/Workflow/class-conversion-credential-manager.php:132
@@ -6103,6 +6107,7 @@ msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:262
 #: inc/Workflow/class-campaign-state-machine.php:301
+#: inc/Workflow/class-commercial-overrides.php:76
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr ""
@@ -6231,6 +6236,28 @@ msgstr ""
 
 #: inc/Workflow/class-commercial-accounts.php:101
 msgid "These terms were changed by someone else. Reload to see them."
+msgstr ""
+
+#: inc/Workflow/class-commercial-eligibility.php:158
+msgid "This campaign is awaiting payment and will go live once it is paid."
+msgstr ""
+
+#: inc/Workflow/class-commercial-overrides.php:70
+msgid "You do not have permission to release a campaign awaiting payment."
+msgstr ""
+
+#: inc/Workflow/class-commercial-overrides.php:80
+msgid "Billing is off, so no campaign is held for payment."
+msgstr ""
+
+#: inc/Workflow/class-commercial-overrides.php:89
+msgid "This campaign is not awaiting payment."
+msgstr ""
+
+#. translators: 1: the longest override in days, e.g. 30. 2: the longest reason in characters, e.g. 500.
+#: inc/Workflow/class-commercial-overrides.php:99
+#, php-format
+msgid "Choose a date within the next %1$d days and give a reason of up to %2$d characters."
 msgstr ""
 
 #: inc/Workflow/class-conversion-credential-manager.php:68

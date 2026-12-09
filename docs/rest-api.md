@@ -32,6 +32,7 @@ Routes marked “planned” remain contracts for later phases. Every other row i
 | `GET` | `/campaigns/{id}/line-items` | `aggr_access_portal` + `read_aggr_campaign` | The campaign's delivery strategy. Creates the default row on first read. Omits `organization_id` and the timestamps |
 | `PATCH` | `/campaigns/{id}/line-items/{line_item_id}` | `aggr_submit_campaign` + `edit_aggr_campaign` | Whole-number fields reject decimal and exponent forms. `revision` is required. `budget_cents` is not accepted |
 | `POST` | `/campaigns/{id}/transitions` | varies by target | Body carries `to`; the state machine authorizes the specific edge |
+| `POST` | `/campaigns/{id}/commercial-override` | `aggr_override_commercial_hold` | Releases a campaign held for payment. Body: `until` (ISO 8601, at most 30 days ahead), `reason` (required, ≤ 500 characters). 409 when billing is off or the campaign is not held; 422 for a date or reason out of range. Settles the campaign at once and returns its standing and status (P19) |
 | `POST` | `/campaigns/{id}/link-check` | `aggr_submit_campaign` + `read_aggr_campaign` | Fetches the campaign's **stored** destination and reports `works`/`missing`/`private`/`broken`/`unreachable` with the status code. Takes no URL. Rate-limited. The plugin's only outbound fetch — see the SSRF section of `threat-model.md` |
 | `POST` | `/campaigns/{id}/creatives` | `aggr_upload_creative` | Multipart. Rate-limited |
 | `GET` | `/creatives/{id}/file` | `read_aggr_creative` | **Streams bytes. Never redirects** |

@@ -175,15 +175,27 @@ Writer: the webhook route (insert) and the event worker (state).
 
 ### Commercial eligibility — `aggr_commercial_eligibility`
 
-The projection the lifecycle reads. One row per campaign that has an order.
+The projection the lifecycle reads. One row per campaign that has an order,
+was grandfathered, or was given an override.
 
-`campaign_id` (unique) · `state` (`eligible` | `held`) · `basis` (`terms` |
-`paid` | `override` | `grandfathered` | `billing_off`) · `override_until` ·
-`override_by` · `override_reason` · `updated_at`.
+`campaign_id` (primary key) · `state` (`eligible` | `held`) · `basis` ·
+`override_until` · `override_by` · `override_reason` · `updated_at`.
 
-Writer: `Workflow\Commercial_Eligibility`, recomputed from the order, its
-invoice and any override whenever one of them changes. Rebuild path: recompute
-every row from orders, invoices and overrides; the result must be identical.
+**Stored versus effective.** The row stores what the order says:
+`invoice_terms` and `paid` are eligible, `awaiting_payment` (an unpaid prepay
+order) is held, `grandfathered` is eligible for good, and `unrecorded` (a
+priced campaign whose sale failed to record) is held. Anything that depends on
+the moment is decided when read (`Domain\Commercial_Standing::effective()`):
+`billing_off` releases everything without a query, an unexpired override
+releases a held row as `override`, and a campaign with no row is `not_billed`
+when it has no price and held as `unrecorded` when it has one. So an override
+expires by itself, and turning billing off and on restores the stored holds.
+
+Writer: `Workflow\Commercial_Eligibility`, recomputed from the order on
+approval and, in the invoice slice, on payment; `Workflow\Commercial_Overrides`
+writes only the override columns. A grandfathered row is never rewritten: the
+upsert's own SQL leaves it as it was. Rebuild path: recompute every row from
+orders and keep the override columns; the result must be identical.
 
 ## Currency
 
@@ -231,8 +243,16 @@ keeps serving; it is flagged to staff, who may pause it with the existing pause
 action. Stopping a live campaign automatically for money is a P20 decision.
 
 **Override:** `aggr_override_commercial_hold` may mark a held campaign eligible
-until a date (at most 30 days ahead) with a reason. It is audited, shown on the
-campaign and expires by itself; it does not create a payment or a ledger entry.
+until a date (at most 30 days ahead) with a reason of up to 500 characters. It
+is audited (`billing.hold_overridden`), shown on the campaign and expires by
+itself; it does not create a payment or a ledger entry, and it does not change
+the stored standing. Only an `approved` or `scheduled` campaign can be given
+one: a live campaign is not stopped for money, so there is nothing to release.
+Giving another replaces it, which is how one is shortened. Granting it settles
+the campaign at once (`POST /campaigns/{id}/commercial-override`).
+
+**Re-approval.** A grandfathered campaign approved again records no order: it
+was sold before billing, and re-approving it is not a new sale.
 
 ## Invariants
 
@@ -336,9 +356,11 @@ page, linked.
   campaigns in zero-decimal currencies, cursor by id, idempotent (a marker per
   object), audited per object, visible in Site Health while incomplete. A
   remainder that is not divisible by 100 stops that object, not the batch.
-- **Grandfathering:** when billing is first enabled, every campaign already
-  `approved`, `scheduled`, `live` or `paused` gets eligibility `grandfathered`
-  and no order. Only approvals after enablement create orders.
+- **Grandfathering:** whenever billing is switched on, every campaign already
+  `approved`, `scheduled`, `live` or `paused` that has no row gets eligibility
+  `grandfathered` and no order, in one `INSERT … SELECT`. It listens to the
+  settings option itself, so it runs for any writer of the switch, not only
+  the settings screen. Only approvals after enablement create orders.
 - **Turning billing off** leaves every commercial record intact and makes every
   campaign eligible (`billing_off`); turning it on again restores the stored
   states.

@@ -21,6 +21,7 @@ use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Clock;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Transition_Guards;
 use WP_UnitTestCase;
 
@@ -403,7 +404,13 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		$machine = new Campaign_State_Machine(
 			$this->campaigns,
 			new Audit_Repository(),
-			new Transition_Guards( $this->campaigns, array( Transition_Table::GUARD_APPROVABLE => static fn (): bool => true ) ),
+			new Transition_Guards(
+				$this->campaigns,
+				array(
+					Transition_Table::GUARD_APPROVABLE => static fn (): bool => true,
+					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => Plugin::instance()->container()->get( Commercial_Eligibility::class )->as_guard(),
+				)
+			),
 			array( Transition_Table::EFFECT_PUBLISH => static fn (): bool => true )
 		);
 

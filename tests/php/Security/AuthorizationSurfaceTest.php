@@ -63,6 +63,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/acting-as',
 			'POST /aggr/v1/campaigns',
 			'POST /aggr/v1/campaigns/for-advertiser',
+			'POST /aggr/v1/campaigns/(?P<id>\d+)/commercial-override',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/copy',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/creatives',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/link-check',

@@ -29,7 +29,7 @@ final class Roles {
 	 * Bumped whenever the capability matrix below changes, so an update
 	 * re-applies roles on sites that were installed under the old matrix.
 	 */
-	public const VERSION = 5;
+	public const VERSION = 6;
 
 	/**
 	 * The role capability matrix.

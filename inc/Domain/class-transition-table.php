@@ -79,6 +79,15 @@ final class Transition_Table {
 	 */
 	public const GUARD_ENDED = 'ended';
 
+	/**
+	 * Billing does not hold the campaign: paid, on invoice terms, released by
+	 * an override, grandfathered, unpriced, or billing is off. P19.
+	 *
+	 * Listed after GUARD_STARTED on the edges that carry it, so a campaign
+	 * whose start is still ahead never reaches the eligibility read.
+	 */
+	public const GUARD_COMMERCIALLY_ELIGIBLE = 'commercially_eligible';
+
 	public const EFFECT_STAMP_SUBMITTED    = 'stamp_submitted';
 	public const EFFECT_CLAIM_REVIEWER     = 'claim_reviewer';
 	public const EFFECT_RELEASE_REVIEWER   = 'release_reviewer';
@@ -261,14 +270,14 @@ final class Transition_Table {
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::SCHEDULED,
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::LIVE,
@@ -447,6 +456,7 @@ final class Transition_Table {
 			self::GUARD_STARTED,
 			self::GUARD_NOT_STARTED,
 			self::GUARD_ENDED,
+			self::GUARD_COMMERCIALLY_ELIGIBLE,
 		);
 	}
 

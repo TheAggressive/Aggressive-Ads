@@ -640,19 +640,20 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 				global $wpdb;
 
 				$tables = array(
-					'audit'                => ( new Audit_Repository() )->table_name(),
-					'org_access'           => ( new Org_Access_Repository() )->table_name(),
-					'events'               => ( new Event_Repository() )->table_name(),
-					'rollups'              => ( new Rollup_Repository() )->table_name(),
-					'report_buckets'       => ( new Report_Bucket_Repository() )->table_name(),
-					'report_subscriptions' => ( new \Aggressive\Ads\Repository\Report_Subscription_Repository() )->table_name(),
-					'line_items'           => ( new Line_Item_Repository( new Campaign_Repository() ) )->table_name(),
-					'creative_assets'      => ( new Creative_Asset_Repository() )->table_name(),
-					'creative_assignments' => ( new Creative_Assignment_Repository() )->table_name(),
-					'ledger_transactions'  => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->transactions_table(),
-					'ledger_entries'       => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->entries_table(),
-					'commercial_accounts'  => ( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->table_name(),
-					'orders'               => ( new \Aggressive\Ads\Repository\Order_Repository() )->table_name(),
+					'audit'                  => ( new Audit_Repository() )->table_name(),
+					'org_access'             => ( new Org_Access_Repository() )->table_name(),
+					'events'                 => ( new Event_Repository() )->table_name(),
+					'rollups'                => ( new Rollup_Repository() )->table_name(),
+					'report_buckets'         => ( new Report_Bucket_Repository() )->table_name(),
+					'report_subscriptions'   => ( new \Aggressive\Ads\Repository\Report_Subscription_Repository() )->table_name(),
+					'line_items'             => ( new Line_Item_Repository( new Campaign_Repository() ) )->table_name(),
+					'creative_assets'        => ( new Creative_Asset_Repository() )->table_name(),
+					'creative_assignments'   => ( new Creative_Assignment_Repository() )->table_name(),
+					'ledger_transactions'    => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->transactions_table(),
+					'ledger_entries'         => ( new \Aggressive\Ads\Repository\Ledger_Repository() )->entries_table(),
+					'commercial_accounts'    => ( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->table_name(),
+					'orders'                 => ( new \Aggressive\Ads\Repository\Order_Repository() )->table_name(),
+					'commercial_eligibility' => ( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->table_name(),
 				);
 
 				$suppress = $wpdb->suppress_errors();
@@ -677,19 +678,20 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 	 */
 	private function all_tables( bool $expected ): array {
 		return array(
-			'audit'                => $expected,
-			'org_access'           => $expected,
-			'events'               => $expected,
-			'rollups'              => $expected,
-			'report_buckets'       => $expected,
-			'report_subscriptions' => $expected,
-			'line_items'           => $expected,
-			'creative_assets'      => $expected,
-			'creative_assignments' => $expected,
-			'ledger_transactions'  => $expected,
-			'ledger_entries'       => $expected,
-			'commercial_accounts'  => $expected,
-			'orders'               => $expected,
+			'audit'                  => $expected,
+			'org_access'             => $expected,
+			'events'                 => $expected,
+			'rollups'                => $expected,
+			'report_buckets'         => $expected,
+			'report_subscriptions'   => $expected,
+			'line_items'             => $expected,
+			'creative_assets'        => $expected,
+			'creative_assignments'   => $expected,
+			'ledger_transactions'    => $expected,
+			'ledger_entries'         => $expected,
+			'commercial_accounts'    => $expected,
+			'orders'                 => $expected,
+			'commercial_eligibility' => $expected,
 		);
 	}
 

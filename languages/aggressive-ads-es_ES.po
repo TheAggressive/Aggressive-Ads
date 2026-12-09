@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-08T07:52:35+00:00\n"
+"POT-Creation-Date: 2026-12-09T02:07:08+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6301,6 +6301,10 @@ msgstr "No se encontró a ese anunciante."
 msgid "Not found."
 msgstr "No encontrado."
 
+#: inc/REST/class-commercial-overrides-controller.php:54
+msgid "When the release ends, as an ISO 8601 date and time."
+msgstr ""
+
 #: inc/REST/class-conversion-credentials-controller.php:118
 #: inc/Workflow/class-conversion-credential-manager.php:58
 #: inc/Workflow/class-conversion-credential-manager.php:132
@@ -7053,6 +7057,7 @@ msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:262
 #: inc/Workflow/class-campaign-state-machine.php:301
+#: inc/Workflow/class-commercial-overrides.php:76
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Campaña no encontrada."
@@ -7217,6 +7222,34 @@ msgstr ""
 
 #: inc/Workflow/class-commercial-accounts.php:101
 msgid "These terms were changed by someone else. Reload to see them."
+msgstr ""
+
+#: inc/Workflow/class-commercial-eligibility.php:158
+#, fuzzy
+msgid "This campaign is awaiting payment and will go live once it is paid."
+msgstr ""
+"Esta campaña ha sido aprobada y se publicará en sus fechas programadas."
+
+#: inc/Workflow/class-commercial-overrides.php:70
+#, fuzzy
+msgid "You do not have permission to release a campaign awaiting payment."
+msgstr "No tiene permiso para crear una campaña."
+
+#: inc/Workflow/class-commercial-overrides.php:80
+msgid "Billing is off, so no campaign is held for payment."
+msgstr ""
+
+#: inc/Workflow/class-commercial-overrides.php:89
+#, fuzzy
+msgid "This campaign is not awaiting payment."
+msgstr "Esta campaña no tiene ninguna solicitud pendiente."
+
+#. translators: 1: the longest override in days, e.g. 30. 2: the longest reason in characters, e.g. 500.
+#: inc/Workflow/class-commercial-overrides.php:99
+#, php-format
+msgid ""
+"Choose a date within the next %1$d days and give a reason of up to %2$d "
+"characters."
 msgstr ""
 
 #: inc/Workflow/class-conversion-credential-manager.php:68

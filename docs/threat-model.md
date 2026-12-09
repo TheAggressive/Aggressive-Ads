@@ -32,6 +32,7 @@ Each of these gets a named test in `tests/php/Security/`.
 | 12 | Organization access row IDs | Approve, deny, or revoke another tenant's pending access |
 | 13 | `POST /wp-json/…/campaigns/{id}/copy` | Copy another org's campaign |
 | 14 | Dashboard / campaign metrics | Read another org's impression or click totals |
+| 15 | `POST /wp-json/…/campaigns/{id}/commercial-override` | An advertiser releasing their own unpaid campaign to run without paying. The route and the workflow both require `aggr_override_commercial_hold`, which only administrators hold; every release is reasoned, audited and expires within 30 days |
 
 ### The mitigations
 
