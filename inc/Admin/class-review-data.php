@@ -706,7 +706,7 @@ final class Review_Data {
 			Post_Statuses::APPROVED  => __( 'Approve and publish', 'aggressive-ads' ),
 			Post_Statuses::DRAFT     => __( 'Reopen as a draft', 'aggressive-ads' ),
 			Post_Statuses::PAUSED    => __( 'Pause campaign', 'aggressive-ads' ),
-			Post_Statuses::LIVE      => __( 'Resume campaign', 'aggressive-ads' ),
+			Post_Statuses::SCHEDULED => __( 'Resume campaign', 'aggressive-ads' ),
 			Post_Statuses::CANCELLED => __( 'Cancel campaign', 'aggressive-ads' ),
 			default                  => Review_Format::status( $to ),
 		};

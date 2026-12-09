@@ -51,6 +51,7 @@ final class LineItemRulesTest extends TestCase {
 			'live->paused',
 			'live->completed',
 			'live->cancelled',
+			'paused->scheduled',
 			'paused->live',
 			'paused->completed',
 			'paused->cancelled',

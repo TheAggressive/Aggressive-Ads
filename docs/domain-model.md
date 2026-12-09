@@ -473,10 +473,11 @@ already invoiced. A free campaign is not billed.
 
 ### Commercial eligibility
 
-`GUARD_COMMERCIALLY_ELIGIBLE` sits on every edge into live: the clock edges
-(`approved → live`, `scheduled → live`, after `GUARD_STARTED`) and staff
-resuming (`paused → live`), so pausing and resuming cannot stand in for an
-override. An unpaid prepay campaign therefore stays `approved` or `scheduled`,
+`GUARD_COMMERCIALLY_ELIGIBLE` sits on both edges into live (`approved → live`,
+`scheduled → live`, after `GUARD_STARTED`). Only the clock puts a campaign
+live: resuming returns a paused campaign to `scheduled`, so pausing and
+resuming cannot stand in for an override. An unpaid prepay campaign therefore
+stays `approved` or `scheduled`,
 without a refusal being audited, until it is paid or released by an expiring
 override (`aggr_override_commercial_hold`). Invoice terms, a free campaign, a campaign
 sold before billing was switched on (grandfathered) and billing being off all

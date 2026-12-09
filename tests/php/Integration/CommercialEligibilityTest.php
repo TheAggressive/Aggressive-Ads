@@ -395,16 +395,29 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		wp_set_current_user( $reviewer );
 
 		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::PAUSED ) );
-		$resumed = $this->machine()->apply( $campaign, Post_Statuses::LIVE );
 
-		$this->assertInstanceOf( WP_Error::class, $resumed, 'Pause and resume released an unpaid campaign without an override.' );
-		$this->assertSame( 'aggr_commercially_held', $resumed->get_error_code() );
-		$this->assertSame( Post_Statuses::PAUSED, $this->campaigns->status( $campaign ) );
+		// Its start date arrives while it is paused; resuming hands it to the
+		// clock, which still holds it for payment.
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, time() - HOUR_IN_SECONDS );
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::SCHEDULED ) );
+		$this->assertSame( Post_Statuses::SCHEDULED, $this->campaigns->status( $campaign ), 'Pause and resume released an unpaid campaign without an override.' );
 
-		// An administrator's override is what lets it resume.
-		$this->assertIsArray( $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS ) );
-		wp_set_current_user( $reviewer );
-		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::LIVE ) );
+		// An administrator's override is what lets it go live.
+		$this->assertSame( Post_Statuses::LIVE, $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS )['status'] );
+	}
+
+	public function test_a_paused_campaign_can_be_released_before_it_is_resumed(): void {
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$this->approve( $campaign );
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::PAUSED ) );
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, time() - HOUR_IN_SECONDS );
+
+		// The override does not resume it: pausing was somebody's decision.
+		$this->assertSame( Post_Statuses::PAUSED, $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS )['status'] );
+
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::SCHEDULED ) );
+		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign ) );
 	}
 
 	public function test_the_route_is_capability_gated_and_thin(): void {

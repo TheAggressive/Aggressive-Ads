@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-09T03:29:30+00:00\n"
+"POT-Creation-Date: 2026-12-09T23:26:18+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5156,8 +5156,8 @@ msgid "Started running"
 msgstr "Läuft"
 
 #: inc/Portal/class-campaign-history-view-data.php:150
-msgid "Running again"
-msgstr "Läuft erneut"
+msgid "Resumed"
+msgstr "Fortgesetzt"
 
 #: inc/Portal/class-campaign-history-view-data.php:153
 msgid "An ad was uploaded"
@@ -6960,19 +6960,19 @@ msgstr "Pausieren oder abbrechen"
 msgid "Pause this campaign"
 msgstr "Diese Kampagne pausieren"
 
-#: inc/Workflow/class-campaign-action-requests.php:292
+#: inc/Workflow/class-campaign-action-requests.php:295
 msgid "Restart this campaign"
 msgstr "Diese Kampagne neu starten"
 
-#: inc/Workflow/class-campaign-action-requests.php:294
+#: inc/Workflow/class-campaign-action-requests.php:297
 msgid "Cancel this campaign"
 msgstr "Diese Kampagne stornieren"
 
-#: inc/Workflow/class-campaign-action-requests.php:296
+#: inc/Workflow/class-campaign-action-requests.php:299
 msgid "End this campaign now"
 msgstr "Diese Kampagne jetzt beenden"
 
-#: inc/Workflow/class-campaign-action-requests.php:311
+#: inc/Workflow/class-campaign-action-requests.php:314
 #: inc/Workflow/class-campaign-change-manager.php:673
 msgid "You do not have permission to change that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu ändern."
@@ -7160,7 +7160,7 @@ msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:262
 #: inc/Workflow/class-campaign-state-machine.php:301
-#: inc/Workflow/class-commercial-overrides.php:77
+#: inc/Workflow/class-commercial-overrides.php:78
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Kampagne nicht gefunden."
@@ -7337,22 +7337,22 @@ msgstr ""
 "Diese Kampagne wurde genehmigt und wird an den geplanten Terminen "
 "ausgeliefert."
 
-#: inc/Workflow/class-commercial-overrides.php:71
+#: inc/Workflow/class-commercial-overrides.php:72
 #, fuzzy
 msgid "You do not have permission to release a campaign awaiting payment."
 msgstr "Sie haben keine Berechtigung, eine Kampagne zu erstellen."
 
-#: inc/Workflow/class-commercial-overrides.php:81
+#: inc/Workflow/class-commercial-overrides.php:82
 msgid "Billing is off, so no campaign is held for payment."
 msgstr ""
 
-#: inc/Workflow/class-commercial-overrides.php:91
+#: inc/Workflow/class-commercial-overrides.php:92
 #, fuzzy
 msgid "This campaign is not awaiting payment."
 msgstr "Diese Kampagne hat keine ausstehende Anfrage."
 
 #. translators: 1: the longest override in days, e.g. 30. 2: the longest reason in characters, e.g. 500.
-#: inc/Workflow/class-commercial-overrides.php:101
+#: inc/Workflow/class-commercial-overrides.php:102
 #, php-format
 msgid ""
 "Choose a date within the next %1$d days and give a reason of up to %2$d "
@@ -11116,6 +11116,9 @@ msgstr "Rotieren"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "Banner"
+
+#~ msgid "Running again"
+#~ msgstr "Läuft erneut"
 
 #~ msgid "Stored as whole cents. Two decimal places."
 #~ msgstr "Gespeichert als ganze Cent. Zwei Nachkommastellen."

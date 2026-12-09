@@ -83,10 +83,11 @@ final class Transition_Table {
 	 * Billing does not hold the campaign: paid, on invoice terms, released by
 	 * an override, grandfathered, unpriced, or billing is off. P19.
 	 *
-	 * On every edge into live: the two clock edges, after GUARD_STARTED so a
-	 * campaign whose start is still ahead never reaches the eligibility read,
-	 * and staff resuming a paused campaign, so pause and resume cannot stand
-	 * in for an override.
+	 * On both clock edges into live, after GUARD_STARTED so a campaign whose
+	 * start is still ahead never reaches the eligibility read. Those are the
+	 * only edges into live — resuming returns a campaign to the clock rather
+	 * than putting it live — so nothing a person does can release a held
+	 * campaign except an override.
 	 */
 	public const GUARD_COMMERCIALLY_ELIGIBLE = 'commercially_eligible';
 
@@ -306,15 +307,23 @@ final class Transition_Table {
 				array(),
 				array( self::EFFECT_SUPPRESS )
 			),
-			// Resuming is a way into live, so it answers to billing like the
-			// clock edges do: pausing a campaign held for payment and resuming
-			// it must not release it without an override.
+
+			/*
+			 * Resuming hands the campaign back to the clock.
+			 *
+			 * It lands in scheduled and apply() settles it at once, so one
+			 * whose start date has arrived goes live in the same request, and
+			 * one paused before its start waits for it. A resume straight to
+			 * live skipped GUARD_STARTED, putting a campaign on the site
+			 * before its dates, and was a second way into live that billing
+			 * had to guard. Now only the clock puts a campaign live.
+			 */
 			new Campaign_Transition(
 				Post_Statuses::PAUSED,
-				Post_Statuses::LIVE,
+				Post_Statuses::SCHEDULED,
 				array( self::ACTOR_STAFF ),
 				array( Capabilities::REVIEW_CAMPAIGNS ),
-				array( self::GUARD_COMMERCIALLY_ELIGIBLE ),
+				array(),
 				array( self::EFFECT_RESUME )
 			),
 

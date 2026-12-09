@@ -269,7 +269,7 @@ final class Campaign_Action_Requests {
 			return self::request_label( $targets[0] );
 		}
 
-		$restart = in_array( Post_Statuses::LIVE, $targets, true );
+		$restart = array() !== array_intersect( array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ), $targets );
 		$cancel  = in_array( Post_Statuses::CANCELLED, $targets, true );
 
 		if ( $restart && $cancel ) {
@@ -288,6 +288,9 @@ final class Campaign_Action_Requests {
 		switch ( $status ) {
 			case Post_Statuses::PAUSED:
 				return __( 'Pause this campaign', 'aggressive-ads' );
+			// Resuming targets scheduled; a request stored before that
+			// change names live, and still means the same thing.
+			case Post_Statuses::SCHEDULED:
 			case Post_Statuses::LIVE:
 				return __( 'Restart this campaign', 'aggressive-ads' );
 			case Post_Statuses::CANCELLED:

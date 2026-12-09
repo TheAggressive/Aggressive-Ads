@@ -157,7 +157,7 @@ final class CampaignRequestScreenTest extends WP_UnitTestCase {
 			Campaign_Action_Requests::prompt_label(
 				array(
 					array(
-						'action' => Post_Statuses::LIVE,
+						'action' => Post_Statuses::SCHEDULED,
 						'label'  => 'Restart this campaign',
 					),
 					array(

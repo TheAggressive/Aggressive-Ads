@@ -48,8 +48,10 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 | `aggr_live` | `aggr_paused` | staff | `aggr_review_campaigns` | — |
 | `aggr_live` | `aggr_cancelled` | staff | `aggr_review_campaigns` | Busts fill cache |
 | `aggr_live` | `aggr_complete` | **system** | — | `now > end_ts` |
-| `aggr_paused` | `aggr_live` | staff | `aggr_review_campaigns` | Busts fill cache |
+| `aggr_paused` | `aggr_scheduled` | staff | `aggr_review_campaigns` | Resume. Busts fill cache; `apply()` then settles it, so a started campaign goes live at once |
 | `aggr_paused` | `aggr_cancelled` | staff | `aggr_review_campaigns` | — |
+
+**Only the clock puts a campaign live.** Every edge into `aggr_live` is a system edge guarded by the start date and, with billing on, by commercial eligibility. Resuming returns a paused campaign to `aggr_scheduled` and lets the clock decide: one paused before its start date waits for it, and one already started goes live in the same request. Resume used to go straight to `aggr_live`, which skipped the start date and was a second way into live for billing to guard. `TransitionTableTest::test_only_the_clock_puts_a_campaign_live` pins this.
 
 `aggr_complete` and `aggr_cancelled` have no outgoing edges. A completed campaign is duplicated into a new draft, never reopened — renew and duplicate are the same copy operation, not a transition. Nothing re-enters `aggr_draft` except a staff reopen from `aggr_rejected`. An advertiser who wants to change a submitted campaign either withdraws it (only while unclaimed) or waits for changes to be requested.
 
@@ -227,12 +229,12 @@ This is cheap defence against another plugin's bulk-edit, a WP-CLI script, or a 
 
 Delivery serves only `aggr_live`, so the status has to be written, and two paths write it. Both walk the same `Campaign_State_Machine::settle()`, so there is exactly one implementation of "this campaign is now live":
 
-- **A person's transition settles at once.** `apply()` settles the campaign after every successful transition. Approving a campaign whose start date has arrived puts it live in the same request, and its fill cache is busted by that transition, so "Approve and publish" shows on the site straight away. One starting later becomes `aggr_scheduled`; one whose whole window has passed ends `aggr_complete`.
+- **A person's transition settles at once.** `apply()` settles the campaign after every successful transition. Approving a campaign whose start date has arrived puts it live in the same request, and its fill cache is busted by that transition, so "Approve and publish" shows on the site straight away. One starting later becomes `aggr_scheduled`; one whose whole window has passed ends `aggr_complete`. Resuming works the same way from `aggr_scheduled`, and the advertiser gets one notice for the whole move.
 - **The hourly `aggr_reconcile_campaigns` sweep** moves the rest as their dates arrive: scheduled to live, live to complete. WP-Cron runs on site traffic, so a quiet site can lag past the hour; a real system cron removes that.
 
 `settle()` only attempts an edge whose guards already pass. A campaign that is not due yet is the normal case, not a refusal, and is not audited as one.
 
-**Held for payment (P19).** With billing on, every edge into `aggr_live` carries `GUARD_COMMERCIALLY_ELIGIBLE`: both clock edges, and staff resuming a paused campaign, so pause and resume cannot release a held campaign without an administrator's override. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
+**Held for payment (P19).** With billing on, both edges into `aggr_live` carry `GUARD_COMMERCIALLY_ELIGIBLE`. They are the only ways into live, so pausing and resuming a held campaign returns it to `aggr_scheduled`, still held, and only payment or an administrator's override releases it. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
 
 ## Validation
 

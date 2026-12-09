@@ -147,7 +147,7 @@ final class Campaign_History_View_Data {
 			Advertiser_Events::SCHEDULED     => __( 'Scheduled to start', 'aggressive-ads' ),
 			Advertiser_Events::LIVE          => __( 'Started running', 'aggressive-ads' ),
 			Advertiser_Events::PAUSED        => __( 'Paused', 'aggressive-ads' ),
-			Advertiser_Events::RESUMED       => __( 'Running again', 'aggressive-ads' ),
+			Advertiser_Events::RESUMED       => __( 'Resumed', 'aggressive-ads' ),
 			Advertiser_Events::COMPLETE      => __( 'Finished', 'aggressive-ads' ),
 			Advertiser_Events::CANCELLED     => __( 'Cancelled', 'aggressive-ads' ),
 			Advertiser_Events::AD_UPLOADED   => __( 'An ad was uploaded', 'aggressive-ads' ),

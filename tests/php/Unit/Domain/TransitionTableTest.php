@@ -56,7 +56,7 @@ final class TransitionTableTest extends TestCase {
 			'aggr_live->aggr_paused',
 			'aggr_live->aggr_cancelled',
 			'aggr_live->aggr_complete',
-			'aggr_paused->aggr_live',
+			'aggr_paused->aggr_scheduled',
 			'aggr_paused->aggr_cancelled',
 		);
 	}
@@ -470,6 +470,34 @@ final class TransitionTableTest extends TestCase {
 				$this->assertNotSame( Post_Statuses::SCHEDULED, $transition->to );
 			}
 		}
+	}
+
+	/**
+	 * **Only the clock puts a campaign live**, and only once it has started
+	 * and billing does not hold it.
+	 *
+	 * A person's edge into live is a way round both: resuming went straight
+	 * to live, which put a campaign paused before its start date on the site
+	 * early and needed billing's guard repeated on it.
+	 *
+	 * @return void
+	 */
+	public function test_only_the_clock_puts_a_campaign_live(): void {
+		$into_live = 0;
+
+		foreach ( Transition_Table::all() as $transition ) {
+			if ( Post_Statuses::LIVE !== $transition->to ) {
+				continue;
+			}
+
+			++$into_live;
+
+			$this->assertSame( array( Transition_Table::ACTOR_SYSTEM ), $transition->actors, $transition->id() );
+			$this->assertTrue( $transition->has_guard( Transition_Table::GUARD_STARTED ), $transition->id() );
+			$this->assertTrue( $transition->has_guard( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE ), $transition->id() );
+		}
+
+		$this->assertSame( 2, $into_live );
 	}
 
 	/**

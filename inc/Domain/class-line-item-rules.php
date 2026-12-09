@@ -125,7 +125,7 @@ final class Line_Item_Rules {
 			self::READY     => array( self::DRAFT, self::SCHEDULED, self::LIVE, self::CANCELLED ),
 			self::SCHEDULED => array( self::LIVE, self::PAUSED, self::CANCELLED ),
 			self::LIVE      => array( self::PAUSED, self::COMPLETED, self::CANCELLED ),
-			self::PAUSED    => array( self::LIVE, self::COMPLETED, self::CANCELLED ),
+			self::PAUSED    => array( self::SCHEDULED, self::LIVE, self::COMPLETED, self::CANCELLED ),
 			self::COMPLETED => array(),
 			self::CANCELLED => array(),
 		);

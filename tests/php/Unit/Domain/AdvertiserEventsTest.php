@@ -73,16 +73,18 @@ final class AdvertiserEventsTest extends TestCase {
 	 */
 	public static function arrivals(): array {
 		return array(
-			'submitted' => array( Post_Statuses::DRAFT, Post_Statuses::SUBMITTED, Advertiser_Events::SUBMITTED ),
-			'in review' => array( Post_Statuses::SUBMITTED, Post_Statuses::REVIEW, Advertiser_Events::IN_REVIEW ),
-			'approved'  => array( Post_Statuses::REVIEW, Post_Statuses::APPROVED, Advertiser_Events::APPROVED ),
-			'scheduled' => array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Advertiser_Events::SCHEDULED ),
-			'live'      => array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Advertiser_Events::LIVE ),
-			'paused'    => array( Post_Statuses::LIVE, Post_Statuses::PAUSED, Advertiser_Events::PAUSED ),
-			'resumed'   => array( Post_Statuses::PAUSED, Post_Statuses::LIVE, Advertiser_Events::RESUMED ),
-			'complete'  => array( Post_Statuses::LIVE, Post_Statuses::COMPLETE, Advertiser_Events::COMPLETE ),
-			'cancelled' => array( Post_Statuses::APPROVED, Post_Statuses::CANCELLED, Advertiser_Events::CANCELLED ),
-			'rejected'  => array( Post_Statuses::REVIEW, Post_Statuses::REJECTED, Advertiser_Events::REJECTED ),
+			'submitted'                => array( Post_Statuses::DRAFT, Post_Statuses::SUBMITTED, Advertiser_Events::SUBMITTED ),
+			'in review'                => array( Post_Statuses::SUBMITTED, Post_Statuses::REVIEW, Advertiser_Events::IN_REVIEW ),
+			'approved'                 => array( Post_Statuses::REVIEW, Post_Statuses::APPROVED, Advertiser_Events::APPROVED ),
+			'scheduled'                => array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Advertiser_Events::SCHEDULED ),
+			'live'                     => array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Advertiser_Events::LIVE ),
+			'paused'                   => array( Post_Statuses::LIVE, Post_Statuses::PAUSED, Advertiser_Events::PAUSED ),
+			'resumed'                  => array( Post_Statuses::PAUSED, Post_Statuses::SCHEDULED, Advertiser_Events::RESUMED ),
+			// Written before resuming went through scheduled.
+			'resumed, recorded before' => array( Post_Statuses::PAUSED, Post_Statuses::LIVE, Advertiser_Events::RESUMED ),
+			'complete'                 => array( Post_Statuses::LIVE, Post_Statuses::COMPLETE, Advertiser_Events::COMPLETE ),
+			'cancelled'                => array( Post_Statuses::APPROVED, Post_Statuses::CANCELLED, Advertiser_Events::CANCELLED ),
+			'rejected'                 => array( Post_Statuses::REVIEW, Post_Statuses::REJECTED, Advertiser_Events::REJECTED ),
 		);
 	}
 

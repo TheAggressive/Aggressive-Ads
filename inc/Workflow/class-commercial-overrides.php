@@ -31,7 +31,8 @@ use WP_Error;
  *
  * Granting one settles the campaign at once, so one whose start date has
  * arrived goes live now rather than at the next hourly sweep. A paused one
- * stays paused until staff resume it; the override is what lets them.
+ * stays paused until staff resume it, which hands it back to the clock; the
+ * override is what lets the clock put it live.
  */
 final class Commercial_Overrides {
 

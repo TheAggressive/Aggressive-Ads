@@ -123,7 +123,9 @@ final class Advertiser_Events {
 			return Post_Statuses::REVIEW === $from_state ? self::CHANGES : self::WITHDRAWN;
 		}
 
-		if ( Post_Statuses::LIVE === $to_state && Post_Statuses::PAUSED === $from_state ) {
+		// Resuming lands in scheduled and the clock moves it on; rows written
+		// before that change went straight to live.
+		if ( Post_Statuses::PAUSED === $from_state && in_array( $to_state, array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ), true ) ) {
 			return self::RESUMED;
 		}
 
