@@ -15,10 +15,15 @@ row blocks production release.
 | Text spacing override and 200% zoom | Current Chrome | Pending | |
 | Forced-colours or high-contrast mode | Windows High Contrast | Pending | |
 | Reduced motion, including ad slots: no rotation and no pause control | Current Safari or Chrome | Pending | |
-| Rotating ad slot: "Pause ad rotation" reachable by keyboard, announced as a button, relabelled "Resume ad rotation", and rotation stops and resumes | NVDA + current Firefox; VoiceOver + current Safari | Pending | |
+| Rotating ad slot: the pause icon button in the ad's corner (top right over a video) reachable by keyboard, announced as "Pause ad rotation", relabelled "Resume ad rotation", and rotation stops and resumes | NVDA + current Firefox; VoiceOver + current Safari | Pending | |
 | Ad slot: "Advertisement" announced before the ad's link name; a focused ad is not replaced while focus stays on it | NVDA + current Firefox | Pending | |
 | Native video ad: user-started playback, the visit link, and the captions menu naming the language rather than a code | VoiceOver + current Safari | Pending | |
 | Pause control visible and focus ring drawn in forced colours | Windows High Contrast | Pending | |
+| Upload step: "Upload this size separately" announced as a collapsed disclosure that expands; a drop-zone refusal announces the file's size and the limit; a refused file's reason is read on the page the round moves on to | NVDA + current Firefox | Pending | |
+| Portal phone layout: the menu is a wrapping strip, every item reachable, no two-dimensional scrolling at 320 CSS px | Current Safari (iOS) or Chrome at 320 px | Pending | |
+| Create campaign dialog: "New advertiser…" reveals labelled name and email fields; a refused or partly failed creation is announced and the dialog keeps focus | NVDA + current Firefox | Pending | |
+| Review queue: the search box is named, a search with no matches says so and keeps the box | NVDA + current Firefox | Pending | |
+| Packages dialog: the delivery goal, and "Who can see it" announced as a group whose condition controls are each named; "Each condition needs a value" read when saving an empty condition | NVDA + current Firefox; VoiceOver + current Safari | Pending | |
 
 Record tester, date, commit, operating-system version, browser version, and
 assistive-technology version with the completed table. Automated CI covers
