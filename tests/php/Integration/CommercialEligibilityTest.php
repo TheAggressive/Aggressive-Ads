@@ -148,15 +148,11 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Approves a campaign in review through the lifecycle, with the real
-	 * eligibility guard; validation and publication are stand-ins.
-	 *
-	 * @param int $campaign_id Campaign in review.
+	 * The lifecycle with the real eligibility guard; validation, publication
+	 * and the provider side of pause and resume are stand-ins.
 	 */
-	private function approve( int $campaign_id ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-
-		$machine = new Campaign_State_Machine(
+	private function machine(): Campaign_State_Machine {
+		return new Campaign_State_Machine(
 			$this->campaigns,
 			new Audit_Repository(),
 			new Transition_Guards(
@@ -166,10 +162,23 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->eligibility->as_guard(),
 				)
 			),
-			array( Transition_Table::EFFECT_PUBLISH => static fn (): bool => true )
+			array(
+				Transition_Table::EFFECT_PUBLISH  => static fn (): bool => true,
+				Transition_Table::EFFECT_SUPPRESS => static fn (): bool => true,
+				Transition_Table::EFFECT_RESUME   => static fn (): bool => true,
+			)
 		);
+	}
 
-		$this->assertTrue( $machine->apply( $campaign_id, Post_Statuses::APPROVED ) );
+	/**
+	 * Approves a campaign in review through the lifecycle.
+	 *
+	 * @param int $campaign_id Campaign in review.
+	 */
+	private function approve( int $campaign_id ): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::APPROVED ) );
 	}
 
 	/**
@@ -373,6 +382,29 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		$free = $this->campaign( Post_Statuses::REVIEW, 0, time() + WEEK_IN_SECONDS );
 		$this->approve( $free );
 		$this->assertSame( 'aggr_not_held', $this->override_as( 'administrator', $free, time() + DAY_IN_SECONDS )->get_error_code() );
+	}
+
+	public function test_pausing_and_resuming_does_not_release_a_held_campaign(): void {
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$this->approve( $campaign );
+		$this->assertSame( Post_Statuses::SCHEDULED, $this->campaigns->status( $campaign ) );
+
+		// A reviewer approves ads; releasing an unpaid one is not theirs to do.
+		$reviewer = self::factory()->user->create( array( 'role' => Roles::REVIEWER ) );
+		wp_set_current_user( $reviewer );
+
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::PAUSED ) );
+		$resumed = $this->machine()->apply( $campaign, Post_Statuses::LIVE );
+
+		$this->assertInstanceOf( WP_Error::class, $resumed, 'Pause and resume released an unpaid campaign without an override.' );
+		$this->assertSame( 'aggr_commercially_held', $resumed->get_error_code() );
+		$this->assertSame( Post_Statuses::PAUSED, $this->campaigns->status( $campaign ) );
+
+		// An administrator's override is what lets it resume.
+		$this->assertIsArray( $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS ) );
+		wp_set_current_user( $reviewer );
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::LIVE ) );
 	}
 
 	public function test_the_route_is_capability_gated_and_thin(): void {

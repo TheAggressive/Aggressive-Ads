@@ -30,7 +30,8 @@ use WP_Error;
  * going live is checked.
  *
  * Granting one settles the campaign at once, so one whose start date has
- * arrived goes live now rather than at the next hourly sweep.
+ * arrived goes live now rather than at the next hourly sweep. A paused one
+ * stays paused until staff resume it; the override is what lets them.
  */
 final class Commercial_Overrides {
 
@@ -83,9 +84,10 @@ final class Commercial_Overrides {
 		$standing = $this->eligibility->standing( $campaign_id );
 		$held     = Commercial_Standing::HELD === $standing['state'] || Commercial_Standing::BASIS_OVERRIDE === $standing['basis'];
 
-		// Only a campaign waiting to go live can be held; one already running
-		// is not stopped for money, so there is nothing to release.
-		if ( ! $held || ! in_array( $status, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED ), true ) ) {
+		// Only a campaign waiting to go live can be held — approved, scheduled,
+		// or paused before it could; one already running is not stopped for
+		// money, so there is nothing to release.
+		if ( ! $held || ! in_array( $status, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::PAUSED ), true ) ) {
 			return new WP_Error( 'aggr_not_held', __( 'This campaign is not awaiting payment.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 

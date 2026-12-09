@@ -83,8 +83,10 @@ final class Transition_Table {
 	 * Billing does not hold the campaign: paid, on invoice terms, released by
 	 * an override, grandfathered, unpriced, or billing is off. P19.
 	 *
-	 * Listed after GUARD_STARTED on the edges that carry it, so a campaign
-	 * whose start is still ahead never reaches the eligibility read.
+	 * On every edge into live: the two clock edges, after GUARD_STARTED so a
+	 * campaign whose start is still ahead never reaches the eligibility read,
+	 * and staff resuming a paused campaign, so pause and resume cannot stand
+	 * in for an override.
 	 */
 	public const GUARD_COMMERCIALLY_ELIGIBLE = 'commercially_eligible';
 
@@ -304,12 +306,15 @@ final class Transition_Table {
 				array(),
 				array( self::EFFECT_SUPPRESS )
 			),
+			// Resuming is a way into live, so it answers to billing like the
+			// clock edges do: pausing a campaign held for payment and resuming
+			// it must not release it without an override.
 			new Campaign_Transition(
 				Post_Statuses::PAUSED,
 				Post_Statuses::LIVE,
 				array( self::ACTOR_STAFF ),
 				array( Capabilities::REVIEW_CAMPAIGNS ),
-				array(),
+				array( self::GUARD_COMMERCIALLY_ELIGIBLE ),
 				array( self::EFFECT_RESUME )
 			),
 

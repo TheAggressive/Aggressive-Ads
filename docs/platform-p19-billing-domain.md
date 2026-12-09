@@ -227,10 +227,14 @@ Approval is unchanged for a reviewer. When billing is on:
    approval still succeeds, the order stays `open` and the invoice is retried
    (see *Failure*). Approval never waits on Stripe longer than its request
    timeout.
-2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on the clock edges that
-   put a campaign live (`approved → live`, `scheduled → live`). `settle()` and
-   the hourly sweep already attempt only edges whose guards pass, so a held
-   campaign stays `approved` or `scheduled` and nothing is audited as a refusal.
+2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on every edge into
+   live: the clock edges (`approved → live`, `scheduled → live`) and staff
+   resuming (`paused → live`). `settle()` and the hourly sweep already attempt
+   only edges whose guards pass, so a held campaign stays `approved` or
+   `scheduled` and nothing is audited as a refusal. On resume the refusal is
+   a person's request and is audited like any other; without the guard there,
+   a reviewer could pause a held campaign and resume it, releasing it without
+   the administrator's override.
 3. A held campaign shows **Awaiting payment** to staff and the advertiser, with
    the invoice's hosted link for the advertiser.
 4. The payment webhook makes the campaign eligible and settles it: if its start
@@ -246,8 +250,9 @@ action. Stopping a live campaign automatically for money is a P20 decision.
 until a date (at most 30 days ahead) with a reason of up to 500 characters. It
 is audited (`billing.hold_overridden`), shown on the campaign and expires by
 itself; it does not create a payment or a ledger entry, and it does not change
-the stored standing. Only an `approved` or `scheduled` campaign can be given
-one: a live campaign is not stopped for money, so there is nothing to release.
+the stored standing. Only an `approved`, `scheduled` or `paused` campaign can
+be given one: a live campaign is not stopped for money, so there is nothing to
+release. A paused one stays paused until staff resume it.
 Giving another replaces it, which is how one is shortened. Granting it settles
 the campaign at once (`POST /campaigns/{id}/commercial-override`).
 

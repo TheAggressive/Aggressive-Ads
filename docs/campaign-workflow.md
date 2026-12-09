@@ -232,7 +232,7 @@ Delivery serves only `aggr_live`, so the status has to be written, and two paths
 
 `settle()` only attempts an edge whose guards already pass. A campaign that is not due yet is the normal case, not a refusal, and is not audited as one.
 
-**Held for payment (P19).** With billing on, both edges into `aggr_live` also carry `GUARD_COMMERCIALLY_ELIGIBLE`. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
+**Held for payment (P19).** With billing on, every edge into `aggr_live` carries `GUARD_COMMERCIALLY_ELIGIBLE`: both clock edges, and staff resuming a paused campaign, so pause and resume cannot release a held campaign without an administrator's override. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
 
 ## Validation
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-09T02:07:08+00:00\n"
+"POT-Creation-Date: 2026-12-09T03:29:30+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7116,7 +7116,7 @@ msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:262
 #: inc/Workflow/class-campaign-state-machine.php:301
-#: inc/Workflow/class-commercial-overrides.php:76
+#: inc/Workflow/class-commercial-overrides.php:77
 #: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Campagne introuvable."
@@ -7284,25 +7284,25 @@ msgstr ""
 
 #: inc/Workflow/class-commercial-eligibility.php:158
 #, fuzzy
-msgid "This campaign is awaiting payment and will go live once it is paid."
+msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr "Cette campagne a été approuvée et sera diffusée aux dates prévues."
 
-#: inc/Workflow/class-commercial-overrides.php:70
+#: inc/Workflow/class-commercial-overrides.php:71
 #, fuzzy
 msgid "You do not have permission to release a campaign awaiting payment."
 msgstr "Vous n'avez pas la permission de créer une campagne."
 
-#: inc/Workflow/class-commercial-overrides.php:80
+#: inc/Workflow/class-commercial-overrides.php:81
 msgid "Billing is off, so no campaign is held for payment."
 msgstr ""
 
-#: inc/Workflow/class-commercial-overrides.php:89
+#: inc/Workflow/class-commercial-overrides.php:91
 #, fuzzy
 msgid "This campaign is not awaiting payment."
 msgstr "Cette campagne n'a aucune demande en attente."
 
 #. translators: 1: the longest override in days, e.g. 30. 2: the longest reason in characters, e.g. 500.
-#: inc/Workflow/class-commercial-overrides.php:99
+#: inc/Workflow/class-commercial-overrides.php:101
 #, php-format
 msgid ""
 "Choose a date within the next %1$d days and give a reason of up to %2$d "

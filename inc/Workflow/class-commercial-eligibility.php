@@ -143,7 +143,7 @@ final class Commercial_Eligibility implements Service {
 	}
 
 	/**
-	 * The guard on the clock edges that put a campaign live.
+	 * The guard on every edge into live: the clock's and staff resuming.
 	 *
 	 * @return callable(int, array<string, mixed>): (true|WP_Error)
 	 */
@@ -155,7 +155,7 @@ final class Commercial_Eligibility implements Service {
 
 			return new WP_Error(
 				'aggr_commercially_held',
-				__( 'This campaign is awaiting payment and will go live once it is paid.', 'aggressive-ads' )
+				__( 'This campaign is awaiting payment, so it cannot go live yet.', 'aggressive-ads' )
 			);
 		};
 	}
