@@ -26,7 +26,7 @@ final class Money {
 	 * The stored integer is never rounded or re-read from the string: this is
 	 * display only.
 	 *
-	 * @param int    $cents    Amount in cents.
+	 * @param int    $cents    Amount in the currency's minor units (`Currency`).
 	 * @param string $currency ISO 4217 code.
 	 * @return string Empty when there is no currency to name.
 	 */
@@ -35,6 +35,11 @@ final class Money {
 			return '';
 		}
 
-		return sprintf( '%1$s %2$s', $currency, number_format_i18n( $cents / 100, 2 ) );
+		$exponent = Currency::exponent( $currency );
+
+		// Minor units, at the currency's own precision: cents for USD, whole
+		// yen for JPY. Dividing every currency by 100 showed ¥50,000 stored as
+		// 5,000,000 as "JPY 50,000.00".
+		return sprintf( '%1$s %2$s', $currency, number_format_i18n( $cents / ( 10 ** $exponent ), $exponent ) );
 	}
 }

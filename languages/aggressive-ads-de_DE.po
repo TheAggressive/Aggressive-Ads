@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-07T07:19:44+00:00\n"
+"POT-Creation-Date: 2026-12-08T07:03:13+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -127,7 +127,7 @@ msgstr "Zeitplan"
 
 #: inc/Admin/class-approval-readiness.php:126
 #: inc/Admin/class-forecast-screen.php:167
-#: inc/Admin/class-package-screen.php:167
+#: inc/Admin/class-package-screen.php:170
 #: inc/Admin/class-placement-screen.php:115
 #: inc/Admin/class-placement-screen.php:116
 #: inc/Admin/class-placement-screen.php:148
@@ -185,7 +185,7 @@ msgstr "Conversions"
 #: inc/Admin/class-conversions-screen.php:146
 #: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
 #: inc/Admin/class-organization-screen.php:115
-#: inc/Admin/class-package-screen.php:108
+#: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
 #: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
 #: inc/Admin/class-settings-screen.php:154
@@ -199,7 +199,7 @@ msgstr ""
 "und laden Sie die Seite neu."
 
 #: inc/Admin/class-conversions-screen.php:192
-#: inc/Admin/class-package-screen.php:146
+#: inc/Admin/class-package-screen.php:147
 msgid "Choose a currency"
 msgstr "Wählen Sie eine Währung"
 
@@ -215,7 +215,7 @@ msgstr ""
 
 #: inc/Admin/class-conversions-screen.php:200
 #: inc/Admin/class-conversions-screen.php:234
-#: inc/Admin/class-package-screen.php:166
+#: inc/Admin/class-package-screen.php:169
 #: inc/Admin/class-placement-screen.php:177
 #: templates/portal/partials/campaign-review-step.php:142
 #: templates/portal/screens/organization.php:100
@@ -249,7 +249,7 @@ msgstr ""
 "alles andere ohne Preis."
 
 #: inc/Admin/class-conversions-screen.php:206
-#: inc/Admin/class-package-screen.php:175
+#: inc/Admin/class-package-screen.php:178
 msgid "Currency"
 msgstr "Währung"
 
@@ -305,7 +305,7 @@ msgid "Archive"
 msgstr "Archiv"
 
 #: inc/Admin/class-conversions-screen.php:217
-#: inc/Admin/class-package-screen.php:153
+#: inc/Admin/class-package-screen.php:156
 #: inc/Admin/class-placement-screen.php:170
 #: inc/Admin/class-review-screen.php:324
 #: templates/portal/screens/campaign.php:348
@@ -514,7 +514,7 @@ msgstr "Die Conversions-Ansicht erfordert JavaScript."
 #. translators: %d: number of days.
 #. translators: %d: run length in days (one day).
 #: inc/Admin/class-conversions-screen.php:385
-#: inc/Admin/class-package-screen.php:157
+#: inc/Admin/class-package-screen.php:160
 #: templates/portal/partials/campaign-review-step.php:119
 #: templates/portal/partials/delivery-card.php:147
 #, php-format
@@ -850,7 +850,7 @@ msgid "No organizations match this search."
 msgstr "Keine Organisationen entsprechen dieser Suche."
 
 #: inc/Admin/class-organization-screen.php:151
-#: inc/Admin/class-package-screen.php:176
+#: inc/Admin/class-package-screen.php:179
 #: inc/Admin/class-placement-screen.php:190
 #: templates/portal/screens/organization.php:54
 #: templates/portal/screens/organization.php:289
@@ -991,7 +991,7 @@ msgid "That organization could not be updated."
 msgstr "Diese Organisation konnte nicht aktualisiert werden."
 
 #: inc/Admin/class-organization-screen.php:182
-#: inc/Admin/class-package-screen.php:186
+#: inc/Admin/class-package-screen.php:189
 #: inc/Admin/class-placement-screen.php:228
 #: inc/Admin/class-review-screen.php:495
 #: inc/Admin/class-settings-screen.php:312
@@ -1046,50 +1046,50 @@ msgstr "Werbekonten, wem jedes gehört und ob es Kampagnen schalten darf."
 msgid "The organizations screen needs JavaScript enabled."
 msgstr "Für den Organisationsbildschirm muss JavaScript aktiviert sein."
 
-#: inc/Admin/class-package-screen.php:92 inc/Admin/class-package-screen.php:93
-#: inc/Admin/class-package-screen.php:125
-#: inc/Admin/class-package-screen.php:217 inc/Core/class-post-types.php:200
+#: inc/Admin/class-package-screen.php:93 inc/Admin/class-package-screen.php:94
+#: inc/Admin/class-package-screen.php:126
+#: inc/Admin/class-package-screen.php:220 inc/Core/class-post-types.php:200
 #: templates/portal/screens/inventory.php:103
 msgid "Packages"
 msgstr "Pakete"
 
-#: inc/Admin/class-package-screen.php:126
+#: inc/Admin/class-package-screen.php:127
 msgid "The packages screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "Die Paketansicht wurde noch nicht erstellt. Führen Sie „pnpm build\" aus und "
 "laden Sie die Seite neu."
 
-#: inc/Admin/class-package-screen.php:151
+#: inc/Admin/class-package-screen.php:154
 msgid "New package"
 msgstr "Neues Paket"
 
-#: inc/Admin/class-package-screen.php:152
+#: inc/Admin/class-package-screen.php:155
 msgid "Edit package"
 msgstr "Paket bearbeiten"
 
-#: inc/Admin/class-package-screen.php:154
+#: inc/Admin/class-package-screen.php:157
 msgctxt "package badge: pre-selected in the wizard"
 msgid "Default"
 msgstr "Standard"
 
-#: inc/Admin/class-package-screen.php:155
+#: inc/Admin/class-package-screen.php:158
 msgctxt "package badge: hidden from advertisers"
 msgid "Inactive"
 msgstr "Inaktiv"
 
 #. translators: %d: run length in days (more than one).
 #. translators: %d: number of days.
-#: inc/Admin/class-package-screen.php:159
+#: inc/Admin/class-package-screen.php:162
 #: inc/Admin/class-settings-screen.php:82
 #, php-format
 msgid "%d days"
 msgstr "%d Tage"
 
-#: inc/Admin/class-package-screen.php:160
+#: inc/Admin/class-package-screen.php:163
 msgid "No placements chosen yet."
 msgstr "Noch keine Platzierungen ausgewählt."
 
-#: inc/Admin/class-package-screen.php:161
+#: inc/Admin/class-package-screen.php:164
 msgid ""
 "Advertisers choose from these in the campaign wizard. Create one to open the "
 "catalogue."
@@ -1097,141 +1097,143 @@ msgstr ""
 "Werbetreibende wählen aus diesen im Kampagnenassistenten. Erstellen Sie "
 "eine, um den Katalog zu öffnen."
 
-#: inc/Admin/class-package-screen.php:162
+#: inc/Admin/class-package-screen.php:165
 msgid "Create package"
 msgstr "Paket erstellen"
 
-#: inc/Admin/class-package-screen.php:163
+#: inc/Admin/class-package-screen.php:166
 msgid "Save package"
 msgstr "Paket speichern"
 
-#: inc/Admin/class-package-screen.php:164
+#: inc/Admin/class-package-screen.php:167
 msgid "Package created."
 msgstr "Paket erstellt."
 
-#: inc/Admin/class-package-screen.php:165
+#: inc/Admin/class-package-screen.php:168
 msgid "Package saved."
 msgstr "Paket gespeichert."
 
-#: inc/Admin/class-package-screen.php:168
+#: inc/Admin/class-package-screen.php:171
 msgid "No placements exist yet. Create one under Placements first."
 msgstr ""
 "Es existieren noch keine Platzierungen. Erstellen Sie zuerst eine unter "
 "Platzierungen."
 
-#: inc/Admin/class-package-screen.php:169
+#: inc/Admin/class-package-screen.php:172
 #: inc/Admin/class-placement-screen.php:192
 msgid "inactive"
 msgstr "Inaktiv"
 
-#: inc/Admin/class-package-screen.php:170
+#: inc/Admin/class-package-screen.php:173
 msgid "Advertiser chooses the dates"
 msgstr "Werbetreibender wählt die Datumsangaben"
 
-#: inc/Admin/class-package-screen.php:171
+#: inc/Admin/class-package-screen.php:174
 msgid "Leave off to sell a fixed run length."
 msgstr "Hören Sie auf, eine feste Laufzeit zu verkaufen."
 
-#: inc/Admin/class-package-screen.php:172
+#: inc/Admin/class-package-screen.php:175
 msgid "Duration (days)"
 msgstr "Dauer (Tage)"
 
-#: inc/Admin/class-package-screen.php:173
+#: inc/Admin/class-package-screen.php:176
 msgid "Price"
 msgstr "Preis"
 
-#: inc/Admin/class-package-screen.php:174
-msgid "Stored as whole cents. Two decimal places."
-msgstr "Gespeichert als ganze Cent. Zwei Nachkommastellen."
-
 #: inc/Admin/class-package-screen.php:177
+msgid ""
+"In the currency itself: 450.00 for dollars or euros, 50000 for yen or won, "
+"which have no decimals."
+msgstr ""
+
+#: inc/Admin/class-package-screen.php:180
 msgid "Inactive packages are hidden from advertisers."
 msgstr "Inaktive Pakete werden Werbetreibenden nicht angezeigt."
 
-#: inc/Admin/class-package-screen.php:178
+#: inc/Admin/class-package-screen.php:181
 msgid "Catalogue default"
 msgstr "Standardkatalog"
 
-#: inc/Admin/class-package-screen.php:179
+#: inc/Admin/class-package-screen.php:182
 msgid ""
 "Pre-selected in the campaign wizard. Only one package can be the default."
 msgstr ""
 "Vorausgewählt im Kampagnenassistenten. Nur ein Paket kann als Standard "
 "festgelegt werden."
 
-#: inc/Admin/class-package-screen.php:180
+#: inc/Admin/class-package-screen.php:183
 msgid "default"
 msgstr "Standard"
 
-#: inc/Admin/class-package-screen.php:181
+#: inc/Admin/class-package-screen.php:184
 #: inc/Admin/class-placement-screen.php:223
 #: inc/Admin/class-settings-screen.php:307
 msgid "Not saved yet…"
 msgstr "Noch nicht gespeichert…"
 
-#: inc/Admin/class-package-screen.php:182
+#: inc/Admin/class-package-screen.php:185
 #: inc/Admin/class-placement-screen.php:224
 #: inc/Admin/class-settings-screen.php:308 inc/Assets/class-assets.php:410
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
-#: inc/Admin/class-package-screen.php:183
+#: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:225
 #: inc/Admin/class-settings-screen.php:309 inc/Assets/class-assets.php:435
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: inc/Admin/class-package-screen.php:184
+#: inc/Admin/class-package-screen.php:187
 #: inc/Admin/class-placement-screen.php:226
 #: inc/Admin/class-settings-screen.php:310
 msgid "Not saved."
 msgstr "Nicht gespeichert."
 
-#: inc/Admin/class-package-screen.php:185
+#: inc/Admin/class-package-screen.php:188
 msgid "That package could not be saved."
 msgstr "Das Paket konnte nicht gespeichert werden."
 
-#: inc/Admin/class-package-screen.php:187
+#: inc/Admin/class-package-screen.php:190
 #, fuzzy
 msgid "Delivery defaults"
 msgstr "Auslieferungsstrategie"
 
-#: inc/Admin/class-package-screen.php:188
+#: inc/Admin/class-package-screen.php:191
 #, fuzzy
 msgid "Set delivery defaults"
 msgstr "Neueste Auslieferungspläne"
 
-#: inc/Admin/class-package-screen.php:189
+#: inc/Admin/class-package-screen.php:192
 msgid ""
 "Campaigns sold from this package start with these settings. Each campaign "
 "can still be changed on its review page."
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:190 inc/Admin/class-review-screen.php:393
+#: inc/Admin/class-package-screen.php:193 inc/Admin/class-review-screen.php:393
 msgid "Priority"
 msgstr "Priorität"
 
-#: inc/Admin/class-package-screen.php:191 inc/Admin/class-review-screen.php:394
+#: inc/Admin/class-package-screen.php:194 inc/Admin/class-review-screen.php:394
 msgid "When more than one campaign fits, the smaller number is served first."
 msgstr ""
 "Wenn mehr als eine Kampagne passt, wird die kleinere Nummer zuerst "
 "ausgeliefert."
 
-#: inc/Admin/class-package-screen.php:192 inc/Admin/class-review-screen.php:331
+#: inc/Admin/class-package-screen.php:195 inc/Admin/class-review-screen.php:331
 #: inc/Admin/class-review-screen.php:395
 #: templates/portal/partials/campaign-status.php:294
 msgid "Pacing"
 msgstr "Auslieferungstempo"
 
-#: inc/Admin/class-package-screen.php:193 inc/Admin/class-review-screen.php:396
+#: inc/Admin/class-package-screen.php:196 inc/Admin/class-review-screen.php:396
 msgid "Spread across the schedule"
 msgstr "Über den gesamten Zeitraum verteilt"
 
-#: inc/Admin/class-package-screen.php:194 inc/Admin/class-review-screen.php:397
+#: inc/Admin/class-package-screen.php:197 inc/Admin/class-review-screen.php:397
 msgid "As fast as the caps allow"
 msgstr "Schnellstmöglich, soweit die Caps es zulassen"
 
-#: inc/Admin/class-package-screen.php:195 inc/Admin/class-review-screen.php:398
+#: inc/Admin/class-package-screen.php:198 inc/Admin/class-review-screen.php:398
 msgid ""
 "Spreading the schedule holds impressions back so a cap is not spent on the "
 "first day. As fast as the caps allow serves until a cap is reached."
@@ -1240,91 +1242,91 @@ msgstr ""
 "ersten Tag aufgebraucht wird. So schnell wie die Caps es zulassen, wird "
 "ausgeliefert, bis ein Cap erreicht ist."
 
-#: inc/Admin/class-package-screen.php:196 inc/Admin/class-review-screen.php:399
+#: inc/Admin/class-package-screen.php:199 inc/Admin/class-review-screen.php:399
 msgid "Daily impression limit"
 msgstr "Tägliches Impressionen-Limit"
 
-#: inc/Admin/class-package-screen.php:197 inc/Admin/class-review-screen.php:400
+#: inc/Admin/class-package-screen.php:200 inc/Admin/class-review-screen.php:400
 msgid "Lifetime impression limit"
 msgstr "Gesamtlimit für Impressionen"
 
-#: inc/Admin/class-package-screen.php:198 inc/Admin/class-review-screen.php:401
+#: inc/Admin/class-package-screen.php:201 inc/Admin/class-review-screen.php:401
 msgid ""
 "0 means no limit. The daily limit cannot be higher than the lifetime limit."
 msgstr ""
 "0 bedeutet kein Limit. Das Tageslimit darf nicht höher als das Gesamtlimit "
 "sein."
 
-#: inc/Admin/class-package-screen.php:199
+#: inc/Admin/class-package-screen.php:202
 #, fuzzy
 msgid "Delivery goal"
 msgstr "Kein Auslieferungsziel"
 
-#: inc/Admin/class-package-screen.php:200
+#: inc/Admin/class-package-screen.php:203
 msgid ""
 "What the campaign is sold to deliver. Its reports show progress and pacing "
 "against this goal."
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:201
+#: inc/Admin/class-package-screen.php:204
 #, fuzzy
 msgid "Goal amount"
 msgstr "Ziel erreicht"
 
 #. translators: 1: a goal amount, e.g. 100,000. 2: what it counts, e.g. Impressions.
-#: inc/Admin/class-package-screen.php:203
+#: inc/Admin/class-package-screen.php:206
 #, fuzzy, php-format
 msgid "%2$s goal: %1$s"
 msgstr "%1$s bis %2$s"
 
-#: inc/Admin/class-package-screen.php:204
+#: inc/Admin/class-package-screen.php:207
 #, fuzzy
 msgid "Start from"
 msgstr "Prüfung starten"
 
-#: inc/Admin/class-package-screen.php:205
+#: inc/Admin/class-package-screen.php:208
 msgid ""
 "Fills in the run length and delivery defaults. Choose the placements and "
 "price yourself."
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:206
+#: inc/Admin/class-package-screen.php:209
 #, fuzzy
 msgid "A blank package"
 msgstr "Paket speichern"
 
-#: inc/Admin/class-package-screen.php:207
+#: inc/Admin/class-package-screen.php:210
 msgid "Homepage takeover"
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:208
+#: inc/Admin/class-package-screen.php:211
 #, fuzzy
 msgid "Sidebar campaign"
 msgstr "Kampagnen suchen"
 
-#: inc/Admin/class-package-screen.php:209
+#: inc/Admin/class-package-screen.php:212
 msgid "Article sponsorship"
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:210
+#: inc/Admin/class-package-screen.php:213
 msgid "Fixed-impression package"
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:211
+#: inc/Admin/class-package-screen.php:214
 msgid "Monthly local-business package"
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:212
+#: inc/Admin/class-package-screen.php:215
 msgid "Multi-placement sponsorship"
 msgstr ""
 
-#: inc/Admin/class-package-screen.php:218
+#: inc/Admin/class-package-screen.php:221
 msgid "What advertisers can buy in the campaign wizard, and at what price."
 msgstr ""
 "Was Werbetreibende im Kampagnenassistenten kaufen können und zu welchem "
 "Preis."
 
-#: inc/Admin/class-package-screen.php:222
+#: inc/Admin/class-package-screen.php:225
 msgid "The packages screen needs JavaScript enabled."
 msgstr "Der Pakete-Bildschirm benötigt aktiviertes JavaScript."
 
@@ -11060,6 +11062,9 @@ msgstr "Rotieren"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "Banner"
+
+#~ msgid "Stored as whole cents. Two decimal places."
+#~ msgstr "Gespeichert als ganze Cent. Zwei Nachkommastellen."
 
 #~ msgid "Decided"
 #~ msgstr "Entschieden"

@@ -173,3 +173,35 @@ test( 'a package presets who its campaigns are shown to, and keeps it', async ( 
 	).toHaveValue( 'yes' );
 	await expect( reopened.getByRole( 'textbox' ) ).toHaveValue( 'local' );
 } );
+
+test( 'a yen package is priced in yen, which has no decimals', async ( {
+	page,
+} ) => {
+	const dialog = await startFrom( page, 'Sidebar campaign' );
+	const name = `Yen ${ Date.now() }`;
+
+	await dialog.getByLabel( 'Name', { exact: true } ).fill( name );
+	await dialog
+		.getByRole( 'checkbox', { name: new RegExp( placementName ) } )
+		.first()
+		.check();
+	await dialog.getByLabel( 'Currency' ).selectOption( 'JPY' );
+	await dialog.getByLabel( 'Price' ).fill( '50000' );
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+	await expect(
+		page.locator( '.components-notice' ).getByText( 'Package created.' )
+	).toBeVisible();
+
+	// Stored as 50000 yen, not 5,000,000 "cents", and shown without decimals.
+	const card = page.getByRole( 'article', { name } );
+
+	await expect( card.locator( '.aggr-package-card__price' ) ).toHaveText(
+		'JPY 50000'
+	);
+	await card.getByRole( 'button', { name: 'Edit' } ).click();
+	await expect(
+		page
+			.getByRole( 'dialog', { name: 'Edit package' } )
+			.getByLabel( 'Price' )
+	).toHaveValue( '50000' );
+} );

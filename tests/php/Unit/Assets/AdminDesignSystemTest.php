@@ -284,10 +284,13 @@ final class AdminDesignSystemTest extends TestCase {
 	 */
 	public function test_the_package_screen_converts_price_without_floating_point(): void {
 		$screen = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/packages/index.tsx' );
+		$money  = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/packages/money.ts' );
 
 		$this->assertIsString( $screen );
-		$this->assertStringNotContainsString( 'parseFloat', $screen );
-		$this->assertStringContainsString( 'function toCents', $screen );
+		$this->assertIsString( $money );
+		$this->assertStringNotContainsString( 'parseFloat', $screen . $money );
+		$this->assertStringContainsString( 'export function toMinor', $money );
+		$this->assertStringContainsString( "from './money'", $screen );
 	}
 
 	/**

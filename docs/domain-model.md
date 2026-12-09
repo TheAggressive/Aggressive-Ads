@@ -76,7 +76,7 @@ All meta is `_aggr_`-prefixed and leading-underscore. The underscore is load-bea
 | `_aggr_end_ts` | int | UTC Unix seconds; required at submission. `0` survives only on campaigns stored before that rule, and means open-ended |
 | `_aggr_package_id` | int | |
 | `_aggr_placement_id` | int | **Repeated** (`single => false`) |
-| `_aggr_budget_cents` | int | Integer cents; never a float |
+| `_aggr_budget_cents` | int | Integer in the currency's minor unit (`Core\Currency`); never a float |
 | `_aggr_currency` | string | ISO 4217 |
 | `_aggr_submitted_at` | int | |
 | `_aggr_reviewed_by` | int | `0` = unclaimed |
@@ -449,4 +449,6 @@ These hold at all times and are asserted in the repositories, not merely assumed
 
 ## Money
 
-Integer cents plus an ISO 4217 code. Never a float, never a formatted string. Nothing in Phase 1 charges anyone, but the fields exist now because retrofitting a currency onto data already stored as `19.99` is materially worse than carrying two unused columns.
+An integer in the currency's **minor unit** plus an ISO 4217 code. Never a float, never a formatted string. Nothing in Phase 1 charges anyone, but the fields exist now because retrofitting a currency onto data already stored as `19.99` is materially worse than carrying two unused columns.
+
+The minor unit is the currency's own (`Core\Currency`): cents for USD and EUR, but the whole yen or won for JPY and KRW, which have no subdivision. The fields are still named `*_cents` for history. Every amount used to be treated as cents, so a ¥50,000 package was stored as 5,000,000 and shown as "JPY 50,000.00"; nothing looked wrong until a payment provider would have read the stored integer in yen (P19). Migration 36 divides stored package prices and campaign budgets in those currencies by 100 from a kept original (`_aggr_minor_units_legacy`), so an interrupted run cannot divide twice; an amount that does not divide exactly is marked `_aggr_minor_units_blocked`, audited and left for a person. The correction is one-way: a rollback shows those amounts a hundred times too small rather than charging a hundred times too much. `Money::format()` and the Packages screen read the same table, which the screen receives from the server.
