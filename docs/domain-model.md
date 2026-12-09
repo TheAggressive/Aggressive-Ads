@@ -447,6 +447,19 @@ These hold at all times and are asserted in the repositories, not merely assumed
 
     The problem is everywhere that must name **one** organization, which today resolves it by taking the first membership and not looking further — `Campaign_Editor` when creating a campaign, `Portal\View_Data` for the top bar, `Portal\Report_Actions` for the figures, `Portal\Organization_Actions` for the tenant it writes members into. Each reads `$org_ids[0]` (or `reset()`). The list-shaped readers — the authorization test above, and the campaign list in `REST\Campaigns_Controller` — are already correct and are not the ones to worry about. Given a second membership those do not error; they silently pick one, so a campaign is filed against an arbitrary organization and a report shows an arbitrary organization's numbers. Multi-organization membership therefore means giving every one of those call sites an explicit acting organization, and giving the portal a way to choose it — a tenancy change threaded through creation, reporting and chrome, not a screen. See [roles-and-capabilities.md](roles-and-capabilities.md#ownership-is-the-organization-not-the-author). Do not add it as a convenience.
 
+## Commercial ledger (P19)
+
+An immutable, double-entry record of money owed, paid, credited, refunded and
+written off, per organization and per currency, in minor units. It records what
+was invoiced and settled, not revenue earned: invoicing credits `billed`, a
+contra account, rather than a revenue account. `Workflow\Ledger::post()` is
+the only writer; entries are never updated or deleted, and a mistake is
+reversed by a `correction` transaction that mirrors it. What an organization
+owes is its `receivable` balance. Each provider event posts once under its
+idempotency key; the same key with different amounts is refused and audited.
+Tables and atomicity: [data schema](data-schema.md#commercial-ledger--schema-37-p19).
+Scope and the remaining billing model: [P19 definition](platform-p19-billing-domain.md).
+
 ## Money
 
 An integer in the currency's **minor unit** plus an ISO 4217 code. Never a float, never a formatted string. Nothing in Phase 1 charges anyone, but the fields exist now because retrofitting a currency onto data already stored as `19.99` is materially worse than carrying two unused columns.

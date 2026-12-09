@@ -158,6 +158,7 @@ final class Uninstaller {
 		( new Roles() )->remove();
 
 		( new Audit_Repository() )->drop_table();
+		( new \Aggressive\Ads\Repository\Ledger_Repository() )->drop_tables();
 		( new Org_Access_Repository() )->drop_table();
 		( new Event_Repository() )->drop_table();
 		( new Rollup_Repository() )->drop_table();

@@ -162,6 +162,7 @@ final class Installer {
 		$this->install_line_items();
 		$this->install_creative_model();
 		( new \Aggressive\Ads\Repository\Campaign_Report_Repository() )->verify_indexes();
+		( new \Aggressive\Ads\Repository\Ledger_Repository() )->install_tables();
 
 		$this->install_roles();
 

@@ -189,7 +189,7 @@ final class CurrencyMinorUnitsTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_upgrade_runs_the_correction(): void {
-		$this->assertSame( 36, Schema::DB_VERSION );
+		$this->assertGreaterThanOrEqual( 36, Schema::DB_VERSION );
 		$this->assertArrayHasKey( 36, Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 }

@@ -720,3 +720,56 @@ campaign summaries. Migration 34 and fresh/repair installs verify exact index
 column order before stamping progress; a failed build retries. No new facts,
 projection table or configuration-history backfill is created. See
 [campaign summary bounds and semantics](campaign-report-summaries.md).
+
+## Commercial ledger — schema 37 (P19)
+
+Two append-only tables, installed by migration 37 and on every repair install,
+created per site, dropped on uninstall and site deletion. Nothing reads them
+on the delivery path. The rules are in the
+[P19 definition](platform-p19-billing-domain.md); `Workflow\Ledger::post()` is
+the only writer and `Repository\Ledger_Repository` has no update or delete.
+
+### `aggr_ledger_transactions`
+
+One row per commercial fact.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint unsigned | |
+| `idempotency_key` | varchar(191) | **Unique.** `{kind}:{provider object id}`, so a webhook delivered twice posts once |
+| `org_id` | bigint unsigned | The organization every entry belongs to |
+| `kind` | varchar(32) | `invoice_finalised`, `payment`, `credit_note`, `refund`, `write_off`, `correction` |
+| `source_ref` | varchar(191) | Provider object or local record |
+| `corrects_id` | bigint unsigned | The transaction a `correction` reverses; otherwise 0 |
+| `fingerprint` | char(64) | SHA-256 of what the transaction says; the same key with a different fingerprint is refused |
+| `created_at` | datetime | UTC |
+
+Indexes: `idempotency` (unique), `org_created (org_id, created_at)`.
+
+### `aggr_ledger_entries`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint unsigned | |
+| `transaction_id` | bigint unsigned | Header |
+| `line_no` | smallint unsigned | 1-based order within the transaction |
+| `org_id` | bigint unsigned | Copied from the header for balance reads |
+| `account` | varchar(32) | `Domain\Ledger_Account`: `receivable`, `billed`, `cash_provider`, `credits_issued`, `refunds_paid`, `write_off` |
+| `currency` | char(3) | ISO 4217 |
+| `amount_minor` | bigint (signed) | Minor units (`Core\Currency`); debit positive, credit negative |
+| `created_at` | datetime | UTC |
+
+Indexes: `transaction_line (transaction_id, line_no)` (unique), `org_balance
+(org_id, currency, account)`.
+
+**Atomic without a database transaction.** The header is inserted first
+(`INSERT IGNORE` on the unique key, so a replay finds it), then every entry in
+one multi-row `INSERT IGNORE`. A post interrupted between the two leaves a
+header with no entries, which the next attempt completes; the unique line key
+stops a retry or a racing writer from duplicating a line. `START TRANSACTION`
+is avoided for the same reason as elsewhere: the test harness's outer
+transaction would be committed by it.
+
+Every transaction sums to zero per currency before it is written
+(`Ledger_Transaction::problems()`); `Ledger_Repository::unbalanced()` is the
+sweep that proves the stored ledger still does.
