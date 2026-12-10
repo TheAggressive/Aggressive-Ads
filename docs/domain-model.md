@@ -79,6 +79,7 @@ All meta is `_aggr_`-prefixed and leading-underscore. The underscore is load-bea
 | `_aggr_budget_cents` | int | Integer in the currency's minor unit (`Core\Currency`); never a float |
 | `_aggr_currency` | string | ISO 4217 |
 | `_aggr_submitted_at` | int | |
+| `_aggr_first_live_at` | int | UTC Unix seconds the campaign first went live; never rewritten. Stamped by the clock's edges into live (`EFFECT_STAMP_FIRST_LIVE`); billing reads it to tell a campaign that ran from one that never did. Migration 40 backfilled it from the audit log, and with the upgrade time for a campaign live then |
 | `_aggr_reviewed_by` | int | `0` = unclaimed |
 | `_aggr_reviewed_at` | int | |
 | `_aggr_review_notes` | string | **Advertiser-visible.** Required non-empty on reject / changes-requested |

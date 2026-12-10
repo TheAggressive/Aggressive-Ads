@@ -26,6 +26,7 @@ final class Campaign_Repository {
 	public const META_START_TS             = '_aggr_start_ts';
 	public const META_END_TS               = '_aggr_end_ts';
 	public const META_SUBMITTED_AT         = '_aggr_submitted_at';
+	public const META_FIRST_LIVE_AT        = '_aggr_first_live_at';
 	public const META_REVIEWED_BY          = '_aggr_reviewed_by';
 	public const META_REVIEWED_AT          = '_aggr_reviewed_at';
 	public const META_REVIEW_NOTES         = '_aggr_review_notes';
@@ -674,6 +675,25 @@ final class Campaign_Repository {
 	 */
 	public function set_submitted_at( int $campaign_id, int $timestamp ): void {
 		update_post_meta( $campaign_id, self::META_SUBMITTED_AT, $timestamp );
+	}
+
+	/**
+	 * When the campaign first went live, or 0 if it never has.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 */
+	public function first_live_at( int $campaign_id ): int {
+		return (int) get_post_meta( $campaign_id, self::META_FIRST_LIVE_AT, true );
+	}
+
+	/**
+	 * Records the first time a campaign went live; a later call keeps it.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @param int $timestamp   Unix seconds.
+	 */
+	public function stamp_first_live( int $campaign_id, int $timestamp ): void {
+		add_post_meta( $campaign_id, self::META_FIRST_LIVE_AT, $timestamp, true );
 	}
 
 	/**

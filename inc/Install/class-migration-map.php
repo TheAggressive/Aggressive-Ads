@@ -511,6 +511,33 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->clear_stale_switch();
 			},
 
+			/*
+			 * When each campaign first went live, for campaigns that can still
+			 * end or be cancelled. From then on the lifecycle stamps it; before,
+			 * only the audit log knew. A campaign live now ran even if its log
+			 * row was pruned, so it is stamped with now at the latest. Without
+			 * this, an unpaid campaign that ran under a release would have its
+			 * order voided as never run.
+			 */
+			40 => static function () use ( $c ): void {
+				$campaigns = $c->get( \Aggressive\Ads\Repository\Campaign_Repository::class );
+				$unstamped = $c->get( \Aggressive\Ads\Repository\Campaign_Lifecycle_Repository::class )->unstamped_in(
+					array( \Aggressive\Ads\Core\Post_Statuses::APPROVED, \Aggressive\Ads\Core\Post_Statuses::SCHEDULED, \Aggressive\Ads\Core\Post_Statuses::LIVE, \Aggressive\Ads\Core\Post_Statuses::PAUSED )
+				);
+
+				foreach ( array_chunk( array_keys( $unstamped ), 500 ) as $ids ) {
+					$entered = $c->get( \Aggressive\Ads\Repository\Audit_Repository::class )->first_entered( 'campaign', $ids, \Aggressive\Ads\Core\Post_Statuses::LIVE );
+
+					foreach ( $ids as $id ) {
+						if ( isset( $entered[ $id ] ) ) {
+							$campaigns->stamp_first_live( $id, $entered[ $id ] );
+						} elseif ( \Aggressive\Ads\Core\Post_Statuses::LIVE === $unstamped[ $id ] ) {
+							$campaigns->stamp_first_live( $id, time() );
+						}
+					}
+				}
+			},
+
 		);
 	}
 }

@@ -560,6 +560,10 @@ final class Campaign_State_Machine implements Service {
 			$this->campaigns->increment_revision( $campaign_id );
 		}
 
+		if ( $transition->has_effect( Transition_Table::EFFECT_STAMP_FIRST_LIVE ) ) {
+			$this->campaigns->stamp_first_live( $campaign_id, time() );
+		}
+
 		if ( $transition->has_effect( Transition_Table::EFFECT_CLAIM_REVIEWER ) ) {
 			$this->campaigns->set_reviewed_by( $campaign_id, get_current_user_id() );
 		}
