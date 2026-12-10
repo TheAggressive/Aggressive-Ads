@@ -533,13 +533,15 @@ rules.
 super admin on a multisite network). Paste a secret key — or a restricted key
 with write access to customers, invoices and invoice items — and the webhook
 endpoint's signing secret. The key is checked with Stripe before it is saved;
-the screen then shows only its mode and last four characters. Keys are stored
-encrypted with a key kept in `wp-config.php`: `AGGR_SECRETS_KEY` (32 bytes,
-base64 or hex) if you define it, otherwise the site's `SECURE_AUTH` key and
-salt. Defining `AGGR_SECRETS_KEY` is recommended: rotating the salts otherwise
-makes the stored keys unreadable, and the screen asks for them again. To keep
-the keys out of the database altogether, define `AGGR_STRIPE_SECRET_KEY` and
-`AGGR_STRIPE_WEBHOOK_SECRET` in `wp-config.php` instead. To rotate a key, roll
+the screen then shows only its mode and last four characters. Nothing needs
+configuring. Keys are stored encrypted (libsodium, bundled with WordPress)
+with a key derived from the security keys WordPress writes to `wp-config.php`
+when it is installed, so a copy of the database alone cannot open them. If
+those security keys are ever changed (some security plugins do this on a
+schedule), the stored Stripe keys can no longer be opened: *Settings → Billing
+→ Stripe* says so, and pasting them in again is the whole fix. Hosts that keep
+secrets in `wp-config.php` may instead define `AGGR_STRIPE_SECRET_KEY` and
+`AGGR_STRIPE_WEBHOOK_SECRET` there; this is optional. To rotate a key, roll
 it in Stripe and paste the new one; the audit log records
 `billing.stripe_keys_saved` (never the key).
 
