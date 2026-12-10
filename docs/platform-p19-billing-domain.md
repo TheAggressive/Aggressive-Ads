@@ -412,8 +412,10 @@ already soft-deleted in this plugin).
   twice. Staff mark an invoice uncollectible in Stripe's dashboard; the plugin
   follows.
 - **Reconciliation** runs daily (`aggr_reconcile_stripe`, built): every issued
-  invoice still `open` or `uncollectible` is retrieved (up to 1,000 a run) and
-  projected through the same code as an event; a correction is audited
+  invoice still `open` or `uncollectible` is retrieved (up to 1,000 a run,
+  carrying on from where the last run stopped and wrapping round, so a
+  backlog larger than that is still covered within days and the newest are
+  not starved) and projected through the same code as an event; a correction is audited
   (`billing.reconciled`, from and to). Its outcome (when, checked, corrected,
   failed) is kept for the health check.
 

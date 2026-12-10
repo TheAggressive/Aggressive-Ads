@@ -573,6 +573,59 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'The payment credited a receivable that was never debited.' );
 	}
 
+	public function test_reconciliation_carries_on_where_it_stopped_so_no_invoice_is_starved(): void {
+		// Two that stay unpaid ahead of one paid without its event arriving.
+		$first  = $this->invoiced();
+		$second = $this->invoiced();
+		$paid   = $this->invoiced();
+		$this->set(
+			$paid['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+
+		$events = Plugin::instance()->container()->get( Stripe_Events::class );
+
+		// One invoice read a run: the third run reaches the paid one.
+		$events->reconcile( 1 );
+		$events->reconcile( 1 );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $paid['campaign'] ) );
+		$events->reconcile( 1 );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $paid['campaign'] ), 'Each run re-read the oldest invoices instead of carrying on.' );
+
+		// Past the end it starts again from the beginning.
+		$this->set(
+			$first['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$events->reconcile( 1 );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $first['campaign'] ), 'Reconciliation stopped at the end instead of wrapping round.' );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $second['campaign'] ) );
+	}
+
+	public function test_a_write_off_never_credits_a_receivable_that_was_never_debited(): void {
+		global $wpdb;
+
+		$sold   = $this->invoiced();
+		$ledger = Plugin::instance()->container()->get( Ledger_Repository::class );
+
+		// The issuing worker stopped after recording the invoice, before posting it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The moment between the two writes.
+		$wpdb->query( $wpdb->prepare( 'DELETE e, t FROM %i e JOIN %i t ON t.id = e.transaction_id', $ledger->entries_table(), $ledger->transactions_table() ) );
+
+		$this->set( $sold['invoice'], array( 'status' => 'uncollectible' ) );
+		$this->deliver( 'invoice.marked_uncollectible', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'The write-off left a credit on the receivable.' );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::WRITE_OFF ) );
+	}
+
 	/**
 	 * Audit events for invoices.
 	 *

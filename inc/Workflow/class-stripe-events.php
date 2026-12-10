@@ -64,6 +64,12 @@ final class Stripe_Events implements Service {
 	/** Invoices reconciliation reads per run, at most. */
 	public const RECONCILE_LIMIT = 1000;
 
+	/**
+	 * Where reconciliation stopped, so the next run carries on from there
+	 * rather than re-reading the same oldest invoices every day.
+	 */
+	public const RECONCILE_CURSOR = 'aggr_stripe_reconcile_cursor';
+
 	/** Event types this plugin acts on; the rest are ignored. */
 	public const HANDLED = array( 'invoice.paid', 'invoice.payment_succeeded', 'invoice.voided', 'invoice.marked_uncollectible' );
 
@@ -265,8 +271,15 @@ final class Stripe_Events implements Service {
 	 * The webhook is the fast path; this is the one that does not depend on
 	 * it. A correction goes through the same projection as an event, and is
 	 * audited as one.
+	 *
+	 * At most `$limit` invoices a run, starting after where the last run
+	 * stopped and wrapping round at the end, so a site with more than that
+	 * waiting still has every one checked within a few days, and the newest
+	 * are not starved behind invoices that stay uncollectible for good.
+	 *
+	 * @param int $limit Most invoices to read this run.
 	 */
-	public function reconcile(): void {
+	public function reconcile( int $limit = self::RECONCILE_LIMIT ): void {
 		if ( null === $this->credentials->get( Stripe_Credentials::SECRET_KEY ) ) {
 			return;
 		}
@@ -277,17 +290,35 @@ final class Stripe_Events implements Service {
 			'corrected' => 0,
 			'failed'    => 0,
 		);
-		$after   = 0;
+		$start   = (int) get_option( self::RECONCILE_CURSOR, 0 );
+		$after   = $start;
+		$wrapped = 0 === $start;
+		$read    = 0;
 
-		while ( $outcome['checked'] + $outcome['failed'] < self::RECONCILE_LIMIT ) {
-			$ids = $this->invoices->awaiting_payment( $after, 100 );
+		while ( $read < $limit ) {
+			$ids = $this->invoices->awaiting_payment( $after, min( 100, $limit - $read ) );
 
 			if ( array() === $ids ) {
-				break;
+				if ( $wrapped ) {
+					$after = 0;
+
+					break;
+				}
+
+				$wrapped = true;
+				$after   = 0;
+
+				continue;
 			}
 
 			foreach ( $ids as $id ) {
-				$after   = $id;
+				if ( $wrapped && $start > 0 && $id > $start ) {
+					// Round to where this run began: every invoice was read.
+					break 2;
+				}
+
+				$after = $id;
+				++$read;
 				$invoice = $this->invoices->find( $id );
 
 				if ( null === $invoice ) {
@@ -320,6 +351,7 @@ final class Stripe_Events implements Service {
 			}
 		}
 
+		update_option( self::RECONCILE_CURSOR, $after, false );
 		update_option( self::RECONCILED_OPTION, $outcome, false );
 	}
 
@@ -443,6 +475,7 @@ final class Stripe_Events implements Service {
 			return false;
 		}
 
+		$this->ensure_finalised( $invoice );
 		$posted = $this->ledger->post( $this->write_off( $invoice ) );
 
 		$this->record( 'invoice.uncollectible', 'The invoice was marked uncollectible in Stripe and written off.', $invoice, is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() );
