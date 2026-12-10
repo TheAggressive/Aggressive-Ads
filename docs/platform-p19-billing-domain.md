@@ -319,13 +319,25 @@ already soft-deleted in this plugin).
   checked with Stripe (one customer listed) before it is stored; a signing
   secret only by shape. They are stored in the non-autoloaded
   `aggr_stripe_credentials` option, sealed by `Storage\Secret_Box`
-  (XChaCha20-Poly1305) with a key that is not in the database:
-  `AGGR_SECRETS_KEY` from `wp-config.php` when defined, otherwise derived from
-  the site's `SECURE_AUTH` key and salt. Each value is bound to its credential
-  and site, so one copied elsewhere does not open. Rotating the salts makes
-  them unreadable; the screen says so and they are entered again.
-  `AGGR_STRIPE_SECRET_KEY` and `AGGR_STRIPE_WEBHOOK_SECRET` in `wp-config.php`
-  replace the stored values for hosts that keep secrets in the environment.
+  (XChaCha20-Poly1305) twice, under two keys that are both outside the
+  database and need no configuration: a **primary** derived from the site's
+  `SECURE_AUTH` key and salt (or `AGGR_SECRETS_KEY`, optional), and a
+  **recovery** key the plugin generates once in
+  `wp-content/aggr-secrets-key.php` (created exclusively, never overwritten,
+  read as text and never executed, and exiting before any output if requested
+  over the web; deliberately not in uploads, which hosts often serve without
+  running PHP). A database copy alone opens neither. When the salts are
+  rotated, the recovery copy opens a secret and it is sealed again under the
+  new primary as it is read, so nothing is re-entered; losing the file while
+  the salts are unchanged costs nothing; only losing both asks for the key
+  again, reported by name. Where `wp-content` is read-only there is no
+  recovery copy and the screen says what that costs. Each value is bound to
+  its credential and site, so one copied elsewhere does not open.
+  `AGGR_STRIPE_SECRET_KEY` and `AGGR_STRIPE_WEBHOOK_SECRET`, as constants or
+  environment variables, replace the stored values for hosts that keep
+  secrets outside WordPress; optional, never asked for. The recovery file is
+  removed on a data-deleting uninstall (on a network, only by the network
+  uninstall).
   Keys are never logged, audited or exported. The mode is the key's own
   (`sk_test_` / `sk_live_`) and is shown beside it.
 - **Outbound calls** (create customer, create and finalise invoice, create

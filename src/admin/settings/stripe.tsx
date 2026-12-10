@@ -21,7 +21,7 @@ import { t, useAction } from '../shared/save';
 
 export type Credential = {
 	set: boolean;
-	source: '' | 'stored' | 'constant';
+	source: '' | 'stored' | 'constant' | 'environment';
 	readable: boolean;
 	mode: '' | 'test' | 'live';
 	last4: string;
@@ -31,6 +31,7 @@ export type StripeStatus = {
 	secret_key: Credential;
 	webhook_secret: Credential;
 	encryption: 'constant' | 'salts' | 'invalid';
+	recoverable: boolean;
 	may_change: boolean;
 };
 
@@ -47,7 +48,7 @@ function describe( credential: Credential ): string {
 	}
 
 	const where = t(
-		'constant' === credential.source ? 'stripeFromConfig' : 'stripeStored'
+		'stored' === credential.source ? 'stripeStored' : 'stripeFromConfig'
 	);
 	const mode =
 		'' === credential.mode
@@ -141,6 +142,10 @@ export function Stripe( {
 				<Notice status="error" isDismissible={ false }>
 					{ t( 'stripeKeyInvalid' ) }
 				</Notice>
+			) : null }
+
+			{ ! status.recoverable && 'stored' === status.secret_key.source ? (
+				<p className="aggr-hint">{ t( 'stripeNoRecovery' ) }</p>
 			) : null }
 
 			{ row( 'secret_key', t( 'stripeSecretKey' ) ) }

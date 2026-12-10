@@ -54,6 +54,7 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 
 		( new Installer( new Audit_Repository(), new Roles() ) )->install_roles();
 		delete_option( Stripe_Credentials::OPTION );
+		Secret_Box::delete_recovery_file();
 
 		add_filter( 'pre_http_request', array( $this, 'stripe' ), 10, 3 );
 		do_action( 'rest_api_init', rest_get_server() );
@@ -63,6 +64,7 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'stripe' ), 10 );
 		delete_option( Stripe_Credentials::OPTION );
+		Secret_Box::delete_recovery_file();
 		wp_set_current_user( 0 );
 
 		parent::tear_down();
@@ -218,12 +220,6 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 
 		$this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) );
 
-		// The salts rotated: the stored key is reported unreadable, not used.
-		add_filter( 'salt', $rotated = static fn (): string => 'rotated salt' );
-		$this->assertFalse( $credentials->status( Stripe_Credentials::SECRET_KEY )['readable'] );
-		$this->assertNull( $credentials->get( Stripe_Credentials::SECRET_KEY ) );
-		remove_filter( 'salt', $rotated );
-
 		// Sealed for the other credential: does not open as this one.
 		$stored = get_option( Stripe_Credentials::OPTION );
 		update_option( Stripe_Credentials::OPTION, array( Stripe_Credentials::WEBHOOK_SECRET => $stored[ Stripe_Credentials::SECRET_KEY ] ), false );
@@ -237,13 +233,111 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 		$this->assertContains( 'billing.stripe_key_removed', $this->plugin_events() );
 	}
 
+	public function test_a_change_of_the_sites_salts_costs_nothing(): void {
+		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
+
+		$this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) );
+		$this->assertTrue( $this->call( 'administrator', 'GET' )->get_data()['recoverable'] );
+
+		// A security plugin rotates the salts: the recovery copy opens it.
+		add_filter( 'salt', $rotated = static fn (): string => 'rotated salt' );
+		$this->assertSame( self::KEY, $credentials->get( Stripe_Credentials::SECRET_KEY ), 'A change of salts lost the stored key.' );
+
+		// And it is sealed again under the new salts, so losing the file later costs nothing either.
+		Secret_Box::delete_recovery_file();
+		$this->assertSame( self::KEY, $credentials->get( Stripe_Credentials::SECRET_KEY ), 'The key was not sealed again under the new salts.' );
+		remove_filter( 'salt', $rotated );
+
+		// Both lost at once is the one case that asks for it again, by name.
+		$this->assertFalse( $credentials->status( Stripe_Credentials::SECRET_KEY )['readable'] );
+		$this->assertNull( $credentials->get( Stripe_Credentials::SECRET_KEY ) );
+	}
+
+	public function test_the_database_alone_holds_no_key_that_opens_the_secrets(): void {
+		$this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) );
+
+		$file = (string) file_get_contents( trailingslashit( WP_CONTENT_DIR ) . Secret_Box::RECOVERY_FILE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the test's own fixture.
+		$this->assertSame( 1, preg_match( "/return '([^']+)';/", $file, $key ) );
+		$this->assertStringContainsString( "defined( 'ABSPATH' ) || exit;", $file, 'The recovery file would print its key if requested over the web.' );
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Looking for the key anywhere in the options table.
+		$found = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_value LIKE %s', $wpdb->options, '%' . $wpdb->esc_like( $key[1] ) . '%' ) );
+		$this->assertSame( 0, $found, 'The recovery key is in the database.' );
+
+		// With neither key a copy of the database is all an attacker has: nothing opens.
+		$stored = get_option( Stripe_Credentials::OPTION );
+		Secret_Box::delete_recovery_file();
+		add_filter( 'salt', $other = static fn (): string => 'an attacker does not have these' );
+		$this->assertNull( ( new Secret_Box() )->open( $stored[ Stripe_Credentials::SECRET_KEY ], 'stripe:secret_key:site:' . get_current_blog_id() ) );
+		remove_filter( 'salt', $other );
+	}
+
+	public function test_the_recovery_file_is_read_as_text_and_never_replaced(): void {
+		$path = trailingslashit( WP_CONTENT_DIR ) . Secret_Box::RECOVERY_FILE;
+
+		// Someone else's file there: never executed, never overwritten.
+		file_put_contents( $path, "<?php\n\$GLOBALS['aggr_recovery_ran'] = true;\nreturn 'not a key';\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Test fixture.
+
+		$box = new Secret_Box();
+		$this->assertFalse( $box->recoverable() );
+		$this->assertNotNull( $box->seal( 'secret', 'purpose' ) );
+		$this->assertArrayNotHasKey( 'aggr_recovery_ran', $GLOBALS, 'The recovery file was executed.' );
+		$this->assertStringContainsString( 'aggr_recovery_ran', (string) file_get_contents( $path ), 'An existing file was overwritten.' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Test fixture.
+
+		// The screen says what that costs.
+		Secret_Box::delete_recovery_file();
+	}
+
+	public function test_a_value_sealed_in_the_first_format_is_upgraded_as_it_is_read(): void {
+		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
+		$primary     = hash_hkdf( 'sha256', wp_salt( 'secure_auth' ), 32, 'aggressive-ads secrets v1' );
+		$purpose     = 'stripe:secret_key:site:' . get_current_blog_id();
+		$nonce       = random_bytes( 24 );
+		$legacy      = 'aggr1:' . base64_encode( substr( hash( 'sha256', 'aggr-secret-box' . $primary, true ), 0, 8 ) . $nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt( self::KEY, $purpose, $nonce, $primary ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Building the old format.
+
+		update_option( Stripe_Credentials::OPTION, array( Stripe_Credentials::SECRET_KEY => $legacy ), false );
+
+		$this->assertSame( self::KEY, $credentials->get( Stripe_Credentials::SECRET_KEY ) );
+		$this->assertStringStartsWith( 'aggr2:', get_option( Stripe_Credentials::OPTION )[ Stripe_Credentials::SECRET_KEY ] );
+	}
+
+	public function test_a_key_in_the_environment_is_used_and_cannot_be_replaced_here(): void {
+		putenv( 'AGGR_STRIPE_SECRET_KEY=' . self::KEY ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Standing in for the host's environment, restored below.
+
+		try {
+			$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
+
+			$this->assertSame( self::KEY, $credentials->get( Stripe_Credentials::SECRET_KEY ) );
+			$this->assertSame( 'environment', $credentials->status( Stripe_Credentials::SECRET_KEY )['source'] );
+			$this->assertSame( 'aggr_stripe_set_in_config', $this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) )->get_data()['code'] );
+		} finally {
+			putenv( 'AGGR_STRIPE_SECRET_KEY' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Restoring the environment.
+		}
+	}
+
 	public function test_sealed_values_do_not_survive_tampering(): void {
 		$box    = new Secret_Box();
 		$sealed = (string) $box->seal( 'secret', 'purpose' );
 
+		// One base64 character changed in the ciphertext's last byte.
+		$flip = static function ( string $copy ): string {
+			$raw = (string) base64_decode( $copy, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Tampering with a test value.
+
+			return base64_encode( substr( $raw, 0, -1 ) . chr( ord( substr( $raw, -1 ) ) ^ 1 ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Tampering with a test value.
+		};
+
+		[ $primary, $recovery ] = explode( ':', substr( $sealed, strlen( 'aggr2:' ) ), 2 );
+		$this->assertNotSame( '', $recovery, 'No recovery copy was made.' );
+
 		$this->assertSame( 'secret', $box->open( $sealed, 'purpose' ) );
 		$this->assertNull( $box->open( $sealed, 'another purpose' ) );
-		$this->assertNull( $box->open( substr( $sealed, 0, -2 ) . ( str_ends_with( $sealed, 'A=' ) ? 'B=' : 'A=' ), 'purpose' ) );
+
+		// Each copy is authenticated: an altered one never opens, so the
+		// other answers, and with both altered nothing does.
+		$this->assertSame( 'secret', $box->open( 'aggr2:' . $flip( $primary ) . ':' . $recovery, 'purpose' ) );
+		$this->assertSame( 'secret', $box->open( 'aggr2:' . $primary . ':' . $flip( $recovery ), 'purpose' ) );
+		$this->assertNull( $box->open( 'aggr2:' . $flip( $primary ) . ':' . $flip( $recovery ), 'purpose' ) );
 		$this->assertNotSame( $sealed, $box->seal( 'secret', 'purpose' ), 'Two seals of one secret were identical: the nonce is not random.' );
 	}
 

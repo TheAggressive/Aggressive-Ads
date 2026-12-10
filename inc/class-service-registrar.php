@@ -350,7 +350,8 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Stripe_Connection => new \Aggressive\Ads\Workflow\Stripe_Connection(
 				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class ),
 				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Storage\Secret_Box::class )
 			)
 		);
 

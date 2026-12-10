@@ -95,8 +95,15 @@ $aggr_after_schema = static function ( bool $delete_content ): void {
  */
 if ( is_multisite() && is_network_admin() ) {
 	Aggressive\Ads\Install\Uninstaller::run_network( $aggr_after_schema );
+	// One file for the whole network, so only once every site is gone.
+	Aggressive\Ads\Storage\Secret_Box::delete_recovery_file();
 } else {
 	$aggr_delete_content = Aggressive\Ads\Install\Uninstaller::should_delete_content();
 	Aggressive\Ads\Install\Uninstaller::run_for_current_site();
+
+	// A single site's file; on a network the other sites still need it.
+	if ( ! is_multisite() ) {
+		Aggressive\Ads\Storage\Secret_Box::delete_recovery_file();
+	}
 	$aggr_after_schema( $aggr_delete_content );
 }

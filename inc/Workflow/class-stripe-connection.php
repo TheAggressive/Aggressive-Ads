@@ -40,11 +40,13 @@ final class Stripe_Connection {
 	 * @param Stripe_Credentials $credentials The stored keys.
 	 * @param Stripe_Client      $client      Stripe's API.
 	 * @param Audit_Repository   $audit       Audit persistence.
+	 * @param Secret_Box         $box         Whether stored keys survive a change of salts.
 	 */
 	public function __construct(
 		private readonly Stripe_Credentials $credentials,
 		private readonly Stripe_Client $client,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Secret_Box $box
 	) {
 	}
 
@@ -57,13 +59,15 @@ final class Stripe_Connection {
 	 * What the screen may show: per credential whether it is set, where from,
 	 * its mode and last four characters; never the key.
 	 *
-	 * @return array{secret_key: array{set: bool, source: string, readable: bool, mode: string, last4: string}, webhook_secret: array{set: bool, source: string, readable: bool, mode: string, last4: string}, encryption: string, may_change: bool}
+	 * @return array{secret_key: array{set: bool, source: string, readable: bool, mode: string, last4: string}, webhook_secret: array{set: bool, source: string, readable: bool, mode: string, last4: string}, encryption: string, recoverable: bool, may_change: bool}
 	 */
 	public function status(): array {
 		return array(
 			Stripe_Credentials::SECRET_KEY     => $this->credentials->status( Stripe_Credentials::SECRET_KEY ),
 			Stripe_Credentials::WEBHOOK_SECRET => $this->credentials->status( Stripe_Credentials::WEBHOOK_SECRET ),
 			'encryption'                       => Secret_Box::key_source(),
+			// Whether a change of the site's salts would cost nothing.
+			'recoverable'                      => $this->box->recoverable(),
 			'may_change'                       => self::may_change(),
 		);
 	}
@@ -89,8 +93,8 @@ final class Stripe_Connection {
 		}
 
 		foreach ( $given as $which => $value ) {
-			if ( defined( Stripe_Credentials::CONSTANTS[ $which ] ) ) {
-				return new WP_Error( 'aggr_stripe_set_in_config', __( 'This key is set in wp-config.php, so it is changed there, not here.', 'aggressive-ads' ), array( 'status' => 409 ) );
+			if ( Stripe_Credentials::is_configured( $which ) ) {
+				return new WP_Error( 'aggr_stripe_set_in_config', __( 'This key is set in the server configuration, so it is changed there, not here.', 'aggressive-ads' ), array( 'status' => 409 ) );
 			}
 
 			$problem = Stripe_Credentials::problem( $which, $value );
@@ -145,8 +149,8 @@ final class Stripe_Connection {
 			return new WP_Error( 'aggr_stripe_key_invalid', self::problem_message( 'unknown_credential' ), array( 'status' => 400 ) );
 		}
 
-		if ( defined( Stripe_Credentials::CONSTANTS[ $which ] ) ) {
-			return new WP_Error( 'aggr_stripe_set_in_config', __( 'This key is set in wp-config.php, so it is changed there, not here.', 'aggressive-ads' ), array( 'status' => 409 ) );
+		if ( Stripe_Credentials::is_configured( $which ) ) {
+			return new WP_Error( 'aggr_stripe_set_in_config', __( 'This key is set in the server configuration, so it is changed there, not here.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
 		$this->credentials->forget( $which );
