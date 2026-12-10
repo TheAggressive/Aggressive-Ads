@@ -348,9 +348,18 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
 
 ## Screens
 
-- **Settings → Billing** (`aggr_manage_settings`): off/test/live, the default
-  terms for new organizations, and a read-only health panel (keys present,
-  webhook last received, reconciliation last run, events failed).
+- **Settings → Billing** (`aggr_manage_billing`): the on/off switch
+  (built), then test/live mode, the default terms for new organizations, and a
+  read-only health panel (keys present, webhook last received, reconciliation
+  last run, events failed). The switch is a section of its own, not one of the
+  autosaved module toggles: it asks for confirmation in both directions, saying
+  what will happen, and calls `POST /settings/billing`, which goes through
+  `Workflow\Billing_Switch`. That checks the capability, reads the switch back
+  (a failed grandfathering is a `500 aggr_billing_not_switched`, not a silent
+  success) and audits `billing.switched_on` / `billing.switched_off`. While no
+  payment provider is connected, the section says that a held campaign goes
+  live only if an administrator releases it. It is drawn only for those who
+  hold `aggr_manage_billing`.
 - **Organizations**: terms and balance per organization; its invoices.
 - **Campaign review**: the order, its invoice state and link, *Awaiting
   payment* when held, the override control for those who hold it.
@@ -385,8 +394,8 @@ page, linked.
   the count. Only approvals after enablement create orders.
 - **The switch belongs to billing.** `Settings::save()` keeps the stored
   billing flag: the settings screen has no billing control, and a save that
-  stored it off would release every held campaign. The P19 billing settings
-  control switches it.
+  stored it off would release every held campaign. The Billing section of
+  Settings switches it (see *Screens*).
 - **A stale flag is cleared on upgrade.** The settings screen once offered a
   "Billing UI" switch that nothing read. Migration 39 switches a flag it left
   on back off (`billing.stale_switch_cleared`), because an upgrade fires no

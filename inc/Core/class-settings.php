@@ -146,12 +146,30 @@ final class Settings {
 	}
 
 	/**
+	 * Stores the billing switch, and nothing else.
+	 *
+	 * Only Workflow\Billing_Switch calls this, which decides who may. Switching
+	 * on may not take: Commercial_Eligibility stores billing off when it cannot
+	 * grandfather what was already sold, so read the switch back afterwards.
+	 *
+	 * @param bool $on Whether billing is on.
+	 */
+	public function set_billing( bool $on ): void {
+		$document = $this->get();
+
+		$document['modules'][ Settings_Schema::MODULE_BILLING ] = $on;
+
+		update_option( self::OPTION, $document, true );
+	}
+
+	/**
 	 * Replace the document. Rejects the whole payload on any schema error.
 	 *
 	 * **Billing is kept as stored.** The settings screen has no billing
 	 * control, so every save would otherwise store it off, and with billing
 	 * holding campaigns for payment, saving a brand colour would release
-	 * them all. Billing is switched by its own control, not by this document.
+	 * them all. Billing is switched by Workflow\Billing_Switch, not by this
+	 * document.
 	 *
 	 * @param array<string, mixed> $input Raw modules/brand/delivery/tracking fields.
 	 * @return true|WP_Error

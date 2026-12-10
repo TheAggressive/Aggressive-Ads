@@ -238,3 +238,8 @@
 		forced-color-adjust: none;
 	}
 }
+
+/* Announces the billing switch's outcome; present while empty so it is heard. */
+.aggr-settings-outcome {
+	margin: 0;
+}

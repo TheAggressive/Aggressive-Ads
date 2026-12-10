@@ -39,7 +39,7 @@ same list; `MenuOrderTest` holds both. The umbrella issue tracks the work (see
 | Organizations | `aggr-organizations` | `aggr_manage_orgs` | Suspend, reactivate and manage members of advertiser accounts | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
 | Reports | `aggr-reports` | `aggr_view_reports` | Explain fill: how often slots filled, and why they did not | `Reports_Screen` (PHP postboxes and tables) + `src/admin/reports/` (utilisation DataViews) | Structural |
 | Conversions | `aggr-conversions` | `aggr_manage_settings` | Define conversions and issue server-to-server credentials | `Conversions_Screen` → `src/admin/conversions/` (two DataViews + modals) | Minor polish |
-| Settings | `aggr-settings` | `aggr_manage_settings` | Modules, brand, live edits, delivery, retention, reviewer access | `Settings_Screen` → `src/admin/settings/` (cards of autosaving controls) | Minor polish |
+| Settings | `aggr-settings` | `aggr_manage_settings` | Modules, brand, live edits, delivery, retention, billing (shown only with `aggr_manage_billing`), reviewer access | `Settings_Screen` → `src/admin/settings/` (cards of autosaving controls) | Minor polish |
 
 There is no overview screen. The parent menu item redirects to the first screen
 the user can open (`Menu::redirect_to_first_screen()`), and waiting review work
@@ -160,8 +160,9 @@ chosen, before they are saved.
 **Organizations**, **Conversions** and **Settings** mostly work.
 Conversions' first table had no heading while its second did; it is
 "Conversion definitions" now (**fixed**). Settings offered a "Billing UI"
-module switch that nothing read, for a domain P19 has not built; it is not
-offered until billing exists (**fixed**). The schema keeps the key for P19.
+module switch that nothing read, for a domain P19 had not built; it was
+removed (**fixed**). Billing now has its own section, which asks before it
+switches and is not autosaved.
 
 ### Problems shared across screens
 

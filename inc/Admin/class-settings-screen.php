@@ -203,10 +203,10 @@ final class Settings_Screen implements Service {
 				$toggle( Settings_Schema::MODULE_PUBLIC_SIGNUP, __( 'Public signup', 'aggressive-ads' ), ! empty( $settings['modules'][ Settings_Schema::MODULE_PUBLIC_SIGNUP ] ), __( 'WordPress “Anyone can register” must also be on.', 'aggressive-ads' ) ),
 
 				/*
-				 * No Billing switch here. It was offered as "Billing UI" before
-				 * anything read it; now that billing holds campaigns for
-				 * payment it gets its own control (P19), and Settings::save()
-				 * keeps it as stored rather than letting this form turn it off.
+				 * Not a module toggle. Billing decides whether approved
+				 * campaigns wait for payment, so it has its own section and
+				 * route (`billing` below), and Settings::save() keeps it as
+				 * stored rather than letting this autosaved list turn it off.
 				 */
 				$toggle( Settings_Schema::MODULE_REPORTING, __( 'Reporting', 'aggressive-ads' ), ! empty( $settings['modules'][ Settings_Schema::MODULE_REPORTING ] ), __( 'Native fill is always recording; this switch only shows the numbers.', 'aggressive-ads' ) ),
 			),
@@ -273,6 +273,14 @@ final class Settings_Screen implements Service {
 			'roster'    => $this->access->roster(),
 
 			/*
+			 * Null for anyone who cannot switch billing, so the section is
+			 * not drawn for them; the route refuses them either way.
+			 */
+			'billing'   => current_user_can( Capabilities::MANAGE_BILLING )
+				? array( 'enabled' => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ) )
+				: null,
+
+			/*
 			 * Strings hydrated from PHP rather than translated in JavaScript.
 			 *
 			 * `wp i18n make-pot` does not parse .tsx, so __() calls in the
@@ -299,45 +307,57 @@ final class Settings_Screen implements Service {
 			 */
 			'restPath'  => '/' . Api::NAMESPACE . '/settings',
 			'i18n'      => array(
-				'add'               => __( 'Give access', 'aggressive-ads' ),
-				'addReviewer'       => __( 'Give someone review access', 'aggressive-ads' ),
-				'addReviewerHint'   => __( 'Username or email address. Advertiser accounts cannot be given review access — reviewing means reading every organization’s unpublished work.', 'aggressive-ads' ),
-				'remove'            => __( 'Remove', 'aggressive-ads' ),
-				'statusPending'     => __( 'Not saved yet…', 'aggressive-ads' ),
-				'statusSaving'      => __( 'Saving…', 'aggressive-ads' ),
-				'statusSaved'       => __( 'Saved.', 'aggressive-ads' ),
-				'statusError'       => __( 'Not saved.', 'aggressive-ads' ),
-				'saveFailed'        => __( 'Those settings could not be saved.', 'aggressive-ads' ),
-				'retry'             => __( 'Try again', 'aggressive-ads' ),
-				'modules'           => __( 'Modules', 'aggressive-ads' ),
-				'modulesHelp'       => __( 'Off means the route, menu, or field is not registered.', 'aggressive-ads' ),
-				'liveEdits'         => __( 'Changes to running campaigns', 'aggressive-ads' ),
-				'liveEditsHelp'     => __( 'What an advertiser may ask to change on a campaign that is already scheduled, live or paused. Every change still waits for staff approval.', 'aggressive-ads' ),
-				'brand'             => __( 'Brand', 'aggressive-ads' ),
-				'brandHelp'         => __( 'Advertiser-facing name and colours. The code prefix never changes.', 'aggressive-ads' ),
-				'productName'       => __( 'Product name', 'aggressive-ads' ),
-				'tagline'           => __( 'Tagline', 'aggressive-ads' ),
-				'taglineHelp'       => __( 'Shown under the name on the portal rail and sign-in screens.', 'aggressive-ads' ),
-				'supportEmail'      => __( 'Support email', 'aggressive-ads' ),
-				'supportHelp'       => __( 'Shown to advertisers on the Help screen. Empty uses the site administration email.', 'aggressive-ads' ),
-				'logoUrl'           => __( 'Logo URL', 'aggressive-ads' ),
-				'delivery'          => __( 'Delivery and tracking', 'aggressive-ads' ),
-				'deliveryHelp'      => __( 'Native fill cache and house-ad policy.', 'aggressive-ads' ),
-				'fillTtl'           => __( 'Fill cache TTL (seconds)', 'aggressive-ads' ),
-				'houseAds'          => __( 'House ads', 'aggressive-ads' ),
-				'retention'         => __( 'Retention', 'aggressive-ads' ),
-				'retentionHelp'     => __( 'How long delivery detail and unapproved artwork are kept. Reported totals are never affected.', 'aggressive-ads' ),
-				'retentionDays'     => __( 'Delivery log retention (days)', 'aggressive-ads' ),
-				'retentionDaysHelp' => __( 'How long individual impression, click and conversion rows, and the quarter-hour detail behind site-timezone reports, are kept after they have been counted. Totals come from the daily rollups and survive this; older periods are reported by UTC day.', 'aggressive-ads' ),
-				'auditDays'         => __( 'Audit log retention', 'aggressive-ads' ),
-				'auditDaysHelp'     => __( 'How long the record of who approved what is kept. Refused actions are never deleted, whatever this is set to, because those are the entries an investigation needs.', 'aggressive-ads' ),
-				'creativeDays'      => __( 'Unapproved creative retention (days)', 'aggressive-ads' ),
-				'creativeDaysHelp'  => __( 'How long a finished campaign keeps artwork that was never approved. Approved artwork is removed from private storage as soon as it is approved, because the Media Library copy replaces it.', 'aggressive-ads' ),
-				'access'            => __( 'Access', 'aggressive-ads' ),
-				'accessHelp'        => __( 'Who can review advertising campaigns. Access is added to the person’s existing account, so their current role is unchanged.', 'aggressive-ads' ),
-				'accessEmpty'       => __( 'Nobody has been given review access yet.', 'aggressive-ads' ),
-				'brandPreview'      => __( 'Preview of the advertiser portal in these colours', 'aggressive-ads' ),
-				'alwaysAdmin'       => __( 'Always, as an administrator', 'aggressive-ads' ),
+				'add'                => __( 'Give access', 'aggressive-ads' ),
+				'addReviewer'        => __( 'Give someone review access', 'aggressive-ads' ),
+				'addReviewerHint'    => __( 'Username or email address. Advertiser accounts cannot be given review access — reviewing means reading every organization’s unpublished work.', 'aggressive-ads' ),
+				'remove'             => __( 'Remove', 'aggressive-ads' ),
+				'statusPending'      => __( 'Not saved yet…', 'aggressive-ads' ),
+				'statusSaving'       => __( 'Saving…', 'aggressive-ads' ),
+				'statusSaved'        => __( 'Saved.', 'aggressive-ads' ),
+				'statusError'        => __( 'Not saved.', 'aggressive-ads' ),
+				'saveFailed'         => __( 'Those settings could not be saved.', 'aggressive-ads' ),
+				'retry'              => __( 'Try again', 'aggressive-ads' ),
+				'modules'            => __( 'Modules', 'aggressive-ads' ),
+				'modulesHelp'        => __( 'Off means the route, menu, or field is not registered.', 'aggressive-ads' ),
+				'liveEdits'          => __( 'Changes to running campaigns', 'aggressive-ads' ),
+				'liveEditsHelp'      => __( 'What an advertiser may ask to change on a campaign that is already scheduled, live or paused. Every change still waits for staff approval.', 'aggressive-ads' ),
+				'brand'              => __( 'Brand', 'aggressive-ads' ),
+				'brandHelp'          => __( 'Advertiser-facing name and colours. The code prefix never changes.', 'aggressive-ads' ),
+				'productName'        => __( 'Product name', 'aggressive-ads' ),
+				'tagline'            => __( 'Tagline', 'aggressive-ads' ),
+				'taglineHelp'        => __( 'Shown under the name on the portal rail and sign-in screens.', 'aggressive-ads' ),
+				'supportEmail'       => __( 'Support email', 'aggressive-ads' ),
+				'supportHelp'        => __( 'Shown to advertisers on the Help screen. Empty uses the site administration email.', 'aggressive-ads' ),
+				'logoUrl'            => __( 'Logo URL', 'aggressive-ads' ),
+				'delivery'           => __( 'Delivery and tracking', 'aggressive-ads' ),
+				'deliveryHelp'       => __( 'Native fill cache and house-ad policy.', 'aggressive-ads' ),
+				'fillTtl'            => __( 'Fill cache TTL (seconds)', 'aggressive-ads' ),
+				'houseAds'           => __( 'House ads', 'aggressive-ads' ),
+				'retention'          => __( 'Retention', 'aggressive-ads' ),
+				'retentionHelp'      => __( 'How long delivery detail and unapproved artwork are kept. Reported totals are never affected.', 'aggressive-ads' ),
+				'retentionDays'      => __( 'Delivery log retention (days)', 'aggressive-ads' ),
+				'retentionDaysHelp'  => __( 'How long individual impression, click and conversion rows, and the quarter-hour detail behind site-timezone reports, are kept after they have been counted. Totals come from the daily rollups and survive this; older periods are reported by UTC day.', 'aggressive-ads' ),
+				'auditDays'          => __( 'Audit log retention', 'aggressive-ads' ),
+				'auditDaysHelp'      => __( 'How long the record of who approved what is kept. Refused actions are never deleted, whatever this is set to, because those are the entries an investigation needs.', 'aggressive-ads' ),
+				'creativeDays'       => __( 'Unapproved creative retention (days)', 'aggressive-ads' ),
+				'creativeDaysHelp'   => __( 'How long a finished campaign keeps artwork that was never approved. Approved artwork is removed from private storage as soon as it is approved, because the Media Library copy replaces it.', 'aggressive-ads' ),
+				'access'             => __( 'Access', 'aggressive-ads' ),
+				'accessHelp'         => __( 'Who can review advertising campaigns. Access is added to the person’s existing account, so their current role is unchanged.', 'aggressive-ads' ),
+				'accessEmpty'        => __( 'Nobody has been given review access yet.', 'aggressive-ads' ),
+				'brandPreview'       => __( 'Preview of the advertiser portal in these colours', 'aggressive-ads' ),
+				'alwaysAdmin'        => __( 'Always, as an administrator', 'aggressive-ads' ),
+				'billing'            => __( 'Billing', 'aggressive-ads' ),
+				'billingHelp'        => __( 'Whether approving a priced campaign records an order, and whether a campaign on prepay terms waits for payment before it goes live.', 'aggressive-ads' ),
+				'billingOnHelp'      => __( 'On. Approving a priced campaign records an order. On prepay terms the campaign waits for payment before it goes live; on invoice terms it goes live on its dates.', 'aggressive-ads' ),
+				'billingOffHelp'     => __( 'Off. Approving a campaign records no order, and every approved campaign goes live on its dates.', 'aggressive-ads' ),
+				'billingUncollected' => __( 'Payments are not collected yet. Until they are, a campaign waiting for payment goes live only if an administrator releases it.', 'aggressive-ads' ),
+				'billingConfirmOn'   => __( 'Turn billing on? Campaigns already approved, scheduled, live or paused are exempt and carry on as before. Priced campaigns approved from now on wait for payment before they go live if their organization prepays.', 'aggressive-ads' ),
+				'billingConfirmOff'  => __( 'Turn billing off? Campaigns waiting for payment go live on their dates. Orders are kept, and turning billing back on holds again any campaign that has not gone live.', 'aggressive-ads' ),
+				'billingTurnOn'      => __( 'Turn billing on', 'aggressive-ads' ),
+				'billingTurnOff'     => __( 'Turn billing off', 'aggressive-ads' ),
+				'billingIsOn'        => __( 'Billing is on.', 'aggressive-ads' ),
+				'billingIsOff'       => __( 'Billing is off.', 'aggressive-ads' ),
+				'cancel'             => __( 'Cancel', 'aggressive-ads' ),
 			),
 		);
 

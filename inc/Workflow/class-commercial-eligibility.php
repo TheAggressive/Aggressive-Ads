@@ -51,6 +51,17 @@ final class Commercial_Eligibility implements Service {
 	);
 
 	/**
+	 * Whether the filter has already grandfathered for the save in progress.
+	 *
+	 * `update_option()` on an option that does not exist yet runs the filter
+	 * and then adds the option, which fires the add hook too; this stops the
+	 * second run.
+	 *
+	 * @var bool
+	 */
+	private bool $grandfathered_for_save = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Commercial_Eligibility_Repository $rows       The projection.
@@ -79,6 +90,7 @@ final class Commercial_Eligibility implements Service {
 		add_action( 'aggr_campaign_transitioned', array( $this, 'on_transition' ), 20, 3 );
 		add_filter( 'pre_update_option_' . Settings::OPTION, array( $this, 'before_settings_saved' ), 10, 2 );
 		add_action( 'add_option_' . Settings::OPTION, array( $this, 'on_settings_added' ), 10, 2 );
+		add_action( 'update_option_' . Settings::OPTION, array( $this, 'on_settings_updated' ) );
 	}
 
 	/**
@@ -181,11 +193,24 @@ final class Commercial_Eligibility implements Service {
 	 *               grandfathering failed.
 	 */
 	public function before_settings_saved( mixed $value, mixed $old ): mixed {
-		if ( self::billing_in( $old ) || ! self::billing_in( $value ) || $this->grandfather_sold() ) {
+		$this->grandfathered_for_save = false;
+
+		if ( self::billing_in( $old ) || ! self::billing_in( $value ) ) {
+			return $value;
+		}
+
+		if ( $this->grandfather_sold() ) {
+			$this->grandfathered_for_save = true;
+
 			return $value;
 		}
 
 		return self::without_billing( $value );
+	}
+
+	/** An update of an existing option is finished; nothing is pending. */
+	public function on_settings_updated(): void {
+		$this->grandfathered_for_save = false;
 	}
 
 	/**
@@ -196,6 +221,12 @@ final class Commercial_Eligibility implements Service {
 	 * @param mixed  $value  The stored settings.
 	 */
 	public function on_settings_added( string $option, mixed $value ): void {
+		if ( $this->grandfathered_for_save ) {
+			$this->grandfathered_for_save = false;
+
+			return;
+		}
+
 		if ( self::billing_in( $value ) && ! $this->grandfather_sold() ) {
 			update_option( $option, self::without_billing( $value ), true );
 		}

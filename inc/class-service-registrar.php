@@ -326,6 +326,14 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Billing_Switch::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Billing_Switch => new \Aggressive\Ads\Workflow\Billing_Switch(
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Commercial_Eligibility => new \Aggressive\Ads\Workflow\Commercial_Eligibility(
 				$c->get( \Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class ),

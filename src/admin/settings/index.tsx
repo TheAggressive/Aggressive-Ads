@@ -35,6 +35,7 @@ import {
 } from '@wordpress/components';
 import { IconChip, type IconName } from '../shared/icon';
 import { initialsOf } from '../shared/initials';
+import { Billing } from './billing';
 import './style.css';
 import {
 	AFTER_DRAGGING,
@@ -42,6 +43,7 @@ import {
 	AT_ONCE,
 	SaveError,
 	SaveStatus,
+	errorMessage,
 	setStrings,
 	t,
 	useAutosave,
@@ -105,6 +107,7 @@ type Bootstrap = {
 		choices: { value: number; label: string }[];
 	};
 	roster: Person[];
+	billing: { enabled: boolean } | null;
 	i18n: Record< string, string >;
 	restPath: string;
 };
@@ -124,6 +127,7 @@ const EMPTY: Bootstrap = {
 	creative: { retentionDays: 30 },
 	audit: { retentionDays: 0, choices: [] },
 	roster: [],
+	billing: null,
 	i18n: {},
 	restPath: '',
 };
@@ -551,16 +555,7 @@ function Access( {
 				setRoster( result.roster );
 				setIdentifier( '' );
 			} )
-			.catch( ( reason: unknown ) => {
-				setError(
-					reason &&
-						typeof reason === 'object' &&
-						'message' in reason &&
-						typeof reason.message === 'string'
-						? reason.message
-						: t( 'saveFailed' )
-				);
-			} )
+			.catch( ( reason: unknown ) => setError( errorMessage( reason ) ) )
 			.finally( () => setBusy( false ) );
 	};
 
@@ -824,6 +819,20 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					}
 				/>
 			</Section>
+
+			{ data.billing ? (
+				<Section
+					id="billing"
+					icon="billing"
+					title={ t( 'billing' ) }
+					help={ t( 'billingHelp' ) }
+				>
+					<Billing
+						initial={ data.billing.enabled }
+						path={ `${ data.restPath }/billing` }
+					/>
+				</Section>
+			) : null }
 
 			<Section
 				id="access"

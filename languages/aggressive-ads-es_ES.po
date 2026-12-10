@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-09T23:59:18+00:00\n"
+"POT-Creation-Date: 2026-12-10T00:25:37+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -480,6 +480,7 @@ msgstr "Credenciales emitidas"
 #: inc/Admin/class-organization-screen.php:197
 #: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:387
+#: inc/Admin/class-settings-screen.php:360
 #: templates/portal/partials/campaign-overlays.php:304
 #: templates/portal/partials/campaign-overlays.php:363
 #: templates/portal/partials/campaign-variant-artwork.php:86
@@ -907,7 +908,7 @@ msgstr "Propiedad transferida."
 
 #: inc/Admin/class-organization-screen.php:162
 #: inc/Admin/class-placement-screen.php:199
-#: inc/Admin/class-settings-screen.php:305
+#: inc/Admin/class-settings-screen.php:313
 #: templates/portal/partials/campaign-creative-step.php:273
 #: templates/portal/screens/organization.php:153
 msgid "Remove"
@@ -991,7 +992,7 @@ msgstr "Esa organización no se pudo actualizar."
 #: inc/Admin/class-package-screen.php:189
 #: inc/Admin/class-placement-screen.php:228
 #: inc/Admin/class-review-screen.php:495
-#: inc/Admin/class-settings-screen.php:311
+#: inc/Admin/class-settings-screen.php:319
 msgid "Try again"
 msgstr "Inténtelo de nuevo"
 
@@ -1163,25 +1164,25 @@ msgstr "Predeterminado"
 
 #: inc/Admin/class-package-screen.php:184
 #: inc/Admin/class-placement-screen.php:223
-#: inc/Admin/class-settings-screen.php:306
+#: inc/Admin/class-settings-screen.php:314
 msgid "Not saved yet…"
 msgstr "Aún no guardado…"
 
 #: inc/Admin/class-package-screen.php:185
 #: inc/Admin/class-placement-screen.php:224
-#: inc/Admin/class-settings-screen.php:307 inc/Assets/class-assets.php:410
+#: inc/Admin/class-settings-screen.php:315 inc/Assets/class-assets.php:410
 msgid "Saving…"
 msgstr "Guardando…"
 
 #: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:225
-#: inc/Admin/class-settings-screen.php:308 inc/Assets/class-assets.php:435
+#: inc/Admin/class-settings-screen.php:316 inc/Assets/class-assets.php:435
 msgid "Saved."
 msgstr "Guardado."
 
 #: inc/Admin/class-package-screen.php:187
 #: inc/Admin/class-placement-screen.php:226
-#: inc/Admin/class-settings-screen.php:309
+#: inc/Admin/class-settings-screen.php:317
 msgid "Not saved."
 msgstr "No guardado."
 
@@ -2971,7 +2972,7 @@ msgid "Settings"
 msgstr "Ajustes"
 
 #: inc/Admin/class-settings-screen.php:184
-#: inc/Admin/class-settings-screen.php:354
+#: inc/Admin/class-settings-screen.php:374
 msgid "Advertising settings"
 msgstr "Configuración de publicidad"
 
@@ -3066,15 +3067,15 @@ msgstr "Texto"
 msgid "When no paid creative is live"
 msgstr "Cuando no hay ninguna creatividad de pago activa"
 
-#: inc/Admin/class-settings-screen.php:302
+#: inc/Admin/class-settings-screen.php:310
 msgid "Give access"
 msgstr "Conceder acceso"
 
-#: inc/Admin/class-settings-screen.php:303
+#: inc/Admin/class-settings-screen.php:311
 msgid "Give someone review access"
 msgstr "Conceda a alguien acceso de revisión"
 
-#: inc/Admin/class-settings-screen.php:304
+#: inc/Admin/class-settings-screen.php:312
 msgid ""
 "Username or email address. Advertiser accounts cannot be given review access "
 "— reviewing means reading every organization’s unpublished work."
@@ -3083,24 +3084,24 @@ msgstr ""
 "acceso de revisión a las cuentas de anunciante; revisar implica leer el "
 "trabajo no publicado de todas las organizaciones."
 
-#: inc/Admin/class-settings-screen.php:310
+#: inc/Admin/class-settings-screen.php:318
 msgid "Those settings could not be saved."
 msgstr "No se pudieron guardar esos ajustes."
 
-#: inc/Admin/class-settings-screen.php:312
+#: inc/Admin/class-settings-screen.php:320
 msgid "Modules"
 msgstr "Módulos"
 
-#: inc/Admin/class-settings-screen.php:313
+#: inc/Admin/class-settings-screen.php:321
 msgid "Off means the route, menu, or field is not registered."
 msgstr ""
 "Desactivado significa que la ruta, el menú o el campo no está registrado."
 
-#: inc/Admin/class-settings-screen.php:314
+#: inc/Admin/class-settings-screen.php:322
 msgid "Changes to running campaigns"
 msgstr "Cambios en campañas en curso"
 
-#: inc/Admin/class-settings-screen.php:315
+#: inc/Admin/class-settings-screen.php:323
 msgid ""
 "What an advertiser may ask to change on a campaign that is already "
 "scheduled, live or paused. Every change still waits for staff approval."
@@ -3108,34 +3109,34 @@ msgstr ""
 "Lo que un anunciante puede solicitar cambiar en una campaña ya programada, "
 "activa o en pausa. Todo cambio sigue pendiente de aprobación del personal."
 
-#: inc/Admin/class-settings-screen.php:316
+#: inc/Admin/class-settings-screen.php:324
 msgid "Brand"
 msgstr "Marca"
 
-#: inc/Admin/class-settings-screen.php:317
+#: inc/Admin/class-settings-screen.php:325
 msgid "Advertiser-facing name and colours. The code prefix never changes."
 msgstr ""
 "Nombre y colores para el anunciante. El prefijo de código nunca cambia."
 
-#: inc/Admin/class-settings-screen.php:318
+#: inc/Admin/class-settings-screen.php:326
 msgid "Product name"
 msgstr "Nombre del producto"
 
-#: inc/Admin/class-settings-screen.php:319
+#: inc/Admin/class-settings-screen.php:327
 msgid "Tagline"
 msgstr "Eslogan"
 
-#: inc/Admin/class-settings-screen.php:320
+#: inc/Admin/class-settings-screen.php:328
 msgid "Shown under the name on the portal rail and sign-in screens."
 msgstr ""
 "Se muestra bajo el nombre en la barra lateral del portal y en las pantallas "
 "de inicio de sesión."
 
-#: inc/Admin/class-settings-screen.php:321
+#: inc/Admin/class-settings-screen.php:329
 msgid "Support email"
 msgstr "Correo de soporte"
 
-#: inc/Admin/class-settings-screen.php:322
+#: inc/Admin/class-settings-screen.php:330
 msgid ""
 "Shown to advertisers on the Help screen. Empty uses the site administration "
 "email."
@@ -3143,31 +3144,31 @@ msgstr ""
 "Se muestra a los anunciantes en la pantalla de ayuda. Si está vacío, se usa "
 "el correo electrónico de administración del sitio."
 
-#: inc/Admin/class-settings-screen.php:323
+#: inc/Admin/class-settings-screen.php:331
 msgid "Logo URL"
 msgstr "URL del logo"
 
-#: inc/Admin/class-settings-screen.php:324
+#: inc/Admin/class-settings-screen.php:332
 msgid "Delivery and tracking"
 msgstr "Publicación y seguimiento"
 
-#: inc/Admin/class-settings-screen.php:325
+#: inc/Admin/class-settings-screen.php:333
 msgid "Native fill cache and house-ad policy."
 msgstr "Caché de relleno nativo y política de anuncios propios."
 
-#: inc/Admin/class-settings-screen.php:326
+#: inc/Admin/class-settings-screen.php:334
 msgid "Fill cache TTL (seconds)"
 msgstr "TTL de la caché de relleno (segundos)"
 
-#: inc/Admin/class-settings-screen.php:327
+#: inc/Admin/class-settings-screen.php:335
 msgid "House ads"
 msgstr "Anuncios propios"
 
-#: inc/Admin/class-settings-screen.php:328
+#: inc/Admin/class-settings-screen.php:336
 msgid "Retention"
 msgstr "Retención"
 
-#: inc/Admin/class-settings-screen.php:329
+#: inc/Admin/class-settings-screen.php:337
 msgid ""
 "How long delivery detail and unapproved artwork are kept. Reported totals "
 "are never affected."
@@ -3175,11 +3176,11 @@ msgstr ""
 "Durante cuánto tiempo se conservan el detalle de publicación y la "
 "creatividad no aprobada. Los totales reportados nunca se ven afectados."
 
-#: inc/Admin/class-settings-screen.php:330
+#: inc/Admin/class-settings-screen.php:338
 msgid "Delivery log retention (days)"
 msgstr "Retención del registro de publicación (días)"
 
-#: inc/Admin/class-settings-screen.php:331
+#: inc/Admin/class-settings-screen.php:339
 #, fuzzy
 msgid ""
 "How long individual impression, click and conversion rows, and the quarter-"
@@ -3191,11 +3192,11 @@ msgstr ""
 "clics después de haber sido contadas. Los totales del panel y de CSV "
 "provienen de los agregados diarios y se conservan más allá de este plazo."
 
-#: inc/Admin/class-settings-screen.php:332
+#: inc/Admin/class-settings-screen.php:340
 msgid "Audit log retention"
 msgstr "Retención del registro de auditoría"
 
-#: inc/Admin/class-settings-screen.php:333
+#: inc/Admin/class-settings-screen.php:341
 msgid ""
 "How long the record of who approved what is kept. Refused actions are never "
 "deleted, whatever this is set to, because those are the entries an "
@@ -3205,11 +3206,11 @@ msgstr ""
 "eliminan, sea cual sea el valor configurado, porque son las entradas que una "
 "investigación necesita."
 
-#: inc/Admin/class-settings-screen.php:334
+#: inc/Admin/class-settings-screen.php:342
 msgid "Unapproved creative retention (days)"
 msgstr "Retención de creatividades no aprobadas (días)"
 
-#: inc/Admin/class-settings-screen.php:335
+#: inc/Admin/class-settings-screen.php:343
 msgid ""
 "How long a finished campaign keeps artwork that was never approved. Approved "
 "artwork is removed from private storage as soon as it is approved, because "
@@ -3220,11 +3221,11 @@ msgstr ""
 "privado en cuanto se aprueba, porque la copia de la Biblioteca multimedia la "
 "sustituye."
 
-#: inc/Admin/class-settings-screen.php:336
+#: inc/Admin/class-settings-screen.php:344
 msgid "Access"
 msgstr "Acceso"
 
-#: inc/Admin/class-settings-screen.php:337
+#: inc/Admin/class-settings-screen.php:345
 msgid ""
 "Who can review advertising campaigns. Access is added to the person’s "
 "existing account, so their current role is unchanged."
@@ -3232,19 +3233,78 @@ msgstr ""
 "Quién puede revisar las campañas publicitarias. El acceso se añade a la "
 "cuenta existente de la persona, por lo que su rol actual no se modifica."
 
-#: inc/Admin/class-settings-screen.php:338
+#: inc/Admin/class-settings-screen.php:346
 msgid "Nobody has been given review access yet."
 msgstr "Aún no se ha concedido acceso de revisión a nadie."
 
-#: inc/Admin/class-settings-screen.php:339
+#: inc/Admin/class-settings-screen.php:347
 msgid "Preview of the advertiser portal in these colours"
 msgstr "Vista previa del portal del anunciante en estos colores"
 
-#: inc/Admin/class-settings-screen.php:340
+#: inc/Admin/class-settings-screen.php:348
 msgid "Always, as an administrator"
 msgstr "Siempre, como administrador"
 
-#: inc/Admin/class-settings-screen.php:361
+#: inc/Admin/class-settings-screen.php:349
+msgid "Billing"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:350
+msgid ""
+"Whether approving a priced campaign records an order, and whether a campaign "
+"on prepay terms waits for payment before it goes live."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:351
+msgid ""
+"On. Approving a priced campaign records an order. On prepay terms the "
+"campaign waits for payment before it goes live; on invoice terms it goes "
+"live on its dates."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:352
+msgid ""
+"Off. Approving a campaign records no order, and every approved campaign goes "
+"live on its dates."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:353
+msgid ""
+"Payments are not collected yet. Until they are, a campaign waiting for "
+"payment goes live only if an administrator releases it."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:354
+msgid ""
+"Turn billing on? Campaigns already approved, scheduled, live or paused are "
+"exempt and carry on as before. Priced campaigns approved from now on wait "
+"for payment before they go live if their organization prepays."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:355
+msgid ""
+"Turn billing off? Campaigns waiting for payment go live on their dates. "
+"Orders are kept, and turning billing back on holds again any campaign that "
+"has not gone live."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:356
+msgid "Turn billing on"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:357
+msgid "Turn billing off"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:358
+msgid "Billing is on."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:359
+msgid "Billing is off."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:381
 msgid "Advertising settings need JavaScript enabled."
 msgstr "La configuración de publicidad requiere JavaScript habilitado."
 
@@ -3757,7 +3817,7 @@ msgstr "Creatividad"
 msgid "Creatives"
 msgstr "Creatividades"
 
-#: inc/Core/class-settings.php:199
+#: inc/Core/class-settings.php:217
 msgid ""
 "The accent is not readable behind button text in either dark or white. "
 "Choose a darker or lighter accent."
@@ -3765,7 +3825,7 @@ msgstr ""
 "El color de acento no es legible detrás del texto del botón en tema oscuro o "
 "blanco. Elija un color de acento más oscuro o más claro."
 
-#: inc/Core/class-settings.php:200
+#: inc/Core/class-settings.php:218
 msgid ""
 "The accent for links is too light to read on the surface colour. Choose a "
 "darker one."
@@ -3773,48 +3833,48 @@ msgstr ""
 "El color de acento para los enlaces es demasiado claro para leerse sobre el "
 "color de superficie. Elija uno más oscuro."
 
-#: inc/Core/class-settings.php:201
+#: inc/Core/class-settings.php:219
 msgid "The text colour is too close to the canvas colour to read."
 msgstr ""
 "El color del texto está demasiado cerca del color del lienzo para poder "
 "leerlo."
 
-#: inc/Core/class-settings.php:202
+#: inc/Core/class-settings.php:220
 msgid "The text colour is too close to the surface colour to read."
 msgstr ""
 "El color del texto está demasiado cerca del color de la superficie para "
 "poder leerlo."
 
-#: inc/Core/class-settings.php:203
+#: inc/Core/class-settings.php:221
 msgid "Enter a product name."
 msgstr "Introduzca un nombre de producto."
 
 #. translators: %d: maximum characters.
-#: inc/Core/class-settings.php:206
+#: inc/Core/class-settings.php:224
 #, php-format
 msgid "Use %d characters or fewer for the product name."
 msgstr "Utilice %d caracteres o menos para el nombre del producto."
 
 #. translators: %d: maximum characters.
-#: inc/Core/class-settings.php:211
+#: inc/Core/class-settings.php:229
 #, php-format
 msgid "Use %d characters or fewer for the tagline."
 msgstr "Utilice %d caracteres o menos para el eslogan."
 
-#: inc/Core/class-settings.php:214
+#: inc/Core/class-settings.php:232
 msgid "The logo URL must be a complete http or https address."
 msgstr "La URL del logotipo debe ser una dirección http o https completa."
 
-#: inc/Core/class-settings.php:215
+#: inc/Core/class-settings.php:233
 msgid "The support email is not a valid address."
 msgstr "El correo de soporte no es una dirección válida."
 
-#: inc/Core/class-settings.php:216
+#: inc/Core/class-settings.php:234
 msgid "Colours must be six-digit hex values, like #F05A28."
 msgstr ""
 "Los colores deben ser valores hexadecimales de seis dígitos, como #F05A28."
 
-#: inc/Core/class-settings.php:225
+#: inc/Core/class-settings.php:243
 msgid "Those settings cannot be saved."
 msgstr "Esos ajustes no se pueden guardar."
 
@@ -6483,11 +6543,11 @@ msgstr "Indique value_micros y currency a la vez, o ninguno."
 msgid "That credential is not usable."
 msgstr "Esas credenciales no son utilizables."
 
-#: inc/REST/class-settings-controller.php:136
+#: inc/REST/class-settings-controller.php:186
 msgid "The settings could not be read."
 msgstr "No se pudieron leer los ajustes."
 
-#: inc/REST/class-settings-controller.php:169
+#: inc/REST/class-settings-controller.php:219
 #: inc/Workflow/class-reviewer-access.php:131
 msgid "No user was found with that name or email address."
 msgstr ""
@@ -6827,6 +6887,17 @@ msgstr "Esta creatividad no puede pasar a ese estado desde su estado actual."
 msgid "Creative dates must fall inside the campaign’s own dates."
 msgstr ""
 "Las fechas de la creatividad deben estar dentro de las fechas de la campaña."
+
+#: inc/Workflow/class-billing-switch.php:63
+#, fuzzy
+msgid "You do not have permission to turn billing on or off."
+msgstr "No tiene permiso para cambiar el acceso a la publicidad."
+
+#: inc/Workflow/class-billing-switch.php:75
+msgid ""
+"Billing was not turned on: the campaigns already approved could not all be "
+"exempted from it, so nothing changed. Try again."
+msgstr ""
 
 #: inc/Workflow/class-booking-service.php:114
 msgid "You do not have permission to book inventory."
@@ -7229,7 +7300,7 @@ msgstr "No se pudieron guardar los cambios. Por favor, inténtelo de nuevo."
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
-#: inc/Workflow/class-commercial-eligibility.php:170
+#: inc/Workflow/class-commercial-eligibility.php:182
 #, fuzzy
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
