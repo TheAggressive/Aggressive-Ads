@@ -186,4 +186,42 @@ final class Provider_Event_Repository {
 
 		return (int) $written;
 	}
+
+	/**
+	 * When the last event arrived, or 0 when none has.
+	 */
+	public function last_received(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One value for the health check.
+		$at = $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(received_at) FROM %i', $this->table_name() ) );
+
+		return is_string( $at ) ? (int) strtotime( $at . ' UTC' ) : 0;
+	}
+
+	/**
+	 * How many events are in a state.
+	 *
+	 * @param string $state A state constant.
+	 */
+	public function count_in( string $state ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A count for the health check, served by the state index.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s', $this->table_name(), $state ) );
+	}
+
+	/**
+	 * Puts every failed event back to be processed, from its first attempt.
+	 *
+	 * @return int How many.
+	 */
+	public function requeue_failed(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded: only failed events go back.
+		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, attempts = 0, next_attempt_at = %s, processed_at = NULL WHERE state = %s', $this->table_name(), self::RECEIVED, gmdate( 'Y-m-d H:i:s' ), self::FAILED ) );
+
+		return (int) $written;
+	}
 }

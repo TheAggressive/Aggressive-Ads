@@ -257,3 +257,9 @@
 .wrap.aggr-admin .aggr-settings-stripe h3 {
 	margin: 0;
 }
+
+.aggr-settings-stripe__facts {
+	margin: 0;
+	padding-left: 1.25em;
+	color: var(--aggr-color-text-muted);
+}

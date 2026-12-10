@@ -95,6 +95,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/settings',
 			'POST /aggr/v1/settings/billing',
 			'POST /aggr/v1/settings/billing/stripe',
+			'POST /aggr/v1/settings/billing/stripe/events/retry',
 			'POST /aggr/v1/settings/reviewers',
 		);
 	}

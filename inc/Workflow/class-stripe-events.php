@@ -55,6 +55,15 @@ final class Stripe_Events implements Service {
 	/** Event payloads are emptied after this many days; the rows are kept. */
 	public const PAYLOAD_DAYS = 90;
 
+	/** The daily reconciliation's cron hook. */
+	public const RECONCILE_HOOK = 'aggr_reconcile_stripe';
+
+	/** Where the last reconciliation's outcome is kept. */
+	public const RECONCILED_OPTION = 'aggr_stripe_reconciled';
+
+	/** Invoices reconciliation reads per run, at most. */
+	public const RECONCILE_LIMIT = 1000;
+
 	/** Event types this plugin acts on; the rest are ignored. */
 	public const HANDLED = array( 'invoice.paid', 'invoice.payment_succeeded', 'invoice.voided', 'invoice.marked_uncollectible' );
 
@@ -89,19 +98,25 @@ final class Stripe_Events implements Service {
 	/** Runs the worker on its hook and keeps it scheduled. */
 	public function init(): void {
 		add_action( self::HOOK, array( $this, 'run' ) );
+		add_action( self::RECONCILE_HOOK, array( $this, 'reconcile' ) );
 		add_action( 'init', array( $this, 'ensure_scheduled' ) );
 	}
 
-	/** Schedules the hourly safety-net run. */
+	/** Schedules the hourly safety-net run and the daily reconciliation. */
 	public function ensure_scheduled(): void {
 		if ( false === wp_next_scheduled( self::HOOK ) ) {
 			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'hourly', self::HOOK );
 		}
+
+		if ( false === wp_next_scheduled( self::RECONCILE_HOOK ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::RECONCILE_HOOK );
+		}
 	}
 
-	/** Removes the schedule. */
+	/** Removes the schedules. */
 	public static function unschedule(): void {
 		wp_clear_scheduled_hook( self::HOOK );
+		wp_clear_scheduled_hook( self::RECONCILE_HOOK );
 	}
 
 	/** Whether the endpoint can verify anything: a signing secret is set. */
@@ -239,14 +254,121 @@ final class Stripe_Events implements Service {
 			return;
 		}
 
-		match ( $current['status'] ?? '' ) {
+		$this->project( $invoice, $current );
+		$this->events->settle( $id, Provider_Event_Repository::PROCESSED );
+	}
+
+	/**
+	 * Checks every invoice still awaiting payment against Stripe, and
+	 * corrects any that moved without an event reaching this site.
+	 *
+	 * The webhook is the fast path; this is the one that does not depend on
+	 * it. A correction goes through the same projection as an event, and is
+	 * audited as one.
+	 */
+	public function reconcile(): void {
+		if ( null === $this->credentials->get( Stripe_Credentials::SECRET_KEY ) ) {
+			return;
+		}
+
+		$outcome = array(
+			'at'        => time(),
+			'checked'   => 0,
+			'corrected' => 0,
+			'failed'    => 0,
+		);
+		$after   = 0;
+
+		while ( $outcome['checked'] + $outcome['failed'] < self::RECONCILE_LIMIT ) {
+			$ids = $this->invoices->awaiting_payment( $after, 100 );
+
+			if ( array() === $ids ) {
+				break;
+			}
+
+			foreach ( $ids as $id ) {
+				$after   = $id;
+				$invoice = $this->invoices->find( $id );
+
+				if ( null === $invoice ) {
+					continue;
+				}
+
+				$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( (string) $invoice['provider_invoice'] ) );
+
+				if ( is_wp_error( $current ) || ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
+					++$outcome['failed'];
+
+					continue;
+				}
+
+				++$outcome['checked'];
+				$to = $this->project( $invoice, $current );
+
+				if ( '' !== $to ) {
+					++$outcome['corrected'];
+					$this->record(
+						'billing.reconciled',
+						'Reconciliation found the invoice had changed in Stripe and corrected it.',
+						$invoice,
+						array(
+							'from' => $invoice['state'],
+							'to'   => $to,
+						)
+					);
+				}
+			}
+		}
+
+		update_option( self::RECONCILED_OPTION, $outcome, false );
+	}
+
+	/**
+	 * Puts every failed event back to be processed, for staff who have fixed
+	 * what made it fail.
+	 *
+	 * @return int|\WP_Error How many.
+	 */
+	public function retry_failed(): int|\WP_Error {
+		if ( ! current_user_can( \Aggressive\Ads\Security\Capabilities::MANAGE_BILLING ) ) {
+			return new \WP_Error( 'aggr_forbidden', __( 'You do not have permission to retry Stripe events.', 'aggressive-ads' ), array( 'status' => 403 ) );
+		}
+
+		$count = $this->events->requeue_failed();
+
+		if ( $count > 0 ) {
+			wp_schedule_single_event( time(), self::HOOK );
+			$this->audit->insert(
+				new Audit_Event(
+					event: 'billing.stripe_events_retried',
+					object_type: 'plugin',
+					message: 'Failed Stripe events were put back to be processed.',
+					context: array( 'events' => $count ),
+					actor_user_id: get_current_user_id()
+				)
+			);
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Applies the invoice as Stripe has it now.
+	 *
+	 * @param array<string, mixed> $invoice The local invoice, issued.
+	 * @param array<string, mixed> $current Stripe's invoice.
+	 * @return string The state it moved to, or '' when nothing changed.
+	 */
+	private function project( array $invoice, array $current ): string {
+		$status = (string) ( $current['status'] ?? '' );
+		$moved  = match ( $status ) {
 			'paid'          => $this->paid( $invoice, (int) ( $current['amount_paid'] ?? 0 ) ),
 			'void'          => $this->voided( $invoice ),
 			'uncollectible' => $this->uncollectible( $invoice ),
-			default         => null,
+			default         => false,
 		};
 
-		$this->events->settle( $id, Provider_Event_Repository::PROCESSED );
+		return $moved ? $status : '';
 	}
 
 	/**
@@ -255,9 +377,13 @@ final class Stripe_Events implements Service {
 	 * @param array<string, mixed> $invoice The local invoice.
 	 * @param int                  $amount  What Stripe says was paid.
 	 */
-	private function paid( array $invoice, int $amount ): void {
+	private function paid( array $invoice, int $amount ): bool {
 		if ( ! $this->invoices->record_paid( (int) $invoice['id'], $amount ) ) {
-			return;
+			return false;
+		}
+
+		if ( Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] ) {
+			$this->reverse_write_off( $invoice );
 		}
 
 		$order = $this->orders->find( (int) $invoice['order_id'] );
@@ -277,6 +403,8 @@ final class Stripe_Events implements Service {
 
 		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
 		$this->machine->settle( (int) $invoice['campaign_id'] );
+
+		return true;
 	}
 
 	/**
@@ -284,27 +412,65 @@ final class Stripe_Events implements Service {
 	 *
 	 * @param array<string, mixed> $invoice The local invoice.
 	 */
-	private function voided( array $invoice ): void {
+	private function voided( array $invoice ): bool {
 		if ( ! $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN, Invoice_Repository::UNCOLLECTIBLE ), Invoice_Repository::VOID ) ) {
-			return;
+			return false;
+		}
+
+		if ( Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] ) {
+			$this->reverse_write_off( $invoice );
 		}
 
 		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], (string) $invoice['provider_invoice'] ) );
 		$this->orders->transition( (int) $invoice['order_id'], Order_Repository::INVOICED, Order_Repository::VOID );
 		$this->record( 'invoice.voided', 'The invoice was voided in Stripe.', $invoice, array() );
 		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
+
+		return true;
 	}
 
 	/**
-	 * An invoice marked uncollectible in Stripe. The write-off is posted by
-	 * the slice that lets staff mark one; this records the state.
+	 * An invoice marked uncollectible in Stripe: what was owed is written off.
 	 *
 	 * @param array<string, mixed> $invoice The local invoice.
 	 */
-	private function uncollectible( array $invoice ): void {
-		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::UNCOLLECTIBLE ) ) {
-			$this->record( 'invoice.uncollectible', 'The invoice was marked uncollectible in Stripe.', $invoice, array() );
+	private function uncollectible( array $invoice ): bool {
+		if ( ! $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::UNCOLLECTIBLE ) ) {
+			return false;
 		}
+
+		$posted = $this->ledger->post( $this->write_off( $invoice ) );
+
+		$this->record( 'invoice.uncollectible', 'The invoice was marked uncollectible in Stripe and written off.', $invoice, is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() );
+
+		return true;
+	}
+
+	/**
+	 * Reverses an invoice's write-off before it is paid or voided after all,
+	 * so the receivable is not credited twice.
+	 *
+	 * Posting the write-off again returns the transaction already posted
+	 * under its key, which the correction then mirrors exactly.
+	 *
+	 * @param array<string, mixed> $invoice The local invoice, as it was: uncollectible.
+	 */
+	private function reverse_write_off( array $invoice ): void {
+		$write_off = $this->write_off( $invoice );
+		$posted    = $this->ledger->post( $write_off );
+
+		if ( is_int( $posted ) ) {
+			$this->ledger->post( Ledger_Postings::correction( $posted, (int) $invoice['org_id'], $write_off->entries, 'write_off_reversed:' . $invoice['provider_invoice'] ) );
+		}
+	}
+
+	/**
+	 * An invoice's write-off: what was due and not paid.
+	 *
+	 * @param array<string, mixed> $invoice The local invoice.
+	 */
+	private function write_off( array $invoice ): \Aggressive\Ads\Domain\Ledger_Transaction {
+		return Ledger_Postings::write_off( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'] - (int) $invoice['amount_paid_minor'], (string) $invoice['provider_invoice'] );
 	}
 
 	/**

@@ -176,7 +176,8 @@ final class Rest_Service_Registrar {
 				$c->get( Settings::class ),
 				$c->get( Reviewer_Access::class ),
 				$c->get( \Aggressive\Ads\Workflow\Billing_Switch::class ),
-				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class )
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class ),
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Events::class )
 			)
 		);
 		$container->register(

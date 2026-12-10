@@ -36,7 +36,23 @@ export type StripeStatus = {
 	webhook_events: string[];
 };
 
+export type BillingHealth = {
+	billing_on: boolean;
+	keys_ready: boolean;
+	last_event_at: number;
+	failed_events: number;
+	failing_invoices: number;
+	reconciled_at: number;
+	reconcile_failed: number;
+	unbalanced: number;
+};
+
 type Which = 'secret_key' | 'webhook_secret';
+
+/** A Unix time in the viewer's locale, or "never". */
+function when( at: number ): string {
+	return 0 === at ? t( 'never' ) : new Date( at * 1000 ).toLocaleString();
+}
 
 /** One credential's state, in words. */
 function describe( credential: Credential ): string {
@@ -62,11 +78,15 @@ function describe( credential: Credential ): string {
 
 export function Stripe( {
 	initial,
+	health,
 	path,
 }: {
 	initial: StripeStatus;
+	health: BillingHealth;
 	path: string;
 } ): ReactElement {
+	const [ failed, setFailed ] = useState( health.failed_events );
+	const retry = useAction< { retried: number } >();
 	const [ status, setStatus ] = useState( initial );
 	const [ secretKey, setSecretKey ] = useState( '' );
 	const [ signing, setSigning ] = useState( '' );
@@ -209,6 +229,75 @@ export function Stripe( {
 			) : (
 				<p className="aggr-hint">{ t( 'stripeNetworkOnly' ) }</p>
 			) }
+
+			<h3>{ t( 'billingHealth' ) }</h3>
+			{ health.unbalanced > 0 ? (
+				<Notice status="error" isDismissible={ false }>
+					{ t( 'healthUnbalanced' ) }
+				</Notice>
+			) : null }
+			{ failed > 0 ? (
+				<Notice status="error" isDismissible={ false }>
+					<VStack spacing={ 2 }>
+						<p>
+							{ t( 'healthFailed' ).replace(
+								'%d',
+								String( failed )
+							) }
+						</p>
+						{ retry.error ? <p>{ retry.error }</p> : null }
+						<HStack justify="flex-start">
+							<Button
+								variant="secondary"
+								__next40pxDefaultSize
+								disabled={ retry.busy }
+								onClick={ async () => {
+									const result = await retry.run( () =>
+										apiFetch< { retried: number } >( {
+											path: `${ path }/events/retry`,
+											method: 'POST',
+										} )
+									);
+
+									if ( result ) {
+										setFailed( 0 );
+										setOutcome(
+											t( 'healthRetried' ).replace(
+												'%d',
+												String( result.retried )
+											)
+										);
+									}
+								} }
+							>
+								{ t( 'healthRetry' ) }
+							</Button>
+						</HStack>
+					</VStack>
+				</Notice>
+			) : null }
+			{ health.failing_invoices > 0 ? (
+				<Notice status="warning" isDismissible={ false }>
+					{ t( 'healthFailing' ).replace(
+						'%d',
+						String( health.failing_invoices )
+					) }
+				</Notice>
+			) : null }
+			<ul className="aggr-settings-stripe__facts">
+				<li>
+					{ t( 'healthLastEvent' ).replace(
+						'%s',
+						when( health.last_event_at )
+					) }
+				</li>
+				<li>
+					{ t( 'healthReconciled' ).replace(
+						'%s',
+						when( health.reconciled_at )
+					) }
+				</li>
+			</ul>
 
 			<p role="status" className="aggr-settings-outcome">
 				{ outcome }

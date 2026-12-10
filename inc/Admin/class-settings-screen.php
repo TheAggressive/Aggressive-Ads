@@ -27,14 +27,16 @@ final class Settings_Screen implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Settings          $settings Settings document.
-	 * @param Reviewer_Access   $access   Per-user review access.
-	 * @param Stripe_Connection $stripe   What may be said about the Stripe keys.
+	 * @param Settings                               $settings Settings document.
+	 * @param Reviewer_Access                        $access   Per-user review access.
+	 * @param Stripe_Connection                      $stripe   What may be said about the Stripe keys.
+	 * @param \Aggressive\Ads\Install\Billing_Health $health Billing's state for an operator.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Reviewer_Access $access,
-		private readonly Stripe_Connection $stripe
+		private readonly Stripe_Connection $stripe,
+		private readonly \Aggressive\Ads\Install\Billing_Health $health
 	) {
 	}
 
@@ -283,6 +285,7 @@ final class Settings_Screen implements Service {
 				? array(
 					'enabled' => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ),
 					'stripe'  => $this->stripe->status(),
+					'health'  => $this->health->summary(),
 				)
 				: null,
 
@@ -386,6 +389,20 @@ final class Settings_Screen implements Service {
 				'stripeRemoved'           => __( 'Removed.', 'aggressive-ads' ),
 				'stripeEndpoint'          => __( 'Webhook endpoint to add in Stripe for this site:', 'aggressive-ads' ),
 				'stripeEvents'            => __( 'Events to send to it:', 'aggressive-ads' ),
+				'billingHealth'           => __( 'Billing health', 'aggressive-ads' ),
+				'never'                   => __( 'never', 'aggressive-ads' ),
+				/* translators: %s: a date and time, or "never". */
+				'healthLastEvent'         => __( 'Last Stripe event received: %s', 'aggressive-ads' ),
+				/* translators: %s: a date and time, or "never". */
+				'healthReconciled'        => __( 'Open invoices last checked against Stripe: %s', 'aggressive-ads' ),
+				/* translators: %d: number of events. */
+				'healthFailed'            => __( '%d Stripe events could not be processed after every retry. A payment may be among them, so a paid campaign may still be held.', 'aggressive-ads' ),
+				'healthRetry'             => __( 'Retry them', 'aggressive-ads' ),
+				/* translators: %d: number of events. */
+				'healthRetried'           => __( '%d events will be processed again in a minute.', 'aggressive-ads' ),
+				/* translators: %d: number of invoices. */
+				'healthFailing'           => __( '%d invoices are waiting to be created in Stripe. Each campaign’s Awaiting payment panel says why.', 'aggressive-ads' ),
+				'healthUnbalanced'        => __( 'The billing ledger does not balance. Nothing in the plugin edits it, so the database was changed directly. Restore the ledger tables from a backup.', 'aggressive-ads' ),
 				'stripeNetworkOnly'       => __( 'Only a network administrator can change the Stripe keys.', 'aggressive-ads' ),
 				'stripeKeyInvalid'        => __( 'AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be stored securely. Fix or remove it.', 'aggressive-ads' ),
 			),

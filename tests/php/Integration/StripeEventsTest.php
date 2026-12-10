@@ -413,4 +413,146 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the inbox.
 		$this->assertSame( array( '0' ), $wpdb->get_col( $wpdb->prepare( 'SELECT LENGTH(payload) FROM %i', $table ) ) );
 	}
+
+	public function test_an_uncollectible_invoice_is_written_off_and_reversed_exactly_if_paid_after_all(): void {
+		$sold = $this->invoiced();
+
+		$this->set( $sold['invoice'], array( 'status' => 'uncollectible' ) );
+		$this->deliver( 'invoice.marked_uncollectible', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( 45000, $this->balance( Ledger_Account::WRITE_OFF ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ) );
+
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( 0, $this->balance( Ledger_Account::WRITE_OFF ), 'The write-off was not reversed when the invoice was paid.' );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'Paid after a write-off, and the receivable was credited twice.' );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( array(), Plugin::instance()->container()->get( Ledger_Repository::class )->unbalanced() );
+	}
+
+	public function test_an_uncollectible_invoice_voided_after_all_leaves_nothing_owed_or_written_off(): void {
+		$sold = $this->invoiced();
+
+		$this->set( $sold['invoice'], array( 'status' => 'uncollectible' ) );
+		$this->deliver( 'invoice.marked_uncollectible', $sold['invoice'] );
+		$this->set( $sold['invoice'], array( 'status' => 'void' ) );
+		$this->deliver( 'invoice.voided', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::WRITE_OFF ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::BILLED ) );
+	}
+
+	public function test_reconciliation_catches_a_payment_whose_event_never_arrived(): void {
+		$sold  = $this->invoiced();
+		$other = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+
+		Plugin::instance()->container()->get( Stripe_Events::class )->reconcile();
+
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $other['campaign'] ), 'An unpaid invoice was changed by reconciliation.' );
+
+		$outcome = get_option( Stripe_Events::RECONCILED_OPTION );
+		$this->assertSame( 2, $outcome['checked'] );
+		$this->assertSame( 1, $outcome['corrected'] );
+		$this->assertContains( 'billing.reconciled', $this->invoice_events() );
+
+		// Stripe unreachable: counted, nothing changed.
+		$this->failing = array( 'invoices/' . $other['invoice'] => 503 );
+		Plugin::instance()->container()->get( Stripe_Events::class )->reconcile();
+		$this->assertSame( 1, get_option( Stripe_Events::RECONCILED_OPTION )['failed'] );
+	}
+
+	public function test_failed_events_can_be_retried_by_someone_who_manages_billing(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+
+		$table = Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An event already given up on.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s', $table, Provider_Event_Repository::FAILED ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
+		$request = new WP_REST_Request( 'POST', '/aggr/v1/settings/billing/stripe/events/retry' );
+		$this->assertSame( 403, rest_do_request( $request )->get_status() );
+
+		// The workflow refuses on its own, whatever adapter calls it.
+		$this->assertSame( 'aggr_forbidden', Plugin::instance()->container()->get( Stripe_Events::class )->retry_failed()->get_error_code() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( array( 'retried' => 1 ), rest_do_request( $request )->get_data() );
+		$this->process();
+
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+	}
+
+	public function test_billing_health_names_what_needs_attention(): void {
+		global $wpdb;
+
+		$health = Plugin::instance()->container()->get( \Aggressive\Ads\Install\Billing_Health::class );
+
+		// Connected, nothing failing, reconciled: good.
+		Plugin::instance()->container()->get( Stripe_Events::class )->reconcile();
+		$this->assertSame( 'good', $health->run_test()['status'] );
+
+		// Signing secret gone: recommended.
+		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
+		$credentials->forget( Stripe_Credentials::WEBHOOK_SECRET );
+		$this->assertSame( 'recommended', $health->run_test()['status'] );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+
+		// An event given up on: critical.
+		$this->deliver( 'customer.updated', 'cus_1' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An event given up on.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s', Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name(), Provider_Event_Repository::FAILED ) );
+		$result = $health->run_test();
+		$this->assertSame( 'critical', $result['status'] );
+		$this->assertStringNotContainsString( 'whsec_', $result['description'] );
+
+		// Billing off: nothing to report.
+		$settings = Settings_Schema::merge( get_option( Settings::OPTION, null ) );
+
+		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = false;
+		update_option( Settings::OPTION, $settings );
+		$this->assertSame( 'good', $health->run_test()['status'] );
+	}
+
+	/**
+	 * Audit events for invoices.
+	 *
+	 * @return array<int, string>
+	 */
+	private function invoice_events(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the audit table.
+		return $wpdb->get_col( $wpdb->prepare( 'SELECT event FROM %i WHERE object_type = %s ORDER BY id', ( new Audit_Repository() )->table_name(), 'invoice' ) );
+	}
 }

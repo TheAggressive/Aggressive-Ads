@@ -348,6 +348,7 @@ final class Plugin {
 			Assignment_Health::class,
 			Decision_Health::class,
 			\Aggressive\Ads\Install\Conversion_Health::class,
+			\Aggressive\Ads\Install\Billing_Health::class,
 			\Aggressive\Ads\Install\Viewability_Health::class,
 
 			/*
