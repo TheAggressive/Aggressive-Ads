@@ -538,6 +538,12 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		$this->campaigns->stamp_first_live( $campaign, $first + HOUR_IN_SECONDS );
 		$this->assertSame( $first, $this->campaigns->first_live_at( $campaign ), 'Going live again moved when it first ran.' );
 
+		// A stamp of zero is refused, so it can never read as "never ran" and block the real one.
+		$fresh = $this->campaign( Post_Statuses::SCHEDULED );
+		$this->campaigns->stamp_first_live( $fresh, 0 );
+		$this->campaigns->stamp_first_live( $fresh, 1234 );
+		$this->assertSame( 1234, $this->campaigns->first_live_at( $fresh ) );
+
 		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::CANCELLED ) );
 		$this->assertSame( Order_Repository::OPEN, $this->orders->open_for_campaign( $campaign )['state'] ?? '', 'The order of a campaign that ran was voided.' );
 	}
@@ -685,8 +691,47 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 			)
 		);
 
+		// Paused now; went live in a row written before created_at_ts existed.
+		$old = $this->campaign( Post_Statuses::PAUSED );
+		$audit->insert(
+			new \Aggressive\Ads\Audit\Audit_Event(
+				event: 'campaign.transitioned',
+				object_type: 'campaign',
+				object_id: $old,
+				org_id: $this->org_id,
+				from_state: Post_Statuses::SCHEDULED,
+				to_state: Post_Statuses::LIVE
+			)
+		);
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A row from before created_at_ts was recorded.
+		$wpdb->update(
+			$audit->table_name(),
+			array( 'created_at_ts' => 0 ),
+			array(
+				'object_id'   => $old,
+				'object_type' => 'campaign',
+			)
+		);
+
+		// And again later, in a row that has its time: that time is the answer.
+		$later = $audit->insert(
+			new \Aggressive\Ads\Audit\Audit_Event(
+				event: 'campaign.transitioned',
+				object_type: 'campaign',
+				object_id: $old,
+				org_id: $this->org_id,
+				from_state: Post_Statuses::SCHEDULED,
+				to_state: Post_Statuses::LIVE
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dating the later row.
+		$wpdb->update( $audit->table_name(), array( 'created_at_ts' => 1700000000 ), array( 'id' => $later ) );
+
 		Migration_Map::steps( Plugin::instance()->container() )[40]();
 
+		$this->assertSame( 1700000000, $this->campaigns->first_live_at( $old ), 'A row without a time hid the earliest one that has one.' );
+		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $old ), 'A campaign that ran before created_at_ts existed was stamped as never having run.' );
 		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $live ), 'A live campaign whose log was pruned was not recorded as having run.' );
 		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $resumed ) );
 		$this->assertSame( 0, $this->campaigns->first_live_at( $waiting ), 'A campaign that never ran was recorded as having run.' );

@@ -689,10 +689,17 @@ final class Campaign_Repository {
 	/**
 	 * Records the first time a campaign went live; a later call keeps it.
 	 *
+	 * A time that is not positive is refused: stored, it would read as "never
+	 * went live" and, being unique, block the real stamp for good.
+	 *
 	 * @param int $campaign_id Campaign post id.
-	 * @param int $timestamp   Unix seconds.
+	 * @param int $timestamp   Unix seconds, greater than zero.
 	 */
 	public function stamp_first_live( int $campaign_id, int $timestamp ): void {
+		if ( $timestamp <= 0 ) {
+			return;
+		}
+
 		add_post_meta( $campaign_id, self::META_FIRST_LIVE_AT, $timestamp, true );
 	}
 
