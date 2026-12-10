@@ -143,4 +143,24 @@ final class Commercial_Account_Repository {
 
 		return $this->find( $org_id )['provider_customer'] ?? '';
 	}
+
+	/**
+	 * Replaces a Stripe customer the current key can no longer see.
+	 *
+	 * Guarded by the customer being replaced, so two workers replacing one
+	 * both read back the first replacement.
+	 *
+	 * @param int    $org_id   Organization.
+	 * @param string $old      The customer recorded now.
+	 * @param string $customer The new Stripe customer id.
+	 * @return string The customer now recorded, or '' when the write failed.
+	 */
+	public function replace_customer( int $org_id, string $old, string $customer ): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-set on the recorded customer.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET provider_customer = %s, updated_at = %s WHERE org_id = %d AND provider_customer = %s', $this->table_name(), $customer, gmdate( 'Y-m-d H:i:s' ), $org_id, $old ) );
+
+		return $this->find( $org_id )['provider_customer'] ?? '';
+	}
 }

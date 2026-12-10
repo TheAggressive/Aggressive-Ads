@@ -42,7 +42,7 @@ final class Invoice_Repository {
 	public const CANCELLED = 'cancelled';
 
 	/** Columns every read returns. */
-	private const COLUMNS = 'id, order_id, org_id, campaign_id, provider_invoice, provider_item, hosted_url, number, currency, amount_due_minor, amount_paid_minor, due_at, state, attempts, next_attempt_at, last_error_code, emailed_at';
+	private const COLUMNS = 'id, order_id, org_id, campaign_id, provider_invoice, provider_item, hosted_url, number, currency, amount_due_minor, amount_paid_minor, due_at, state, attempts, key_generation, next_attempt_at, last_error_code, emailed_at';
 
 	/** Prefixed table. */
 	public function table_name(): string {
@@ -107,7 +107,7 @@ final class Invoice_Repository {
 	 * An invoice by id.
 	 *
 	 * @param int $id Invoice.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	public function find( int $id ): ?array {
 		return $this->one( 'id', $id );
@@ -117,7 +117,7 @@ final class Invoice_Repository {
 	 * An order's invoice.
 	 *
 	 * @param int $order_id Order.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	public function for_order( int $order_id ): ?array {
 		return $this->one( 'order_id', $order_id );
@@ -193,15 +193,16 @@ final class Invoice_Repository {
 	/**
 	 * Records a failed attempt and when to try again.
 	 *
-	 * @param int    $id       Invoice.
-	 * @param int    $next_at  Unix seconds of the next attempt.
-	 * @param string $code     The error code, never a message.
+	 * @param int    $id      Invoice.
+	 * @param int    $next_at Unix seconds of the next attempt.
+	 * @param string $code    The error code, never a message.
+	 * @param bool   $rotate  Whether the next attempt needs new idempotency keys.
 	 */
-	public function record_failure( int $id, int $next_at, string $code ): void {
+	public function record_failure( int $id, int $next_at, string $code, bool $rotate = false ): void {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded retry bookkeeping.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET attempts = attempts + 1, next_attempt_at = %s, last_error_code = %s, updated_at = %s WHERE id = %d AND state = %s', $this->table_name(), gmdate( 'Y-m-d H:i:s', $next_at ), substr( $code, 0, 64 ), gmdate( 'Y-m-d H:i:s' ), $id, self::PENDING ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET attempts = attempts + 1, key_generation = key_generation + %d, next_attempt_at = %s, last_error_code = %s, updated_at = %s WHERE id = %d AND state = %s', $this->table_name(), $rotate ? 1 : 0, gmdate( 'Y-m-d H:i:s', $next_at ), substr( $code, 0, 64 ), gmdate( 'Y-m-d H:i:s' ), $id, self::PENDING ) );
 	}
 
 	/**
@@ -246,7 +247,7 @@ final class Invoice_Repository {
 	 *
 	 * @param string $column `id` or `order_id`.
 	 * @param int    $value  Its value.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	private function one( string $column, int $value ): ?array {
 		global $wpdb;
@@ -275,6 +276,7 @@ final class Invoice_Repository {
 			'due_at'            => $time( $row['due_at'] ),
 			'state'             => (string) $row['state'],
 			'attempts'          => (int) $row['attempts'],
+			'key_generation'    => (int) $row['key_generation'],
 			'next_attempt_at'   => $time( $row['next_attempt_at'] ),
 			'last_error_code'   => (string) $row['last_error_code'],
 			'emailed_at'        => $time( $row['emailed_at'] ),

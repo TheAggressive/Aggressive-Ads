@@ -540,9 +540,19 @@ final class Migration_Map {
 				}
 			},
 
-			// Invoices issued in Stripe (P19).
+			/*
+			 * Invoices issued in Stripe (P19). Orders recorded before invoices
+			 * existed are queued too: without one, a prepay campaign would wait
+			 * for a payment nobody was asked for.
+			 */
 			41 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
+
+				$invoices = $c->get( \Aggressive\Ads\Workflow\Invoices::class );
+
+				foreach ( $c->get( \Aggressive\Ads\Repository\Order_Repository::class )->ids_in_state( \Aggressive\Ads\Repository\Order_Repository::OPEN ) as $order_id ) {
+					$invoices->queue( $order_id );
+				}
 			},
 
 		);

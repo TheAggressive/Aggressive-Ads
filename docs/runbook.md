@@ -552,7 +552,10 @@ key under *Settings → Billing → Stripe*, and the next retry (5 min, 30 min,
 `invoice.issue_failed` (with the code), `invoice.not_emailed` (the link on
 the campaign still works), `invoice.voided` and `invoice.void_failed`. An
 invoice voided in error cannot be reopened from the plugin; issue a new one
-in Stripe and release the campaign. Until payments are received (the next
+in Stripe and release the campaign. The site's identity in Stripe
+(`aggr_stripe_site_id`) is generated once and survives a change of domain.
+A copy of the database shares it: never give a staging copy production
+Stripe keys or `wp-config.php` constants, or it can act on real invoices. Until payments are received (the next
 slice), a paid invoice does not release its campaign by itself: check it in
 Stripe and release the campaign.
 

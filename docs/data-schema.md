@@ -843,6 +843,8 @@ by `Workflow\Invoices` as it issues the invoice in Stripe:
 `provider_item` record each step so an interrupted run resumes; `state` is
 `pending` until issued, then `open`, `paid`, `uncollectible` or `void`, or
 `cancelled` when its order was voided first; `attempts`, `next_attempt_at`
-and `last_error_code` (a code, never a message) drive the retries. Key
+and `last_error_code` (a code, never a message) drive the retries, and
+`key_generation` moves the idempotency keys on after Stripe's definite
+answer. Migration 41 also queues an invoice for every order still `open`. Key
 `state_due (state, next_attempt_at)` serves the worker. See
 [P19](platform-p19-billing-domain.md#invoice--aggr_invoices).
