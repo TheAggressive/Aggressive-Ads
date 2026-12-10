@@ -15,21 +15,18 @@ use Aggressive\Ads\Storage\Secret_Box;
  * Where the plugin's Stripe secrets come from, and what may be said about them.
  *
  * **Entered on the Settings screen, stored sealed.** An administrator pastes
- * them into Settings → Billing; they are sealed with Secret_Box, whose keys
- * are not in the database, and kept in one option that is not autoloaded, so
- * they are in no request's object cache that does not ask for them. A value
- * whose seal is stale (the site's salts changed and the recovery copy opened
- * it) is sealed again as it is read, so nobody re-enters it.
+ * them into Settings → Billing; they are sealed with Secret_Box, whose key is
+ * not in the database, and kept in one option that is not autoloaded, so they
+ * are in no request's object cache that does not ask for them.
  *
  * **Never read back.** Nothing returns a stored secret to a browser, a log or
  * the audit trail. What may be said about one is whether it is set, whether it
  * can still be opened, its mode and its last four characters.
  *
- * **Configuration wins, for hosts that keep secrets out of WordPress.**
- * `AGGR_STRIPE_SECRET_KEY` and `AGGR_STRIPE_WEBHOOK_SECRET`, as `wp-config.php`
- * constants or as server environment variables, replace the stored values;
- * the screen then says where they come from and cannot change them. Optional:
- * nothing asks for them.
+ * **A constant wins.** `AGGR_STRIPE_SECRET_KEY` and `AGGR_STRIPE_WEBHOOK_SECRET`
+ * in `wp-config.php` replace the stored values, for hosts that keep secrets in
+ * the environment; the screen then says where they come from and cannot
+ * change them.
  *
  * Per site, like every billing record. Each value is sealed for its own
  * purpose on its own site, so one copied to another option or site does not
@@ -67,59 +64,17 @@ final class Stripe_Credentials {
 	 * @return string|null Null when it is not set or cannot be opened.
 	 */
 	public function get( string $which ): ?string {
-		$configured = self::configured( $which );
+		$constant = self::CONSTANTS[ $which ] ?? '';
 
-		if ( null !== $configured ) {
-			return '' === $configured['value'] ? null : $configured['value'];
+		if ( '' !== $constant && defined( $constant ) ) {
+			$value = trim( (string) constant( $constant ) );
+
+			return '' === $value ? null : $value;
 		}
 
 		$sealed = $this->stored()[ $which ] ?? '';
-		$value  = '' === $sealed ? null : $this->box->open( $sealed, $this->purpose( $which ) );
 
-		if ( null !== $value && $this->box->is_stale( $sealed ) ) {
-			$this->store( $which, $value );
-		}
-
-		return $value;
-	}
-
-	/**
-	 * Whether a credential is set in configuration rather than stored here.
-	 *
-	 * @param string $which SECRET_KEY or WEBHOOK_SECRET.
-	 */
-	public static function is_configured( string $which ): bool {
-		return null !== self::configured( $which );
-	}
-
-	/**
-	 * A credential from a `wp-config.php` constant or the environment.
-	 *
-	 * @param string $which SECRET_KEY or WEBHOOK_SECRET.
-	 * @return array{value: string, source: string}|null Null when neither has it.
-	 */
-	private static function configured( string $which ): ?array {
-		$name = self::CONSTANTS[ $which ] ?? '';
-
-		if ( '' === $name ) {
-			return null;
-		}
-
-		if ( defined( $name ) ) {
-			return array(
-				'value'  => trim( (string) constant( $name ) ),
-				'source' => 'constant',
-			);
-		}
-
-		$environment = getenv( $name );
-
-		return is_string( $environment ) && '' !== trim( $environment )
-			? array(
-				'value'  => trim( $environment ),
-				'source' => 'environment',
-			)
-			: null;
+		return '' === $sealed ? null : $this->box->open( $sealed, $this->purpose( $which ) );
 	}
 
 	/**
@@ -129,9 +84,10 @@ final class Stripe_Credentials {
 	 * @return array{set: bool, source: string, readable: bool, mode: string, last4: string}
 	 */
 	public function status( string $which ): array {
-		$source = self::configured( $which )['source'] ?? '';
-		$source = '' === $source && '' !== ( $this->stored()[ $which ] ?? '' ) ? 'stored' : $source;
-		$value  = '' === $source ? null : $this->get( $which );
+		$constant = self::CONSTANTS[ $which ] ?? '';
+		$source   = '' !== $constant && defined( $constant ) ? 'constant' : '';
+		$source   = '' === $source && '' !== ( $this->stored()[ $which ] ?? '' ) ? 'stored' : $source;
+		$value    = '' === $source ? null : $this->get( $which );
 
 		return array(
 			'set'      => '' !== $source,

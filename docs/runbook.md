@@ -533,21 +533,15 @@ rules.
 super admin on a multisite network). Paste a secret key — or a restricted key
 with write access to customers, invoices and invoice items — and the webhook
 endpoint's signing secret. The key is checked with Stripe before it is saved;
-the screen then shows only its mode and last four characters. Nothing needs
-configuring. Keys are stored encrypted, twice, under two keys that are both
-outside the database: one derived from the site's salts in `wp-config.php`,
-and one the plugin generates in `wp-content/aggr-secrets-key.php`. A copy of
-the database alone opens neither. If a security plugin rotates the salts, the
-plugin's file recovers the keys and re-encrypts them by itself. Keep that file
-with the site's files (backups and migrations do) and out of version control.
-If `wp-content` is not writable the file cannot be made, and the screen says
-that a salt change would then mean entering the keys again. Hosts that keep
-secrets outside WordPress may instead set `AGGR_STRIPE_SECRET_KEY` and
-`AGGR_STRIPE_WEBHOOK_SECRET` as environment variables or `wp-config.php`
-constants; this is optional. To rotate a key, roll it in Stripe and paste the
-new one; the audit log records `billing.stripe_keys_saved` (never the key).
-Prefer a restricted key: if one ever leaked, it could not issue refunds or
-read the account.
+the screen then shows only its mode and last four characters. Keys are stored
+encrypted with a key kept in `wp-config.php`: `AGGR_SECRETS_KEY` (32 bytes,
+base64 or hex) if you define it, otherwise the site's `SECURE_AUTH` key and
+salt. Defining `AGGR_SECRETS_KEY` is recommended: rotating the salts otherwise
+makes the stored keys unreadable, and the screen asks for them again. To keep
+the keys out of the database altogether, define `AGGR_STRIPE_SECRET_KEY` and
+`AGGR_STRIPE_WEBHOOK_SECRET` in `wp-config.php` instead. To rotate a key, roll
+it in Stripe and paste the new one; the audit log records
+`billing.stripe_keys_saved` (never the key).
 
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
