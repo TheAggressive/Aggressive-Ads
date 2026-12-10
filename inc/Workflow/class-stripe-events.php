@@ -262,10 +262,13 @@ final class Stripe_Events implements Service {
 
 		$order = $this->orders->find( (int) $invoice['order_id'] );
 
-		if ( null !== $order && Order_Repository::INVOICED === $order['state'] ) {
-			$this->orders->transition( $order['id'], Order_Repository::INVOICED, Order_Repository::PAID );
+		// Still open when the payment lands before the issuing worker moved
+		// it to invoiced: one statement takes it from either.
+		if ( null !== $order ) {
+			$this->orders->transition( $order['id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::PAID );
 		}
 
+		$this->ensure_finalised( $invoice );
 		$posted = $this->ledger->post( Ledger_Postings::payment( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) );
 
 		$this->record(
@@ -289,8 +292,9 @@ final class Stripe_Events implements Service {
 			return;
 		}
 
+		$this->ensure_finalised( $invoice );
 		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], (string) $invoice['provider_invoice'] ) );
-		$this->orders->transition( (int) $invoice['order_id'], Order_Repository::INVOICED, Order_Repository::VOID );
+		$this->orders->transition( (int) $invoice['order_id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::VOID );
 		$this->record( 'invoice.voided', 'The invoice was voided in Stripe.', $invoice, array() );
 		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
 	}
@@ -305,6 +309,20 @@ final class Stripe_Events implements Service {
 		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::UNCOLLECTIBLE ) ) {
 			$this->record( 'invoice.uncollectible', 'The invoice was marked uncollectible in Stripe.', $invoice, array() );
 		}
+	}
+
+	/**
+	 * Makes sure the invoice's finalisation is posted before anything that
+	 * reverses or settles it.
+	 *
+	 * The issuing worker posts it as it records the invoice; posting it again
+	 * returns the transaction already there, so this costs nothing then and
+	 * keeps the ledger square if that worker stopped in between.
+	 *
+	 * @param array<string, mixed> $invoice The local invoice.
+	 */
+	private function ensure_finalised( array $invoice ): void {
+		$this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], (string) $invoice['provider_invoice'] ) );
 	}
 
 	/**

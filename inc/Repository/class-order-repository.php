@@ -160,19 +160,39 @@ final class Order_Repository {
 	/**
 	 * Moves an order between states, guarded by the one it is leaving.
 	 *
-	 * Voiding also frees the campaign for its next order.
+	 * Several states may be given: one statement moves it from whichever it
+	 * is in, so nothing can slip between two attempts. Voiding also frees the
+	 * campaign for its next order.
 	 *
-	 * @param int    $order_id Order.
-	 * @param string $from     State it must be in.
-	 * @param string $to       State it enters.
+	 * @param int                       $order_id Order.
+	 * @param string|array<int, string> $from     State, or states, it may be in.
+	 * @param string                    $to       State it enters.
 	 * @return bool Whether this call moved it.
 	 */
-	public function transition( int $order_id, string $from, string $to ): bool {
+	public function transition( int $order_id, string|array $from, string $to ): bool {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded update; a cache has nothing to offer a write.
-		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, open_campaign_id = IF(%s = %s, NULL, open_campaign_id), updated_at = %s WHERE id = %d AND state = %s', $this->table_name(), $to, $to, self::VOID, gmdate( 'Y-m-d H:i:s' ), $order_id, $from ) );
+		$from         = array_values( (array) $from );
+		$placeholders = implode( ', ', array_fill( 0, count( $from ), '%s' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- State-guarded update; the state placeholders are generated and every value is bound.
+		$written = $wpdb->query( $wpdb->prepare( "UPDATE %i SET state = %s, open_campaign_id = IF(%s = %s, NULL, open_campaign_id), updated_at = %s WHERE id = %d AND state IN ({$placeholders})", array_merge( array( $this->table_name(), $to, $to, self::VOID, gmdate( 'Y-m-d H:i:s' ), $order_id ), $from ) ) );
 
 		return 1 === (int) $written;
+	}
+
+	/**
+	 * Every order in a state, by id.
+	 *
+	 * @param string $state A state constant.
+	 * @return list<int>
+	 */
+	public function ids_in_state( string $state ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A one-off migration read, served by the org/state index's state column.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE state = %s ORDER BY id', $this->table_name(), $state ) );
+
+		return array_values( array_map( 'intval', $ids ) );
 	}
 }

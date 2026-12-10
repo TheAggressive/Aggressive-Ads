@@ -96,6 +96,12 @@ final class Orders {
 
 		if ( null !== $open ) {
 			if ( $open['amount_minor'] === $amount && $open['currency'] === $currency ) {
+				// Recorded before invoices existed, it has none yet; queueing
+				// one that has is a no-op.
+				if ( Order_Repository::OPEN === $open['state'] ) {
+					$this->invoices->queue( $open['id'] );
+				}
+
 				return $open['id'];
 			}
 

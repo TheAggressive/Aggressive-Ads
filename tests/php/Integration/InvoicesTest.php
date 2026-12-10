@@ -367,6 +367,177 @@ final class InvoicesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Runs a callback the moment Stripe is asked to finalise, as another
+	 * request would act while the worker waits on Stripe.
+	 *
+	 * @param callable(): void $then What happens meanwhile.
+	 */
+	private function while_finalising( callable $then ): void {
+		add_filter(
+			'pre_http_request',
+			static function ( mixed $pre, array $args, string $url ) use ( $then ): mixed {
+				if ( str_ends_with( $url, '/finalize' ) ) {
+					$then();
+				}
+
+				return $pre;
+			},
+			5,
+			3
+		);
+	}
+
+	public function test_an_order_voided_while_its_invoice_is_finalised_leaves_the_ledger_square(): void {
+		$campaign = $this->approved();
+		$orders   = Plugin::instance()->container()->get( Order_Repository::class );
+		$order    = $orders->open_for_campaign( $campaign );
+
+		$this->while_finalising( static fn () => $orders->void_open( $order['id'] ) );
+		$this->run_worker();
+
+		$invoice = Plugin::instance()->container()->get( Invoice_Repository::class )->for_order( $order['id'] );
+		$this->assertSame( Invoice_Repository::VOID, $invoice['state'] );
+		$this->assertCount( 1, $this->sent_to( 'POST', 'invoices/' . $invoice['provider_invoice'] . '/void' ) );
+		$this->assertSame( 0, $this->receivable(), 'The void credited a receivable that was never debited.' );
+		$this->assertSame( 0, Plugin::instance()->container()->get( Ledger_Repository::class )->balance( $this->org_id, 'USD', Ledger_Account::BILLED ) );
+	}
+
+	public function test_an_order_paid_while_its_invoice_is_finalised_is_not_voided(): void {
+		$campaign = $this->approved();
+		$orders   = Plugin::instance()->container()->get( Order_Repository::class );
+		$order    = $orders->open_for_campaign( $campaign );
+
+		// A customer balance covers it and the payment event lands first.
+		$this->while_finalising( static fn () => $orders->transition( $order['id'], Order_Repository::OPEN, Order_Repository::PAID ) );
+		$this->run_worker();
+
+		$invoice = Plugin::instance()->container()->get( Invoice_Repository::class )->for_order( $order['id'] );
+		$this->assertSame( Invoice_Repository::OPEN, $invoice['state'] );
+		$this->assertCount( 0, $this->sent_to( 'POST', 'invoices/' . $invoice['provider_invoice'] . '/void' ), 'A paid invoice was voided.' );
+		$this->assertSame( Order_Repository::PAID, $orders->find( $order['id'] )['state'] );
+	}
+
+	public function test_a_draft_finalised_before_its_cancellation_is_voided_not_left_payable(): void {
+		$campaign = $this->approved();
+		$order    = Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $campaign );
+
+		// Finalised in Stripe, but its answer never came back.
+		$this->failing = array( 'invoices/in_2/finalize' => 503 );
+		$this->run_worker();
+		$this->failing = array();
+		$this->finalize( 'in_2' );
+
+		// The order is voided; Stripe will not delete what is no longer a draft.
+		Plugin::instance()->container()->get( Order_Repository::class )->void_open( $order['id'] );
+		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
+
+		// And while Stripe refuses the void too, it stays pending to be tried again.
+		$this->failing = array( 'invoices/in_2/void' => 503 );
+		Plugin::instance()->container()->get( Invoices::class )->issue( $invoices->for_order( $order['id'] )['id'] );
+		$this->assertSame( Invoice_Repository::PENDING, $invoices->for_order( $order['id'] )['state'], 'Marked cancelled over an invoice still payable in Stripe.' );
+
+		$this->failing = array();
+		Plugin::instance()->container()->get( Invoices::class )->issue( $invoices->for_order( $order['id'] )['id'] );
+
+		$this->assertSame( Invoice_Repository::CANCELLED, $invoices->for_order( $order['id'] )['state'] );
+		$this->assertSame( 'void', $this->objects['in_2']['status'] );
+		$this->assertSame( 0, $this->receivable() );
+	}
+
+	public function test_orders_recorded_before_invoices_existed_are_invoiced(): void {
+		$orders = Plugin::instance()->container()->get( Order_Repository::class );
+		$ids    = array();
+
+		foreach ( array( 1, 2 ) as $n ) {
+			$campaign = (int) self::factory()->post->create( array( 'post_type' => Post_Types::CAMPAIGN ) );
+			update_post_meta( $campaign, Campaign_Repository::META_ORG_ID, $this->org_id );
+			update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 45000 );
+			update_post_meta( $campaign, Campaign_Repository::META_CURRENCY, 'USD' );
+
+			$ids[ $n ]       = $orders->create(
+				array(
+					'org_id'       => $this->org_id,
+					'campaign_id'  => $campaign,
+					'currency'     => 'USD',
+					'amount_minor' => 45000,
+					'terms'        => 'prepay',
+					'net_days'     => 0,
+					'created_by'   => 0,
+				)
+			);
+			$campaigns[ $n ] = $campaign;
+		}
+
+		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
+
+		// Approved again unchanged: queued now.
+		Plugin::instance()->container()->get( Orders::class )->record_sale( $campaigns[1] );
+		$this->assertSame( Invoice_Repository::PENDING, $invoices->for_order( $ids[1] )['state'] ?? '' );
+
+		// The upgrade queues the rest.
+		\Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() )[41]();
+		$this->assertSame( Invoice_Repository::PENDING, $invoices->for_order( $ids[2] )['state'] ?? '' );
+	}
+
+	public function test_a_customer_the_key_cannot_see_is_replaced(): void {
+		Plugin::instance()->container()->get( Commercial_Account_Repository::class )->record_customer( $this->org_id, 'cus_from_the_test_account' );
+
+		$campaign = $this->approved();
+		$this->run_worker();
+
+		$this->assertSame( Invoice_Repository::OPEN, $this->invoice( $campaign )['state'] );
+		$customer = Plugin::instance()->container()->get( Commercial_Account_Repository::class )->find( $this->org_id )['provider_customer'];
+		$this->assertNotSame( 'cus_from_the_test_account', $customer );
+		$this->assertSame( $customer, $this->sent_to( 'POST', 'invoices' )[0]['body']['customer'] );
+
+		// And one it can see is used as it is.
+		$this->approved( 1000 );
+		$this->run_worker();
+		$this->assertCount( 1, $this->sent_to( 'POST', 'customers' ) );
+	}
+
+	public function test_a_retry_after_stripe_answered_uses_a_new_key_and_after_a_timeout_the_same(): void {
+		global $wpdb;
+
+		$campaign = $this->approved();
+		$table    = Plugin::instance()->container()->get( Invoice_Repository::class )->table_name();
+		$due      = static function () use ( $wpdb, $table ): void {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bringing the retry due.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET next_attempt_at = %s', $table, gmdate( 'Y-m-d H:i:s', time() - 1 ) ) );
+		};
+
+		// A timeout: Stripe may have made it, so the same key goes again.
+		$this->failing = array( 'invoices' => 0 );
+		$this->run_worker();
+		$due();
+		$this->run_worker();
+
+		// A refusal: Stripe keeps that answer under the key, so the next is new.
+		$this->failing = array( 'invoices' => 400 );
+		$due();
+		$this->run_worker();
+		$this->failing = array();
+		$due();
+		$this->run_worker();
+
+		$keys = array_column( $this->sent_to( 'POST', 'invoices' ), 'key' );
+
+		$this->assertCount( 4, $keys );
+		$this->assertSame( $keys[0], $keys[1], 'A retry after a timeout changed the key, so Stripe could create a second invoice.' );
+		$this->assertSame( $keys[1], $keys[2] );
+		$this->assertNotSame( $keys[2], $keys[3], 'A retry after Stripe refused reused the key, so it got the refusal back.' );
+		$this->assertSame( Invoice_Repository::OPEN, $this->invoice( $campaign )['state'] );
+	}
+
+	public function test_the_site_keeps_its_id_when_its_address_changes(): void {
+		$before = Invoices::site_key();
+
+		update_option( 'home', 'https://moved.example' );
+		$this->assertSame( $before, Invoices::site_key() );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{16}$/', $before );
+	}
+
+	/**
 	 * Audit events for invoices, oldest first.
 	 *
 	 * @return array<int, string>

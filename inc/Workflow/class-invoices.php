@@ -34,6 +34,11 @@ use WP_Error;
  * step's Stripe id is recorded before the next is taken and each write carries
  * an idempotency key derived from the local invoice, so a run cut off midway
  * resumes where it stopped and never adds a second line or a second invoice.
+ * The key carries a generation that moves on after Stripe gave a definite
+ * answer (a refusal or a 5xx, which Stripe keeps for 24 hours under that key),
+ * so a retry after the cause is fixed is not handed the old error; after a
+ * timeout the outcome is unknown, so the same key is sent again and Stripe
+ * returns what it did the first time.
  *
  * **Retried with backoff** — 5 minutes, 30 minutes, 2 hours, then daily — and
  * each failure keeps its error code for the staff screen. A prepay campaign
@@ -50,6 +55,16 @@ final class Invoices implements Service {
 
 	/** Invoices issued per run. */
 	public const BATCH = 10;
+
+	/** Option holding this site's stable id, as Stripe sees it. */
+	public const SITE_OPTION = 'aggr_stripe_site_id';
+
+	/**
+	 * Failures that were Stripe's definite answer, after which a retry needs a
+	 * new idempotency key. A timeout is not among them: Stripe may have done
+	 * the work, and the same key is what returns it.
+	 */
+	private const ROTATE_ON = array( 'aggr_stripe_rejected', 'aggr_stripe_unauthorized', 'aggr_stripe_forbidden', 'aggr_stripe_unavailable' );
 
 	/** Seconds before each retry, by attempts made; the last repeats. */
 	public const BACKOFF = array( 5 * MINUTE_IN_SECONDS, 30 * MINUTE_IN_SECONDS, 2 * HOUR_IN_SECONDS, DAY_IN_SECONDS );
@@ -157,7 +172,7 @@ final class Invoices implements Service {
 			return $this->fail( $invoice, new WP_Error( 'aggr_stripe_currency' ) );
 		}
 
-		$customer = $this->customer( $order['org_id'] );
+		$customer = $this->customer( $order['org_id'], $invoice );
 
 		if ( is_wp_error( $customer ) ) {
 			return $this->fail( $invoice, $customer );
@@ -187,6 +202,11 @@ final class Invoices implements Service {
 		);
 
 		if ( ! $recorded ) {
+			// Cancelled while Stripe was finalising: what was issued is owed by nobody.
+			if ( Invoice_Repository::CANCELLED === ( $this->invoices->find( $id )['state'] ?? '' ) && 'open' === ( $final['status'] ?? '' ) ) {
+				$this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( $invoice, 'void' ) );
+			}
+
 			return false;
 		}
 
@@ -251,14 +271,27 @@ final class Invoices implements Service {
 	/**
 	 * The organization's Stripe customer, created the first time.
 	 *
-	 * @param int $org_id Organization.
+	 * A recorded customer is checked first: one the current key cannot see —
+	 * deleted in Stripe, or made under another account or mode before the key
+	 * was changed — is replaced rather than named on every invoice to come.
+	 *
+	 * @param int                  $org_id  Organization.
+	 * @param array<string, mixed> $invoice The invoice it is for, which keys the request.
 	 * @return string|WP_Error Customer id.
 	 */
-	private function customer( int $org_id ): string|WP_Error {
+	private function customer( int $org_id, array $invoice ): string|WP_Error {
 		$known = $this->accounts->find( $org_id )['provider_customer'] ?? '';
 
 		if ( '' !== $known ) {
-			return $known;
+			$found = $this->stripe->request( 'GET', 'customers/' . rawurlencode( $known ) );
+
+			if ( ! is_wp_error( $found ) && empty( $found['deleted'] ) ) {
+				return $known;
+			}
+
+			if ( is_wp_error( $found ) && 404 !== ( $found->get_error_data()['stripe_status'] ?? 0 ) ) {
+				return $found;
+			}
 		}
 
 		$owner  = get_userdata( $this->orgs->owner_user_id( $org_id ) );
@@ -274,13 +307,14 @@ final class Invoices implements Service {
 			$params['email'] = $owner->user_email;
 		}
 
-		$created = $this->stripe->request( 'POST', 'customers', $params, self::key( 'customer-' . $org_id ) );
+		$created = $this->stripe->request( 'POST', 'customers', $params, self::key( $invoice, 'customer-' . $org_id ) );
 
 		if ( is_wp_error( $created ) ) {
 			return $created;
 		}
 
-		$recorded = $this->accounts->record_customer( $org_id, (string) ( $created['id'] ?? '' ) );
+		$id       = (string) ( $created['id'] ?? '' );
+		$recorded = '' === $known ? $this->accounts->record_customer( $org_id, $id ) : $this->accounts->replace_customer( $org_id, $known, $id );
 
 		return '' === $recorded ? new WP_Error( 'aggr_customer_not_recorded' ) : $recorded;
 	}
@@ -318,7 +352,7 @@ final class Invoices implements Service {
 					'description'       => $title,
 					'metadata'          => $metadata,
 				),
-				self::key( 'invoice-' . $invoice['id'] . '-create' )
+				self::key( $invoice, 'create' )
 			);
 
 			if ( is_wp_error( $created ) ) {
@@ -344,7 +378,7 @@ final class Invoices implements Service {
 					'description' => $title,
 					'metadata'    => $metadata,
 				),
-				self::key( 'invoice-' . $invoice['id'] . '-item' )
+				self::key( $invoice, 'item' )
 			);
 
 			if ( is_wp_error( $item ) ) {
@@ -367,7 +401,7 @@ final class Invoices implements Service {
 	 * @return array<string, mixed>|WP_Error Stripe's invoice.
 	 */
 	private function finalise( array $invoice, string $draft ): array|WP_Error {
-		$final = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/finalize', array( 'auto_advance' => 'false' ), self::key( 'invoice-' . $invoice['id'] . '-finalize' ) );
+		$final = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/finalize', array( 'auto_advance' => 'false' ), self::key( $invoice, 'finalize' ) );
 
 		if ( is_wp_error( $final ) ) {
 			// Finalised by an earlier run whose answer was lost: Stripe refuses
@@ -394,18 +428,25 @@ final class Invoices implements Service {
 	 * @param int                  $amount_due What Stripe says is owed.
 	 */
 	private function issued( array $invoice, array $order, string $draft, int $amount_due ): void {
-		if ( ! $this->orders->transition( (int) $order['id'], Order_Repository::OPEN, Order_Repository::INVOICED ) ) {
-			// Voided while Stripe was finalising: nothing is owed after all.
-			$this->void_issued( $this->invoices->find( (int) $invoice['id'] ) ?? $invoice );
-
-			return;
-		}
-
+		// Posted before anything else, so every issued invoice has the posting
+		// a later void reverses.
 		$posted = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $order['org_id'], (string) $invoice['currency'], $amount_due, $draft ) );
+
+		if ( ! $this->orders->transition( (int) $order['id'], Order_Repository::OPEN, Order_Repository::INVOICED ) ) {
+			$now = $this->orders->find( (int) $order['id'] )['state'] ?? '';
+
+			// Voided while Stripe was finalising: nothing is owed after all.
+			// Paid first (a payment event can land before this): carry on.
+			if ( Order_Repository::PAID !== $now ) {
+				$this->void_issued( $this->invoices->find( (int) $invoice['id'] ) ?? $invoice );
+
+				return;
+			}
+		}
 
 		$this->record( 'invoice.issued', 'An invoice was issued in Stripe.', $invoice, array( 'provider_invoice' => $draft ) + ( is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() ) );
 
-		$sent = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/send', array(), self::key( 'invoice-' . $invoice['id'] . '-send' ) );
+		$sent = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/send', array(), self::key( $invoice, 'send' ) );
 
 		if ( is_wp_error( $sent ) ) {
 			$this->record( 'invoice.not_emailed', 'Stripe did not email the invoice; its link is on the campaign.', $invoice, array( 'code' => $sent->get_error_code() ), Audit_Event::OUTCOME_FAILED );
@@ -423,7 +464,7 @@ final class Invoices implements Service {
 	 */
 	private function void_issued( array $invoice ): bool {
 		$draft  = (string) $invoice['provider_invoice'];
-		$voided = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( 'invoice-' . $invoice['id'] . '-void' ) );
+		$voided = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( $invoice, 'void' ) );
 
 		if ( is_wp_error( $voided ) ) {
 			$this->record( 'invoice.void_failed', 'An invoice that is no longer owed could not be voided in Stripe.', $invoice, array( 'code' => $voided->get_error_code() ), Audit_Event::OUTCOME_FAILED );
@@ -440,18 +481,51 @@ final class Invoices implements Service {
 	}
 
 	/**
-	 * Cancels an invoice never issued, deleting its Stripe draft if it has one.
+	 * Cancels an invoice never recorded as issued, deleting its Stripe draft.
+	 *
+	 * Stripe deletes only drafts. One finalised meanwhile (the worker was
+	 * part-way through) is voided instead, so nothing payable is left behind;
+	 * if that cannot be done now, the invoice stays pending and the worker
+	 * tries again, rather than marking it cancelled over a live invoice.
 	 *
 	 * @param array<string, mixed> $invoice The local invoice, pending.
+	 * @return bool Whether nothing is left to collect on it.
 	 */
 	private function cancel( array $invoice ): bool {
-		if ( '' !== $invoice['provider_invoice'] ) {
-			// A draft left behind is harmless and nobody is asked to pay it.
-			$this->stripe->request( 'DELETE', 'invoices/' . rawurlencode( (string) $invoice['provider_invoice'] ) );
+		$draft = (string) $invoice['provider_invoice'];
+		$how   = array();
+
+		if ( '' !== $draft && is_wp_error( $this->stripe->request( 'DELETE', 'invoices/' . rawurlencode( $draft ) ) ) ) {
+			$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( $draft ) );
+
+			if ( is_wp_error( $current ) ) {
+				return $this->fail( $invoice, $current );
+			}
+
+			$status = (string) ( $current['status'] ?? '' );
+
+			if ( 'draft' === $status ) {
+				return $this->fail( $invoice, new WP_Error( 'aggr_invoice_draft_not_deleted' ) );
+			}
+
+			if ( in_array( $status, array( 'open', 'uncollectible' ), true ) ) {
+				$voided = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( $invoice, 'void' ) );
+
+				if ( is_wp_error( $voided ) ) {
+					return $this->fail( $invoice, $voided );
+				}
+
+				$how = array( 'voided_in_stripe' => true );
+			}
+
+			if ( 'paid' === $status ) {
+				// Paid in the moment its order was voided: the money is real.
+				$this->record( 'invoice.paid_after_void', 'An invoice was paid in Stripe as its order was voided; refund it there.', $invoice, array( 'provider_invoice' => $draft ), Audit_Event::OUTCOME_FAILED );
+			}
 		}
 
 		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::PENDING ), Invoice_Repository::CANCELLED ) ) {
-			$this->record( 'invoice.cancelled', 'An invoice was cancelled before it was issued: its order was voided.', $invoice, array() );
+			$this->record( 'invoice.cancelled', 'An invoice was cancelled before it was issued: its order was voided.', $invoice, $how );
 		}
 
 		return true;
@@ -467,7 +541,7 @@ final class Invoices implements Service {
 		$attempts = (int) $invoice['attempts'];
 		$next     = time() + self::BACKOFF[ min( $attempts, count( self::BACKOFF ) - 1 ) ];
 
-		$this->invoices->record_failure( (int) $invoice['id'], $next, (string) $error->get_error_code() );
+		$this->invoices->record_failure( (int) $invoice['id'], $next, (string) $error->get_error_code(), in_array( $error->get_error_code(), self::ROTATE_ON, true ) );
 
 		if ( $next - time() < DAY_IN_SECONDS ) {
 			wp_schedule_single_event( $next, self::HOOK );
@@ -514,19 +588,46 @@ final class Invoices implements Service {
 	}
 
 	/**
-	 * An idempotency key for one step of one local record on this site.
+	 * An idempotency key for one step of one invoice, in its current
+	 * generation, on this site.
 	 *
-	 * @param string $step The record and step.
+	 * @param array<string, mixed> $invoice The local invoice.
+	 * @param string               $step    The step.
 	 */
-	private static function key( string $step ): string {
-		return 'aggr-' . self::site_key() . '-' . $step;
+	private static function key( array $invoice, string $step ): string {
+		return 'aggr-' . self::site_key() . '-invoice-' . $invoice['id'] . '-g' . (int) $invoice['key_generation'] . '-' . $step;
 	}
 
 	/**
-	 * This site, as Stripe sees it in keys and metadata. A staging copy on
-	 * another address is another site, so it cannot replay production's keys.
+	 * This site, as Stripe sees it in idempotency keys and metadata.
+	 *
+	 * Generated once and kept, not derived from the address: moving the site
+	 * to another domain must not make Stripe's events about its invoices look
+	 * like another site's. A copy of the database carries the same id, which
+	 * is one more reason a staging copy must never hold production's keys
+	 * (stored keys are sealed with the site's salts, so on a copy with its own
+	 * they do not open).
 	 */
 	public static function site_key(): string {
-		return substr( hash( 'sha256', home_url( '/' ) . '|' . get_current_blog_id() ), 0, 12 );
+		$stored = get_option( self::SITE_OPTION, '' );
+
+		if ( is_string( $stored ) && 1 === preg_match( '/^[0-9a-f]{16}$/', $stored ) ) {
+			return $stored;
+		}
+
+		$fresh = bin2hex( random_bytes( 8 ) );
+
+		// A racing request may have added it first; the stored one wins.
+		if ( ! add_option( self::SITE_OPTION, $fresh, '', false ) ) {
+			$stored = get_option( self::SITE_OPTION, '' );
+
+			if ( is_string( $stored ) && 1 === preg_match( '/^[0-9a-f]{16}$/', $stored ) ) {
+				return $stored;
+			}
+
+			update_option( self::SITE_OPTION, $fresh, false );
+		}
+
+		return $fresh;
 	}
 }

@@ -514,10 +514,12 @@ final class Migration_Map {
 			/*
 			 * When each campaign first went live, for campaigns that can still
 			 * end or be cancelled. From then on the lifecycle stamps it; before,
-			 * only the audit log knew. A campaign live now ran even if its log
-			 * row was pruned, so it is stamped with now at the latest. Without
-			 * this, an unpaid campaign that ran under a release would have its
-			 * order voided as never run.
+			 * only the audit log knew. A campaign the log shows entering live at
+			 * an unrecorded time (rows older than `created_at_ts`), or one live
+			 * now whose row was pruned, ran all the same, so it is stamped with
+			 * now: at the latest, never "never". Without this, an unpaid
+			 * campaign that ran under a release would have its order voided as
+			 * never run.
 			 */
 			40 => static function () use ( $c ): void {
 				$campaigns = $c->get( \Aggressive\Ads\Repository\Campaign_Repository::class );
@@ -530,7 +532,7 @@ final class Migration_Map {
 
 					foreach ( $ids as $id ) {
 						if ( isset( $entered[ $id ] ) ) {
-							$campaigns->stamp_first_live( $id, $entered[ $id ] );
+							$campaigns->stamp_first_live( $id, $entered[ $id ] > 0 ? $entered[ $id ] : time() );
 						} elseif ( \Aggressive\Ads\Core\Post_Statuses::LIVE === $unstamped[ $id ] ) {
 							$campaigns->stamp_first_live( $id, time() );
 						}
@@ -538,9 +540,19 @@ final class Migration_Map {
 				}
 			},
 
-			// Invoices issued in Stripe (P19).
+			/*
+			 * Invoices issued in Stripe (P19). Orders recorded before invoices
+			 * existed are queued too: without one, a prepay campaign would wait
+			 * for a payment nobody was asked for.
+			 */
 			41 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
+
+				$invoices = $c->get( \Aggressive\Ads\Workflow\Invoices::class );
+
+				foreach ( $c->get( \Aggressive\Ads\Repository\Order_Repository::class )->ids_in_state( \Aggressive\Ads\Repository\Order_Repository::OPEN ) as $order_id ) {
+					$invoices->queue( $order_id );
+				}
 			},
 
 			// The Stripe event inbox (P19).

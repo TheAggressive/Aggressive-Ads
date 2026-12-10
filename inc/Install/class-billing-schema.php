@@ -79,7 +79,7 @@ final class Billing_Schema {
 	 * @return list<string>
 	 */
 	public static function invoices_columns(): array {
-		return array( 'id', 'order_id', 'org_id', 'campaign_id', 'provider_invoice', 'provider_item', 'hosted_url', 'number', 'currency', 'amount_due_minor', 'amount_paid_minor', 'due_at', 'state', 'attempts', 'next_attempt_at', 'last_error_code', 'emailed_at', 'provider_updated_at', 'created_at', 'updated_at' );
+		return array( 'id', 'order_id', 'org_id', 'campaign_id', 'provider_invoice', 'provider_item', 'hosted_url', 'number', 'currency', 'amount_due_minor', 'amount_paid_minor', 'due_at', 'state', 'attempts', 'key_generation', 'next_attempt_at', 'last_error_code', 'emailed_at', 'provider_updated_at', 'created_at', 'updated_at' );
 	}
 
 	/**
@@ -117,6 +117,7 @@ final class Billing_Schema {
 	due_at datetime DEFAULT NULL,
 	state varchar(16) NOT NULL DEFAULT 'pending',
 	attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+	key_generation smallint(5) unsigned NOT NULL DEFAULT 0,
 	next_attempt_at datetime DEFAULT NULL,
 	last_error_code varchar(64) NOT NULL DEFAULT '',
 	emailed_at datetime DEFAULT NULL,
