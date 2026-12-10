@@ -92,6 +92,14 @@ final class Commercial_Overrides {
 			return new WP_Error( 'aggr_not_held', __( 'This campaign is not awaiting payment.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
+		// Released after its end date, it would go live for its dates that
+		// have passed; the clock completes it instead.
+		$end = $this->campaigns->end_ts( $campaign_id );
+
+		if ( 0 !== $end && $end < time() ) {
+			return new WP_Error( 'aggr_campaign_ended', __( 'This campaign’s dates have passed, so there is nothing to release.', 'aggressive-ads' ), array( 'status' => 409 ) );
+		}
+
 		$reason = trim( $reason );
 
 		if ( array() !== Commercial_Standing::override_problems( $until, $reason, time() ) ) {

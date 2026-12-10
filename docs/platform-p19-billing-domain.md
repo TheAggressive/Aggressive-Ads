@@ -254,12 +254,22 @@ itself; it does not create a payment or a ledger entry, and it does not change
 the stored standing. Only an `approved`, `scheduled` or `paused` campaign can
 be given one: a live campaign is not stopped for money, so there is nothing to
 release. A paused one stays paused until staff resume it, and then goes live
-if its start date has arrived.
+if its start date has arrived. One whose end date has passed is refused
+(`aggr_campaign_ended`): released then, it would go live for dates already gone.
 Giving another replaces it, which is how one is shortened. Granting it settles
 the campaign at once (`POST /campaigns/{id}/commercial-override`).
 
+**Never paid.** A held campaign whose end date passes completes without going
+live: the clock tries `approved → complete` and `scheduled → complete`
+(`GUARD_ENDED`) before the edges into live, so it is not left waiting for a
+live it can no longer reach. Its open order is left as it is; what happens to
+an order for a campaign that never ran is a P20 decision.
+
 **Re-approval.** A grandfathered campaign approved again records no order: it
-was sold before billing, and re-approving it is not a new sale.
+was sold before billing, and re-approving it is not a new sale. A campaign
+re-approved with nothing left to bill (made free, or its currency no longer
+valid) has its open order voided, so it is not held for a sale that no longer
+exists; one already invoiced is left as billed.
 
 ## Invariants
 
@@ -365,9 +375,22 @@ page, linked.
   remainder that is not divisible by 100 stops that object, not the batch.
 - **Grandfathering:** whenever billing is switched on, every campaign already
   `approved`, `scheduled`, `live` or `paused` that has no row gets eligibility
-  `grandfathered` and no order, in one `INSERT … SELECT`. It listens to the
-  settings option itself, so it runs for any writer of the switch, not only
-  the settings screen. Only approvals after enablement create orders.
+  `grandfathered` and no order, in batches of 500 by post ID (a page of IDs,
+  then one multi-row `INSERT IGNORE`). It runs on the settings option itself,
+  before the new value is stored (`pre_update_option_aggr_settings`, and
+  `add_option_` for an option added directly), so it holds for any writer of
+  the switch. If any batch fails, billing is stored off and
+  `billing.grandfather_failed` is audited; switching on again resumes, because
+  a campaign with a row keeps it. Success audits `billing.grandfathered` with
+  the count. Only approvals after enablement create orders.
+- **The switch belongs to billing.** `Settings::save()` keeps the stored
+  billing flag: the settings screen has no billing control, and a save that
+  stored it off would release every held campaign. The P19 billing settings
+  control switches it.
+- **A stale flag is cleared on upgrade.** The settings screen once offered a
+  "Billing UI" switch that nothing read. Migration 39 switches a flag it left
+  on back off (`billing.stale_switch_cleared`), because an upgrade fires no
+  switch and so would turn billing on without grandfathering.
 - **Turning billing off** leaves every commercial record intact and makes every
   campaign eligible (`billing_off`); turning it on again restores the stored
   states.

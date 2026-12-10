@@ -111,7 +111,7 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Turns the billing module on or off, as a settings save does.
+	 * Turns the billing module on or off, as any writer of the option does.
 	 *
 	 * @param bool $on Whether billing is on.
 	 */
@@ -189,6 +189,18 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 	 */
 	private function events( int $campaign_id ): array {
 		return array_values( array_column( ( new Audit_Repository() )->for_object( 'campaign', $campaign_id, $this->org_id ), 'event' ) );
+	}
+
+	/**
+	 * Plugin-wide audit events, oldest first.
+	 *
+	 * @return array<int, string>
+	 */
+	private function plugin_events(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the audit table.
+		return $wpdb->get_col( $wpdb->prepare( 'SELECT event FROM %i WHERE object_type = %s ORDER BY id', ( new Audit_Repository() )->table_name(), 'plugin' ) );
 	}
 
 	/**
@@ -418,6 +430,124 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::SCHEDULED ) );
 		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign ) );
+	}
+
+	public function test_a_held_campaign_whose_dates_pass_completes_and_cannot_be_released(): void {
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$this->approve( $campaign );
+		$this->assertSame( Post_Statuses::SCHEDULED, $this->campaigns->status( $campaign ) );
+
+		// Never paid, and its whole window has gone by.
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, time() - WEEK_IN_SECONDS );
+		update_post_meta( $campaign, Campaign_Repository::META_END_TS, time() - DAY_IN_SECONDS );
+
+		// Released now, it would go live for dates that have passed.
+		$this->assertSame( 'aggr_campaign_ended', $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS )->get_error_code() );
+
+		$this->assertTrue( $this->machine()->settle( $campaign ) );
+		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $campaign ), 'A held campaign was stuck after its end date.' );
+	}
+
+	public function test_re_approving_with_nothing_to_bill_voids_the_order_and_releases_the_campaign(): void {
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$this->approve( $campaign );
+		$this->assertSame( Commercial_Standing::HELD, $this->eligibility->standing( $campaign )['state'] );
+
+		// Made free, and approved again.
+		update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 0 );
+		$this->eligibility->on_transition( $campaign, Post_Statuses::REVIEW, Post_Statuses::APPROVED );
+
+		$this->assertNull( $this->orders->open_for_campaign( $campaign ), 'The order for a sale that no longer exists was left open.' );
+		$this->assertSame(
+			array(
+				'state' => Commercial_Standing::ELIGIBLE,
+				'basis' => Commercial_Standing::BASIS_NOT_BILLED,
+			),
+			$this->eligibility->standing( $campaign )
+		);
+	}
+
+	public function test_grandfathering_reaches_every_campaign_past_one_batch(): void {
+		global $wpdb;
+
+		$count = Commercial_Eligibility_Repository::GRANDFATHER_BATCH + 1;
+		$now   = gmdate( 'Y-m-d H:i:s' );
+		$rows  = implode( ', ', array_fill( 0, $count, '(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)' ) );
+		$args  = array();
+
+		for ( $i = 0; $i < $count; $i++ ) {
+			array_push( $args, Post_Types::CAMPAIGN, Post_Statuses::LIVE, 'Sold', '', '', '', '', '', $now, $now, $now );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Fixture: more campaigns than one batch, faster than the factory; every value is bound.
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->posts} (post_type, post_status, post_title, post_content, post_excerpt, to_ping, pinged, post_content_filtered, post_date, post_date_gmt, post_modified) VALUES {$rows}", $args ) );
+
+		$this->billing( true );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the projection.
+		$grandfathered = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE basis = %s', $this->rows->table_name(), Commercial_Standing::BASIS_GRANDFATHERED ) );
+
+		$this->assertSame( $count, $grandfathered );
+		$this->assertContains( 'billing.grandfathered', $this->plugin_events() );
+	}
+
+	public function test_billing_stays_off_when_grandfathering_fails(): void {
+		global $wpdb;
+
+		// The grandfathering insert fails, as on a lock timeout.
+		$table = $this->rows->table_name();
+		$fail  = static fn ( string $query ): string => str_starts_with( $query, "INSERT IGNORE INTO `{$table}`" ) ? 'SELECT * FROM aggr_no_such_table' : $query;
+
+		$this->campaign( Post_Statuses::LIVE );
+		$this->billing( false );
+		$settings   = Plugin::instance()->container()->get( Settings::class );
+		$suppressed = $wpdb->suppress_errors( true );
+		add_filter( 'query', $fail );
+
+		// Switched on by updating the stored settings.
+		$this->billing( true );
+		$this->assertFalse( $settings->module_enabled( Settings_Schema::MODULE_BILLING ), 'Billing went on with nothing grandfathered.' );
+
+		// And by adding them directly, which no filter sees first.
+		$document = $settings->get();
+
+		$document['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		delete_option( Settings::OPTION );
+		add_option( Settings::OPTION, $document );
+		$this->assertFalse( $settings->module_enabled( Settings_Schema::MODULE_BILLING ), 'Adding the settings switched billing on with nothing grandfathered.' );
+
+		remove_filter( 'query', $fail );
+		$wpdb->suppress_errors( $suppressed );
+		$this->assertContains( 'billing.grandfather_failed', $this->plugin_events() );
+
+		// Once it can, switching on works.
+		$this->billing( true );
+		$this->assertTrue( Plugin::instance()->container()->get( Settings::class )->module_enabled( Settings_Schema::MODULE_BILLING ) );
+	}
+
+	public function test_saving_the_settings_screen_leaves_billing_as_it_was(): void {
+		$this->billing( true );
+		$settings = Plugin::instance()->container()->get( Settings::class );
+		$document = $settings->get();
+
+		// The screen has no billing control, so its form says off.
+		$document['modules'][ Settings_Schema::MODULE_BILLING ] = false;
+		$document['brand']['tagline']                           = 'Changed';
+
+		$this->assertTrue( $settings->save( $document ) );
+		$this->assertTrue( $settings->module_enabled( Settings_Schema::MODULE_BILLING ), 'Saving the settings screen released every held campaign.' );
+		$this->assertSame( 'Changed', $settings->get()['brand']['tagline'] );
+	}
+
+	public function test_the_upgrade_switches_off_a_billing_flag_left_by_the_old_switch(): void {
+		$this->billing( true );
+
+		Migration_Map::steps( Plugin::instance()->container() )[39]();
+
+		$this->assertFalse( Plugin::instance()->container()->get( Settings::class )->module_enabled( Settings_Schema::MODULE_BILLING ) );
+		$this->assertContains( 'billing.stale_switch_cleared', $this->plugin_events() );
 	}
 
 	public function test_the_route_is_capability_gated_and_thin(): void {

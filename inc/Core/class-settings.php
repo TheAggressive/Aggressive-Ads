@@ -148,6 +148,11 @@ final class Settings {
 	/**
 	 * Replace the document. Rejects the whole payload on any schema error.
 	 *
+	 * **Billing is kept as stored.** The settings screen has no billing
+	 * control, so every save would otherwise store it off, and with billing
+	 * holding campaigns for payment, saving a brand colour would release
+	 * them all. Billing is switched by its own control, not by this document.
+	 *
 	 * @param array<string, mixed> $input Raw modules/brand/delivery/tracking fields.
 	 * @return true|WP_Error
 	 */
@@ -155,7 +160,11 @@ final class Settings {
 		$validated = Settings_Schema::validate( $input );
 
 		if ( isset( $validated['value'] ) ) {
-			update_option( self::OPTION, $validated['value'], true );
+			$value = $validated['value'];
+
+			$value['modules'][ Settings_Schema::MODULE_BILLING ] = $this->module_enabled( Settings_Schema::MODULE_BILLING );
+
+			update_option( self::OPTION, $value, true );
 
 			return true;
 		}

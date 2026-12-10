@@ -123,4 +123,22 @@ final class AdvertiserEventsTest extends TestCase {
 		$this->assertSame( '', Advertiser_Events::stage( Post_Statuses::DRAFT ) );
 		$this->assertSame( '', Advertiser_Events::stage( Post_Statuses::CANCELLED ) );
 	}
+
+	public function test_a_resume_does_not_date_a_stage(): void {
+		// Resuming lands in scheduled; the campaign was scheduled, or past it, long ago.
+		$this->assertSame( '', Advertiser_Events::stage( Post_Statuses::SCHEDULED, Post_Statuses::PAUSED ) );
+		$this->assertSame( Post_Statuses::SCHEDULED, Advertiser_Events::stage( Post_Statuses::SCHEDULED, Post_Statuses::APPROVED ) );
+	}
+
+	public function test_the_clock_finishing_a_resume_is_part_of_it(): void {
+		$now = 1_800_000_000;
+
+		$this->assertTrue( Advertiser_Events::finishes_resume( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, $now, Post_Statuses::PAUSED, Post_Statuses::SCHEDULED, $now ) );
+
+		// Days later the campaign genuinely started.
+		$this->assertFalse( Advertiser_Events::finishes_resume( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, $now, Post_Statuses::PAUSED, Post_Statuses::SCHEDULED, $now - Advertiser_Events::RESUME_WINDOW - 1 ) );
+
+		// Going live after an approval is news of its own.
+		$this->assertFalse( Advertiser_Events::finishes_resume( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, $now, Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, $now ) );
+	}
 }

@@ -31,7 +31,8 @@ use Aggressive\Ads\Repository\Order_Repository;
  * nothing, which is every site until P19 lets a publisher turn it on.
  *
  * Approving the same campaign again keeps its open order if the sale is
- * unchanged, and voids and replaces it if the price or currency moved. An
+ * unchanged, voids and replaces it if the price or currency moved, and voids
+ * it if there is no longer anything to bill. An
  * order already invoiced is never replaced here: changing what was billed is a
  * provider action (credit note) and a P20 workflow.
  */
@@ -78,6 +79,8 @@ final class Orders {
 		$sale = $this->sale( $campaign_id );
 
 		if ( null === $sale ) {
+			$this->void_unsold( $campaign_id );
+
 			return 0;
 		}
 
@@ -120,6 +123,31 @@ final class Orders {
 		$this->record( 'order.created', 'Approval recorded a sale.', $id, $org_id, $campaign_id );
 
 		return $id;
+	}
+
+	/**
+	 * Voids the open order of a campaign re-approved with nothing to bill.
+	 *
+	 * Left open, it would hold the campaign for payment of a sale that no
+	 * longer exists. One already invoiced is left as billed, as on any
+	 * re-approval.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	private function void_unsold( int $campaign_id ): void {
+		$open = $this->orders->open_for_campaign( $campaign_id );
+
+		if ( null === $open ) {
+			return;
+		}
+
+		if ( Order_Repository::OPEN !== $open['state'] || ! $this->orders->void_open( $open['id'] ) ) {
+			$this->record( 'order.reapproved_after_billing', 'A campaign was approved again after it was invoiced; the order was left as billed.', $open['id'], $open['org_id'], $campaign_id );
+
+			return;
+		}
+
+		$this->record( 'order.voided', 'Nothing is billed on re-approval; the open order was voided.', $open['id'], $open['org_id'], $campaign_id );
 	}
 
 	/**

@@ -25,6 +25,9 @@ final class Commercial_Eligibility_Repository {
 	/** Table name suffix. */
 	public const TABLE = 'aggr_commercial_eligibility';
 
+	/** Campaigns grandfathered per statement. */
+	public const GRANDFATHER_BATCH = 500;
+
 	/** Prefixed table. */
 	public function table_name(): string {
 		global $wpdb;
@@ -147,15 +150,20 @@ final class Commercial_Eligibility_Repository {
 	}
 
 	/**
-	 * Marks every campaign already sold as grandfathered, in one statement.
+	 * Marks every campaign already sold as grandfathered.
+	 *
+	 * In batches of GRANDFATHER_BATCH by post ID: a read of the next IDs, then
+	 * one multi-row INSERT IGNORE, so no statement grows with the site.
 	 *
 	 * A campaign that already has a row keeps it: switching billing off and
-	 * on again restores what was stored rather than forgiving it.
+	 * on again restores what was stored rather than forgiving it. That is
+	 * also what makes a failed run safe to repeat.
 	 *
 	 * @param array<int, string> $statuses Campaign statuses that count as sold.
-	 * @return int How many campaigns were grandfathered.
+	 * @return int|null How many campaigns were grandfathered, or null when a
+	 *                  statement failed and some may not have been.
 	 */
-	public function grandfather( array $statuses ): int {
+	public function grandfather( array $statuses ): ?int {
 		global $wpdb;
 
 		if ( array() === $statuses ) {
@@ -163,15 +171,43 @@ final class Commercial_Eligibility_Repository {
 		}
 
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
-		$sql          = "INSERT IGNORE INTO %i (campaign_id, state, basis, updated_at) SELECT ID, %s, %s, %s FROM %i WHERE post_type = %s AND post_status IN ({$placeholders})";
-		$args         = array_merge(
-			array( $this->table_name(), Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_GRANDFATHERED, gmdate( 'Y-m-d H:i:s' ), $wpdb->posts, Post_Types::CAMPAIGN ),
-			$statuses
-		);
+		$select       = "SELECT ID FROM %i WHERE post_type = %s AND post_status IN ({$placeholders}) AND ID > %d ORDER BY ID LIMIT %d";
+		$now          = gmdate( 'Y-m-d H:i:s' );
+		$after        = 0;
+		$total        = 0;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One INSERT … SELECT over however many campaigns exist; the placeholders are generated for the caller's status list and every value is bound.
-		$written = $wpdb->query( $wpdb->prepare( $sql, $args ) );
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One bounded page of campaign IDs by primary key; the status placeholders are generated for the caller's list and every value is bound.
+			$ids = $wpdb->get_col( $wpdb->prepare( $select, array_merge( array( $wpdb->posts, Post_Types::CAMPAIGN ), $statuses, array( $after, self::GRANDFATHER_BATCH ) ) ) );
 
-		return is_int( $written ) ? $written : 0;
+			if ( '' !== $wpdb->last_error ) {
+				return null;
+			}
+
+			if ( array() === $ids ) {
+				break;
+			}
+
+			$ids     = array_map( 'intval', $ids );
+			$fetched = count( $ids );
+			$rows    = implode( ', ', array_fill( 0, $fetched, '(%d, %s, %s, %s)' ) );
+			$args    = array( $this->table_name() );
+
+			foreach ( $ids as $id ) {
+				array_push( $args, $id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_GRANDFATHERED, $now );
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One multi-row insert of at most GRANDFATHER_BATCH rows; the row placeholders are generated and every value is bound.
+			$written = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (campaign_id, state, basis, updated_at) VALUES {$rows}", $args ) );
+
+			if ( false === $written ) {
+				return null;
+			}
+
+			$total += (int) $written;
+			$after  = $ids[ $fetched - 1 ];
+		} while ( self::GRANDFATHER_BATCH === $fetched );
+
+		return $total;
 	}
 }

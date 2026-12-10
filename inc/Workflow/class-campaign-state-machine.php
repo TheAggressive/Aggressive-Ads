@@ -55,8 +55,9 @@ final class Campaign_State_Machine implements Service {
 	/**
 	 * Most clock edges one campaign can travel at once.
 	 *
-	 * Approved after its whole window passed, a campaign crosses
-	 * approved → live → complete in one go. Bounded rather than `while (true)`:
+	 * Each pass takes one edge, and a campaign may be due more than one: a
+	 * person's transition lands it, and the clock moves it on from there.
+	 * Bounded rather than `while (true)`:
 	 * a guard that wrongly reported true forever must not take the site down.
 	 */
 	private const MAX_CLOCK_HOPS = 4;

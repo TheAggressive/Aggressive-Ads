@@ -315,6 +315,58 @@ final class CampaignHistoryTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( Post_Statuses::DRAFT, $stages, 'Draft is not a dated stage.' );
 	}
 
+	/**
+	 * Records a sequence of transitions.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $moves From and to, oldest first.
+	 */
+	private function moves( array $moves ): void {
+		foreach ( $moves as [ $from, $to ] ) {
+			$this->record(
+				'campaign.transitioned',
+				array(
+					'from' => $from,
+					'to'   => $to,
+				)
+			);
+		}
+	}
+
+	public function test_a_resume_that_goes_live_at_once_reads_as_one_event(): void {
+		$this->moves(
+			array(
+				array( Post_Statuses::APPROVED, Post_Statuses::LIVE ),
+				array( Post_Statuses::LIVE, Post_Statuses::PAUSED ),
+				// Resuming, and the clock putting it live in the same request.
+				array( Post_Statuses::PAUSED, Post_Statuses::SCHEDULED ),
+				array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ),
+			)
+		);
+
+		$this->assertSame( array( 'resumed', 'paused', 'live' ), $this->codes(), 'A campaign running for weeks read as just started.' );
+		$this->assertArrayNotHasKey( Post_Statuses::SCHEDULED, $this->history->history( $this->campaign_id, $this->org_id )['stages'], 'A resume dated "Scheduled" after the campaign had been live.' );
+	}
+
+	public function test_a_campaign_resumed_before_its_start_shows_starting_later(): void {
+		global $wpdb;
+
+		$this->moves(
+			array(
+				array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED ),
+				array( Post_Statuses::SCHEDULED, Post_Statuses::PAUSED ),
+				array( Post_Statuses::PAUSED, Post_Statuses::SCHEDULED ),
+			)
+		);
+
+		// The resume was two days ago; the start date arrived today.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Backdating a fixture row.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created_at_ts = created_at_ts - %d WHERE object_id = %d AND to_state = %s AND from_state = %s', $this->audit->table_name(), 2 * DAY_IN_SECONDS, $this->campaign_id, Post_Statuses::SCHEDULED, Post_Statuses::PAUSED ) );
+
+		$this->moves( array( array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ) ) );
+
+		$this->assertSame( array( 'live', 'resumed', 'paused', 'scheduled' ), $this->codes() );
+	}
+
 	public function test_another_organizations_campaign_has_no_history_here(): void {
 		$this->record(
 			'campaign.transitioned',

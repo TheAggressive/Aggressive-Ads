@@ -18,7 +18,8 @@ namespace Aggressive\Ads\Domain;
  * exists to prove that stayed true.
  *
  * Entries are `account`, `currency` and a signed `amount` in the currency's
- * minor unit: debits positive, credits negative.
+ * minor unit: debits positive, credits negative. Every kind but a correction
+ * lists its debit first, because its kind fixes which account is debited.
  */
 final class Ledger_Transaction {
 
@@ -74,6 +75,12 @@ final class Ledger_Transaction {
 
 		if ( count( $this->entries ) < 2 ) {
 			$problems[] = 'A transaction has at least two entries.';
+		}
+
+		// A negative amount would swap the accounts its kind names: a payment
+		// that adds to what is owed. Only a correction reverses a direction.
+		if ( 'correction' !== $this->kind && ( $this->entries[0]['amount'] ?? 0 ) < 0 ) {
+			$problems[] = 'A posting moves a positive amount; only a correction reverses one.';
 		}
 
 		$sums = array();

@@ -122,8 +122,8 @@ final class Line_Item_Rules {
 	public static function can_transition( string $from, string $to ): bool {
 		$edges = array(
 			self::DRAFT     => array( self::READY, self::CANCELLED ),
-			self::READY     => array( self::DRAFT, self::SCHEDULED, self::LIVE, self::CANCELLED ),
-			self::SCHEDULED => array( self::LIVE, self::PAUSED, self::CANCELLED ),
+			self::READY     => array( self::DRAFT, self::SCHEDULED, self::LIVE, self::COMPLETED, self::CANCELLED ),
+			self::SCHEDULED => array( self::LIVE, self::PAUSED, self::COMPLETED, self::CANCELLED ),
 			self::LIVE      => array( self::PAUSED, self::COMPLETED, self::CANCELLED ),
 			self::PAUSED    => array( self::SCHEDULED, self::LIVE, self::COMPLETED, self::CANCELLED ),
 			self::COMPLETED => array(),

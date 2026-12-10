@@ -48,9 +48,9 @@ final class Transition_Table {
 	 * theirs to edit. The only route out was to reject a campaign that was
 	 * never wrong.
 	 *
-	 * The clock already expects this: MAX_HOPS exists so a campaign approved
-	 * after its own start date can cross approved → live → complete in one
-	 * sweep.
+	 * The clock already expects this: a campaign approved after its own start
+	 * date goes live in the same request, and one approved after its whole
+	 * window completes.
 	 */
 	public const GUARD_APPROVABLE = 'approvable';
 
@@ -267,6 +267,31 @@ final class Transition_Table {
 				array( self::ACTOR_SYSTEM ),
 				array(),
 				array( self::GUARD_NOT_STARTED )
+			),
+
+			/*
+			 * A campaign whose dates have passed finishes without going live.
+			 *
+			 * Tried before the edges into live, which the clock takes in table
+			 * order: a campaign approved after its whole window, or one held
+			 * for payment until its end date, completes rather than appearing
+			 * on the site after its dates. Without these, a held campaign's
+			 * only way out was through live, so one never paid for stayed
+			 * approved or scheduled for good.
+			 */
+			new Campaign_Transition(
+				Post_Statuses::APPROVED,
+				Post_Statuses::COMPLETE,
+				array( self::ACTOR_SYSTEM ),
+				array(),
+				array( self::GUARD_ENDED )
+			),
+			new Campaign_Transition(
+				Post_Statuses::SCHEDULED,
+				Post_Statuses::COMPLETE,
+				array( self::ACTOR_SYSTEM ),
+				array(),
+				array( self::GUARD_ENDED )
 			),
 			new Campaign_Transition(
 				Post_Statuses::APPROVED,

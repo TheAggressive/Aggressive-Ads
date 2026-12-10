@@ -9,11 +9,13 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Workflow;
 
+use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Settings_Schema;
+use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use WP_Error;
@@ -31,8 +33,10 @@ use WP_Error;
  * without a query, so a site that never turns billing on pays nothing for it.
  *
  * **Turning billing on grandfathers what was already sold.** Every campaign
- * approved, scheduled, live or paused at that moment is released for good, in
- * one statement; only approvals after it are held for payment.
+ * approved, scheduled, live or paused at that moment is released for good;
+ * only approvals after it are held for payment. It runs before the switch is
+ * stored, and a switch it could not finish is stored off: billing on without
+ * it would hold every campaign already sold.
  */
 final class Commercial_Eligibility implements Service {
 
@@ -53,19 +57,27 @@ final class Commercial_Eligibility implements Service {
 	 * @param Orders                            $orders     Sale recording.
 	 * @param Order_Repository                  $order_rows Order persistence.
 	 * @param Settings                          $settings   The billing switch.
+	 * @param Audit_Repository                  $audit      Audit persistence.
 	 */
 	public function __construct(
 		private readonly Commercial_Eligibility_Repository $rows,
 		private readonly Orders $orders,
 		private readonly Order_Repository $order_rows,
-		private readonly Settings $settings
+		private readonly Settings $settings,
+		private readonly Audit_Repository $audit
 	) {
 	}
 
-	/** Listens for approvals and for billing being switched on. */
+	/**
+	 * Listens for approvals and for billing being switched on.
+	 *
+	 * The switch is watched on the option itself, so it holds for any writer:
+	 * `update_option()` reaches the filter even when it adds the option, and
+	 * only a direct `add_option()` needs the second hook.
+	 */
 	public function init(): void {
 		add_action( 'aggr_campaign_transitioned', array( $this, 'on_transition' ), 20, 3 );
-		add_action( 'update_option_' . Settings::OPTION, array( $this, 'on_settings_updated' ), 10, 2 );
+		add_filter( 'pre_update_option_' . Settings::OPTION, array( $this, 'before_settings_saved' ), 10, 2 );
 		add_action( 'add_option_' . Settings::OPTION, array( $this, 'on_settings_added' ), 10, 2 );
 	}
 
@@ -143,7 +155,7 @@ final class Commercial_Eligibility implements Service {
 	}
 
 	/**
-	 * The guard on every edge into live: the clock's and staff resuming.
+	 * The guard on the clock's two edges into live, the only ways in.
 	 *
 	 * @return callable(int, array<string, mixed>): (true|WP_Error)
 	 */
@@ -161,25 +173,97 @@ final class Commercial_Eligibility implements Service {
 	}
 
 	/**
-	 * Grandfathers what was already sold when billing is switched on.
+	 * Grandfathers what was already sold before billing is stored on.
 	 *
-	 * @param mixed $before The stored settings before the save.
-	 * @param mixed $after  The stored settings after it.
+	 * @param mixed $value The settings about to be stored.
+	 * @param mixed $old   The settings stored now.
+	 * @return mixed What to store: the same, or with billing off when
+	 *               grandfathering failed.
 	 */
-	public function on_settings_updated( mixed $before, mixed $after ): void {
-		if ( ! self::billing_in( $before ) && self::billing_in( $after ) ) {
-			$this->rows->grandfather( self::SOLD );
+	public function before_settings_saved( mixed $value, mixed $old ): mixed {
+		if ( self::billing_in( $old ) || ! self::billing_in( $value ) || $this->grandfather_sold() ) {
+			return $value;
 		}
+
+		return self::without_billing( $value );
 	}
 
 	/**
-	 * The same, for the first save a site ever makes.
+	 * The same, for an option added directly rather than through
+	 * `update_option()`. It is stored by then, so a failure switches it off.
 	 *
 	 * @param string $option The option name.
 	 * @param mixed  $value  The stored settings.
 	 */
 	public function on_settings_added( string $option, mixed $value ): void {
-		$this->on_settings_updated( null, $value );
+		if ( self::billing_in( $value ) && ! $this->grandfather_sold() ) {
+			update_option( $option, self::without_billing( $value ), true );
+		}
+	}
+
+	/**
+	 * Switches off a billing flag stored before billing did anything.
+	 *
+	 * The settings screen once offered a "Billing UI" switch that nothing
+	 * read. Left on through the upgrade that gives it meaning, it would hold
+	 * every new prepay approval with no grandfathering and no way to pay. A
+	 * publisher turns billing on deliberately instead, which grandfathers.
+	 */
+	public function clear_stale_switch(): void {
+		$stored = get_option( Settings::OPTION, null );
+
+		if ( ! self::billing_in( $stored ) ) {
+			return;
+		}
+
+		// Old to new is on to off, so nothing is grandfathered on the way.
+		update_option( Settings::OPTION, self::without_billing( $stored ), true );
+
+		$this->audit->insert(
+			new Audit_Event(
+				event: 'billing.stale_switch_cleared',
+				object_type: 'plugin',
+				message: 'Switched off a billing flag stored before billing held campaigns for payment.'
+			)
+		);
+	}
+
+	/**
+	 * Grandfathers every campaign already sold, and records either outcome.
+	 *
+	 * @return bool Whether every campaign was reached.
+	 */
+	private function grandfather_sold(): bool {
+		$count = $this->rows->grandfather( self::SOLD );
+		$ok    = null !== $count;
+
+		$this->audit->insert(
+			new Audit_Event(
+				event: $ok ? 'billing.grandfathered' : 'billing.grandfather_failed',
+				outcome: $ok ? Audit_Event::OUTCOME_OK : Audit_Event::OUTCOME_FAILED,
+				object_type: 'plugin',
+				message: $ok
+					? 'Billing was switched on; campaigns already sold were grandfathered.'
+					: 'Billing was not switched on: campaigns already sold could not all be grandfathered.',
+				context: $ok ? array( 'campaigns' => $count ) : array()
+			)
+		);
+
+		return $ok;
+	}
+
+	/**
+	 * A stored settings document with billing switched off.
+	 *
+	 * @param mixed $stored The raw option value.
+	 * @return mixed
+	 */
+	private static function without_billing( mixed $stored ): mixed {
+		if ( is_array( $stored ) && is_array( $stored['modules'] ?? null ) ) {
+			$stored['modules'][ Settings_Schema::MODULE_BILLING ] = false;
+		}
+
+		return $stored;
 	}
 
 	/** Whether the billing module is on now. */

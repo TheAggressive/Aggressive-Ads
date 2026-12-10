@@ -41,7 +41,9 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 | `aggr_changes` | `aggr_cancelled` | advertiser | `delete_aggr_campaign` | — |
 | `aggr_rejected` | `aggr_draft` | staff | `aggr_review_campaigns` | Reopen |
 | `aggr_approved` | `aggr_scheduled` | **system** | — | `start_ts > now` |
+| `aggr_approved` | `aggr_complete` | **system** | — | `now > end_ts`; tried before going live |
 | `aggr_approved` | `aggr_live` | **system** | — | `start_ts <= now` |
+| `aggr_scheduled` | `aggr_complete` | **system** | — | `now > end_ts`; tried before going live |
 | `aggr_scheduled` | `aggr_live` | **system** | — | `now >= start_ts` |
 | `aggr_scheduled` | `aggr_paused` | staff | `aggr_review_campaigns` | — |
 | `aggr_scheduled` | `aggr_cancelled` | staff or advertiser | `delete_aggr_campaign` | Busts fill cache |
@@ -234,7 +236,7 @@ Delivery serves only `aggr_live`, so the status has to be written, and two paths
 
 `settle()` only attempts an edge whose guards already pass. A campaign that is not due yet is the normal case, not a refusal, and is not audited as one.
 
-**Held for payment (P19).** With billing on, both edges into `aggr_live` carry `GUARD_COMMERCIALLY_ELIGIBLE`. They are the only ways into live, so pausing and resuming a held campaign returns it to `aggr_scheduled`, still held, and only payment or an administrator's override releases it. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
+**Held for payment (P19).** With billing on, both edges into `aggr_live` carry `GUARD_COMMERCIALLY_ELIGIBLE`. They are the only ways into live, so pausing and resuming a held campaign returns it to `aggr_scheduled`, still held, and only payment or an administrator's override releases it. An unpaid prepay campaign waits in `aggr_approved` or `aggr_scheduled` exactly as a not-yet-started one does, and goes live when it is paid or released by an override, either of which settles it at once. One never paid before its end date completes without going live, because the clock tries the edges to `aggr_complete` first. With billing off the guard passes without a query. See [P19](platform-p19-billing-domain.md#lifecycle-and-eligibility).
 
 ## Validation
 

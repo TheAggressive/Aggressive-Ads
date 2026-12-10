@@ -484,7 +484,7 @@ sold before billing was switched on (grandfathered) and billing being off all
 pass. `Workflow\Commercial_Eligibility` owns the approval listener: it records
 the sale and then the standing, in that order, so a held campaign never reaches
 the edge without its row. Only going live is checked; a live campaign keeps
-serving.
+serving. A held campaign whose end date passes completes without going live.
 
 ## Money
 

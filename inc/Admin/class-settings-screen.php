@@ -203,11 +203,10 @@ final class Settings_Screen implements Service {
 				$toggle( Settings_Schema::MODULE_PUBLIC_SIGNUP, __( 'Public signup', 'aggressive-ads' ), ! empty( $settings['modules'][ Settings_Schema::MODULE_PUBLIC_SIGNUP ] ), __( 'WordPress “Anyone can register” must also be on.', 'aggressive-ads' ) ),
 
 				/*
-				 * No Billing switch until billing exists. It was offered here
-				 * as "Billing UI" and nothing anywhere read it: P19 (#263) has
-				 * not built the domain, so the switch was a promise on a
-				 * settings screen. The schema keeps the key for P19; without a
-				 * control, the next save stores it off, which is its default.
+				 * No Billing switch here. It was offered as "Billing UI" before
+				 * anything read it; now that billing holds campaigns for
+				 * payment it gets its own control (P19), and Settings::save()
+				 * keeps it as stored rather than letting this form turn it off.
 				 */
 				$toggle( Settings_Schema::MODULE_REPORTING, __( 'Reporting', 'aggressive-ads' ), ! empty( $settings['modules'][ Settings_Schema::MODULE_REPORTING ] ), __( 'Native fill is always recording; this switch only shows the numbers.', 'aggressive-ads' ) ),
 			),

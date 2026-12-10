@@ -97,6 +97,10 @@ final class Commercial_Accounts {
 		$before   = $this->terms_for( $org_id );
 		$revision = $this->accounts->save_terms( $org_id, $terms, $net_days, $expected_revision, get_current_user_id() );
 
+		if ( false === $revision ) {
+			return new WP_Error( 'aggr_billing_terms_not_saved', __( 'The terms could not be saved. Please try again.', 'aggressive-ads' ), array( 'status' => 500 ) );
+		}
+
 		if ( null === $revision ) {
 			return new WP_Error( 'aggr_billing_terms_conflict', __( 'These terms were changed by someone else. Reload to see them.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}

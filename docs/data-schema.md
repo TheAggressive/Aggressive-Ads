@@ -804,7 +804,9 @@ never deleted.
 ## Commercial eligibility — schema 39 (P19)
 
 Installed by migration 39 and on every repair install; per site; dropped on
-uninstall and site deletion. Nothing writes it while billing is off.
+uninstall and site deletion. Nothing writes it while billing is off. Migration
+39 also switches off a billing flag left on by the old "Billing UI" switch, so
+billing is never on without grandfathering.
 
 ### `aggr_commercial_eligibility`
 

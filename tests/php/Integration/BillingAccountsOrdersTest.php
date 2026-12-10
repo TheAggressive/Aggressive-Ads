@@ -203,6 +203,26 @@ final class BillingAccountsOrdersTest extends WP_UnitTestCase {
 		$this->assertSame( Billing_Terms::INVOICE, $this->accounts->terms_for( $this->org_id )['terms'] );
 	}
 
+	public function test_a_failed_write_is_not_reported_as_someone_else_s_change(): void {
+		global $wpdb;
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		// The write fails, as on a deadlock.
+		$table = ( new Commercial_Account_Repository() )->table_name();
+		$fail  = static fn ( string $query ): string => str_starts_with( $query, "INSERT IGNORE INTO `{$table}`" ) ? 'SELECT * FROM aggr_no_such_table' : $query;
+
+		add_filter( 'query', $fail );
+		$suppressed = $wpdb->suppress_errors( true );
+		$result     = $this->accounts->set_terms( $this->org_id, Billing_Terms::INVOICE, 30, 0 );
+		$wpdb->suppress_errors( $suppressed );
+		remove_filter( 'query', $fail );
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'aggr_billing_terms_not_saved', $result->get_error_code() );
+		$this->assertSame( 500, $result->get_error_data()['status'] );
+	}
+
 	public function test_approval_records_nothing_while_billing_is_off(): void {
 		$campaign = $this->campaign( 45000 );
 
