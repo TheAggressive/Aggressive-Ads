@@ -131,6 +131,34 @@ final class Campaign_Lifecycle_Repository {
 	}
 
 	/**
+	 * Campaigns in the given statuses with no first-live stamp, for the
+	 * migration that backfills it. Every one, by id; a site has hundreds.
+	 *
+	 * @param array<int, string> $statuses Statuses to include.
+	 * @return array<int, string> Status by campaign id.
+	 */
+	public function unstamped_in( array $statuses ): array {
+		$wanted = array_values( array_filter( $statuses, static fn ( $status ): bool => is_string( $status ) && Post_Statuses::is_valid( $status ) ) );
+
+		if ( array() === $wanted ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$placeholders = implode( ', ', array_fill( 0, count( $wanted ), '%s' ) );
+		$sql          = "SELECT p.ID, p.post_status FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} stamp ON stamp.post_id = p.ID AND stamp.meta_key = %s WHERE p.post_type = %s AND p.post_status IN ({$placeholders}) AND stamp.meta_id IS NULL ORDER BY p.ID ASC";
+		$rows         = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( Campaign_Repository::META_FIRST_LIVE_AT, Post_Types::CAMPAIGN ), $wanted ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared -- Dynamic placeholders are generated for validated status values.
+		$found        = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$found[ (int) $row['ID'] ] = (string) $row['post_status'];
+		}
+
+		return $found;
+	}
+
+	/**
 	 * Advances a durable keyset cursor so bounded sweeps cannot starve later ids.
 	 *
 	 * @param string            $cursor_key Cursor option name.

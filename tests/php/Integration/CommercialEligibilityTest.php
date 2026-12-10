@@ -163,9 +163,10 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 				)
 			),
 			array(
-				Transition_Table::EFFECT_PUBLISH  => static fn (): bool => true,
-				Transition_Table::EFFECT_SUPPRESS => static fn (): bool => true,
-				Transition_Table::EFFECT_RESUME   => static fn (): bool => true,
+				Transition_Table::EFFECT_PUBLISH   => static fn (): bool => true,
+				Transition_Table::EFFECT_SUPPRESS  => static fn (): bool => true,
+				Transition_Table::EFFECT_RESUME    => static fn (): bool => true,
+				Transition_Table::EFFECT_UNPUBLISH => static fn (): bool => true,
 			)
 		);
 	}
@@ -201,6 +202,28 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the audit table.
 		return $wpdb->get_col( $wpdb->prepare( 'SELECT event FROM %i WHERE object_type = %s ORDER BY id', ( new Audit_Repository() )->table_name(), 'plugin' ) );
+	}
+
+	/**
+	 * An order's state, voided or not.
+	 *
+	 * @param int $order_id Order.
+	 */
+	private function order_state( int $order_id ): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the orders table.
+		return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT state FROM %i WHERE id = %d', $this->orders->table_name(), $order_id ) );
+	}
+
+	/**
+	 * Audit events recorded for an order.
+	 *
+	 * @param int $order_id Order.
+	 * @return list<string>
+	 */
+	private function order_events( int $order_id ): array {
+		return array_values( array_column( ( new Audit_Repository() )->for_object( 'order', $order_id, $this->org_id ), 'event' ) );
 	}
 
 	/**
@@ -490,8 +513,62 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		// Released now, it would go live for dates that have passed.
 		$this->assertSame( 'aggr_campaign_ended', $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS )->get_error_code() );
 
+		$order = $this->orders->open_for_campaign( $campaign );
+
 		$this->assertTrue( $this->machine()->settle( $campaign ) );
 		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $campaign ), 'A held campaign was stuck after its end date.' );
+
+		// It never ran, so nothing is owed.
+		$this->assertNull( $this->orders->open_for_campaign( $campaign ), 'An order stayed open for a campaign that never ran.' );
+		$this->assertSame( Order_Repository::VOID, $this->order_state( $order['id'] ) );
+	}
+
+	public function test_a_campaign_that_ran_unpaid_still_owes_when_it_is_cancelled(): void {
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW );
+		$this->approve( $campaign );
+
+		// Released, it goes live, and the first time is recorded.
+		$this->assertSame( Post_Statuses::LIVE, $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS )['status'] );
+		$first = $this->campaigns->first_live_at( $campaign );
+		$this->assertGreaterThan( 0, $first );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::PAUSED ) );
+		$this->campaigns->stamp_first_live( $campaign, $first + HOUR_IN_SECONDS );
+		$this->assertSame( $first, $this->campaigns->first_live_at( $campaign ), 'Going live again moved when it first ran.' );
+
+		// A stamp of zero is refused, so it can never read as "never ran" and block the real one.
+		$fresh = $this->campaign( Post_Statuses::SCHEDULED );
+		$this->campaigns->stamp_first_live( $fresh, 0 );
+		$this->campaigns->stamp_first_live( $fresh, 1234 );
+		$this->assertSame( 1234, $this->campaigns->first_live_at( $fresh ) );
+
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::CANCELLED ) );
+		$this->assertSame( Order_Repository::OPEN, $this->orders->open_for_campaign( $campaign )['state'] ?? '', 'The order of a campaign that ran was voided.' );
+	}
+
+	public function test_cancelling_before_it_ran_voids_an_unpaid_order_and_flags_a_paid_one(): void {
+		global $wpdb;
+
+		$this->billing( true );
+		$unpaid = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$paid   = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );
+		$this->approve( $unpaid );
+		$this->approve( $paid );
+
+		$paid_order = $this->orders->open_for_campaign( $paid );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Standing in for the invoice-paid webhook.
+		$wpdb->update( $this->orders->table_name(), array( 'state' => Order_Repository::PAID ), array( 'id' => $paid_order['id'] ) );
+
+		// Billing switched off meanwhile: an order left from when it was on is still settled.
+		$this->billing( false );
+		$this->assertTrue( $this->machine()->apply( $unpaid, Post_Statuses::CANCELLED ) );
+		$this->assertTrue( $this->machine()->apply( $paid, Post_Statuses::CANCELLED ) );
+
+		$this->assertNull( $this->orders->open_for_campaign( $unpaid ) );
+		$this->assertSame( Order_Repository::PAID, $this->orders->open_for_campaign( $paid )['state'] ?? '', 'A paid order was voided instead of being left for a refund.' );
+		$this->assertContains( 'order.paid_unrun', $this->order_events( $paid_order['id'] ) );
 	}
 
 	public function test_re_approving_with_nothing_to_bill_voids_the_order_and_releases_the_campaign(): void {
@@ -593,6 +670,72 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 
 		$this->assertFalse( Plugin::instance()->container()->get( Settings::class )->module_enabled( Settings_Schema::MODULE_BILLING ) );
 		$this->assertContains( 'billing.stale_switch_cleared', $this->plugin_events() );
+	}
+
+	public function test_the_upgrade_records_which_campaigns_already_ran(): void {
+		$audit   = new Audit_Repository();
+		$live    = $this->campaign( Post_Statuses::LIVE );
+		$resumed = $this->campaign( Post_Statuses::SCHEDULED );
+		$waiting = $this->campaign( Post_Statuses::SCHEDULED );
+		$ended   = $this->campaign( Post_Statuses::COMPLETE );
+
+		// Went live a month ago, was paused and resumed; only the log knows.
+		$audit->insert(
+			new \Aggressive\Ads\Audit\Audit_Event(
+				event: 'campaign.transitioned',
+				object_type: 'campaign',
+				object_id: $resumed,
+				org_id: $this->org_id,
+				from_state: Post_Statuses::SCHEDULED,
+				to_state: Post_Statuses::LIVE
+			)
+		);
+
+		// Paused now; went live in a row written before created_at_ts existed.
+		$old = $this->campaign( Post_Statuses::PAUSED );
+		$audit->insert(
+			new \Aggressive\Ads\Audit\Audit_Event(
+				event: 'campaign.transitioned',
+				object_type: 'campaign',
+				object_id: $old,
+				org_id: $this->org_id,
+				from_state: Post_Statuses::SCHEDULED,
+				to_state: Post_Statuses::LIVE
+			)
+		);
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A row from before created_at_ts was recorded.
+		$wpdb->update(
+			$audit->table_name(),
+			array( 'created_at_ts' => 0 ),
+			array(
+				'object_id'   => $old,
+				'object_type' => 'campaign',
+			)
+		);
+
+		// And again later, in a row that has its time: that time is the answer.
+		$later = $audit->insert(
+			new \Aggressive\Ads\Audit\Audit_Event(
+				event: 'campaign.transitioned',
+				object_type: 'campaign',
+				object_id: $old,
+				org_id: $this->org_id,
+				from_state: Post_Statuses::SCHEDULED,
+				to_state: Post_Statuses::LIVE
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dating the later row.
+		$wpdb->update( $audit->table_name(), array( 'created_at_ts' => 1700000000 ), array( 'id' => $later ) );
+
+		Migration_Map::steps( Plugin::instance()->container() )[40]();
+
+		$this->assertSame( 1700000000, $this->campaigns->first_live_at( $old ), 'A row without a time hid the earliest one that has one.' );
+		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $old ), 'A campaign that ran before created_at_ts existed was stamped as never having run.' );
+		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $live ), 'A live campaign whose log was pruned was not recorded as having run.' );
+		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $resumed ) );
+		$this->assertSame( 0, $this->campaigns->first_live_at( $waiting ), 'A campaign that never ran was recorded as having run.' );
+		$this->assertSame( 0, $this->campaigns->first_live_at( $ended ), 'A finished campaign was given a stamp it cannot use.' );
 	}
 
 	public function test_the_route_is_capability_gated_and_thin(): void {

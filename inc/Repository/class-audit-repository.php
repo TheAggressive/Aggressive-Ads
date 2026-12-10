@@ -227,6 +227,42 @@ final class Audit_Repository {
 	}
 
 	/**
+	 * When each object first moved into a state, from the transition log.
+	 *
+	 * Only as far back as retention has kept; an object with no row left is
+	 * missing from the result. Rows written before `created_at_ts` existed
+	 * carry 0 there, so an object that entered the state only in such rows is
+	 * returned with 0: it did enter it, at a time the log cannot say.
+	 *
+	 * @param string          $object_type Object type, for example campaign.
+	 * @param array<int, int> $object_ids  Objects; at most 500 per call.
+	 * @param string          $to_state    The state entered.
+	 * @return array<int, int> Unix seconds by object id; 0 when the time is unknown.
+	 */
+	public function first_entered( string $object_type, array $object_ids, string $to_state ): array {
+		global $wpdb;
+
+		$ids = array_slice( array_values( array_filter( array_map( 'intval', $object_ids ), static fn ( int $id ): bool => $id > 0 ) ), 0, 500 );
+
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$sql          = "SELECT object_id, COALESCE(MIN(NULLIF(created_at_ts, 0)), 0) AS first_ts FROM %i WHERE object_type = %s AND object_id IN ({$placeholders}) AND to_state = %s GROUP BY object_id";
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- A one-off migration read served by the object index; the id placeholders are generated and every value is bound.
+		$rows  = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( $this->table_name(), $object_type ), $ids, array( $to_state ) ) ), ARRAY_A );
+		$found = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$found[ (int) $row['object_id'] ] = (int) $row['first_ts'];
+		}
+
+		return $found;
+	}
+
+	/**
 	 * Most recent audit events for one object.
 	 *
 	 * The object and organization predicates stay in SQL. Fetching a broad page

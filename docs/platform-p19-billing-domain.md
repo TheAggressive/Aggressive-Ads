@@ -272,8 +272,16 @@ the campaign at once (`POST /campaigns/{id}/commercial-override`).
 **Never paid.** A held campaign whose end date passes completes without going
 live: the clock tries `approved → complete` and `scheduled → complete`
 (`GUARD_ENDED`) before the edges into live, so it is not left waiting for a
-live it can no longer reach. Its open order is left as it is; what happens to
-an order for a campaign that never ran is a P20 decision.
+live it can no longer reach.
+
+**A campaign that never ran owes nothing.** When a campaign completes or is
+cancelled without ever having gone live (`_aggr_first_live_at` unset), its
+unpaid open order is voided (`order.voided`). A paid one is left as it is for
+staff to refund, and recorded (`order.paid_unrun`). One that ran — under
+invoice terms, a release, or before billing was on — still owes what it was
+sold for. This runs whether billing is on or not, so an order left from when it
+was on is never invoiced later for a campaign that did not run. Once invoices
+exist, voiding an unpaid order also voids its Stripe invoice.
 
 **Re-approval.** A grandfathered campaign approved again records no order: it
 was sold before billing, and re-approving it is not a new sale. A campaign

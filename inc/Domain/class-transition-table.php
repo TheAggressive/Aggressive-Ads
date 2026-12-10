@@ -101,6 +101,15 @@ final class Transition_Table {
 	public const EFFECT_RESUME             = 'resume';
 
 	/**
+	 * Records when a campaign first went live; later edges into live keep it.
+	 *
+	 * Durable where the audit log is not (it is pruned), because billing asks
+	 * whether a campaign ever ran: an unpaid order for one that never did is
+	 * voided when it ends, and one that ran is still owed.
+	 */
+	public const EFFECT_STAMP_FIRST_LIVE = 'stamp_first_live';
+
+	/**
 	 * Every legal edge.
 	 *
 	 * Built rather than declared as a constant because the entries reference
@@ -298,14 +307,16 @@ final class Transition_Table {
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE ),
+				array( self::EFFECT_STAMP_FIRST_LIVE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::SCHEDULED,
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE ),
+				array( self::EFFECT_STAMP_FIRST_LIVE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::LIVE,
@@ -514,6 +525,7 @@ final class Transition_Table {
 			self::EFFECT_UNPUBLISH,
 			self::EFFECT_SUPPRESS,
 			self::EFFECT_RESUME,
+			self::EFFECT_STAMP_FIRST_LIVE,
 		);
 	}
 

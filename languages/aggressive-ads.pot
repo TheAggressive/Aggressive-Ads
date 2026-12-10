@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T04:00:20+00:00\n"
+"POT-Creation-Date: 2026-12-10T23:10:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -6489,7 +6489,7 @@ msgstr ""
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
-#: inc/Workflow/class-commercial-eligibility.php:227
+#: inc/Workflow/class-commercial-eligibility.php:234
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
 
