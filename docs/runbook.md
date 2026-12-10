@@ -520,6 +520,57 @@ immediately: until it is, whoever holds it can sign an update.
 
 ---
 
+## Billing
+
+Billing is off on every site until an administrator turns it on. With it on,
+approving a priced campaign records an order; for an organization on prepay
+terms, the campaign then waits for payment before it can go live. Payments are
+not collected by the plugin yet, so a waiting campaign goes live only when an
+administrator releases it. Read [P19](platform-p19-billing-domain.md) for the
+rules.
+
+**Before turning it on.** Give invoice terms to every organization that should
+not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
+afterwards; an order keeps the terms it was sold under.
+
+**Turning it on.** *Settings → Billing*, as an administrator. Every campaign
+already approved, scheduled, live or paused is grandfathered first and never
+held. Check the audit log for `billing.grandfathered` (with the count) and
+`billing.switched_on`.
+
+**If turning it on fails.** The screen says so and billing stays off; the audit
+log has `billing.grandfather_failed`. The cause is a database error writing
+`aggr_commercial_eligibility` (check the database error log and that the table
+exists; a repair install creates it). Retrying is safe: campaigns already
+grandfathered keep their rows.
+
+**Releasing a campaign.** *Review → the campaign → Awaiting payment*, as an
+administrator: 1 to 30 days and a reason. It is audited
+(`billing.hold_overridden`) and ends by itself. A campaign whose start date has
+arrived goes live at once; one that goes live keeps serving after the release
+ends, because only going live is checked. A campaign whose end date has passed
+cannot be released. If the release cannot be saved, the screen says so and the
+campaign stays held; nothing is audited as released.
+
+**A standing that could not be saved.** `billing.standing_not_saved` on a
+campaign means a database error stopped the approval from recording whether it
+waits for payment. Its old row is dropped, so a priced campaign is held rather
+than released on stale information. Fix the database error, then release the
+campaign if it should go live.
+
+**Never paid.** A held campaign whose end date passes completes without running.
+Its order stays open; settling orders for campaigns that never ran is not
+automated.
+
+**Turning it off.** Waiting campaigns go live on their dates at the next hourly
+sweep. Orders, terms, holds and releases are kept, and turning billing on again
+holds any campaign that has not gone live. The audit log has
+`billing.switched_off`. Saving the rest of *Settings* never changes billing.
+
+**Upgrading to schema 39.** A billing flag left on by the old "Billing UI"
+switch is turned off (`billing.stale_switch_cleared`). Turn billing on
+deliberately afterwards if it is wanted.
+
 ## Rollback
 
 Responsive image sets require database version 35 and their complete reviewed
@@ -642,6 +693,12 @@ migration at all.
 Either way, use 5b to watch the backfill rather than assuming it has wedged — a
 cursor climbing from zero on a site that was already migrated is this, not a
 fault.
+
+### Rolling back below schema 39 with billing on
+
+A release before schema 39 has no payment hold, so a campaign waiting for
+payment goes live on its dates. Turn billing off before rolling back, so the
+audit log records that the waiting campaigns were let go.
 
 ### If the portal 404s after a deploy
 

@@ -471,6 +471,21 @@ currency and the organization's terms at that moment. Approving again keeps an
 unchanged sale, voids and replaces a changed one, and never rewrites an order
 already invoiced. A free campaign is not billed.
 
+### Commercial eligibility
+
+`GUARD_COMMERCIALLY_ELIGIBLE` sits on both edges into live (`approved → live`,
+`scheduled → live`, after `GUARD_STARTED`). Only the clock puts a campaign
+live: resuming returns a paused campaign to `scheduled`, so pausing and
+resuming cannot stand in for an override. An unpaid prepay campaign therefore
+stays `approved` or `scheduled`,
+without a refusal being audited, until it is paid or released by an expiring
+override (`aggr_override_commercial_hold`). Invoice terms, a free campaign, a campaign
+sold before billing was switched on (grandfathered) and billing being off all
+pass. `Workflow\Commercial_Eligibility` owns the approval listener: it records
+the sale and then the standing, in that order, so a held campaign never reaches
+the edge without its row. Only going live is checked; a live campaign keeps
+serving. A held campaign whose end date passes completes without going live.
+
 ## Money
 
 An integer in the currency's **minor unit** plus an ISO 4217 code. Never a float, never a formatted string. Nothing in Phase 1 charges anyone, but the fields exist now because retrofitting a currency onto data already stored as `19.99` is materially worse than carrying two unused columns.

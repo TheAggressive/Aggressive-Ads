@@ -10,8 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
-use Aggressive\Ads\Core\Post_Statuses;
-use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -21,10 +19,10 @@ use Aggressive\Ads\Repository\Order_Repository;
 /**
  * Records what an approval sold: the campaign's price, currency and terms.
  *
- * **After the approval, never in its way.** It listens to the transition's
- * domain event rather than running as one of its effects, so an approval is
- * never refused for a billing reason; a sale that cannot be recorded is
- * audited and left for the billing screens.
+ * **After the approval, never in its way.** Commercial_Eligibility calls it
+ * from the transition's domain event rather than as one of its effects, so an
+ * approval is never refused for a billing reason; a sale that cannot be
+ * recorded leaves the campaign held as unrecorded, for an override.
  *
  * **The amount is the campaign's own snapshot** (`_aggr_budget_cents`, from the
  * package when it was chosen), never anything a request supplied.
@@ -33,11 +31,12 @@ use Aggressive\Ads\Repository\Order_Repository;
  * nothing, which is every site until P19 lets a publisher turn it on.
  *
  * Approving the same campaign again keeps its open order if the sale is
- * unchanged, and voids and replaces it if the price or currency moved. An
+ * unchanged, voids and replaces it if the price or currency moved, and voids
+ * it if there is no longer anything to bill. An
  * order already invoiced is never replaced here: changing what was billed is a
  * provider action (credit note) and a P20 workflow.
  */
-final class Orders implements Service {
+final class Orders {
 
 	/**
 	 * Constructor.
@@ -57,27 +56,13 @@ final class Orders implements Service {
 	) {
 	}
 
-	/** Listens for approvals. */
-	public function init(): void {
-		add_action( 'aggr_campaign_transitioned', array( $this, 'on_transition' ), 20, 3 );
-	}
-
 	/**
-	 * The transition listener.
+	 * Whether a campaign has something to bill: a price, a currency and an owner.
 	 *
-	 * Optional arguments: the hook is also fired with only a campaign id, and
-	 * a listener that required more would fatal every such caller.
-	 *
-	 * @param int    $campaign_id Campaign.
-	 * @param string $from        Previous status.
-	 * @param string $to          New status.
+	 * @param int $campaign_id Campaign.
 	 */
-	public function on_transition( int $campaign_id, string $from = '', string $to = '' ): void {
-		if ( Post_Statuses::APPROVED !== $to ) {
-			return;
-		}
-
-		$this->record_sale( $campaign_id );
+	public function billed( int $campaign_id ): bool {
+		return null !== $this->sale( $campaign_id );
 	}
 
 	/**
@@ -91,14 +76,15 @@ final class Orders implements Service {
 			return 0;
 		}
 
-		$amount   = $this->campaigns->budget_cents( $campaign_id );
-		$currency = strtoupper( $this->campaigns->currency( $campaign_id ) );
-		$org_id   = $this->campaigns->org_id( $campaign_id );
+		$sale = $this->sale( $campaign_id );
 
-		// Nothing to bill: a free campaign, or one without a priced package.
-		if ( $amount <= 0 || 1 !== preg_match( '/^[A-Z]{3}$/', $currency ) || $org_id <= 0 ) {
+		if ( null === $sale ) {
+			$this->void_unsold( $campaign_id );
+
 			return 0;
 		}
+
+		[ 'amount' => $amount, 'currency' => $currency, 'org_id' => $org_id ] = $sale;
 
 		$open = $this->orders->open_for_campaign( $campaign_id );
 
@@ -137,6 +123,54 @@ final class Orders implements Service {
 		$this->record( 'order.created', 'Approval recorded a sale.', $id, $org_id, $campaign_id );
 
 		return $id;
+	}
+
+	/**
+	 * Voids the open order of a campaign re-approved with nothing to bill.
+	 *
+	 * Left open, it would hold the campaign for payment of a sale that no
+	 * longer exists. One already invoiced is left as billed, as on any
+	 * re-approval.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	private function void_unsold( int $campaign_id ): void {
+		$open = $this->orders->open_for_campaign( $campaign_id );
+
+		if ( null === $open ) {
+			return;
+		}
+
+		if ( Order_Repository::OPEN !== $open['state'] || ! $this->orders->void_open( $open['id'] ) ) {
+			$this->record( 'order.reapproved_after_billing', 'A campaign was approved again after it was invoiced; the order was left as billed.', $open['id'], $open['org_id'], $campaign_id );
+
+			return;
+		}
+
+		$this->record( 'order.voided', 'Nothing is billed on re-approval; the open order was voided.', $open['id'], $open['org_id'], $campaign_id );
+	}
+
+	/**
+	 * What a campaign sells for, or null when there is nothing to bill.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return array{amount: int, currency: string, org_id: int}|null
+	 */
+	private function sale( int $campaign_id ): ?array {
+		$amount   = $this->campaigns->budget_cents( $campaign_id );
+		$currency = strtoupper( $this->campaigns->currency( $campaign_id ) );
+		$org_id   = $this->campaigns->org_id( $campaign_id );
+
+		// A free campaign, or one without a priced package.
+		if ( $amount <= 0 || 1 !== preg_match( '/^[A-Z]{3}$/', $currency ) || $org_id <= 0 ) {
+			return null;
+		}
+
+		return array(
+			'amount'   => $amount,
+			'currency' => $currency,
+			'org_id'   => $org_id,
+		);
 	}
 
 	/**

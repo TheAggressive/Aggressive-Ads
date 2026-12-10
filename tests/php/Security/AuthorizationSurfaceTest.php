@@ -48,6 +48,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'GET /aggr/v1/fill/(?P<slot>[a-z0-9-]+)',
 			'GET /aggr/v1/organizations',
 			'GET /aggr/v1/organizations/(?P<id>\d+)/detail',
+			'GET /aggr/v1/organizations/(?P<id>\d+)/terms',
 			'GET /aggr/v1/packages',
 			'GET /aggr/v1/placements',
 			'GET /aggr/v1/placements/(?P<id>\d+)/decision',
@@ -63,6 +64,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/acting-as',
 			'POST /aggr/v1/campaigns',
 			'POST /aggr/v1/campaigns/for-advertiser',
+			'POST /aggr/v1/campaigns/(?P<id>\d+)/commercial-override',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/copy',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/creatives',
 			'POST /aggr/v1/campaigns/(?P<id>\d+)/link-check',
@@ -79,6 +81,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/organizations/(?P<id>\d+)/members',
 			'POST /aggr/v1/organizations/(?P<id>\d+)/owner',
 			'POST /aggr/v1/organizations/(?P<id>\d+)/state',
+			'POST /aggr/v1/organizations/(?P<id>\d+)/terms',
 			'POST /aggr/v1/packages/catalogue',
 			'POST /aggr/v1/placements/catalogue',
 			'POST /aggr/v1/review/creatives/(?P<id>\d+)/reject',
@@ -87,6 +90,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/notes',
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/request',
 			'POST /aggr/v1/settings',
+			'POST /aggr/v1/settings/billing',
 			'POST /aggr/v1/settings/reviewers',
 		);
 	}

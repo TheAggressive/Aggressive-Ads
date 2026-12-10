@@ -497,6 +497,20 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Order_Repository::class )->install_table();
 			},
 
+			/*
+			 * Commercial eligibility (P19): one new, empty table. With billing
+			 * off the go-live guard passes without reading it; turning billing
+			 * on grandfathers every campaign already sold.
+			 *
+			 * A billing flag left on by the old "Billing UI" switch is
+			 * switched off here: an upgrade fires no switch, so it would
+			 * otherwise take effect without grandfathering.
+			 */
+			39 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->clear_stale_switch();
+			},
+
 		);
 	}
 }

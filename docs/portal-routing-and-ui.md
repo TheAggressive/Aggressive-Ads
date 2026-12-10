@@ -360,7 +360,7 @@ Both the stage dates and the activity list come from the audit trail, through
 `Portal\Campaign_History_View_Data`, which reads `Audit_Repository::for_object()`
 scoped to the organization. **What an advertiser may see is decided in
 `Domain\Advertiser_Events`**, as an allowlist: transitions become "Submitted for
-review", "Review started", "Approved", "Paused", "Running again" and so on, and
+review", "Review started", "Approved", "Paused", "Resumed" and so on, and
 creative uploads, replacements, removals and destination changes appear as
 themselves. Everything else is invisible — internal notes, refused transitions,
 notification failures and retries, status changes made outside the workflow,
@@ -372,7 +372,10 @@ review team" or "Automatically".
 Returning to draft reads as *Changes requested* when it came from review and
 *Withdrawn for editing* when the advertiser did it. A stage is dated from the
 first time it was reached, so resubmitting does not rewrite when the campaign
-was first submitted. Where the trail has nothing — a campaign older than these
+was first submitted. Resuming reads as one *Resumed* entry: the clock moving the
+campaign on to live in the same request (within
+`Advertiser_Events::RESUME_WINDOW`) is part of it, and returning to scheduled
+does not date that stage again. Where the trail has nothing — a campaign older than these
 events — the stored timestamps still date Draft, Scheduled, Live and Complete,
 and a stage with no date says `—` rather than guessing. "Draft started" is
 always the oldest entry: no event records a campaign being created, so the

@@ -321,6 +321,50 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Commercial_Eligibility_Repository => new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Billing_Switch::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Billing_Switch => new \Aggressive\Ads\Workflow\Billing_Switch(
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Commercial_Eligibility => new \Aggressive\Ads\Workflow\Commercial_Eligibility(
+				$c->get( \Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Orders::class ),
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class ),
+				$c->get( Campaign_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Commercial_Overrides::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Commercial_Overrides => new \Aggressive\Ads\Workflow\Commercial_Overrides(
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
+				$c->get( \Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Commercial_Overrides_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Commercial_Overrides_Controller => new \Aggressive\Ads\REST\Commercial_Overrides_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Overrides::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Repository\Minor_Unit_Repository::class,
 			static fn (): \Aggressive\Ads\Repository\Minor_Unit_Repository => new \Aggressive\Ads\Repository\Minor_Unit_Repository()
 		);
@@ -819,6 +863,7 @@ final class Service_Registrar {
 					array(
 						Transition_Table::GUARD_VALIDATOR  => $c->get( Campaign_Validator::class )->as_guard(),
 						Transition_Table::GUARD_APPROVABLE => $c->get( Campaign_Validator::class )->as_approval_guard(),
+						Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->as_guard(),
 					)
 				);
 			}

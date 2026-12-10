@@ -174,7 +174,8 @@ final class Portal_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Link_Checker::class ),
 				$c->get( \Aggressive\Ads\Portal\Campaign_History_View_Data::class ),
 				$c->get( \Aggressive\Ads\Portal\Campaign_Edit_View_Data::class ),
-				$c->get( \Aggressive\Ads\Workflow\Campaign_Action_Requests::class )
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Action_Requests::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )
 			)
 		);
 		$container->register(

@@ -103,7 +103,11 @@ $aggr_stage_at = match ( $aggr_status_now ) {
 	default                  => 0,
 };
 
-$aggr_status_note = match ( $aggr_status_now ) {
+$aggr_status_note = ! empty( $aggr_campaign['awaiting_payment'] ) && in_array( $aggr_status_now, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED ), true )
+	? __( 'Approved, and waiting for payment before it can start. Get in touch to arrange payment.', 'aggressive-ads' )
+	: null;
+
+$aggr_status_note ??= match ( $aggr_status_now ) {
 	Post_Statuses::SUBMITTED => __( 'The review team has your campaign. You can withdraw it to edit until a reviewer starts.', 'aggressive-ads' ),
 	Post_Statuses::REVIEW    => __( 'Someone on the review team is looking at it now.', 'aggressive-ads' ),
 	Post_Statuses::CHANGES   => __( 'The review team asked for changes. Edit it and submit again.', 'aggressive-ads' ),

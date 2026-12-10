@@ -48,9 +48,9 @@ final class Transition_Table {
 	 * theirs to edit. The only route out was to reject a campaign that was
 	 * never wrong.
 	 *
-	 * The clock already expects this: MAX_HOPS exists so a campaign approved
-	 * after its own start date can cross approved → live → complete in one
-	 * sweep.
+	 * The clock already expects this: a campaign approved after its own start
+	 * date goes live in the same request, and one approved after its whole
+	 * window completes.
 	 */
 	public const GUARD_APPROVABLE = 'approvable';
 
@@ -78,6 +78,18 @@ final class Transition_Table {
 	 * The campaign's end time has passed.
 	 */
 	public const GUARD_ENDED = 'ended';
+
+	/**
+	 * Billing does not hold the campaign: paid, on invoice terms, released by
+	 * an override, grandfathered, unpriced, or billing is off. P19.
+	 *
+	 * On both clock edges into live, after GUARD_STARTED so a campaign whose
+	 * start is still ahead never reaches the eligibility read. Those are the
+	 * only edges into live — resuming returns a campaign to the clock rather
+	 * than putting it live — so nothing a person does can release a held
+	 * campaign except an override.
+	 */
+	public const GUARD_COMMERCIALLY_ELIGIBLE = 'commercially_eligible';
 
 	public const EFFECT_STAMP_SUBMITTED    = 'stamp_submitted';
 	public const EFFECT_CLAIM_REVIEWER     = 'claim_reviewer';
@@ -256,19 +268,44 @@ final class Transition_Table {
 				array(),
 				array( self::GUARD_NOT_STARTED )
 			),
+
+			/*
+			 * A campaign whose dates have passed finishes without going live.
+			 *
+			 * Tried before the edges into live, which the clock takes in table
+			 * order: a campaign approved after its whole window, or one held
+			 * for payment until its end date, completes rather than appearing
+			 * on the site after its dates. Without these, a held campaign's
+			 * only way out was through live, so one never paid for stayed
+			 * approved or scheduled for good.
+			 */
+			new Campaign_Transition(
+				Post_Statuses::APPROVED,
+				Post_Statuses::COMPLETE,
+				array( self::ACTOR_SYSTEM ),
+				array(),
+				array( self::GUARD_ENDED )
+			),
+			new Campaign_Transition(
+				Post_Statuses::SCHEDULED,
+				Post_Statuses::COMPLETE,
+				array( self::ACTOR_SYSTEM ),
+				array(),
+				array( self::GUARD_ENDED )
+			),
 			new Campaign_Transition(
 				Post_Statuses::APPROVED,
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::SCHEDULED,
 				Post_Statuses::LIVE,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_STARTED )
+				array( self::GUARD_STARTED, self::GUARD_COMMERCIALLY_ELIGIBLE )
 			),
 			new Campaign_Transition(
 				Post_Statuses::LIVE,
@@ -295,9 +332,20 @@ final class Transition_Table {
 				array(),
 				array( self::EFFECT_SUPPRESS )
 			),
+
+			/*
+			 * Resuming hands the campaign back to the clock.
+			 *
+			 * It lands in scheduled and apply() settles it at once, so one
+			 * whose start date has arrived goes live in the same request, and
+			 * one paused before its start waits for it. A resume straight to
+			 * live skipped GUARD_STARTED, putting a campaign on the site
+			 * before its dates, and was a second way into live that billing
+			 * had to guard. Now only the clock puts a campaign live.
+			 */
 			new Campaign_Transition(
 				Post_Statuses::PAUSED,
-				Post_Statuses::LIVE,
+				Post_Statuses::SCHEDULED,
 				array( self::ACTOR_STAFF ),
 				array( Capabilities::REVIEW_CAMPAIGNS ),
 				array(),
@@ -447,6 +495,7 @@ final class Transition_Table {
 			self::GUARD_STARTED,
 			self::GUARD_NOT_STARTED,
 			self::GUARD_ENDED,
+			self::GUARD_COMMERCIALLY_ELIGIBLE,
 		);
 	}
 

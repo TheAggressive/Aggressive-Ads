@@ -800,3 +800,22 @@ partial unique index, so `open_campaign_id` holds the campaign id while an
 order is not void and NULL once it is; the unique `one_open_per_campaign` key
 over it lets void orders accumulate beside the one that counts. Orders are
 never deleted.
+
+## Commercial eligibility — schema 39 (P19)
+
+Installed by migration 39 and on every repair install; per site; dropped on
+uninstall and site deletion. Nothing writes it while billing is off. Migration
+39 also switches off a billing flag left on by the old "Billing UI" switch, so
+billing is never on without grandfathering.
+
+### `aggr_commercial_eligibility`
+
+The one row the go-live guard reads, by primary key. `campaign_id` (primary
+key) · `state` (`eligible` | `held`) · `basis` (`invoice_terms` | `paid` |
+`awaiting_payment` | `grandfathered` | `unrecorded`) · `override_until` (UTC,
+NULL for none) · `override_by` · `override_reason` · `updated_at`; key
+`state` for the held-campaigns list.
+
+A projection: recomputable from `aggr_orders`, except `grandfathered` rows and
+the override columns, which are its own record and are never rewritten by a
+recompute. See [P19](platform-p19-billing-domain.md#commercial-eligibility--aggr_commercial_eligibility).

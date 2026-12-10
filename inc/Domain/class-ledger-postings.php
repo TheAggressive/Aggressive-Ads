@@ -108,7 +108,8 @@ final class Ledger_Postings {
 	 * @param string $kind     Transaction kind.
 	 * @param int    $org_id   Organization.
 	 * @param string $currency ISO 4217 code.
-	 * @param int    $amount   Positive amount in minor units.
+	 * @param int    $amount   Positive amount in minor units; a negative one is
+	 *                         named by the transaction's problems().
 	 * @param string $ref      Source reference.
 	 * @param string $debit    Account debited.
 	 * @param string $credit   Account credited.

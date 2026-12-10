@@ -13,6 +13,7 @@ use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Core\Settings_Input;
 use Aggressive\Ads\Security\Capabilities;
+use Aggressive\Ads\Workflow\Billing_Switch;
 use Aggressive\Ads\Workflow\Reviewer_Access;
 use WP_Error;
 use WP_REST_Request;
@@ -41,10 +42,12 @@ final class Settings_Controller implements Service {
 	 *
 	 * @param Settings        $settings Settings document.
 	 * @param Reviewer_Access $access   Per-user review access.
+	 * @param Billing_Switch  $billing  The billing switch.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
-		private readonly Reviewer_Access $access
+		private readonly Reviewer_Access $access,
+		private readonly Billing_Switch $billing
 	) {
 	}
 
@@ -89,6 +92,26 @@ final class Settings_Controller implements Service {
 			)
 		);
 
+		/*
+		 * Billing, like the roster, is kept off the autosaved document: it
+		 * decides whether approved campaigns wait for payment, so it changes
+		 * on one deliberate request from someone who may change it.
+		 */
+		Creative_File_Controller::register_route(
+			'/settings/billing',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'switch_billing' ),
+				'permission_callback' => array( $this, 'billing_permission' ),
+				'args'                => array(
+					'enabled' => array(
+						'type'     => 'boolean',
+						'required' => true,
+					),
+				),
+			)
+		);
+
 		Creative_File_Controller::register_route(
 			'/settings/reviewers/(?P<id>\d+)',
 			array(
@@ -117,6 +140,33 @@ final class Settings_Controller implements Service {
 	 */
 	public function permission(): bool {
 		return is_user_logged_in() && current_user_can( Capabilities::MANAGE_SETTINGS );
+	}
+
+	/**
+	 * Whether the caller may turn billing on or off.
+	 *
+	 * Billing_Switch checks the same capability; this stops the request first.
+	 */
+	public function billing_permission(): bool {
+		return is_user_logged_in() && current_user_can( Capabilities::MANAGE_BILLING );
+	}
+
+	/**
+	 * Turns billing on or off.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function switch_billing( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = $this->billing->set( (bool) $request->get_param( 'enabled' ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return new WP_REST_Response( $result, 200 );
 	}
 
 	/**

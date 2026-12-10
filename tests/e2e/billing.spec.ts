@@ -1,0 +1,173 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectAdminA11y, expectModalA11y } from './accessibility';
+import { signInToAdmin } from './admin-login';
+import { wp, wpPluginFile } from './wp-cli';
+
+/**
+ * Billing's three staff controls: the switch, an organization's terms, and
+ * releasing a campaign that waits for payment.
+ *
+ * Each one decides whether an advertiser's campaign runs before it is paid, so
+ * what is asserted is the decision reaching the server and coming back, not
+ * just the control drawing: the switch is read again after a reload, the terms
+ * after reopening the modal, and the release from the panel the server sends.
+ */
+
+const SETTINGS = '/wp-admin/admin.php?page=aggr-settings';
+const ORGANIZATIONS = '/wp-admin/admin.php?page=aggr-organizations';
+
+/** Billing off again, whatever a test left it as, for the specs after this. */
+test.afterAll( () => {
+	wp(
+		'eval',
+		'\\Aggressive\\Ads\\Plugin::instance()->container()->get( \\Aggressive\\Ads\\Core\\Settings::class )->set_billing( false );'
+	);
+} );
+
+/** The billing switch on the Settings screen. */
+function billingSwitch( page: Page ) {
+	return page.getByRole( 'checkbox', { name: 'Billing', exact: true } );
+}
+
+test( 'billing is switched on and off only after asking', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( SETTINGS );
+
+	await expect(
+		page.getByRole( 'heading', { level: 2, name: 'Billing' } )
+	).toBeVisible();
+	await expect( billingSwitch( page ) ).not.toBeChecked();
+
+	// Asking is not doing. The question takes focus, so a keyboard or
+	// screen-reader user hears it, and cancelling hands focus back.
+	await billingSwitch( page ).click();
+
+	const turnOn = page.getByRole( 'button', { name: 'Turn billing on' } );
+
+	await expect( page.getByText( /^Turn billing on\?/ ) ).toBeVisible();
+	await expect( turnOn ).toBeFocused();
+	await expect( billingSwitch( page ) ).not.toBeChecked();
+	await expectAdminA11y( page );
+
+	await page.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( turnOn ).toBeHidden();
+	await expect( billingSwitch( page ) ).toBeFocused();
+	await expect( billingSwitch( page ) ).not.toBeChecked();
+
+	// Confirmed, it goes through and stays through a reload.
+	await billingSwitch( page ).click();
+	await turnOn.click();
+	await expect( page.getByRole( 'status' ) ).toHaveText( 'Billing is on.' );
+	await expect( billingSwitch( page ) ).toBeChecked();
+	// Scoped to the screen: the notice is also spoken, through a live region.
+	await expect(
+		page
+			.locator( '#aggr-settings-root' )
+			.getByText( /^Payments are not collected yet\./ )
+	).toBeVisible();
+
+	await page.reload();
+	await expect( billingSwitch( page ) ).toBeChecked();
+
+	await billingSwitch( page ).click();
+	await page.getByRole( 'button', { name: 'Turn billing off' } ).click();
+	await expect( page.getByRole( 'status' ) ).toHaveText( 'Billing is off.' );
+
+	await page.reload();
+	await expect( billingSwitch( page ) ).not.toBeChecked();
+} );
+
+test( 'an organization is given invoice terms and they are read back', async ( {
+	page,
+} ) => {
+	wpPluginFile( 'tests/e2e/seed-organizations.php' );
+
+	await signInToAdmin( page );
+	await page.goto( ORGANIZATIONS );
+
+	const row = page
+		.locator( '.dataviews-view-table tbody tr' )
+		.filter( { hasText: 'ZEPHYR OUTDOOR CO' } )
+		.first();
+	const openTerms = async (): Promise< void > => {
+		await row.getByRole( 'button', { name: 'Actions' } ).click();
+		await page.getByRole( 'menuitem', { name: 'Billing terms' } ).click();
+	};
+
+	await openTerms();
+
+	const modal = page.getByRole( 'dialog' );
+	const invoice = modal.getByRole( 'radio', { name: /^Invoice:/ } );
+	const prepay = modal.getByRole( 'radio', { name: /^Prepay:/ } );
+
+	// The modal reads the terms before offering to change them.
+	await expect( prepay ).toBeChecked();
+	await expectModalA11y( page );
+
+	await invoice.check();
+	await modal.getByLabel( 'Days to pay an invoice' ).fill( '14' );
+	await modal.getByRole( 'button', { name: 'Save terms' } ).click();
+	await expect( modal ).toBeHidden();
+
+	// Read back from the server, not from the modal's own state.
+	await openTerms();
+	await expect( invoice ).toBeChecked();
+	await expect( modal.getByLabel( 'Days to pay an invoice' ) ).toHaveValue(
+		'14'
+	);
+
+	// Put the fixture back, so the spec can run twice against one site.
+	await prepay.check();
+	await modal.getByRole( 'button', { name: 'Save terms' } ).click();
+	await expect( modal ).toBeHidden();
+} );
+
+test( 'a campaign waiting for payment is released from the keyboard', async ( {
+	page,
+} ) => {
+	const campaignId = wpPluginFile(
+		'tests/e2e/seed-held-campaign.php'
+	).trim();
+
+	expect( campaignId, 'The fixture campaign was not held.' ).not.toBe( '0' );
+
+	await signInToAdmin( page );
+	await page.goto(
+		`/wp-admin/admin.php?page=aggr-review&campaign=${ campaignId }`
+	);
+
+	const panel = page.locator( 'section[aria-labelledby="aggr-payment"]' );
+
+	await expect(
+		panel.getByRole( 'heading', { name: 'Awaiting payment' } )
+	).toBeVisible();
+	await expectAdminA11y( page );
+
+	const release = panel.getByRole( 'button', { name: 'Release' } );
+
+	// No reason, no release: the reason is what the audit log keeps.
+	await expect( release ).toBeDisabled();
+
+	await panel.getByLabel( 'Release for' ).focus();
+	await panel.getByLabel( 'Release for' ).selectOption( '7' );
+	await panel.getByLabel( 'Reason', { exact: true } ).focus();
+	await page.keyboard.type( 'Paid by bank transfer.' );
+	await page.keyboard.press( 'Tab' );
+	await expect( release ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+
+	// The panel the server sends back says it is released, until when and why.
+	await expect(
+		panel.getByRole( 'heading', { name: 'Released without payment' } )
+	).toBeVisible();
+	await expect( panel.getByText( /^Until .+\./ ) ).toBeVisible();
+	await expect(
+		panel.getByText( 'Reason: Paid by bank transfer.' )
+	).toBeVisible();
+	await expect(
+		panel.getByRole( 'button', { name: 'Change the release' } )
+	).toBeVisible();
+	await expectAdminA11y( page );
+} );

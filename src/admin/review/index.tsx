@@ -492,6 +492,13 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					onDeliveryPolicy={ ( id, revision, fields ) =>
 						void saveDeliveryPolicy( id, revision, fields )
 					}
+					onRelease={ ( days, reason ) =>
+						void write(
+							`/aggr/v1/campaigns/${ campaign.id }/commercial-override`,
+							{ days, reason },
+							t( 'releaseSaved' )
+						)
+					}
 					onNotes={ ( notes ) =>
 						void write(
 							`${ data.restPath }/campaigns/${ campaign.id }/notes`,

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Portal;
 
+use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Domain\Advertiser_Events;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Security\Roles;
@@ -81,10 +82,11 @@ final class Campaign_History_View_Data {
 			);
 		}
 
-		$rows    = $this->audit->for_object( 'campaign', $campaign_id, $org_id, self::SCANNED );
+		$rows    = array_values( $this->audit->for_object( 'campaign', $campaign_id, $org_id, self::SCANNED ) );
 		$strings = $this->strings();
+		$before  = self::transitions_before( $rows );
 
-		foreach ( $rows as $row ) {
+		foreach ( $rows as $index => $row ) {
 			$code = Advertiser_Events::code(
 				(string) $row['event'],
 				(string) $row['outcome'],
@@ -98,8 +100,20 @@ final class Campaign_History_View_Data {
 
 			$at    = (int) $row['created_at_ts'];
 			$stage = 'campaign.transitioned' === (string) $row['event']
-				? Advertiser_Events::stage( (string) $row['to_state'] )
+				? Advertiser_Events::stage( (string) $row['to_state'], (string) $row['from_state'] )
 				: '';
+			$prior = $before[ $index ] ?? null;
+
+			// Still dates "Live" if this was the first time, but is not shown:
+			// the resume it finishes already says what happened.
+			$folded = null !== $prior && Advertiser_Events::finishes_resume(
+				(string) $row['from_state'],
+				(string) $row['to_state'],
+				$at,
+				(string) $prior['from_state'],
+				(string) $prior['to_state'],
+				(int) $prior['created_at_ts']
+			);
 
 			/*
 			 * Rows arrive newest first, so a later pass over the same stage is
@@ -111,7 +125,7 @@ final class Campaign_History_View_Data {
 				$stages[ $stage ] = $at;
 			}
 
-			if ( count( $items ) < self::SHOWN ) {
+			if ( ! $folded && count( $items ) < self::SHOWN ) {
 				$items[] = array(
 					'code' => $code,
 					'text' => $strings[ $code ],
@@ -125,6 +139,27 @@ final class Campaign_History_View_Data {
 			'items'  => $items,
 			'stages' => $stages,
 		);
+	}
+
+	/**
+	 * For each row, the successful transition recorded just before it.
+	 *
+	 * @param array<int, array<string, mixed>> $rows Audit rows, newest first.
+	 * @return array<int, array<string, mixed>|null>
+	 */
+	private static function transitions_before( array $rows ): array {
+		$before = array();
+		$last   = null;
+
+		for ( $index = count( $rows ) - 1; $index >= 0; $index-- ) {
+			$before[ $index ] = $last;
+
+			if ( 'campaign.transitioned' === (string) $rows[ $index ]['event'] && Audit_Event::OUTCOME_OK === (string) $rows[ $index ]['outcome'] ) {
+				$last = $rows[ $index ];
+			}
+		}
+
+		return $before;
 	}
 
 	/**
@@ -147,7 +182,7 @@ final class Campaign_History_View_Data {
 			Advertiser_Events::SCHEDULED     => __( 'Scheduled to start', 'aggressive-ads' ),
 			Advertiser_Events::LIVE          => __( 'Started running', 'aggressive-ads' ),
 			Advertiser_Events::PAUSED        => __( 'Paused', 'aggressive-ads' ),
-			Advertiser_Events::RESUMED       => __( 'Running again', 'aggressive-ads' ),
+			Advertiser_Events::RESUMED       => __( 'Resumed', 'aggressive-ads' ),
 			Advertiser_Events::COMPLETE      => __( 'Finished', 'aggressive-ads' ),
 			Advertiser_Events::CANCELLED     => __( 'Cancelled', 'aggressive-ads' ),
 			Advertiser_Events::AD_UPLOADED   => __( 'An ad was uploaded', 'aggressive-ads' ),

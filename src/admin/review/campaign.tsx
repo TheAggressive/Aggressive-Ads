@@ -19,6 +19,7 @@ import { CreativeCard, Decision } from './creative';
 import { DeliveryPolicy } from './delivery';
 import { Activity } from './activity';
 import { Readiness } from './readiness';
+import { PaymentHold } from './payment';
 import { scheduleProgress } from './schedule';
 import { t } from '../shared/save';
 import { Named } from '../shared/initials';
@@ -123,6 +124,7 @@ export function CampaignView( {
 	onPublishCreative,
 	onRejectCreative,
 	onDeliveryPolicy,
+	onRelease,
 	preview,
 }: {
 	campaign: Campaign;
@@ -142,6 +144,7 @@ export function CampaignView( {
 		revision: number,
 		fields: Record< string, unknown >
 	) => void;
+	onRelease: ( days: number, reason: string ) => void;
 } ): ReactElement {
 	const request = requestOf( campaign );
 	/*
@@ -249,6 +252,13 @@ export function CampaignView( {
 					<div className="aggr-review-columns__main">
 						{ campaign.readiness ? (
 							<Readiness readiness={ campaign.readiness } />
+						) : null }
+						{ campaign.payment ? (
+							<PaymentHold
+								payment={ campaign.payment }
+								busy={ busy }
+								onRelease={ onRelease }
+							/>
 						) : null }
 						{ request ? (
 							<section

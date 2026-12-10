@@ -116,6 +116,12 @@ final class LedgerTransactionTest extends TestCase {
 		}
 	}
 
+	public function test_a_negative_amount_cannot_reverse_a_posting(): void {
+		// A refund passed as a payment of minus the amount would add to what is owed.
+		$this->assertContains( 'A posting moves a positive amount; only a correction reverses one.', Ledger_Postings::payment( 7, 'USD', -45000, 'ch_1' )->problems() );
+		$this->assertSame( array(), Ledger_Postings::payment( 7, 'USD', 45000, 'ch_1' )->problems() );
+	}
+
 	public function test_a_correction_mirrors_what_it_reverses_and_names_it(): void {
 		$original   = Ledger_Postings::payment( 7, 'USD', 45000, 'ch_1' );
 		$correction = Ledger_Postings::correction( 12, 7, $original->entries, 'mistyped' );

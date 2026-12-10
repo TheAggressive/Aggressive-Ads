@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Domain\Billing_Terms;
 use Aggressive\Ads\REST\Api;
 use Aggressive\Ads\Security\Capabilities;
 
@@ -144,9 +145,18 @@ final class Organization_Screen implements Service {
 			 * something to paint before the first fetch resolves, not so the
 			 * browser holds the whole directory.
 			 */
-			'view'     => $this->data->view(),
-			'restPath' => '/' . Api::NAMESPACE . '/organizations',
-			'i18n'     => array(
+			'view'             => $this->data->view(),
+			'restPath'         => '/' . Api::NAMESPACE . '/organizations',
+			'canManageBilling' => current_user_can( Capabilities::MANAGE_BILLING ),
+			'maxNetDays'       => Billing_Terms::MAX_NET_DAYS,
+			'i18n'             => array(
+				'billingTerms'    => __( 'Billing terms', 'aggressive-ads' ),
+				'termsPrepay'     => __( 'Prepay: an approved campaign waits for payment before it goes live', 'aggressive-ads' ),
+				'termsInvoice'    => __( 'Invoice: an approved campaign goes live on its dates and is paid by invoice', 'aggressive-ads' ),
+				'netDays'         => __( 'Days to pay an invoice', 'aggressive-ads' ),
+				'termsHelp'       => __( 'Applies to campaigns approved from now on. Orders already recorded keep the terms they were sold on.', 'aggressive-ads' ),
+				'termsSave'       => __( 'Save terms', 'aggressive-ads' ),
+				'termsSaved'      => __( 'Billing terms saved.', 'aggressive-ads' ),
 				'empty'           => __( 'No organizations match this search.', 'aggressive-ads' ),
 				'stateActive'     => __( 'Active', 'aggressive-ads' ),
 				'stateSuspended'  => __( 'Suspended', 'aggressive-ads' ),

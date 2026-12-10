@@ -147,7 +147,8 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Repository\Creative_Decision_Repository::class ),
 				$c->get( \Aggressive\Ads\Admin\Approval_Readiness::class ),
 				$c->get( \Aggressive\Ads\Workflow\Edit_Window::class ),
-				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class )
+				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )
 			)
 		);
 

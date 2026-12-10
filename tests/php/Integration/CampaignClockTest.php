@@ -21,6 +21,7 @@ use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Clock;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Transition_Guards;
 use WP_UnitTestCase;
 
@@ -400,16 +401,35 @@ final class CampaignClockTest extends WP_UnitTestCase {
 
 		$campaign_id = $this->campaign( Post_Statuses::REVIEW, $start, $end );
 
-		$machine = new Campaign_State_Machine(
-			$this->campaigns,
-			new Audit_Repository(),
-			new Transition_Guards( $this->campaigns, array( Transition_Table::GUARD_APPROVABLE => static fn (): bool => true ) ),
-			array( Transition_Table::EFFECT_PUBLISH => static fn (): bool => true )
-		);
-
-		$this->assertTrue( $machine->apply( $campaign_id, Post_Statuses::APPROVED ) );
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::APPROVED ) );
 
 		return $campaign_id;
+	}
+
+	/**
+	 * A state machine with the real time and billing guards and stand-in effects.
+	 *
+	 * @return Campaign_State_Machine
+	 */
+	private function machine(): Campaign_State_Machine {
+		$done = static fn (): bool => true;
+
+		return new Campaign_State_Machine(
+			$this->campaigns,
+			new Audit_Repository(),
+			new Transition_Guards(
+				$this->campaigns,
+				array(
+					Transition_Table::GUARD_APPROVABLE => $done,
+					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => Plugin::instance()->container()->get( Commercial_Eligibility::class )->as_guard(),
+				)
+			),
+			array(
+				Transition_Table::EFFECT_PUBLISH  => $done,
+				Transition_Table::EFFECT_SUPPRESS => $done,
+				Transition_Table::EFFECT_RESUME   => $done,
+			)
+		);
 	}
 
 	/**
@@ -487,5 +507,53 @@ final class CampaignClockTest extends WP_UnitTestCase {
 		$campaign_id = $this->approve( time() - ( 2 * WEEK_IN_SECONDS ), time() - WEEK_IN_SECONDS );
 
 		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $campaign_id ) );
+	}
+
+	/**
+	 * **Resuming a campaign paused before its start date does not start it.**
+	 *
+	 * Resume went straight to live and skipped the start date, so pausing a
+	 * scheduled campaign and resuming it put it on the site days early.
+	 *
+	 * @return void
+	 */
+	public function test_resuming_before_the_start_date_waits_for_it(): void {
+		$campaign_id = $this->approve( time() + DAY_IN_SECONDS, time() + WEEK_IN_SECONDS );
+
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::PAUSED ) );
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::SCHEDULED ) );
+
+		$this->assertSame( Post_Statuses::SCHEDULED, $this->campaigns->status( $campaign_id ), 'Resuming put a campaign live before its start date.' );
+		$this->assertSame( 0, $this->audit_rows( $campaign_id, 'campaign.transition_denied' ) );
+		$this->assertNull( Transition_Table::find( Post_Statuses::PAUSED, Post_Statuses::LIVE ), 'A person can put a campaign live without the clock.' );
+	}
+
+	/**
+	 * Resuming one whose start date has arrived puts it live in the same request.
+	 *
+	 * @return void
+	 */
+	public function test_resuming_a_started_campaign_puts_it_live_at_once(): void {
+		$campaign_id = $this->approve( time() + DAY_IN_SECONDS, time() + WEEK_IN_SECONDS );
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::PAUSED ) );
+
+		// Its start date arrives while it is paused.
+		update_post_meta( $campaign_id, Campaign_Repository::META_START_TS, time() - HOUR_IN_SECONDS );
+
+		$notices = array();
+		$listen  = static function ( int $id, string $from, string $to, array $context ) use ( &$notices ): void {
+			$notices[] = array( $from, $to, $context['passed_through'] ?? array() );
+		};
+
+		add_action( 'aggr_notify_campaign_transitioned', $listen, 1, 4 );
+		$this->assertTrue( $this->machine()->apply( $campaign_id, Post_Statuses::SCHEDULED ) );
+		remove_action( 'aggr_notify_campaign_transitioned', $listen, 1 );
+
+		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $campaign_id ) );
+		$this->assertSame(
+			array( array( Post_Statuses::PAUSED, Post_Statuses::LIVE, array( Post_Statuses::SCHEDULED ) ) ),
+			$notices,
+			'Resuming sent a notice per step rather than one.'
+		);
 	}
 }

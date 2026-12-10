@@ -362,6 +362,18 @@ final class Review_Screen implements Service {
 			'currentAlt'               => __( 'Current alt text', 'aggressive-ads' ),
 			'proposedAlt'              => __( 'Proposed alt text', 'aggressive-ads' ),
 			'advertiserAsked'          => __( 'The advertiser has asked for something', 'aggressive-ads' ),
+			'awaitingPayment'          => __( 'Awaiting payment', 'aggressive-ads' ),
+			'released'                 => __( 'Released without payment', 'aggressive-ads' ),
+			/* translators: %s: when the release ends, e.g. December 16, 2026 4:00 pm. */
+			'releasedUntil'            => __( 'Until %s.', 'aggressive-ads' ),
+			/* translators: %s: the reason the administrator gave. */
+			'releaseReasonWas'         => __( 'Reason: %s', 'aggressive-ads' ),
+			'releaseFor'               => __( 'Release for', 'aggressive-ads' ),
+			'releaseReason'            => __( 'Reason', 'aggressive-ads' ),
+			'releaseReasonHelp'        => __( 'Kept in the audit log, for example how the advertiser has paid. After the release ends the campaign is held again unless it has gone live.', 'aggressive-ads' ),
+			'release'                  => __( 'Release', 'aggressive-ads' ),
+			'changeRelease'            => __( 'Change the release', 'aggressive-ads' ),
+			'releaseSaved'             => __( 'Released.', 'aggressive-ads' ),
 			/* translators: %s: the requested action, already translated. */
 			'requested'                => __( 'Requested: %s', 'aggressive-ads' ),
 			'requestHint'              => __( 'Use the review actions below to carry this out. The request clears itself once the campaign moves, or you can decline it with an explanation.', 'aggressive-ads' ),

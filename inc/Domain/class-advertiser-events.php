@@ -123,7 +123,9 @@ final class Advertiser_Events {
 			return Post_Statuses::REVIEW === $from_state ? self::CHANGES : self::WITHDRAWN;
 		}
 
-		if ( Post_Statuses::LIVE === $to_state && Post_Statuses::PAUSED === $from_state ) {
+		// Resuming lands in scheduled and the clock moves it on; rows written
+		// before that change went straight to live.
+		if ( Post_Statuses::PAUSED === $from_state && in_array( $to_state, array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ), true ) ) {
 			return self::RESUMED;
 		}
 
@@ -131,15 +133,51 @@ final class Advertiser_Events {
 	}
 
 	/**
+	 * Seconds within which the clock's move to live still belongs to the
+	 * resume before it. Both rows are written in the same request.
+	 */
+	public const RESUME_WINDOW = 60;
+
+	/**
+	 * Whether a transition is the clock finishing a resume, not news of its own.
+	 *
+	 * Resuming lands in scheduled and, once the start date has arrived, goes
+	 * live in the same request. Shown separately, a campaign that has been
+	 * running for weeks reads "Resumed" and then "Started running". One that
+	 * goes live days after its resume did start, and is shown.
+	 *
+	 * @param string $from_state   Status this transition left.
+	 * @param string $to_state     Status it reached.
+	 * @param int    $at           When.
+	 * @param string $before_from  Status the transition before it left.
+	 * @param string $before_to    Status that one reached.
+	 * @param int    $before_at    When.
+	 */
+	public static function finishes_resume( string $from_state, string $to_state, int $at, string $before_from, string $before_to, int $before_at ): bool {
+		return Post_Statuses::SCHEDULED === $from_state
+			&& Post_Statuses::LIVE === $to_state
+			&& Post_Statuses::PAUSED === $before_from
+			&& Post_Statuses::SCHEDULED === $before_to
+			&& $at >= $before_at
+			&& $at - $before_at <= self::RESUME_WINDOW;
+	}
+
+	/**
 	 * The stage a dated timeline should record this arrival against.
 	 *
 	 * Only the states the timeline draws, so a pause or a withdrawal does not
-	 * date a stage it is not part of.
+	 * date a stage it is not part of, and a resume does not date "Scheduled"
+	 * after the campaign has been live.
 	 *
-	 * @param string $to_state Status reached.
+	 * @param string $to_state   Status reached.
+	 * @param string $from_state Status left.
 	 * @return string A `Post_Statuses` value, or ''.
 	 */
-	public static function stage( string $to_state ): string {
+	public static function stage( string $to_state, string $from_state = '' ): string {
+		if ( Post_Statuses::PAUSED === $from_state ) {
+			return '';
+		}
+
 		$stages = array(
 			Post_Statuses::SUBMITTED,
 			Post_Statuses::REVIEW,

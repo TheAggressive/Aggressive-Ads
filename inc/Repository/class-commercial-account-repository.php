@@ -83,9 +83,10 @@ final class Commercial_Account_Repository {
 	 * @param int    $net_days          Validated net days.
 	 * @param int    $expected_revision The revision the editor saw, 0 for none.
 	 * @param int    $user_id           Who changed them.
-	 * @return int|null The new revision, or null when the revision did not match.
+	 * @return int|false|null The new revision, null when the revision did not
+	 *                        match, or false when the write itself failed.
 	 */
-	public function save_terms( int $org_id, string $terms, int $net_days, int $expected_revision, int $user_id ): ?int {
+	public function save_terms( int $org_id, string $terms, int $net_days, int $expected_revision, int $user_id ): int|false|null {
 		global $wpdb;
 
 		$now = gmdate( 'Y-m-d H:i:s' );
@@ -94,11 +95,19 @@ final class Commercial_Account_Repository {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- First write; the unique org key refuses a racing second one.
 			$written = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (org_id, terms, net_days, revision, updated_by, created_at, updated_at) VALUES (%d, %s, %d, 1, %d, %s, %s)', $this->table_name(), $org_id, $terms, $net_days, $user_id, $now, $now ) );
 
+			if ( false === $written ) {
+				return false;
+			}
+
 			return 1 === (int) $written ? 1 : null;
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Revision-guarded update; a cache has nothing to offer a write.
 		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET terms = %s, net_days = %d, revision = revision + 1, updated_by = %d, updated_at = %s WHERE org_id = %d AND revision = %d', $this->table_name(), $terms, $net_days, $user_id, $now, $org_id, $expected_revision ) );
+
+		if ( false === $written ) {
+			return false;
+		}
 
 		return 1 === (int) $written ? $expected_revision + 1 : null;
 	}

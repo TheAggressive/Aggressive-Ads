@@ -166,14 +166,16 @@ final class Rest_Service_Registrar {
 				$c->get( Organization_State_Manager::class ),
 				$c->get( Organization_Data::class ),
 				$c->get( Organization_Membership::class ),
-				$c->get( \Aggressive\Ads\Workflow\Advertiser_Creation::class )
+				$c->get( \Aggressive\Ads\Workflow\Advertiser_Creation::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Accounts::class )
 			)
 		);
 		$container->register(
 			Settings_Controller::class,
 			static fn ( Service_Container $c ): Settings_Controller => new Settings_Controller(
 				$c->get( Settings::class ),
-				$c->get( Reviewer_Access::class )
+				$c->get( Reviewer_Access::class ),
+				$c->get( \Aggressive\Ads\Workflow\Billing_Switch::class )
 			)
 		);
 		$container->register(

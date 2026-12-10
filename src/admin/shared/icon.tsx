@@ -51,6 +51,12 @@ const SHAPES = {
 		</>
 	),
 	delivery: <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z" />,
+	billing: (
+		<>
+			<rect x="3" y="5" width="18" height="14" rx="2" />
+			<path d="M3 10h18M7 15h3" />
+		</>
+	),
 	retention: (
 		<>
 			<rect x="3" y="4" width="18" height="5" rx="1" />

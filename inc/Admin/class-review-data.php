@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Core\Post_Statuses;
+use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Portal\Routes;
 use Aggressive\Ads\Portal\View_Data;
@@ -25,6 +26,7 @@ use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\REST\Api;
 use Aggressive\Ads\Security\Capabilities;
+use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Campaign_Action_Requests;
 use Aggressive\Ads\Workflow\Campaign_Change_Manager;
 
@@ -107,6 +109,7 @@ final class Review_Data {
 	 * @param Approval_Readiness                         $readiness  What blocks approval, from the approval guard's own check.
 	 * @param \Aggressive\Ads\Workflow\Edit_Window       $window     Whether the campaign's status still allows edits.
 	 * @param \Aggressive\Ads\Workflow\Creative_Promoter $promoter   Whether a creative has artwork to publish.
+	 * @param Commercial_Eligibility                     $billing    Whether billing holds the campaign.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -125,7 +128,8 @@ final class Review_Data {
 		private readonly Creative_Decision_Repository $decisions,
 		private readonly Approval_Readiness $readiness,
 		private readonly \Aggressive\Ads\Workflow\Edit_Window $window,
-		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter
+		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter,
+		private readonly Commercial_Eligibility $billing
 	) {
 	}
 
@@ -293,6 +297,7 @@ final class Review_Data {
 		// Only while a decision is waiting, and only then is it worth the
 		// validator's queries.
 		$row['readiness'] = Approval_Readiness::applies_to( $row['status'] ) ? $this->readiness->for_campaign( $campaign_id ) : null;
+		$row['payment']   = $this->payment( $campaign_id, $row['status'] );
 		$this->line_items->ensure_default( $campaign_id );
 		$row['line_items'] = array_map( array( Line_Item_Labels::class, 'labelled' ), $this->line_items->for_campaign( $campaign_id ) );
 
@@ -670,6 +675,47 @@ final class Review_Data {
 	}
 
 	/**
+	 * Why billing holds the campaign, or released it, and the release control.
+	 *
+	 * @param int    $campaign_id Campaign post id.
+	 * @param string $status      Current status.
+	 * @return array{held: bool, summary: string, until: string, reason: string, can_release: bool, durations: array<int, array{value: int, label: string}>}|null
+	 */
+	private function payment( int $campaign_id, string $status ): ?array {
+		$hold = $this->billing->hold( $campaign_id, $status );
+
+		if ( null === $hold ) {
+			return null;
+		}
+
+		$summary = match ( true ) {
+			! $hold['held'] => __( 'Released by an administrator while it waits for payment. It goes live on its dates until the release ends.', 'aggressive-ads' ),
+			Commercial_Standing::BASIS_UNRECORDED === $hold['basis'] => __( 'Held: the sale could not be recorded when it was approved, so it waits until an administrator releases it.', 'aggressive-ads' ),
+			default => __( 'Waiting for payment. This organization prepays, so the campaign goes live on its dates once it is paid or released.', 'aggressive-ads' ),
+		};
+
+		$can_release = current_user_can( Capabilities::OVERRIDE_COMMERCIAL_HOLD );
+		$durations   = array();
+
+		foreach ( $can_release ? array( 1, 3, 7, 14, Commercial_Standing::MAX_OVERRIDE_DAYS ) : array() as $days ) {
+			$durations[] = array(
+				'value' => $days,
+				/* translators: %d: number of days. */
+				'label' => sprintf( _n( '%d day', '%d days', $days, 'aggressive-ads' ), $days ),
+			);
+		}
+
+		return array(
+			'held'        => $hold['held'],
+			'summary'     => $summary,
+			'until'       => $hold['override_until'] > 0 ? Review_Format::date( $hold['override_until'], true ) : '',
+			'reason'      => $hold['override_reason'],
+			'can_release' => $can_release,
+			'durations'   => $durations,
+		);
+	}
+
+	/**
 	 * A filter's tab label.
 	 *
 	 * @param string $filter Filter key.
@@ -706,7 +752,7 @@ final class Review_Data {
 			Post_Statuses::APPROVED  => __( 'Approve and publish', 'aggressive-ads' ),
 			Post_Statuses::DRAFT     => __( 'Reopen as a draft', 'aggressive-ads' ),
 			Post_Statuses::PAUSED    => __( 'Pause campaign', 'aggressive-ads' ),
-			Post_Statuses::LIVE      => __( 'Resume campaign', 'aggressive-ads' ),
+			Post_Statuses::SCHEDULED => __( 'Resume campaign', 'aggressive-ads' ),
 			Post_Statuses::CANCELLED => __( 'Cancel campaign', 'aggressive-ads' ),
 			default                  => Review_Format::status( $to ),
 		};

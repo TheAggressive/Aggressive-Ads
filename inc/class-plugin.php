@@ -359,7 +359,7 @@ final class Plugin {
 
 			// After the state machine, whose transition action it listens to.
 			Campaign_Change_Manager::class,
-			\Aggressive\Ads\Workflow\Orders::class,
+			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.
@@ -412,6 +412,7 @@ final class Plugin {
 			Creative_File_Controller::class,
 			Creative_Controller::class,
 			Transitions_Controller::class,
+			\Aggressive\Ads\REST\Commercial_Overrides_Controller::class,
 			Review_Controller::class,
 			Campaigns_Controller::class,
 			Line_Items_Controller::class,

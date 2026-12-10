@@ -3,15 +3,20 @@
 ## Status
 
 - Phase: **P19 — Billing domain**; tracking: #263.
-- Roadmap state: `[ ]` — this document defines future work.
+- Roadmap state: `[ ]` — in progress.
 - Owner: plugin maintainers.
-- Last audited: 2026-12-07, against master `9087ecf`.
+- Last audited: 2026-12-09.
 - Authoritative environments: the CI lanes in
   [build and release](build-and-release.md); Stripe's test mode for provider
   behaviour; real MySQL for ledger and lock evidence.
 
-This defines the phase contract. It does not claim any of it is built. The
-shared boundaries it must respect are in the
+This is the phase contract. Built so far: currency exponents and the
+zero-decimal correction, the ledger, commercial accounts and orders, the
+eligibility projection with its guard, override and grandfathering, the
+billing switch, and the screens marked (built) below. Not built: Stripe
+(invoices, webhooks, payments, credits, refunds, reconciliation), so nothing is
+collected and a held campaign goes live only when an administrator releases
+it. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -68,7 +73,7 @@ This phase does not own:
   see *Multisite*); and
 - any card, bank or payment-method handling inside the plugin.
 
-**Compatibility:** billing is off until a site configures Stripe and turns it on.
+**Compatibility:** billing is off until an administrator turns it on.
 While it is off, every campaign is commercially eligible and nothing in this
 phase changes behaviour. Campaigns already approved when billing is turned on
 are grandfathered (see *Migration*).
@@ -175,15 +180,31 @@ Writer: the webhook route (insert) and the event worker (state).
 
 ### Commercial eligibility — `aggr_commercial_eligibility`
 
-The projection the lifecycle reads. One row per campaign that has an order.
+The projection the lifecycle reads. One row per campaign that has an order,
+was grandfathered, or was given an override.
 
-`campaign_id` (unique) · `state` (`eligible` | `held`) · `basis` (`terms` |
-`paid` | `override` | `grandfathered` | `billing_off`) · `override_until` ·
-`override_by` · `override_reason` · `updated_at`.
+`campaign_id` (primary key) · `state` (`eligible` | `held`) · `basis` ·
+`override_until` · `override_by` · `override_reason` · `updated_at`.
 
-Writer: `Workflow\Commercial_Eligibility`, recomputed from the order, its
-invoice and any override whenever one of them changes. Rebuild path: recompute
-every row from orders, invoices and overrides; the result must be identical.
+**Stored versus effective.** The row stores what the order says:
+`invoice_terms` and `paid` are eligible, `awaiting_payment` (an unpaid prepay
+order) is held, `grandfathered` is eligible for good, and `unrecorded` (a
+priced campaign whose sale failed to record) is held. Anything that depends on
+the moment is decided when read (`Domain\Commercial_Standing::effective()`):
+`billing_off` releases everything without a query, an unexpired override
+releases a held row as `override`, and a campaign with no row is `not_billed`
+when it has no price and held as `unrecorded` when it has one. So an override
+expires by itself, and turning billing off and on restores the stored holds.
+
+Writer: `Workflow\Commercial_Eligibility`, recomputed from the order on
+approval and, in the invoice slice, on payment; `Workflow\Commercial_Overrides`
+writes only the override columns. A write that fails fails towards held: a
+standing that cannot be saved drops the row (so a priced campaign is held as
+`unrecorded`) and audits `billing.standing_not_saved`, and an override that
+cannot be saved is refused (`500 aggr_override_not_saved`), not audited as
+given. A grandfathered row is never rewritten: the
+upsert's own SQL leaves it as it was. Rebuild path: recompute every row from
+orders and keep the override columns; the result must be identical.
 
 ## Currency
 
@@ -215,10 +236,15 @@ Approval is unchanged for a reviewer. When billing is on:
    approval still succeeds, the order stays `open` and the invoice is retried
    (see *Failure*). Approval never waits on Stripe longer than its request
    timeout.
-2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on the clock edges that
-   put a campaign live (`approved → live`, `scheduled → live`). `settle()` and
-   the hourly sweep already attempt only edges whose guards pass, so a held
-   campaign stays `approved` or `scheduled` and nothing is audited as a refusal.
+2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on both edges into
+   live (`approved → live`, `scheduled → live`). They are the only ones: a
+   person never puts a campaign live directly, and resuming a paused campaign
+   returns it to `scheduled` for the clock to settle. `settle()` and the
+   hourly sweep already attempt only edges whose guards pass, so a held
+   campaign stays `approved` or `scheduled` and nothing is audited as a
+   refusal. Resume used to go straight to live, and a reviewer could pause a
+   held campaign and resume it, releasing it without the administrator's
+   override.
 3. A held campaign shows **Awaiting payment** to staff and the advertiser, with
    the invoice's hosted link for the advertiser.
 4. The payment webhook makes the campaign eligible and settles it: if its start
@@ -231,8 +257,28 @@ keeps serving; it is flagged to staff, who may pause it with the existing pause
 action. Stopping a live campaign automatically for money is a P20 decision.
 
 **Override:** `aggr_override_commercial_hold` may mark a held campaign eligible
-until a date (at most 30 days ahead) with a reason. It is audited, shown on the
-campaign and expires by itself; it does not create a payment or a ledger entry.
+until a date (at most 30 days ahead) with a reason of up to 500 characters. It
+is audited (`billing.hold_overridden`), shown on the campaign and expires by
+itself; it does not create a payment or a ledger entry, and it does not change
+the stored standing. Only an `approved`, `scheduled` or `paused` campaign can
+be given one: a live campaign is not stopped for money, so there is nothing to
+release. A paused one stays paused until staff resume it, and then goes live
+if its start date has arrived. One whose end date has passed is refused
+(`aggr_campaign_ended`): released then, it would go live for dates already gone.
+Giving another replaces it, which is how one is shortened. Granting it settles
+the campaign at once (`POST /campaigns/{id}/commercial-override`).
+
+**Never paid.** A held campaign whose end date passes completes without going
+live: the clock tries `approved → complete` and `scheduled → complete`
+(`GUARD_ENDED`) before the edges into live, so it is not left waiting for a
+live it can no longer reach. Its open order is left as it is; what happens to
+an order for a campaign that never ran is a P20 decision.
+
+**Re-approval.** A grandfathered campaign approved again records no order: it
+was sold before billing, and re-approving it is not a new sale. A campaign
+re-approved with nothing left to bill (made free, or its currency no longer
+valid) has its open order voided, so it is not held for a sale that no longer
+exists; one already invoiced is left as billed.
 
 ## Invariants
 
@@ -289,8 +335,13 @@ already soft-deleted in this plugin).
 
 ## Workflows and API
 
-All routes are under `/aggr/v1/billing`, require a nonce for cookie
-authentication, are rate-limited per user, and answer non-enumerating `404` for
+Staff routes sit beside the resource they change: `POST /settings/billing`,
+`GET|POST /organizations/{id}/terms` and
+`POST /campaigns/{id}/commercial-override`. Each checks its capability in the
+route and again in the workflow, and audits the change; like the plugin's other
+staff routes they are not rate-limited. The advertiser-facing routes the
+invoice slice adds (invoices, pay links) will require a nonce for cookie
+authentication, be rate-limited per user, and answer non-enumerating `404` for
 missing and foreign-tenant objects.
 
 | Operation | Who | Notes |
@@ -311,17 +362,36 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
 
 ## Screens
 
-- **Settings → Billing** (`aggr_manage_settings`): off/test/live, the default
-  terms for new organizations, and a read-only health panel (keys present,
-  webhook last received, reconciliation last run, events failed).
-- **Organizations**: terms and balance per organization; its invoices.
-- **Campaign review**: the order, its invoice state and link, *Awaiting
-  payment* when held, the override control for those who hold it.
+- **Settings → Billing** (`aggr_manage_billing`): the on/off switch
+  (built), then test/live mode, the default terms for new organizations, and a
+  read-only health panel (keys present, webhook last received, reconciliation
+  last run, events failed). The switch is a section of its own, not one of the
+  autosaved module toggles: it asks for confirmation in both directions, saying
+  what will happen, and calls `POST /settings/billing`, which goes through
+  `Workflow\Billing_Switch`. That checks the capability, reads the switch back
+  (a failed grandfathering is a `500 aggr_billing_not_switched`, not a silent
+  success) and audits `billing.switched_on` / `billing.switched_off`. While no
+  payment provider is connected, the section says that a held campaign goes
+  live only if an administrator releases it. It is drawn only for those who
+  hold `aggr_manage_billing`.
+- **Organizations**: a *Billing terms* row action for `aggr_manage_billing`
+  (built): prepay, or invoice with 1–90 days to pay, saved under the revision
+  the modal read so a concurrent change is refused (`409`). Later, balance and
+  invoices per organization.
+- **Campaign review**: an *Awaiting payment* panel while billing holds an
+  approved, scheduled or paused campaign, saying why (unpaid prepay, or a sale
+  that failed to record), and *Released without payment* with the end and
+  reason while an override stands (built). Holders of
+  `aggr_override_commercial_hold` get the release control: 1, 3, 7, 14 or 30
+  days and a reason, sent as `days` so the end is counted on the server's
+  clock. Later, the order and its invoice state and link.
 - **Billing** (staff): invoices and payments across organizations, filterable
   by state and due date; credit, refund and write-off actions.
 - **Portal → Billing** (advertiser): the organization's invoices with *Pay*
-  links to Stripe's hosted page; the campaign screen says *Awaiting payment*
-  with the same link.
+  links to Stripe's hosted page. The campaign screen already says that an
+  approved campaign is waiting for payment and to get in touch (built); the
+  invoice slice adds the link. The advertiser never sees the basis or an
+  override.
 
 No screen labels a plugin page an invoice or receipt; the invoice is Stripe's
 page, linked.
@@ -336,9 +406,24 @@ page, linked.
   campaigns in zero-decimal currencies, cursor by id, idempotent (a marker per
   object), audited per object, visible in Site Health while incomplete. A
   remainder that is not divisible by 100 stops that object, not the batch.
-- **Grandfathering:** when billing is first enabled, every campaign already
-  `approved`, `scheduled`, `live` or `paused` gets eligibility `grandfathered`
-  and no order. Only approvals after enablement create orders.
+- **Grandfathering:** whenever billing is switched on, every campaign already
+  `approved`, `scheduled`, `live` or `paused` that has no row gets eligibility
+  `grandfathered` and no order, in batches of 500 by post ID (a page of IDs,
+  then one multi-row `INSERT IGNORE`). It runs on the settings option itself,
+  before the new value is stored (`pre_update_option_aggr_settings`, and
+  `add_option_` for an option added directly), so it holds for any writer of
+  the switch. If any batch fails, billing is stored off and
+  `billing.grandfather_failed` is audited; switching on again resumes, because
+  a campaign with a row keeps it. Success audits `billing.grandfathered` with
+  the count. Only approvals after enablement create orders.
+- **The switch belongs to billing.** `Settings::save()` keeps the stored
+  billing flag: the settings screen has no billing control, and a save that
+  stored it off would release every held campaign. The Billing section of
+  Settings switches it (see *Screens*).
+- **A stale flag is cleared on upgrade.** The settings screen once offered a
+  "Billing UI" switch that nothing read. Migration 39 switches a flag it left
+  on back off (`billing.stale_switch_cleared`), because an upgrade fires no
+  switch and so would turn billing on without grandfathering.
 - **Turning billing off** leaves every commercial record intact and makes every
   campaign eligible (`billing_off`); turning it on again restores the stored
   states.
