@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-10T07:36:13+00:00\n"
+"POT-Creation-Date: 2026-12-10T23:27:22+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -427,6 +427,7 @@ msgstr ""
 "letto di nuovo — se viene perso, revochi e ne emetta un altro."
 
 #: inc/Admin/class-conversions-screen.php:241
+#: inc/Admin/class-settings-screen.php:400
 msgid "Copy"
 msgstr "Copia"
 
@@ -942,7 +943,7 @@ msgstr "Proprietà trasferita."
 #: inc/Admin/class-organization-screen.php:172
 #: inc/Admin/class-placement-screen.php:199
 #: inc/Admin/class-settings-screen.php:322
-#: inc/Admin/class-settings-screen.php:388
+#: inc/Admin/class-settings-screen.php:390
 #: templates/portal/partials/campaign-creative-step.php:273
 #: templates/portal/screens/organization.php:153
 msgid "Remove"
@@ -1211,7 +1212,8 @@ msgstr "Salvataggio…"
 
 #: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:225
-#: inc/Admin/class-settings-screen.php:325 inc/Assets/class-assets.php:435
+#: inc/Admin/class-settings-screen.php:325
+#: inc/Admin/class-settings-screen.php:396 inc/Assets/class-assets.php:435
 msgid "Saved."
 msgstr "Salvato."
 
@@ -3120,7 +3122,7 @@ msgid "Settings"
 msgstr "Impostazioni"
 
 #: inc/Admin/class-settings-screen.php:189
-#: inc/Admin/class-settings-screen.php:421
+#: inc/Admin/class-settings-screen.php:431
 msgid "Advertising settings"
 msgstr "Impostazioni pubblicitarie"
 
@@ -3461,132 +3463,171 @@ msgstr ""
 #: inc/Admin/class-settings-screen.php:371
 msgid ""
 "The Stripe account that invoices advertisers and collects their payments. "
-"Keys are stored encrypted and never shown again; only their mode and last "
-"four characters are."
+"Keys are stored encrypted and never shown again."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:372
+msgid "Test mode"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:373
+#, fuzzy
+msgid "Live mode"
+msgstr "Attivo"
+
+#: inc/Admin/class-settings-screen.php:374
+msgid "To finish connecting Stripe"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:375
+msgid "Add your secret key below."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:376
+msgid "In Stripe, add a webhook endpoint with the address and events below."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:377
+msgid "Add that endpoint’s signing secret below."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:378
+#, fuzzy
+msgid "(done)"
+msgstr "Fatto"
+
+#: inc/Admin/class-settings-screen.php:379
+msgid "(to do)"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:380
+msgid "Find your keys in Stripe (new tab)"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:381
+#, fuzzy
+msgid "Open webhooks in Stripe (new tab)"
+msgstr "Aprire nella stessa scheda"
+
+#: inc/Admin/class-settings-screen.php:382
 #, fuzzy
 msgid "Secret key"
 msgstr "Chiave di reporting"
 
-#: inc/Admin/class-settings-screen.php:373
+#: inc/Admin/class-settings-screen.php:383
 msgid "Webhook signing secret"
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:374
-#, fuzzy
-msgid "not set"
-msgstr "Non impostato"
-
-#: inc/Admin/class-settings-screen.php:375
-msgid ""
-"saved, but it can no longer be read because the site's security keys "
-"changed. Enter it again."
-msgstr ""
-
-#: inc/Admin/class-settings-screen.php:376
-msgid "test mode"
-msgstr ""
-
-#: inc/Admin/class-settings-screen.php:377
-msgid "live mode"
-msgstr ""
-
-#. translators: %s: the last four characters of a key.
-#: inc/Admin/class-settings-screen.php:379
-#, fuzzy, php-format
-msgid "ending in %s"
-msgstr "Accesso in corso"
-
-#: inc/Admin/class-settings-screen.php:380
-#, fuzzy
-msgid ", saved on this site"
-msgstr "Tornare al sito"
-
-#: inc/Admin/class-settings-screen.php:381
-msgid ", set in wp-config.php"
-msgstr ""
-
-#: inc/Admin/class-settings-screen.php:382
-msgid "New secret key"
-msgstr ""
-
-#: inc/Admin/class-settings-screen.php:383
-msgid ""
-"From Stripe → Developers → API keys: sk_test_… or sk_live_…, or a restricted "
-"key (rk_…) with write access to customers, invoices and invoice items. It is "
-"checked with Stripe before it is saved."
-msgstr ""
-
 #: inc/Admin/class-settings-screen.php:384
-msgid "New webhook signing secret"
-msgstr ""
+#, fuzzy
+msgid "Needed to create invoices"
+msgstr "Creatività video nativa"
 
 #: inc/Admin/class-settings-screen.php:385
-msgid "whsec_…, from the webhook endpoint you add in Stripe for this site."
+msgid "Needed to receive payments"
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:386
-#, fuzzy
-msgid "Save keys"
-msgstr "Salvi date"
+msgid ""
+"Can no longer be opened because the site’s security keys changed. Enter it "
+"again."
+msgstr ""
 
 #: inc/Admin/class-settings-screen.php:387
+msgid "set in wp-config.php"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:388
 #, fuzzy
-msgid "Stripe keys saved."
-msgstr "Date salvate."
+msgid "Add"
+msgstr "Annuncio"
 
 #: inc/Admin/class-settings-screen.php:389
+#: templates/portal/partials/campaign-creative-step.php:272
+msgid "Replace"
+msgstr "Sostituisci"
+
+#: inc/Admin/class-settings-screen.php:391
+#: templates/portal/partials/campaign-variant-share.php:106
+msgid "Save"
+msgstr "Salva"
+
+#: inc/Admin/class-settings-screen.php:392
+msgid ""
+"Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write "
+"access to customers, invoices and invoice items. It is checked with Stripe "
+"before it is saved."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:393
+msgid "Starts with whsec_. It is on the endpoint’s page in Stripe."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:394
+msgid "Remove the secret key? No invoice is created until a new one is added."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:395
+msgid ""
+"Remove the signing secret? Payments are not received until a new one is "
+"added."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:397
 #, fuzzy
 msgid "Removed."
 msgstr "Rimuovi"
 
-#: inc/Admin/class-settings-screen.php:390
-msgid "Webhook endpoint to add in Stripe for this site:"
+#: inc/Admin/class-settings-screen.php:398
+msgid "Webhook endpoint"
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:391
-msgid "Events to send to it:"
+#: inc/Admin/class-settings-screen.php:399
+#, fuzzy
+msgid "Events to send"
+msgstr "Eventi"
+
+#: inc/Admin/class-settings-screen.php:401
+#, fuzzy
+msgid "Copied."
+msgstr "Copiato"
+
+#: inc/Admin/class-settings-screen.php:402
+msgid "Selected: press Ctrl+C (⌘C on a Mac) to copy."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:392
-msgid "Billing health"
-msgstr ""
-
-#: inc/Admin/class-settings-screen.php:393
+#: inc/Admin/class-settings-screen.php:403
 #: inc/Install/class-billing-health.php:159
 #, fuzzy
 msgid "never"
 msgstr "Mai"
 
 #. translators: %s: a date and time, or "never".
-#: inc/Admin/class-settings-screen.php:395
-#: inc/Install/class-billing-health.php:162
-#, php-format
-msgid "Last Stripe event received: %s"
-msgstr ""
+#: inc/Admin/class-settings-screen.php:405
+#, fuzzy, php-format
+msgid "Last Stripe event: %s"
+msgstr "Le modifiche alle campagne in corso non sono accettate su questo sito."
 
 #. translators: %s: a date and time, or "never".
-#: inc/Admin/class-settings-screen.php:397
+#: inc/Admin/class-settings-screen.php:407
 #, php-format
-msgid "Open invoices last checked against Stripe: %s"
+msgid "Last check against Stripe: %s"
 msgstr ""
 
 #. translators: %d: number of events.
-#: inc/Admin/class-settings-screen.php:399
+#: inc/Admin/class-settings-screen.php:409
 #, php-format
 msgid ""
 "%d Stripe events could not be processed after every retry. A payment may be "
 "among them, so a paid campaign may still be held."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:400
+#: inc/Admin/class-settings-screen.php:410
 msgid "Retry them"
 msgstr ""
 
 #. translators: %d: number of events.
-#: inc/Admin/class-settings-screen.php:402
+#: inc/Admin/class-settings-screen.php:412
 #, fuzzy, php-format
 msgid "%d events will be processed again in a minute."
 msgstr ""
@@ -3594,30 +3635,30 @@ msgstr ""
 "link della pagina."
 
 #. translators: %d: number of invoices.
-#: inc/Admin/class-settings-screen.php:404
+#: inc/Admin/class-settings-screen.php:414
 #, php-format
 msgid ""
 "%d invoices are waiting to be created in Stripe. Each campaign’s Awaiting "
 "payment panel says why."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:405
+#: inc/Admin/class-settings-screen.php:415
 msgid ""
 "The billing ledger does not balance. Nothing in the plugin edits it, so the "
 "database was changed directly. Restore the ledger tables from a backup."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:406
+#: inc/Admin/class-settings-screen.php:416
 msgid "Only a network administrator can change the Stripe keys."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:407
+#: inc/Admin/class-settings-screen.php:417
 msgid ""
 "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be "
 "stored securely. Fix or remove it."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:428
+#: inc/Admin/class-settings-screen.php:438
 msgid "Advertising settings need JavaScript enabled."
 msgstr "Le impostazioni della pubblicità richiedono JavaScript abilitato."
 
@@ -4491,6 +4532,12 @@ msgstr ""
 msgid ""
 "Invoices are being created, Stripe events are being received and processed, "
 "and open invoices are checked against Stripe daily."
+msgstr ""
+
+#. translators: %s: a date and time, or "never".
+#: inc/Install/class-billing-health.php:162
+#, php-format
+msgid "Last Stripe event received: %s"
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
@@ -9095,10 +9142,6 @@ msgstr ""
 msgid "Preview"
 msgstr "Anteprima"
 
-#: templates/portal/partials/campaign-creative-step.php:272
-msgid "Replace"
-msgstr "Sostituisci"
-
 #. translators: %d: maximum creatives allowed on one placement.
 #: templates/portal/partials/campaign-creative-step.php:295
 #, php-format
@@ -10105,10 +10148,6 @@ msgstr "Quota di questo posizionamento"
 #, php-format
 msgid "%d%%"
 msgstr "%d%%"
-
-#: templates/portal/partials/campaign-variant-share.php:106
-msgid "Save"
-msgstr "Salva"
 
 #. translators: %s: file names of ads that are not running, separated by commas.
 #: templates/portal/partials/campaign-variant-share.php:143
@@ -11635,6 +11674,26 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#, fuzzy
+#~ msgid "not set"
+#~ msgstr "Non impostato"
+
+#, fuzzy, php-format
+#~ msgid "ending in %s"
+#~ msgstr "Accesso in corso"
+
+#, fuzzy
+#~ msgid ", saved on this site"
+#~ msgstr "Tornare al sito"
+
+#, fuzzy
+#~ msgid "Save keys"
+#~ msgstr "Salvi date"
+
+#, fuzzy
+#~ msgid "Stripe keys saved."
+#~ msgstr "Date salvate."
 
 #~ msgid "Running again"
 #~ msgstr "In esecuzione di nuovo"

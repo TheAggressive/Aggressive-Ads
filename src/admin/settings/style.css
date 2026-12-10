@@ -258,8 +258,170 @@
 	margin: 0;
 }
 
-.aggr-settings-stripe__facts {
+/* What is still missing, as numbered steps, until Stripe is connected. */
+.aggr-stripe-steps {
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: var(--aggr-color-surface-sunken);
+}
+
+.wrap.aggr-admin .aggr-stripe-steps h4 {
+	margin: 0 0 6px;
+	font-size: 13px;
+}
+
+.aggr-stripe-steps ol {
 	margin: 0;
-	padding-left: 1.25em;
+	padding-left: 1.4em;
+}
+
+.aggr-stripe-steps__step {
+	margin: 4px 0;
+}
+
+.aggr-stripe-steps__step a {
+	margin-left: 8px;
+	white-space: nowrap;
+}
+
+/* Done: kept in the list so the numbering still reads, but receding. */
+.aggr-stripe-steps__step--done {
 	color: var(--aggr-color-text-muted);
+	text-decoration: line-through;
+}
+
+/* One row per credential: mark, name, what it is, and its actions. */
+.aggr-stripe-keys {
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--aggr-border-color);
+	border-radius: 8px;
+	list-style: none;
+}
+
+.aggr-stripe-key {
+	margin: 0;
+	padding: 12px 16px;
+}
+
+.aggr-stripe-key + .aggr-stripe-key {
+	border-top: 1px solid var(--aggr-border-color);
+}
+
+.aggr-stripe-key__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	min-height: 32px;
+}
+
+.aggr-stripe-key__mark {
+	display: inline-flex;
+	color: var(--aggr-color-live);
+}
+
+.aggr-stripe-key--missing .aggr-stripe-key__mark,
+.aggr-stripe-key--missing .aggr-stripe-key__value {
+	color: var(--aggr-color-attention);
+}
+
+.aggr-stripe-key__label {
+	min-width: 11rem;
+	font-weight: 600;
+}
+
+.aggr-stripe-key__value {
+	flex: 1 1 12rem;
+	color: var(--aggr-color-text-muted);
+	font-family: var(--aggr-font-mono);
+	font-size: 13px;
+}
+
+.aggr-stripe-key--missing .aggr-stripe-key__value {
+	font-family: inherit;
+}
+
+.aggr-stripe-key__actions {
+	margin-left: auto;
+}
+
+.aggr-stripe-key__editor {
+	max-width: 32rem;
+	margin: 12px 0 4px;
+}
+
+/* The address and events to paste into Stripe, each with a copy button. */
+.aggr-stripe-webhook {
+	display: grid;
+	gap: 12px;
+}
+
+/* Lets a long address shrink inside the grid instead of pushing it wider. */
+.aggr-stripe-copy {
+	min-width: 0;
+}
+
+.aggr-stripe-copy__label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.aggr-stripe-copy__row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.wrap.aggr-admin .aggr-stripe-copy__value {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 4px 8px;
+	border-color: var(--aggr-border-color);
+	background: var(--aggr-color-surface-sunken);
+	font-family: var(--aggr-font-mono);
+	font-size: 12px;
+}
+
+/* WordPress buttons fill their icons; these are drawn in line. */
+.wrap.aggr-admin .aggr-stripe-copy .components-button svg {
+	fill: none;
+}
+
+.aggr-stripe-copy__row:has(.aggr-stripe-copy__list) {
+	align-items: flex-start;
+}
+
+.aggr-stripe-copy__row .components-button {
+	flex: none;
+}
+
+.aggr-stripe-copy__list {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.aggr-stripe-copy__list li {
+	margin: 0;
+}
+
+.wrap.aggr-admin .aggr-stripe-copy__list code {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: var(--aggr-color-surface-sunken);
+	font-size: 12px;
+}
+
+.aggr-stripe-health {
+	margin: 0;
+	color: var(--aggr-color-text-muted);
+	font-size: 12px;
 }

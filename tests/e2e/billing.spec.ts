@@ -87,35 +87,62 @@ test( 'billing is switched on and off only after asking', async ( {
 	await expect( billingSwitch( page ) ).not.toBeChecked();
 } );
 
-test( 'the Stripe keys are write-only and a wrong key is refused on the screen', async ( {
+test( 'the Stripe card says what is missing and edits one key in place', async ( {
 	page,
 } ) => {
 	await signInToAdmin( page );
 	await page.goto( SETTINGS );
 
 	const section = page.locator( '.aggr-settings-stripe' );
+	const secretRow = section.locator( '.aggr-stripe-key' ).first();
 
 	await expect(
 		section.getByRole( 'heading', { level: 3, name: 'Stripe' } )
 	).toBeVisible();
+
+	// Nothing connected yet: the steps show, and each key says why it matters.
+	await expect( section.locator( '.aggr-stripe-steps li' ) ).toHaveCount( 3 );
+	await expect( secretRow ).toContainText( 'Needed to create invoices' );
 	await expect(
-		section.locator( 'p', { hasText: /^Secret key:/ } )
-	).toContainText( 'not set' );
+		section.getByText( 'Needed to receive payments' )
+	).toBeVisible();
+
+	// The webhook address is there to copy, and it is this site's.
+	await expect(
+		section.getByLabel( 'Webhook endpoint', { exact: true } )
+	).toHaveValue( /\/wp-json\/aggr\/v1\/billing\/stripe\/events$/ );
+
+	// No empty fields until one is asked for.
+	await expect( section.locator( 'input[type="password"]' ) ).toHaveCount(
+		0
+	);
+	await expectAdminA11y( page );
+
+	const add = secretRow.getByRole( 'button', { name: 'Add Secret key' } );
+
+	await add.click();
+
+	const field = secretRow.getByLabel( 'Secret key' );
+
+	await expect( field ).toBeFocused();
+	await expect( field ).toHaveAttribute( 'type', 'password' );
 	await expectAdminA11y( page );
 
 	// A publishable key is refused by the server before Stripe is asked, and
-	// the refusal is shown beside the form rather than swallowed.
-	const field = section.getByLabel( 'New secret key' );
-
-	await expect( field ).toHaveAttribute( 'type', 'password' );
+	// the refusal is shown in the row, not swallowed.
 	await field.fill( 'pk_test_51AbCdEfGhIjKlMnOpQrStUvWx' );
-	await section.getByRole( 'button', { name: 'Save keys' } ).click();
+	await page.keyboard.press( 'Enter' );
 	await expect(
-		section.getByText( /That is a publishable key/ )
+		secretRow.getByText( /That is a publishable key/ )
 	).toBeVisible();
-	await expect(
-		section.locator( 'p', { hasText: /^Secret key:/ } )
-	).toContainText( 'not set' );
+	await expect( secretRow ).toContainText( 'Needed to create invoices' );
+
+	// Escape closes the field and hands focus back to the button that opened it.
+	await field.press( 'Escape' );
+	await expect( section.locator( 'input[type="password"]' ) ).toHaveCount(
+		0
+	);
+	await expect( add ).toBeFocused();
 } );
 
 test( 'an organization is given invoice terms and they are read back', async ( {
