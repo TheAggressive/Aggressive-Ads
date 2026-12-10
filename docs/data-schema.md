@@ -773,3 +773,30 @@ transaction would be committed by it.
 Every transaction sums to zero per currency before it is written
 (`Ledger_Transaction::problems()`); `Ledger_Repository::unbalanced()` is the
 sweep that proves the stored ledger still does.
+
+## Commercial accounts and orders — schema 38 (P19)
+
+Installed by migration 38 and on every repair install; per site; dropped on
+uninstall and site deletion. Nothing writes an order until the billing module
+(`modules.billing`) is on, which is no site yet.
+
+### `aggr_commercial_accounts`
+
+One row per organization given terms or billed; an organization without one
+prepays. `org_id` (unique) · `terms` (`prepay` | `invoice`) · `net_days` (0 for
+prepay, 1–90 for invoice) · `provider` · `provider_customer` (the provider's
+customer id, set by the invoice slice) · `revision` (optimistic guard; a stale
+editor is refused) · `updated_by` · `created_at` · `updated_at`.
+
+### `aggr_orders`
+
+What an approval sold. `org_id` · `campaign_id` · `open_campaign_id` ·
+`currency` · `amount_minor` (the campaign's `_aggr_budget_cents` at approval,
+in minor units) · `terms` and `net_days` (snapshotted from the account) ·
+`state` (`open` | `invoiced` | `paid` | `void`) · `created_by` · timestamps.
+
+**One open order per campaign, enforced by the database.** MySQL has no
+partial unique index, so `open_campaign_id` holds the campaign id while an
+order is not void and NULL once it is; the unique `one_open_per_campaign` key
+over it lets void orders accumulate beside the one that counts. Orders are
+never deleted.

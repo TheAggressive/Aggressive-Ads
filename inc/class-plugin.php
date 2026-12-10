@@ -359,6 +359,7 @@ final class Plugin {
 
 			// After the state machine, whose transition action it listens to.
 			Campaign_Change_Manager::class,
+			\Aggressive\Ads\Workflow\Orders::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.

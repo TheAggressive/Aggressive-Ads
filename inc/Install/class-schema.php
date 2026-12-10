@@ -24,7 +24,7 @@ final class Schema {
 	 *
 	 * Drives the migration walker in Upgrader.
 	 */
-	public const DB_VERSION = 37;
+	public const DB_VERSION = 38;
 
 	/**
 	 * The audit table's name, without the site's table prefix.

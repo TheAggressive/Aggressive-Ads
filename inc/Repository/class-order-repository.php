@@ -1,0 +1,131 @@
+<?php
+/**
+ * Persistence for what each approval sold.
+ *
+ * @package Aggressive\Ads
+ */
+
+declare(strict_types=1);
+
+namespace Aggressive\Ads\Repository;
+
+use Aggressive\Ads\Install\Billing_Schema;
+
+/**
+ * Orders: one open per campaign, held to by the database (`Billing_Schema`).
+ *
+ * An order is never deleted. One that no longer describes the sale is voided,
+ * which keeps it and frees its campaign for the next.
+ */
+final class Order_Repository {
+
+	/** Table name suffix. */
+	public const TABLE = 'aggr_orders';
+
+	public const OPEN     = 'open';
+	public const INVOICED = 'invoiced';
+	public const PAID     = 'paid';
+	public const VOID     = 'void';
+
+	/** Prefixed table. */
+	public function table_name(): string {
+		global $wpdb;
+
+		return $wpdb->prefix . self::TABLE;
+	}
+
+	/** Creates or repairs the table. */
+	public function install_table(): void {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta( Billing_Schema::orders_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
+	}
+
+	/** Drops the table. Uninstall only. */
+	public function drop_table(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Dropping this plugin's own table on uninstall; the identifier is bound as %i.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $this->table_name() ) );
+	}
+
+	/**
+	 * A campaign's order that is not void, or null.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return array{id: int, org_id: int, currency: string, amount_minor: int, terms: string, net_days: int, state: string}|null
+	 */
+	public function open_for_campaign( int $campaign_id ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Whether a sale is already recorded must be read from the table; a cached miss would record it twice.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, org_id, currency, amount_minor, terms, net_days, state FROM %i WHERE open_campaign_id = %d', $this->table_name(), $campaign_id ), ARRAY_A );
+
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+
+		return array(
+			'id'           => (int) $row['id'],
+			'org_id'       => (int) $row['org_id'],
+			'currency'     => (string) $row['currency'],
+			'amount_minor' => (int) $row['amount_minor'],
+			'terms'        => (string) $row['terms'],
+			'net_days'     => (int) $row['net_days'],
+			'state'        => (string) $row['state'],
+		);
+	}
+
+	/**
+	 * Records a sale, unless the campaign already has an open order.
+	 *
+	 * @param array{org_id: int, campaign_id: int, currency: string, amount_minor: int, terms: string, net_days: int, created_by: int} $order The order.
+	 * @return int The new order id, or 0 when the campaign already has one.
+	 */
+	public function create( array $order ): int {
+		global $wpdb;
+
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The unique open-campaign key is the guard; INSERT IGNORE lets a racing second approval find it rather than error.
+		$written = $wpdb->query(
+			$wpdb->prepare(
+				'INSERT IGNORE INTO %i (org_id, campaign_id, open_campaign_id, currency, amount_minor, terms, net_days, state, created_by, created_at, updated_at) VALUES (%d, %d, %d, %s, %d, %s, %d, %s, %d, %s, %s)',
+				$this->table_name(),
+				$order['org_id'],
+				$order['campaign_id'],
+				$order['campaign_id'],
+				$order['currency'],
+				$order['amount_minor'],
+				$order['terms'],
+				$order['net_days'],
+				self::OPEN,
+				$order['created_by'],
+				$now,
+				$now
+			)
+		);
+
+		return 1 === (int) $written ? (int) $wpdb->insert_id : 0;
+	}
+
+	/**
+	 * Voids an open order, freeing its campaign for the next one.
+	 *
+	 * Only an order nobody has been invoiced for; voiding an invoiced one is a
+	 * provider action (P19's invoice slice), not a database edit.
+	 *
+	 * @param int $order_id Order.
+	 * @return bool Whether it was voided.
+	 */
+	public function void_open( int $order_id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded update; a cache has nothing to offer a write.
+		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, open_campaign_id = NULL, updated_at = %s WHERE id = %d AND state = %s', $this->table_name(), self::VOID, gmdate( 'Y-m-d H:i:s' ), $order_id, self::OPEN ) );
+
+		return 1 === (int) $written;
+	}
+}
