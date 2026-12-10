@@ -35,6 +35,10 @@ use Aggressive\Ads\Repository\Order_Repository;
  * it if there is no longer anything to bill. An
  * order already invoiced is never replaced here: changing what was billed is a
  * provider action (credit note) and a P20 workflow.
+ *
+ * **A campaign that never ran owes nothing.** When one ends or is cancelled
+ * without ever having gone live, its unpaid order is voided. A paid one is
+ * left for staff to refund and recorded so they can find it.
  */
 final class Orders {
 
@@ -123,6 +127,38 @@ final class Orders {
 		$this->record( 'order.created', 'Approval recorded a sale.', $id, $org_id, $campaign_id );
 
 		return $id;
+	}
+
+	/**
+	 * Settles the order of a campaign that ended or was cancelled.
+	 *
+	 * Only one that never went live: a campaign that ran, under invoice terms,
+	 * a release or before billing was on, still owes what it was sold for.
+	 * Runs whether billing is on or not, so an order left from when it was on
+	 * is not invoiced later for a campaign that never ran.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	public function settle_unrun( int $campaign_id ): void {
+		if ( $this->campaigns->first_live_at( $campaign_id ) > 0 ) {
+			return;
+		}
+
+		$order = $this->orders->open_for_campaign( $campaign_id );
+
+		if ( null === $order ) {
+			return;
+		}
+
+		if ( Order_Repository::PAID === $order['state'] ) {
+			$this->record( 'order.paid_unrun', 'A paid campaign ended without running; the order is left for a refund decision.', $order['id'], $order['org_id'], $campaign_id );
+
+			return;
+		}
+
+		if ( Order_Repository::OPEN === $order['state'] && $this->orders->void_open( $order['id'] ) ) {
+			$this->record( 'order.voided', 'The campaign ended without running; its unpaid order was voided.', $order['id'], $order['org_id'], $campaign_id );
+		}
 	}
 
 	/**

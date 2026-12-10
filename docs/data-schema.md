@@ -819,3 +819,15 @@ NULL for none) · `override_by` · `override_reason` · `updated_at`; key
 A projection: recomputable from `aggr_orders`, except `grandfathered` rows and
 the override columns, which are its own record and are never rewritten by a
 recompute. See [P19](platform-p19-billing-domain.md#commercial-eligibility--aggr_commercial_eligibility).
+
+## First went live — schema 40 (P19)
+
+No table: campaign meta `_aggr_first_live_at`, stamped by the lifecycle the
+first time a campaign goes live and never rewritten. Migration 40 backfills it
+for campaigns approved, scheduled, live or paused at the upgrade: from the
+earliest transition into live the audit log still holds, and the upgrade
+time for one the log shows entering live only in rows older than
+`created_at_ts` (which carry 0) or for a campaign live at the upgrade whose
+log row was pruned. A stamp is never 0: that would read as "never went live"
+and, being unique, could not be corrected. A campaign in
+none of those keeps no stamp, because nothing reads it once it has ended.

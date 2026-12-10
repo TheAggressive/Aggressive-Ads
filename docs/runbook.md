@@ -558,9 +558,11 @@ waits for payment. Its old row is dropped, so a priced campaign is held rather
 than released on stale information. Fix the database error, then release the
 campaign if it should go live.
 
-**Never paid.** A held campaign whose end date passes completes without running.
-Its order stays open; settling orders for campaigns that never ran is not
-automated.
+**Never paid.** A held campaign whose end date passes completes without running,
+and its unpaid order is voided (`order.voided`); so is the order of one
+cancelled before it ever went live. A campaign that never ran but had been paid
+keeps its order and records `order.paid_unrun`: refund it in Stripe. A campaign
+that ran, even briefly under a release, keeps its order open.
 
 **Turning it off.** Waiting campaigns go live on their dates at the next hourly
 sweep. Orders, terms, holds and releases are kept, and turning billing on again

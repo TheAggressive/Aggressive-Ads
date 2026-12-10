@@ -30,8 +30,9 @@ use WP_Error;
  * reaches the clock edge without its row. The approval itself is never
  * refused; holding is the guard's job on the way to live.
  *
- * **Off means off.** With billing off nothing is written and the guard passes
- * without a query, so a site that never turns billing on pays nothing for it.
+ * **Off means off.** With billing off nothing is recorded and the guard passes
+ * without a query. The one exception is cleaning up: an order left from when
+ * billing was on is still voided when its campaign ends without running.
  *
  * **Turning billing on grandfathers what was already sold.** Every campaign
  * approved, scheduled, live or paused at that moment is released for good;
@@ -117,6 +118,12 @@ final class Commercial_Eligibility implements Service {
 	 * @param string $to          New status.
 	 */
 	public function on_transition( int $campaign_id, string $from = '', string $to = '' ): void {
+		if ( Post_Statuses::COMPLETE === $to || Post_Statuses::CANCELLED === $to ) {
+			$this->orders->settle_unrun( $campaign_id );
+
+			return;
+		}
+
 		if ( Post_Statuses::APPROVED !== $to || ! $this->billing_on() ) {
 			return;
 		}

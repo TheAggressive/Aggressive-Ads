@@ -497,6 +497,7 @@ final class TransitionTableTest extends TestCase {
 			$this->assertSame( array( Transition_Table::ACTOR_SYSTEM ), $transition->actors, $transition->id() );
 			$this->assertTrue( $transition->has_guard( Transition_Table::GUARD_STARTED ), $transition->id() );
 			$this->assertTrue( $transition->has_guard( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE ), $transition->id() );
+			$this->assertTrue( $transition->has_effect( Transition_Table::EFFECT_STAMP_FIRST_LIVE ), "{$transition->id()} does not record that the campaign ran." );
 		}
 
 		$this->assertSame( 2, $into_live );
