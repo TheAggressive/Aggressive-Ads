@@ -248,13 +248,23 @@ Approval is unchanged for a reviewer. When billing is on:
    next and each write carries an idempotency key from the local record and
    the site, so an interrupted run resumes without a second invoice or line;
    a finalise whose answer was lost is found finalised by reading the invoice.
-   Issuing moves the order to `invoiced` and posts `invoice_finalised`. A
+   The key carries a generation that moves on after Stripe's definite answer
+   (a refusal or a 5xx, which Stripe replays for 24 hours under the same key),
+   and stays after a timeout, whose outcome is unknown. The site is identified
+   by an id generated once (`aggr_stripe_site_id`), not by its address, so
+   moving the site keeps its invoices its own. A recorded customer the current
+   key cannot see (deleted, or from another account or mode) is replaced.
+   Issuing posts `invoice_finalised` first, then moves the order to
+   `invoiced`; an order paid meanwhile stays paid, and one voided meanwhile
+   has the invoice voided and the posting reversed. Orders recorded before
+   invoices existed are queued by migration 41 and on re-approval. A
    failure keeps its error code and is retried after 5 min, 30 min, 2 h, then
    daily; the order stays `open` and a prepay campaign stays held. Only the
    currencies the plugin offers are billed, each checked to have the same
    minor unit in Stripe; another is refused by name. An order voided before
    its invoice is issued has the invoice cancelled and any Stripe draft
-   deleted; one voided after (a campaign that ended without running) has it
+   deleted (one Stripe finalised meanwhile is voided there instead, and the
+   invoice stays pending until that succeeds); one voided after (a campaign that ended without running) has it
    voided in Stripe and the posting reversed (`invoice_voided`). If Stripe
    refuses the void, the order stays `invoiced` and `invoice.void_failed` is
    audited.
@@ -276,7 +286,11 @@ Approval is unchanged for a reviewer. When billing is on:
    date has arrived it goes live then, through `apply_system()`, without waiting
    for the hourly sweep (built). The invoice and order become `paid` and the
    payment is posted (`payment`, keyed on the Stripe invoice, so two events
-   about one payment post once). The payment is recorded in the ledger only;
+   about one payment post once). A payment that lands before the issuing
+   worker moved the order to `invoiced` moves it from `open`, and the
+   invoice's finalisation is posted first if it is not already (a replay
+   returns the posting already there), so a payment or a void always has the
+   debit it settles. The payment is recorded in the ledger only;
    `aggr_money_movements` arrives with refunds and credits, which need a row
    per movement.
 

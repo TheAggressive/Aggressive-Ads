@@ -111,7 +111,7 @@ $aggr_status_note = match ( true ) {
 		/* translators: 1: the invoice number. 2: the date it is due. */
 		__( 'Approved, and waiting for payment before it can start. Invoice %1$s is due %2$s; once it is paid the campaign starts on its dates.', 'aggressive-ads' ),
 		(string) $aggr_status_pay['number'],
-		(string) wp_date( 'M j', (int) $aggr_status_pay['due_at'] )
+		(string) wp_date( (string) get_option( 'date_format' ), (int) $aggr_status_pay['due_at'] )
 	),
 	$aggr_status_waiting      => __( 'Approved, and waiting for payment before it can start. Get in touch to arrange payment.', 'aggressive-ads' ),
 	default                   => null,

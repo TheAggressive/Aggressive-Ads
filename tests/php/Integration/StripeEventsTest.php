@@ -544,6 +544,35 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$this->assertSame( 'good', $health->run_test()['status'] );
 	}
 
+	public function test_a_payment_that_lands_before_the_order_was_moved_to_invoiced_releases_the_campaign(): void {
+		global $wpdb;
+
+		$sold   = $this->invoiced();
+		$orders = Plugin::instance()->container()->get( Order_Repository::class );
+		$order  = $orders->open_for_campaign( $sold['campaign'] );
+
+		// Recorded as issued, but the worker had not moved the order on yet,
+		// nor posted the finalisation.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The moment between the two writes.
+		$wpdb->update( $orders->table_name(), array( 'state' => Order_Repository::OPEN ), array( 'id' => $order['id'] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The moment between the two writes.
+		$wpdb->query( $wpdb->prepare( 'DELETE e, t FROM %i e JOIN %i t ON t.id = e.transaction_id', Plugin::instance()->container()->get( Ledger_Repository::class )->entries_table(), Plugin::instance()->container()->get( Ledger_Repository::class )->transactions_table() ) );
+
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( Order_Repository::PAID, $orders->find( $order['id'] )['state'], 'The payment left the order open, so the campaign stays held.' );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'The payment credited a receivable that was never debited.' );
+	}
+
 	/**
 	 * Audit events for invoices.
 	 *

@@ -33,7 +33,7 @@ trait Simulated_Stripe {
 	private array $objects = array();
 
 	/**
-	 * Paths that fail, with the HTTP status they fail with.
+	 * Paths that fail, with the HTTP status they fail with; 0 for a timeout.
 	 *
 	 * @var array<string, int>
 	 */
@@ -66,7 +66,9 @@ trait Simulated_Stripe {
 		);
 
 		if ( isset( $this->failing[ $path ] ) ) {
-			return $this->answer( $this->failing[ $path ], array( 'error' => array( 'type' => 'api_error' ) ) );
+			return 0 === $this->failing[ $path ]
+				? new \WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' )
+				: $this->answer( $this->failing[ $path ], array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
 		}
 
 		$parts = explode( '/', $path );
@@ -75,8 +77,8 @@ trait Simulated_Stripe {
 			'POST' === $method && 'customers' === $path    => $this->answer( 200, $this->create( 'cus', $body ) ),
 			'POST' === $method && 'invoiceitems' === $path => $this->answer( 200, $this->create( 'ii', $body ) ),
 			'POST' === $method && 'invoices' === $path     => $this->answer( 200, $this->create( 'in', $body + array( 'status' => 'draft' ) ) ),
-			'GET' === $method && 2 === count( $parts )     => $this->answer( 200, $this->objects[ $parts[1] ] ),
-			'DELETE' === $method                           => $this->answer( 200, array( 'deleted' => true ) + $this->drop( $parts[1] ) ),
+			'GET' === $method && 2 === count( $parts )     => $this->retrieve( $parts[1] ),
+			'DELETE' === $method                           => $this->delete( $parts[1] ),
 			'finalize' === ( $parts[2] ?? '' )             => $this->finalize( $parts[1] ),
 			'void' === ( $parts[2] ?? '' )                 => $this->answer( 200, $this->set( $parts[1], array( 'status' => 'void' ) ) ),
 			'send' === ( $parts[2] ?? '' )                 => $this->answer( 200, $this->objects[ $parts[1] ] ),
@@ -122,6 +124,42 @@ trait Simulated_Stripe {
 		unset( $this->objects[ $id ] );
 
 		return array( 'id' => $id );
+	}
+
+	/**
+	 * Retrieves an object, or Stripe's 404 for one it does not have.
+	 *
+	 * @param string $id Object.
+	 * @return array<string, mixed>
+	 */
+	private function retrieve( string $id ): array {
+		if ( ! isset( $this->objects[ $id ] ) ) {
+			return $this->answer(
+				404,
+				array(
+					'error' => array(
+						'type' => 'invalid_request_error',
+						'code' => 'resource_missing',
+					),
+				)
+			);
+		}
+
+		return $this->answer( 200, $this->objects[ $id ] );
+	}
+
+	/**
+	 * Deletes an invoice, as Stripe does: drafts only.
+	 *
+	 * @param string $id Invoice.
+	 * @return array<string, mixed>
+	 */
+	private function delete( string $id ): array {
+		if ( 'draft' !== ( $this->objects[ $id ]['status'] ?? '' ) ) {
+			return $this->answer( 400, array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
+		}
+
+		return $this->answer( 200, array( 'deleted' => true ) + $this->drop( $id ) );
 	}
 
 	/**
