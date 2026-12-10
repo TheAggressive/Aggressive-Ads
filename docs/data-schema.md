@@ -843,3 +843,16 @@ by `Workflow\Invoices` as it issues the invoice in Stripe:
 and `last_error_code` (a code, never a message) drive the retries. Key
 `state_due (state, next_attempt_at)` serves the worker. See
 [P19](platform-p19-billing-domain.md#invoice--aggr_invoices).
+
+## Stripe event inbox — schema 42 (P19)
+
+### `aggr_provider_events`
+
+Installed by migration 42 and on every repair install; per site; dropped on
+uninstall and site deletion. One row per provider event (unique
+`provider, event_id`), inserted by the webhook route after its signature is
+verified, with the raw payload sealed (`Storage\Secret_Box`) and its SHA-256.
+`state` is `received`, then `processed`, `ignored` (with a reason code) or
+`failed` after the last retry; `attempts`, `next_attempt_at` and
+`last_error_code` drive retries (key `state_due`). Payloads of settled events
+are emptied after 90 days; the rows are kept as the record of what arrived.

@@ -73,7 +73,7 @@ test( 'billing is switched on and off only after asking', async ( {
 	await expect(
 		page
 			.locator( '#aggr-settings-root' )
-			.getByText( /^Payments are not collected yet\./ )
+			.getByText( /^Payments are not collected until both Stripe keys/ )
 	).toBeVisible();
 
 	await page.reload();

@@ -165,5 +165,33 @@ final class Billing_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Overrides::class )
 			)
 		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Provider_Event_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Provider_Event_Repository => new \Aggressive\Ads\Repository\Provider_Event_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Stripe_Events::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Stripe_Events => new \Aggressive\Ads\Workflow\Stripe_Events(
+				$c->get( \Aggressive\Ads\Repository\Provider_Event_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class ),
+				$c->get( \Aggressive\Ads\Storage\Secret_Box::class ),
+				$c->get( \Aggressive\Ads\Workflow\Ledger::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Stripe_Events_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Stripe_Events_Controller => new \Aggressive\Ads\REST\Stripe_Events_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Events::class )
+			)
+		);
 	}
 }

@@ -362,6 +362,7 @@ final class Plugin {
 			Campaign_Change_Manager::class,
 			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
 			\Aggressive\Ads\Workflow\Invoices::class,
+			\Aggressive\Ads\Workflow\Stripe_Events::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.
@@ -415,6 +416,7 @@ final class Plugin {
 			Creative_Controller::class,
 			Transitions_Controller::class,
 			\Aggressive\Ads\REST\Commercial_Overrides_Controller::class,
+			\Aggressive\Ads\REST\Stripe_Events_Controller::class,
 			Review_Controller::class,
 			Campaigns_Controller::class,
 			Line_Items_Controller::class,

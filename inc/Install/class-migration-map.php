@@ -543,6 +543,11 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
 			},
 
+			// The Stripe event inbox (P19).
+			42 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Provider_Event_Repository::class )->install_table();
+			},
+
 		);
 	}
 }
