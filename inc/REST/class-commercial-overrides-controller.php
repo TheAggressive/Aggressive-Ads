@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\REST;
 
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Commercial_Overrides;
 use WP_Error;
@@ -18,7 +19,10 @@ use WP_REST_Response;
 
 /**
  * Thin over Commercial_Overrides, which owns the capability, the limits and
- * the audit. This adapter only parses the date.
+ * the audit. This adapter only turns the request into an end time: `until`, or
+ * `days` from now on the server's clock, which a screen offering "7 days"
+ * sends so that a browser clock running ahead cannot push 30 days past the
+ * limit.
  */
 final class Commercial_Overrides_Controller implements Service {
 
@@ -51,10 +55,15 @@ final class Commercial_Overrides_Controller implements Service {
 						'validate_callback' => static fn ( $value ): bool => is_numeric( $value ) && (int) $value > 0,
 					),
 					'until'  => array(
-						'description' => __( 'When the release ends, as an ISO 8601 date and time.', 'aggressive-ads' ),
+						'description' => __( 'When the release ends, as an ISO 8601 date and time. Give this or days.', 'aggressive-ads' ),
 						'type'        => 'string',
 						'format'      => 'date-time',
-						'required'    => true,
+					),
+					'days'   => array(
+						'description' => __( 'How many days from now the release lasts. Give this or until.', 'aggressive-ads' ),
+						'type'        => 'integer',
+						'minimum'     => 1,
+						'maximum'     => Commercial_Standing::MAX_OVERRIDE_DAYS,
 					),
 					'reason' => array(
 						'type'              => 'string',
@@ -80,13 +89,19 @@ final class Commercial_Overrides_Controller implements Service {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 */
 	public function grant( WP_REST_Request $request ) {
-		$until = rest_parse_date( (string) $request->get_param( 'until' ) );
+		$days  = $request->get_param( 'days' );
+		$given = $request->get_param( 'until' );
 
-		$granted = $this->overrides->grant(
-			(int) $request->get_param( 'id' ),
-			false === $until ? 0 : $until,
-			(string) $request->get_param( 'reason' )
-		);
+		// Neither or both is no end time, which the workflow refuses as out of range.
+		if ( null !== $days && null !== $given ) {
+			$until = 0;
+		} elseif ( null !== $days ) {
+			$until = time() + (int) $days * DAY_IN_SECONDS;
+		} else {
+			$until = (int) rest_parse_date( (string) $given );
+		}
+
+		$granted = $this->overrides->grant( (int) $request->get_param( 'id' ), $until, (string) $request->get_param( 'reason' ) );
 
 		if ( is_wp_error( $granted ) ) {
 			return $granted;

@@ -24,10 +24,8 @@
 import type { ReactElement } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 import {
-	createContext,
 	createRoot,
 	useCallback,
-	useContext,
 	useEffect,
 	useMemo,
 	useState,
@@ -58,52 +56,33 @@ import {
 } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
+import {
+	ModalError,
+	ScreenContext,
+	useScreen,
+	type Member,
+	type Organization,
+	type OrganizationDetail,
+	type ViewPayload,
+	type WriteResult,
+} from './screen';
+import { TermsModal } from './terms';
 import { Empty } from '../shared/empty';
-
-type Member = {
-	id: number;
-	name: string;
-	email: string;
-	is_owner: boolean;
-};
-
-type Organization = {
-	id: number;
-	name: string;
-	state: string;
-	active: boolean;
-	owner_id: number;
-	owner_name: string;
-	members: number;
-	campaigns: number;
-};
-
-/**
- * One organization with the roster attached.
- *
- * The list does not carry rosters. A roster is a list of people and their
- * email addresses, and the table shows none of them — sending every one of
- * them to paint a page of twenty-five rows put the whole directory into the
- * page source. It arrives from `/detail` when a modal opens.
- */
-type OrganizationDetail = Organization & { member_list: Member[] };
-
-type ViewPayload = {
-	rows: Organization[];
-	total: number;
-	page: number;
-	perPage: number;
-};
 
 type Bootstrap = {
 	view: ViewPayload;
 	restPath: string;
+	/** Whether the billing-terms action is offered; the route checks again. */
+	canManageBilling: boolean;
+	maxNetDays: number;
 	i18n: Record< string, string >;
 };
 
 const EMPTY: Bootstrap = {
 	view: { rows: [], total: 0, page: 1, perPage: 25 },
 	restPath: '',
+	canManageBilling: false,
+	maxNetDays: 0,
 	i18n: {},
 };
 
@@ -255,77 +234,6 @@ function Roster( {
  * let you sort them, but only within whatever arbitrary 500 rows had been
  * loaded, which looked like sorting and was not.
  */
-/**
- * What the action modals need, reached by context rather than by closure.
- *
- * DataViews stores the action *object* when a modal opens
- * (`setActiveModalAction( action )`) and keeps rendering that same object until
- * the modal closes. So a `RenderModal` defined inside a `useMemo` is frozen at
- * the moment of the click: rebuilding the actions array afterwards produces a
- * new object DataViews never looks at, and the modal on screen goes on reading
- * the state as it was when it opened.
- *
- * That is not theoretical — it shipped. "Manage members" fetched its roster,
- * the fetch resolved, the state updated, and the modal spun forever because the
- * copy being rendered had captured an empty roster map and could not be
- * reached by any subsequent render.
- *
- * The fix has two halves, and both are required. Every RenderModal below is a
- * module-level component, so its identity never changes and the object
- * DataViews froze still points at the live component. And everything volatile
- * arrives through this context, which re-renders consumers normally, instead of
- * through a closure that cannot be refreshed.
- */
-type Screen = {
-	restPath: string;
-	busy: boolean;
-
-	/**
-	 * The last write failure, or ''.
-	 *
-	 * Modals need their own copy. `SaveError` renders in the page, and a
-	 * DataViews action modal is a portal painted on top of it, so a rejected
-	 * removal used to leave the modal open, the roster unchanged, and the
-	 * explanation hidden behind the overlay.
-	 */
-	error: string;
-
-	write: (
-		options: Record< string, unknown >,
-		message: string
-	) => Promise< WriteResult | null >;
-};
-
-const ScreenContext = createContext< Screen | null >( null );
-
-/** The screen context, or a throw naming the mistake rather than a null crash. */
-function useScreen(): Screen {
-	const screen = useContext( ScreenContext );
-
-	if ( null === screen ) {
-		throw new Error(
-			'Organization modals must render inside ScreenContext.'
-		);
-	}
-
-	return screen;
-}
-
-/** The write failure, rendered where the modal can actually be seen. */
-function ModalError(): ReactElement | null {
-	const { error } = useScreen();
-
-	if ( '' === error ) {
-		return null;
-	}
-
-	return (
-		<Notice status="error" isDismissible={ false }>
-			{ error }
-		</Notice>
-	);
-}
-
 /**
  * The roster modal, which owns the roster it shows.
  *
@@ -588,11 +496,6 @@ function stateFilter( view: DataView ): string {
 	return 'active' === value || 'suspended' === value ? value : '';
 }
 
-type WriteResult = {
-	view: ViewPayload;
-	organization: OrganizationDetail | null;
-};
-
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
 	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
@@ -795,6 +698,15 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				label: t( 'rename' ),
 				RenderModal: RenameModal,
 			},
+			...( data.canManageBilling
+				? [
+						{
+							id: 'terms',
+							label: t( 'billingTerms' ),
+							RenderModal: TermsModal,
+						},
+				  ]
+				: [] ),
 			{
 				id: 'suspend',
 				label: t( 'suspend' ),
@@ -817,7 +729,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		],
 		// A `callback` runs from the current render's array, so it is safe to
 		// depend on `change`; the modals reach their state through context.
-		[ change ]
+		[ change, data.canManageBilling ]
 	);
 
 	const paginationInfo = useMemo(
@@ -832,8 +744,14 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	);
 
 	const screen = useMemo(
-		() => ( { restPath: data.restPath, busy, error, write } ),
-		[ data.restPath, busy, error, write ]
+		() => ( {
+			restPath: data.restPath,
+			busy,
+			error,
+			write,
+			maxNetDays: data.maxNetDays,
+		} ),
+		[ data.restPath, busy, error, write, data.maxNetDays ]
 	);
 
 	return (

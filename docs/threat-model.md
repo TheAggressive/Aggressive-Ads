@@ -33,6 +33,8 @@ Each of these gets a named test in `tests/php/Security/`.
 | 13 | `POST /wp-json/…/campaigns/{id}/copy` | Copy another org's campaign |
 | 14 | Dashboard / campaign metrics | Read another org's impression or click totals |
 | 15 | `POST /wp-json/…/campaigns/{id}/commercial-override` | An advertiser releasing their own unpaid campaign to run without paying. The route and the workflow both require `aggr_override_commercial_hold`, which only administrators hold; every release is reasoned, audited and expires within 30 days |
+| 16 | `POST /wp-json/…/settings/billing` | A staff member without billing authority turning billing off to release every held campaign. The route and `Billing_Switch` both require `aggr_manage_billing` (administrators only); every change is audited, and the settings autosave cannot change billing at all |
+| 17 | `POST /wp-json/…/organizations/{id}/terms` | Giving an organization invoice terms so its campaigns go live unpaid. Requires `aggr_manage_billing` in the route and in `Commercial_Accounts`; revision-guarded and audited |
 
 ### The mitigations
 

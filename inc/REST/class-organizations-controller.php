@@ -11,9 +11,11 @@ namespace Aggressive\Ads\REST;
 
 use Aggressive\Ads\Admin\Organization_Data;
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Domain\Billing_Terms;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Advertiser_Creation;
+use Aggressive\Ads\Workflow\Commercial_Accounts;
 use Aggressive\Ads\Workflow\Organization_Membership;
 use Aggressive\Ads\Workflow\Organization_State_Manager;
 use WP_Error;
@@ -41,12 +43,14 @@ final class Organizations_Controller implements Service {
 	 * @param Organization_Data          $data       List view for the staff screen.
 	 * @param Organization_Membership    $membership Roster workflow.
 	 * @param Advertiser_Creation        $creation   Staff-created advertisers.
+	 * @param Commercial_Accounts        $accounts   Billing terms.
 	 */
 	public function __construct(
 		private readonly Organization_State_Manager $manager,
 		private readonly Organization_Data $data,
 		private readonly Organization_Membership $membership,
-		private readonly Advertiser_Creation $creation
+		private readonly Advertiser_Creation $creation,
+		private readonly Commercial_Accounts $accounts
 	) {
 	}
 
@@ -139,6 +143,41 @@ final class Organizations_Controller implements Service {
 				'sanitize_callback' => 'absint',
 				'validate_callback' => static fn ( $value ): bool => is_numeric( $value ) && (int) $value > 0,
 			),
+		);
+
+		Creative_File_Controller::register_route(
+			'/organizations/(?P<id>\\d+)/terms',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'terms' ),
+					'permission_callback' => array( $this, 'billing_permission' ),
+					'args'                => $org,
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'set_terms' ),
+					'permission_callback' => array( $this, 'billing_permission' ),
+					'args'                => $org + self::paging_args() + array(
+						'terms'    => array(
+							'type'     => 'string',
+							'enum'     => Billing_Terms::ALL,
+							'required' => true,
+						),
+						'net_days' => array(
+							'type'     => 'integer',
+							'minimum'  => 0,
+							'maximum'  => Billing_Terms::MAX_NET_DAYS,
+							'required' => true,
+						),
+						'revision' => array(
+							'type'     => 'integer',
+							'minimum'  => 0,
+							'required' => true,
+						),
+					),
+				),
+			)
 		);
 
 		Creative_File_Controller::register_route(
@@ -343,6 +382,51 @@ final class Organizations_Controller implements Service {
 	 */
 	public function permission(): bool {
 		return is_user_logged_in() && current_user_can( Capabilities::MANAGE_ORGS );
+	}
+
+	/** Whether the caller may set billing terms. */
+	public function billing_permission(): bool {
+		return is_user_logged_in() && current_user_can( Capabilities::MANAGE_BILLING );
+	}
+
+	/**
+	 * An organization's billing terms, with the revision a change must name.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function terms( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$org_id = (int) $request->get_param( 'id' );
+
+		if ( null === $this->data->organization( $org_id ) ) {
+			return new WP_Error( 'aggr_org_not_found', __( 'That organization no longer exists.', 'aggressive-ads' ), array( 'status' => 404 ) );
+		}
+
+		return new WP_REST_Response( $this->accounts->terms_for( $org_id ), 200 );
+	}
+
+	/**
+	 * Changes an organization's billing terms.
+	 *
+	 * The workflow's errors already carry their status (403, 404, 409 for a
+	 * stale revision, 422), so they are returned as they are.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function set_terms( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = $this->accounts->set_terms(
+			(int) $request->get_param( 'id' ),
+			(string) $request->get_param( 'terms' ),
+			(int) $request->get_param( 'net_days' ),
+			(int) $request->get_param( 'revision' )
+		);
+
+		return is_wp_error( $result ) ? $result : $this->refreshed( $request );
 	}
 
 	/**

@@ -51,6 +51,16 @@ final class Commercial_Eligibility implements Service {
 	);
 
 	/**
+	 * Statuses a campaign waits to go live in, the only ones billing holds.
+	 * A running campaign is not stopped for money.
+	 */
+	public const WAITING = array(
+		Post_Statuses::APPROVED,
+		Post_Statuses::SCHEDULED,
+		Post_Statuses::PAUSED,
+	);
+
+	/**
 	 * Whether the filter has already grandfathered for the save in progress.
 	 *
 	 * `update_option()` on an option that does not exist yet runs the filter
@@ -167,6 +177,38 @@ final class Commercial_Eligibility implements Service {
 	}
 
 	/**
+	 * A held or released campaign's standing with its override, for staff.
+	 *
+	 * Null when billing has nothing to say about it: billing off, eligible on
+	 * its own account, or not waiting to go live.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param string $status      Its status.
+	 * @return array{held: bool, basis: string, override_until: int, override_reason: string}|null
+	 */
+	public function hold( int $campaign_id, string $status ): ?array {
+		if ( ! in_array( $status, self::WAITING, true ) || ! $this->billing_on() ) {
+			return null;
+		}
+
+		$row      = $this->rows->find( $campaign_id );
+		$standing = Commercial_Standing::effective( true, $row, null === $row && $this->orders->billed( $campaign_id ), time() );
+		$held     = Commercial_Standing::HELD === $standing['state'];
+
+		if ( ! $held && Commercial_Standing::BASIS_OVERRIDE !== $standing['basis'] ) {
+			return null;
+		}
+
+		// Released: the stored basis says what it was released from.
+		return array(
+			'held'            => $held,
+			'basis'           => $held ? $standing['basis'] : (string) ( $row['basis'] ?? '' ),
+			'override_until'  => $held ? 0 : (int) ( $row['override_until'] ?? 0 ),
+			'override_reason' => $held ? '' : (string) ( $row['override_reason'] ?? '' ),
+		);
+	}
+
+	/**
 	 * The guard on the clock's two edges into live, the only ways in.
 	 *
 	 * @return callable(int, array<string, mixed>): (true|WP_Error)
@@ -274,8 +316,8 @@ final class Commercial_Eligibility implements Service {
 				outcome: $ok ? Audit_Event::OUTCOME_OK : Audit_Event::OUTCOME_FAILED,
 				object_type: 'plugin',
 				message: $ok
-					? 'Billing was switched on; campaigns already sold were grandfathered.'
-					: 'Billing was not switched on: campaigns already sold could not all be grandfathered.',
+					? 'Campaigns already sold were grandfathered as billing was switched on.'
+					: 'Billing stayed off: campaigns already sold could not all be grandfathered.',
 				context: $ok ? array( 'campaigns' => $count ) : array()
 			)
 		);

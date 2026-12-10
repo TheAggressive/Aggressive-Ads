@@ -166,7 +166,8 @@ final class Rest_Service_Registrar {
 				$c->get( Organization_State_Manager::class ),
 				$c->get( Organization_Data::class ),
 				$c->get( Organization_Membership::class ),
-				$c->get( \Aggressive\Ads\Workflow\Advertiser_Creation::class )
+				$c->get( \Aggressive\Ads\Workflow\Advertiser_Creation::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Accounts::class )
 			)
 		);
 		$container->register(

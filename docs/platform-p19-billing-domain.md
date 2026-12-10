@@ -326,8 +326,13 @@ already soft-deleted in this plugin).
 
 ## Workflows and API
 
-All routes are under `/aggr/v1/billing`, require a nonce for cookie
-authentication, are rate-limited per user, and answer non-enumerating `404` for
+Staff routes sit beside the resource they change: `POST /settings/billing`,
+`GET|POST /organizations/{id}/terms` and
+`POST /campaigns/{id}/commercial-override`. Each checks its capability in the
+route and again in the workflow, and audits the change; like the plugin's other
+staff routes they are not rate-limited. The advertiser-facing routes the
+invoice slice adds (invoices, pay links) will require a nonce for cookie
+authentication, be rate-limited per user, and answer non-enumerating `404` for
 missing and foreign-tenant objects.
 
 | Operation | Who | Notes |
@@ -360,14 +365,24 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
   payment provider is connected, the section says that a held campaign goes
   live only if an administrator releases it. It is drawn only for those who
   hold `aggr_manage_billing`.
-- **Organizations**: terms and balance per organization; its invoices.
-- **Campaign review**: the order, its invoice state and link, *Awaiting
-  payment* when held, the override control for those who hold it.
+- **Organizations**: a *Billing terms* row action for `aggr_manage_billing`
+  (built): prepay, or invoice with 1–90 days to pay, saved under the revision
+  the modal read so a concurrent change is refused (`409`). Later, balance and
+  invoices per organization.
+- **Campaign review**: an *Awaiting payment* panel while billing holds an
+  approved, scheduled or paused campaign, saying why (unpaid prepay, or a sale
+  that failed to record), and *Released without payment* with the end and
+  reason while an override stands (built). Holders of
+  `aggr_override_commercial_hold` get the release control: 1, 3, 7, 14 or 30
+  days and a reason, sent as `days` so the end is counted on the server's
+  clock. Later, the order and its invoice state and link.
 - **Billing** (staff): invoices and payments across organizations, filterable
   by state and due date; credit, refund and write-off actions.
 - **Portal → Billing** (advertiser): the organization's invoices with *Pay*
-  links to Stripe's hosted page; the campaign screen says *Awaiting payment*
-  with the same link.
+  links to Stripe's hosted page. The campaign screen already says that an
+  approved campaign is waiting for payment and to get in touch (built); the
+  invoice slice adds the link. The advertiser never sees the basis or an
+  override.
 
 No screen labels a plugin page an invoice or receipt; the invoice is Stripe's
 page, linked.

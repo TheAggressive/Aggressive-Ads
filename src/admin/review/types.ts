@@ -134,6 +134,16 @@ export type ReadinessCheck = {
 	problems: string[];
 };
 
+export type Payment = {
+	held: boolean;
+	summary: string;
+	/** When the release ends, formatted; empty while held. */
+	until: string;
+	reason: string;
+	can_release: boolean;
+	durations: Array< { value: number; label: string } >;
+};
+
 export type Readiness = {
 	ready: boolean;
 	checks: ReadinessCheck[];
@@ -196,6 +206,8 @@ export type Campaign = {
 	 * the statuses where a decision is waiting.
 	 */
 	readiness: Readiness | null;
+	/** Why billing holds the campaign or released it; null when it does neither. */
+	payment: Payment | null;
 	/** Whether a delivery-policy save would be accepted in this status. */
 	delivery_editable: boolean;
 	/** Schedule bounds as Unix time; 0 when unscheduled. */

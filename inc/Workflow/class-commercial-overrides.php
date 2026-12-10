@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
-use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Settings_Schema;
@@ -82,13 +81,10 @@ final class Commercial_Overrides {
 			return new WP_Error( 'aggr_billing_off', __( 'Billing is off, so no campaign is held for payment.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
-		$standing = $this->eligibility->standing( $campaign_id );
-		$held     = Commercial_Standing::HELD === $standing['state'] || Commercial_Standing::BASIS_OVERRIDE === $standing['basis'];
+		// Held, or released already (a new release replaces the old one).
+		$hold = $this->eligibility->hold( $campaign_id, $status );
 
-		// Only a campaign waiting to go live can be held — approved, scheduled,
-		// or paused before it could; one already running is not stopped for
-		// money, so there is nothing to release.
-		if ( ! $held || ! in_array( $status, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::PAUSED ), true ) ) {
+		if ( null === $hold ) {
 			return new WP_Error( 'aggr_not_held', __( 'This campaign is not awaiting payment.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
@@ -126,7 +122,7 @@ final class Commercial_Overrides {
 				message: 'A campaign awaiting payment was released until a date.',
 				context: array(
 					'until'  => gmdate( 'c', $until ),
-					'basis'  => $standing['basis'],
+					'basis'  => $hold['basis'],
 					'reason' => $reason,
 				),
 				actor_user_id: get_current_user_id()

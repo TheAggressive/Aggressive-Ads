@@ -32,11 +32,11 @@ same list; `MenuOrderTest` holds both. The umbrella issue tracks the work (see
 
 | Menu | Slug | Capability | Primary job | Rendered by | Change needed |
 |---|---|---|---|---|---|
-| Review | `aggr-review` | `aggr_review_campaigns` | Clear the queue: approve, reject, pause, resume and cancel campaigns, and decide on advertiser requests | `Review_Screen` → `src/admin/review/` (React, portal design system via `admin.css`) | Structural |
+| Review | `aggr-review` | `aggr_review_campaigns` | Clear the queue: approve, reject, pause, resume and cancel campaigns, decide on advertiser requests, and see or release a campaign awaiting payment | `Review_Screen` → `src/admin/review/` (React, portal design system via `admin.css`) | Structural |
 | Placements | `aggr-placement-mapping` | `aggr_manage_placements` | Keep the catalogue of sellable slots correct | `Placement_Screen` → `src/admin/inventory/` (DataViews + modal) | Minor polish |
 | Outlook | `aggr-forecast` | `aggr_manage_placements` | See which placements are oversold and which have room | `Forecast_Screen` → `src/admin/forecast/` (summary figures + DataViews) | Minor polish, then a link with Placements |
 | Packages | `aggr-packages` | `aggr_manage_packages` | Decide what advertisers can buy and at what price | `Package_Screen` → `src/admin/packages/` (product cards + one modal editor) | Structural |
-| Organizations | `aggr-organizations` | `aggr_manage_orgs` | Suspend, reactivate and manage members of advertiser accounts | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
+| Organizations | `aggr-organizations` | `aggr_manage_orgs` | Suspend, reactivate and manage members of advertiser accounts; billing terms for `aggr_manage_billing` | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
 | Reports | `aggr-reports` | `aggr_view_reports` | Explain fill: how often slots filled, and why they did not | `Reports_Screen` (PHP postboxes and tables) + `src/admin/reports/` (utilisation DataViews) | Structural |
 | Conversions | `aggr-conversions` | `aggr_manage_settings` | Define conversions and issue server-to-server credentials | `Conversions_Screen` → `src/admin/conversions/` (two DataViews + modals) | Minor polish |
 | Settings | `aggr-settings` | `aggr_manage_settings` | Modules, brand, live edits, delivery, retention, billing (shown only with `aggr_manage_billing`), reviewer access | `Settings_Screen` → `src/admin/settings/` (cards of autosaving controls) | Minor polish |

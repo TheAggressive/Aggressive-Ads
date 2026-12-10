@@ -29,6 +29,7 @@ use Aggressive\Ads\REST\Creative_File_Controller;
 use Aggressive\Ads\Workflow\Edit_Window;
 use Aggressive\Ads\Workflow\Link_Checker;
 use Aggressive\Ads\Workflow\Campaign_Action_Requests;
+use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Campaign_Change_Manager;
 use Aggressive\Ads\Workflow\Campaign_Editor;
 use Aggressive\Ads\Workflow\Creative_Approval;
@@ -86,6 +87,7 @@ final class View_Data {
 	 * @param Campaign_History_View_Data  $history       The campaign's own audit trail.
 	 * @param Campaign_Edit_View_Data     $edit_view     What the running-campaign edit flow renders.
 	 * @param Campaign_Action_Requests    $action_requests Pause, restart and cancel requests.
+	 * @param Commercial_Eligibility      $billing       Whether billing holds a campaign.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -109,7 +111,8 @@ final class View_Data {
 		private readonly Link_Checker $links,
 		private readonly Campaign_History_View_Data $history,
 		private readonly Campaign_Edit_View_Data $edit_view,
-		private readonly Campaign_Action_Requests $action_requests
+		private readonly Campaign_Action_Requests $action_requests,
+		private readonly Commercial_Eligibility $billing
 	) {
 	}
 
@@ -288,6 +291,9 @@ final class View_Data {
 		// Null until it is checked, and null again the moment the link changes.
 		$row['link_check'] = $this->links->last( $campaign_id );
 		$row['history']    = $this->history->history( $campaign_id, $this->org_id() );
+
+		// The advertiser sees that it waits for payment, never the basis or an override.
+		$row['awaiting_payment'] = true === ( $this->billing->hold( $campaign_id, (string) $row['status'] )['held'] ?? false );
 
 		/*
 		 * Whether the name is still the one the wizard invented.

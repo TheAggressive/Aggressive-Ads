@@ -1,9 +1,4 @@
-/**
- * The Settings screen's billing section.
- *
- * Its own file because it is its own act: it never joins the autosaved
- * document, and it shares nothing with the screen but the string table.
- */
+/** The Settings screen's billing section. */
 
 import type { ReactElement } from 'react';
 import apiFetch from '@wordpress/api-fetch';
@@ -15,7 +10,7 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
-import { errorMessage, t } from '../shared/save';
+import { t, useAction } from '../shared/save';
 
 /**
  * The billing switch, which asks before it acts.
@@ -35,8 +30,9 @@ export function Billing( {
 } ): ReactElement {
 	const [ enabled, setEnabled ] = useState( initial );
 	const [ asked, setAsked ] = useState< boolean | null >( null );
-	const [ busy, setBusy ] = useState( false );
-	const [ error, setError ] = useState( '' );
+	const { error, busy, run, clearError } = useAction< {
+		enabled: boolean;
+	} >();
 	const [ outcome, setOutcome ] = useState( '' );
 	const toggle = useRef< HTMLDivElement >( null );
 	const confirmButton = useRef< HTMLButtonElement >( null );
@@ -54,26 +50,21 @@ export function Billing( {
 		toggle.current?.querySelector< HTMLInputElement >( 'input' )?.focus();
 	};
 
-	const send = ( on: boolean ): void => {
-		setBusy( true );
-		setError( '' );
-
-		apiFetch< { enabled: boolean } >( {
-			path,
-			method: 'POST',
-			data: { enabled: on },
-		} )
-			.then( ( result ) => {
-				setEnabled( result.enabled );
-				setOutcome(
-					t( result.enabled ? 'billingIsOn' : 'billingIsOff' )
-				);
+	const send = async ( on: boolean ): Promise< void > => {
+		const result = await run( () =>
+			apiFetch< { enabled: boolean } >( {
+				path,
+				method: 'POST',
+				data: { enabled: on },
 			} )
-			.catch( ( reason: unknown ) => setError( errorMessage( reason ) ) )
-			.finally( () => {
-				setBusy( false );
-				close();
-			} );
+		);
+
+		if ( result ) {
+			setEnabled( result.enabled );
+			setOutcome( t( result.enabled ? 'billingIsOn' : 'billingIsOff' ) );
+		}
+
+		close();
 	};
 
 	return (
@@ -93,7 +84,7 @@ export function Billing( {
 					__nextHasNoMarginBottom
 					onChange={ ( on: boolean ) => {
 						setOutcome( '' );
-						setError( '' );
+						clearError();
 						setAsked( on );
 					} }
 				/>
@@ -113,7 +104,7 @@ export function Billing( {
 								variant="primary"
 								__next40pxDefaultSize
 								disabled={ busy }
-								onClick={ () => send( asked ) }
+								onClick={ () => void send( asked ) }
 							>
 								{ t(
 									asked ? 'billingTurnOn' : 'billingTurnOff'

@@ -19,11 +19,10 @@ use WP_Error;
 /**
  * The billing switch: who may flip it, and whether it took.
  *
- * **Its own act, not a setting.** Billing decides whether an approved
- * campaign waits for payment before going live, so it is kept off the
- * autosaved settings document (`Settings::save()` keeps it as stored) and
- * changed here, by someone holding `aggr_manage_billing`, one deliberate
- * request at a time.
+ * **Not part of the settings document.** Billing decides whether an approved
+ * campaign waits for payment before going live, so `Settings::save()` keeps
+ * it as stored and only this changes it, for someone holding
+ * `aggr_manage_billing`.
  *
  * **Switching on can fail.** Commercial_Eligibility grandfathers every
  * campaign already sold before the switch is stored, and stores billing off
