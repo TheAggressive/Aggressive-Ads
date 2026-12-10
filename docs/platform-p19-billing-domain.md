@@ -588,7 +588,9 @@ or no only), last Stripe event received, events given up on (with *Retry
 them*, `POST /settings/billing/stripe/events/retry`, `aggr_manage_billing`,
 audited `billing.stripe_events_retried`), invoices waiting to be created,
 last reconciliation, and the ledger balance check. Critical only when money
-may be wrong: an unbalanced ledger or events given up on. Missing keys, an
+may be wrong: an unbalanced ledger or events given up on, or saved Stripe
+keys that no longer open because the site's security keys in
+`wp-config.php` changed (named as such, with the fix: enter them again). Missing keys, an
 invoice backlog or a reconciliation older than two days are recommendations.
 
 ## Accessibility and internationalization

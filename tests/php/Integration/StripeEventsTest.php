@@ -522,6 +522,13 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		Plugin::instance()->container()->get( Stripe_Events::class )->reconcile();
 		$this->assertSame( 'good', $health->run_test()['status'] );
 
+		// The site's security keys changed: the saved keys no longer open, and it says so.
+		add_filter( 'salt', $rotated = static fn (): string => 'rotated salt' );
+		$lost = $health->run_test();
+		remove_filter( 'salt', $rotated );
+		$this->assertSame( 'critical', $lost['status'] );
+		$this->assertSame( 'The saved Stripe keys need to be entered again', $lost['label'] );
+
 		// Signing secret gone: recommended.
 		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
 		$credentials->forget( Stripe_Credentials::WEBHOOK_SECRET );

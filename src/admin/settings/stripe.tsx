@@ -39,6 +39,7 @@ export type StripeStatus = {
 export type BillingHealth = {
 	billing_on: boolean;
 	keys_ready: boolean;
+	keys_lost: boolean;
 	last_event_at: number;
 	failed_events: number;
 	failing_invoices: number;

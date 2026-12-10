@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-10T06:20:30+00:00\n"
+"POT-Creation-Date: 2026-12-10T07:36:13+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3567,14 +3567,14 @@ msgid "Billing health"
 msgstr "Abrechnungs-UI"
 
 #: inc/Admin/class-settings-screen.php:393
-#: inc/Install/class-billing-health.php:147
+#: inc/Install/class-billing-health.php:159
 #, fuzzy
 msgid "never"
 msgstr "Nie"
 
 #. translators: %s: a date and time, or "never".
 #: inc/Admin/class-settings-screen.php:395
-#: inc/Install/class-billing-health.php:150
+#: inc/Install/class-billing-health.php:162
 #, php-format
 msgid "Last Stripe event received: %s"
 msgstr ""
@@ -4400,7 +4400,7 @@ msgstr ""
 "erwarten; alles andere sollte gemeldet werden."
 
 #: inc/Install/class-assignment-health.php:195
-#: inc/Install/class-billing-health.php:163
+#: inc/Install/class-billing-health.php:175
 #: inc/Install/class-conversion-health.php:285
 #: inc/Install/class-decision-health.php:98
 #: inc/Install/class-rewrite-health.php:281
@@ -4409,17 +4409,17 @@ msgid "Advertising"
 msgstr "Werbung"
 
 #: inc/Install/class-billing-health.php:74
-#: inc/Install/class-billing-health.php:134
+#: inc/Install/class-billing-health.php:146
 #, fuzzy
 msgid "Advertising billing is connected to Stripe"
 msgstr "Für die Werbeeinstellungen muss JavaScript aktiviert sein."
 
-#: inc/Install/class-billing-health.php:111
+#: inc/Install/class-billing-health.php:119
 #, fuzzy
 msgid "Advertising billing is off"
 msgstr "Werbeeinstellungen"
 
-#: inc/Install/class-billing-health.php:111
+#: inc/Install/class-billing-health.php:119
 #, fuzzy
 msgid ""
 "No campaign waits for payment. Turn billing on under Advertising → Settings "
@@ -4428,83 +4428,98 @@ msgstr ""
 "Reporting ist für diese Website deaktiviert. Aktivieren Sie es unter Werbung "
 "→ Einstellungen → Module, um hier die Auslieferungszahlen zu sehen."
 
-#: inc/Install/class-billing-health.php:115
+#: inc/Install/class-billing-health.php:123
 #, fuzzy
 msgid "The advertising ledger does not balance"
 msgstr "Das Werbetreibenden-Portal ist nicht erreichbar"
 
-#: inc/Install/class-billing-health.php:115
+#: inc/Install/class-billing-health.php:123
 msgid ""
 "At least one ledger transaction does not sum to zero. Nothing in the plugin "
 "edits the ledger, so this means the database was changed directly. Restore "
 "the ledger tables from a backup and contact support."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:119
+#: inc/Install/class-billing-health.php:127
+#, fuzzy
+msgid "The saved Stripe keys need to be entered again"
+msgstr ""
+"Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+
+#: inc/Install/class-billing-health.php:127
+msgid ""
+"They are stored encrypted with the site's security keys in wp-config.php, "
+"and those were changed (some security plugins do this on a schedule), so "
+"they can no longer be opened. Until they are entered again no invoice is "
+"created and no payment is received. Paste them in again under Advertising → "
+"Settings → Billing → Stripe."
+msgstr ""
+
+#: inc/Install/class-billing-health.php:131
 #, fuzzy
 msgid "Stripe events could not be processed"
 msgstr "Konnte nicht gelesen werden"
 
-#: inc/Install/class-billing-health.php:119
+#: inc/Install/class-billing-health.php:131
 msgid ""
 "Stripe told this site about invoices it could not act on after every retry; "
 "a payment may be among them, so a paid campaign may still be held. Retry "
 "them under Advertising → Settings → Billing once Stripe is reachable."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:123
+#: inc/Install/class-billing-health.php:135
 #, fuzzy
 msgid "Stripe is not fully connected"
 msgstr "Konnte nicht gelesen werden"
 
-#: inc/Install/class-billing-health.php:123
+#: inc/Install/class-billing-health.php:135
 msgid ""
 "Billing is on, but a Stripe key or the webhook signing secret is missing or "
 "can no longer be read, so invoices are not created or payments are not "
 "received. Enter both under Advertising → Settings → Billing."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:139
 msgid "Invoices are waiting to be created in Stripe"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:139
 msgid ""
 "Stripe refused or could not be reached for at least one invoice. Each is "
 "retried by itself; the campaign’s Awaiting payment panel names the reason."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:131
+#: inc/Install/class-billing-health.php:143
 msgid "Billing reconciliation has not run recently"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:131
+#: inc/Install/class-billing-health.php:143
 msgid ""
 "The daily check of open invoices against Stripe has not completed in two "
 "days. Make sure WordPress cron is running."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:134
+#: inc/Install/class-billing-health.php:146
 msgid ""
 "Invoices are being created, Stripe events are being received and processed, "
 "and open invoices are checked against Stripe daily."
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
-#: inc/Install/class-billing-health.php:152
+#: inc/Install/class-billing-health.php:164
 #, fuzzy, php-format
 msgid "Last reconciliation: %s"
 msgstr "Organisation: %s"
 
 #. translators: %d: number of events.
-#: inc/Install/class-billing-health.php:154
+#: inc/Install/class-billing-health.php:166
 #, fuzzy, php-format
 msgid "Stripe events given up on: %d"
 msgstr ""
 "Änderungen an laufenden Kampagnen werden auf dieser Website nicht akzeptiert."
 
 #. translators: %d: number of invoices.
-#: inc/Install/class-billing-health.php:156
+#: inc/Install/class-billing-health.php:168
 #, php-format
 msgid "Invoices waiting to be created: %d"
 msgstr ""

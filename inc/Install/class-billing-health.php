@@ -81,15 +81,23 @@ final class Billing_Health implements Service {
 	/**
 	 * The facts, for the Settings screen and the test.
 	 *
-	 * @return array{billing_on: bool, keys_ready: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int}
+	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int}
 	 */
 	public function summary(): array {
+		$lost = false;
+
+		foreach ( array( Stripe_Credentials::SECRET_KEY, Stripe_Credentials::WEBHOOK_SECRET ) as $which ) {
+			$status = $this->credentials->status( $which );
+			$lost   = $lost || ( 'stored' === $status['source'] && ! $status['readable'] );
+		}
+
 		$reconciled = get_option( Stripe_Events::RECONCILED_OPTION, array() );
 		$reconciled = is_array( $reconciled ) ? $reconciled : array();
 
 		return array(
 			'billing_on'       => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ),
 			'keys_ready'       => null !== $this->credentials->get( Stripe_Credentials::SECRET_KEY ) && null !== $this->credentials->get( Stripe_Credentials::WEBHOOK_SECRET ),
+			'keys_lost'        => $lost,
 			'last_event_at'    => $this->events->last_received(),
 			'failed_events'    => $this->events->count_in( Provider_Event_Repository::FAILED ),
 			'failing_invoices' => $this->invoices->count_failing(),
@@ -115,6 +123,10 @@ final class Billing_Health implements Service {
 			return $this->result( 'critical', __( 'The advertising ledger does not balance', 'aggressive-ads' ), __( 'At least one ledger transaction does not sum to zero. Nothing in the plugin edits the ledger, so this means the database was changed directly. Restore the ledger tables from a backup and contact support.', 'aggressive-ads' ), $facts );
 		}
 
+		if ( $facts['keys_lost'] ) {
+			return $this->result( 'critical', __( 'The saved Stripe keys need to be entered again', 'aggressive-ads' ), __( 'They are stored encrypted with the site\'s security keys in wp-config.php, and those were changed (some security plugins do this on a schedule), so they can no longer be opened. Until they are entered again no invoice is created and no payment is received. Paste them in again under Advertising → Settings → Billing → Stripe.', 'aggressive-ads' ), $facts );
+		}
+
 		if ( $facts['failed_events'] > 0 ) {
 			return $this->result( 'critical', __( 'Stripe events could not be processed', 'aggressive-ads' ), __( 'Stripe told this site about invoices it could not act on after every retry; a payment may be among them, so a paid campaign may still be held. Retry them under Advertising → Settings → Billing once Stripe is reachable.', 'aggressive-ads' ), $facts );
 		}
@@ -137,10 +149,10 @@ final class Billing_Health implements Service {
 	/**
 	 * A Site Health result with the facts beneath it.
 	 *
-	 * @param string                                                                                                                                                               $status      good, recommended or critical.
-	 * @param string                                                                                                                                                               $label       Headline.
-	 * @param string                                                                                                                                                               $description What to do.
-	 * @param array{billing_on: bool, keys_ready: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int} $facts       The summary.
+	 * @param string                                                                                                                                                                                $status      good, recommended or critical.
+	 * @param string                                                                                                                                                                                $label       Headline.
+	 * @param string                                                                                                                                                                                $description What to do.
+	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int} $facts       The summary.
 	 * @return array<string, mixed>
 	 */
 	private function result( string $status, string $label, string $description, array $facts ): array {
