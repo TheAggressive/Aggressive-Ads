@@ -13,10 +13,10 @@
 This is the phase contract. Built so far: currency exponents and the
 zero-decimal correction, the ledger, commercial accounts and orders, the
 eligibility projection with its guard, override and grandfathering, the
-billing switch, and the screens marked (built) below. Not built: Stripe
-(invoices, webhooks, payments, credits, refunds, reconciliation), so nothing is
-collected and a held campaign goes live only when an administrator releases
-it. The shared boundaries this must respect are in the
+billing switch, the Stripe connection, invoices issued in Stripe, and the
+screens marked (built) below. Not built: webhooks, payments, credits, refunds
+and reconciliation, so a paid invoice is not yet seen by the plugin and a held
+campaign goes live only when an administrator releases it. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -124,13 +124,17 @@ amount comes from the campaign's snapshot, never from the request.
 
 A provider invoice for an order, and the advertiser's link to pay it.
 
-`id` · `order_id` · `provider_invoice` (unique) · `hosted_url` · `number`
-(Stripe's, for display) · `currency` · `amount_due_minor` ·
-`amount_paid_minor` · `due_at` · `state` (mirrors Stripe: `draft`, `open`,
-`paid`, `uncollectible`, `void`) · `provider_updated_at` · timestamps.
+`id` · `order_id` (unique: one invoice per order) · `org_id` · `campaign_id`
+· `provider_invoice` (unique, NULL until Stripe has a draft) · `provider_item`
+· `hosted_url` · `number` (Stripe's, for display) · `currency` ·
+`amount_due_minor` · `amount_paid_minor` · `due_at` · `state` (`pending` until
+issued, then `open`, `paid`, `uncollectible` or `void`; `cancelled` when its
+order was voided first) · `attempts` · `next_attempt_at` · `last_error_code`
+· `emailed_at` · `provider_updated_at` · timestamps.
 
-Writer: `Workflow\Invoices` for creation; webhook processing for state. The
-plugin never edits an invoice's amount after Stripe finalises it.
+Writer: `Workflow\Invoices` for issuing; webhook processing for state. The
+plugin never edits an invoice's amount after Stripe finalises it. Every state
+change is guarded by the state it leaves.
 
 ### Payment, credit and refund — `aggr_money_movements`
 
@@ -159,6 +163,7 @@ contra account for amounts invoiced), `cash_provider` (settled through Stripe),
 | Credit note issued | `credits_issued` | `receivable` |
 | Refund succeeded | `refunds_paid` | `cash_provider` |
 | Marked uncollectible | `write_off` | `receivable` |
+| Invoice voided (nothing paid) | `billed` | `receivable` |
 
 `billed` keeps every transaction balanced without claiming revenue: it records
 that an amount was invoiced, not that it was earned. Writer: `Workflow\Ledger::post()`, the only code that
@@ -231,12 +236,26 @@ Billing cannot be enabled while that migration is incomplete.
 
 Approval is unchanged for a reviewer. When billing is on:
 
-1. **Approve** (`review → approved`) creates the order and, for `prepay`, a
-   Stripe invoice due on receipt; for `invoice`, one due in `net_days`.
-   Invoice creation is a failable effect: if Stripe cannot be reached, the
-   approval still succeeds, the order stays `open` and the invoice is retried
-   (see *Failure*). Approval never waits on Stripe longer than its request
-   timeout.
+1. **Approve** (`review → approved`) creates the order and queues its
+   invoice; it never calls Stripe. A worker (`aggr_issue_invoices`, run at
+   once and hourly) issues it: the organization's Stripe customer (created
+   once, with its name and its owner's email), a draft invoice
+   (`send_invoice`, due in one day for `prepay` and in `net_days` for
+   `invoice`, with the campaign's title), its one line at the order's amount,
+   finalise, then Stripe's email. Each step's Stripe id is recorded before the
+   next and each write carries an idempotency key from the local record and
+   the site, so an interrupted run resumes without a second invoice or line;
+   a finalise whose answer was lost is found finalised by reading the invoice.
+   Issuing moves the order to `invoiced` and posts `invoice_finalised`. A
+   failure keeps its error code and is retried after 5 min, 30 min, 2 h, then
+   daily; the order stays `open` and a prepay campaign stays held. Only the
+   currencies the plugin offers are billed, each checked to have the same
+   minor unit in Stripe; another is refused by name. An order voided before
+   its invoice is issued has the invoice cancelled and any Stripe draft
+   deleted; one voided after (a campaign that ended without running) has it
+   voided in Stripe and the posting reversed (`invoice_voided`). If Stripe
+   refuses the void, the order stays `invoiced` and `invoice.void_failed` is
+   audited.
 2. A new guard, **`GUARD_COMMERCIALLY_ELIGIBLE`**, sits on both edges into
    live (`approved → live`, `scheduled → live`). They are the only ones: a
    person never puts a campaign live directly, and resuming a paused campaign
@@ -246,8 +265,11 @@ Approval is unchanged for a reviewer. When billing is on:
    refusal. Resume used to go straight to live, and a reviewer could pause a
    held campaign and resume it, releasing it without the administrator's
    override.
-3. A held campaign shows **Awaiting payment** to staff and the advertiser, with
-   the invoice's hosted link for the advertiser.
+3. A held campaign shows **Awaiting payment** to staff and the advertiser.
+   Staff see where the invoice is (being created, not created yet and why, or
+   its number and due date with a link to it); the advertiser sees its number,
+   due date and a *Pay the invoice* button to Stripe's page (built). A link is
+   shown only when it is `https` on `stripe.com`.
 4. The payment webhook makes the campaign eligible and settles it: if its start
    date has arrived it goes live then, through `apply_system()`, without waiting
    for the hourly sweep.

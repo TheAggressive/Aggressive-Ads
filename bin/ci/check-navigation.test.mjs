@@ -164,6 +164,17 @@ test( 'an href of a sameOriginUrl local is allowed', async () => {
 	assert.equal( run( root ).status, 0 );
 } );
 
+test( 'an href of a stripePageUrl local is allowed', async () => {
+	const root = await fixture( {
+		...GATEWAY,
+		'admin/screen.tsx':
+			'const href = stripePageUrl( invoice.url );\n' +
+			'const link = href ? <a href={ href } /> : null;\n',
+	} );
+
+	assert.equal( run( root ).status, 0 );
+} );
+
 test( 'an href of raw bootstrap text is refused', async () => {
 	const root = await fixture( {
 		...GATEWAY,

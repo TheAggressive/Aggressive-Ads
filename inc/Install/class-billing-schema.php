@@ -74,6 +74,64 @@ final class Billing_Schema {
 	}
 
 	/**
+	 * Columns `aggr_invoices` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function invoices_columns(): array {
+		return array( 'id', 'order_id', 'org_id', 'campaign_id', 'provider_invoice', 'provider_item', 'hosted_url', 'number', 'currency', 'amount_due_minor', 'amount_paid_minor', 'due_at', 'state', 'attempts', 'next_attempt_at', 'last_error_code', 'emailed_at', 'provider_updated_at', 'created_at', 'updated_at' );
+	}
+
+	/**
+	 * Index names `aggr_invoices` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function invoices_index_names(): array {
+		return array( 'PRIMARY', 'one_per_order', 'provider_invoice', 'state_due', 'campaign' );
+	}
+
+	/**
+	 * Invoices: one per order, issued in Stripe by a worker.
+	 *
+	 * `provider_invoice` is NULL until Stripe has a draft, and unique once it
+	 * does. `provider_item` records the line added to that draft, so a run
+	 * interrupted between steps resumes rather than adding the line twice.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Site charset and collation.
+	 */
+	public static function invoices_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	order_id bigint(20) unsigned NOT NULL,
+	org_id bigint(20) unsigned NOT NULL,
+	campaign_id bigint(20) unsigned NOT NULL,
+	provider_invoice varchar(191) DEFAULT NULL,
+	provider_item varchar(191) NOT NULL DEFAULT '',
+	hosted_url varchar(2048) NOT NULL DEFAULT '',
+	number varchar(64) NOT NULL DEFAULT '',
+	currency char(3) NOT NULL,
+	amount_due_minor bigint(20) unsigned NOT NULL DEFAULT 0,
+	amount_paid_minor bigint(20) unsigned NOT NULL DEFAULT 0,
+	due_at datetime DEFAULT NULL,
+	state varchar(16) NOT NULL DEFAULT 'pending',
+	attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+	next_attempt_at datetime DEFAULT NULL,
+	last_error_code varchar(64) NOT NULL DEFAULT '',
+	emailed_at datetime DEFAULT NULL,
+	provider_updated_at bigint(20) unsigned NOT NULL DEFAULT 0,
+	created_at datetime NOT NULL,
+	updated_at datetime NOT NULL,
+	PRIMARY KEY  (id),
+	UNIQUE KEY one_per_order (order_id),
+	UNIQUE KEY provider_invoice (provider_invoice),
+	KEY state_due (state,next_attempt_at),
+	KEY campaign (campaign_id)
+) {$charset_collate};";
+	}
+
+	/**
 	 * Commercial accounts.
 	 *
 	 * @param string $table_name      Prefixed table name.

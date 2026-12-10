@@ -272,6 +272,7 @@ final class Plugin {
 		( new Creative_Service_Registrar() )->register( $this->container );
 		( new Rest_Service_Registrar() )->register( $this->container );
 		( new Portal_Service_Registrar() )->register( $this->container );
+		( new Billing_Service_Registrar() )->register( $this->container );
 	}
 
 	/**
@@ -360,6 +361,7 @@ final class Plugin {
 			// After the state machine, whose transition action it listens to.
 			Campaign_Change_Manager::class,
 			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
+			\Aggressive\Ads\Workflow\Invoices::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.

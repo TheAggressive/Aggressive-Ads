@@ -738,7 +738,7 @@ One row per commercial fact.
 | `id` | bigint unsigned | |
 | `idempotency_key` | varchar(191) | **Unique.** `{kind}:{provider object id}`, so a webhook delivered twice posts once |
 | `org_id` | bigint unsigned | The organization every entry belongs to |
-| `kind` | varchar(32) | `invoice_finalised`, `payment`, `credit_note`, `refund`, `write_off`, `correction` |
+| `kind` | varchar(32) | `invoice_finalised`, `invoice_voided`, `payment`, `credit_note`, `refund`, `write_off`, `correction` |
 | `source_ref` | varchar(191) | Provider object or local record |
 | `corrects_id` | bigint unsigned | The transaction a `correction` reverses; otherwise 0 |
 | `fingerprint` | char(64) | SHA-256 of what the transaction says; the same key with a different fingerprint is refused |
@@ -828,3 +828,18 @@ for campaigns approved, scheduled, live or paused at the upgrade: from the
 earliest transition into live the audit log still holds, and for a campaign
 live at the upgrade whose log row was pruned, the upgrade time. A campaign in
 none of those keeps no stamp, because nothing reads it once it has ended.
+
+## Invoices — schema 41 (P19)
+
+### `aggr_invoices`
+
+Installed by migration 41 and on every repair install; per site; dropped on
+uninstall and site deletion. One row per order (unique `order_id`), written
+by `Workflow\Invoices` as it issues the invoice in Stripe:
+`provider_invoice` (unique, NULL until Stripe has a draft) and
+`provider_item` record each step so an interrupted run resumes; `state` is
+`pending` until issued, then `open`, `paid`, `uncollectible` or `void`, or
+`cancelled` when its order was voided first; `attempts`, `next_attempt_at`
+and `last_error_code` (a code, never a message) drive the retries. Key
+`state_due (state, next_attempt_at)` serves the worker. See
+[P19](platform-p19-billing-domain.md#invoice--aggr_invoices).

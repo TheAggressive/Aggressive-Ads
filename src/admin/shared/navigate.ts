@@ -37,6 +37,32 @@ export function sameOriginUrl( target: string ): string | null {
 }
 
 /**
+ * Returns a Stripe-hosted page's address, or null for anything else.
+ *
+ * The one off-site destination staff screens link to on purpose: an invoice's
+ * hosted page. Only `https` on `stripe.com` or a subdomain, which the server
+ * already requires; checked again here because the value reaches the browser
+ * as DOM text, like every other address this module guards.
+ *
+ * @param target Absolute URL.
+ * @return The href, or null when it is not a Stripe page.
+ */
+export function stripePageUrl( target: string ): string | null {
+	let url: URL;
+
+	try {
+		url = new URL( target );
+	} catch {
+		return null;
+	}
+
+	const onStripe =
+		'stripe.com' === url.hostname || url.hostname.endsWith( '.stripe.com' );
+
+	return 'https:' === url.protocol && onStripe ? url.href : null;
+}
+
+/**
  * Navigates, but only to an address on this origin.
  *
  * @param target Absolute or relative URL.

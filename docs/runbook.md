@@ -543,6 +543,19 @@ the keys out of the database altogether, define `AGGR_STRIPE_SECRET_KEY` and
 it in Stripe and paste the new one; the audit log records
 `billing.stripe_keys_saved` (never the key).
 
+**Invoices.** Approving a priced campaign queues its invoice; a worker
+issues it in Stripe within a minute or two and Stripe emails it to the
+organization's owner. The campaign's *Awaiting payment* panel says where it
+is. *Not created yet* names the reason: connect Stripe or replace a refused
+key under *Settings → Billing → Stripe*, and the next retry (5 min, 30 min,
+2 h, then daily) picks it up. The audit log has `invoice.issued`,
+`invoice.issue_failed` (with the code), `invoice.not_emailed` (the link on
+the campaign still works), `invoice.voided` and `invoice.void_failed`. An
+invoice voided in error cannot be reopened from the plugin; issue a new one
+in Stripe and release the campaign. Until payments are received (the next
+slice), a paid invoice does not release its campaign by itself: check it in
+Stripe and release the campaign.
+
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
 afterwards; an order keeps the terms it was sold under.

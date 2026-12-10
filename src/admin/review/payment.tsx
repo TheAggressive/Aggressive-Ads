@@ -10,6 +10,7 @@ import type { ReactElement } from 'react';
 import { useState } from '@wordpress/element';
 import { Button, SelectControl } from '@wordpress/components';
 import { t } from '../shared/save';
+import { stripePageUrl } from '../shared/navigate';
 import type { Payment } from './types';
 
 /** Longest reason the workflow accepts (Commercial_Standing::MAX_REASON_LENGTH). */
@@ -28,6 +29,9 @@ export function PaymentHold( {
 		String( payment.durations[ 0 ]?.value ?? 1 )
 	);
 	const [ reason, setReason ] = useState( '' );
+	const invoiceUrl = payment.invoice
+		? stripePageUrl( payment.invoice.url )
+		: null;
 
 	return (
 		<section className="aggr-panel" aria-labelledby="aggr-payment">
@@ -35,6 +39,23 @@ export function PaymentHold( {
 				{ payment.held ? t( 'awaitingPayment' ) : t( 'released' ) }
 			</h2>
 			<p>{ payment.summary }</p>
+			{ payment.invoice ? (
+				<p>
+					{ payment.invoice.summary }
+					{ null === invoiceUrl ? null : (
+						<>
+							{ ' ' }
+							<a
+								href={ invoiceUrl }
+								target="_blank"
+								rel="noreferrer noopener"
+							>
+								{ t( 'viewInvoice' ) }
+							</a>
+						</>
+					) }
+				</p>
+			) : null }
 			{ payment.held ? null : (
 				<p>
 					{ t( 'releasedUntil' ).replace( '%s', payment.until ) }

@@ -65,29 +65,30 @@ final class View_Data {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository         $campaigns  Campaign persistence.
-	 * @param Placement_Repository        $placements Placement persistence.
-	 * @param Org_Repository              $orgs       Organization lookups.
-	 * @param Pending_Access_View_Data    $pending_access Pending invitations and requests, with why each is there.
-	 * @param Package_Repository          $packages   Package persistence.
-	 * @param Campaign_Editor             $editor     Shared package validation.
-	 * @param Review_Readiness            $readiness  Safe canonical review readiness.
-	 * @param Email_Change                $emails     Pending email-change lookup.
-	 * @param Reporting_Read              $reporting  Native rollup reads.
-	 * @param Campaign_Change_Manager     $changes  Running-campaign change proposals.
-	 * @param Settings                    $settings   Brand and support details.
-	 * @param Edit_Window                 $window     When editing is permitted.
-	 * @param Acting_As                   $acting     Staff acting for an advertiser.
-	 * @param Line_Item_Repository        $line_items Campaign delivery strategies.
-	 * @param Delivery_View_Data          $delivery   Dashboard delivery numbers.
-	 * @param Creative_View_Data          $creative_view Campaign creative rows.
-	 * @param Campaign_Request_Repository $requests      Advertiser requests and proposed changes.
-	 * @param Campaign_List_View_Data     $campaign_list The campaigns list and its counts.
-	 * @param Link_Checker                $links         The campaign link check.
-	 * @param Campaign_History_View_Data  $history       The campaign's own audit trail.
-	 * @param Campaign_Edit_View_Data     $edit_view     What the running-campaign edit flow renders.
-	 * @param Campaign_Action_Requests    $action_requests Pause, restart and cancel requests.
-	 * @param Commercial_Eligibility      $billing       Whether billing holds a campaign.
+	 * @param Campaign_Repository               $campaigns  Campaign persistence.
+	 * @param Placement_Repository              $placements Placement persistence.
+	 * @param Org_Repository                    $orgs       Organization lookups.
+	 * @param Pending_Access_View_Data          $pending_access Pending invitations and requests, with why each is there.
+	 * @param Package_Repository                $packages   Package persistence.
+	 * @param Campaign_Editor                   $editor     Shared package validation.
+	 * @param Review_Readiness                  $readiness  Safe canonical review readiness.
+	 * @param Email_Change                      $emails     Pending email-change lookup.
+	 * @param Reporting_Read                    $reporting  Native rollup reads.
+	 * @param Campaign_Change_Manager           $changes  Running-campaign change proposals.
+	 * @param Settings                          $settings   Brand and support details.
+	 * @param Edit_Window                       $window     When editing is permitted.
+	 * @param Acting_As                         $acting     Staff acting for an advertiser.
+	 * @param Line_Item_Repository              $line_items Campaign delivery strategies.
+	 * @param Delivery_View_Data                $delivery   Dashboard delivery numbers.
+	 * @param Creative_View_Data                $creative_view Campaign creative rows.
+	 * @param Campaign_Request_Repository       $requests      Advertiser requests and proposed changes.
+	 * @param Campaign_List_View_Data           $campaign_list The campaigns list and its counts.
+	 * @param Link_Checker                      $links         The campaign link check.
+	 * @param Campaign_History_View_Data        $history       The campaign's own audit trail.
+	 * @param Campaign_Edit_View_Data           $edit_view     What the running-campaign edit flow renders.
+	 * @param Campaign_Action_Requests          $action_requests Pause, restart and cancel requests.
+	 * @param Commercial_Eligibility            $billing       Whether billing holds a campaign.
+	 * @param \Aggressive\Ads\Workflow\Invoices $invoices    The campaign's invoice.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -112,7 +113,8 @@ final class View_Data {
 		private readonly Campaign_History_View_Data $history,
 		private readonly Campaign_Edit_View_Data $edit_view,
 		private readonly Campaign_Action_Requests $action_requests,
-		private readonly Commercial_Eligibility $billing
+		private readonly Commercial_Eligibility $billing,
+		private readonly \Aggressive\Ads\Workflow\Invoices $invoices
 	) {
 	}
 
@@ -294,6 +296,16 @@ final class View_Data {
 
 		// The advertiser sees that it waits for payment, never the basis or an override.
 		$row['awaiting_payment'] = true === ( $this->billing->hold( $campaign_id, (string) $row['status'] )['held'] ?? false );
+
+		// The invoice to pay, when there is one: its number, due date and Stripe's page.
+		$invoice    = $row['awaiting_payment'] ? $this->invoices->for_campaign( $campaign_id ) : null;
+		$row['pay'] = null !== $invoice && 'open' === $invoice['state'] && '' !== $invoice['url']
+			? array(
+				'url'    => $invoice['url'],
+				'number' => $invoice['number'],
+				'due_at' => $invoice['due_at'],
+			)
+			: null;
 
 		/*
 		 * Whether the name is still the one the wizard invented.

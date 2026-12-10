@@ -111,4 +111,36 @@ final class Commercial_Account_Repository {
 
 		return 1 === (int) $written ? $expected_revision + 1 : null;
 	}
+
+	/**
+	 * Records the organization's Stripe customer, once.
+	 *
+	 * An organization with no account row gets one on its default terms. One
+	 * that already has a customer keeps it: two workers racing to create one
+	 * both read back the first.
+	 *
+	 * @param int    $org_id   Organization.
+	 * @param string $customer Stripe customer id.
+	 * @return string The customer now recorded, or '' when the write failed.
+	 */
+	public function record_customer( int $org_id, string $customer ): string {
+		global $wpdb;
+
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-statement upsert that never replaces a recorded customer.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO %i (org_id, provider, provider_customer, created_at, updated_at) VALUES (%d, 'stripe', %s, %s, %s)
+				ON DUPLICATE KEY UPDATE provider = IF(provider_customer = '', 'stripe', provider), provider_customer = IF(provider_customer = '', VALUES(provider_customer), provider_customer)",
+				$this->table_name(),
+				$org_id,
+				$customer,
+				$now,
+				$now
+			)
+		);
+
+		return $this->find( $org_id )['provider_customer'] ?? '';
+	}
 }

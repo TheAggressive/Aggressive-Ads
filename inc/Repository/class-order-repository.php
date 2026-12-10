@@ -128,4 +128,51 @@ final class Order_Repository {
 
 		return 1 === (int) $written;
 	}
+
+	/**
+	 * An order by id, whatever its state.
+	 *
+	 * @param int $order_id Order.
+	 * @return array{id: int, org_id: int, campaign_id: int, currency: string, amount_minor: int, terms: string, net_days: int, state: string}|null
+	 */
+	public function find( int $order_id ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A worker deciding whether to invoice must see the current state.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, org_id, campaign_id, currency, amount_minor, terms, net_days, state FROM %i WHERE id = %d', $this->table_name(), $order_id ), ARRAY_A );
+
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+
+		return array(
+			'id'           => (int) $row['id'],
+			'org_id'       => (int) $row['org_id'],
+			'campaign_id'  => (int) $row['campaign_id'],
+			'currency'     => (string) $row['currency'],
+			'amount_minor' => (int) $row['amount_minor'],
+			'terms'        => (string) $row['terms'],
+			'net_days'     => (int) $row['net_days'],
+			'state'        => (string) $row['state'],
+		);
+	}
+
+	/**
+	 * Moves an order between states, guarded by the one it is leaving.
+	 *
+	 * Voiding also frees the campaign for its next order.
+	 *
+	 * @param int    $order_id Order.
+	 * @param string $from     State it must be in.
+	 * @param string $to       State it enters.
+	 * @return bool Whether this call moved it.
+	 */
+	public function transition( int $order_id, string $from, string $to ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded update; a cache has nothing to offer a write.
+		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, open_campaign_id = IF(%s = %s, NULL, open_campaign_id), updated_at = %s WHERE id = %d AND state = %s', $this->table_name(), $to, $to, self::VOID, gmdate( 'Y-m-d H:i:s' ), $order_id, $from ) );
+
+		return 1 === (int) $written;
+	}
 }

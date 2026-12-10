@@ -142,6 +142,8 @@ export type Payment = {
 	reason: string;
 	can_release: boolean;
 	durations: Array< { value: number; label: string } >;
+	/** Where the Stripe invoice has got to, and its page once issued. */
+	invoice: { summary: string; url: string } | null;
 };
 
 export type Readiness = {

@@ -19,6 +19,19 @@ namespace Aggressive\Ads\Domain;
 final class Ledger_Postings {
 
 	/**
+	 * A finalised invoice was voided before anything was paid on it: the
+	 * organization no longer owes it. The exact reverse of invoice_finalised.
+	 *
+	 * @param int    $org_id      Organization.
+	 * @param string $currency    ISO 4217 code.
+	 * @param int    $amount      Positive amount in minor units: what was finalised.
+	 * @param string $invoice_ref Provider invoice id.
+	 */
+	public static function invoice_voided( int $org_id, string $currency, int $amount, string $invoice_ref ): Ledger_Transaction {
+		return self::pair( 'invoice_voided', $org_id, $currency, $amount, $invoice_ref, Ledger_Account::BILLED, Ledger_Account::RECEIVABLE );
+	}
+
+	/**
 	 * An invoice was finalised: the organization owes it.
 	 *
 	 * @param int    $org_id      Organization.

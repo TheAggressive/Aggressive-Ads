@@ -103,9 +103,19 @@ $aggr_stage_at = match ( $aggr_status_now ) {
 	default                  => 0,
 };
 
-$aggr_status_note = ! empty( $aggr_campaign['awaiting_payment'] ) && in_array( $aggr_status_now, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED ), true )
-	? __( 'Approved, and waiting for payment before it can start. Get in touch to arrange payment.', 'aggressive-ads' )
-	: null;
+$aggr_status_waiting = ! empty( $aggr_campaign['awaiting_payment'] ) && in_array( $aggr_status_now, array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED ), true );
+$aggr_status_pay     = $aggr_status_waiting && is_array( $aggr_campaign['pay'] ?? null ) ? $aggr_campaign['pay'] : null;
+
+$aggr_status_note = match ( true ) {
+	null !== $aggr_status_pay => sprintf(
+		/* translators: 1: the invoice number. 2: the date it is due. */
+		__( 'Approved, and waiting for payment before it can start. Invoice %1$s is due %2$s; once it is paid the campaign starts on its dates.', 'aggressive-ads' ),
+		(string) $aggr_status_pay['number'],
+		(string) wp_date( 'M j', (int) $aggr_status_pay['due_at'] )
+	),
+	$aggr_status_waiting      => __( 'Approved, and waiting for payment before it can start. Get in touch to arrange payment.', 'aggressive-ads' ),
+	default                   => null,
+};
 
 $aggr_status_note ??= match ( $aggr_status_now ) {
 	Post_Statuses::SUBMITTED => __( 'The review team has your campaign. You can withdraw it to edit until a reviewer starts.', 'aggressive-ads' ),
@@ -144,6 +154,14 @@ $aggr_status_note ??= match ( $aggr_status_now ) {
 
 			<div class="aggr-status__note">
 				<p><?php echo esc_html( $aggr_status_note ); ?></p>
+				<?php if ( null !== $aggr_status_pay ) : ?>
+					<p>
+						<a class="aggr-button" href="<?php echo esc_url( (string) $aggr_status_pay['url'] ); ?>">
+							<?php esc_html_e( 'Pay the invoice', 'aggressive-ads' ); ?>
+						</a>
+						<span class="aggr-hint"><?php esc_html_e( 'Opens Stripe’s secure payment page.', 'aggressive-ads' ); ?></span>
+					</p>
+				<?php endif; ?>
 				<?php if ( true === $aggr_campaign['can_withdraw'] ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="<?php echo esc_attr( Campaign_Actions::WITHDRAW_ACTION ); ?>">

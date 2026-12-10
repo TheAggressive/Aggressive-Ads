@@ -166,6 +166,7 @@ final class Installer {
 		( new \Aggressive\Ads\Repository\Ledger_Repository() )->install_tables();
 		( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Order_Repository() )->install_table();
+		( new \Aggressive\Ads\Repository\Invoice_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->install_table();
 
 		$this->install_roles();

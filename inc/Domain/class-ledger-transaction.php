@@ -24,7 +24,7 @@ namespace Aggressive\Ads\Domain;
 final class Ledger_Transaction {
 
 	/** The kinds of fact a transaction records. */
-	public const KINDS = array( 'invoice_finalised', 'payment', 'credit_note', 'refund', 'write_off', 'correction' );
+	public const KINDS = array( 'invoice_finalised', 'invoice_voided', 'payment', 'credit_note', 'refund', 'write_off', 'correction' );
 
 	/** Longest idempotency key: the width of a utf8mb4 unique index. */
 	public const MAX_KEY_LENGTH = 191;

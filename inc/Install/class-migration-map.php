@@ -538,6 +538,11 @@ final class Migration_Map {
 				}
 			},
 
+			// Invoices issued in Stripe (P19).
+			41 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
+			},
+
 		);
 	}
 }

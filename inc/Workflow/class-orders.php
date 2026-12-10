@@ -50,13 +50,15 @@ final class Orders {
 	 * @param Commercial_Accounts $accounts  Billing terms.
 	 * @param Settings            $settings  The billing switch.
 	 * @param Audit_Repository    $audit     Audit persistence.
+	 * @param Invoices            $invoices  Issues each order's invoice.
 	 */
 	public function __construct(
 		private readonly Order_Repository $orders,
 		private readonly Campaign_Repository $campaigns,
 		private readonly Commercial_Accounts $accounts,
 		private readonly Settings $settings,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Invoices $invoices
 	) {
 	}
 
@@ -125,6 +127,7 @@ final class Orders {
 		}
 
 		$this->record( 'order.created', 'Approval recorded a sale.', $id, $org_id, $campaign_id );
+		$this->invoices->queue( $id );
 
 		return $id;
 	}
@@ -157,7 +160,16 @@ final class Orders {
 		}
 
 		if ( Order_Repository::OPEN === $order['state'] && $this->orders->void_open( $order['id'] ) ) {
+			$this->invoices->void_for_order( $order['id'] );
 			$this->record( 'order.voided', 'The campaign ended without running; its unpaid order was voided.', $order['id'], $order['org_id'], $campaign_id );
+
+			return;
+		}
+
+		// Invoiced: void it in Stripe first; an order whose invoice is still
+		// payable there stays as it is, and the failure is audited.
+		if ( Order_Repository::INVOICED === $order['state'] && $this->invoices->void_for_order( $order['id'] ) && $this->orders->transition( $order['id'], Order_Repository::INVOICED, Order_Repository::VOID ) ) {
+			$this->record( 'order.voided', 'The campaign ended without running; its invoice and order were voided.', $order['id'], $order['org_id'], $campaign_id );
 		}
 	}
 

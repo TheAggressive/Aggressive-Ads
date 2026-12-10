@@ -110,6 +110,7 @@ final class Review_Data {
 	 * @param \Aggressive\Ads\Workflow\Edit_Window       $window     Whether the campaign's status still allows edits.
 	 * @param \Aggressive\Ads\Workflow\Creative_Promoter $promoter   Whether a creative has artwork to publish.
 	 * @param Commercial_Eligibility                     $billing    Whether billing holds the campaign.
+	 * @param \Aggressive\Ads\Workflow\Invoices          $invoices   The campaign's invoice.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -129,7 +130,8 @@ final class Review_Data {
 		private readonly Approval_Readiness $readiness,
 		private readonly \Aggressive\Ads\Workflow\Edit_Window $window,
 		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter,
-		private readonly Commercial_Eligibility $billing
+		private readonly Commercial_Eligibility $billing,
+		private readonly \Aggressive\Ads\Workflow\Invoices $invoices
 	) {
 	}
 
@@ -712,7 +714,53 @@ final class Review_Data {
 			'reason'      => $hold['override_reason'],
 			'can_release' => $can_release,
 			'durations'   => $durations,
+			'invoice'     => $this->invoice( $campaign_id ),
 		);
+	}
+
+	/**
+	 * Where the campaign's invoice has got to, in a sentence, and its link.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return array{summary: string, url: string}|null
+	 */
+	private function invoice( int $campaign_id ): ?array {
+		$invoice = $this->invoices->for_campaign( $campaign_id );
+
+		if ( null === $invoice ) {
+			return null;
+		}
+
+		$summary = match ( $invoice['state'] ) {
+			/* translators: 1: Stripe's invoice number. 2: the date it is due. */
+			'open'    => sprintf( __( 'Invoice %1$s was sent and is due %2$s.', 'aggressive-ads' ), $invoice['number'], Review_Format::date( $invoice['due_at'] ) ),
+			'pending' => 0 === $invoice['attempts']
+				? __( 'The invoice is being created in Stripe.', 'aggressive-ads' )
+				/* translators: 1: why the invoice was not created. 2: when it is tried again. */
+				: sprintf( __( 'The invoice has not been created yet: %1$s. It is tried again %2$s.', 'aggressive-ads' ), self::invoice_problem( $invoice['error'] ), Review_Format::date( $invoice['next_attempt_at'], true ) ),
+			default   => '',
+		};
+
+		return '' === $summary ? null : array(
+			'summary' => $summary,
+			'url'     => 'open' === $invoice['state'] ? $invoice['url'] : '',
+		);
+	}
+
+	/**
+	 * Why an invoice could not be created, in words.
+	 *
+	 * @param string $code The stored error code.
+	 */
+	private static function invoice_problem( string $code ): string {
+		return match ( $code ) {
+			'aggr_stripe_not_connected'                         => __( 'Stripe is not connected under Settings → Billing', 'aggressive-ads' ),
+			'aggr_stripe_unauthorized', 'aggr_stripe_forbidden' => __( 'Stripe refused the secret key', 'aggressive-ads' ),
+			'aggr_stripe_unreachable', 'aggr_stripe_unavailable' => __( 'Stripe could not be reached', 'aggressive-ads' ),
+			'aggr_stripe_currency'                              => __( 'billing in this currency is not set up', 'aggressive-ads' ),
+			/* translators: %s: an error code. */
+			default                                             => sprintf( __( 'Stripe refused it (%s)', 'aggressive-ads' ), $code ),
+		};
 	}
 
 	/**
