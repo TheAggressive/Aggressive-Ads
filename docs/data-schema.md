@@ -825,8 +825,11 @@ recompute. See [P19](platform-p19-billing-domain.md#commercial-eligibility--aggr
 No table: campaign meta `_aggr_first_live_at`, stamped by the lifecycle the
 first time a campaign goes live and never rewritten. Migration 40 backfills it
 for campaigns approved, scheduled, live or paused at the upgrade: from the
-earliest transition into live the audit log still holds, and for a campaign
-live at the upgrade whose log row was pruned, the upgrade time. A campaign in
+earliest transition into live the audit log still holds, and the upgrade
+time for one the log shows entering live only in rows older than
+`created_at_ts` (which carry 0) or for a campaign live at the upgrade whose
+log row was pruned. A stamp is never 0: that would read as "never went live"
+and, being unique, could not be corrected. A campaign in
 none of those keeps no stamp, because nothing reads it once it has ended.
 
 ## Invoices — schema 41 (P19)
