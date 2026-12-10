@@ -243,3 +243,17 @@
 .aggr-settings-outcome {
 	margin: 0;
 }
+
+/*
+ * The Stripe keys sit under the billing switch, set apart from it: the
+ * switch decides whether campaigns wait for payment, the keys say where the
+ * payment goes.
+ */
+.aggr-settings-stripe {
+	padding-top: 16px;
+	border-top: 1px solid var(--aggr-border-color);
+}
+
+.wrap.aggr-admin .aggr-settings-stripe h3 {
+	margin: 0;
+}

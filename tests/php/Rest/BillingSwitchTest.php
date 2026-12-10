@@ -166,7 +166,7 @@ final class BillingSwitchTest extends WP_UnitTestCase {
 		$screen = Plugin::instance()->container()->get( Settings_Screen::class );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertSame( array( 'enabled' => false ), $this->payload( $screen )['billing'] );
+		$this->assertFalse( $this->payload( $screen )['billing']['enabled'] );
 
 		// Settings without billing: someone given the settings capability alone.
 		$manager = self::factory()->user->create( array( 'role' => 'editor' ) );

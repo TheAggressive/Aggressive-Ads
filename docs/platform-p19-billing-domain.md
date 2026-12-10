@@ -69,8 +69,8 @@ This phase does not own:
 - revenue recognition, accounting exports or general-ledger integration;
 - usage-based billing (CPM/CPC actuals) — an order bills the campaign's fixed
   price; metered billing would be a later decision;
-- per-site Stripe accounts on a multisite network (one account per network;
-  see *Multisite*); and
+- choosing a Stripe account per site for site administrators: on a multisite
+  network each site has its own keys, and only a super admin sets them; and
 - any card, bank or payment-method handling inside the plugin.
 
 **Compatibility:** billing is off until an administrator turns it on.
@@ -87,8 +87,9 @@ are grandfathered (see *Migration*).
   `Transition_Guards`), which this phase extends rather than bypasses.
 - **Currency exponents are fixed first** (see *Currency*): no amount may be
   sent to Stripe until stored zero-decimal amounts are correct.
-- A Stripe account with test-mode keys is available to CI as secrets, and the
-  production keys can be supplied as `wp-config.php` constants.
+- Stripe is simulated in automated tests (WordPress's `pre_http_request`), so
+  CI needs no Stripe account or keys. A publisher's keys are entered on the
+  Settings screen (see *Provider integration*).
 
 ## Canonical model and ownership
 
@@ -310,10 +311,23 @@ already soft-deleted in this plugin).
 
 ## Provider integration (Stripe)
 
-- **Keys** are `wp-config.php` constants: `AGGR_STRIPE_SECRET_KEY`,
-  `AGGR_STRIPE_WEBHOOK_SECRET`. They are never stored in options, shown in
-  admin, logged or exported. Test-mode and live-mode keys are distinguished by
-  prefix; a live key on a site whose Settings say *test* refuses to run.
+- **Keys** are entered under *Settings → Billing → Stripe* by someone holding
+  `aggr_manage_billing` (on a multisite network, a super admin), and are
+  write-only: no route or screen returns one, only whether it is set, where
+  from, its mode and its last four characters (`GET|POST|DELETE
+  /settings/billing/stripe`, `Workflow\Stripe_Connection`). A secret key is
+  checked with Stripe (one customer listed) before it is stored; a signing
+  secret only by shape. They are stored in the non-autoloaded
+  `aggr_stripe_credentials` option, sealed by `Storage\Secret_Box`
+  (XChaCha20-Poly1305) with a key that is not in the database:
+  `AGGR_SECRETS_KEY` from `wp-config.php` when defined, otherwise derived from
+  the site's `SECURE_AUTH` key and salt. Each value is bound to its credential
+  and site, so one copied elsewhere does not open. Rotating the salts makes
+  them unreadable; the screen says so and they are entered again.
+  `AGGR_STRIPE_SECRET_KEY` and `AGGR_STRIPE_WEBHOOK_SECRET` in `wp-config.php`
+  replace the stored values for hosts that keep secrets in the environment.
+  Keys are never logged, audited or exported. The mode is the key's own
+  (`sk_test_` / `sk_live_`) and is shown beside it.
 - **Outbound calls** (create customer, create and finalise invoice, create
   credit note, create refund, retrieve an object) go through one
   `Billing\Stripe_Client` with a timeout, an idempotency key derived from the
@@ -362,9 +376,9 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
 
 ## Screens
 
-- **Settings → Billing** (`aggr_manage_billing`): the on/off switch
-  (built), then test/live mode, the default terms for new organizations, and a
-  read-only health panel (keys present, webhook last received, reconciliation
+- **Settings → Billing** (`aggr_manage_billing`): the on/off switch and the
+  Stripe keys (built: see *Provider integration*), then the default terms for
+  new organizations, and a read-only health panel (keys present, webhook last received, reconciliation
   last run, events failed). The switch is a section of its own, not one of the
   autosaved module toggles: it asks for confirmation in both directions, saying
   what will happen, and calls `POST /settings/billing`, which goes through

@@ -36,6 +36,7 @@ import {
 import { IconChip, type IconName } from '../shared/icon';
 import { initialsOf } from '../shared/initials';
 import { Billing } from './billing';
+import type { StripeStatus } from './stripe';
 import './style.css';
 import {
 	AFTER_DRAGGING,
@@ -107,7 +108,7 @@ type Bootstrap = {
 		choices: { value: number; label: string }[];
 	};
 	roster: Person[];
-	billing: { enabled: boolean } | null;
+	billing: { enabled: boolean; stripe: StripeStatus } | null;
 	i18n: Record< string, string >;
 	restPath: string;
 };
@@ -829,6 +830,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				>
 					<Billing
 						initial={ data.billing.enabled }
+						stripe={ data.billing.stripe }
 						path={ `${ data.restPath }/billing` }
 					/>
 				</Section>
