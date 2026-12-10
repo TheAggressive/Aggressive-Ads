@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-10T02:30:44+00:00\n"
+"POT-Creation-Date: 2026-12-10T03:42:59+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7459,7 +7459,7 @@ msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer.
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
-#: inc/Workflow/class-commercial-eligibility.php:227
+#: inc/Workflow/class-commercial-eligibility.php:234
 #, fuzzy
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr "Cette campagne a été approuvée et sera diffusée aux dates prévues."
