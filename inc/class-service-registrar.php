@@ -340,7 +340,8 @@ final class Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Orders::class ),
 				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
 				$c->get( Settings::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( Campaign_Repository::class )
 			)
 		);
 

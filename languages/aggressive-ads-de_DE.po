@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-10T00:46:43+00:00\n"
+"POT-Creation-Date: 2026-12-10T02:30:44+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7513,7 +7513,7 @@ msgstr ""
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
-#: inc/Workflow/class-commercial-eligibility.php:224
+#: inc/Workflow/class-commercial-eligibility.php:227
 #, fuzzy
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
@@ -7546,6 +7546,14 @@ msgid ""
 "Choose a date within the next %1$d days and give a reason of up to %2$d "
 "characters."
 msgstr ""
+
+#: inc/Workflow/class-commercial-overrides.php:115
+#, fuzzy
+msgid ""
+"The release could not be saved, so the campaign is still held. Try again."
+msgstr ""
+"Diese Anteile konnten nicht gespeichert werden. Laden Sie die Seite neu und "
+"versuchen Sie es erneut."
 
 #: inc/Workflow/class-conversion-credential-manager.php:68
 msgid "Give this credential a short name so it can be told apart later."

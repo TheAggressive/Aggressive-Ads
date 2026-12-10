@@ -3,15 +3,20 @@
 ## Status
 
 - Phase: **P19 — Billing domain**; tracking: #263.
-- Roadmap state: `[ ]` — this document defines future work.
+- Roadmap state: `[ ]` — in progress.
 - Owner: plugin maintainers.
-- Last audited: 2026-12-07, against master `9087ecf`.
+- Last audited: 2026-12-09.
 - Authoritative environments: the CI lanes in
   [build and release](build-and-release.md); Stripe's test mode for provider
   behaviour; real MySQL for ledger and lock evidence.
 
-This defines the phase contract. It does not claim any of it is built. The
-shared boundaries it must respect are in the
+This is the phase contract. Built so far: currency exponents and the
+zero-decimal correction, the ledger, commercial accounts and orders, the
+eligibility projection with its guard, override and grandfathering, the
+billing switch, and the screens marked (built) below. Not built: Stripe
+(invoices, webhooks, payments, credits, refunds, reconciliation), so nothing is
+collected and a held campaign goes live only when an administrator releases
+it. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -68,7 +73,7 @@ This phase does not own:
   see *Multisite*); and
 - any card, bank or payment-method handling inside the plugin.
 
-**Compatibility:** billing is off until a site configures Stripe and turns it on.
+**Compatibility:** billing is off until an administrator turns it on.
 While it is off, every campaign is commercially eligible and nothing in this
 phase changes behaviour. Campaigns already approved when billing is turned on
 are grandfathered (see *Migration*).
@@ -193,7 +198,11 @@ expires by itself, and turning billing off and on restores the stored holds.
 
 Writer: `Workflow\Commercial_Eligibility`, recomputed from the order on
 approval and, in the invoice slice, on payment; `Workflow\Commercial_Overrides`
-writes only the override columns. A grandfathered row is never rewritten: the
+writes only the override columns. A write that fails fails towards held: a
+standing that cannot be saved drops the row (so a priced campaign is held as
+`unrecorded`) and audits `billing.standing_not_saved`, and an override that
+cannot be saved is refused (`500 aggr_override_not_saved`), not audited as
+given. A grandfathered row is never rewritten: the
 upsert's own SQL leaves it as it was. Rebuild path: recompute every row from
 orders and keep the override columns; the result must be identical.
 

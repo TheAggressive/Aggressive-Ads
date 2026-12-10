@@ -67,7 +67,7 @@ operations and documentation as applicable.
 |---|---:|---|
 | P17 Creative experience | #260 | Closed 2026-09-22. Four slices built. |
 | P18 Rich creative types | #262 | [Detailed contract](platform-p18-rich-creative-types.md); responsive images #374 and constrained static HTML5 #375; native video #377 is under qualification; tags #376 remain. Script/external modes retain browser/P27 gates. |
-| P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (draft for review): per-advertiser prepay/invoice terms, Stripe-hosted invoices, immutable per-currency ledger, eligibility gate on go-live. |
+| P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (in progress; Stripe not built): per-advertiser prepay/invoice terms, Stripe-hosted invoices, immutable per-currency ledger, eligibility gate on go-live. |
 | P20 Publisher workflow | #264 | Blocked on P19 for renewals/make-goods with commercial meaning. |
 | P21 Organization RBAC | #265 | Replaces the one-org-per-user invariant. |
 | P22 Public API/service accounts | #266 | Blocked on P21 authorization semantics. |

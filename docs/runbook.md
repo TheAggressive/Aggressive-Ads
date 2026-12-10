@@ -549,7 +549,14 @@ administrator: 1 to 30 days and a reason. It is audited
 (`billing.hold_overridden`) and ends by itself. A campaign whose start date has
 arrived goes live at once; one that goes live keeps serving after the release
 ends, because only going live is checked. A campaign whose end date has passed
-cannot be released.
+cannot be released. If the release cannot be saved, the screen says so and the
+campaign stays held; nothing is audited as released.
+
+**A standing that could not be saved.** `billing.standing_not_saved` on a
+campaign means a database error stopped the approval from recording whether it
+waits for payment. Its old row is dropped, so a priced campaign is held rather
+than released on stale information. Fix the database error, then release the
+campaign if it should go live.
 
 **Never paid.** A held campaign whose end date passes completes without running.
 Its order stays open; settling orders for campaigns that never ran is not

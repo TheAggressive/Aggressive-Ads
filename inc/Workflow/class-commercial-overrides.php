@@ -111,7 +111,9 @@ final class Commercial_Overrides {
 			);
 		}
 
-		$this->rows->save_override( $campaign_id, $until, get_current_user_id(), $reason );
+		if ( ! $this->rows->save_override( $campaign_id, $until, get_current_user_id(), $reason ) ) {
+			return new WP_Error( 'aggr_override_not_saved', __( 'The release could not be saved, so the campaign is still held. Try again.', 'aggressive-ads' ), array( 'status' => 500 ) );
+		}
 
 		$this->audit->insert(
 			new Audit_Event(

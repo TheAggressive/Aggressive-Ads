@@ -379,6 +379,51 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		$this->assertSame( Commercial_Standing::BASIS_AWAITING_PAYMENT, $this->rows->find( $campaign )['basis'], 'The override rewrote what the order says.' );
 	}
 
+	public function test_a_release_that_was_not_saved_says_so_and_holds(): void {
+		global $wpdb;
+
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW );
+		$this->approve( $campaign );
+
+		$table = $this->rows->table_name();
+		$fail  = static fn ( string $query ): string => str_starts_with( $query, "INSERT INTO `{$table}` (campaign_id, state, basis, override_until" ) ? 'SELECT * FROM aggr_no_such_table' : $query;
+
+		add_filter( 'query', $fail );
+		$suppressed = $wpdb->suppress_errors( true );
+		$granted    = $this->override_as( 'administrator', $campaign, time() + DAY_IN_SECONDS );
+		$wpdb->suppress_errors( $suppressed );
+		remove_filter( 'query', $fail );
+
+		$this->assertInstanceOf( WP_Error::class, $granted );
+		$this->assertSame( 'aggr_override_not_saved', $granted->get_error_code() );
+		$this->assertSame( Post_Statuses::APPROVED, $this->campaigns->status( $campaign ) );
+		$this->assertNotContains( 'billing.hold_overridden', $this->events( $campaign ), 'A release that was not saved was audited as given.' );
+	}
+
+	public function test_a_standing_that_was_not_saved_holds_rather_than_keeping_a_stale_release(): void {
+		global $wpdb;
+
+		$this->billing( true );
+		$campaign = $this->campaign( Post_Statuses::REVIEW );
+
+		// Paid for once; approved again as a new, unpaid prepay sale.
+		$this->rows->save_standing( $campaign, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_PAID );
+
+		$table = $this->rows->table_name();
+		$fail  = static fn ( string $query ): string => str_starts_with( $query, "INSERT INTO `{$table}` (campaign_id, state, basis, updated_at)" ) ? 'SELECT * FROM aggr_no_such_table' : $query;
+
+		add_filter( 'query', $fail );
+		$suppressed = $wpdb->suppress_errors( true );
+		$this->approve( $campaign );
+		$wpdb->suppress_errors( $suppressed );
+		remove_filter( 'query', $fail );
+
+		$this->assertSame( Post_Statuses::APPROVED, $this->campaigns->status( $campaign ), 'A stale paid row put an unpaid sale live.' );
+		$this->assertSame( Commercial_Standing::BASIS_UNRECORDED, $this->eligibility->standing( $campaign )['basis'] );
+		$this->assertContains( 'billing.standing_not_saved', $this->events( $campaign ) );
+	}
+
 	public function test_an_override_expires_by_itself_and_only_releases_a_held_campaign(): void {
 		$this->billing( true );
 		$campaign = $this->campaign( Post_Statuses::REVIEW, 45000, time() + WEEK_IN_SECONDS );

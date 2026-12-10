@@ -85,12 +85,13 @@ final class Commercial_Eligibility_Repository {
 	 * @param int    $campaign_id Campaign.
 	 * @param string $state       `Commercial_Standing::ELIGIBLE` or `HELD`.
 	 * @param string $basis       Why.
+	 * @return bool Whether the statement ran.
 	 */
-	public function save_standing( int $campaign_id, string $state, string $basis ): void {
+	public function save_standing( int $campaign_id, string $state, string $basis ): bool {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-statement upsert; both IFs read the row's old basis, so a grandfathered row is left exactly as it was.
-		$wpdb->query(
+		$written = $wpdb->query(
 			$wpdb->prepare(
 				'INSERT INTO %i (campaign_id, state, basis, updated_at) VALUES (%d, %s, %s, %s)
 				ON DUPLICATE KEY UPDATE state = IF(basis = %s, state, VALUES(state)), basis = IF(basis = %s, basis, VALUES(basis)), updated_at = VALUES(updated_at)',
@@ -103,6 +104,8 @@ final class Commercial_Eligibility_Repository {
 				Commercial_Standing::BASIS_GRANDFATHERED
 			)
 		);
+
+		return false !== $written;
 	}
 
 	/**
@@ -128,12 +131,13 @@ final class Commercial_Eligibility_Repository {
 	 * @param int    $until       Unix seconds.
 	 * @param int    $user_id     Who gave it.
 	 * @param string $reason      Why.
+	 * @return bool Whether the statement ran.
 	 */
-	public function save_override( int $campaign_id, int $until, int $user_id, string $reason ): void {
+	public function save_override( int $campaign_id, int $until, int $user_id, string $reason ): bool {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-statement upsert of the override columns; the stored standing is left as the order set it.
-		$wpdb->query(
+		$written = $wpdb->query(
 			$wpdb->prepare(
 				'INSERT INTO %i (campaign_id, state, basis, override_until, override_by, override_reason, updated_at) VALUES (%d, %s, %s, %s, %d, %s, %s)
 				ON DUPLICATE KEY UPDATE override_until = VALUES(override_until), override_by = VALUES(override_by), override_reason = VALUES(override_reason), updated_at = VALUES(updated_at)',
@@ -147,6 +151,8 @@ final class Commercial_Eligibility_Repository {
 				gmdate( 'Y-m-d H:i:s' )
 			)
 		);
+
+		return false !== $written;
 	}
 
 	/**

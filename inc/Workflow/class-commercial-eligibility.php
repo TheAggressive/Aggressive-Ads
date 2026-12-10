@@ -16,6 +16,7 @@ use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use WP_Error;
@@ -79,13 +80,15 @@ final class Commercial_Eligibility implements Service {
 	 * @param Order_Repository                  $order_rows Order persistence.
 	 * @param Settings                          $settings   The billing switch.
 	 * @param Audit_Repository                  $audit      Audit persistence.
+	 * @param Campaign_Repository               $campaigns  Campaign persistence.
 	 */
 	public function __construct(
 		private readonly Commercial_Eligibility_Repository $rows,
 		private readonly Orders $orders,
 		private readonly Order_Repository $order_rows,
 		private readonly Settings $settings,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Campaign_Repository $campaigns
 	) {
 	}
 
@@ -145,13 +148,13 @@ final class Commercial_Eligibility implements Service {
 		if ( null !== $order ) {
 			$standing = Commercial_Standing::of_order( $order['terms'], Order_Repository::PAID === $order['state'] );
 
-			$this->rows->save_standing( $campaign_id, $standing['state'], $standing['basis'] );
+			$this->store( $campaign_id, $standing['state'], $standing['basis'] );
 
 			return;
 		}
 
 		if ( $this->orders->billed( $campaign_id ) ) {
-			$this->rows->save_standing( $campaign_id, Commercial_Standing::HELD, Commercial_Standing::BASIS_UNRECORDED );
+			$this->store( $campaign_id, Commercial_Standing::HELD, Commercial_Standing::BASIS_UNRECORDED );
 
 			return;
 		}
@@ -297,6 +300,38 @@ final class Commercial_Eligibility implements Service {
 				event: 'billing.stale_switch_cleared',
 				object_type: 'plugin',
 				message: 'Switched off a billing flag stored before billing held campaigns for payment.'
+			)
+		);
+	}
+
+	/**
+	 * Saves a campaign's stored standing, failing towards held.
+	 *
+	 * A row left as it was could release a campaign that is now owed, so a
+	 * failed save drops it: with no row, a priced campaign is held as
+	 * unrecorded until it is recomputed or released. Either way the failure is
+	 * audited, since nothing else would show it.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param string $state       ELIGIBLE or HELD.
+	 * @param string $basis       Why.
+	 */
+	private function store( int $campaign_id, string $state, string $basis ): void {
+		if ( $this->rows->save_standing( $campaign_id, $state, $basis ) ) {
+			return;
+		}
+
+		$this->rows->forget( $campaign_id );
+
+		$this->audit->insert(
+			new Audit_Event(
+				event: 'billing.standing_not_saved',
+				outcome: Audit_Event::OUTCOME_FAILED,
+				object_type: 'campaign',
+				object_id: $campaign_id,
+				org_id: $this->campaigns->org_id( $campaign_id ),
+				message: 'A campaign\'s billing standing could not be saved; it is held until it is recomputed or released.',
+				context: array( 'basis' => $basis )
 			)
 		);
 	}
