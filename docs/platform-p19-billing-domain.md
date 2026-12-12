@@ -16,9 +16,11 @@ eligibility projection with its guard, override and grandfathering, the
 billing switch, the Stripe connection, invoices issued in Stripe, the signed
 webhook and payments (a paid invoice releases its campaign), write-offs of
 invoices Stripe marks uncollectible, daily reconciliation, billing health,
-and the screens marked (built) below. Not built: staff credits and refunds
-(and `aggr_money_movements` with them), and the advertiser's and staff
-billing lists. The shared boundaries this must respect are in the
+staff credits and refunds through Stripe credit notes with
+`aggr_money_movements`, and the screens marked (built) below. Not built: the
+advertiser's and staff billing lists (the credit and refund actions have a
+route but no screen yet), and settling a package change on a running
+campaign. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -140,12 +142,33 @@ change is guarded by the state it leaves.
 
 ### Payment, credit and refund — `aggr_money_movements`
 
-One row per provider money movement: `kind` (`payment` | `credit_note` |
-`refund`) · `invoice_id` · `provider_ref` (charge, credit note or refund id;
-unique per kind) · `currency` · `amount_minor` · `state` · `occurred_at`.
+One row per provider money movement (built, schema 43): `kind` (`payment` |
+`credit` | `refund` | `out_of_band`) · `org_id` · `invoice_id` ·
+`provider_ref` (charge, credit note or refund id; unique per kind) ·
+`provider_note` (the credit note behind a credit or refund) · `currency` ·
+`amount_minor` · `state` (`pending` | `succeeded` | `failed` | `void`) ·
+`occurred_at`.
 
-Writer: webhook processing only. Staff actions that create credits or refunds
-call Stripe and wait for the webhook; they do not write these rows directly.
+Writer: projection of what Stripe holds, never a staff request.
+`Workflow\Credit_Notes::sync()` reads an invoice's credit notes from Stripe
+and records each: its refund (posted when the refund has `succeeded`,
+reversed by a correction if it then fails) and the rest as account credit
+(posted at once, reversed if the credit note is voided); the part Stripe
+records as settled outside it (`out_of_band_amount`) is recorded and never
+posted, because no money moved through the provider. The credit note
+webhook, the refund webhook, the daily check of refunds still `pending`, and
+the staff action after Stripe answers all call it; it is idempotent, so a
+webhook racing the action records the credit note once.
+
+Credits and refunds are both credit notes on a paid invoice. **Credit** puts
+the amount on the organization's Stripe customer balance (`credit_amount`),
+which Stripe applies to the next invoice it finalises; **refund**
+(`refund_amount`) sends it back to the card. An invoice therefore keeps its
+total (`total_minor`) apart from what was left to pay (`amount_due_minor`):
+finalisation and a void post the total (Stripe gives back credit a voided
+invoice used), the payment posts what was paid, and a write-off what was left
+less any credit note made before payment. One covered in full by credit is
+paid at finalisation, is not emailed, and posts no payment.
 
 ### Ledger — `aggr_ledger_entries`
 
@@ -290,9 +313,8 @@ Approval is unchanged for a reviewer. When billing is on:
    worker moved the order to `invoiced` moves it from `open`, and the
    invoice's finalisation is posted first if it is not already (a replay
    returns the posting already there), so a payment or a void always has the
-   debit it settles. The payment is recorded in the ledger only;
-   `aggr_money_movements` arrives with refunds and credits, which need a row
-   per movement.
+   debit it settles. The payment is also recorded as a `payment` movement,
+   keyed on its charge.
 
 Eligibility is checked when a campaign goes live, not on every fill. A live
 campaign whose override expires, or whose invoice-terms invoice becomes overdue,
@@ -393,7 +415,9 @@ already soft-deleted in this plugin).
   `200` and stores nothing; a failed store answers `500` so Stripe retries. The
   Settings screen shows the endpoint URL and the events to send to it
   (`invoice.paid`, `invoice.payment_succeeded`, `invoice.voided`,
-  `invoice.marked_uncollectible`).
+  `invoice.marked_uncollectible`, and for credits and refunds
+  `credit_note.created`, `credit_note.updated`, `credit_note.voided` and
+  `charge.refund.updated`).
 - **Processing** is a worker (`aggr_process_stripe_events`, at once on receipt
   and hourly) over `received` events, oldest first, 50 per run. Stripe does not
   guarantee order, so it **retrieves the current invoice** from Stripe and
@@ -435,8 +459,8 @@ missing and foreign-tenant objects.
 | Set an organization's terms | `aggr_manage_billing` | Optimistic revision; audited; affects new orders only. |
 | See an organization's orders, invoices, balance | `aggr_manage_billing`; the organization's members (own only) | Advertisers see invoice number, amount, due date, state and the hosted link. Never the customer id, ledger rows or other organizations. |
 | Resend or reopen an invoice link | `aggr_manage_billing` | Calls Stripe; the email is Stripe's. |
-| Issue a credit note | `aggr_manage_billing` | Amount ≤ amount paid less previous credits; reason required; posts on webhook. |
-| Refund a payment | `aggr_manage_billing` | Amount ≤ refundable remainder; reason required; posts on webhook. |
+| Issue a credit note | `aggr_manage_billing` | Paid invoices only. Amount ≤ what Stripe says was paid less earlier credit notes; reason required; 30 an hour per person; posted from what Stripe then holds (built: `POST /billing/invoices/{id}/credit-notes`, `kind: credit`). |
+| Refund a payment | `aggr_manage_billing` | The same route and bound with `kind: refund`; posted when the refund has succeeded (built). |
 | Mark uncollectible | `aggr_manage_billing` | Through Stripe; posts a write-off on webhook. |
 | Override a hold | `aggr_override_commercial_hold` | Expiring, reasoned, audited. |
 | Reconcile now | `aggr_manage_billing` | Queues the reconciliation worker. |

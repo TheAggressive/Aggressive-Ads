@@ -560,6 +560,17 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Provider_Event_Repository::class )->install_table();
 			},
 
+			/*
+			 * Credits and refunds (P19): the movements table, and each
+			 * invoice's total kept apart from what is left to pay, which
+			 * account credit can now make smaller.
+			 */
+			43 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->backfill_totals();
+			},
+
 		);
 	}
 }

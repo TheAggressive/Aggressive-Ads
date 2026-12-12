@@ -531,7 +531,8 @@ rules.
 
 **Connecting Stripe.** *Settings → Billing → Stripe*, as an administrator (a
 super admin on a multisite network). Paste a secret key — or a restricted key
-with write access to customers, invoices and invoice items — and the webhook
+with write access to customers, invoices, invoice items and credit notes, and
+read access to refunds — and the webhook
 endpoint's signing secret. The key is checked with Stripe before it is saved;
 the screen then shows only its mode and last four characters. Nothing needs
 configuring. Keys are stored encrypted (libsodium, bundled with WordPress)
@@ -571,6 +572,34 @@ that could not be processed after six attempts (Stripe unreachable) audit
 dashboard once Stripe is reachable, or release the campaign. An invoice voided
 in Stripe closes its order and leaves the campaign held: approve it again to
 bill it anew, or release it.
+
+**Webhook events after an upgrade.** Each release that handles a new kind of
+Stripe event lists it under *Settings → Billing → Stripe*. Schema 43 adds
+`credit_note.created`, `credit_note.updated`, `credit_note.voided` and
+`charge.refund.updated`: add them to the endpoint in Stripe → Developers →
+Webhooks. Until then, credits and refunds made from the plugin are still
+recorded (the action reads them back from Stripe), and a refund still
+settling is picked up by the daily check; ones made in Stripe's dashboard wait
+for that check only if they are still settling.
+
+**Credits and refunds.** Only on a paid invoice, by someone holding
+`aggr_manage_billing`, with a reason, at most 30 an hour per person. Each is a
+Stripe credit note: *credit* puts the amount on the organization's Stripe
+balance, which Stripe takes off its next invoice (one it covers in full is
+paid without an email); *refund* sends it back to the card. The amount is
+bounded by what Stripe says was paid less what was already credited or
+refunded. Nothing is posted until Stripe has it: a refund still settling is
+posted when it succeeds, and reversed (`invoice.refund_failed`) if the card
+network returns it. A credit note voided in Stripe reverses its credit
+(`invoice.credit_voided`). The audit log has `invoice.credit_issued` /
+`invoice.refund_issued` with the reason, `invoice.credited` /
+`invoice.refunded` when posted, and `invoice.credit_failed` when Stripe
+refused or did not answer (nothing posted; ask again). A credit note settled
+outside Stripe (its out-of-band amount) is recorded but not posted
+(`invoice.credit_out_of_band`): the money did not move through Stripe, so
+record it by hand. Refund a payment from Stripe's dashboard through a credit
+note on its invoice, not from the payment itself: a refund with no credit note
+is not tied to an invoice and is not recorded.
 
 **Billing health.** *Tools → Site Health* (test *Advertising billing is
 connected to Stripe*) and the *Billing health* panel under *Settings → Billing

@@ -162,6 +162,7 @@ final class Uninstaller {
 		( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Order_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Invoice_Repository() )->drop_table();
+		( new \Aggressive\Ads\Repository\Money_Movement_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Provider_Event_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->drop_table();
 		( new Org_Access_Repository() )->drop_table();
