@@ -189,7 +189,8 @@ final class Service_Registrar {
 			Settings_Screen::class,
 			static fn ( Service_Container $c ): Settings_Screen => new Settings_Screen(
 				$c->get( Settings::class ),
-				$c->get( Reviewer_Access::class )
+				$c->get( Reviewer_Access::class ),
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class )
 			)
 		);
 
@@ -323,6 +324,34 @@ final class Service_Registrar {
 		$container->register(
 			\Aggressive\Ads\Repository\Commercial_Eligibility_Repository::class,
 			static fn (): \Aggressive\Ads\Repository\Commercial_Eligibility_Repository => new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Storage\Secret_Box::class,
+			static fn (): \Aggressive\Ads\Storage\Secret_Box => new \Aggressive\Ads\Storage\Secret_Box()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Billing\Stripe_Credentials::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Billing\Stripe_Credentials => new \Aggressive\Ads\Billing\Stripe_Credentials(
+				$c->get( \Aggressive\Ads\Storage\Secret_Box::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Billing\Stripe_Client::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Billing\Stripe_Client => new \Aggressive\Ads\Billing\Stripe_Client(
+				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Stripe_Connection::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Stripe_Connection => new \Aggressive\Ads\Workflow\Stripe_Connection(
+				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
+				$c->get( Audit_Repository::class )
+			)
 		);
 
 		$container->register(

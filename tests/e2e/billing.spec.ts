@@ -24,6 +24,14 @@ test.afterAll( () => {
 	);
 } );
 
+/**
+ * The billing switch's outcome line. The Stripe section below it has its own,
+ * so the switch's is the first on the screen.
+ */
+function switchOutcome( page: Page ) {
+	return page.getByRole( 'status' ).first();
+}
+
 /** The billing switch on the Settings screen. */
 function billingSwitch( page: Page ) {
 	return page.getByRole( 'checkbox', { name: 'Billing', exact: true } );
@@ -59,7 +67,7 @@ test( 'billing is switched on and off only after asking', async ( {
 	// Confirmed, it goes through and stays through a reload.
 	await billingSwitch( page ).click();
 	await turnOn.click();
-	await expect( page.getByRole( 'status' ) ).toHaveText( 'Billing is on.' );
+	await expect( switchOutcome( page ) ).toHaveText( 'Billing is on.' );
 	await expect( billingSwitch( page ) ).toBeChecked();
 	// Scoped to the screen: the notice is also spoken, through a live region.
 	await expect(
@@ -73,10 +81,41 @@ test( 'billing is switched on and off only after asking', async ( {
 
 	await billingSwitch( page ).click();
 	await page.getByRole( 'button', { name: 'Turn billing off' } ).click();
-	await expect( page.getByRole( 'status' ) ).toHaveText( 'Billing is off.' );
+	await expect( switchOutcome( page ) ).toHaveText( 'Billing is off.' );
 
 	await page.reload();
 	await expect( billingSwitch( page ) ).not.toBeChecked();
+} );
+
+test( 'the Stripe keys are write-only and a wrong key is refused on the screen', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( SETTINGS );
+
+	const section = page.locator( '.aggr-settings-stripe' );
+
+	await expect(
+		section.getByRole( 'heading', { level: 3, name: 'Stripe' } )
+	).toBeVisible();
+	await expect(
+		section.locator( 'p', { hasText: /^Secret key:/ } )
+	).toContainText( 'not set' );
+	await expectAdminA11y( page );
+
+	// A publishable key is refused by the server before Stripe is asked, and
+	// the refusal is shown beside the form rather than swallowed.
+	const field = section.getByLabel( 'New secret key' );
+
+	await expect( field ).toHaveAttribute( 'type', 'password' );
+	await field.fill( 'pk_test_51AbCdEfGhIjKlMnOpQrStUvWx' );
+	await section.getByRole( 'button', { name: 'Save keys' } ).click();
+	await expect(
+		section.getByText( /That is a publishable key/ )
+	).toBeVisible();
+	await expect(
+		section.locator( 'p', { hasText: /^Secret key:/ } )
+	).toContainText( 'not set' );
 } );
 
 test( 'an organization is given invoice terms and they are read back', async ( {

@@ -35,6 +35,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'DELETE /aggr/v1/creative-replacements/(?P<id>\d+)',
 			'DELETE /aggr/v1/creatives/(?P<id>\d+)',
 			'DELETE /aggr/v1/organizations/(?P<id>\d+)/members/(?P<user_id>\d+)',
+			'DELETE /aggr/v1/settings/billing/stripe',
 			'DELETE /aggr/v1/settings/reviewers/(?P<id>\d+)',
 			'GET /aggr/v1/campaigns',
 			'GET /aggr/v1/campaigns/(?P<campaign_id>\d+)/creative-assignments',
@@ -54,6 +55,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'GET /aggr/v1/placements/(?P<id>\d+)/decision',
 			'GET /aggr/v1/review/campaigns/(?P<id>\d+)',
 			'GET /aggr/v1/review/queue',
+			'GET /aggr/v1/settings/billing/stripe',
 			'PATCH /aggr/v1/campaigns/(?P<id>\d+)',
 			'PATCH /aggr/v1/campaigns/(?P<campaign_id>\d+)/creative-assignments/(?P<id>\d+)',
 			'PATCH /aggr/v1/campaigns/(?P<campaign_id>\d+)/line-items/(?P<id>\d+)',
@@ -91,6 +93,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/request',
 			'POST /aggr/v1/settings',
 			'POST /aggr/v1/settings/billing',
+			'POST /aggr/v1/settings/billing/stripe',
 			'POST /aggr/v1/settings/reviewers',
 		);
 	}

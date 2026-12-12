@@ -175,7 +175,8 @@ final class Rest_Service_Registrar {
 			static fn ( Service_Container $c ): Settings_Controller => new Settings_Controller(
 				$c->get( Settings::class ),
 				$c->get( Reviewer_Access::class ),
-				$c->get( \Aggressive\Ads\Workflow\Billing_Switch::class )
+				$c->get( \Aggressive\Ads\Workflow\Billing_Switch::class ),
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class )
 			)
 		);
 		$container->register(

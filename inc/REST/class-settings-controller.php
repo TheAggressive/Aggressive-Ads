@@ -15,6 +15,8 @@ use Aggressive\Ads\Core\Settings_Input;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Billing_Switch;
 use Aggressive\Ads\Workflow\Reviewer_Access;
+use Aggressive\Ads\Workflow\Stripe_Connection;
+use Aggressive\Ads\Billing\Stripe_Credentials;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -40,14 +42,16 @@ final class Settings_Controller implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Settings        $settings Settings document.
-	 * @param Reviewer_Access $access   Per-user review access.
-	 * @param Billing_Switch  $billing  The billing switch.
+	 * @param Settings          $settings Settings document.
+	 * @param Reviewer_Access   $access   Per-user review access.
+	 * @param Billing_Switch    $billing  The billing switch.
+	 * @param Stripe_Connection $stripe   The Stripe keys.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Reviewer_Access $access,
-		private readonly Billing_Switch $billing
+		private readonly Billing_Switch $billing,
+		private readonly Stripe_Connection $stripe
 	) {
 	}
 
@@ -112,6 +116,49 @@ final class Settings_Controller implements Service {
 			)
 		);
 
+		/*
+		 * The Stripe keys. Write-only: no route returns a key, only whether
+		 * one is set, its mode and its last four characters.
+		 */
+		Creative_File_Controller::register_route(
+			'/settings/billing/stripe',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'stripe_status' ),
+					'permission_callback' => array( $this, 'billing_permission' ),
+					'args'                => array(),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'save_stripe' ),
+					'permission_callback' => array( $this, 'billing_permission' ),
+					'args'                => array(
+						Stripe_Credentials::SECRET_KEY     => array(
+							'type'      => 'string',
+							'maxLength' => 256,
+						),
+						Stripe_Credentials::WEBHOOK_SECRET => array(
+							'type'      => 'string',
+							'maxLength' => 256,
+						),
+					),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'remove_stripe' ),
+					'permission_callback' => array( $this, 'billing_permission' ),
+					'args'                => array(
+						'credential' => array(
+							'type'     => 'string',
+							'enum'     => array_keys( Stripe_Credentials::CONSTANTS ),
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
 		Creative_File_Controller::register_route(
 			'/settings/reviewers/(?P<id>\d+)',
 			array(
@@ -167,6 +214,49 @@ final class Settings_Controller implements Service {
 		}
 
 		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * What may be said about the Stripe keys.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function stripe_status(): WP_REST_Response {
+		return new WP_REST_Response( $this->stripe->status(), 200 );
+	}
+
+	/**
+	 * Checks and stores Stripe keys.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function save_stripe( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$given = array();
+
+		foreach ( array_keys( Stripe_Credentials::CONSTANTS ) as $which ) {
+			$given[ $which ] = (string) $request->get_param( $which );
+		}
+
+		$result = $this->stripe->save( $given );
+
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Removes a stored Stripe key.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function remove_stripe( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = $this->stripe->remove( (string) $request->get_param( 'credential' ) );
+
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
 	}
 
 	/**

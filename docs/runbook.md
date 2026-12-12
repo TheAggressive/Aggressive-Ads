@@ -529,6 +529,22 @@ not collected by the plugin yet, so a waiting campaign goes live only when an
 administrator releases it. Read [P19](platform-p19-billing-domain.md) for the
 rules.
 
+**Connecting Stripe.** *Settings → Billing → Stripe*, as an administrator (a
+super admin on a multisite network). Paste a secret key — or a restricted key
+with write access to customers, invoices and invoice items — and the webhook
+endpoint's signing secret. The key is checked with Stripe before it is saved;
+the screen then shows only its mode and last four characters. Nothing needs
+configuring. Keys are stored encrypted (libsodium, bundled with WordPress)
+with a key derived from the security keys WordPress writes to `wp-config.php`
+when it is installed, so a copy of the database alone cannot open them. If
+those security keys are ever changed (some security plugins do this on a
+schedule), the stored Stripe keys can no longer be opened: *Settings → Billing
+→ Stripe* says so, and pasting them in again is the whole fix. Hosts that keep
+secrets in `wp-config.php` may instead define `AGGR_STRIPE_SECRET_KEY` and
+`AGGR_STRIPE_WEBHOOK_SECRET` there; this is optional. To rotate a key, roll
+it in Stripe and paste the new one; the audit log records
+`billing.stripe_keys_saved` (never the key).
+
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
 afterwards; an order keeps the terms it was sold under.
