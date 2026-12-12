@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Integration;
 
+use Aggressive\Ads\Admin\Billing_Screen;
 use Aggressive\Ads\Admin\Conversions_Screen;
 use Aggressive\Ads\Admin\Forecast_Screen;
 use Aggressive\Ads\Admin\Menu;
@@ -18,6 +19,8 @@ use Aggressive\Ads\Admin\Placement_Screen;
 use Aggressive\Ads\Admin\Reports_Screen;
 use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Admin\Settings_Screen;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Plugin;
 use WP_UnitTestCase;
 
@@ -45,6 +48,12 @@ final class MenuOrderTest extends WP_UnitTestCase {
 		$_parent_pages     = array();
 
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		// Billing is listed only while it is on (or left invoices behind).
+		$settings = Settings_Schema::merge( get_option( Settings::OPTION, null ) );
+
+		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		update_option( Settings::OPTION, $settings );
 
 		$container = Plugin::instance()->container();
 		$shell     = $container->get( Menu::class );
@@ -75,6 +84,7 @@ final class MenuOrderTest extends WP_UnitTestCase {
 			Forecast_Screen::class,
 			Organization_Screen::class,
 			Conversions_Screen::class,
+			Billing_Screen::class,
 			Placement_Screen::class,
 		);
 	}

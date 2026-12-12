@@ -16,6 +16,13 @@ export type StaffScreen = { name: string; url: string };
  * @param page Signed-in admin page.
  */
 export async function staffScreens( page: Page ): Promise< StaffScreen[] > {
+	// Billing is in the sidebar while billing is on or invoices remain. A
+	// paid invoice keeps it there, so it is swept like every other screen.
+	expect(
+		wpPluginFile( 'tests/e2e/seed-paid-invoice.php' ).trim(),
+		'The Billing screen fixture was not seeded.'
+	).not.toBe( '0' );
+
 	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
 
 	const links = page.locator( '#toplevel_page_aggr .wp-submenu a' );
@@ -34,7 +41,7 @@ export async function staffScreens( page: Page ): Promise< StaffScreen[] > {
 	}
 
 	expect( screens, 'The Advertising submenu did not render.' ).toHaveLength(
-		8
+		9
 	);
 
 	const campaignId = wpPluginFile(
