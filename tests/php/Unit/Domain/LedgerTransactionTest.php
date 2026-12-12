@@ -47,6 +47,7 @@ final class LedgerTransactionTest extends TestCase {
 	public function test_every_posting_balances_and_moves_what_it_says(): void {
 		$cases = array(
 			'invoice_finalised' => array( Ledger_Postings::invoice_finalised( 7, 'USD', 45000, 'in_1' ), Ledger_Account::RECEIVABLE, Ledger_Account::BILLED ),
+			'invoice_voided'    => array( Ledger_Postings::invoice_voided( 7, 'USD', 45000, 'in_1' ), Ledger_Account::BILLED, Ledger_Account::RECEIVABLE ),
 			'payment'           => array( Ledger_Postings::payment( 7, 'USD', 45000, 'ch_1' ), Ledger_Account::CASH_PROVIDER, Ledger_Account::RECEIVABLE ),
 			'credit_note'       => array( Ledger_Postings::credit_note( 7, 'USD', 5000, 'cn_1' ), Ledger_Account::CREDITS_ISSUED, Ledger_Account::RECEIVABLE ),
 			'refund'            => array( Ledger_Postings::refund( 7, 'USD', 5000, 're_1' ), Ledger_Account::REFUNDS_PAID, Ledger_Account::CASH_PROVIDER ),

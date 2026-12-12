@@ -65,6 +65,12 @@ const UNGATED_HREFS = new Set( [
 
 const HREF_SINK = /href=\{\s*([^}]+?)\s*\}/g;
 
+/*
+ * The functions in GATEWAY whose result an href may use: same-origin, or a
+ * Stripe-hosted page (an invoice), each of which refuses every other scheme.
+ */
+const GATES = /\b(?:sameOriginUrl|stripePageUrl)\s*\(/;
+
 /**
  * Whether an href expression is the return value of sameOriginUrl().
  *
@@ -75,7 +81,7 @@ const HREF_SINK = /href=\{\s*([^}]+?)\s*\}/g;
 function hrefGatedBySameOrigin( source, expr ) {
 	const trimmed = expr.trim();
 
-	if ( /\bsameOriginUrl\s*\(/.test( trimmed ) ) {
+	if ( GATES.test( trimmed ) ) {
 		return true;
 	}
 
@@ -88,7 +94,7 @@ function hrefGatedBySameOrigin( source, expr ) {
 	);
 	const found = declaration.exec( source );
 
-	return null !== found && /\bsameOriginUrl\s*\(/.test( found[ 1 ] );
+	return null !== found && GATES.test( found[ 1 ] );
 }
 
 /** Fixtures describe what a component produced; they are not shipped markup. */

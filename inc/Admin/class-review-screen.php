@@ -374,6 +374,7 @@ final class Review_Screen implements Service {
 			'release'                  => __( 'Release', 'aggressive-ads' ),
 			'changeRelease'            => __( 'Change the release', 'aggressive-ads' ),
 			'releaseSaved'             => __( 'Released.', 'aggressive-ads' ),
+			'viewInvoice'              => __( 'Open the invoice on Stripe (new tab)', 'aggressive-ads' ),
 			/* translators: %s: the requested action, already translated. */
 			'requested'                => __( 'Requested: %s', 'aggressive-ads' ),
 			'requestHint'              => __( 'Use the review actions below to carry this out. The request clears itself once the campaign moves, or you can decline it with an explanation.', 'aggressive-ads' ),

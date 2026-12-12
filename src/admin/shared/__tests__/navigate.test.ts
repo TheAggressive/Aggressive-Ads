@@ -1,4 +1,4 @@
-import { sameOriginUrl } from '../navigate';
+import { sameOriginUrl, stripePageUrl } from '../navigate';
 
 /**
  * The origin is read from jsdom rather than hardcoded, so these assert the
@@ -35,5 +35,26 @@ describe( 'sameOriginUrl', () => {
 
 	it( 'refuses a protocol-relative URL, which resolves off-origin', () => {
 		expect( sameOriginUrl( '//evil.test/steal' ) ).toBeNull();
+	} );
+} );
+
+describe( 'stripePageUrl', () => {
+	it( 'accepts an invoice page on Stripe', () => {
+		expect(
+			stripePageUrl( 'https://invoice.stripe.com/i/acct_1/test_x' )
+		).toBe( 'https://invoice.stripe.com/i/acct_1/test_x' );
+	} );
+
+	it( 'refuses another host that merely contains stripe.com', () => {
+		expect(
+			stripePageUrl( 'https://stripe.com.attacker.example/pay' )
+		).toBeNull();
+		expect( stripePageUrl( 'https://notstripe.com/pay' ) ).toBeNull();
+	} );
+
+	it( 'refuses plain http and scripts', () => {
+		expect( stripePageUrl( 'http://invoice.stripe.com/i/x' ) ).toBeNull();
+		expect( stripePageUrl( 'javascript:alert(1)' ) ).toBeNull();
+		expect( stripePageUrl( '' ) ).toBeNull();
 	} );
 } );
