@@ -57,7 +57,7 @@ final class Stripe_Connection {
 	 * What the screen may show: per credential whether it is set, where from,
 	 * its mode and last four characters; never the key.
 	 *
-	 * @return array{secret_key: array{set: bool, source: string, readable: bool, mode: string, last4: string}, webhook_secret: array{set: bool, source: string, readable: bool, mode: string, last4: string}, encryption: string, may_change: bool}
+	 * @return array{secret_key: array{set: bool, source: string, readable: bool, mode: string, last4: string}, webhook_secret: array{set: bool, source: string, readable: bool, mode: string, last4: string}, encryption: string, may_change: bool, webhook_url: string, webhook_events: list<string>}
 	 */
 	public function status(): array {
 		return array(
@@ -65,6 +65,9 @@ final class Stripe_Connection {
 			Stripe_Credentials::WEBHOOK_SECRET => $this->credentials->status( Stripe_Credentials::WEBHOOK_SECRET ),
 			'encryption'                       => Secret_Box::key_source(),
 			'may_change'                       => self::may_change(),
+			// What to enter in Stripe → Developers → Webhooks for this site.
+			'webhook_url'                      => rest_url( 'aggr/v1/billing/stripe/events' ),
+			'webhook_events'                   => Stripe_Events::HANDLED,
 		);
 	}
 

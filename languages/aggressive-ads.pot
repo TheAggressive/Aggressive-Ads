@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T03:34:24+00:00\n"
+"POT-Creation-Date: 2026-12-12T03:40:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -2844,7 +2844,7 @@ msgid "Settings"
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:187
-#: inc/Admin/class-settings-screen.php:402
+#: inc/Admin/class-settings-screen.php:404
 msgid "Advertising settings"
 msgstr ""
 
@@ -3072,7 +3072,7 @@ msgid "Off. Approving a campaign records no order, and every approved campaign g
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:359
-msgid "Payments are not collected yet. Until they are, a campaign waiting for payment goes live only if an administrator releases it."
+msgid "Payments are not collected until both Stripe keys below are set. Until then, a campaign waiting for payment goes live only if an administrator releases it."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:360
@@ -3174,14 +3174,22 @@ msgid "Removed."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:387
-msgid "Only a network administrator can change the Stripe keys."
+msgid "Webhook endpoint to add in Stripe for this site:"
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:388
+msgid "Events to send to it:"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:389
+msgid "Only a network administrator can change the Stripe keys."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:390
 msgid "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be stored securely. Fix or remove it."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:409
+#: inc/Admin/class-settings-screen.php:411
 msgid "Advertising settings need JavaScript enabled."
 msgstr ""
 
@@ -5975,6 +5983,14 @@ msgstr ""
 msgid "No user was found with that name or email address."
 msgstr ""
 
+#: inc/REST/class-stripe-events-controller.php:63
+msgid "Stripe events are not accepted on this site."
+msgstr ""
+
+#: inc/REST/class-stripe-events-controller.php:81
+msgid "The Stripe event was not accepted."
+msgstr ""
+
 #: inc/Security/class-delivery-health.php:53
 msgid "Advertising delivery has its production dependencies"
 msgstr ""
@@ -7146,41 +7162,41 @@ msgstr ""
 msgid "Report delivery every five minutes"
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:79
-#: inc/Workflow/class-stripe-connection.php:141
+#: inc/Workflow/class-stripe-connection.php:82
+#: inc/Workflow/class-stripe-connection.php:144
 msgid "You do not have permission to change the Stripe keys."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:88
+#: inc/Workflow/class-stripe-connection.php:91
 msgid "Enter a secret key, a signing secret, or both."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:93
-#: inc/Workflow/class-stripe-connection.php:149
+#: inc/Workflow/class-stripe-connection.php:96
+#: inc/Workflow/class-stripe-connection.php:152
 msgid "This key is set in wp-config.php, so it is changed there, not here."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:104
+#: inc/Workflow/class-stripe-connection.php:107
 msgid "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so nothing can be stored securely. Fix or remove it, then try again."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:117
+#: inc/Workflow/class-stripe-connection.php:120
 msgid "The Stripe keys could not be saved. Try again."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:165
+#: inc/Workflow/class-stripe-connection.php:168
 msgid "That is a publishable key (pk_…). Enter the secret key (sk_…) or a restricted key (rk_…)."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:166
+#: inc/Workflow/class-stripe-connection.php:169
 msgid "That is not a Stripe secret key. It starts with sk_test_, sk_live_, rk_test_ or rk_live_."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:167
+#: inc/Workflow/class-stripe-connection.php:170
 msgid "That is not a webhook signing secret. It starts with whsec_."
 msgstr ""
 
-#: inc/Workflow/class-stripe-connection.php:168
+#: inc/Workflow/class-stripe-connection.php:171
 msgid "Unknown Stripe credential."
 msgstr ""
 

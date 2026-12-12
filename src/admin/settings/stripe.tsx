@@ -32,6 +32,8 @@ export type StripeStatus = {
 	webhook_secret: Credential;
 	encryption: 'constant' | 'salts' | 'invalid';
 	may_change: boolean;
+	webhook_url: string;
+	webhook_events: string[];
 };
 
 type Which = 'secret_key' | 'webhook_secret';
@@ -145,6 +147,13 @@ export function Stripe( {
 
 			{ row( 'secret_key', t( 'stripeSecretKey' ) ) }
 			{ row( 'webhook_secret', t( 'stripeSigningSecret' ) ) }
+
+			<p className="aggr-hint">
+				{ t( 'stripeEndpoint' ) } <code>{ status.webhook_url }</code>
+				<br />
+				{ t( 'stripeEvents' ) }{ ' ' }
+				<code>{ status.webhook_events.join( ', ' ) }</code>
+			</p>
 
 			{ error ? (
 				<Notice status="error" isDismissible={ false }>

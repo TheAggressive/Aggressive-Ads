@@ -13,10 +13,11 @@
 This is the phase contract. Built so far: currency exponents and the
 zero-decimal correction, the ledger, commercial accounts and orders, the
 eligibility projection with its guard, override and grandfathering, the
-billing switch, the Stripe connection, invoices issued in Stripe, and the
-screens marked (built) below. Not built: webhooks, payments, credits, refunds
-and reconciliation, so a paid invoice is not yet seen by the plugin and a held
-campaign goes live only when an administrator releases it. The shared boundaries this must respect are in the
+billing switch, the Stripe connection, invoices issued in Stripe, the signed
+webhook and payments (a paid invoice releases its campaign), and the screens
+marked (built) below. Not built: credits, refunds, write-offs,
+reconciliation, the health panel, and the advertiser's and staff billing
+lists. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -282,7 +283,15 @@ Approval is unchanged for a reviewer. When billing is on:
    shown only when it is `https` on `stripe.com`.
 4. The payment webhook makes the campaign eligible and settles it: if its start
    date has arrived it goes live then, through `apply_system()`, without waiting
-   for the hourly sweep.
+   for the hourly sweep (built). The invoice and order become `paid` and the
+   payment is posted (`payment`, keyed on the Stripe invoice, so two events
+   about one payment post once). A payment that lands before the issuing
+   worker moved the order to `invoiced` moves it from `open`, and the
+   invoice's finalisation is posted first if it is not already (a replay
+   returns the posting already there), so a payment or a void always has the
+   debit it settles. The payment is recorded in the ledger only;
+   `aggr_money_movements` arrives with refunds and credits, which need a row
+   per movement.
 
 Eligibility is checked when a campaign goes live, not on every fill. A live
 campaign whose override expires, or whose invoice-terms invoice becomes overdue,
@@ -373,16 +382,31 @@ already soft-deleted in this plugin).
   `Billing\Stripe_Client` with a timeout, an idempotency key derived from the
   local record, and no retries inside a request. Only workers and staff actions
   call it.
-- **Webhook route:** `POST /aggr/v1/billing/stripe/events`, public by design and
-  listed in the authorization-surface inventory. It verifies `Stripe-Signature`
-  (HMAC-SHA256, five-minute tolerance), caps the body at 256 KiB, stores the
-  event and answers `200` before any processing. A duplicate event id answers
-  `200` and stores nothing.
-- **Processing** is a worker over `received` events, oldest first, bounded per
-  run. Stripe does not guarantee order, so a worker **retrieves the current
-  object** from Stripe before projecting it, and applies a state only if it is
-  newer than the local `provider_updated_at`. Events for objects the plugin did
-  not create are marked `ignored`.
+- **Webhook route:** `POST /aggr/v1/billing/stripe/events` (built), public by
+  design, listed in the authorization-surface inventory, and absent (`404`)
+  until a signing secret is set. `Domain\Stripe_Signature` verifies
+  `Stripe-Signature` (HMAC-SHA256 of `t.body`, any `v1` while a secret is
+  rolled, constant-time, five-minute tolerance); the body is capped at 256 KiB
+  (`413`). The event is stored in `aggr_provider_events` with its payload
+  sealed and answered `200` before any processing; a duplicate event id answers
+  `200` and stores nothing; a failed store answers `500` so Stripe retries. The
+  Settings screen shows the endpoint URL and the events to send to it
+  (`invoice.paid`, `invoice.payment_succeeded`, `invoice.voided`,
+  `invoice.marked_uncollectible`).
+- **Processing** is a worker (`aggr_process_stripe_events`, at once on receipt
+  and hourly) over `received` events, oldest first, 50 per run. Stripe does not
+  guarantee order, so it **retrieves the current invoice** from Stripe and
+  projects that; an invoice only moves forward (open → paid, void or
+  uncollectible; uncollectible → paid or void), so a late event cannot undo a
+  newer state. Events of other types, for invoices this site did not issue, or
+  whose invoice carries another site's `aggr_site` (a copy of the database
+  elsewhere) are `ignored`. An event for an invoice the issuing worker has not
+  yet recorded as issued is retried rather than settled, so the payment is not
+  lost. Stripe unreachable: retried after 5 min, 30 min, 2 h, then daily, and
+  after six attempts `failed` with `billing.stripe_event_failed` audited.
+  Payloads are emptied after 90 days; the rows are kept. An invoice marked
+  uncollectible is recorded as such; its write-off posting arrives with the
+  write-off action.
 - **Reconciliation** runs daily: every invoice not `paid` or `void` is
   retrieved and projected; a difference between Stripe and the local projection
   is corrected through the same projection code and audited.
@@ -502,8 +526,11 @@ page, linked.
   after 90 days; ledger and invoice rows are kept (financial records).
 - **Secrets and logs:** keys only as constants; audit and logs carry local ids
   and Stripe object ids, never payloads, emails or amounts in error messages.
-- **Resource exhaustion:** webhook body cap, per-IP rate limit on the event
-  route, bounded worker batches.
+- **Resource exhaustion:** webhook body cap, signature checked before any
+  write, bounded worker batches. Not rate-limited per address: an unsigned
+  request costs one HMAC and stores nothing, and Stripe delivers from a small
+  set of addresses, so a per-address bucket would throttle the real
+  deliveries first.
 
 ## Failure, recovery and rollback
 

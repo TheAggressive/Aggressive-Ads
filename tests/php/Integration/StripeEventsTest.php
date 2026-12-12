@@ -1,0 +1,445 @@
+<?php
+/**
+ * Stripe's webhook: stored on arrival, projected by a worker.
+ *
+ * @package Aggressive\Ads
+ */
+
+declare(strict_types=1);
+
+namespace Aggressive\Ads\Tests\Integration;
+
+use Aggressive\Ads\Billing\Stripe_Credentials;
+use Aggressive\Ads\Core\Post_Statuses;
+use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Ledger_Account;
+use Aggressive\Ads\Domain\Settings_Schema;
+use Aggressive\Ads\Domain\Stripe_Signature;
+use Aggressive\Ads\Install\Installer;
+use Aggressive\Ads\Plugin;
+use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Commercial_Account_Repository;
+use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
+use Aggressive\Ads\Repository\Invoice_Repository;
+use Aggressive\Ads\Repository\Ledger_Repository;
+use Aggressive\Ads\Repository\Order_Repository;
+use Aggressive\Ads\Repository\Org_Repository;
+use Aggressive\Ads\Repository\Provider_Event_Repository;
+use Aggressive\Ads\Security\Roles;
+use Aggressive\Ads\Workflow\Commercial_Eligibility;
+use Aggressive\Ads\Workflow\Invoices;
+use Aggressive\Ads\Workflow\Stripe_Events;
+use WP_REST_Request;
+use WP_UnitTestCase;
+
+/**
+ * Valid, wrong secret, stale, replayed, oversized, unknown object, another
+ * site's object, out of order, before the invoice was recorded as issued, and
+ * Stripe unreachable while processing. Paid releases the campaign.
+ */
+final class StripeEventsTest extends WP_UnitTestCase {
+
+	use \Aggressive\Ads\Tests\Simulated_Stripe;
+
+	private const SIGNING = 'whsec_AbCdEfGhIjKlMnOpQrStUvWx9876';
+
+	/**
+	 * Organization.
+	 *
+	 * @var int
+	 */
+	private int $org_id;
+
+	/**
+	 * Events delivered so far, to number the next.
+	 *
+	 * @var int
+	 */
+	private int $delivered = 0;
+
+	/** Tables, billing on, Stripe connected with a signing secret, an organization. */
+	public function set_up(): void {
+		parent::set_up();
+
+		( new Installer( new Audit_Repository(), new Roles() ) )->install_roles();
+
+		$container = Plugin::instance()->container();
+		( new Commercial_Account_Repository() )->install_table();
+		$container->get( Order_Repository::class )->install_table();
+		$container->get( Commercial_Eligibility_Repository::class )->install_table();
+		$container->get( Invoice_Repository::class )->install_table();
+		$container->get( Provider_Event_Repository::class )->install_table();
+		$container->get( Ledger_Repository::class )->install_tables();
+
+		$settings = Settings_Schema::merge( get_option( Settings::OPTION, null ) );
+
+		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		update_option( Settings::OPTION, $settings );
+
+		$credentials = $container->get( Stripe_Credentials::class );
+		$credentials->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+
+		$this->org_id = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::ORGANIZATION,
+				'post_status' => 'publish',
+				'post_title'  => 'Apex Analytics',
+			)
+		);
+		update_post_meta( $this->org_id, Org_Repository::META_OWNER_USER, self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) ) );
+
+		add_filter( 'pre_http_request', array( $this, 'stripe' ), 10, 3 );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		do_action( 'rest_api_init', rest_get_server() );
+	}
+
+	/** Stripe, billing and keys gone. */
+	public function tear_down(): void {
+		remove_filter( 'pre_http_request', array( $this, 'stripe' ), 10 );
+		delete_option( Settings::OPTION );
+		delete_option( Stripe_Credentials::OPTION );
+		wp_clear_scheduled_hook( Invoices::HOOK );
+		wp_clear_scheduled_hook( Stripe_Events::HOOK );
+		wp_set_current_user( 0 );
+
+		parent::tear_down();
+	}
+
+	/**
+	 * A campaign whose start has arrived, approved and held, with its invoice
+	 * issued in Stripe.
+	 *
+	 * @return array{campaign: int, invoice: string}
+	 */
+	private function invoiced(): array {
+		$campaign = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::CAMPAIGN,
+				'post_status' => Post_Statuses::APPROVED,
+				'post_title'  => 'Spring sale',
+			)
+		);
+
+		update_post_meta( $campaign, Campaign_Repository::META_ORG_ID, $this->org_id );
+		update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 45000 );
+		update_post_meta( $campaign, Campaign_Repository::META_CURRENCY, 'USD' );
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, time() - HOUR_IN_SECONDS );
+		update_post_meta( $campaign, Campaign_Repository::META_END_TS, time() + WEEK_IN_SECONDS );
+
+		Plugin::instance()->container()->get( Commercial_Eligibility::class )->on_transition( $campaign, Post_Statuses::REVIEW, Post_Statuses::APPROVED );
+		Plugin::instance()->container()->get( Invoices::class )->run();
+
+		$order = Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $campaign );
+
+		return array(
+			'campaign' => $campaign,
+			'invoice'  => (string) Plugin::instance()->container()->get( Invoice_Repository::class )->for_order( $order['id'] )['provider_invoice'],
+		);
+	}
+
+	/**
+	 * Delivers an event to the endpoint as Stripe would.
+	 *
+	 * @param string   $type    Event type.
+	 * @param string   $invoice Invoice id.
+	 * @param int|null $signed  When it was signed; now when null.
+	 * @param string   $secret  Signing secret.
+	 * @param string   $id      Event id; a new one when empty.
+	 * @return \WP_REST_Response
+	 */
+	private function deliver( string $type, string $invoice, ?int $signed = null, string $secret = self::SIGNING, string $id = '' ): \WP_REST_Response {
+		$payload = (string) wp_json_encode(
+			array(
+				'id'   => '' === $id ? 'evt_' . ( ++$this->delivered ) : $id,
+				'type' => $type,
+				'data' => array( 'object' => array( 'id' => $invoice ) ),
+			)
+		);
+
+		wp_set_current_user( 0 );
+
+		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/stripe/events' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_header( 'stripe-signature', Stripe_Signature::header( $payload, $secret, $signed ?? time() ) );
+		$request->set_body( $payload );
+
+		return rest_do_request( $request );
+	}
+
+	/** Runs the event worker. */
+	private function process(): void {
+		Plugin::instance()->container()->get( Stripe_Events::class )->run();
+	}
+
+	/**
+	 * Stored events' states.
+	 *
+	 * @return array<int, string>
+	 */
+	private function event_states(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the inbox.
+		return $wpdb->get_col( $wpdb->prepare( 'SELECT state FROM %i ORDER BY id', Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name() ) );
+	}
+
+	/**
+	 * A ledger balance in USD.
+	 *
+	 * @param string $account Ledger account.
+	 */
+	private function balance( string $account ): int {
+		return Plugin::instance()->container()->get( Ledger_Repository::class )->balance( $this->org_id, 'USD', $account );
+	}
+
+	public function test_the_table_has_its_definition_and_a_migration(): void {
+		global $wpdb;
+
+		$table = Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion.
+		$live    = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
+		$columns = \Aggressive\Ads\Install\Billing_Schema::events_columns();
+
+		sort( $live );
+		sort( $columns );
+		$this->assertSame( $columns, $live );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion; the unique key is what makes a redelivery store nothing.
+		$keys = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ), ARRAY_A );
+		$this->assertSame( \Aggressive\Ads\Install\Billing_Schema::events_index_names(), array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
+		$this->assertArrayHasKey( 42, \Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() ) );
+	}
+
+	public function test_a_paid_invoice_releases_its_campaign_and_is_posted(): void {
+		$sold = $this->invoiced();
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ), 'The campaign went live before it was paid.' );
+
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$answer = $this->deliver( 'invoice.paid', $sold['invoice'] );
+
+		// Answered before anything is processed.
+		$this->assertSame( 200, $answer->get_status() );
+		$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states() );
+		$this->assertNotFalse( wp_next_scheduled( Stripe_Events::HOOK ) );
+
+		$this->process();
+
+		$this->assertSame( array( Provider_Event_Repository::PROCESSED ), $this->event_states() );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ), 'A paid campaign whose start has arrived did not go live.' );
+		$this->assertSame( Order_Repository::PAID, Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $sold['campaign'] )['state'] );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'Paid, and still owed in the ledger.' );
+		$this->assertCount( 1, $this->sent_to( 'GET', 'invoices/' . $sold['invoice'] ), 'The event was trusted instead of the invoice.' );
+
+		// The payload is kept sealed.
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the inbox.
+		$payload = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT payload FROM %i', Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name() ) );
+		$this->assertStringNotContainsString( 'invoice.paid', $payload );
+	}
+
+	public function test_an_unsigned_stale_or_oversized_request_stores_nothing(): void {
+		$sold = $this->invoiced();
+
+		$this->assertSame( 400, $this->deliver( 'invoice.paid', $sold['invoice'], null, 'whsec_someone_else_entirely' )->get_status() );
+		$this->assertSame( 400, $this->deliver( 'invoice.paid', $sold['invoice'], time() - Stripe_Signature::TOLERANCE - 60 )->get_status(), 'A replayed request was accepted.' );
+
+		$huge    = str_repeat( 'x', Stripe_Events::MAX_BODY + 1 );
+		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/stripe/events' );
+		$request->set_header( 'stripe-signature', Stripe_Signature::header( $huge, self::SIGNING, time() ) );
+		$request->set_body( $huge );
+		$this->assertSame( 413, rest_do_request( $request )->get_status() );
+
+		$this->assertSame( array(), $this->event_states() );
+
+		// Without a signing secret the endpoint is not there at all.
+		Plugin::instance()->container()->get( Stripe_Credentials::class )->forget( Stripe_Credentials::WEBHOOK_SECRET );
+		$this->assertSame( 404, $this->deliver( 'invoice.paid', $sold['invoice'] )->get_status() );
+	}
+
+	public function test_a_redelivered_event_is_stored_and_posted_once(): void {
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+
+		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, self::SIGNING, 'evt_same' )->get_status() );
+		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, self::SIGNING, 'evt_same' )->get_status() );
+		$this->assertCount( 1, $this->event_states() );
+
+		// And two different events about one payment still post it once.
+		$this->deliver( 'invoice.payment_succeeded', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+	}
+
+	public function test_the_invoice_as_it_is_now_decides_not_the_event(): void {
+		$sold = $this->invoiced();
+
+		// A stale "voided" arrives after the invoice was in fact paid.
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.voided', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+	}
+
+	public function test_an_invoice_voided_in_stripe_closes_its_order_and_reverses_the_posting(): void {
+		$sold = $this->invoiced();
+		$this->assertSame( 45000, $this->balance( Ledger_Account::RECEIVABLE ) );
+
+		$this->set( $sold['invoice'], array( 'status' => 'void' ) );
+		$this->deliver( 'invoice.voided', $sold['invoice'] );
+		$this->process();
+
+		$this->assertNull( Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $sold['campaign'] ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ) );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ), 'A voided invoice released its campaign.' );
+	}
+
+	public function test_another_sites_or_unknown_objects_and_other_types_are_ignored(): void {
+		$sold = $this->invoiced();
+
+		$this->deliver( 'invoice.paid', 'in_not_ours' );
+		$this->deliver( 'customer.updated', 'cus_1' );
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+				'metadata'    => array( 'aggr_site' => 'elsewhere' ),
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( array_fill( 0, 3, Provider_Event_Repository::IGNORED ), $this->event_states() );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ), 'Another site\'s payment released this campaign.' );
+	}
+
+	public function test_a_payment_that_arrives_before_the_invoice_was_recorded_as_issued_is_kept(): void {
+		global $wpdb;
+
+		$sold     = $this->invoiced();
+		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
+		$local    = $invoices->id_for_provider( $sold['invoice'] );
+
+		// The issuing worker's answer was lost: Stripe has it, the row does not.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Rewinding the row to before it was recorded as issued.
+		$wpdb->update( $invoices->table_name(), array( 'state' => Invoice_Repository::PENDING ), array( 'id' => $local ) );
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+		$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states(), 'The payment was settled before the invoice it pays was recorded.' );
+
+		// The worker catches up, the event is retried, the payment lands.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bringing the retry due.
+		$wpdb->update( $invoices->table_name(), array( 'state' => Invoice_Repository::OPEN ), array( 'id' => $local ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bringing the retry due.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET next_attempt_at = %s', Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name(), gmdate( 'Y-m-d H:i:s', time() - 1 ) ) );
+		$this->process();
+
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+	}
+
+	public function test_stripe_unreachable_while_processing_retries_then_gives_up_loudly(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->failing = array( 'invoices/' . $sold['invoice'] => 503 );
+
+		$table = Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name();
+
+		for ( $attempt = 1; $attempt <= Stripe_Events::MAX_ATTEMPTS; $attempt++ ) {
+			$this->process();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bringing the retry due.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET next_attempt_at = %s', $table, gmdate( 'Y-m-d H:i:s', time() - 1 ) ) );
+		}
+
+		$this->assertSame( array( Provider_Event_Repository::FAILED ), $this->event_states() );
+		$this->assertContains( 'billing.stripe_event_failed', $wpdb->get_col( $wpdb->prepare( 'SELECT event FROM %i WHERE object_type = %s', ( new Audit_Repository() )->table_name(), 'plugin' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion.
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ) );
+	}
+
+	public function test_old_payloads_are_emptied_and_the_rows_kept(): void {
+		global $wpdb;
+
+		$this->invoiced();
+		$this->deliver( 'customer.updated', 'cus_1' );
+		$this->process();
+
+		$table = Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ageing the row.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET received_at = %s', $table, gmdate( 'Y-m-d H:i:s', time() - ( Stripe_Events::PAYLOAD_DAYS + 1 ) * DAY_IN_SECONDS ) ) );
+		$this->process();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration assertion over the inbox.
+		$this->assertSame( array( '0' ), $wpdb->get_col( $wpdb->prepare( 'SELECT LENGTH(payload) FROM %i', $table ) ) );
+	}
+
+	public function test_a_payment_that_lands_before_the_order_was_moved_to_invoiced_releases_the_campaign(): void {
+		global $wpdb;
+
+		$sold   = $this->invoiced();
+		$orders = Plugin::instance()->container()->get( Order_Repository::class );
+		$order  = $orders->open_for_campaign( $sold['campaign'] );
+
+		// Recorded as issued, but the worker had not moved the order on yet,
+		// nor posted the finalisation.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The moment between the two writes.
+		$wpdb->update( $orders->table_name(), array( 'state' => Order_Repository::OPEN ), array( 'id' => $order['id'] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The moment between the two writes.
+		$wpdb->query( $wpdb->prepare( 'DELETE e, t FROM %i e JOIN %i t ON t.id = e.transaction_id', Plugin::instance()->container()->get( Ledger_Repository::class )->entries_table(), Plugin::instance()->container()->get( Ledger_Repository::class )->transactions_table() ) );
+
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( Order_Repository::PAID, $orders->find( $order['id'] )['state'], 'The payment left the order open, so the campaign stays held.' );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ), 'The payment credited a receivable that was never debited.' );
+	}
+}

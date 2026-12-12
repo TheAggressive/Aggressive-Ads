@@ -554,12 +554,23 @@ key under *Settings → Billing → Stripe*, and the next retry (5 min, 30 min,
 `invoice.issue_failed` (with the code), `invoice.not_emailed` (the link on
 the campaign still works), `invoice.voided` and `invoice.void_failed`. An
 invoice voided in error cannot be reopened from the plugin; issue a new one
-in Stripe and release the campaign. The site's identity in Stripe
-(`aggr_stripe_site_id`) is generated once and survives a change of domain.
-A copy of the database shares it: never give a staging copy production
-Stripe keys or `wp-config.php` constants, or it can act on real invoices. Until payments are received (the next
-slice), a paid invoice does not release its campaign by itself: check it in
-Stripe and release the campaign.
+in Stripe and release the campaign. A paid invoice releases its
+campaign by itself once the webhook is set up (below). The site's identity in
+Stripe (`aggr_stripe_site_id`) is generated once and survives a change of
+domain. A copy of the database shares it: never give a staging copy
+production Stripe keys or `wp-config.php` constants, or it can act on real
+invoices.
+
+**Receiving payments.** In Stripe → Developers → Webhooks, add the endpoint
+shown under *Settings → Billing → Stripe*, sending the events listed there,
+and paste its signing secret into the same section. A paid invoice then
+releases its campaign within a minute: it goes live at once if its start date
+has arrived. Each event is recorded once in `aggr_provider_events`. Events
+that could not be processed after six attempts (Stripe unreachable) audit
+`billing.stripe_event_failed` with the event id; resend it from Stripe's
+dashboard once Stripe is reachable, or release the campaign. An invoice voided
+in Stripe closes its order and leaves the campaign held: approve it again to
+bill it anew, or release it.
 
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved

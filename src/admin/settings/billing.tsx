@@ -126,7 +126,10 @@ export function Billing( {
 				</Notice>
 			) : null }
 
-			{ enabled ? (
+			{ enabled &&
+			! (
+				stripe.secret_key.readable && stripe.webhook_secret.readable
+			) ? (
 				<Notice status="info" isDismissible={ false }>
 					{ t( 'billingUncollected' ) }
 				</Notice>

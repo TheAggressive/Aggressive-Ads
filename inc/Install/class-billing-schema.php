@@ -133,6 +133,55 @@ final class Billing_Schema {
 	}
 
 	/**
+	 * Columns `aggr_provider_events` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function events_columns(): array {
+		return array( 'id', 'provider', 'event_id', 'type', 'object_ref', 'payload', 'payload_hash', 'state', 'attempts', 'next_attempt_at', 'last_error_code', 'received_at', 'processed_at' );
+	}
+
+	/**
+	 * Index names `aggr_provider_events` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function events_index_names(): array {
+		return array( 'PRIMARY', 'provider_event', 'state_due' );
+	}
+
+	/**
+	 * The durable inbox of provider events.
+	 *
+	 * One row per provider event id, so a redelivery stores nothing. The
+	 * payload is sealed and emptied after the retention period; the row stays
+	 * as the record that the event arrived and what became of it.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Site charset and collation.
+	 */
+	public static function events_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	provider varchar(16) NOT NULL,
+	event_id varchar(191) NOT NULL,
+	type varchar(64) NOT NULL,
+	object_ref varchar(191) NOT NULL DEFAULT '',
+	payload longtext NOT NULL,
+	payload_hash char(64) NOT NULL,
+	state varchar(16) NOT NULL DEFAULT 'received',
+	attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+	next_attempt_at datetime DEFAULT NULL,
+	last_error_code varchar(64) NOT NULL DEFAULT '',
+	received_at datetime NOT NULL,
+	processed_at datetime DEFAULT NULL,
+	PRIMARY KEY  (id),
+	UNIQUE KEY provider_event (provider,event_id),
+	KEY state_due (state,next_attempt_at)
+) {$charset_collate};";
+	}
+
+	/**
 	 * Commercial accounts.
 	 *
 	 * @param string $table_name      Prefixed table name.

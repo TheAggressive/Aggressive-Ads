@@ -124,6 +124,39 @@ final class Invoice_Repository {
 	}
 
 	/**
+	 * The invoice Stripe knows by an id.
+	 *
+	 * @param string $provider_invoice Stripe invoice id.
+	 * @return int The local invoice id, or 0 when this site has none.
+	 */
+	public function id_for_provider( string $provider_invoice ): int {
+		global $wpdb;
+
+		if ( '' === $provider_invoice ) {
+			return 0;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read by the unique provider key.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE provider_invoice = %s', $this->table_name(), $provider_invoice ) );
+	}
+
+	/**
+	 * Records an invoice paid in full.
+	 *
+	 * @param int $id     Invoice.
+	 * @param int $amount What Stripe says was paid.
+	 * @return bool Whether this call moved it to paid.
+	 */
+	public function record_paid( int $id, int $amount ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded: an open or uncollectible invoice becomes paid, once.
+		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, amount_paid_minor = %d, provider_updated_at = %d, updated_at = %s WHERE id = %d AND state IN (%s, %s)', $this->table_name(), self::PAID, $amount, time(), gmdate( 'Y-m-d H:i:s' ), $id, self::OPEN, self::UNCOLLECTIBLE ) );
+
+		return 1 === (int) $written;
+	}
+
+	/**
 	 * Invoices waiting to be issued whose next attempt is due, soonest first.
 	 *
 	 * @param int $limit Most to return.

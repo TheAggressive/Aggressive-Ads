@@ -36,6 +36,7 @@ Each of these gets a named test in `tests/php/Security/`.
 | 16 | `POST /wp-json/…/settings/billing` | A staff member without billing authority turning billing off to release every held campaign. The route and `Billing_Switch` both require `aggr_manage_billing` (administrators only); every change is audited, and the settings autosave cannot change billing at all |
 | 17 | `POST /wp-json/…/organizations/{id}/terms` | Giving an organization invoice terms so its campaigns go live unpaid. Requires `aggr_manage_billing` in the route and in `Commercial_Accounts`; revision-guarded and audited |
 | 18 | `GET\|POST\|DELETE /wp-json/…/settings/billing/stripe` | Reading the Stripe secret key, or replacing it with a key for an attacker's account so advertisers pay them. Requires `aggr_manage_billing` in the route and the workflow, and on a multisite network a super admin; no route returns a key (status only); keys are sealed with a key outside the database and bound to their site; a new key is checked with Stripe first; every change is audited without the key |
+| 19 | `POST /wp-json/…/billing/stripe/events` | A forged or replayed "invoice paid" event releasing an unpaid campaign. Nothing is stored without a valid HMAC-SHA256 signature from this site's signing secret within five minutes; an event id is stored once; and the worker never trusts the event body: it reads the invoice from Stripe with the secret key and acts only on an invoice this site issued, carrying this site's `aggr_site` |
 
 ### The mitigations
 
