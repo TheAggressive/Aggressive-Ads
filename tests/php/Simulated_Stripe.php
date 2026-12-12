@@ -219,6 +219,7 @@ trait Simulated_Stripe {
 					'hosted_invoice_url'               => 'https://invoice.stripe.com/i/' . $id,
 					'total'                            => $amount,
 					'amount_due'                       => $amount - $applied,
+					'amount_remaining'                 => $amount - $applied,
 					'amount_paid'                      => 0,
 					'applied_balance'                  => $applied,
 					'post_payment_credit_notes_amount' => 0,
@@ -246,9 +247,10 @@ trait Simulated_Stripe {
 	}
 
 	/**
-	 * Creates a credit note on a paid invoice, as Stripe does: bounded by what
-	 * was paid less what was credited, refunded to the card or put on the
-	 * customer's balance, and replayed for a repeated idempotency key.
+	 * Creates a credit note, as Stripe does. On a paid invoice it is bounded by
+	 * what was paid less what was credited, and refunded to the card or put on
+	 * the customer's balance. On an open invoice it comes off what is still
+	 * owed (pre-payment). A repeated idempotency key replays the first answer.
 	 *
 	 * @param array<string, mixed> $body Form body.
 	 * @param string               $key  Idempotency key.
@@ -264,7 +266,13 @@ trait Simulated_Stripe {
 		$paid    = (int) ( $this->objects[ $invoice ]['amount_paid'] ?? 0 );
 		$noted   = (int) ( $this->objects[ $invoice ]['post_payment_credit_notes_amount'] ?? 0 );
 
-		if ( 'paid' !== ( $this->objects[ $invoice ]['status'] ?? '' ) || $amount < 1 || $amount > $paid - $noted ) {
+		$status = (string) ( $this->objects[ $invoice ]['status'] ?? '' );
+
+		if ( 'open' === $status ) {
+			return $this->pre_payment_credit_note( $invoice, $amount, $body, $key );
+		}
+
+		if ( 'paid' !== $status || $amount < 1 || $amount > $paid - $noted ) {
 			return $this->answer( 400, array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
 		}
 
@@ -293,6 +301,54 @@ trait Simulated_Stripe {
 				'status'             => 'issued',
 				'refund'             => $refund,
 				'out_of_band_amount' => (int) ( $body['out_of_band_amount'] ?? 0 ),
+				'created'            => time(),
+				'metadata'           => $body['metadata'] ?? array(),
+			)
+		);
+
+		if ( '' !== $key ) {
+			$this->replayed[ $key ] = $note;
+		}
+
+		return $this->answer( 200, $note );
+	}
+
+	/**
+	 * A credit note on an open invoice: it comes off what is still owed, and
+	 * an invoice it covers in full is paid, as Stripe does.
+	 *
+	 * @param string               $invoice Invoice.
+	 * @param int                  $amount  Minor units.
+	 * @param array<string, mixed> $body    Form body.
+	 * @param string               $key     Idempotency key.
+	 * @return array<string, mixed>
+	 */
+	private function pre_payment_credit_note( string $invoice, int $amount, array $body, string $key ): array {
+		$remaining = (int) ( $this->objects[ $invoice ]['amount_remaining'] ?? 0 );
+
+		if ( $amount < 1 || $amount > $remaining || isset( $body['credit_amount'] ) || isset( $body['refund_amount'] ) ) {
+			return $this->answer( 400, array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
+		}
+
+		$this->set(
+			$invoice,
+			array(
+				'amount_due'                      => (int) $this->objects[ $invoice ]['amount_due'] - $amount,
+				'amount_remaining'                => $remaining - $amount,
+				'pre_payment_credit_notes_amount' => (int) ( $this->objects[ $invoice ]['pre_payment_credit_notes_amount'] ?? 0 ) + $amount,
+				'status'                          => $remaining > $amount ? 'open' : 'paid',
+			)
+		);
+
+		$note = $this->create(
+			'cn',
+			array(
+				'invoice'            => $invoice,
+				'amount'             => $amount,
+				'type'               => 'pre_payment',
+				'status'             => 'issued',
+				'refund'             => null,
+				'out_of_band_amount' => 0,
 				'created'            => time(),
 				'metadata'           => $body['metadata'] ?? array(),
 			)

@@ -500,8 +500,10 @@ final class Stripe_Events implements Service {
 
 		$this->ensure_finalised( $invoice );
 		// The total, not what was left to pay: Stripe gives back any account
-		// credit a voided invoice had used, so the ledger does too.
-		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], (string) $invoice['provider_invoice'] ) );
+		// credit a voided invoice had used, so the ledger does too. Less what
+		// credit notes already took off it (a downgrade credited before
+		// payment), which reduced the receivable when it was posted.
+		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'] - $this->movements->credited( (int) $invoice['id'] ), (string) $invoice['provider_invoice'] ) );
 		$this->orders->transition( (int) $invoice['order_id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::VOID );
 		$this->record( 'invoice.voided', 'The invoice was voided in Stripe.', $invoice, array() );
 		$this->eligibility->recompute( (int) $invoice['campaign_id'] );

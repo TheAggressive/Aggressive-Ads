@@ -571,6 +571,14 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->backfill_totals();
 			},
 
+			/*
+			 * Package changes billed (P19): an order's kind and the sale it
+			 * belongs to. Every order so far is a sale of its own.
+			 */
+			44 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class )->install_table();
+			},
+
 		);
 	}
 }

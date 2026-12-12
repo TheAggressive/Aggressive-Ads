@@ -90,7 +90,8 @@ final class Billing_Service_Registrar {
 				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
 				$c->get( \Aggressive\Ads\Workflow\Ledger::class ),
 				$c->get( Settings::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class )
 			)
 		);
 
@@ -207,6 +208,20 @@ final class Billing_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Package_Change_Billing::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Package_Change_Billing => new \Aggressive\Ads\Workflow\Package_Change_Billing(
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
+				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class ),
+				$c->get( \Aggressive\Ads\Workflow\Commercial_Accounts::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Credit_Notes_Controller => new \Aggressive\Ads\REST\Credit_Notes_Controller(
 				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class )
@@ -227,7 +242,8 @@ final class Billing_Service_Registrar {
 				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class ),
 				$c->get( \Aggressive\Ads\Repository\Provider_Event_Repository::class ),
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class )
 			)
 		);
 	}

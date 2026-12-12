@@ -15,6 +15,7 @@ use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Invoice_Repository;
 use Aggressive\Ads\Repository\Ledger_Repository;
+use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Provider_Event_Repository;
 use Aggressive\Ads\Workflow\Stripe_Events;
 
@@ -47,13 +48,15 @@ final class Billing_Health implements Service {
 	 * @param Provider_Event_Repository $events      The inbox.
 	 * @param Invoice_Repository        $invoices    Invoices.
 	 * @param Ledger_Repository         $ledger      The ledger.
+	 * @param Order_Repository          $orders      Package-change credits.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Stripe_Credentials $credentials,
 		private readonly Provider_Event_Repository $events,
 		private readonly Invoice_Repository $invoices,
-		private readonly Ledger_Repository $ledger
+		private readonly Ledger_Repository $ledger,
+		private readonly Order_Repository $orders
 	) {
 	}
 
@@ -84,7 +87,7 @@ final class Billing_Health implements Service {
 	/**
 	 * The facts, for the Settings screen and the test.
 	 *
-	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int}
+	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int}
 	 */
 	public function summary(): array {
 		$lost = false;
@@ -104,6 +107,7 @@ final class Billing_Health implements Service {
 			'last_event_at'     => $this->events->last_received(),
 			'failed_events'     => $this->events->count_in( Provider_Event_Repository::FAILED ),
 			'failing_invoices'  => $this->invoices->count_failing(),
+			'waiting_credits'   => $this->orders->count_credits_waiting( time() - DAY_IN_SECONDS ),
 			'reconciled_at'     => (int) ( $reconciled['at'] ?? 0 ),
 			'reconcile_failed'  => (int) ( $reconciled['failed'] ?? 0 ),
 			'reconcile_overdue' => self::reconcile_overdue( (int) ( $reconciled['at'] ?? 0 ) ),
@@ -143,6 +147,10 @@ final class Billing_Health implements Service {
 			return $this->result( 'recommended', __( 'Invoices are waiting to be created in Stripe', 'aggressive-ads' ), __( 'Stripe refused or could not be reached for at least one invoice. Each is retried by itself; the campaign’s Awaiting payment panel names the reason.', 'aggressive-ads' ), $facts );
 		}
 
+		if ( $facts['waiting_credits'] > 0 ) {
+			return $this->result( 'recommended', __( 'Package change credits are waiting', 'aggressive-ads' ), __( 'At least one downgrade approved more than a day ago has not been credited in Stripe yet, usually because the campaign’s invoice is not created or Stripe could not be reached. Each is retried hourly; if it stays, check the campaign’s invoice and the audit log.', 'aggressive-ads' ), $facts );
+		}
+
 		if ( $facts['reconcile_overdue'] ) {
 			return $this->result( 'recommended', __( 'Billing reconciliation has not run recently', 'aggressive-ads' ), __( 'The daily check of open invoices against Stripe has not completed in two days. Make sure WordPress cron is running.', 'aggressive-ads' ), $facts );
 		}
@@ -174,10 +182,10 @@ final class Billing_Health implements Service {
 	/**
 	 * A Site Health result with the facts beneath it.
 	 *
-	 * @param string                                                                                                                                                                                                         $status      good, recommended or critical.
-	 * @param string                                                                                                                                                                                                         $label       Headline.
-	 * @param string                                                                                                                                                                                                         $description What to do.
-	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int} $facts       The summary.
+	 * @param string                                                                                                                                                                                                                               $status      good, recommended or critical.
+	 * @param string                                                                                                                                                                                                                               $label       Headline.
+	 * @param string                                                                                                                                                                                                                               $description What to do.
+	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int} $facts       The summary.
 	 * @return array<string, mixed>
 	 */
 	private function result( string $status, string $label, string $description, array $facts ): array {
@@ -191,6 +199,8 @@ final class Billing_Health implements Service {
 			sprintf( __( 'Stripe events given up on: %d', 'aggressive-ads' ), $facts['failed_events'] ),
 			/* translators: %d: number of invoices. */
 			sprintf( __( 'Invoices waiting to be created: %d', 'aggressive-ads' ), $facts['failing_invoices'] ),
+			/* translators: %d: number of credits. */
+			sprintf( __( 'Package change credits waiting over a day: %d', 'aggressive-ads' ), $facts['waiting_credits'] ),
 		);
 
 		return array(

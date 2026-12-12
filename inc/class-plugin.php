@@ -364,6 +364,7 @@ final class Plugin {
 			\Aggressive\Ads\Workflow\Commercial_Eligibility::class,
 			\Aggressive\Ads\Workflow\Invoices::class,
 			\Aggressive\Ads\Workflow\Stripe_Events::class,
+			\Aggressive\Ads\Workflow\Package_Change_Billing::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.

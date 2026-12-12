@@ -36,6 +36,15 @@ final class Campaign_Request_Repository {
 	public const META_PROPOSED_LINK_CHECK = '_aggr_proposed_link_check';
 
 	/**
+	 * The prices a package change was submitted at.
+	 *
+	 * Billing settles from what the advertiser was shown, and approval refuses
+	 * a change whose package price has moved since. Kept beside the proposal,
+	 * not in the audit log, which retention prunes.
+	 */
+	public const META_PROPOSED_PRICES = '_aggr_proposed_prices';
+
+	/**
 	 * The change set an advertiser has proposed for a running campaign.
 	 *
 	 * Stored as meta on the campaign rather than as a shadow post, unlike a
@@ -108,6 +117,7 @@ final class Campaign_Request_Repository {
 		delete_post_meta( $campaign_id, Campaign_Repository::META_PENDING_EDITS );
 		delete_post_meta( $campaign_id, Campaign_Repository::META_PENDING_EDITS_SENT );
 		delete_post_meta( $campaign_id, self::META_PROPOSED_LINK_CHECK );
+		delete_post_meta( $campaign_id, self::META_PROPOSED_PRICES );
 
 		return array() === $this->pending_edits( $campaign_id );
 	}
@@ -133,6 +143,42 @@ final class Campaign_Request_Repository {
 			'outcome'    => (string) $stored['outcome'],
 			'checked_at' => (int) ( $stored['checked_at'] ?? 0 ),
 		);
+	}
+
+	/**
+	 * The prices a pending package change was submitted at, or null.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return array{from_package: int, from_cents: int, from_currency: string, to_package: int, to_cents: int, to_currency: string}|null
+	 */
+	public function proposed_prices( int $campaign_id ): ?array {
+		$stored = get_post_meta( $campaign_id, self::META_PROPOSED_PRICES, true );
+
+		if ( ! is_array( $stored ) || ! isset( $stored['to_package'], $stored['to_cents'], $stored['to_currency'] ) ) {
+			return null;
+		}
+
+		return array(
+			'from_package'  => (int) ( $stored['from_package'] ?? 0 ),
+			'from_cents'    => (int) ( $stored['from_cents'] ?? 0 ),
+			'from_currency' => (string) ( $stored['from_currency'] ?? '' ),
+			'to_package'    => (int) $stored['to_package'],
+			'to_cents'      => (int) $stored['to_cents'],
+			'to_currency'   => (string) $stored['to_currency'],
+		);
+	}
+
+	/**
+	 * Stores the prices a package change was submitted at.
+	 *
+	 * @param int                  $campaign_id Campaign post id.
+	 * @param array<string, mixed> $prices      From `Live_Package_Change::prices()`.
+	 * @return bool Whether it was stored.
+	 */
+	public function set_proposed_prices( int $campaign_id, array $prices ): bool {
+		update_post_meta( $campaign_id, self::META_PROPOSED_PRICES, $prices );
+
+		return get_post_meta( $campaign_id, self::META_PROPOSED_PRICES, true ) === $prices;
 	}
 
 	/**

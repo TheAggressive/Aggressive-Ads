@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-12T08:46:50+00:00\n"
+"POT-Creation-Date: 2026-12-12T22:15:09+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3122,7 +3122,7 @@ msgid "Settings"
 msgstr "Impostazioni"
 
 #: inc/Admin/class-settings-screen.php:189
-#: inc/Admin/class-settings-screen.php:431
+#: inc/Admin/class-settings-screen.php:433
 msgid "Advertising settings"
 msgstr "Impostazioni pubblicitarie"
 
@@ -3597,7 +3597,7 @@ msgid "Selected: press Ctrl+C (⌘C on a Mac) to copy."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:403
-#: inc/Install/class-billing-health.php:184
+#: inc/Install/class-billing-health.php:192
 #, fuzzy
 msgid "never"
 msgstr "Mai"
@@ -3642,23 +3642,31 @@ msgid ""
 "payment panel says why."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:415
+#. translators: %d: number of credits.
+#: inc/Admin/class-settings-screen.php:416
+#, php-format
+msgid ""
+"%d package change credits have waited more than a day to be given in Stripe. "
+"Each is retried hourly; check the campaign’s invoice."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:417
 msgid ""
 "The billing ledger does not balance. Nothing in the plugin edits it, so the "
 "database was changed directly. Restore the ledger tables from a backup."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:416
+#: inc/Admin/class-settings-screen.php:418
 msgid "Only a network administrator can change the Stripe keys."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:417
+#: inc/Admin/class-settings-screen.php:419
 msgid ""
 "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be "
 "stored securely. Fix or remove it."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:438
+#: inc/Admin/class-settings-screen.php:440
 msgid "Advertising settings need JavaScript enabled."
 msgstr "Le impostazioni della pubblicità richiedono JavaScript abilitato."
 
@@ -4431,7 +4439,7 @@ msgstr ""
 "prevista qui; qualsiasi altra cosa è opportuno segnalare."
 
 #: inc/Install/class-assignment-health.php:195
-#: inc/Install/class-billing-health.php:200
+#: inc/Install/class-billing-health.php:210
 #: inc/Install/class-conversion-health.php:285
 #: inc/Install/class-decision-health.php:98
 #: inc/Install/class-rewrite-health.php:281
@@ -4439,18 +4447,18 @@ msgstr ""
 msgid "Advertising"
 msgstr "Pubblicità"
 
-#: inc/Install/class-billing-health.php:77
-#: inc/Install/class-billing-health.php:150
+#: inc/Install/class-billing-health.php:80
+#: inc/Install/class-billing-health.php:158
 #, fuzzy
 msgid "Advertising billing is connected to Stripe"
 msgstr "Le impostazioni della pubblicità richiedono JavaScript abilitato."
 
-#: inc/Install/class-billing-health.php:123
+#: inc/Install/class-billing-health.php:127
 #, fuzzy
 msgid "Advertising billing is off"
 msgstr "Impostazioni pubblicitarie"
 
-#: inc/Install/class-billing-health.php:123
+#: inc/Install/class-billing-health.php:127
 #, fuzzy
 msgid ""
 "No campaign waits for payment. Turn billing on under Advertising → Settings "
@@ -4459,24 +4467,24 @@ msgstr ""
 "Il reporting è disattivato per questo sito. Attivare in Pubblicità → "
 "Impostazioni → Moduli per visualizzare qui i dati di erogazione."
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:131
 #, fuzzy
 msgid "The advertising ledger does not balance"
 msgstr "Il portale dell'inserzionista non è raggiungibile"
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:131
 msgid ""
 "At least one ledger transaction does not sum to zero. Nothing in the plugin "
 "edits the ledger, so this means the database was changed directly. Restore "
 "the ledger tables from a backup and contact support."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:131
+#: inc/Install/class-billing-health.php:135
 #, fuzzy
 msgid "The saved Stripe keys need to be entered again"
 msgstr "La richiesta non è stata salvata. Riprovi."
 
-#: inc/Install/class-billing-health.php:131
+#: inc/Install/class-billing-health.php:135
 msgid ""
 "They are stored encrypted with the site's security keys in wp-config.php, "
 "and those were changed (some security plugins do this on a schedule), so "
@@ -4485,78 +4493,96 @@ msgid ""
 "Settings → Billing → Stripe."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:135
+#: inc/Install/class-billing-health.php:139
 #, fuzzy
 msgid "Stripe events could not be processed"
 msgstr "Impossibile da leggere"
 
-#: inc/Install/class-billing-health.php:135
+#: inc/Install/class-billing-health.php:139
 msgid ""
 "Stripe told this site about invoices it could not act on after every retry; "
 "a payment may be among them, so a paid campaign may still be held. Retry "
 "them under Advertising → Settings → Billing once Stripe is reachable."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:139
+#: inc/Install/class-billing-health.php:143
 #, fuzzy
 msgid "Stripe is not fully connected"
 msgstr "Impossibile da leggere"
 
-#: inc/Install/class-billing-health.php:139
+#: inc/Install/class-billing-health.php:143
 msgid ""
 "Billing is on, but a Stripe key or the webhook signing secret is missing or "
 "can no longer be read, so invoices are not created or payments are not "
 "received. Enter both under Advertising → Settings → Billing."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:143
+#: inc/Install/class-billing-health.php:147
 msgid "Invoices are waiting to be created in Stripe"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:143
+#: inc/Install/class-billing-health.php:147
 msgid ""
 "Stripe refused or could not be reached for at least one invoice. Each is "
 "retried by itself; the campaign’s Awaiting payment panel names the reason."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:147
+#: inc/Install/class-billing-health.php:151
+msgid "Package change credits are waiting"
+msgstr ""
+
+#: inc/Install/class-billing-health.php:151
+msgid ""
+"At least one downgrade approved more than a day ago has not been credited in "
+"Stripe yet, usually because the campaign’s invoice is not created or Stripe "
+"could not be reached. Each is retried hourly; if it stays, check the "
+"campaign’s invoice and the audit log."
+msgstr ""
+
+#: inc/Install/class-billing-health.php:155
 msgid "Billing reconciliation has not run recently"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:147
+#: inc/Install/class-billing-health.php:155
 msgid ""
 "The daily check of open invoices against Stripe has not completed in two "
 "days. Make sure WordPress cron is running."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:150
+#: inc/Install/class-billing-health.php:158
 msgid ""
 "Invoices are being created, Stripe events are being received and processed, "
 "and open invoices are checked against Stripe daily."
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
-#: inc/Install/class-billing-health.php:187
+#: inc/Install/class-billing-health.php:195
 #, php-format
 msgid "Last Stripe event received: %s"
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
-#: inc/Install/class-billing-health.php:189
+#: inc/Install/class-billing-health.php:197
 #, fuzzy, php-format
 msgid "Last reconciliation: %s"
 msgstr "Organizzazione: %s"
 
 #. translators: %d: number of events.
-#: inc/Install/class-billing-health.php:191
+#: inc/Install/class-billing-health.php:199
 #, fuzzy, php-format
 msgid "Stripe events given up on: %d"
 msgstr "Le modifiche alle campagne in corso non sono accettate su questo sito."
 
 #. translators: %d: number of invoices.
-#: inc/Install/class-billing-health.php:193
+#: inc/Install/class-billing-health.php:201
 #, php-format
 msgid "Invoices waiting to be created: %d"
+msgstr ""
+
+#. translators: %d: number of credits.
+#: inc/Install/class-billing-health.php:203
+#, php-format
+msgid "Package change credits waiting over a day: %d"
 msgstr ""
 
 #: inc/Install/class-conversion-health.php:77
@@ -5579,7 +5605,7 @@ msgstr "Informi il team di revisione del motivo."
 
 #: inc/Portal/class-campaign-actions.php:844
 #: inc/Workflow/class-campaign-action-requests.php:163
-#: inc/Workflow/class-campaign-change-manager.php:460
+#: inc/Workflow/class-campaign-change-manager.php:498
 msgid "That explanation is too long."
 msgstr "Quella spiegazione è troppo lunga."
 
@@ -7481,35 +7507,35 @@ msgid "End this campaign now"
 msgstr "Termini questa campagna ora"
 
 #: inc/Workflow/class-campaign-action-requests.php:314
-#: inc/Workflow/class-campaign-change-manager.php:673
+#: inc/Workflow/class-campaign-change-manager.php:711
 msgid "You do not have permission to change that campaign."
 msgstr "Non ha l'autorizzazione per modificare quella campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:180
-#: inc/Workflow/class-campaign-change-manager.php:250
+#: inc/Workflow/class-campaign-change-manager.php:188
+#: inc/Workflow/class-campaign-change-manager.php:258
 msgid "Changes to running campaigns are not accepted on this site."
 msgstr "Le modifiche alle campagne in corso non sono accettate su questo sito."
 
-#: inc/Workflow/class-campaign-change-manager.php:184
-#: inc/Workflow/class-campaign-change-manager.php:254
+#: inc/Workflow/class-campaign-change-manager.php:192
+#: inc/Workflow/class-campaign-change-manager.php:262
 msgid "This campaign is not running, so there is nothing to change."
 msgstr "Questa campagna non è attiva, quindi non c'è nulla da modificare."
 
-#: inc/Workflow/class-campaign-change-manager.php:194
+#: inc/Workflow/class-campaign-change-manager.php:202
 msgid ""
 "This campaign already has changes waiting for review. Withdraw them first."
 msgstr ""
 "Questa campagna ha già modifiche in attesa di revisione. Ritirarle prima."
 
-#: inc/Workflow/class-campaign-change-manager.php:205
+#: inc/Workflow/class-campaign-change-manager.php:213
 msgid "These changes cannot be requested yet."
 msgstr "Queste modifiche non possono ancora essere richieste."
 
-#: inc/Workflow/class-campaign-change-manager.php:220
+#: inc/Workflow/class-campaign-change-manager.php:228
 msgid "The requested changes could not be saved. Please try again."
 msgstr "Le modifiche richieste non sono state salvate. Riprovi."
 
-#: inc/Workflow/class-campaign-change-manager.php:258
+#: inc/Workflow/class-campaign-change-manager.php:266
 msgid ""
 "These changes are already with the review team. Withdraw them to keep "
 "editing."
@@ -7517,42 +7543,43 @@ msgstr ""
 "Queste modifiche sono già presso il team di revisione. Ritirarle per "
 "continuare a modificarle."
 
-#: inc/Workflow/class-campaign-change-manager.php:295
+#: inc/Workflow/class-campaign-change-manager.php:303
 msgid "These changes cannot be saved yet."
 msgstr "Queste modifiche non possono ancora essere salvate."
 
-#: inc/Workflow/class-campaign-change-manager.php:311
+#: inc/Workflow/class-campaign-change-manager.php:319
 msgid "The changes could not be saved. Please try again."
 msgstr "Le modifiche non sono state salvate. Si prega di riprovare."
 
-#: inc/Workflow/class-campaign-change-manager.php:337
+#: inc/Workflow/class-campaign-change-manager.php:345
 msgid "These changes are already with the review team."
 msgstr "Queste modifiche sono già presso il team di revisione."
 
-#: inc/Workflow/class-campaign-change-manager.php:346
+#: inc/Workflow/class-campaign-change-manager.php:354
 msgid "These changes cannot be submitted yet."
 msgstr "Queste modifiche non possono ancora essere inviate."
 
-#: inc/Workflow/class-campaign-change-manager.php:355
+#: inc/Workflow/class-campaign-change-manager.php:363
+#: inc/Workflow/class-campaign-change-manager.php:379
 msgid "The changes could not be submitted. Please try again."
 msgstr "Le modifiche non sono state inviate. Si prega di riprovare."
 
-#: inc/Workflow/class-campaign-change-manager.php:379
+#: inc/Workflow/class-campaign-change-manager.php:396
 msgid "You do not have permission to approve campaign changes."
 msgstr "Non ha i permessi per approvare le modifiche alla campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:385
-#: inc/Workflow/class-campaign-change-manager.php:466
+#: inc/Workflow/class-campaign-change-manager.php:402
+#: inc/Workflow/class-campaign-change-manager.php:504
 msgid "This campaign has no changes waiting for review."
 msgstr "Questa campagna non ha modifiche in attesa di revisione."
 
-#: inc/Workflow/class-campaign-change-manager.php:399
+#: inc/Workflow/class-campaign-change-manager.php:416
 msgid "This campaign is no longer running, so its changes cannot be approved."
 msgstr ""
 "Questa campagna non è più attiva, quindi le sue modifiche non possono essere "
 "approvate."
 
-#: inc/Workflow/class-campaign-change-manager.php:412
+#: inc/Workflow/class-campaign-change-manager.php:429
 msgid ""
 "These changes are no longer valid and cannot be approved. Ask the advertiser "
 "to request them again."
@@ -7560,17 +7587,26 @@ msgstr ""
 "Queste modifiche non sono più valide e non possono essere approvate. Chieda "
 "all'inserzionista di richiederle di nuovo."
 
-#: inc/Workflow/class-campaign-change-manager.php:450
+#: inc/Workflow/class-campaign-change-manager.php:451
+#, fuzzy
+msgid ""
+"The package price has changed since this was submitted, so it cannot be "
+"approved. Ask the advertiser to request it again."
+msgstr ""
+"Queste modifiche non sono più valide e non possono essere approvate. Chieda "
+"all'inserzionista di richiederle di nuovo."
+
+#: inc/Workflow/class-campaign-change-manager.php:488
 msgid "You do not have permission to decide campaign changes."
 msgstr "Non ha l'autorizzazione a decidere le modifiche alla campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:456
+#: inc/Workflow/class-campaign-change-manager.php:494
 msgid "Tell the advertiser why the changes were not accepted."
 msgstr ""
 "Informi l'inserzionista del motivo per cui le modifiche non sono state "
 "accettate."
 
-#: inc/Workflow/class-campaign-change-manager.php:493
+#: inc/Workflow/class-campaign-change-manager.php:531
 msgid "There are no requested changes to withdraw."
 msgstr "Non ci sono modifiche richieste da ritirare."
 
@@ -8197,6 +8233,12 @@ msgstr ""
 #: inc/Workflow/class-image-publication.php:272
 msgid "The image set could not be verified and published. Please try again."
 msgstr "Impossibile verificare e pubblicare l’insieme di immagini. Riprovare."
+
+#. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
+#: inc/Workflow/class-invoices.php:341
+#, fuzzy, php-format
+msgid "Package change: %s"
+msgstr "Apporti modifiche"
 
 #: inc/Workflow/class-line-item-editor.php:50
 msgid "The campaign delivery strategy could not be created."
