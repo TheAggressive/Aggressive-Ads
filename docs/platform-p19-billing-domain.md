@@ -17,10 +17,10 @@ billing switch, the Stripe connection, invoices issued in Stripe, the signed
 webhook and payments (a paid invoice releases its campaign), write-offs of
 invoices Stripe marks uncollectible, daily reconciliation, billing health,
 staff credits and refunds through Stripe credit notes with
-`aggr_money_movements`, and the screens marked (built) below. Not built: the
-advertiser's and staff billing lists (the credit and refund actions have a
-route but no screen yet), and settling a package change on a running
-campaign. The shared boundaries this must respect are in the
+`aggr_money_movements`, settling a package change on a sold campaign
+([below](#package-changes)), and the screens marked (built) below. Not built:
+the advertiser's and staff billing lists (the credit and refund actions have a
+route but no screen yet). The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -117,12 +117,45 @@ orders created afterwards only; an order snapshots its terms.
 What one approval sold. One open order per campaign; a campaign re-approved
 after rejection reuses its order if the amount and currency are unchanged.
 
-`id` · `org_id` · `campaign_id` (unique among non-void orders) · `currency` ·
+`id` · `kind` (`sale` | `charge` | `credit`) · `parent_id` (a change's sale)
+· `org_id` · `campaign_id` (unique among non-void sales) · `currency` ·
 `amount_minor` · `terms` · `net_days` · `state` (`open` | `invoiced` | `paid` |
-`void`) · `created_by` · timestamps.
+`credited` | `void`) · `created_by` · timestamps.
 
-Writer: `Workflow\Orders`, called from the approval transition's effects. The
-amount comes from the campaign's snapshot, never from the request.
+Writers: `Workflow\Orders` for sales, called from the approval transition's
+effects; `Workflow\Package_Change_Billing` for a package change's `charge` or
+`credit`. Amounts come from the campaign's snapshot or the package prices,
+never from the request.
+
+#### Package changes
+
+An approved package change on a campaign with a recorded sale is settled
+(schema 44). The amount is the new package's value still to run less the old
+one's still unused, each price prorated on its own flight
+(`Domain\Package_Change_Settlement`): a fixed-length package can move the end
+date. A flight not yet begun, or open-ended, counts in full.
+
+- **Prices are the ones the advertiser was shown.** They are stored with the
+  proposal at submission (`_aggr_proposed_prices`). If the package's price
+  has changed by approval, approval is refused (`409
+  aggr_live_edit_price_changed`) and the advertiser asks again, so the
+  campaign's new price, what was shown and what is billed always agree.
+- **An upgrade** is a `charge` order invoiced like any sale under the
+  organization's terms, described *Package change: {campaign}*. It never holds
+  the campaign: stopping a running campaign for money is P20's decision.
+- **A downgrade** is a `credit` order given as a Stripe credit note on the
+  sale's invoice: on the customer balance once paid (used by the next
+  invoice), off what is owed while open. Never a refund, and never more than
+  Stripe says is left to credit. A credit that cannot be given yet (invoice
+  not issued, Stripe unreachable) waits, and an hourly run
+  (`aggr_settle_package_credits`) gives it once, under an idempotency key
+  per order. If the sale's invoice is no longer owed, the credit is voided.
+- **Not settled, audited instead:** billing off, a campaign with no recorded
+  sale (`order.change_unbilled`), or a change between currencies
+  (`order.change_not_settled`, for staff to settle by hand).
+- **A campaign that never ran** voids what its changes had not settled with
+  its sale: an unpaid upgrade, an ungiven credit. A voided invoice reverses
+  its total less what credit notes already took off it.
 
 ### Invoice — `aggr_invoices`
 
@@ -551,7 +584,11 @@ page, linked.
 - **Price tampering:** order amount from the snapshot; a test posts an amount.
 - **Money-moving abuse:** credits and refunds bounded by what was paid,
   reason-required, capability-gated, rate-limited and audited; tests at the
-  bound and one minor unit over it.
+  bound and one minor unit over it. A reviewer approving a package change
+  triggers a credit or charge without `aggr_manage_billing`, but chooses
+  neither its amount nor where it goes: the amount comes from package prices
+  the advertiser was shown, and a credit only reduces this campaign's own
+  sale.
 - **Privacy:** Stripe receives the organization's name and its billing contact's
   email, and nothing about visitors. The privacy policy text the plugin offers
   publishers gains a billing paragraph. Encrypted event payloads are deleted
@@ -570,6 +607,7 @@ page, linked.
 |---|---|
 | Stripe unreachable at approval | Approval succeeds; order `open`; invoice creation retried with backoff (5 min, 30 min, 2 h, then daily); staff see *Invoice not created yet*. Prepay campaigns stay held. |
 | Stripe unreachable for a staff credit or refund | Explicit error; nothing posted; the action can be retried. |
+| Stripe unreachable for a downgrade's credit | The approval succeeds; the `credit` order stays `open` and the hourly run gives it, once. |
 | Webhook not delivered | Daily reconciliation retrieves open invoices and projects them. |
 | Event processing throws | Event `failed` with an error code; retried with backoff; after the last attempt it stays `failed` and is shown in the health panel with a *Retry* action. |
 | Ledger post would not balance | The transaction is refused, the event marked `failed`, an alarm raised; nothing partial is written. |

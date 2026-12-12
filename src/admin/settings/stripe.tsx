@@ -50,6 +50,7 @@ export type BillingHealth = {
 	last_event_at: number;
 	failed_events: number;
 	failing_invoices: number;
+	waiting_credits: number;
 	reconciled_at: number;
 	reconcile_failed: number;
 	reconcile_overdue: boolean;
@@ -412,6 +413,15 @@ export function Stripe( {
 						{ t( 'healthFailing' ).replace(
 							'%d',
 							String( health.failing_invoices )
+						) }
+					</Notice>
+				) : null }
+
+				{ health.waiting_credits > 0 ? (
+					<Notice status="warning" isDismissible={ false }>
+						{ t( 'healthCreditsWaiting' ).replace(
+							'%d',
+							String( health.waiting_credits )
 						) }
 					</Notice>
 				) : null }

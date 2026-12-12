@@ -182,6 +182,67 @@ final class Credit_Notes {
 	}
 
 	/**
+	 * Credits a package downgrade against the sale's invoice.
+	 *
+	 * Not a staff action: the amount is fixed by the two package prices the
+	 * advertiser was shown, and the caller records it as an order first, so
+	 * there is no capability or rate limit here. Once paid, the credit goes on
+	 * the customer's balance for the next invoice; while open, it comes off
+	 * what is owed. Never more than Stripe says is left to credit.
+	 *
+	 * @param array<string, mixed> $invoice The sale's local invoice, issued.
+	 * @param int                  $amount  Minor units wanted.
+	 * @param string               $key     Idempotency key, from the credit order.
+	 * @return int|WP_Error What was credited (0 when nothing could be), or why to try again.
+	 */
+	public function credit_for_change( array $invoice, int $amount, string $key ): int|WP_Error {
+		$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( (string) $invoice['provider_invoice'] ) );
+
+		if ( is_wp_error( $current ) ) {
+			return $current;
+		}
+
+		if ( ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
+			return 0;
+		}
+
+		$status = (string) ( $current['status'] ?? '' );
+		$bound  = match ( $status ) {
+			'paid'  => self::creditable( $current ),
+			'open'  => max( 0, (int) ( $current['amount_remaining'] ?? 0 ) ),
+			default => 0,
+		};
+		$amount = min( $amount, $bound );
+
+		if ( $amount < 1 ) {
+			return 0;
+		}
+
+		$params = array(
+			'invoice'  => (string) $invoice['provider_invoice'],
+			'amount'   => $amount,
+			'metadata' => array(
+				'aggr_site'    => Invoices::site_key(),
+				'aggr_invoice' => (string) $invoice['id'],
+			),
+		);
+
+		if ( 'paid' === $status ) {
+			$params['credit_amount'] = $amount;
+		}
+
+		$note = $this->stripe->request( 'POST', 'credit_notes', $params, $key );
+
+		if ( is_wp_error( $note ) ) {
+			return $note;
+		}
+
+		$this->sync( $invoice );
+
+		return $amount;
+	}
+
+	/**
 	 * What can still be credited or refunded on a Stripe invoice.
 	 *
 	 * @param array<string, mixed> $current Stripe's invoice.

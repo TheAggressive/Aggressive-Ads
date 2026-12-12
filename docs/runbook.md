@@ -601,6 +601,21 @@ record it by hand. Refund a payment from Stripe's dashboard through a credit
 note on its invoice, not from the payment itself: a refund with no credit note
 is not tied to an invoice and is not recorded.
 
+**Package changes.** When a reviewer approves an upgrade or downgrade on a
+campaign whose sale was recorded, billing settles the difference by itself:
+the new package's value still to run less the old one's unused, each on its
+own flight. An upgrade is a separate invoice (*Package change: {campaign}*,
+`order.change_charged`); a downgrade is account credit on the sale's invoice
+(`order.change_credit_due`, then `order.change_credited`), never a refund. A
+credit waits if the sale's invoice is not issued yet or Stripe did not answer,
+and the hourly `aggr_settle_package_credits` run gives it; it is voided if
+that invoice is no longer owed (`order.change_credit_void`). Approval is
+refused with *The package price has changed since this was submitted* when
+the package's price moved after the advertiser asked: they ask again. Settle
+by hand, and note in the audit log, a change between currencies
+(`order.change_not_settled`). A change on a campaign with no recorded sale
+(`order.change_unbilled`) is not billed.
+
 **Billing health.** *Tools → Site Health* (test *Advertising billing is
 connected to Stripe*) and the *Billing health* panel under *Settings → Billing
 → Stripe* show the last event received, the last reconciliation, events given

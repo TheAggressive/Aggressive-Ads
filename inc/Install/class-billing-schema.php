@@ -43,7 +43,7 @@ final class Billing_Schema {
 	 * @return list<string>
 	 */
 	public static function orders_columns(): array {
-		return array( 'id', 'org_id', 'campaign_id', 'open_campaign_id', 'currency', 'amount_minor', 'terms', 'net_days', 'state', 'created_by', 'created_at', 'updated_at' );
+		return array( 'id', 'kind', 'parent_id', 'org_id', 'campaign_id', 'open_campaign_id', 'currency', 'amount_minor', 'terms', 'net_days', 'state', 'created_by', 'created_at', 'updated_at' );
 	}
 
 	/**
@@ -264,6 +264,8 @@ final class Billing_Schema {
 	public static function orders_table_ddl( string $table_name, string $charset_collate ): string {
 		return "CREATE TABLE {$table_name} (
 	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	kind varchar(16) NOT NULL DEFAULT 'sale',
+	parent_id bigint(20) unsigned NOT NULL DEFAULT 0,
 	org_id bigint(20) unsigned NOT NULL,
 	campaign_id bigint(20) unsigned NOT NULL,
 	open_campaign_id bigint(20) unsigned DEFAULT NULL,

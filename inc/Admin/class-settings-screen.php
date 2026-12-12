@@ -412,6 +412,8 @@ final class Settings_Screen implements Service {
 				'healthRetried'              => __( '%d events will be processed again in a minute.', 'aggressive-ads' ),
 				/* translators: %d: number of invoices. */
 				'healthFailing'              => __( '%d invoices are waiting to be created in Stripe. Each campaign’s Awaiting payment panel says why.', 'aggressive-ads' ),
+				/* translators: %d: number of credits. */
+				'healthCreditsWaiting'       => __( '%d package change credits have waited more than a day to be given in Stripe. Each is retried hourly; check the campaign’s invoice.', 'aggressive-ads' ),
 				'healthUnbalanced'           => __( 'The billing ledger does not balance. Nothing in the plugin edits it, so the database was changed directly. Restore the ledger tables from a backup.', 'aggressive-ads' ),
 				'stripeNetworkOnly'          => __( 'Only a network administrator can change the Stripe keys.', 'aggressive-ads' ),
 				'stripeKeyInvalid'           => __( 'AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be stored securely. Fix or remove it.', 'aggressive-ads' ),

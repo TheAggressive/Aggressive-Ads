@@ -168,6 +168,7 @@ final class Orders {
 		if ( Order_Repository::OPEN === $order['state'] && $this->orders->void_open( $order['id'] ) ) {
 			$this->invoices->void_for_order( $order['id'] );
 			$this->record( 'order.voided', 'The campaign ended without running; its unpaid order was voided.', $order['id'], $order['org_id'], $campaign_id );
+			$this->void_changes( $campaign_id, $order['org_id'] );
 
 			return;
 		}
@@ -176,6 +177,33 @@ final class Orders {
 		// payable there stays as it is, and the failure is audited.
 		if ( Order_Repository::INVOICED === $order['state'] && $this->invoices->void_for_order( $order['id'] ) && $this->orders->transition( $order['id'], Order_Repository::INVOICED, Order_Repository::VOID ) ) {
 			$this->record( 'order.voided', 'The campaign ended without running; its invoice and order were voided.', $order['id'], $order['org_id'], $campaign_id );
+			$this->void_changes( $campaign_id, $order['org_id'] );
+		}
+	}
+
+	/**
+	 * Voids what a never-run campaign's package changes still had to settle:
+	 * an upgrade not yet paid, a downgrade credit not yet given. One already
+	 * paid or credited is left as it is, with the sale's records.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @param int $org_id      Its organization.
+	 */
+	private function void_changes( int $campaign_id, int $org_id ): void {
+		foreach ( $this->orders->changes_for( $campaign_id ) as $change ) {
+			$voided = false;
+
+			if ( Order_Repository::OPEN === $change['state'] && $this->orders->void_open( $change['id'] ) ) {
+				// An upgrade queued but not yet issued: cancel its Stripe draft.
+				$this->invoices->void_for_order( $change['id'] );
+				$voided = true;
+			} elseif ( Order_Repository::INVOICED === $change['state'] ) {
+				$voided = $this->invoices->void_for_order( $change['id'] ) && $this->orders->transition( $change['id'], Order_Repository::INVOICED, Order_Repository::VOID );
+			}
+
+			if ( $voided ) {
+				$this->record( 'order.voided', 'The campaign ended without running; a package change it had not settled was voided.', $change['id'], $org_id, $campaign_id );
+			}
 		}
 	}
 

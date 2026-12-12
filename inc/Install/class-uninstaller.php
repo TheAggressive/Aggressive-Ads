@@ -194,6 +194,7 @@ final class Uninstaller {
 		Image_Projection_Migrator::unschedule();
 		\Aggressive\Ads\Workflow\Invoices::unschedule();
 		\Aggressive\Ads\Workflow\Stripe_Events::unschedule();
+		\Aggressive\Ads\Workflow\Package_Change_Billing::unschedule();
 
 		/*
 		 * Legacy, and named as literals on purpose: the service that owned these
