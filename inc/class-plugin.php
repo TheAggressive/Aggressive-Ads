@@ -418,6 +418,7 @@ final class Plugin {
 			Transitions_Controller::class,
 			\Aggressive\Ads\REST\Commercial_Overrides_Controller::class,
 			\Aggressive\Ads\REST\Stripe_Events_Controller::class,
+			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
 			Review_Controller::class,
 			Campaigns_Controller::class,
 			Line_Items_Controller::class,

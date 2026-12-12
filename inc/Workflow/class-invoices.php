@@ -195,6 +195,7 @@ final class Invoices implements Service {
 			array(
 				'number'     => is_string( $final['number'] ?? null ) ? $final['number'] : '',
 				'hosted_url' => is_string( $final['hosted_invoice_url'] ?? null ) ? $final['hosted_invoice_url'] : '',
+				'total'      => (int) ( $final['total'] ?? $invoice['total_minor'] ),
 				'amount_due' => (int) ( $final['amount_due'] ?? $invoice['amount_due_minor'] ),
 				'due_at'     => (int) ( $final['due_date'] ?? time() ),
 				'updated_at' => time(),
@@ -210,7 +211,7 @@ final class Invoices implements Service {
 			return false;
 		}
 
-		$this->issued( $invoice, $order, $draft, (int) ( $final['amount_due'] ?? $invoice['amount_due_minor'] ) );
+		$this->issued( $invoice, $order, $draft, (int) ( $final['total'] ?? $invoice['total_minor'] ), 'paid' !== ( $final['status'] ?? '' ) );
 
 		return true;
 	}
@@ -373,7 +374,7 @@ final class Invoices implements Service {
 				array(
 					'customer'    => $customer,
 					'invoice'     => $draft,
-					'amount'      => (int) $invoice['amount_due_minor'],
+					'amount'      => (int) $invoice['total_minor'],
 					'currency'    => $currency,
 					'description' => $title,
 					'metadata'    => $metadata,
@@ -425,12 +426,16 @@ final class Invoices implements Service {
 	 * @param array<string, mixed> $invoice    The local invoice.
 	 * @param array<string, mixed> $order      Its order.
 	 * @param string               $draft      Stripe invoice id.
-	 * @param int                  $amount_due What Stripe says is owed.
+	 * @param int                  $total      What was invoiced, before any
+	 *                                         account credit Stripe applied.
+	 * @param bool                 $payable    Whether anything is left to pay:
+	 *                                         not when credit covered it all.
 	 */
-	private function issued( array $invoice, array $order, string $draft, int $amount_due ): void {
+	private function issued( array $invoice, array $order, string $draft, int $total, bool $payable ): void {
 		// Posted before anything else, so every issued invoice has the posting
-		// a later void reverses.
-		$posted = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $order['org_id'], (string) $invoice['currency'], $amount_due, $draft ) );
+		// a later void reverses. The total: credit applied to it is settled by
+		// the credit already posted, and the payment covers the rest.
+		$posted = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $order['org_id'], (string) $invoice['currency'], $total, $draft ) );
 
 		if ( ! $this->orders->transition( (int) $order['id'], Order_Repository::OPEN, Order_Repository::INVOICED ) ) {
 			$now = $this->orders->find( (int) $order['id'] )['state'] ?? '';
@@ -445,6 +450,11 @@ final class Invoices implements Service {
 		}
 
 		$this->record( 'invoice.issued', 'An invoice was issued in Stripe.', $invoice, array( 'provider_invoice' => $draft ) + ( is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() ) );
+
+		if ( ! $payable ) {
+			// Account credit paid it in full; Stripe's paid event releases it.
+			return;
+		}
 
 		$sent = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/send', array(), self::key( $invoice, 'send' ) );
 
@@ -473,7 +483,7 @@ final class Invoices implements Service {
 		}
 
 		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::VOID ) ) {
-			$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], $draft ) );
+			$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], $draft ) );
 			$this->record( 'invoice.voided', 'An invoice that is no longer owed was voided in Stripe.', $invoice, array( 'provider_invoice' => $draft ) );
 		}
 

@@ -845,7 +845,9 @@ by `Workflow\Invoices` as it issues the invoice in Stripe:
 `cancelled` when its order was voided first; `attempts`, `next_attempt_at`
 and `last_error_code` (a code, never a message) drive the retries, and
 `key_generation` moves the idempotency keys on after Stripe's definite
-answer. Migration 41 also queues an invoice for every order still `open`. Key
+answer. `total_minor` (schema 43) is what was invoiced and `amount_due_minor`
+what was left to pay once Stripe applied any account credit; the ledger posts
+the total and the payment covers the rest. Migration 41 also queues an invoice for every order still `open`. Key
 `state_due (state, next_attempt_at)` serves the worker. See
 [P19](platform-p19-billing-domain.md#invoice--aggr_invoices).
 
@@ -861,3 +863,20 @@ verified, with the raw payload sealed (`Storage\Secret_Box`) and its SHA-256.
 `failed` after the last retry; `attempts`, `next_attempt_at` and
 `last_error_code` drive retries (key `state_due`). Payloads of settled events
 are emptied after 90 days; the rows are kept as the record of what arrived.
+
+## Money movements — schema 43 (P19)
+
+### `aggr_money_movements`
+
+Installed by migration 43 and on every repair install; per site; dropped on
+uninstall and site deletion. Migration 43 also adds `aggr_invoices.total_minor`
+and fills it from `amount_due_minor` for invoices issued before it. One row per
+provider object and `kind` (unique `kind, provider_ref`): `payment` (a charge,
+or the invoice when no card paid), `credit` (account credit from a credit
+note), `refund` (a refund, with its credit note in `provider_note`) and
+`out_of_band` (part of a credit note settled outside Stripe, never posted).
+`state` is `pending`, `succeeded`, `failed` or `void`, and changes only from
+the state it was read in. Written only by projecting what Stripe holds
+(`Workflow\Credit_Notes`, `Workflow\Stripe_Events`); the ledger is the
+financial record. Keys `invoice` and `state` serve an invoice's history and
+the daily check of refunds still settling.

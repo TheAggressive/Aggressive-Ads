@@ -126,7 +126,7 @@ final class Stripe_Client {
 
 		return match ( true ) {
 			401 === $status => new WP_Error( 'aggr_stripe_unauthorized', __( 'Stripe did not accept the secret key. Check that it is current and has not been rolled.', 'aggressive-ads' ), array( 'status' => 422 ) + $data ),
-			403 === $status => new WP_Error( 'aggr_stripe_forbidden', __( 'The Stripe key does not have permission for this. A restricted key needs write access to customers, invoices and invoice items.', 'aggressive-ads' ), array( 'status' => 422 ) + $data ),
+			403 === $status => new WP_Error( 'aggr_stripe_forbidden', __( 'The Stripe key does not have permission for this. A restricted key needs write access to customers, invoices, invoice items and credit notes, and read access to refunds.', 'aggressive-ads' ), array( 'status' => 422 ) + $data ),
 			429 === $status || $status >= 500 || 0 === $status => new WP_Error( 'aggr_stripe_unavailable', __( 'Stripe is busy or unavailable. Try again in a few minutes.', 'aggressive-ads' ), $data ),
 			default => new WP_Error( 'aggr_stripe_rejected', __( 'Stripe refused the request.', 'aggressive-ads' ), $data ),
 		};

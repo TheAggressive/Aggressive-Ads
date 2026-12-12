@@ -389,7 +389,7 @@ final class Settings_Screen implements Service {
 				'stripeReplace'              => __( 'Replace', 'aggressive-ads' ),
 				'stripeRemove'               => __( 'Remove', 'aggressive-ads' ),
 				'stripeSaveKey'              => __( 'Save', 'aggressive-ads' ),
-				'stripeSecretKeyHelp'        => __( 'Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write access to customers, invoices and invoice items. It is checked with Stripe before it is saved.', 'aggressive-ads' ),
+				'stripeSecretKeyHelp'        => __( 'Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write access to customers, invoices, invoice items and credit notes, and read access to refunds. It is checked with Stripe before it is saved.', 'aggressive-ads' ),
 				'stripeSigningSecretHelp'    => __( 'Starts with whsec_. It is on the endpoint’s page in Stripe.', 'aggressive-ads' ),
 				'stripeConfirmRemoveSecret'  => __( 'Remove the secret key? No invoice is created until a new one is added.', 'aggressive-ads' ),
 				'stripeConfirmRemoveSigning' => __( 'Remove the signing secret? Payments are not received until a new one is added.', 'aggressive-ads' ),

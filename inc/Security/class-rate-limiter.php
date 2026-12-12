@@ -45,6 +45,7 @@ final class Rate_Limiter {
 	public const ACTION_DECISIONS       = 'decisions';
 	public const ACTION_CONVERSION      = 'conversion';
 	public const ACTION_CONVERSION_S2S  = 'conversion_s2s';
+	public const ACTION_BILLING_MONEY   = 'billing_money';
 
 	/**
 	 * Limits per action, as attempts per window.
@@ -180,6 +181,15 @@ final class Rate_Limiter {
 		 */
 		self::ACTION_CONVERSION_S2S  => array(
 			'limit'  => 3000,
+			'window' => HOUR_IN_SECONDS,
+		),
+
+		/*
+		 * Credits and refunds, per staff member. Each moves money, so a burst
+		 * means a stuck script or a stolen session, not a busy afternoon.
+		 */
+		self::ACTION_BILLING_MONEY   => array(
+			'limit'  => 30,
 			'window' => HOUR_IN_SECONDS,
 		),
 	);

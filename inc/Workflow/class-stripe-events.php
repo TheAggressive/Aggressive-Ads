@@ -17,6 +17,7 @@ use Aggressive\Ads\Domain\Ledger_Postings;
 use Aggressive\Ads\Domain\Stripe_Signature;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Invoice_Repository;
+use Aggressive\Ads\Repository\Money_Movement_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Provider_Event_Repository;
 use Aggressive\Ads\Storage\Secret_Box;
@@ -71,7 +72,7 @@ final class Stripe_Events implements Service {
 	public const RECONCILE_CURSOR = 'aggr_stripe_reconcile_cursor';
 
 	/** Event types this plugin acts on; the rest are ignored. */
-	public const HANDLED = array( 'invoice.paid', 'invoice.payment_succeeded', 'invoice.voided', 'invoice.marked_uncollectible' );
+	public const HANDLED = array( 'invoice.paid', 'invoice.payment_succeeded', 'invoice.voided', 'invoice.marked_uncollectible', 'credit_note.created', 'credit_note.updated', 'credit_note.voided', 'charge.refund.updated' );
 
 	/**
 	 * Constructor.
@@ -86,6 +87,8 @@ final class Stripe_Events implements Service {
 	 * @param Commercial_Eligibility    $eligibility The standing.
 	 * @param Campaign_State_Machine    $machine     The lifecycle.
 	 * @param Audit_Repository          $audit       Audit persistence.
+	 * @param Credit_Notes              $credits     Credits and refunds.
+	 * @param Money_Movement_Repository $movements   Payments, credits and refunds.
 	 */
 	public function __construct(
 		private readonly Provider_Event_Repository $events,
@@ -97,7 +100,9 @@ final class Stripe_Events implements Service {
 		private readonly Ledger $ledger,
 		private readonly Commercial_Eligibility $eligibility,
 		private readonly Campaign_State_Machine $machine,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Credit_Notes $credits,
+		private readonly Money_Movement_Repository $movements
 	) {
 	}
 
@@ -217,6 +222,20 @@ final class Stripe_Events implements Service {
 
 		if ( ! in_array( $event['type'], self::HANDLED, true ) ) {
 			$this->events->settle( $id, Provider_Event_Repository::IGNORED, 'unhandled_type' );
+
+			return;
+		}
+
+		if ( ! str_starts_with( $event['type'], 'invoice.' ) ) {
+			$outcome = str_starts_with( $event['type'], 'credit_note.' )
+				? $this->credits->on_credit_note( $event['object_ref'] )
+				: $this->credits->on_refund( $event['object_ref'] );
+
+			if ( is_wp_error( $outcome ) ) {
+				$this->retry( $event, (string) $outcome->get_error_code() );
+			} else {
+				$this->events->settle( $id, 'processed' === $outcome ? Provider_Event_Repository::PROCESSED : Provider_Event_Repository::IGNORED, 'processed' === $outcome ? '' : $outcome );
+			}
 
 			return;
 		}
@@ -353,6 +372,9 @@ final class Stripe_Events implements Service {
 
 		update_option( self::RECONCILE_CURSOR, $after, false );
 		update_option( self::RECONCILED_OPTION, $outcome, false );
+
+		// Refunds the card network had not settled when last read.
+		$this->credits->reconcile_pending();
 	}
 
 	/**
@@ -394,7 +416,7 @@ final class Stripe_Events implements Service {
 	private function project( array $invoice, array $current ): string {
 		$status = (string) ( $current['status'] ?? '' );
 		$moved  = match ( $status ) {
-			'paid'          => $this->paid( $invoice, (int) ( $current['amount_paid'] ?? 0 ) ),
+			'paid'          => $this->paid( $invoice, (int) ( $current['amount_paid'] ?? 0 ), is_string( $current['charge'] ?? null ) ? $current['charge'] : '' ),
 			'void'          => $this->voided( $invoice ),
 			'uncollectible' => $this->uncollectible( $invoice ),
 			default         => false,
@@ -407,9 +429,13 @@ final class Stripe_Events implements Service {
 	 * An invoice paid in full: the order, the ledger, and the campaign.
 	 *
 	 * @param array<string, mixed> $invoice The local invoice.
-	 * @param int                  $amount  What Stripe says was paid.
+	 * @param int                  $amount  What Stripe says was paid: less
+	 *                                      than the total when account credit
+	 *                                      covered part, nothing when it
+	 *                                      covered all.
+	 * @param string               $charge  Stripe's charge, when a card paid.
 	 */
-	private function paid( array $invoice, int $amount ): bool {
+	private function paid( array $invoice, int $amount, string $charge ): bool {
 		if ( ! $this->invoices->record_paid( (int) $invoice['id'], $amount ) ) {
 			return false;
 		}
@@ -427,7 +453,23 @@ final class Stripe_Events implements Service {
 		}
 
 		$this->ensure_finalised( $invoice );
-		$posted = $this->ledger->post( Ledger_Postings::payment( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) );
+		$posted = $amount > 0 ? $this->ledger->post( Ledger_Postings::payment( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) ) : 0;
+
+		if ( $amount > 0 ) {
+			$this->movements->project(
+				array(
+					'kind'          => Money_Movement_Repository::PAYMENT,
+					'org_id'        => (int) $invoice['org_id'],
+					'invoice_id'    => (int) $invoice['id'],
+					'provider_ref'  => '' === $charge ? (string) $invoice['provider_invoice'] : $charge,
+					'provider_note' => '',
+					'currency'      => (string) $invoice['currency'],
+					'amount'        => $amount,
+					'state'         => Money_Movement_Repository::SUCCEEDED,
+					'occurred_at'   => time(),
+				)
+			);
+		}
 
 		$this->record(
 			Order_Repository::VOID === ( $order['state'] ?? '' ) ? 'invoice.paid_after_void' : 'invoice.paid',
@@ -457,7 +499,9 @@ final class Stripe_Events implements Service {
 		}
 
 		$this->ensure_finalised( $invoice );
-		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], (string) $invoice['provider_invoice'] ) );
+		// The total, not what was left to pay: Stripe gives back any account
+		// credit a voided invoice had used, so the ledger does too.
+		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], (string) $invoice['provider_invoice'] ) );
 		$this->orders->transition( (int) $invoice['order_id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::VOID );
 		$this->record( 'invoice.voided', 'The invoice was voided in Stripe.', $invoice, array() );
 		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
@@ -502,12 +546,13 @@ final class Stripe_Events implements Service {
 	}
 
 	/**
-	 * An invoice's write-off: what was due and not paid.
+	 * An invoice's write-off: what was left to pay, less what was paid and
+	 * what credit notes took off it.
 	 *
 	 * @param array<string, mixed> $invoice The local invoice.
 	 */
 	private function write_off( array $invoice ): \Aggressive\Ads\Domain\Ledger_Transaction {
-		return Ledger_Postings::write_off( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'] - (int) $invoice['amount_paid_minor'], (string) $invoice['provider_invoice'] );
+		return Ledger_Postings::write_off( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'] - (int) $invoice['amount_paid_minor'] - $this->movements->credited( (int) $invoice['id'] ), (string) $invoice['provider_invoice'] );
 	}
 
 	/**
@@ -521,7 +566,7 @@ final class Stripe_Events implements Service {
 	 * @param array<string, mixed> $invoice The local invoice.
 	 */
 	private function ensure_finalised( array $invoice ): void {
-		$this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'], (string) $invoice['provider_invoice'] ) );
+		$this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], (string) $invoice['provider_invoice'] ) );
 	}
 
 	/**
