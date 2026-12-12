@@ -42,6 +42,14 @@ final class Campaign_Change_Manager implements Service {
 	public const MAX_REVIEW_NOTES_LENGTH = 2000;
 
 	/**
+	 * Fired after an approved change moved a running campaign to another
+	 * package: `( int $campaign_id, array $prices, int $from_end_ts )`, the
+	 * prices it was submitted at and the flight's end before the change.
+	 * Billing settles the difference from them.
+	 */
+	public const PACKAGE_CHANGED = 'aggr_campaign_package_changed';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Campaign_Repository         $campaigns  Campaign persistence.
@@ -361,8 +369,17 @@ final class Campaign_Change_Manager implements Service {
 			return $buyable;
 		}
 
-		// The prices the advertiser was shown, for billing to settle from (#263).
-		$this->log( 'campaign.changes_requested', $campaign_id, $edits, 'Campaign changes submitted for review.', Audit_Event::OUTCOME_OK, $this->package_change->price_context( $campaign_id, $edits ) );
+		// The prices the advertiser was shown: billing settles from them, and
+		// approval refuses the change if the package's price moves meanwhile.
+		$prices = $this->package_change->price_context( $campaign_id, $edits );
+
+		if ( isset( $prices['package_change'] ) && ! $this->requests->set_proposed_prices( $campaign_id, $prices['package_change'] ) ) {
+			$this->requests->set_pending_edits( $campaign_id, $edits, get_current_user_id(), false );
+
+			return $this->error( 'aggr_edits_not_saved', __( 'The changes could not be submitted. Please try again.', 'aggressive-ads' ), 500 );
+		}
+
+		$this->log( 'campaign.changes_requested', $campaign_id, $edits, 'Campaign changes submitted for review.', Audit_Event::OUTCOME_OK, $prices );
 		$this->notifier->send( $campaign_id, Request_Mailer::KIND_EDITS );
 
 		return true;
@@ -418,8 +435,24 @@ final class Campaign_Change_Manager implements Service {
 		}
 
 		// Read before apply(): the old price is the campaign's only until it is overwritten.
-		$prices  = $this->package_change->price_context( $campaign_id, $edits );
-		$applied = $this->apply( $campaign_id, $edits );
+		$prices = $this->package_change->price_context( $campaign_id, $edits );
+		$shown  = $this->requests->proposed_prices( $campaign_id );
+
+		// The campaign takes the package's price today. If that is not what
+		// the advertiser was shown, they have not agreed to it: they ask again.
+		// A change submitted before prices were kept (null) is settled as is.
+		if ( isset( $prices['package_change'] ) && null !== $shown && (
+			$shown['to_package'] !== $prices['package_change']['to_package']
+			|| $shown['to_cents'] !== $prices['package_change']['to_cents']
+			|| $shown['to_currency'] !== $prices['package_change']['to_currency']
+		) ) {
+			$this->log( 'campaign.changes_stale', $campaign_id, $edits, 'The package price changed after the change was submitted.', Audit_Event::OUTCOME_FAILED, array( 'package_change' => $prices['package_change'] ) + array( 'submitted' => $shown ) );
+
+			return $this->error( 'aggr_live_edit_price_changed', __( 'The package price has changed since this was submitted, so it cannot be approved. Ask the advertiser to request it again.', 'aggressive-ads' ), 409 );
+		}
+
+		$from_end = $this->campaigns->end_ts( $campaign_id );
+		$applied  = $this->apply( $campaign_id, $edits );
 
 		if ( is_wp_error( $applied ) ) {
 			return $applied;
@@ -434,6 +467,11 @@ final class Campaign_Change_Manager implements Service {
 		$this->fill->bust_campaign( $campaign_id );
 
 		$this->log( 'campaign.changes_approved', $campaign_id, $edits, 'Campaign changes approved and applied.', Audit_Event::OUTCOME_OK, $prices );
+
+		if ( isset( $prices['package_change'] ) ) {
+			// The literal is self::PACKAGE_CHANGED, written out so the hook is greppable.
+			do_action( 'aggr_campaign_package_changed', $campaign_id, $prices['package_change'], $from_end );
+		}
 
 		return true;
 	}

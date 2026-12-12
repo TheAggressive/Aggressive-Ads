@@ -20,6 +20,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Commercial_Account_Repository;
 use Aggressive\Ads\Repository\Invoice_Repository;
+use Aggressive\Ads\Repository\Money_Movement_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use WP_Error;
@@ -88,6 +89,7 @@ final class Invoices implements Service {
 	 * @param Ledger                        $ledger    The commercial ledger.
 	 * @param Settings                      $settings  The billing switch.
 	 * @param Audit_Repository              $audit     Audit persistence.
+	 * @param Money_Movement_Repository     $movements Credits already taken off an invoice.
 	 */
 	public function __construct(
 		private readonly Invoice_Repository $invoices,
@@ -98,7 +100,8 @@ final class Invoices implements Service {
 		private readonly Stripe_Client $stripe,
 		private readonly Ledger $ledger,
 		private readonly Settings $settings,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Money_Movement_Repository $movements
 	) {
 	}
 
@@ -332,6 +335,12 @@ final class Invoices implements Service {
 		$draft    = (string) $invoice['provider_invoice'];
 		$currency = strtolower( (string) $invoice['currency'] );
 		$title    = $this->campaigns->title( (int) $order['campaign_id'] );
+
+		if ( Order_Repository::KIND_CHARGE === ( $order['kind'] ?? Order_Repository::KIND_SALE ) ) {
+			/* translators: %s: campaign title. Shown on the advertiser's Stripe invoice. */
+			$title = sprintf( __( 'Package change: %s', 'aggressive-ads' ), $title );
+		}
+
 		$metadata = array(
 			'aggr_invoice_id'  => (string) $invoice['id'],
 			'aggr_order_id'    => (string) $order['id'],
@@ -483,7 +492,7 @@ final class Invoices implements Service {
 		}
 
 		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::VOID ) ) {
-			$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], $draft ) );
+			$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'] - $this->movements->credited( (int) $invoice['id'] ), $draft ) );
 			$this->record( 'invoice.voided', 'An invoice that is no longer owed was voided in Stripe.', $invoice, array( 'provider_invoice' => $draft ) );
 		}
 

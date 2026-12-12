@@ -880,3 +880,15 @@ the state it was read in. Written only by projecting what Stripe holds
 (`Workflow\Credit_Notes`, `Workflow\Stripe_Events`); the ledger is the
 financial record. Keys `invoice` and `state` serve an invoice's history and
 the daily check of refunds still settling.
+
+## Package-change orders — schema 44 (P19)
+
+Migration 44 adds two columns to `aggr_orders` through the table's own
+definition (`dbDelta`), so existing rows read as sales: `kind`
+(`sale` by default, `charge` for an upgrade's difference, `credit` for a
+downgrade's) and `parent_id` (the sale a change settles against, 0 for a
+sale). A change order never takes `open_campaign_id`, so a campaign still has
+one open sale. A `credit` order ends `credited` once Stripe has the credit
+note, or `void`. The prices a package change was submitted at are post meta
+`_aggr_proposed_prices` beside the proposal, cleared with it. See
+[package changes](platform-p19-billing-domain.md#package-changes).
