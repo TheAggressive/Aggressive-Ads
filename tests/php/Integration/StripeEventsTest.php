@@ -633,6 +633,29 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$this->assertSame( 45000, $this->balance( Ledger_Account::WRITE_OFF ) );
 	}
 
+	public function test_a_newly_connected_site_is_not_warned_about_a_reconciliation_still_to_come(): void {
+		$health = Plugin::instance()->container()->get( \Aggressive\Ads\Install\Billing_Health::class );
+
+		// Just connected: never reconciled, the first run scheduled for later.
+		delete_option( Stripe_Events::RECONCILED_OPTION );
+		wp_clear_scheduled_hook( Stripe_Events::RECONCILE_HOOK );
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', Stripe_Events::RECONCILE_HOOK );
+		$this->assertSame( 'good', $health->run_test()['status'], 'A site was warned about a check that has not had its first chance to run.' );
+
+		// The first run is more than a day late: cron is not running.
+		wp_clear_scheduled_hook( Stripe_Events::RECONCILE_HOOK );
+		wp_schedule_event( time() - 2 * DAY_IN_SECONDS, 'daily', Stripe_Events::RECONCILE_HOOK );
+		$this->assertSame( 'Billing reconciliation has not run recently', $health->run_test()['label'] );
+
+		// It ran, but three days ago.
+		update_option( Stripe_Events::RECONCILED_OPTION, array( 'at' => time() - 3 * DAY_IN_SECONDS ), false );
+		$this->assertSame( 'Billing reconciliation has not run recently', $health->run_test()['label'] );
+
+		// It ran today.
+		update_option( Stripe_Events::RECONCILED_OPTION, array( 'at' => time() - HOUR_IN_SECONDS ), false );
+		$this->assertSame( 'good', $health->run_test()['status'] );
+	}
+
 	/**
 	 * Audit events for invoices.
 	 *

@@ -36,6 +36,9 @@ final class Billing_Health implements Service {
 	/** A reconciliation older than this is reported as not running. */
 	public const STALE_AFTER = 2 * DAY_IN_SECONDS;
 
+	/** A scheduled reconciliation this late means WordPress cron is not running. */
+	public const OVERDUE_AFTER = DAY_IN_SECONDS;
+
 	/**
 	 * Constructor.
 	 *
@@ -81,7 +84,7 @@ final class Billing_Health implements Service {
 	/**
 	 * The facts, for the Settings screen and the test.
 	 *
-	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int}
+	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int}
 	 */
 	public function summary(): array {
 		$lost = false;
@@ -95,15 +98,16 @@ final class Billing_Health implements Service {
 		$reconciled = is_array( $reconciled ) ? $reconciled : array();
 
 		return array(
-			'billing_on'       => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ),
-			'keys_ready'       => null !== $this->credentials->get( Stripe_Credentials::SECRET_KEY ) && null !== $this->credentials->get( Stripe_Credentials::WEBHOOK_SECRET ),
-			'keys_lost'        => $lost,
-			'last_event_at'    => $this->events->last_received(),
-			'failed_events'    => $this->events->count_in( Provider_Event_Repository::FAILED ),
-			'failing_invoices' => $this->invoices->count_failing(),
-			'reconciled_at'    => (int) ( $reconciled['at'] ?? 0 ),
-			'reconcile_failed' => (int) ( $reconciled['failed'] ?? 0 ),
-			'unbalanced'       => $this->ledger->tables_exist() ? count( $this->ledger->unbalanced( 10 ) ) : 0,
+			'billing_on'        => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ),
+			'keys_ready'        => null !== $this->credentials->get( Stripe_Credentials::SECRET_KEY ) && null !== $this->credentials->get( Stripe_Credentials::WEBHOOK_SECRET ),
+			'keys_lost'         => $lost,
+			'last_event_at'     => $this->events->last_received(),
+			'failed_events'     => $this->events->count_in( Provider_Event_Repository::FAILED ),
+			'failing_invoices'  => $this->invoices->count_failing(),
+			'reconciled_at'     => (int) ( $reconciled['at'] ?? 0 ),
+			'reconcile_failed'  => (int) ( $reconciled['failed'] ?? 0 ),
+			'reconcile_overdue' => self::reconcile_overdue( (int) ( $reconciled['at'] ?? 0 ) ),
+			'unbalanced'        => $this->ledger->tables_exist() ? count( $this->ledger->unbalanced( 10 ) ) : 0,
 		);
 	}
 
@@ -139,7 +143,7 @@ final class Billing_Health implements Service {
 			return $this->result( 'recommended', __( 'Invoices are waiting to be created in Stripe', 'aggressive-ads' ), __( 'Stripe refused or could not be reached for at least one invoice. Each is retried by itself; the campaign’s Awaiting payment panel names the reason.', 'aggressive-ads' ), $facts );
 		}
 
-		if ( time() - $facts['reconciled_at'] > self::STALE_AFTER ) {
+		if ( $facts['reconcile_overdue'] ) {
 			return $this->result( 'recommended', __( 'Billing reconciliation has not run recently', 'aggressive-ads' ), __( 'The daily check of open invoices against Stripe has not completed in two days. Make sure WordPress cron is running.', 'aggressive-ads' ), $facts );
 		}
 
@@ -147,12 +151,33 @@ final class Billing_Health implements Service {
 	}
 
 	/**
+	 * Whether the daily reconciliation is late enough to say cron is not running.
+	 *
+	 * Not "has it ever run": on a site that has only just been connected the
+	 * first run is simply still to come, and a warning then is the kind that
+	 * teaches people to ignore Site Health. Late means its last run is older
+	 * than STALE_AFTER, or, before the first, that the run WordPress has
+	 * scheduled is more than OVERDUE_AFTER past its time.
+	 *
+	 * @param int $last When it last ran, or 0.
+	 */
+	private static function reconcile_overdue( int $last ): bool {
+		if ( $last > 0 ) {
+			return time() - $last > self::STALE_AFTER;
+		}
+
+		$next = wp_next_scheduled( Stripe_Events::RECONCILE_HOOK );
+
+		return false !== $next && time() - $next > self::OVERDUE_AFTER;
+	}
+
+	/**
 	 * A Site Health result with the facts beneath it.
 	 *
-	 * @param string                                                                                                                                                                                $status      good, recommended or critical.
-	 * @param string                                                                                                                                                                                $label       Headline.
-	 * @param string                                                                                                                                                                                $description What to do.
-	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, unbalanced: int} $facts       The summary.
+	 * @param string                                                                                                                                                                                                         $status      good, recommended or critical.
+	 * @param string                                                                                                                                                                                                         $label       Headline.
+	 * @param string                                                                                                                                                                                                         $description What to do.
+	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int} $facts       The summary.
 	 * @return array<string, mixed>
 	 */
 	private function result( string $status, string $label, string $description, array $facts ): array {

@@ -52,6 +52,7 @@ export type BillingHealth = {
 	failing_invoices: number;
 	reconciled_at: number;
 	reconcile_failed: number;
+	reconcile_overdue: boolean;
 	unbalanced: number;
 };
 
