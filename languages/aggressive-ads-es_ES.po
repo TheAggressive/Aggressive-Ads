@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-12T00:42:25+00:00\n"
+"POT-Creation-Date: 2026-12-12T03:45:27+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3595,9 +3595,9 @@ msgstr "Nunca"
 
 #. translators: %s: a date and time, or "never".
 #: inc/Admin/class-settings-screen.php:405
-#, fuzzy, php-format
+#, php-format
 msgid "Last Stripe event: %s"
-msgstr "Los cambios en las campañas en curso no se aceptan en este sitio."
+msgstr ""
 
 #. translators: %s: a date and time, or "never".
 #: inc/Admin/class-settings-screen.php:407
