@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T03:45:27+00:00\n"
+"POT-Creation-Date: 2026-12-12T08:46:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -3188,7 +3188,7 @@ msgid "Save"
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:392
-msgid "Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write access to customers, invoices and invoice items. It is checked with Stripe before it is saved."
+msgid "Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write access to customers, invoices, invoice items and credit notes, and read access to refunds. It is checked with Stripe before it is saved."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:393
@@ -3629,7 +3629,7 @@ msgid "Stripe did not accept the secret key. Check that it is current and has no
 msgstr ""
 
 #: inc/Billing/class-stripe-client.php:129
-msgid "The Stripe key does not have permission for this. A restricted key needs write access to customers, invoices and invoice items."
+msgid "The Stripe key does not have permission for this. A restricted key needs write access to customers, invoices, invoice items and credit notes, and read access to refunds."
 msgstr ""
 
 #: inc/Billing/class-stripe-client.php:130
@@ -6297,11 +6297,11 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: inc/Security/class-rate-limiter.php:242
+#: inc/Security/class-rate-limiter.php:252
 msgid "This request could not be safely accepted. Please try again."
 msgstr ""
 
-#: inc/Security/class-rate-limiter.php:265
+#: inc/Security/class-rate-limiter.php:275
 msgid "That is more requests than we can accept right now. Please wait a moment and try again."
 msgstr ""
 
@@ -6972,6 +6972,27 @@ msgstr ""
 msgid "The upload did not complete. Please try again."
 msgstr ""
 
+#: inc/Workflow/class-credit-notes.php:79
+msgid "You do not have permission to credit or refund invoices."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:85
+msgid "Choose credit or refund, an amount above zero and a reason."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:91
+#: inc/Workflow/class-credit-notes.php:113
+msgid "That invoice does not exist."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:95
+msgid "Only a paid invoice can be credited or refunded. An unpaid one can be voided in Stripe instead."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:121
+msgid "That is more than is left to credit or refund on this invoice."
+msgstr ""
+
 #: inc/Workflow/class-decision-engine.php:360
 msgid "Load video"
 msgstr ""
@@ -7375,7 +7396,7 @@ msgstr ""
 msgid "Unknown Stripe credential."
 msgstr ""
 
-#: inc/Workflow/class-stripe-events.php:366
+#: inc/Workflow/class-stripe-events.php:388
 msgid "You do not have permission to retry Stripe events."
 msgstr ""
 

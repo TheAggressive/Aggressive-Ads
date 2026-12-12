@@ -42,7 +42,7 @@ final class Invoice_Repository {
 	public const CANCELLED = 'cancelled';
 
 	/** Columns every read returns. */
-	private const COLUMNS = 'id, order_id, org_id, campaign_id, provider_invoice, provider_item, hosted_url, number, currency, amount_due_minor, amount_paid_minor, due_at, state, attempts, key_generation, next_attempt_at, last_error_code, emailed_at';
+	private const COLUMNS = 'id, order_id, org_id, campaign_id, provider_invoice, provider_item, hosted_url, number, currency, total_minor, amount_due_minor, amount_paid_minor, due_at, state, attempts, key_generation, next_attempt_at, last_error_code, emailed_at';
 
 	/** Prefixed table. */
 	public function table_name(): string {
@@ -86,12 +86,13 @@ final class Invoice_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The unique order key is the guard; a second approval finds the first invoice rather than erroring.
 		$written = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT IGNORE INTO %i (order_id, org_id, campaign_id, currency, amount_due_minor, state, next_attempt_at, created_at, updated_at) VALUES (%d, %d, %d, %s, %d, %s, %s, %s, %s)',
+				'INSERT IGNORE INTO %i (order_id, org_id, campaign_id, currency, total_minor, amount_due_minor, state, next_attempt_at, created_at, updated_at) VALUES (%d, %d, %d, %s, %d, %d, %s, %s, %s, %s)',
 				$this->table_name(),
 				$order_id,
 				$org_id,
 				$campaign_id,
 				$currency,
+				$amount,
 				$amount,
 				self::PENDING,
 				$now,
@@ -107,7 +108,7 @@ final class Invoice_Repository {
 	 * An invoice by id.
 	 *
 	 * @param int $id Invoice.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, total_minor: int, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	public function find( int $id ): ?array {
 		return $this->one( 'id', $id );
@@ -117,7 +118,7 @@ final class Invoice_Repository {
 	 * An order's invoice.
 	 *
 	 * @param int $order_id Order.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, total_minor: int, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	public function for_order( int $order_id ): ?array {
 		return $this->one( 'order_id', $order_id );
@@ -223,8 +224,8 @@ final class Invoice_Repository {
 	/**
 	 * Records an invoice Stripe has finalised.
 	 *
-	 * @param int                                                                                      $id     Invoice.
-	 * @param array{number: string, hosted_url: string, amount_due: int, due_at: int, updated_at: int} $issued What Stripe said.
+	 * @param int                                                                                                  $id     Invoice.
+	 * @param array{number: string, hosted_url: string, total: int, amount_due: int, due_at: int, updated_at: int} $issued What Stripe said: the total invoiced, and what is left to pay after any account credit Stripe applied.
 	 * @return bool Whether this call moved it from pending to open.
 	 */
 	public function record_issued( int $id, array $issued ): bool {
@@ -233,11 +234,12 @@ final class Invoice_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded: only a pending invoice becomes open, once.
 		$written = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET state = %s, number = %s, hosted_url = %s, amount_due_minor = %d, due_at = %s, provider_updated_at = %d, last_error_code = %s, next_attempt_at = NULL, updated_at = %s WHERE id = %d AND state = %s',
+				'UPDATE %i SET state = %s, number = %s, hosted_url = %s, total_minor = %d, amount_due_minor = %d, due_at = %s, provider_updated_at = %d, last_error_code = %s, next_attempt_at = NULL, updated_at = %s WHERE id = %d AND state = %s',
 				$this->table_name(),
 				self::OPEN,
 				$issued['number'],
 				$issued['hosted_url'],
+				$issued['total'],
 				$issued['amount_due'],
 				gmdate( 'Y-m-d H:i:s', $issued['due_at'] ),
 				$issued['updated_at'],
@@ -304,11 +306,26 @@ final class Invoice_Repository {
 	}
 
 	/**
+	 * Gives invoices recorded before the total had its own column their
+	 * total: what was due, since no account credit could be applied then.
+	 *
+	 * @return int Rows filled.
+	 */
+	public function backfill_totals(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration; rows that have a total are left alone, so a rerun changes nothing.
+		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET total_minor = amount_due_minor WHERE total_minor = 0', $this->table_name() ) );
+
+		return (int) $written;
+	}
+
+	/**
 	 * One invoice by a unique column.
 	 *
 	 * @param string $column `id` or `order_id`.
 	 * @param int    $value  Its value.
-	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, total_minor: int, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}|null
 	 */
 	private function one( string $column, int $value ): ?array {
 		global $wpdb;
@@ -332,6 +349,7 @@ final class Invoice_Repository {
 			'hosted_url'        => (string) $row['hosted_url'],
 			'number'            => (string) $row['number'],
 			'currency'          => (string) $row['currency'],
+			'total_minor'       => (int) $row['total_minor'],
 			'amount_due_minor'  => (int) $row['amount_due_minor'],
 			'amount_paid_minor' => (int) $row['amount_paid_minor'],
 			'due_at'            => $time( $row['due_at'] ),

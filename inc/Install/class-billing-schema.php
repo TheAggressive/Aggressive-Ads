@@ -79,7 +79,7 @@ final class Billing_Schema {
 	 * @return list<string>
 	 */
 	public static function invoices_columns(): array {
-		return array( 'id', 'order_id', 'org_id', 'campaign_id', 'provider_invoice', 'provider_item', 'hosted_url', 'number', 'currency', 'amount_due_minor', 'amount_paid_minor', 'due_at', 'state', 'attempts', 'key_generation', 'next_attempt_at', 'last_error_code', 'emailed_at', 'provider_updated_at', 'created_at', 'updated_at' );
+		return array( 'id', 'order_id', 'org_id', 'campaign_id', 'provider_invoice', 'provider_item', 'hosted_url', 'number', 'currency', 'total_minor', 'amount_due_minor', 'amount_paid_minor', 'due_at', 'state', 'attempts', 'key_generation', 'next_attempt_at', 'last_error_code', 'emailed_at', 'provider_updated_at', 'created_at', 'updated_at' );
 	}
 
 	/**
@@ -112,6 +112,7 @@ final class Billing_Schema {
 	hosted_url varchar(2048) NOT NULL DEFAULT '',
 	number varchar(64) NOT NULL DEFAULT '',
 	currency char(3) NOT NULL,
+	total_minor bigint(20) unsigned NOT NULL DEFAULT 0,
 	amount_due_minor bigint(20) unsigned NOT NULL DEFAULT 0,
 	amount_paid_minor bigint(20) unsigned NOT NULL DEFAULT 0,
 	due_at datetime DEFAULT NULL,
@@ -129,6 +130,56 @@ final class Billing_Schema {
 	UNIQUE KEY provider_invoice (provider_invoice),
 	KEY state_due (state,next_attempt_at),
 	KEY campaign (campaign_id)
+) {$charset_collate};";
+	}
+
+	/**
+	 * Columns `aggr_money_movements` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function movements_columns(): array {
+		return array( 'id', 'kind', 'org_id', 'invoice_id', 'provider_ref', 'provider_note', 'currency', 'amount_minor', 'state', 'occurred_at', 'created_at', 'updated_at' );
+	}
+
+	/**
+	 * Index names `aggr_money_movements` must have.
+	 *
+	 * @return list<string>
+	 */
+	public static function movements_index_names(): array {
+		return array( 'PRIMARY', 'kind_ref', 'invoice', 'state' );
+	}
+
+	/**
+	 * Money that moved through the provider: payments, credits and refunds.
+	 *
+	 * One row per provider object, unique per kind, so projecting the same
+	 * object twice records it once. A credit or refund keeps the credit note
+	 * that made it in `provider_note`. Rows are projections of what the
+	 * provider holds; the ledger is the financial record.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Site charset and collation.
+	 */
+	public static function movements_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	kind varchar(16) NOT NULL,
+	org_id bigint(20) unsigned NOT NULL,
+	invoice_id bigint(20) unsigned NOT NULL,
+	provider_ref varchar(191) NOT NULL,
+	provider_note varchar(191) NOT NULL DEFAULT '',
+	currency char(3) NOT NULL,
+	amount_minor bigint(20) unsigned NOT NULL,
+	state varchar(16) NOT NULL,
+	occurred_at datetime NOT NULL,
+	created_at datetime NOT NULL,
+	updated_at datetime NOT NULL,
+	PRIMARY KEY  (id),
+	UNIQUE KEY kind_ref (kind,provider_ref),
+	KEY invoice (invoice_id),
+	KEY state (state)
 ) {$charset_collate};";
 	}
 

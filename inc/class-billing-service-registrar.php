@@ -183,7 +183,33 @@ final class Billing_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Ledger::class ),
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
 				$c->get( Campaign_State_Machine::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class ),
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Money_Movement_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Money_Movement_Repository => new \Aggressive\Ads\Repository\Money_Movement_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Credit_Notes::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Credit_Notes => new \Aggressive\Ads\Workflow\Credit_Notes(
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
+				$c->get( \Aggressive\Ads\Workflow\Ledger::class ),
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Security\Rate_Limiter::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Credit_Notes_Controller => new \Aggressive\Ads\REST\Credit_Notes_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class )
 			)
 		);
 

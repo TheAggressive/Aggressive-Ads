@@ -40,6 +40,20 @@ trait Simulated_Stripe {
 	private array $failing = array();
 
 	/**
+	 * Credit note answers by idempotency key: Stripe replays the first.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $replayed = array();
+
+	/**
+	 * The status a new refund starts in.
+	 *
+	 * @var string
+	 */
+	private string $refund_status = 'succeeded';
+
+	/**
 	 * The simulated Stripe: customers, invoices with a lifecycle, invoice items.
 	 *
 	 * @param mixed                $pre  Short-circuit value.
@@ -72,15 +86,20 @@ trait Simulated_Stripe {
 		}
 
 		$parts = explode( '/', $path );
+		$query = array();
+
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
 
 		return match ( true ) {
+			'POST' === $method && 'credit_notes' === $path => $this->credit_note( $body, (string) ( $args['headers']['Idempotency-Key'] ?? '' ) ),
+			'GET' === $method && 'credit_notes' === $path  => $this->list_credit_notes( (string) ( $query['invoice'] ?? '' ) ),
 			'POST' === $method && 'customers' === $path    => $this->answer( 200, $this->create( 'cus', $body ) ),
 			'POST' === $method && 'invoiceitems' === $path => $this->answer( 200, $this->create( 'ii', $body ) ),
 			'POST' === $method && 'invoices' === $path     => $this->answer( 200, $this->create( 'in', $body + array( 'status' => 'draft' ) ) ),
 			'GET' === $method && 2 === count( $parts )     => $this->retrieve( $parts[1] ),
 			'DELETE' === $method                           => $this->delete( $parts[1] ),
 			'finalize' === ( $parts[2] ?? '' )             => $this->finalize( $parts[1] ),
-			'void' === ( $parts[2] ?? '' )                 => $this->answer( 200, $this->set( $parts[1], array( 'status' => 'void' ) ) ),
+			'void' === ( $parts[2] ?? '' )                 => $this->void_invoice( $parts[1] ),
 			'send' === ( $parts[2] ?? '' )                 => $this->answer( 200, $this->objects[ $parts[1] ] ),
 			default                                        => $this->answer( 404, array( 'error' => array( 'type' => 'invalid_request_error' ) ) ),
 		};
@@ -176,9 +195,18 @@ trait Simulated_Stripe {
 		$amount = 0;
 
 		foreach ( $this->objects as $object ) {
-			if ( ( $object['invoice'] ?? '' ) === $id ) {
+			if ( ( $object['invoice'] ?? '' ) === $id && str_starts_with( (string) $object['id'], 'ii_' ) ) {
 				$amount += (int) $object['amount'];
 			}
+		}
+
+		// The customer's credit balance (negative) is applied first, as
+		// Stripe does; an invoice it covers in full is paid on finalising.
+		$customer = (string) ( $this->objects[ $id ]['customer'] ?? '' );
+		$applied  = min( $amount, max( 0, - (int) ( $this->objects[ $customer ]['balance'] ?? 0 ) ) );
+
+		if ( $applied > 0 ) {
+			$this->set( $customer, array( 'balance' => (int) $this->objects[ $customer ]['balance'] + $applied ) );
 		}
 
 		return $this->answer(
@@ -186,12 +214,112 @@ trait Simulated_Stripe {
 			$this->set(
 				$id,
 				array(
-					'status'             => 'open',
-					'number'             => 'APEX-' . $id,
-					'hosted_invoice_url' => 'https://invoice.stripe.com/i/' . $id,
-					'amount_due'         => $amount,
-					'due_date'           => time() + DAY_IN_SECONDS,
+					'status'                           => $amount - $applied > 0 ? 'open' : 'paid',
+					'number'                           => 'APEX-' . $id,
+					'hosted_invoice_url'               => 'https://invoice.stripe.com/i/' . $id,
+					'total'                            => $amount,
+					'amount_due'                       => $amount - $applied,
+					'amount_paid'                      => 0,
+					'applied_balance'                  => $applied,
+					'post_payment_credit_notes_amount' => 0,
+					'due_date'                         => time() + DAY_IN_SECONDS,
 				)
+			)
+		);
+	}
+
+	/**
+	 * Voids an invoice, giving back any credit balance it used.
+	 *
+	 * @param string $id Invoice.
+	 * @return array<string, mixed>
+	 */
+	private function void_invoice( string $id ): array {
+		$customer = (string) ( $this->objects[ $id ]['customer'] ?? '' );
+		$applied  = (int) ( $this->objects[ $id ]['applied_balance'] ?? 0 );
+
+		if ( $applied > 0 && isset( $this->objects[ $customer ] ) ) {
+			$this->set( $customer, array( 'balance' => (int) ( $this->objects[ $customer ]['balance'] ?? 0 ) - $applied ) );
+		}
+
+		return $this->answer( 200, $this->set( $id, array( 'status' => 'void' ) ) );
+	}
+
+	/**
+	 * Creates a credit note on a paid invoice, as Stripe does: bounded by what
+	 * was paid less what was credited, refunded to the card or put on the
+	 * customer's balance, and replayed for a repeated idempotency key.
+	 *
+	 * @param array<string, mixed> $body Form body.
+	 * @param string               $key  Idempotency key.
+	 * @return array<string, mixed>
+	 */
+	private function credit_note( array $body, string $key ): array {
+		if ( '' !== $key && isset( $this->replayed[ $key ] ) ) {
+			return $this->answer( 200, $this->replayed[ $key ] );
+		}
+
+		$invoice = (string) ( $body['invoice'] ?? '' );
+		$amount  = (int) ( $body['amount'] ?? 0 );
+		$paid    = (int) ( $this->objects[ $invoice ]['amount_paid'] ?? 0 );
+		$noted   = (int) ( $this->objects[ $invoice ]['post_payment_credit_notes_amount'] ?? 0 );
+
+		if ( 'paid' !== ( $this->objects[ $invoice ]['status'] ?? '' ) || $amount < 1 || $amount > $paid - $noted ) {
+			return $this->answer( 400, array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
+		}
+
+		$refund = null;
+
+		if ( isset( $body['refund_amount'] ) ) {
+			$refund = $this->create(
+				're',
+				array(
+					'amount' => (int) $body['refund_amount'],
+					'status' => $this->refund_status,
+				)
+			)['id'];
+		} else {
+			$customer = (string) $this->objects[ $invoice ]['customer'];
+			$this->set( $customer, array( 'balance' => (int) ( $this->objects[ $customer ]['balance'] ?? 0 ) - $amount ) );
+		}
+
+		$this->set( $invoice, array( 'post_payment_credit_notes_amount' => $noted + $amount ) );
+
+		$note = $this->create(
+			'cn',
+			array(
+				'invoice'            => $invoice,
+				'amount'             => $amount,
+				'status'             => 'issued',
+				'refund'             => $refund,
+				'out_of_band_amount' => (int) ( $body['out_of_band_amount'] ?? 0 ),
+				'created'            => time(),
+				'metadata'           => $body['metadata'] ?? array(),
+			)
+		);
+
+		if ( '' !== $key ) {
+			$this->replayed[ $key ] = $note;
+		}
+
+		return $this->answer( 200, $note );
+	}
+
+	/**
+	 * An invoice's credit notes, oldest first.
+	 *
+	 * @param string $invoice Invoice.
+	 * @return array<string, mixed>
+	 */
+	private function list_credit_notes( string $invoice ): array {
+		$notes = array_values( array_filter( $this->objects, static fn ( array $stored ): bool => str_starts_with( (string) $stored['id'], 'cn_' ) && ( $stored['invoice'] ?? '' ) === $invoice ) );
+
+		return $this->answer(
+			200,
+			array(
+				'object'   => 'list',
+				'data'     => $notes,
+				'has_more' => false,
 			)
 		);
 	}

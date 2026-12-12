@@ -63,6 +63,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'PATCH /aggr/v1/organizations/(?P<id>\d+)',
 			'PATCH /aggr/v1/packages/(?P<id>\d+)',
 			'PATCH /aggr/v1/placements/(?P<id>\d+)',
+			'POST /aggr/v1/billing/invoices/(?P<id>\d+)/credit-notes',
 			'POST /aggr/v1/billing/stripe/events',
 			'POST /aggr/v1/acting-as',
 			'POST /aggr/v1/campaigns',
