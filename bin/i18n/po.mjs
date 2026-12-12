@@ -64,6 +64,59 @@ export function placeholdersIntact( source, translated ) {
 }
 
 /**
+ * printf conversions exactly as PHP's sprintf() reads them.
+ *
+ * `extractPlaceholders()` knows the tokens translators are asked to copy; it
+ * does not know that `%` followed by a flag, a width or a letter is also a
+ * conversion. A translator that writes "%s% del objetivo" for "%s%% of goal"
+ * keeps every token it was given, and PHP reads `% d` as a second argument:
+ * on PHP 8 that is an ArgumentCountError, a broken page. `%%` is a literal and
+ * is not counted.
+ *
+ * @type {RegExp}
+ */
+const PRINTF_CONVERSION =
+	/%%|%(?:\d+\$)?[-+ 0]*(?:'.)?\d*(?:\.\d+)?[bcdeEfFgGosuxX]/g;
+
+/**
+ * The conversions sprintf() would make of a string, sorted.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function printfConversions( text ) {
+	return [ ...text.matchAll( PRINTF_CONVERSION ) ]
+		.map( ( m ) => m[ 0 ] )
+		.filter( ( token ) => '%%' !== token )
+		.sort();
+}
+
+/**
+ * Whether one translated form is safe to ship: the placeholders it was given,
+ * and, for a `php-format` string, no conversion sprintf() would read that the
+ * source does not have.
+ *
+ * @param {Record<string, any>} entry  Parsed entry.
+ * @param {string}              source The source it translates.
+ * @param {string}              form   The translation.
+ * @returns {boolean}
+ */
+export function formIntact( entry, source, form ) {
+	if ( ! placeholdersIntact( source, form ) ) {
+		return false;
+	}
+
+	if ( ! entry.flags?.has( 'php-format' ) ) {
+		return true;
+	}
+
+	const a = printfConversions( source );
+	const b = printfConversions( form );
+
+	return a.length === b.length && a.every( ( p, i ) => p === b[ i ] );
+}
+
+/**
  * Which source string a given msgstr is a translation of.
  *
  * Plural forms translate `msgid_plural`, whose placeholders can legitimately
@@ -97,7 +150,7 @@ export function entryPlaceholdersIntact( entry ) {
 		}
 
 		if (
-			! placeholdersIntact( placeholderSourceFor( entry, key ), msgstr )
+			! formIntact( entry, placeholderSourceFor( entry, key ), msgstr )
 		) {
 			return false;
 		}

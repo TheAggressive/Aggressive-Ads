@@ -155,3 +155,35 @@ test( 'the lint and the translator cannot disagree about a mismatch', () => {
 	assert.equal( disagreements, 0, 'lint and rule disagreed on some case' );
 	assert.equal( mismatches, 6, 'the table stopped covering the bad cases' );
 } );
+
+test( 'a php-format translation may not add a conversion sprintf() would read', () => {
+	const format = '#, php-format\n';
+
+	// "% d" and "% de" are conversions to sprintf(): a second argument the
+	// source never passes, which PHP 8 answers with an ArgumentCountError.
+	assert.equal(
+		findPlaceholderMismatches(
+			entry( '%s%% of goal', '%s% del objetivo', format )
+		).length,
+		1
+	);
+	assert.equal(
+		findPlaceholderMismatches(
+			entry( '%s%% of goal', "%s % de l'objectif", format )
+		).length,
+		1
+	);
+
+	assert.deepEqual(
+		findPlaceholderMismatches(
+			entry( '%s%% of goal', '%s %% del objetivo', format )
+		),
+		[]
+	);
+
+	// Not a format string: a percent sign is just a character.
+	assert.deepEqual(
+		findPlaceholderMismatches( entry( '100% done', '100 % del total' ) ),
+		[]
+	);
+} );
