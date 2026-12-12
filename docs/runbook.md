@@ -572,6 +572,24 @@ dashboard once Stripe is reachable, or release the campaign. An invoice voided
 in Stripe closes its order and leaves the campaign held: approve it again to
 bill it anew, or release it.
 
+**Billing health.** *Tools → Site Health* (test *Advertising billing is
+connected to Stripe*) and the *Billing health* panel under *Settings → Billing
+→ Stripe* show the last event received, the last reconciliation, events given
+up on and invoices waiting to be created. Events given up on are critical: a
+payment may be among them. Fix the cause (usually Stripe unreachable or a
+rolled key), then *Retry them*. Reconciliation runs daily and corrects any
+invoice that changed in Stripe without its event arriving
+(`billing.reconciled`). A newly connected site is not warned while the first
+check is still to come; the warning appears when a scheduled check is more than
+a day late or the last one is more than two days old, which means WordPress
+cron is not running. If a billing table is ever missing a column (an
+interrupted upgrade, or a development site that ran an unreleased build),
+deactivate and reactivate the plugin: activation repairs every table without
+touching data. An unbalanced ledger is critical and means the database was edited
+directly: restore the ledger tables from a backup. An invoice marked
+uncollectible in Stripe is written off in the ledger; if it is paid later, the
+write-off is reversed by itself.
+
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
 afterwards; an order keeps the terms it was sold under.

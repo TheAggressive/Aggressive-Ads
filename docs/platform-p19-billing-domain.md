@@ -14,10 +14,11 @@ This is the phase contract. Built so far: currency exponents and the
 zero-decimal correction, the ledger, commercial accounts and orders, the
 eligibility projection with its guard, override and grandfathering, the
 billing switch, the Stripe connection, invoices issued in Stripe, the signed
-webhook and payments (a paid invoice releases its campaign), and the screens
-marked (built) below. Not built: credits, refunds, write-offs,
-reconciliation, the health panel, and the advertiser's and staff billing
-lists. The shared boundaries this must respect are in the
+webhook and payments (a paid invoice releases its campaign), write-offs of
+invoices Stripe marks uncollectible, daily reconciliation, billing health,
+and the screens marked (built) below. Not built: staff credits and refunds
+(and `aggr_money_movements` with them), and the advertiser's and staff
+billing lists. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -405,11 +406,18 @@ already soft-deleted in this plugin).
   lost. Stripe unreachable: retried after 5 min, 30 min, 2 h, then daily, and
   after six attempts `failed` with `billing.stripe_event_failed` audited.
   Payloads are emptied after 90 days; the rows are kept. An invoice marked
-  uncollectible is recorded as such; its write-off posting arrives with the
-  write-off action.
-- **Reconciliation** runs daily: every invoice not `paid` or `void` is
-  retrieved and projected; a difference between Stripe and the local projection
-  is corrected through the same projection code and audited.
+  uncollectible in Stripe is written off (`write_off` for what was due and
+  unpaid); if it is paid or voided afterwards, the write-off is reversed first
+  by a `correction` mirroring it exactly, so the receivable is never credited
+  twice. Staff mark an invoice uncollectible in Stripe's dashboard; the plugin
+  follows.
+- **Reconciliation** runs daily (`aggr_reconcile_stripe`, built): every issued
+  invoice still `open` or `uncollectible` is retrieved (up to 1,000 a run,
+  carrying on from where the last run stopped and wrapping round, so a
+  backlog larger than that is still covered within days and the newest are
+  not starved) and projected through the same code as an event; a correction is audited
+  (`billing.reconciled`, from and to). Its outcome (when, checked, corrected,
+  failed) is kept for the health check.
 
 ## Workflows and API
 
@@ -573,6 +581,17 @@ write-offs, reconciliation corrections and failures. The runbook gains: rotate
 Stripe keys and webhook secret, replay failed events, run reconciliation,
 recover from a webhook outage, and what turning billing off does. Never logged:
 payloads, keys, customer emails, hosted URLs.
+
+**Built:** `Install\Billing_Health`, a Site Health test (`aggr_billing`) and
+the *Billing health* panel under *Settings → Billing → Stripe*: keys set (yes
+or no only), last Stripe event received, events given up on (with *Retry
+them*, `POST /settings/billing/stripe/events/retry`, `aggr_manage_billing`,
+audited `billing.stripe_events_retried`), invoices waiting to be created,
+last reconciliation, and the ledger balance check. Critical only when money
+may be wrong: an unbalanced ledger or events given up on, or saved Stripe
+keys that no longer open because the site's security keys in
+`wp-config.php` changed (named as such, with the fix: enter them again). Missing keys, an
+invoice backlog or a reconciliation older than two days are recommendations.
 
 ## Accessibility and internationalization
 

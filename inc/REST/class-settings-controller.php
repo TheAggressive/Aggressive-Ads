@@ -42,16 +42,18 @@ final class Settings_Controller implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Settings          $settings Settings document.
-	 * @param Reviewer_Access   $access   Per-user review access.
-	 * @param Billing_Switch    $billing  The billing switch.
-	 * @param Stripe_Connection $stripe   The Stripe keys.
+	 * @param Settings                               $settings Settings document.
+	 * @param Reviewer_Access                        $access   Per-user review access.
+	 * @param Billing_Switch                         $billing  The billing switch.
+	 * @param Stripe_Connection                      $stripe   The Stripe keys.
+	 * @param \Aggressive\Ads\Workflow\Stripe_Events $events Stripe's events.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Reviewer_Access $access,
 		private readonly Billing_Switch $billing,
-		private readonly Stripe_Connection $stripe
+		private readonly Stripe_Connection $stripe,
+		private readonly \Aggressive\Ads\Workflow\Stripe_Events $events
 	) {
 	}
 
@@ -160,6 +162,16 @@ final class Settings_Controller implements Service {
 		);
 
 		Creative_File_Controller::register_route(
+			'/settings/billing/stripe/events/retry',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'retry_events' ),
+				'permission_callback' => array( $this, 'billing_permission' ),
+				'args'                => array(),
+			)
+		);
+
+		Creative_File_Controller::register_route(
 			'/settings/reviewers/(?P<id>\d+)',
 			array(
 				'methods'             => 'DELETE',
@@ -243,6 +255,17 @@ final class Settings_Controller implements Service {
 		$result = $this->stripe->save( $given );
 
 		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Puts failed Stripe events back to be processed.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function retry_events(): WP_REST_Response|WP_Error {
+		$result = $this->events->retry_failed();
+
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( array( 'retried' => $result ), 200 );
 	}
 
 	/**

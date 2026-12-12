@@ -172,6 +172,34 @@ final class Invoice_Repository {
 	}
 
 	/**
+	 * Issued invoices still awaiting payment, by id after a cursor.
+	 *
+	 * @param int $after Last id already seen.
+	 * @param int $limit Most to return.
+	 * @return list<int>
+	 */
+	public function awaiting_payment( int $after, int $limit ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reconciliation's keyset page.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE state IN (%s, %s) AND id > %d ORDER BY id LIMIT %d', $this->table_name(), self::OPEN, self::UNCOLLECTIBLE, $after, max( 1, $limit ) ) );
+
+		return array_values( array_map( 'intval', $ids ) );
+	}
+
+	/**
+	 * Invoices Stripe has refused to issue at least once and that are still waiting.
+	 *
+	 * @return int
+	 */
+	public function count_failing(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A count for the health check.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s AND attempts > 0', $this->table_name(), self::PENDING ) );
+	}
+
+	/**
 	 * Records the Stripe draft or its line, once.
 	 *
 	 * @param int    $id    Invoice.

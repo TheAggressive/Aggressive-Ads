@@ -190,7 +190,8 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): Settings_Screen => new Settings_Screen(
 				$c->get( Settings::class ),
 				$c->get( Reviewer_Access::class ),
-				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class )
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Connection::class ),
+				$c->get( \Aggressive\Ads\Install\Billing_Health::class )
 			)
 		);
 

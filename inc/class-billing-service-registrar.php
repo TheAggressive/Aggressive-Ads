@@ -193,5 +193,16 @@ final class Billing_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Stripe_Events::class )
 			)
 		);
+
+		$container->register(
+			\Aggressive\Ads\Install\Billing_Health::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Billing_Health => new \Aggressive\Ads\Install\Billing_Health(
+				$c->get( Settings::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Credentials::class ),
+				$c->get( \Aggressive\Ads\Repository\Provider_Event_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Ledger_Repository::class )
+			)
+		);
 	}
 }

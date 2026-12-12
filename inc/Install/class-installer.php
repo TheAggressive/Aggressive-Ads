@@ -84,6 +84,8 @@ final class Installer {
 			Org_Access_Repository::LOOKUP_SALT_OPTION,
 			\Aggressive\Ads\Billing\Stripe_Credentials::OPTION,
 			\Aggressive\Ads\Workflow\Invoices::SITE_OPTION,
+			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILE_CURSOR,
+			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILED_OPTION,
 			// Removed last, and only on a data-deleting uninstall: the private
 			// files it decrypts are deleted in the same run, so leaving it
 			// behind would keep a secret for bytes that no longer exist.

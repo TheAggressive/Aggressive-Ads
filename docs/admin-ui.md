@@ -162,8 +162,13 @@ Conversions' first table had no heading while its second did; it is
 "Conversion definitions" now (**fixed**). Settings offered a "Billing UI"
 module switch that nothing read, for a domain P19 had not built; it was
 removed (**fixed**). Billing now has its own section, which asks before it
-switches and is not autosaved. Its Stripe keys are write-only password fields:
-the section shows each key's mode and last four characters, never the key.
+switches and is not autosaved. Its Stripe section is one card: a test or live
+mode pill, numbered setup steps until everything is connected (with links to
+the right Stripe dashboard pages), one row per key showing only its last four
+characters with Add, Replace and Remove in the row (the password field opens
+in place, Escape closes it and returns focus; Remove asks first), the webhook
+address and events with copy buttons, and billing health as one quiet line
+unless something needs doing.
 
 ### Problems shared across screens
 

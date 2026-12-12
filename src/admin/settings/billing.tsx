@@ -11,7 +11,7 @@ import {
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { t, useAction } from '../shared/save';
-import { Stripe, type StripeStatus } from './stripe';
+import { Stripe, type BillingHealth, type StripeStatus } from './stripe';
 
 /**
  * The billing switch, which asks before it acts.
@@ -25,10 +25,12 @@ import { Stripe, type StripeStatus } from './stripe';
 export function Billing( {
 	initial,
 	stripe,
+	health,
 	path,
 }: {
 	initial: boolean;
 	stripe: StripeStatus;
+	health: BillingHealth;
 	path: string;
 } ): ReactElement {
 	const [ enabled, setEnabled ] = useState( initial );
@@ -139,7 +141,11 @@ export function Billing( {
 				{ outcome }
 			</p>
 
-			<Stripe initial={ stripe } path={ `${ path }/stripe` } />
+			<Stripe
+				initial={ stripe }
+				health={ health }
+				path={ `${ path }/stripe` }
+			/>
 		</VStack>
 	);
 }
