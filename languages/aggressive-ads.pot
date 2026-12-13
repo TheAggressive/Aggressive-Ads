@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T03:58:26+00:00\n"
+"POT-Creation-Date: 2026-12-13T04:06:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -154,6 +154,10 @@ msgstr ""
 #: inc/Admin/class-billing-screen.php:119
 #: inc/Admin/class-billing-screen.php:128
 #: inc/Admin/class-settings-screen.php:358
+#: templates/portal/billing.php:15
+#: templates/portal/partials/rail.php:39
+#: templates/portal/screens/billing.php:24
+#: templates/portal/screens/billing.php:43
 msgid "Billing"
 msgstr ""
 
@@ -183,6 +187,7 @@ msgid "The billing screen needs JavaScript enabled."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:161
+#: templates/portal/screens/billing.php:70
 msgid "Invoice"
 msgstr ""
 
@@ -190,7 +195,7 @@ msgstr ""
 #: inc/Admin/class-review-screen.php:332
 #: inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15
-#: templates/portal/partials/rail.php:36
+#: templates/portal/partials/rail.php:38
 #: templates/portal/screens/account.php:143
 #: templates/portal/screens/account.php:227
 #: templates/portal/screens/organization.php:29
@@ -204,19 +209,23 @@ msgstr ""
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
 #: templates/portal/partials/campaign-table.php:51
+#: templates/portal/screens/billing.php:71
 msgid "Campaign"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:164
+#: templates/portal/screens/billing.php:72
 msgid "Amount"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:165
+#: templates/portal/screens/billing.php:73
 msgctxt "amount paid column heading"
 msgid "Paid"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:166
+#: templates/portal/screens/billing.php:74
 msgid "Due"
 msgstr ""
 
@@ -235,6 +244,7 @@ msgid "Open"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:171
+#: templates/portal/screens/billing.php:35
 msgctxt "invoice state"
 msgid "Paid"
 msgstr ""
@@ -244,6 +254,7 @@ msgid "Uncollectible"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:173
+#: templates/portal/screens/billing.php:37
 msgctxt "invoice state"
 msgid "Void"
 msgstr ""
@@ -254,6 +265,7 @@ msgid "Cancelled"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:175
+#: templates/portal/screens/billing.php:34
 msgctxt "invoice state"
 msgid "Overdue"
 msgstr ""
@@ -1193,7 +1205,7 @@ msgstr ""
 #: inc/Admin/class-organization-screen.php:195
 #: inc/Core/class-post-types.php:201
 #: templates/portal/campaigns.php:15
-#: templates/portal/partials/rail.php:34
+#: templates/portal/partials/rail.php:36
 #: templates/portal/screens/campaign.php:211
 #: templates/portal/screens/campaigns.php:73
 #: templates/portal/screens/campaigns.php:74
@@ -7653,7 +7665,7 @@ msgstr ""
 
 #: templates/portal/account.php:15
 #: templates/portal/partials/campaign-review-step.php:174
-#: templates/portal/partials/rail.php:37
+#: templates/portal/partials/rail.php:40
 #: templates/portal/screens/account.php:35
 msgid "Account"
 msgstr ""
@@ -7683,7 +7695,7 @@ msgid "Confirm your email"
 msgstr ""
 
 #: templates/portal/dashboard.php:18
-#: templates/portal/partials/rail.php:33
+#: templates/portal/partials/rail.php:35
 msgid "Dashboard"
 msgstr ""
 
@@ -7693,13 +7705,13 @@ msgid "Reset your password"
 msgstr ""
 
 #: templates/portal/help.php:15
-#: templates/portal/partials/rail.php:38
+#: templates/portal/partials/rail.php:41
 #: templates/portal/screens/help.php:40
 msgid "Help"
 msgstr ""
 
 #: templates/portal/inventory.php:15
-#: templates/portal/partials/rail.php:35
+#: templates/portal/partials/rail.php:37
 #: templates/portal/screens/inventory.php:24
 msgid "Inventory"
 msgstr ""
@@ -9155,23 +9167,23 @@ msgstr ""
 msgid "Add tags to link"
 msgstr ""
 
-#: templates/portal/partials/rail.php:47
+#: templates/portal/partials/rail.php:56
 msgid "Advertising portal"
 msgstr ""
 
-#: templates/portal/partials/rail.php:62
+#: templates/portal/partials/rail.php:71
 msgid "Acting for"
 msgstr ""
 
-#: templates/portal/partials/rail.php:70
+#: templates/portal/partials/rail.php:79
 msgid "Stop acting"
 msgstr ""
 
-#: templates/portal/partials/rail.php:76
+#: templates/portal/partials/rail.php:85
 msgid "Portal"
 msgstr ""
 
-#: templates/portal/partials/rail.php:116
+#: templates/portal/partials/rail.php:125
 #: templates/portal/screens/campaign.php:218
 #: templates/portal/screens/campaigns.php:107
 #: templates/portal/screens/dashboard.php:81
@@ -9401,6 +9413,64 @@ msgstr ""
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:133
 msgid "Member"
+msgstr ""
+
+#: templates/portal/screens/billing.php:25
+#: templates/portal/screens/organization.php:30
+msgid "Your account is not linked to an advertising organization yet. Get in touch and we will connect it."
+msgstr ""
+
+#: templates/portal/screens/billing.php:33
+msgctxt "invoice state"
+msgid "To pay"
+msgstr ""
+
+#: templates/portal/screens/billing.php:36
+msgctxt "invoice state"
+msgid "Closed unpaid"
+msgstr ""
+
+#. translators: %s: number of invoices waiting to be paid.
+#: templates/portal/screens/billing.php:50
+#, php-format
+msgid "%s invoice is waiting to be paid. Paying it opens Stripe’s secure payment page."
+msgid_plural "%s invoices are waiting to be paid. Paying one opens Stripe’s secure payment page."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/portal/screens/billing.php:54
+msgid "Invoices for your approved campaigns. Nothing is waiting to be paid."
+msgstr ""
+
+#: templates/portal/screens/billing.php:62
+msgid "No invoices yet"
+msgstr ""
+
+#: templates/portal/screens/billing.php:63
+msgid "When a campaign is approved, its invoice appears here."
+msgstr ""
+
+#: templates/portal/screens/billing.php:66
+msgid "Invoices"
+msgstr ""
+
+#: templates/portal/screens/billing.php:75
+msgctxt "invoice status column heading"
+msgid "Status"
+msgstr ""
+
+#: templates/portal/screens/billing.php:76
+msgid "Pay"
+msgstr ""
+
+#. translators: %s: invoice number.
+#: templates/portal/screens/billing.php:95
+#, php-format
+msgid "Pay %s"
+msgstr ""
+
+#: templates/portal/screens/billing.php:107
+msgid "Payments are taken by Stripe; card details never reach this site. A paid campaign starts on its dates without anything more from you."
 msgstr ""
 
 #: templates/portal/screens/campaign-not-found.php:21
@@ -9947,10 +10017,6 @@ msgstr ""
 
 #: templates/portal/screens/login.php:77
 msgid "Create an account"
-msgstr ""
-
-#: templates/portal/screens/organization.php:30
-msgid "Your account is not linked to an advertising organization yet. Get in touch and we will connect it."
 msgstr ""
 
 #: templates/portal/screens/organization.php:59

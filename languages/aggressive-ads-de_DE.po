@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T03:58:26+00:00\n"
+"POT-Creation-Date: 2026-12-13T04:06:00+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -165,7 +165,10 @@ msgstr "Fehlgeschlagen"
 #: inc/Admin/class-billing-screen.php:69 inc/Admin/class-billing-screen.php:70
 #: inc/Admin/class-billing-screen.php:119
 #: inc/Admin/class-billing-screen.php:128
-#: inc/Admin/class-settings-screen.php:358
+#: inc/Admin/class-settings-screen.php:358 templates/portal/billing.php:15
+#: templates/portal/partials/rail.php:39
+#: templates/portal/screens/billing.php:24
+#: templates/portal/screens/billing.php:43
 msgid "Billing"
 msgstr "Abrechnung"
 
@@ -199,12 +202,13 @@ msgid "The billing screen needs JavaScript enabled."
 msgstr "Die Platzierungsseite benötigt aktiviertes JavaScript."
 
 #: inc/Admin/class-billing-screen.php:161
+#: templates/portal/screens/billing.php:70
 msgid "Invoice"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:162 inc/Admin/class-review-screen.php:332
 #: inc/Core/class-post-types.php:198 templates/portal/organization.php:15
-#: templates/portal/partials/rail.php:36
+#: templates/portal/partials/rail.php:38
 #: templates/portal/screens/account.php:143
 #: templates/portal/screens/account.php:227
 #: templates/portal/screens/organization.php:29
@@ -216,20 +220,24 @@ msgstr "Organisation"
 #: inc/Core/class-post-types.php:201 inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
 #: templates/portal/partials/campaign-table.php:51
+#: templates/portal/screens/billing.php:71
 msgid "Campaign"
 msgstr "Kampagne"
 
 #: inc/Admin/class-billing-screen.php:164
+#: templates/portal/screens/billing.php:72
 #, fuzzy
 msgid "Amount"
 msgstr "Konto"
 
 #: inc/Admin/class-billing-screen.php:165
+#: templates/portal/screens/billing.php:73
 msgctxt "amount paid column heading"
 msgid "Paid"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:166
+#: templates/portal/screens/billing.php:74
 #, fuzzy
 msgid "Due"
 msgstr "Di"
@@ -251,6 +259,7 @@ msgid "Open"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:171
+#: templates/portal/screens/billing.php:35
 msgctxt "invoice state"
 msgid "Paid"
 msgstr ""
@@ -260,6 +269,7 @@ msgid "Uncollectible"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:173
+#: templates/portal/screens/billing.php:37
 msgctxt "invoice state"
 msgid "Void"
 msgstr ""
@@ -271,6 +281,7 @@ msgid "Cancelled"
 msgstr "Storniert"
 
 #: inc/Admin/class-billing-screen.php:175
+#: templates/portal/screens/billing.php:34
 #, fuzzy
 msgctxt "invoice state"
 msgid "Overdue"
@@ -1297,7 +1308,7 @@ msgstr "Noch kein Besitzer"
 
 #: inc/Admin/class-organization-screen.php:195
 #: inc/Core/class-post-types.php:201 templates/portal/campaigns.php:15
-#: templates/portal/partials/rail.php:34
+#: templates/portal/partials/rail.php:36
 #: templates/portal/screens/campaign.php:211
 #: templates/portal/screens/campaigns.php:73
 #: templates/portal/screens/campaigns.php:74
@@ -9107,7 +9118,7 @@ msgstr "Seite nicht gefunden"
 
 #: templates/portal/account.php:15
 #: templates/portal/partials/campaign-review-step.php:174
-#: templates/portal/partials/rail.php:37
+#: templates/portal/partials/rail.php:40
 #: templates/portal/screens/account.php:35
 msgid "Account"
 msgstr "Konto"
@@ -9136,7 +9147,7 @@ msgstr "Kampagne nicht gefunden"
 msgid "Confirm your email"
 msgstr "E-Mail bestätigen"
 
-#: templates/portal/dashboard.php:18 templates/portal/partials/rail.php:33
+#: templates/portal/dashboard.php:18 templates/portal/partials/rail.php:35
 msgid "Dashboard"
 msgstr "Übersicht"
 
@@ -9145,12 +9156,12 @@ msgstr "Übersicht"
 msgid "Reset your password"
 msgstr "Passwort zurücksetzen"
 
-#: templates/portal/help.php:15 templates/portal/partials/rail.php:38
+#: templates/portal/help.php:15 templates/portal/partials/rail.php:41
 #: templates/portal/screens/help.php:40
 msgid "Help"
 msgstr "Hilfe"
 
-#: templates/portal/inventory.php:15 templates/portal/partials/rail.php:35
+#: templates/portal/inventory.php:15 templates/portal/partials/rail.php:37
 #: templates/portal/screens/inventory.php:24
 msgid "Inventory"
 msgstr "Werbeinventar"
@@ -10826,23 +10837,23 @@ msgstr ""
 msgid "Add tags to link"
 msgstr "Tags zum Link hinzufügen"
 
-#: templates/portal/partials/rail.php:47
+#: templates/portal/partials/rail.php:56
 msgid "Advertising portal"
 msgstr "Werbeportal"
 
-#: templates/portal/partials/rail.php:62
+#: templates/portal/partials/rail.php:71
 msgid "Acting for"
 msgstr "Im Namen von"
 
-#: templates/portal/partials/rail.php:70
+#: templates/portal/partials/rail.php:79
 msgid "Stop acting"
 msgstr "Aufhören zu schauspielern"
 
-#: templates/portal/partials/rail.php:76
+#: templates/portal/partials/rail.php:85
 msgid "Portal"
 msgstr "Portal"
 
-#: templates/portal/partials/rail.php:116
+#: templates/portal/partials/rail.php:125
 #: templates/portal/screens/campaign.php:218
 #: templates/portal/screens/campaigns.php:107
 #: templates/portal/screens/dashboard.php:81
@@ -11096,6 +11107,84 @@ msgstr "Rolle"
 #: templates/portal/screens/organization.php:133
 msgid "Member"
 msgstr "Mitglied"
+
+#: templates/portal/screens/billing.php:25
+#: templates/portal/screens/organization.php:30
+msgid ""
+"Your account is not linked to an advertising organization yet. Get in touch "
+"and we will connect it."
+msgstr ""
+"Ihr Konto ist noch nicht mit einer Werbeorganisation verknüpft. Setzen Sie "
+"sich mit uns in Verbindung, und wir verknüpfen es."
+
+#: templates/portal/screens/billing.php:33
+msgctxt "invoice state"
+msgid "To pay"
+msgstr ""
+
+#: templates/portal/screens/billing.php:36
+msgctxt "invoice state"
+msgid "Closed unpaid"
+msgstr ""
+
+#. translators: %s: number of invoices waiting to be paid.
+#: templates/portal/screens/billing.php:50
+#, fuzzy, php-format
+msgid ""
+"%s invoice is waiting to be paid. Paying it opens Stripe’s secure payment "
+"page."
+msgid_plural ""
+"%s invoices are waiting to be paid. Paying one opens Stripe’s secure payment "
+"page."
+msgstr[0] ""
+"%d Rechnungen warten darauf, in Stripe erstellt zu werden. Das Panel "
+"„Zahlung ausstehend“ jeder Kampagne erklärt den Grund."
+msgstr[1] ""
+"%d Rechnungen warten darauf, in Stripe erstellt zu werden. Das Panel "
+"„Zahlung ausstehend“ jeder Kampagne erklärt den Grund."
+
+#: templates/portal/screens/billing.php:54
+#, fuzzy
+msgid "Invoices for your approved campaigns. Nothing is waiting to be paid."
+msgstr ""
+"Rechnung: Eine genehmigte Kampagne wird zu den festgelegten Terminen live "
+"geschaltet und über Rechnung abgerechnet."
+
+#: templates/portal/screens/billing.php:62
+#, fuzzy
+msgid "No invoices yet"
+msgstr "Noch keine Werbemittel"
+
+#: templates/portal/screens/billing.php:63
+msgid "When a campaign is approved, its invoice appears here."
+msgstr ""
+
+#: templates/portal/screens/billing.php:66
+msgid "Invoices"
+msgstr ""
+
+#: templates/portal/screens/billing.php:75
+#, fuzzy
+msgctxt "invoice status column heading"
+msgid "Status"
+msgstr "Status"
+
+#: templates/portal/screens/billing.php:76
+#, fuzzy
+msgid "Pay"
+msgstr "Tag"
+
+#. translators: %s: invoice number.
+#: templates/portal/screens/billing.php:95
+#, php-format
+msgid "Pay %s"
+msgstr ""
+
+#: templates/portal/screens/billing.php:107
+msgid ""
+"Payments are taken by Stripe; card details never reach this site. A paid "
+"campaign starts on its dates without anything more from you."
+msgstr ""
 
 #: templates/portal/screens/campaign-not-found.php:21
 msgid "This campaign does not exist, or it is not one of yours."
@@ -11731,14 +11820,6 @@ msgstr "Neuer Werbetreibender?"
 #: templates/portal/screens/login.php:77
 msgid "Create an account"
 msgstr "Konto erstellen"
-
-#: templates/portal/screens/organization.php:30
-msgid ""
-"Your account is not linked to an advertising organization yet. Get in touch "
-"and we will connect it."
-msgstr ""
-"Ihr Konto ist noch nicht mit einer Werbeorganisation verknüpft. Setzen Sie "
-"sich mit uns in Verbindung, und wir verknüpfen es."
 
 #: templates/portal/screens/organization.php:59
 msgid "Who can work on this organization’s campaigns."

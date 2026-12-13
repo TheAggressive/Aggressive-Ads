@@ -40,12 +40,13 @@ if ( ! function_exists( 'aggr_e2e_invoice' ) ) {
 	 * @param string $number Invoice number shown on the screen.
 	 * @param bool   $paid   Whether to record it paid in full.
 	 * @param int    $due_at Due date, Unix time.
+	 * @param int    $org_id The organization sold to; 0 for the first one.
 	 * @return int The local invoice id, or 0 when it could not be recorded.
 	 */
-	function aggr_e2e_invoice( string $slug, string $title, string $number, bool $paid, int $due_at ): int {
+	function aggr_e2e_invoice( string $slug, string $title, string $number, bool $paid, int $due_at, int $org_id = 0 ): int {
 		aggr_e2e_delete_campaign( $slug );
 
-		$org   = get_posts(
+		$org   = $org_id > 0 ? array( $org_id ) : get_posts(
 			array(
 				'post_type'      => Post_Types::ORGANIZATION,
 				'post_status'    => 'publish',

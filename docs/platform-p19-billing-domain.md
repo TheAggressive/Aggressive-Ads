@@ -19,8 +19,8 @@ invoices Stripe marks uncollectible, daily reconciliation, billing health,
 staff credits and refunds through Stripe credit notes with
 `aggr_money_movements`, settling a package change on a sold campaign
 ([below](#package-changes)), staff write-offs and an overdue filter on the
-Billing screen, and the screens marked (built) below. Not built: the
-advertiser's billing page. The shared boundaries this must respect are in the
+Billing screen, the advertiser's billing page in the portal, and the screens
+marked (built) below. What is left is closeout evidence. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -167,7 +167,8 @@ A provider invoice for an order, and the advertiser's link to pay it.
 `amount_due_minor` · `amount_paid_minor` · `due_at` · `state` (`pending` until
 issued, then `open`, `paid`, `uncollectible` or `void`; `cancelled` when its
 order was voided first) · `attempts` · `next_attempt_at` · `last_error_code`
-· `emailed_at` · `provider_updated_at` · timestamps.
+· `emailed_at` · `provider_updated_at` · timestamps. Keys: `state_due`
+for the worker, `campaign`, and `org (org_id, id)` for the advertiser's page.
 
 Writer: `Workflow\Invoices` for issuing; webhook processing for state. The
 plugin never edits an invoice's amount after Stripe finalises it. Every state
@@ -536,11 +537,15 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
   invoices past their due date (by the server's clock) and marks them so in
   the list; an open invoice offers *Write off*, which says what Stripe will
   stop asking for, takes a reason and names the amount on its button (built).
-- **Portal → Billing** (advertiser): the organization's invoices with *Pay*
-  links to Stripe's hosted page. The campaign screen already says that an
-  approved campaign is waiting for payment and to get in touch (built); the
-  invoice slice adds the link. The advertiser never sees the basis or an
-  override.
+- **Portal → Billing** (advertiser, built): the organization's issued
+  invoices, newest first (at most 100): number, campaign, amount, paid, due
+  date and state (*To pay*, *Overdue*, *Paid*, *Closed unpaid*, *Void*), with
+  *Pay {number}* opening Stripe's hosted page in the same tab for an open one,
+  and the page saying how many are waiting. Shown to the organization's
+  members, and to staff acting for it who hold `aggr_manage_billing`; in the
+  rail while billing is on. The campaign screen also says when an approved
+  campaign is waiting for payment and links its invoice. The advertiser never
+  sees the basis, an override or a Stripe id.
 
 No screen labels a plugin page an invoice or receipt; the invoice is Stripe's
 page, linked.

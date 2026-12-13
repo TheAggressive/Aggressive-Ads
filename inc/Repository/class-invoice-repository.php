@@ -369,6 +369,29 @@ final class Invoice_Repository {
 	}
 
 	/**
+	 * One organization's issued invoices, newest first, for its billing page.
+	 *
+	 * Issued only: an invoice still being created has no number or page to
+	 * show, and a cancelled one never reached Stripe.
+	 *
+	 * @param int $org_id Organization.
+	 * @param int $limit  Most rows.
+	 * @return list<array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, total_minor: int, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}>
+	 */
+	public function for_org( int $org_id, int $limit ): array {
+		global $wpdb;
+
+		if ( $org_id <= 0 ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One organization's rows on its (org_id, id) key; the column list is a constant.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . self::COLUMNS . ' FROM %i WHERE org_id = %d AND state IN (%s, %s, %s, %s) ORDER BY id DESC LIMIT %d', $this->table_name(), $org_id, self::OPEN, self::PAID, self::UNCOLLECTIBLE, self::VOID, max( 1, $limit ) ), ARRAY_A );
+
+		return array_values( array_map( static fn ( array $row ): array => self::hydrate( $row ), is_array( $rows ) ? $rows : array() ) );
+	}
+
+	/**
 	 * Whether any invoice exists, so a site that turned billing off can still
 	 * reach the invoices it issued.
 	 */

@@ -567,6 +567,11 @@ directly: restore the ledger tables from a backup. An invoice marked
 uncollectible in Stripe is written off in the ledger; if it is paid later, the
 write-off is reversed by itself.
 
+**What advertisers see.** *Billing* in the portal (`/advertiser/billing/`, in
+the menu while billing is on) lists their organization's issued invoices with
+*Pay* for an open one, which opens Stripe's page. An invoice still being
+created is not listed; one Stripe could not create shows only on staff screens.
+
 **Before turning it on.** Give invoice terms to every organization that should
 not prepay: *Organizations → Billing terms*. Terms apply to campaigns approved
 afterwards; an order keeps the terms it was sold under.

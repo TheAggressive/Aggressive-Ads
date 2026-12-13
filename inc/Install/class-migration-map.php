@@ -14,7 +14,7 @@ use Aggressive\Ads\Service_Container;
 /**
  * What each database version does, in one place.
  *
- * Empty at the baseline (`Schema::BASELINE`): a fresh install builds the whole
+ * Starts at the baseline (`Schema::BASELINE`): a fresh install builds the whole
  * schema, and the history before it was retired. A migration added later is
  * keyed by the `Schema::DB_VERSION` it produces, names the service doing the
  * work, and must be safe to run again, because an interrupted run is retried
@@ -32,8 +32,11 @@ final class Migration_Map {
 	 * @return array<int, callable(): void>
 	 */
 	public static function steps( Service_Container $c ): array {
-		unset( $c );
-
-		return array();
+		return array(
+			// Invoices by organization, for the advertiser's billing page.
+			45 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
+			},
+		);
 	}
 }

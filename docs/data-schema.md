@@ -312,8 +312,12 @@ Nothing calls `get_option( 'aggr_settings' )` outside `inc/Core/class-settings.p
 
 `Schema::BASELINE` (44) is the oldest stored schema this code adopts. The
 upgrade history before it was retired: `Installer::install()` builds the whole
-schema at once, so a fresh install needs no migration, and `Migration_Map` is
-empty until the first change after the baseline.
+schema at once, so a fresh install needs no migration, and `Migration_Map`
+holds only the changes since. `Schema::DB_VERSION` is 45:
+
+| Step | Change |
+|---|---|
+| 45 | `aggr_invoices` gains key `org (org_id, id)`, by re-running its `dbDelta` |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin
@@ -786,7 +790,8 @@ and `last_error_code` (a code, never a message) drive the retries, and
 answer. `total_minor` is what was invoiced and `amount_due_minor`
 what was left to pay once Stripe applied any account credit; the ledger posts
 the total and the payment covers the rest. Key
-`state_due (state, next_attempt_at)` serves the worker. See
+`state_due (state, next_attempt_at)` serves the worker, and
+`org (org_id, id)` the advertiser's billing page (migration 45). See
 [P19](platform-p19-billing-domain.md#invoice--aggr_invoices).
 
 ## Stripe event inbox (P19)
