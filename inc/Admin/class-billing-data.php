@@ -23,6 +23,8 @@ use Aggressive\Ads\Workflow\Invoices;
  * site recorded from Stripe. `creditable` is that record's estimate of what is
  * left to credit or refund on a paid invoice; the action itself asks Stripe
  * and is bounded by Stripe's answer, so a stale estimate can never move more.
+ * `owed` is likewise what a write-off of an open invoice would take, and
+ * `overdue` marks an open invoice past its due date by the server's clock.
  */
 final class Billing_Data {
 
@@ -38,6 +40,16 @@ final class Billing_Data {
 		Invoice_Repository::VOID,
 		Invoice_Repository::CANCELLED,
 	);
+
+	/** A filter, not a state: open invoices past their due date. */
+	public const OVERDUE = 'overdue';
+
+	/**
+	 * What the list can be filtered by: a state, or overdue.
+	 *
+	 * @var list<string>
+	 */
+	public const FILTERS = array( ...self::STATES, self::OVERDUE );
 
 	/**
 	 * Wires the data.
@@ -60,12 +72,16 @@ final class Billing_Data {
 	 *
 	 * @param int    $page     1-based page.
 	 * @param int    $per_page Rows per page.
-	 * @param string $state    One of STATES, or '' for all.
+	 * @param string $state    One of FILTERS, or '' for all.
 	 * @return array{rows: list<array<string, mixed>>, total: int, page: int, perPage: int}
 	 */
 	public function view( int $page = 1, int $per_page = self::DEFAULT_PER_PAGE, string $state = '' ): array {
-		$state = in_array( $state, self::STATES, true ) ? $state : '';
-		$found = $this->invoices->page( $page, $per_page, $state );
+		$now   = time();
+		$found = match ( true ) {
+			self::OVERDUE === $state               => $this->invoices->page( $page, $per_page, Invoice_Repository::OPEN, $now ),
+			in_array( $state, self::STATES, true ) => $this->invoices->page( $page, $per_page, $state ),
+			default                                => $this->invoices->page( $page, $per_page ),
+		};
 		$taken = $this->movements->settled_for( array_column( $found['rows'], 'id' ) );
 		$rows  = array();
 
@@ -90,7 +106,9 @@ final class Billing_Data {
 				'credited'       => $settled['credited'],
 				'refunded'       => $settled['refunded'],
 				'creditable'     => Invoice_Repository::PAID === $invoice['state'] ? max( 0, $invoice['amount_paid_minor'] - $settled['credited'] - $settled['refunded'] ) : 0,
+				'owed'           => Invoice_Repository::OPEN === $invoice['state'] ? max( 0, $invoice['amount_due_minor'] - $invoice['amount_paid_minor'] - $settled['credited'] ) : 0,
 				'due_at'         => $invoice['due_at'],
+				'overdue'        => Invoice_Repository::OPEN === $invoice['state'] && $invoice['due_at'] > 0 && $invoice['due_at'] < $now,
 				'state'          => $invoice['state'],
 			);
 		}

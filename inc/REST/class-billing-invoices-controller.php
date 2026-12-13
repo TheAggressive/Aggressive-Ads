@@ -60,7 +60,7 @@ final class Billing_Invoices_Controller implements Service {
 					),
 					'filter_state' => array(
 						'type'    => 'string',
-						'enum'    => array_merge( array( '' ), Billing_Data::STATES ),
+						'enum'    => array_merge( array( '' ), Billing_Data::FILTERS ),
 						'default' => '',
 					),
 				),

@@ -522,6 +522,18 @@ record it by hand. Refund a payment from Stripe's dashboard through a credit
 note on its invoice, not from the payment itself: a refund with no credit note
 is not tied to an invoice and is not recorded.
 
+**Write-offs.** From *Advertising → Billing*: filter by state *Overdue* (an
+open invoice past its due date), then *Write off* in its row's actions. Only on
+an issued, unpaid invoice, by someone holding `aggr_manage_billing`, with a
+reason, counted in the same 30 money actions an hour per person as credits and
+refunds. Stripe marks the invoice uncollectible and stops asking for it, then
+what was left to pay is written off (`invoice.written_off` with the reason and
+who did it, then `invoice.uncollectible` when posted). If Stripe refuses or
+does not answer, nothing is posted (`invoice.write_off_failed`; try again).
+Marking it uncollectible in Stripe's dashboard does the same through the
+webhook. If the advertiser pays afterwards, the write-off is reversed before the
+payment is recorded.
+
 **Package changes.** When a reviewer approves an upgrade or downgrade on a
 campaign whose sale was recorded, billing settles the difference by itself:
 the new package's value still to run less the old one's unused, each on its

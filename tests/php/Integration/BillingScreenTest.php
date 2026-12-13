@@ -252,6 +252,39 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$this->assertSame( 400, $this->list( array( 'per_page' => 1000 ) )->get_status() );
 	}
 
+	public function test_overdue_lists_open_invoices_past_their_due_date_and_marks_them(): void {
+		global $wpdb;
+
+		$late     = $this->invoiced( 'Late' );
+		$not_due  = $this->invoiced( 'Not due' );
+		$paid     = $this->invoiced( 'Paid late' );
+		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
+
+		foreach ( array(
+			$late    => time() - DAY_IN_SECONDS,
+			$not_due => time() + DAY_IN_SECONDS,
+			$paid    => time() - DAY_IN_SECONDS,
+		) as $id => $due ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fixture: a due date Stripe would have set.
+			$wpdb->update( $invoices->table_name(), array( 'due_at' => gmdate( 'Y-m-d H:i:s', $due ) ), array( 'id' => $id ) );
+		}
+		$invoices->record_paid( $paid, 45000 );
+
+		$overdue = $this->list( array( 'filter_state' => Billing_Data::OVERDUE ) )->get_data()['view'];
+		$this->assertSame( 1, $overdue['total'] );
+		$this->assertSame( array( $late ), array_column( $overdue['rows'], 'id' ), 'Only an open invoice past its due date is overdue.' );
+
+		$marked = array_column( $this->list()->get_data()['view']['rows'], 'overdue', 'id' );
+		$this->assertSame(
+			array(
+				$paid    => false,
+				$not_due => false,
+				$late    => true,
+			),
+			$marked
+		);
+	}
+
 	public function test_a_package_change_charge_is_marked(): void {
 		$id        = $this->invoiced( 'Spring sale' );
 		$container = Plugin::instance()->container();

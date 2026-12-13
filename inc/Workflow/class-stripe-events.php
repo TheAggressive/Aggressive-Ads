@@ -407,6 +407,20 @@ final class Stripe_Events implements Service {
 	}
 
 	/**
+	 * Applies an invoice Stripe has just answered with, for a staff action
+	 * that changed it there, through the same projection as an event.
+	 *
+	 * The caller has already checked the invoice is this site's.
+	 *
+	 * @param array<string, mixed> $invoice The local invoice, issued.
+	 * @param array<string, mixed> $current Stripe's invoice.
+	 * @return string The state it moved to, or '' when nothing changed.
+	 */
+	public function apply( array $invoice, array $current ): string {
+		return $this->project( $invoice, $current );
+	}
+
+	/**
 	 * Applies the invoice as Stripe has it now.
 	 *
 	 * @param array<string, mixed> $invoice The local invoice, issued.
