@@ -155,6 +155,44 @@ final class Money_Movement_Repository {
 	}
 
 	/**
+	 * What credit notes took off each of some invoices, split into account
+	 * credit and refunds that went through, in one query.
+	 *
+	 * @param array<int, int> $invoice_ids Invoices.
+	 * @return array<int, array{credited: int, refunded: int}>
+	 */
+	public function settled_for( array $invoice_ids ): array {
+		global $wpdb;
+
+		$invoice_ids = array_values( array_unique( array_filter( array_map( 'intval', $invoice_ids ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		if ( array() === $invoice_ids ) {
+			return array();
+		}
+
+		$in = implode( ', ', array_fill( 0, count( $invoice_ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One page of invoices by the invoice index; the IN placeholders are generated and every value is bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT invoice_id, kind, COALESCE(SUM(amount_minor), 0) AS total FROM %i WHERE invoice_id IN ({$in}) AND kind IN (%s, %s) AND state = %s GROUP BY invoice_id, kind", array_merge( array( $this->table_name() ), $invoice_ids, array( self::CREDIT, self::REFUND, self::SUCCEEDED ) ) ), ARRAY_A );
+		$sums = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$sums[ (int) $row['invoice_id'] ][ (string) $row['kind'] ] = (int) $row['total'];
+		}
+
+		$out = array();
+
+		foreach ( $invoice_ids as $id ) {
+			$out[ $id ] = array(
+				'credited' => $sums[ $id ][ self::CREDIT ] ?? 0,
+				'refunded' => $sums[ $id ][ self::REFUND ] ?? 0,
+			);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Account credit standing against an invoice: what it no longer owes.
 	 *
 	 * @param int $invoice_id Invoice.

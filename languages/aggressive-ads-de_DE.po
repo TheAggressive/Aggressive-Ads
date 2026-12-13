@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T00:29:28+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:54:53+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -162,6 +162,253 @@ msgctxt "audit outcome"
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
+#: inc/Admin/class-billing-screen.php:69 inc/Admin/class-billing-screen.php:70
+#: inc/Admin/class-billing-screen.php:119
+#: inc/Admin/class-billing-screen.php:128
+#: inc/Admin/class-settings-screen.php:358
+msgid "Billing"
+msgstr "Abrechnung"
+
+#: inc/Admin/class-billing-screen.php:111
+#: inc/Admin/class-conversions-screen.php:146
+#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:354
+#: inc/Admin/class-organization-screen.php:116
+#: inc/Admin/class-package-screen.php:109
+#: inc/Admin/class-placement-screen.php:131
+#: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
+#: inc/Admin/class-settings-screen.php:159
+msgid "You do not have permission to view this page."
+msgstr "Sie haben keine Berechtigung, diese Seite anzuzeigen."
+
+#: inc/Admin/class-billing-screen.php:120
+#, fuzzy
+msgid "The billing screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+"Der Einstellungsbildschirm wurde noch nicht erstellt. Führen Sie „pnpm "
+"build\" aus und laden Sie die Seite neu."
+
+#: inc/Admin/class-billing-screen.php:129
+msgid ""
+"Invoices sent through Stripe, what has been paid, and credits or refunds "
+"given back."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:133
+#, fuzzy
+msgid "The billing screen needs JavaScript enabled."
+msgstr "Die Platzierungsseite benötigt aktiviertes JavaScript."
+
+#: inc/Admin/class-billing-screen.php:161
+msgid "Invoice"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:162 inc/Admin/class-review-screen.php:332
+#: inc/Core/class-post-types.php:198 templates/portal/organization.php:15
+#: templates/portal/partials/rail.php:36
+#: templates/portal/screens/account.php:143
+#: templates/portal/screens/account.php:227
+#: templates/portal/screens/organization.php:29
+#: templates/portal/screens/signup.php:78
+msgid "Organization"
+msgstr "Organisation"
+
+#: inc/Admin/class-billing-screen.php:163 inc/Admin/class-review-screen.php:299
+#: inc/Core/class-post-types.php:201 inc/Portal/class-report-actions.php:252
+#: templates/portal/partials/campaign-status.php:240
+#: templates/portal/partials/campaign-table.php:51
+msgid "Campaign"
+msgstr "Kampagne"
+
+#: inc/Admin/class-billing-screen.php:164
+#, fuzzy
+msgid "Amount"
+msgstr "Konto"
+
+#: inc/Admin/class-billing-screen.php:165
+msgctxt "amount paid column heading"
+msgid "Paid"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:166
+#, fuzzy
+msgid "Due"
+msgstr "Di"
+
+#: inc/Admin/class-billing-screen.php:168
+#, fuzzy
+msgctxt "invoice status column heading"
+msgid "State"
+msgstr "Status"
+
+#: inc/Admin/class-billing-screen.php:169
+#, fuzzy
+msgid "Being created"
+msgstr "Kampagne erstellt"
+
+#: inc/Admin/class-billing-screen.php:170
+msgctxt "invoice state"
+msgid "Open"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:171
+msgctxt "invoice state"
+msgid "Paid"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:172
+msgid "Uncollectible"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:173
+msgctxt "invoice state"
+msgid "Void"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:174
+#, fuzzy
+msgctxt "invoice state"
+msgid "Cancelled"
+msgstr "Storniert"
+
+#: inc/Admin/class-billing-screen.php:175
+#, fuzzy
+msgid "Package change"
+msgstr "Änderungen vornehmen"
+
+#: inc/Admin/class-billing-screen.php:176
+#, fuzzy
+msgid "Not issued yet"
+msgstr "Noch nicht verknüpft"
+
+#: inc/Admin/class-billing-screen.php:177
+#, fuzzy
+msgid "(opens Stripe in a new tab)"
+msgstr "Webhooks in Stripe öffnen (neuer Tab)"
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:179
+#, php-format
+msgid "%s credited"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:181
+#, fuzzy, php-format
+msgid "%s refunded"
+msgstr "%s Anfragen"
+
+#: inc/Admin/class-billing-screen.php:182
+msgid "Credit or refund"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:183
+msgid "How to give it back"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:184
+msgid "Account credit: Stripe takes it off this organization’s next invoice"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:185
+msgid "Refund to the card that paid"
+msgstr ""
+
+#. translators: %s: currency code, such as USD.
+#: inc/Admin/class-billing-screen.php:187
+#, fuzzy, php-format
+msgid "Amount (%s)"
+msgstr "Datum (%s)"
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:189
+#, php-format
+msgid ""
+"Up to %s: what was paid, less what was already credited or refunded. Stripe "
+"checks this too."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:191
+#, php-format
+msgid "Enter an amount above zero and no more than %s."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:192
+#: inc/Admin/class-reports-screen.php:553 inc/Admin/class-review-screen.php:372
+msgid "Reason"
+msgstr "Begründung"
+
+#: inc/Admin/class-billing-screen.php:193
+msgid "Kept in the audit log. The advertiser does not see it."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:195
+#, php-format
+msgid "Credit %s"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:197
+#, fuzzy, php-format
+msgid "Refund %s"
+msgstr "Abgelehnt"
+
+#: inc/Admin/class-billing-screen.php:198
+msgid "Credit given. Stripe takes it off the organization’s next invoice."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:199
+msgid "Refund sent. It is recorded once the card network confirms it."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:200
+msgid "Everything paid on this invoice has already been credited or refunded."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:201
+#: inc/Admin/class-conversions-screen.php:252
+#: inc/Admin/class-organization-screen.php:207
+#: inc/Admin/class-placement-screen.php:171
+#: inc/Admin/class-review-screen.php:400
+#: inc/Admin/class-settings-screen.php:369
+#: templates/portal/partials/campaign-overlays.php:304
+#: templates/portal/partials/campaign-overlays.php:363
+#: templates/portal/partials/campaign-variant-artwork.php:86
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: inc/Admin/class-billing-screen.php:202
+#, fuzzy
+msgid "The invoices could not be loaded."
+msgstr "Diese Liste konnte nicht geladen werden."
+
+#: inc/Admin/class-billing-screen.php:203
+#, fuzzy
+msgid "That could not be done."
+msgstr "Diese Liste konnte nicht geladen werden."
+
+#: inc/Admin/class-billing-screen.php:204
+#: inc/Admin/class-organization-screen.php:192
+#: inc/Admin/class-package-screen.php:189
+#: inc/Admin/class-placement-screen.php:228
+#: inc/Admin/class-review-screen.php:508
+#: inc/Admin/class-settings-screen.php:328
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: inc/Admin/class-billing-screen.php:205
+msgid ""
+"No invoices match. Invoices appear here once billing is on and a priced "
+"campaign is approved."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:206
+msgid ""
+"Billing is off, so no new invoices are created. These are the invoices "
+"issued while it was on; credits and refunds still work."
+msgstr ""
+
 #: inc/Admin/class-campaign-change-actions.php:51
 msgid "You do not have permission to review campaign changes."
 msgstr "Sie haben keine Berechtigung, Kampagnenänderungen zu prüfen."
@@ -181,16 +428,6 @@ msgstr "Diese Entscheidung zur Kampagnenänderung ist nicht gültig."
 #: templates/portal/partials/campaign-variant-comparison.php:50
 msgid "Conversions"
 msgstr "Conversions"
-
-#: inc/Admin/class-conversions-screen.php:146
-#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
-#: inc/Admin/class-organization-screen.php:116
-#: inc/Admin/class-package-screen.php:109
-#: inc/Admin/class-placement-screen.php:131
-#: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
-#: inc/Admin/class-settings-screen.php:159
-msgid "You do not have permission to view this page."
-msgstr "Sie haben keine Berechtigung, diese Seite anzuzeigen."
 
 #: inc/Admin/class-conversions-screen.php:155
 msgid "The conversions screen has not been built. Run “pnpm build” and reload."
@@ -477,17 +714,6 @@ msgstr "Diese Zugangsdaten konnten nicht ausgestellt werden."
 #: inc/Admin/class-conversions-screen.php:251
 msgid "Credential issued"
 msgstr "Zugangsdaten ausgestellt"
-
-#: inc/Admin/class-conversions-screen.php:252
-#: inc/Admin/class-organization-screen.php:207
-#: inc/Admin/class-placement-screen.php:171
-#: inc/Admin/class-review-screen.php:400
-#: inc/Admin/class-settings-screen.php:369
-#: templates/portal/partials/campaign-overlays.php:304
-#: templates/portal/partials/campaign-overlays.php:363
-#: templates/portal/partials/campaign-variant-artwork.php:86
-msgid "Cancel"
-msgstr "Abbrechen"
 
 #: inc/Admin/class-conversions-screen.php:253
 msgid "Done"
@@ -848,38 +1074,41 @@ msgstr ""
 "und laden Sie die Seite neu."
 
 #: inc/Admin/class-organization-screen.php:153
-#, fuzzy
 msgid "Billing terms"
-msgstr "Abrechnungs-UI"
+msgstr "Abrechnungsbedingungen"
 
 #: inc/Admin/class-organization-screen.php:154
 msgid "Prepay: an approved campaign waits for payment before it goes live"
 msgstr ""
+"Vorauszahlung: Eine genehmigte Kampagne wartet auf die Zahlung, bevor sie "
+"live geht"
 
 #: inc/Admin/class-organization-screen.php:155
 msgid ""
 "Invoice: an approved campaign goes live on its dates and is paid by invoice"
 msgstr ""
+"Rechnung: Eine genehmigte Kampagne wird zu den festgelegten Terminen live "
+"geschaltet und über Rechnung abgerechnet."
 
 #: inc/Admin/class-organization-screen.php:156
 msgid "Days to pay an invoice"
-msgstr ""
+msgstr "Zahlungsfrist für eine Rechnung"
 
 #: inc/Admin/class-organization-screen.php:157
 msgid ""
 "Applies to campaigns approved from now on. Orders already recorded keep the "
 "terms they were sold on."
 msgstr ""
+"Gilt für ab jetzt genehmigte Kampagnen. Bereits aufgenommene Bestellungen "
+"behalten die Bedingungen, zu denen sie verkauft wurden."
 
 #: inc/Admin/class-organization-screen.php:158
-#, fuzzy
 msgid "Save terms"
-msgstr "Datumsangaben speichern"
+msgstr "Bedingungen speichern"
 
 #: inc/Admin/class-organization-screen.php:159
-#, fuzzy
 msgid "Billing terms saved."
-msgstr "Alle Änderungen gespeichert"
+msgstr "Zahlungsbedingungen gespeichert."
 
 #: inc/Admin/class-organization-screen.php:160
 msgid "No organizations match this search."
@@ -1027,14 +1256,6 @@ msgstr "%d Kampagnen"
 msgid "That organization could not be updated."
 msgstr "Diese Organisation konnte nicht aktualisiert werden."
 
-#: inc/Admin/class-organization-screen.php:192
-#: inc/Admin/class-package-screen.php:189
-#: inc/Admin/class-placement-screen.php:228
-#: inc/Admin/class-review-screen.php:508
-#: inc/Admin/class-settings-screen.php:328
-msgid "Try again"
-msgstr "Erneut versuchen"
-
 #: inc/Admin/class-organization-screen.php:193
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:131
@@ -1042,9 +1263,8 @@ msgid "Owner"
 msgstr "Inhaber"
 
 #: inc/Admin/class-organization-screen.php:194
-#, fuzzy
 msgid "No owner yet"
-msgstr "Noch nicht ausgewählt"
+msgstr "Noch kein Besitzer"
 
 #: inc/Admin/class-organization-screen.php:195
 #: inc/Core/class-post-types.php:201 templates/portal/campaigns.php:15
@@ -1182,6 +1402,8 @@ msgid ""
 "In the currency itself: 450.00 for dollars or euros, 50000 for yen or won, "
 "which have no decimals."
 msgstr ""
+"In der Währung selbst: 450,00 für Dollar oder Euro, 50000 für Yen oder Won, "
+"die keine Dezimalstellen haben."
 
 #: inc/Admin/class-package-screen.php:180
 msgid "Inactive packages are hidden from advertisers."
@@ -1232,20 +1454,21 @@ msgid "That package could not be saved."
 msgstr "Das Paket konnte nicht gespeichert werden."
 
 #: inc/Admin/class-package-screen.php:190
-#, fuzzy
 msgid "Delivery defaults"
-msgstr "Auslieferungsstrategie"
+msgstr "Auslieferungseinstellungen"
 
 #: inc/Admin/class-package-screen.php:191
-#, fuzzy
 msgid "Set delivery defaults"
-msgstr "Neueste Auslieferungspläne"
+msgstr "Standardwerte für die Auslieferung festlegen"
 
 #: inc/Admin/class-package-screen.php:192
 msgid ""
 "Campaigns sold from this package start with these settings. Each campaign "
 "can still be changed on its review page."
 msgstr ""
+"Kampagnen, die aus diesem Paket verkauft werden, starten mit diesen "
+"Einstellungen. Jede Kampagne kann auf ihrer Überprüfungsseite weiterhin "
+"geändert werden."
 
 #: inc/Admin/class-package-screen.php:193 inc/Admin/class-review-screen.php:406
 msgid "Priority"
@@ -1296,67 +1519,66 @@ msgstr ""
 "sein."
 
 #: inc/Admin/class-package-screen.php:202
-#, fuzzy
 msgid "Delivery goal"
-msgstr "Kein Auslieferungsziel"
+msgstr "Auslieferungsziel"
 
 #: inc/Admin/class-package-screen.php:203
 msgid ""
 "What the campaign is sold to deliver. Its reports show progress and pacing "
 "against this goal."
 msgstr ""
+"Das Ziel, für das die Kampagne verkauft wurde. Ihre Berichte zeigen den "
+"Fortschritt und das Pacing im Vergleich zu diesem Ziel."
 
 #: inc/Admin/class-package-screen.php:204
-#, fuzzy
 msgid "Goal amount"
-msgstr "Ziel erreicht"
+msgstr "Zielbetrag"
 
 #. translators: 1: a goal amount, e.g. 100,000. 2: what it counts, e.g. Impressions.
 #: inc/Admin/class-package-screen.php:206
-#, fuzzy, php-format
+#, php-format
 msgid "%2$s goal: %1$s"
-msgstr "%1$s bis %2$s"
+msgstr "%2$s Ziel: %1$s"
 
 #: inc/Admin/class-package-screen.php:207
-#, fuzzy
 msgid "Start from"
-msgstr "Prüfung starten"
+msgstr "Starten Sie"
 
 #: inc/Admin/class-package-screen.php:208
 msgid ""
 "Fills in the run length and delivery defaults. Choose the placements and "
 "price yourself."
 msgstr ""
+"Füllt die Laufzeit- und Auslieferungsvorgaben aus. Wählen Sie die "
+"Platzierungen und den Preis selbst aus."
 
 #: inc/Admin/class-package-screen.php:209
-#, fuzzy
 msgid "A blank package"
-msgstr "Paket speichern"
+msgstr "Ein leeres Paket"
 
 #: inc/Admin/class-package-screen.php:210
 msgid "Homepage takeover"
-msgstr ""
+msgstr "Homepage-Übernahme"
 
 #: inc/Admin/class-package-screen.php:211
-#, fuzzy
 msgid "Sidebar campaign"
-msgstr "Kampagnen suchen"
+msgstr "Kampagne in der Seitenleiste"
 
 #: inc/Admin/class-package-screen.php:212
 msgid "Article sponsorship"
-msgstr ""
+msgstr "Artikel-Sponsoring"
 
 #: inc/Admin/class-package-screen.php:213
 msgid "Fixed-impression package"
-msgstr ""
+msgstr "Paket mit fester Impressionsanzahl"
 
 #: inc/Admin/class-package-screen.php:214
 msgid "Monthly local-business package"
-msgstr ""
+msgstr "Monatliches Paket für lokale Unternehmen"
 
 #: inc/Admin/class-package-screen.php:215
 msgid "Multi-placement sponsorship"
-msgstr ""
+msgstr "Sponsoring mehrerer Platzierungen"
 
 #: inc/Admin/class-package-screen.php:221
 msgid "What advertisers can buy in the campaign wizard, and at what price."
@@ -1915,10 +2137,6 @@ msgstr "Gründe, warum eine Refresh-Anfrage nicht bedient wurde"
 msgid "Every refresh request was filled."
 msgstr "Jede Refresh-Anfrage wurde bedient."
 
-#: inc/Admin/class-reports-screen.php:553 inc/Admin/class-review-screen.php:372
-msgid "Reason"
-msgstr "Begründung"
-
 #: inc/Admin/class-reports-screen.php:554
 msgid "Requests"
 msgstr "Anfragen"
@@ -2053,57 +2271,64 @@ msgid ""
 "Released by an administrator while it waits for payment. It goes live on its "
 "dates until the release ends."
 msgstr ""
+"Wird von einem Administrator freigegeben, während auf die Zahlung gewartet "
+"wird. Sie geht zu den festgelegten Terminen live, bis die Freigabe endet."
 
 #: inc/Admin/class-review-data.php:695
 msgid ""
 "Held: the sale could not be recorded when it was approved, so it waits until "
 "an administrator releases it."
 msgstr ""
+"Gehalten: Der Verkauf konnte bei der Genehmigung nicht erfasst werden und "
+"wartet darauf, dass ein Administrator ihn freigibt."
 
 #: inc/Admin/class-review-data.php:696
 msgid ""
 "Waiting for payment. This organization prepays, so the campaign goes live on "
 "its dates once it is paid or released."
 msgstr ""
+"Warten auf Zahlung. Diese Organisation zahlt im Voraus, daher wird die "
+"Kampagne zu den festgelegten Terminen live geschaltet, sobald sie bezahlt "
+"oder freigegeben wurde."
 
 #. translators: 1: Stripe's invoice number. 2: the date it is due.
 #: inc/Admin/class-review-data.php:736
-#, fuzzy, php-format
+#, php-format
 msgid "Invoice %1$s was sent and is due %2$s."
-msgstr "%1$s bis %2$s"
+msgstr "Rechnung %1$s wurde versendet und ist fällig am %2$s."
 
 #: inc/Admin/class-review-data.php:738
 msgid "The invoice is being created in Stripe."
-msgstr ""
+msgstr "Die Rechnung wird in Stripe erstellt."
 
 #. translators: 1: why the invoice was not created. 2: when it is tried again.
 #: inc/Admin/class-review-data.php:740
 #, php-format
 msgid "The invoice has not been created yet: %1$s. It is tried again %2$s."
 msgstr ""
+"Die Rechnung wurde noch nicht erstellt: %1$s. Es wird erneut versucht %2$s."
 
 #: inc/Admin/class-review-data.php:757
 msgid "Stripe is not connected under Settings → Billing"
-msgstr ""
+msgstr "Stripe ist unter Einstellungen → Abrechnung nicht verbunden"
 
 #: inc/Admin/class-review-data.php:758
 msgid "Stripe refused the secret key"
-msgstr ""
+msgstr "Stripe hat den geheimen Schlüssel abgelehnt"
 
 #: inc/Admin/class-review-data.php:759
-#, fuzzy
 msgid "Stripe could not be reached"
-msgstr "Konnte nicht gelesen werden"
+msgstr "Stripe konnte nicht erreicht werden"
 
 #: inc/Admin/class-review-data.php:760
 msgid "billing in this currency is not set up"
-msgstr ""
+msgstr "Abrechnung in dieser Währung ist nicht eingerichtet"
 
 #. translators: %s: an error code.
 #: inc/Admin/class-review-data.php:762
 #, php-format
 msgid "Stripe refused it (%s)"
-msgstr ""
+msgstr "Stripe hat es abgelehnt (%s)"
 
 #: inc/Admin/class-review-data.php:774
 msgid "Needs review"
@@ -2246,13 +2471,6 @@ msgstr ""
 msgid "Campaign review queue table"
 msgstr "Tabelle der Kampagnen-Prüfungswarteschlange"
 
-#: inc/Admin/class-review-screen.php:299 inc/Core/class-post-types.php:201
-#: inc/Portal/class-report-actions.php:252
-#: templates/portal/partials/campaign-status.php:240
-#: templates/portal/partials/campaign-table.php:51
-msgid "Campaign"
-msgstr "Kampagne"
-
 #: inc/Admin/class-review-screen.php:303 inc/Core/class-post-statuses.php:205
 #: templates/portal/partials/campaign-status.php:87
 msgid "Submitted"
@@ -2306,28 +2524,24 @@ msgid "Create and open"
 msgstr "Erstellen und öffnen"
 
 #: inc/Admin/class-review-screen.php:316
-#, fuzzy
 msgid ""
 "No active advertisers yet. Someone who manages organizations can create one "
 "here."
 msgstr ""
-"Noch keine aktiven Werbetreibenden. Fügen Sie zuerst einen aus "
-"Organisationen hinzu."
+"Noch keine aktiven Werbetreibenden. Eine Person, die Organisationen "
+"verwaltet, kann hier einen anlegen."
 
 #: inc/Admin/class-review-screen.php:317
-#, fuzzy
 msgid "New advertiser…"
-msgstr "Neuer Werbetreibender?"
+msgstr "Neuer Werbetreibender…"
 
 #: inc/Admin/class-review-screen.php:318
-#, fuzzy
 msgid "Business name"
-msgstr "Vorname"
+msgstr "Firmenname"
 
 #: inc/Admin/class-review-screen.php:319
-#, fuzzy
 msgid "Contact email (optional)"
-msgstr "Ersatz-Werbemittel (optional)"
+msgstr "Kontakt-E-Mail (optional)"
 
 #: inc/Admin/class-review-screen.php:320
 msgid ""
@@ -2335,6 +2549,9 @@ msgid ""
 "blank to manage the advertiser yourself; you can invite someone later from "
 "Organizations."
 msgstr ""
+"Sie erhalten eine E-Mail mit einer Einladung zur Anmeldung, um ihre "
+"Kampagnen einzusehen. Lassen Sie das Feld leer, um den Werbetreibenden "
+"selbst zu verwalten; Sie können jemanden später über Organisationen einladen."
 
 #. translators: %s: why the invitation was not sent.
 #: inc/Admin/class-review-screen.php:322
@@ -2343,13 +2560,16 @@ msgid ""
 "The advertiser was created, but the invitation was not sent: %s Create the "
 "campaign now, and invite them later from Organizations."
 msgstr ""
+"Der Werbetreibende wurde erstellt, aber die Einladung wurde nicht gesendet: "
+"%s Erstellen Sie jetzt die Kampagne und laden Sie ihn später über "
+"Organisationen ein."
 
 #: inc/Admin/class-review-screen.php:323
 #: inc/Workflow/class-advertiser-creation.php:108
-#, fuzzy
 msgid "The advertiser could not be created. Please try again."
 msgstr ""
-"Die Kampagne konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+"Der Werbetreibende konnte nicht erstellt werden. Bitte versuchen Sie es "
+"erneut."
 
 #: inc/Admin/class-review-screen.php:325
 msgid "Campaign summary"
@@ -2371,15 +2591,6 @@ msgstr "Preise"
 #: inc/Admin/class-review-screen.php:330
 msgid "Goal"
 msgstr "Ziel"
-
-#: inc/Admin/class-review-screen.php:332 inc/Core/class-post-types.php:198
-#: templates/portal/organization.php:15 templates/portal/partials/rail.php:36
-#: templates/portal/screens/account.php:143
-#: templates/portal/screens/account.php:227
-#: templates/portal/screens/organization.php:29
-#: templates/portal/screens/signup.php:78
-msgid "Organization"
-msgstr "Organisation"
 
 #: inc/Admin/class-review-screen.php:336
 msgid "Submission"
@@ -2520,53 +2731,53 @@ msgid "The advertiser has asked for something"
 msgstr "Der Werbetreibende hat etwas angefragt."
 
 #: inc/Admin/class-review-screen.php:365
-#, fuzzy
 msgid "Awaiting payment"
-msgstr "Platzierungen verwalten"
+msgstr "Zahlung ausstehend"
 
 #: inc/Admin/class-review-screen.php:366
 msgid "Released without payment"
-msgstr ""
+msgstr "Ohne Zahlung freigegeben"
 
 #. translators: %s: when the release ends, e.g. December 16, 2026 4:00 pm.
 #: inc/Admin/class-review-screen.php:368
 #, php-format
 msgid "Until %s."
-msgstr ""
+msgstr "Bis %s."
 
 #. translators: %s: the reason the administrator gave.
 #: inc/Admin/class-review-screen.php:370
-#, fuzzy, php-format
+#, php-format
 msgid "Reason: %s"
-msgstr "Revision: %s"
+msgstr "Grund: %s"
 
 #: inc/Admin/class-review-screen.php:371
 msgid "Release for"
-msgstr ""
+msgstr "Freigabe für"
 
 #: inc/Admin/class-review-screen.php:373
 msgid ""
 "Kept in the audit log, for example how the advertiser has paid. After the "
 "release ends the campaign is held again unless it has gone live."
 msgstr ""
+"Wird im Audit-Protokoll gespeichert, z. B. wie der Werbetreibende bezahlt "
+"hat. Nach Ablauf der Freigabe wird die Kampagne erneut zurückgehalten, "
+"sofern sie nicht live geschaltet wurde."
 
 #: inc/Admin/class-review-screen.php:374
 msgid "Release"
-msgstr ""
+msgstr "Veröffentlichung"
 
 #: inc/Admin/class-review-screen.php:375
-#, fuzzy
 msgid "Change the release"
-msgstr "Änderungen angefordert"
+msgstr "Release ändern"
 
 #: inc/Admin/class-review-screen.php:376
-#, fuzzy
 msgid "Released."
-msgstr "Pausiert."
+msgstr "Veröffentlicht."
 
 #: inc/Admin/class-review-screen.php:377
 msgid "Open the invoice on Stripe (new tab)"
-msgstr ""
+msgstr "Rechnung in Stripe öffnen (neuer Tab)"
 
 #. translators: %s: the requested action, already translated.
 #: inc/Admin/class-review-screen.php:379
@@ -3341,16 +3552,17 @@ msgid "Delivery log retention (days)"
 msgstr "Aufbewahrungsdauer der Auslieferungsprotokolle (Tage)"
 
 #: inc/Admin/class-settings-screen.php:348
-#, fuzzy
 msgid ""
 "How long individual impression, click and conversion rows, and the quarter-"
 "hour detail behind site-timezone reports, are kept after they have been "
 "counted. Totals come from the daily rollups and survive this; older periods "
 "are reported by UTC day."
 msgstr ""
-"Wie lange einzelne Impressionen- und Klickzeilen nach der Zählung aufbewahrt "
-"werden. Die Dashboard- und CSV-Gesamtwerte stammen aus den täglichen "
-"Zusammenfassungen und bleiben davon unberührt."
+"Wie lange einzelne Zeilen für Impressionen, Klicks und Conversions sowie die "
+"Viertelstundendetails hinter Berichten zur Zeitzone der Website nach ihrer "
+"Zählung aufbewahrt werden. Summen stammen aus den täglichen "
+"Zusammenfassungen und überstehen diese; ältere Zeiträume werden nach UTC-Tag "
+"gemeldet."
 
 #: inc/Admin/class-settings-screen.php:349
 msgid "Audit log retention"
@@ -3404,16 +3616,14 @@ msgstr "Vorschau des Portals für Werbetreibende in diesen Farben"
 msgid "Always, as an administrator"
 msgstr "Immer, als Administrator"
 
-#: inc/Admin/class-settings-screen.php:358
-#, fuzzy
-msgid "Billing"
-msgstr "Abrechnungs-UI"
-
 #: inc/Admin/class-settings-screen.php:359
 msgid ""
 "Whether approving a priced campaign records an order, and whether a campaign "
 "on prepay terms waits for payment before it goes live."
 msgstr ""
+"Ob die Genehmigung einer Kampagne mit festgelegtem Preis eine Bestellung "
+"erfasst und ob eine Kampagne mit Vorauszahlungsbedingungen auf die Zahlung "
+"wartet, bevor sie live geht."
 
 #: inc/Admin/class-settings-screen.php:360
 msgid ""
@@ -3421,12 +3631,18 @@ msgid ""
 "campaign waits for payment before it goes live; on invoice terms it goes "
 "live on its dates."
 msgstr ""
+"Aktiviert. Die Genehmigung einer bewerteten Kampagne erfasst eine "
+"Bestellung. Bei Vorauszahlungsbedingungen wartet die Kampagne auf die "
+"Zahlung, bevor sie live geht; bei Rechnungsbedingungen geht sie zu den "
+"festgelegten Daten live."
 
 #: inc/Admin/class-settings-screen.php:361
 msgid ""
 "Off. Approving a campaign records no order, and every approved campaign goes "
 "live on its dates."
 msgstr ""
+"Aus. Die Genehmigung einer Kampagne erfasst keine Bestellung, und jede "
+"genehmigte Kampagne wird zu ihren Terminen live geschaltet."
 
 #: inc/Admin/class-settings-screen.php:362
 msgid ""
@@ -3434,6 +3650,9 @@ msgid ""
 "a campaign waiting for payment goes live only if an administrator releases "
 "it."
 msgstr ""
+"Zahlungen werden erst dann eingezogen, wenn beide Stripe-Schlüssel unten "
+"festgelegt sind. Bis dahin wird eine Kampagne, die auf Zahlung wartet, nur "
+"dann live geschaltet, wenn ein Administrator sie freigibt."
 
 #: inc/Admin/class-settings-screen.php:363
 msgid ""
@@ -3441,6 +3660,10 @@ msgid ""
 "exempt and carry on as before. Priced campaigns approved from now on wait "
 "for payment before they go live if their organization prepays."
 msgstr ""
+"Abrechnung aktivieren? Bereits genehmigte, geplante, aktive oder pausierte "
+"Kampagnen sind ausgenommen und laufen wie bisher weiter. Neu genehmigte "
+"Kampagnen mit Preisangabe warten auf Zahlung, bevor sie live gehen, wenn die "
+"Organisation im Voraus zahlt."
 
 #: inc/Admin/class-settings-screen.php:364
 msgid ""
@@ -3448,24 +3671,26 @@ msgid ""
 "Orders are kept, and turning billing back on holds again any campaign that "
 "has not gone live."
 msgstr ""
+"Soll die Abrechnung deaktiviert werden? Kampagnen, die auf Zahlung warten, "
+"werden an ihren Terminen live geschaltet. Bestellungen werden beibehalten, "
+"und das erneute Aktivieren der Abrechnung hält erneut jede Kampagne an, die "
+"noch nicht live geschaltet wurde."
 
 #: inc/Admin/class-settings-screen.php:365
 msgid "Turn billing on"
-msgstr ""
+msgstr "Abrechnung aktivieren"
 
 #: inc/Admin/class-settings-screen.php:366
 msgid "Turn billing off"
-msgstr ""
+msgstr "Abrechnung deaktivieren"
 
 #: inc/Admin/class-settings-screen.php:367
-#, fuzzy
 msgid "Billing is on."
-msgstr "Abrechnungs-UI"
+msgstr "Die Abrechnung ist aktiviert."
 
 #: inc/Admin/class-settings-screen.php:368
-#, fuzzy
 msgid "Billing is off."
-msgstr "Abrechnungs-UI"
+msgstr "Die Abrechnung ist deaktiviert."
 
 #: inc/Admin/class-settings-screen.php:370
 msgid "Stripe"
@@ -3476,82 +3701,83 @@ msgid ""
 "The Stripe account that invoices advertisers and collects their payments. "
 "Keys are stored encrypted and never shown again."
 msgstr ""
+"Das Stripe-Konto, das Werbetreibende fakturiert und deren Zahlungen "
+"einzieht. Schlüssel werden verschlüsselt gespeichert und nie wieder "
+"angezeigt."
 
 #: inc/Admin/class-settings-screen.php:372
 msgid "Test mode"
-msgstr ""
+msgstr "Testmodus"
 
 #: inc/Admin/class-settings-screen.php:373
-#, fuzzy
 msgid "Live mode"
-msgstr "Live"
+msgstr "Live-Modus"
 
 #: inc/Admin/class-settings-screen.php:374
 msgid "To finish connecting Stripe"
-msgstr ""
+msgstr "Um die Verbindung zu Stripe abzuschließen"
 
 #: inc/Admin/class-settings-screen.php:375
 msgid "Add your secret key below."
-msgstr ""
+msgstr "Fügen Sie Ihren geheimen Schlüssel unten ein."
 
 #: inc/Admin/class-settings-screen.php:376
 msgid "In Stripe, add a webhook endpoint with the address and events below."
 msgstr ""
+"Fügen Sie in Stripe einen Webhook-Endpunkt mit der unten angegebenen Adresse "
+"und den unten aufgeführten Ereignissen hinzu."
 
 #: inc/Admin/class-settings-screen.php:377
 msgid "Add that endpoint’s signing secret below."
-msgstr ""
+msgstr "Fügen Sie unten das Signierungsgeheimnis für diesen Endpunkt ein."
 
 #: inc/Admin/class-settings-screen.php:378
-#, fuzzy
 msgid "(done)"
-msgstr "Erledigt"
+msgstr "(erledigt)"
 
 #: inc/Admin/class-settings-screen.php:379
 msgid "(to do)"
-msgstr ""
+msgstr "(zu tun)"
 
 #: inc/Admin/class-settings-screen.php:380
 msgid "Find your keys in Stripe (new tab)"
-msgstr ""
+msgstr "Finden Sie Ihre Schlüssel in Stripe (neuer Tab)"
 
 #: inc/Admin/class-settings-screen.php:381
-#, fuzzy
 msgid "Open webhooks in Stripe (new tab)"
-msgstr "Im selben Tab öffnen"
+msgstr "Webhooks in Stripe öffnen (neuer Tab)"
 
 #: inc/Admin/class-settings-screen.php:382
-#, fuzzy
 msgid "Secret key"
-msgstr "Reporting-Schlüssel"
+msgstr "Geheimer Schlüssel"
 
 #: inc/Admin/class-settings-screen.php:383
 msgid "Webhook signing secret"
-msgstr ""
+msgstr "Webhook-Signaturschlüssel"
 
 #: inc/Admin/class-settings-screen.php:384
-#, fuzzy
 msgid "Needed to create invoices"
-msgstr "Natives Video-Werbemittel"
+msgstr "Erforderlich zur Erstellung von Rechnungen"
 
 #: inc/Admin/class-settings-screen.php:385
 msgid "Needed to receive payments"
-msgstr ""
+msgstr "Erforderlich für die Zahlungseingänge"
 
 #: inc/Admin/class-settings-screen.php:386
 msgid ""
 "Can no longer be opened because the site’s security keys changed. Enter it "
 "again."
 msgstr ""
+"Kann nicht mehr geöffnet werden, da sich die Sicherheitskeys der Website "
+"geändert haben. Bitte geben Sie sie erneut ein."
 
 #: inc/Admin/class-settings-screen.php:387
 msgid "set in wp-config.php"
-msgstr ""
+msgstr "in wp-config.php festgelegt"
 
 #: inc/Admin/class-settings-screen.php:388
-#, fuzzy
 msgid "Add"
-msgstr "Anzeige"
+msgstr "Hinzufügen"
 
 #: inc/Admin/class-settings-screen.php:389
 #: templates/portal/partials/campaign-creative-step.php:272
@@ -3564,66 +3790,70 @@ msgid "Save"
 msgstr "Speichern"
 
 #: inc/Admin/class-settings-screen.php:392
+#, fuzzy
 msgid ""
 "Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write "
 "access to customers, invoices, invoice items and credit notes, and read "
 "access to refunds. It is checked with Stripe before it is saved."
 msgstr ""
+"Beginnt mit sk_ oder rk_. Ein eingeschränkter Schlüssel (rk_) ist sicherer: "
+"Er erhält Schreibzugriff auf Kunden, Rechnungen und Rechnungspositionen. Er "
+"wird vor der Speicherung bei Stripe überprüft."
 
 #: inc/Admin/class-settings-screen.php:393
 msgid "Starts with whsec_. It is on the endpoint’s page in Stripe."
-msgstr ""
+msgstr "Beginnt mit whsec_. Es befindet sich auf der Endpunktseite in Stripe."
 
 #: inc/Admin/class-settings-screen.php:394
 msgid "Remove the secret key? No invoice is created until a new one is added."
 msgstr ""
+"Geheimen Schlüssel entfernen? Es wird keine Rechnung erstellt, bis ein neuer "
+"hinzugefügt wurde."
 
 #: inc/Admin/class-settings-screen.php:395
 msgid ""
 "Remove the signing secret? Payments are not received until a new one is "
 "added."
 msgstr ""
+"Signaturgeheimnis entfernen? Zahlungen werden erst nach dem Hinzufügen eines "
+"neuen empfangen."
 
 #: inc/Admin/class-settings-screen.php:397
-#, fuzzy
 msgid "Removed."
-msgstr "Entfernen"
+msgstr "Entfernt."
 
 #: inc/Admin/class-settings-screen.php:398
 msgid "Webhook endpoint"
-msgstr ""
+msgstr "Webhook-Endpunkt"
 
 #: inc/Admin/class-settings-screen.php:399
-#, fuzzy
 msgid "Events to send"
-msgstr "Ereignisse"
+msgstr "Zu sendende Ereignisse"
 
 #: inc/Admin/class-settings-screen.php:401
-#, fuzzy
 msgid "Copied."
-msgstr "Kopiert"
+msgstr "Kopiert."
 
 #: inc/Admin/class-settings-screen.php:402
 msgid "Selected: press Ctrl+C (⌘C on a Mac) to copy."
-msgstr ""
+msgstr "Ausgewählt: Drücken Sie Strg+C (⌘C auf einem Mac), um zu kopieren."
 
 #: inc/Admin/class-settings-screen.php:403
 #: inc/Install/class-billing-health.php:192
-#, fuzzy
 msgid "never"
-msgstr "Nie"
+msgstr "nie"
 
 #. translators: %s: a date and time, or "never".
 #: inc/Admin/class-settings-screen.php:405
 #, php-format
 msgid "Last Stripe event: %s"
-msgstr ""
+msgstr "Letztes Stripe-Ereignis: %s"
 
 #. translators: %s: a date and time, or "never".
 #: inc/Admin/class-settings-screen.php:407
 #, php-format
 msgid "Last check against Stripe: %s"
-msgstr ""
+msgstr "Letzte Prüfung mit Stripe: %s"
 
 #. translators: %d: number of events.
 #: inc/Admin/class-settings-screen.php:409
@@ -3632,18 +3862,19 @@ msgid ""
 "%d Stripe events could not be processed after every retry. A payment may be "
 "among them, so a paid campaign may still be held."
 msgstr ""
+"%d Stripe-Ereignisse konnten nach jedem Wiederholungsversuch nicht "
+"verarbeitet werden. Darunter befindet sich möglicherweise eine Zahlung, "
+"sodass eine bezahlte Kampagne weiterhin zurückgehalten werden kann."
 
 #: inc/Admin/class-settings-screen.php:410
 msgid "Retry them"
-msgstr ""
+msgstr "Erneut versuchen"
 
 #. translators: %d: number of events.
 #: inc/Admin/class-settings-screen.php:412
-#, fuzzy, php-format
+#, php-format
 msgid "%d events will be processed again in a minute."
-msgstr ""
-"Weitere Kampagnen konnten nicht geladen werden. Versuchen Sie es erneut oder "
-"verwenden Sie die Seitenlinks."
+msgstr "%d Ereignisse werden in einer Minute erneut verarbeitet."
 
 #. translators: %d: number of invoices.
 #: inc/Admin/class-settings-screen.php:414
@@ -3652,6 +3883,8 @@ msgid ""
 "%d invoices are waiting to be created in Stripe. Each campaign’s Awaiting "
 "payment panel says why."
 msgstr ""
+"%d Rechnungen warten darauf, in Stripe erstellt zu werden. Das Panel "
+"„Zahlung ausstehend“ jeder Kampagne erklärt den Grund."
 
 #. translators: %d: number of credits.
 #: inc/Admin/class-settings-screen.php:416
@@ -3666,16 +3899,21 @@ msgid ""
 "The billing ledger does not balance. Nothing in the plugin edits it, so the "
 "database was changed directly. Restore the ledger tables from a backup."
 msgstr ""
+"Das Abrechnungsbuch ist nicht ausgeglichen. Nichts im Plugin bearbeitet es, "
+"daher wurde die Datenbank direkt geändert. Stellen Sie die Tabellen des "
+"Abrechnungsbuchs aus einem Backup wieder her."
 
 #: inc/Admin/class-settings-screen.php:418
 msgid "Only a network administrator can change the Stripe keys."
-msgstr ""
+msgstr "Nur ein Netzwerkadministrator kann die Stripe-Schlüssel ändern."
 
 #: inc/Admin/class-settings-screen.php:419
 msgid ""
 "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be "
 "stored securely. Fix or remove it."
 msgstr ""
+"AGGR_SECRETS_KEY in wp-config.php ist kein 32-Byte-Schlüssel, daher können "
+"Schlüssel nicht sicher gespeichert werden. Bitte beheben oder entfernen."
 
 #: inc/Admin/class-settings-screen.php:440
 msgid "Advertising settings need JavaScript enabled."
@@ -3865,10 +4103,10 @@ msgstr "Update zurückgezogen."
 
 #. translators: %s: this placement's maximum file size, e.g. 150 KB.
 #: inc/Assets/class-assets.php:503
-#, fuzzy, php-format
+#, php-format
 msgid "The limit for this size is %s. Save a smaller version and try again."
 msgstr ""
-"Diese Datei ist größer als %s. Speichern Sie sie in einer kleineren Größe "
+"Das Limit für diese Größe beträgt %s. Speichern Sie eine kleinere Version "
 "und versuchen Sie es erneut."
 
 #: inc/Assets/class-assets.php:515
@@ -3937,9 +4175,9 @@ msgstr ""
 
 #. translators: %s: the chosen file's size, e.g. 205 KB. Followed by the size's limit.
 #: inc/Assets/class-assets.php:531
-#, fuzzy, php-format
+#, php-format
 msgid "This file is %s."
-msgstr "Gleiche Datei wie %s"
+msgstr "Diese Datei ist %s."
 
 #: inc/Assets/class-assets.php:532
 msgid "The ad creative must match the required pixel size for this placement."
@@ -4049,9 +4287,9 @@ msgstr ""
 
 #. translators: 1: a file name. 2: why it was refused, e.g. that it is too large.
 #: inc/Assets/class-assets.php:559
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s was not uploaded. %2$s"
-msgstr "%1$s bis %2$s"
+msgstr "%1$s wurde nicht hochgeladen. %2$s"
 
 #. translators: %d: how many files were uploaded.
 #: inc/Assets/class-assets.php:561
@@ -4062,34 +4300,43 @@ msgstr "Hochgeladen: %d. Ihre Anzeigen werden angezeigt…"
 #: inc/Billing/class-stripe-client.php:64
 msgid "Stripe is not connected. Enter a secret key under Settings → Billing."
 msgstr ""
+"Stripe ist nicht verbunden. Geben Sie unter Einstellungen → Abrechnung einen "
+"geheimen Schlüssel ein."
 
 #: inc/Billing/class-stripe-client.php:94
-#, fuzzy
 msgid "Stripe could not be reached. Try again in a few minutes."
 msgstr ""
-"Weitere Kampagnen konnten nicht geladen werden. Versuchen Sie es erneut oder "
-"verwenden Sie die Seitenlinks."
+"Stripe konnte nicht erreicht werden. Versuchen Sie es in wenigen Minuten "
+"erneut."
 
 #: inc/Billing/class-stripe-client.php:128
 msgid ""
 "Stripe did not accept the secret key. Check that it is current and has not "
 "been rolled."
 msgstr ""
+"Stripe hat den geheimen Schlüssel nicht akzeptiert. Stellen Sie sicher, dass "
+"er aktuell ist und nicht zurückgesetzt wurde."
 
 #: inc/Billing/class-stripe-client.php:129
+#, fuzzy
 msgid ""
 "The Stripe key does not have permission for this. A restricted key needs "
 "write access to customers, invoices, invoice items and credit notes, and "
 "read access to refunds."
 msgstr ""
+"Der Stripe-Schlüssel verfügt nicht über die erforderlichen Berechtigungen. "
+"Ein eingeschränkter Schlüssel benötigt Schreibzugriff auf Kunden, Rechnungen "
+"und Rechnungspositionen."
 
 #: inc/Billing/class-stripe-client.php:130
 msgid "Stripe is busy or unavailable. Try again in a few minutes."
 msgstr ""
+"Stripe ist beschäftigt oder nicht verfügbar. Versuchen Sie es in wenigen "
+"Minuten erneut."
 
 #: inc/Billing/class-stripe-client.php:131
 msgid "Stripe refused the request."
-msgstr ""
+msgstr "Stripe hat die Anfrage abgelehnt."
 
 #. translators: %d: the stored database version.
 #: inc/class-plugin.php:293
@@ -4421,28 +4668,24 @@ msgstr "Werbung"
 
 #: inc/Install/class-billing-health.php:80
 #: inc/Install/class-billing-health.php:158
-#, fuzzy
 msgid "Advertising billing is connected to Stripe"
-msgstr "Für die Werbeeinstellungen muss JavaScript aktiviert sein."
+msgstr "Die Abrechnung für Werbung ist mit Stripe verbunden"
 
 #: inc/Install/class-billing-health.php:127
-#, fuzzy
 msgid "Advertising billing is off"
-msgstr "Werbeeinstellungen"
+msgstr "Werberechnung ist deaktiviert"
 
 #: inc/Install/class-billing-health.php:127
-#, fuzzy
 msgid ""
 "No campaign waits for payment. Turn billing on under Advertising → Settings "
 "when you are ready to invoice advertisers."
 msgstr ""
-"Reporting ist für diese Website deaktiviert. Aktivieren Sie es unter Werbung "
-"→ Einstellungen → Module, um hier die Auslieferungszahlen zu sehen."
+"Keine Kampagne wartet auf Zahlung. Aktivieren Sie die Abrechnung unter "
+"Werbung → Einstellungen, wenn Sie bereit sind, Werbetreibende zu fakturieren."
 
 #: inc/Install/class-billing-health.php:131
-#, fuzzy
 msgid "The advertising ledger does not balance"
-msgstr "Das Werbetreibenden-Portal ist nicht erreichbar"
+msgstr "Das Werbekonto ist nicht ausgeglichen"
 
 #: inc/Install/class-billing-health.php:131
 msgid ""
@@ -4450,12 +4693,14 @@ msgid ""
 "edits the ledger, so this means the database was changed directly. Restore "
 "the ledger tables from a backup and contact support."
 msgstr ""
+"Mindestens eine Buchungsposition summiert sich nicht auf null. Da das Plugin "
+"die Buchungsdaten nicht verändert, wurde die Datenbank direkt bearbeitet. "
+"Stellen Sie die Buchungsdaten aus einem Backup wieder her und kontaktieren "
+"Sie den Support."
 
 #: inc/Install/class-billing-health.php:135
-#, fuzzy
 msgid "The saved Stripe keys need to be entered again"
-msgstr ""
-"Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+msgstr "Die gespeicherten Stripe-Schlüssel müssen erneut eingegeben werden"
 
 #: inc/Install/class-billing-health.php:135
 msgid ""
@@ -4465,11 +4710,16 @@ msgid ""
 "created and no payment is received. Paste them in again under Advertising → "
 "Settings → Billing → Stripe."
 msgstr ""
+"Sie werden mit den Sicherheitskeys der Website in wp-config.php "
+"verschlüsselt gespeichert. Diese wurden geändert (manche Sicherheits-Plugins "
+"führen dies regelmäßig durch), sodass die Daten nicht mehr geöffnet werden "
+"können. Bis sie erneut eingegeben werden, wird keine Rechnung erstellt und "
+"keine Zahlung erhalten. Fügen Sie sie unter Werbung → Einstellungen → "
+"Abrechnung → Stripe erneut ein."
 
 #: inc/Install/class-billing-health.php:139
-#, fuzzy
 msgid "Stripe events could not be processed"
-msgstr "Konnte nicht gelesen werden"
+msgstr "Stripe-Ereignisse konnten nicht verarbeitet werden"
 
 #: inc/Install/class-billing-health.php:139
 msgid ""
@@ -4477,11 +4727,15 @@ msgid ""
 "a payment may be among them, so a paid campaign may still be held. Retry "
 "them under Advertising → Settings → Billing once Stripe is reachable."
 msgstr ""
+"Stripe hat dieser Website Rechnungen gemeldet, die nach jedem "
+"Wiederholungsversuch nicht bearbeitet werden konnten. Darunter befindet sich "
+"möglicherweise eine Zahlung, sodass eine bezahlte Kampagne weiterhin "
+"zurückgehalten werden kann. Versuchen Sie diese erneut unter Werbung → "
+"Einstellungen → Abrechnung, sobald Stripe erreichbar ist."
 
 #: inc/Install/class-billing-health.php:143
-#, fuzzy
 msgid "Stripe is not fully connected"
-msgstr "Konnte nicht gelesen werden"
+msgstr "Stripe ist nicht vollständig verbunden"
 
 #: inc/Install/class-billing-health.php:143
 msgid ""
@@ -4489,16 +4743,23 @@ msgid ""
 "can no longer be read, so invoices are not created or payments are not "
 "received. Enter both under Advertising → Settings → Billing."
 msgstr ""
+"Die Abrechnung ist aktiv, aber ein Stripe-Schlüssel oder das Webhook-"
+"Signaturgeheimnis fehlt oder kann nicht mehr gelesen werden, sodass keine "
+"Rechnungen erstellt und keine Zahlungen empfangen werden. Geben Sie beide "
+"unter Werbung → Einstellungen → Abrechnung ein."
 
 #: inc/Install/class-billing-health.php:147
 msgid "Invoices are waiting to be created in Stripe"
-msgstr ""
+msgstr "Rechnungen warten darauf, in Stripe erstellt zu werden"
 
 #: inc/Install/class-billing-health.php:147
 msgid ""
 "Stripe refused or could not be reached for at least one invoice. Each is "
 "retried by itself; the campaign’s Awaiting payment panel names the reason."
 msgstr ""
+"Stripe hat mindestens eine Rechnung abgelehnt oder war nicht erreichbar. "
+"Jede Rechnung wird einzeln erneut versucht; das Panel „Zahlung ausstehend“ "
+"der Kampagne nennt den Grund."
 
 #: inc/Install/class-billing-health.php:151
 msgid "Package change credits are waiting"
@@ -4514,44 +4775,48 @@ msgstr ""
 
 #: inc/Install/class-billing-health.php:155
 msgid "Billing reconciliation has not run recently"
-msgstr ""
+msgstr "Die Abrechnungsabstimmung wurde zuletzt nicht ausgeführt"
 
 #: inc/Install/class-billing-health.php:155
 msgid ""
 "The daily check of open invoices against Stripe has not completed in two "
 "days. Make sure WordPress cron is running."
 msgstr ""
+"Die tägliche Überprüfung offener Rechnungen gegenüber Stripe ist seit zwei "
+"Tagen nicht abgeschlossen. Stellen Sie sicher, dass der Cron-Job WordPress "
+"ausgeführt wird."
 
 #: inc/Install/class-billing-health.php:158
 msgid ""
 "Invoices are being created, Stripe events are being received and processed, "
 "and open invoices are checked against Stripe daily."
 msgstr ""
+"Rechnungen werden erstellt, Stripe-Ereignisse werden empfangen und "
+"verarbeitet, und offene Rechnungen werden täglich mit Stripe abgeglichen."
 
 #. translators: %s: a date and time, or "never".
 #: inc/Install/class-billing-health.php:195
 #, php-format
 msgid "Last Stripe event received: %s"
-msgstr ""
+msgstr "Letztes empfangenes Stripe-Ereignis: %s"
 
 #. translators: %s: a date and time, or "never".
 #: inc/Install/class-billing-health.php:197
-#, fuzzy, php-format
+#, php-format
 msgid "Last reconciliation: %s"
-msgstr "Organisation: %s"
+msgstr "Letzte Abrechnung: %s"
 
 #. translators: %d: number of events.
 #: inc/Install/class-billing-health.php:199
-#, fuzzy, php-format
+#, php-format
 msgid "Stripe events given up on: %d"
-msgstr ""
-"Änderungen an laufenden Kampagnen werden auf dieser Website nicht akzeptiert."
+msgstr "Aufgegebene Stripe-Ereignisse: %d"
 
 #. translators: %d: number of invoices.
 #: inc/Install/class-billing-health.php:201
 #, php-format
 msgid "Invoices waiting to be created: %d"
-msgstr ""
+msgstr "Rechnungen, die erstellt werden sollen: %d"
 
 #. translators: %d: number of credits.
 #: inc/Install/class-billing-health.php:203
@@ -5953,7 +6218,7 @@ msgstr "Innerhalb der Zeitplantoleranz"
 #: inc/Portal/class-campaign-report-view-data.php:218
 #, php-format
 msgid "%s%% of goal"
-msgstr ""
+msgstr "%s%% des Ziels"
 
 #: inc/Portal/class-campaign-report-view-data.php:236
 #: inc/Portal/class-campaign-report-view-data.php:237
@@ -6923,10 +7188,14 @@ msgstr "Nicht gefunden."
 #: inc/REST/class-commercial-overrides-controller.php:58
 msgid "When the release ends, as an ISO 8601 date and time. Give this or days."
 msgstr ""
+"Enddatum der Kampagne als ISO-8601-Datum und -Zeit. Geben Sie dieses Datum "
+"oder die Anzahl der Tage an."
 
 #: inc/REST/class-commercial-overrides-controller.php:63
 msgid "How many days from now the release lasts. Give this or until."
 msgstr ""
+"Wie viele Tage ab heute die Veröffentlichung andauert. Geben Sie diesen Wert "
+"oder „bis“ an."
 
 #: inc/REST/class-conversion-credentials-controller.php:118
 #: inc/Workflow/class-conversion-credential-manager.php:58
@@ -7119,17 +7388,12 @@ msgstr ""
 "Es wurde kein Benutzer mit diesem Namen oder dieser E-Mail-Adresse gefunden."
 
 #: inc/REST/class-stripe-events-controller.php:63
-#, fuzzy
 msgid "Stripe events are not accepted on this site."
-msgstr ""
-"Änderungen an laufenden Kampagnen werden auf dieser Website nicht akzeptiert."
+msgstr "Stripe-Ereignisse werden auf dieser Website nicht akzeptiert."
 
 #: inc/REST/class-stripe-events-controller.php:81
-#, fuzzy
 msgid "The Stripe event was not accepted."
-msgstr ""
-"Informieren Sie den Werbetreibenden darüber, warum die Änderungen nicht "
-"akzeptiert wurden."
+msgstr "Das Stripe-Ereignis wurde nicht akzeptiert."
 
 #: inc/Security/class-delivery-health.php:53
 msgid "Advertising delivery has its production dependencies"
@@ -7417,20 +7681,20 @@ msgid "No release notes were provided."
 msgstr "Es wurden keine Versionshinweise bereitgestellt."
 
 #: inc/Workflow/class-advertiser-creation.php:68
-#, fuzzy
 msgid "You do not have permission to create advertisers."
-msgstr "Sie haben keine Berechtigung, den Werbezugang zu ändern."
+msgstr "Sie haben keine Berechtigung, Werbetreibende zu erstellen."
 
 #: inc/Workflow/class-advertiser-creation.php:76
-#, fuzzy
 msgid "Enter the business name."
-msgstr "Geben Sie einen Kampagnennamen ein."
+msgstr "Geben Sie den Firmennamen ein."
 
 #. translators: %s: the existing advertiser's name.
 #: inc/Workflow/class-advertiser-creation.php:91
 #, php-format
 msgid "%s is already an advertiser. Choose it from the list instead."
 msgstr ""
+"%s ist bereits ein Werbetreibender. Wählen Sie ihn stattdessen aus der Liste "
+"aus."
 
 #: inc/Workflow/class-advertiser-registration.php:106
 msgid "Account registration is not available."
@@ -7476,15 +7740,19 @@ msgstr ""
 "liegen."
 
 #: inc/Workflow/class-billing-switch.php:62
-#, fuzzy
 msgid "You do not have permission to turn billing on or off."
-msgstr "Sie haben keine Berechtigung, den Werbezugang zu ändern."
+msgstr ""
+"Sie haben keine Berechtigung, die Abrechnung zu aktivieren oder zu "
+"deaktivieren."
 
 #: inc/Workflow/class-billing-switch.php:74
 msgid ""
 "Billing was not turned on: the campaigns already approved could not all be "
 "exempted from it, so nothing changed. Try again."
 msgstr ""
+"Die Abrechnung wurde nicht aktiviert: Nicht alle bereits genehmigten "
+"Kampagnen konnten davon befreit werden, daher hat sich nichts geändert. "
+"Bitte versuchen Sie es erneut."
 
 #: inc/Workflow/class-booking-service.php:114
 msgid "You do not have permission to book inventory."
@@ -7697,13 +7965,13 @@ msgstr ""
 "bevor Sie sie erneut speichern."
 
 #: inc/Workflow/class-campaign-editor.php:291
-#, fuzzy
 msgid ""
 "The campaign was saved, but its delivery settings could not be updated. "
 "Reload it and save the package again."
 msgstr ""
-"Die Auslieferungsstrategie der Kampagne konnte nicht erstellt werden. Bitte "
-"versuchen Sie es erneut."
+"Die Kampagne wurde gespeichert, aber ihre Auslieferungseinstellungen konnten "
+"nicht aktualisiert werden. Laden Sie sie neu und speichern Sie das Paket "
+"erneut."
 
 #: inc/Workflow/class-campaign-editor.php:409
 msgid "One of the selected placements is not available."
@@ -7887,57 +8155,57 @@ msgstr ""
 "oder Passwort ein."
 
 #: inc/Workflow/class-commercial-accounts.php:78
-#, fuzzy
 msgid "You do not have permission to change billing terms."
-msgstr "Sie haben keine Berechtigung, den Werbezugang zu ändern."
+msgstr "Sie haben keine Berechtigung, die Zahlungsbedingungen zu ändern."
 
 #: inc/Workflow/class-commercial-accounts.php:82
-#, fuzzy
 msgid "Organization not found."
-msgstr "Die Organisation wurde nicht gefunden."
+msgstr "Organisation nicht gefunden."
 
 #. translators: %d: the longest invoice term in days, e.g. 90.
 #: inc/Workflow/class-commercial-accounts.php:90
 #, php-format
 msgid "Choose prepay, or invoice terms of 1 to %d days."
-msgstr ""
+msgstr "Wählen Sie zwischen Vorkasse oder Zahlungszielen von 1 bis %d Tagen."
 
 #: inc/Workflow/class-commercial-accounts.php:101
-#, fuzzy
 msgid "The terms could not be saved. Please try again."
 msgstr ""
-"Die Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es "
+"Die Bedingungen konnten nicht gespeichert werden. Bitte versuchen Sie es "
 "erneut."
 
 #: inc/Workflow/class-commercial-accounts.php:105
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
+"Diese Begriffe wurden von jemand anderem geändert. Laden Sie die Seite neu, "
+"um sie zu sehen."
 
 #: inc/Workflow/class-commercial-eligibility.php:234
-#, fuzzy
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
-"Diese Kampagne wurde genehmigt und wird an den geplanten Terminen "
-"ausgeliefert."
+"Diese Kampagne wartet auf die Zahlung und kann daher noch nicht live gehen."
 
 #: inc/Workflow/class-commercial-overrides.php:71
-#, fuzzy
 msgid "You do not have permission to release a campaign awaiting payment."
-msgstr "Sie haben keine Berechtigung, eine Kampagne zu erstellen."
+msgstr ""
+"Sie haben keine Berechtigung, eine Kampagne freizugeben, die auf Zahlung "
+"wartet."
 
 #: inc/Workflow/class-commercial-overrides.php:81
 msgid "Billing is off, so no campaign is held for payment."
 msgstr ""
+"Die Abrechnung ist deaktiviert, daher wird keine Kampagne zur Zahlung "
+"zurückgehalten."
 
 #: inc/Workflow/class-commercial-overrides.php:88
-#, fuzzy
 msgid "This campaign is not awaiting payment."
-msgstr "Diese Kampagne hat keine ausstehende Anfrage."
+msgstr "Diese Kampagne wartet nicht auf Zahlung."
 
 #: inc/Workflow/class-commercial-overrides.php:96
-#, fuzzy
 msgid "This campaign’s dates have passed, so there is nothing to release."
-msgstr "Diese Kampagne läuft nicht, es gibt also nichts zu ändern."
+msgstr ""
+"Die Datumsangaben dieser Kampagne liegen in der Vergangenheit, daher gibt es "
+"nichts freizugeben."
 
 #. translators: 1: the longest override in days, e.g. 30. 2: the longest reason in characters, e.g. 500.
 #: inc/Workflow/class-commercial-overrides.php:106
@@ -7946,14 +8214,15 @@ msgid ""
 "Choose a date within the next %1$d days and give a reason of up to %2$d "
 "characters."
 msgstr ""
+"Wählen Sie ein Datum innerhalb der nächsten %1$d Tage und geben Sie einen "
+"Grund von bis zu %2$d Zeichen an."
 
 #: inc/Workflow/class-commercial-overrides.php:115
-#, fuzzy
 msgid ""
 "The release could not be saved, so the campaign is still held. Try again."
 msgstr ""
-"Diese Anteile konnten nicht gespeichert werden. Laden Sie die Seite neu und "
-"versuchen Sie es erneut."
+"Die Freigabe konnte nicht gespeichert werden, daher bleibt die Kampagne "
+"weiterhin zurückgehalten. Bitte versuchen Sie es erneut."
 
 #: inc/Workflow/class-conversion-credential-manager.php:68
 msgid "Give this credential a short name so it can be told apart later."
@@ -8234,7 +8503,7 @@ msgstr "Der Upload wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."
 #: inc/Workflow/class-credit-notes.php:79
 #, fuzzy
 msgid "You do not have permission to credit or refund invoices."
-msgstr "Sie haben keine Berechtigung, dieses Werbemittel zu ändern."
+msgstr "Sie haben keine Berechtigung, Stripe-Ereignisse erneut auszuführen."
 
 #: inc/Workflow/class-credit-notes.php:85
 msgid "Choose credit or refund, an amount above zero and a reason."
@@ -8304,7 +8573,7 @@ msgstr ""
 "versuchen Sie es erneut."
 
 #. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
-#: inc/Workflow/class-invoices.php:341
+#: inc/Workflow/class-invoices.php:351
 #, fuzzy, php-format
 msgid "Package change: %s"
 msgstr "Änderungen vornehmen"
@@ -8542,6 +8811,7 @@ msgstr ""
 #: inc/Workflow/class-package-terms.php:173
 msgid "Choose delivery terms a line item supports."
 msgstr ""
+"Wählen Sie die Auslieferungstermine, die eine Werbebuchung unterstützt."
 
 #: inc/Workflow/class-password-reset.php:42
 #: inc/Workflow/class-password-reset.php:48
@@ -8686,55 +8956,63 @@ msgstr "Berichtsversand alle fünf Minuten"
 
 #: inc/Workflow/class-stripe-connection.php:82
 #: inc/Workflow/class-stripe-connection.php:144
-#, fuzzy
 msgid "You do not have permission to change the Stripe keys."
-msgstr "Sie haben keine Berechtigung, dieses Werbemittel zu ändern."
+msgstr "Sie haben keine Berechtigung, die Stripe-Schlüssel zu ändern."
 
 #: inc/Workflow/class-stripe-connection.php:91
 msgid "Enter a secret key, a signing secret, or both."
 msgstr ""
+"Geben Sie einen geheimen Schlüssel, ein Signierungsgeheimnis oder beide ein."
 
 #: inc/Workflow/class-stripe-connection.php:96
 #: inc/Workflow/class-stripe-connection.php:152
 msgid "This key is set in wp-config.php, so it is changed there, not here."
 msgstr ""
+"Dieser Schlüssel wird in wp-config.php festgelegt und wird daher dort und "
+"nicht hier geändert."
 
 #: inc/Workflow/class-stripe-connection.php:107
 msgid ""
 "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so nothing can be "
 "stored securely. Fix or remove it, then try again."
 msgstr ""
+"AGGR_SECRETS_KEY in wp-config.php ist kein 32-Byte-Schlüssel, daher können "
+"keine Daten sicher gespeichert werden. Korrigieren oder entfernen Sie ihn "
+"und versuchen Sie es erneut."
 
 #: inc/Workflow/class-stripe-connection.php:120
-#, fuzzy
 msgid "The Stripe keys could not be saved. Try again."
 msgstr ""
-"Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+"Die Stripe-Schlüssel konnten nicht gespeichert werden. Bitte versuchen Sie "
+"es erneut."
 
 #: inc/Workflow/class-stripe-connection.php:168
 msgid ""
 "That is a publishable key (pk_…). Enter the secret key (sk_…) or a "
 "restricted key (rk_…)."
 msgstr ""
+"Das ist ein Veröffentlichungsschlüssel (pk_…). Geben Sie den geheimen "
+"Schlüssel (sk_…) oder einen eingeschränkten Schlüssel (rk_…) ein."
 
 #: inc/Workflow/class-stripe-connection.php:169
 msgid ""
 "That is not a Stripe secret key. It starts with sk_test_, sk_live_, rk_test_ "
 "or rk_live_."
 msgstr ""
+"Das ist kein Stripe-Geheimnis-Schlüssel. Er beginnt mit sk_test_, sk_live_, "
+"rk_test_ oder rk_live_."
 
 #: inc/Workflow/class-stripe-connection.php:170
 msgid "That is not a webhook signing secret. It starts with whsec_."
-msgstr ""
+msgstr "Das ist kein Webhook-Signierungsgeheimnis. Es beginnt mit whsec_."
 
 #: inc/Workflow/class-stripe-connection.php:171
 msgid "Unknown Stripe credential."
-msgstr ""
+msgstr "Unbekannte Stripe-Zugangsdaten."
 
 #: inc/Workflow/class-stripe-events.php:388
-#, fuzzy
 msgid "You do not have permission to retry Stripe events."
-msgstr "Sie haben keine Berechtigung, dieses Werbemittel zu ändern."
+msgstr "Sie haben keine Berechtigung, Stripe-Ereignisse erneut auszuführen."
 
 #: inc/Workflow/class-transition-guards.php:107
 msgid "This campaign is already being reviewed and can no longer be withdrawn."
@@ -9287,9 +9565,8 @@ msgstr ""
 "eines, um ein anderes hinzuzufügen."
 
 #: templates/portal/partials/campaign-creative-step.php:325
-#, fuzzy
 msgid "Upload this size separately"
-msgstr "Werbemittel wird hochgeladen."
+msgstr "Diese Größe separat hochladen"
 
 #: templates/portal/partials/campaign-creative-step.php:351
 msgid "Add a rotating creative"
@@ -9492,9 +9769,8 @@ msgid "Added on the next step"
 msgstr "Im nächsten Schritt hinzugefügt"
 
 #: templates/portal/partials/campaign-order-summary.php:186
-#, fuzzy
 msgid "Not added yet"
-msgstr "Noch nicht gespeichert…"
+msgstr "Noch nicht hinzugefügt"
 
 #: templates/portal/partials/campaign-order-summary.php:190
 msgid "Shared by every ad"
@@ -9683,7 +9959,7 @@ msgstr ""
 
 #: templates/portal/partials/campaign-reports.php:39
 msgid "How these figures are calculated"
-msgstr ""
+msgstr "So werden diese Werte berechnet"
 
 #: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
@@ -10005,12 +10281,17 @@ msgid ""
 "Approved, and waiting for payment before it can start. Invoice %1$s is due "
 "%2$s; once it is paid the campaign starts on its dates."
 msgstr ""
+"Genehmigt, und es wird auf die Zahlung gewartet, bevor sie starten kann. Die "
+"Rechnung %1$s ist fällig am %2$s; sobald sie bezahlt ist, startet die "
+"Kampagne zu den festgelegten Terminen."
 
 #: templates/portal/partials/campaign-status.php:116
 msgid ""
 "Approved, and waiting for payment before it can start. Get in touch to "
 "arrange payment."
 msgstr ""
+"Genehmigt, wartet auf Zahlung, bevor sie starten kann. Bitte kontaktieren "
+"Sie uns, um die Zahlung zu vereinbaren."
 
 #: templates/portal/partials/campaign-status.php:121
 msgid ""
@@ -10047,11 +10328,11 @@ msgstr "Jetzt"
 
 #: templates/portal/partials/campaign-status.php:160
 msgid "Pay the invoice"
-msgstr ""
+msgstr "Rechnung bezahlen"
 
 #: templates/portal/partials/campaign-status.php:162
 msgid "Opens Stripe’s secure payment page."
-msgstr ""
+msgstr "Öffnet die sichere Zahlungsseite von Stripe."
 
 #: templates/portal/partials/campaign-status.php:170
 #: templates/portal/screens/campaign.php:337
@@ -11092,9 +11373,8 @@ msgid "With the review team"
 msgstr "Mit dem Prüfteam"
 
 #: templates/portal/screens/dashboard.php:49
-#, fuzzy
 msgid "Drafts or changes requested"
-msgstr "Änderungen angefordert"
+msgstr "Entwürfe oder Änderungen angefordert"
 
 #: templates/portal/screens/dashboard.php:57
 msgid "Overview"
@@ -11244,6 +11524,9 @@ msgid ""
 "Keep the bottom-right corner, 32 × 32 px, free of text and buttons. Where "
 "ads take turns in a space, a small pause button sits there."
 msgstr ""
+"Halten Sie die untere rechte Ecke, 32 × 32 px, frei von Text und Buttons. "
+"Wenn Anzeigen in einem Platzierungsraum abwechselnd ausgeliefert werden, "
+"befindet sich dort eine kleine Pausentaste."
 
 #: templates/portal/screens/help.php:86
 msgid "Formats"

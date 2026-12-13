@@ -41,7 +41,7 @@ import {
 	withLifetimeCap,
 } from './terms';
 import { TargetingDefaults } from './targeting';
-import { exponentFor, toAmount, toMinor } from './money';
+import { exponentFor, toAmount, toMinor } from '../shared/money';
 import './style.css';
 
 type Placement = {

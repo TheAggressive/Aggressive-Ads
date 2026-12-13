@@ -502,7 +502,8 @@ recorded (the action reads them back from Stripe), and a refund still
 settling is picked up by the daily check; ones made in Stripe's dashboard wait
 for that check only if they are still settling.
 
-**Credits and refunds.** Only on a paid invoice, by someone holding
+**Credits and refunds.** From *Advertising → Billing*: find the invoice
+(filter by state *Paid*), then *Credit or refund* in its row. Only on a paid invoice, by someone holding
 `aggr_manage_billing`, with a reason, at most 30 an hour per person. Each is a
 Stripe credit note: *credit* puts the amount on the organization's Stripe
 balance, which Stripe takes off its next invoice (one it covers in full is

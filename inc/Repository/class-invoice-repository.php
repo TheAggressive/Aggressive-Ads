@@ -318,10 +318,74 @@ final class Invoice_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Read by a unique key; a worker deciding what to send Stripe must see the current row. The column list is a constant.
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT ' . self::COLUMNS . ' FROM %i WHERE %i = %d', $this->table_name(), $column, $value ), ARRAY_A );
 
-		if ( ! is_array( $row ) ) {
-			return null;
+		return is_array( $row ) ? self::hydrate( $row ) : null;
+	}
+
+	/**
+	 * Invoices newest first, for the staff Billing screen, with each one's
+	 * order kind (sale, or a package change's charge).
+	 *
+	 * @param int    $page     1-based page.
+	 * @param int    $per_page Rows per page.
+	 * @param string $state    One state, or '' for all.
+	 * @return array{rows: list<array<string, mixed>>, total: int}
+	 */
+	public function page( int $page, int $per_page, string $state = '' ): array {
+		global $wpdb;
+
+		$per_page = max( 1, $per_page );
+		$offset   = ( max( 1, $page ) - 1 ) * $per_page;
+		$orders   = $wpdb->prefix . Order_Repository::TABLE;
+		$columns  = implode( ', ', array_map( static fn ( string $column ): string => 'i.' . $column, explode( ', ', self::COLUMNS ) ) );
+
+		if ( '' === $state ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list; the count is a count query.
+			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->table_name() ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The column list is built from a constant.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, $per_page, $offset ), ARRAY_A );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list; the count is a count query on the state key.
+			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s', $this->table_name(), $state ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The column list is built from a constant.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id WHERE i.state = %s ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, $state, $per_page, $offset ), ARRAY_A );
 		}
 
+		return array(
+			'rows'  => array_values(
+				array_map(
+					static fn ( array $row ): array => self::hydrate( $row ) + array( 'kind' => (string) ( $row['order_kind'] ?? Order_Repository::KIND_SALE ) ),
+					is_array( $rows ) ? $rows : array()
+				)
+			),
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Whether any invoice exists, so a site that turned billing off can still
+	 * reach the invoices it issued.
+	 */
+	public function any(): bool {
+		global $wpdb;
+
+		$table = $this->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema introspection: a site that never turned billing on has no table.
+		if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One row by primary key order.
+		return null !== $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i LIMIT 1', $this->table_name() ) );
+	}
+
+	/**
+	 * A stored row as the repository returns it.
+	 *
+	 * @param array<string, mixed> $row Columns.
+	 * @return array{id: int, order_id: int, org_id: int, campaign_id: int, provider_invoice: string, provider_item: string, hosted_url: string, number: string, currency: string, total_minor: int, amount_due_minor: int, amount_paid_minor: int, due_at: int, state: string, attempts: int, key_generation: int, next_attempt_at: int, last_error_code: string, emailed_at: int}
+	 */
+	private static function hydrate( array $row ): array {
 		$time = static fn ( mixed $value ): int => is_string( $value ) && '' !== $value ? (int) strtotime( $value . ' UTC' ) : 0;
 
 		return array(

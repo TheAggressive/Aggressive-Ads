@@ -21,8 +21,9 @@ import { fileURLToPath } from 'node:url';
 import {
 	extractPlaceholders,
 	parsePo,
+	formIntact,
 	placeholderSourceFor,
-	placeholdersIntact,
+	printfConversions,
 } from './po.mjs';
 
 const __dirname = path.dirname( fileURLToPath( import.meta.url ) );
@@ -61,12 +62,22 @@ export function findPlaceholderMismatches( content ) {
 			// placeholder mismatch is; the lists below are only for the
 			// message. They did drift once, and the weaker definition
 			// upstream let the stronger one here fail every run.
-			if ( placeholdersIntact( source, msgstr ) ) {
+			if ( formIntact( entry, source, msgstr ) ) {
 				continue;
 			}
 
-			const expected = extractPlaceholders( source );
-			const actual = extractPlaceholders( msgstr );
+			const expected = [
+				...new Set( [
+					...extractPlaceholders( source ),
+					...printfConversions( source ),
+				] ),
+			].sort();
+			const actual = [
+				...new Set( [
+					...extractPlaceholders( msgstr ),
+					...printfConversions( msgstr ),
+				] ),
+			].sort();
 
 			problems.push(
 				`  msgid "${ entry.msgid }"\n` +

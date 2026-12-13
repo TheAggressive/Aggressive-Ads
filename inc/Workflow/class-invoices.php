@@ -242,6 +242,19 @@ final class Invoices implements Service {
 	}
 
 	/**
+	 * A stored invoice link, passed on only when it is Stripe's own https page,
+	 * so no value in that column can become a link somewhere else.
+	 *
+	 * @param string $url The stored link.
+	 * @return string The link, or ''.
+	 */
+	public static function stripe_url( string $url ): string {
+		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+
+		return str_starts_with( $url, 'https://' ) && ( 'stripe.com' === $host || str_ends_with( $host, '.stripe.com' ) ) ? $url : '';
+	}
+
+	/**
 	 * A campaign's current invoice, as a screen may show it.
 	 *
 	 * The link is passed on only when it is Stripe's own https page, so no
@@ -258,14 +271,11 @@ final class Invoices implements Service {
 			return null;
 		}
 
-		$url  = $invoice['hosted_url'];
-		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-
 		return array(
 			'state'           => $invoice['state'],
 			'number'          => $invoice['number'],
 			'due_at'          => $invoice['due_at'],
-			'url'             => str_starts_with( $url, 'https://' ) && ( 'stripe.com' === $host || str_ends_with( $host, '.stripe.com' ) ) ? $url : '',
+			'url'             => self::stripe_url( $invoice['hosted_url'] ),
 			'attempts'        => $invoice['attempts'],
 			'next_attempt_at' => $invoice['next_attempt_at'],
 			'error'           => $invoice['last_error_code'],

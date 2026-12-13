@@ -222,6 +222,32 @@ final class Billing_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Admin\Billing_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Billing_Data => new \Aggressive\Ads\Admin\Billing_Data(
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Org_Repository::class ),
+				$c->get( Campaign_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Billing_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Billing_Screen => new \Aggressive\Ads\Admin\Billing_Screen(
+				$c->get( \Aggressive\Ads\Admin\Billing_Data::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( Settings::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Billing_Invoices_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Billing_Invoices_Controller => new \Aggressive\Ads\REST\Billing_Invoices_Controller(
+				$c->get( \Aggressive\Ads\Admin\Billing_Data::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Credit_Notes_Controller => new \Aggressive\Ads\REST\Credit_Notes_Controller(
 				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class )
