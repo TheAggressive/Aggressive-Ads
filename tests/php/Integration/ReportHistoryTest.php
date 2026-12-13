@@ -51,7 +51,6 @@ final class ReportHistoryTest extends WP_UnitTestCase {
 		$read      = $container->get( Reporting_Read::class );
 		$local     = Report_Period::between( '2026-08-01', '2026-08-07', 'Asia/Kolkata' );
 		update_option( Report_Bucket_Repository::OPTION_SINCE, strtotime( '2026-08-04 12:30:00 UTC' ), false );
-		delete_option( Report_Bucket_Repository::OPTION_NEXT );
 		update_option( Rollup_Reconciler::OPTION, '2026-08-20', false );
 		$this->assertFalse( $read->history_complete( $local ) );
 		$note = $read->history_note( $local );
@@ -65,16 +64,8 @@ final class ReportHistoryTest extends WP_UnitTestCase {
 		$this->assertTrue( $read->history_complete( Report_Period::between( '2026-08-05', '2026-08-07', 'Asia/Kolkata' ) ) );
 	}
 
-	/** A daily watermark alone does not make a pending local backfill complete. */
-	public function test_pending_backfill_has_a_distinct_explanation(): void {
-		$read = Plugin::instance()->container()->get( Reporting_Read::class );
-		update_option( Report_Bucket_Repository::OPTION_NEXT, strtotime( '2026-08-01 UTC' ), false );
-		$period = Report_Period::between( '2026-08-05', '2026-08-07', 'Asia/Kolkata' );
-		$this->assertFalse( $read->history_complete( $period ) );
-		$this->assertStringContainsString( 'being rebuilt', $read->history_note( $period ) );
-	}
-	/** Cached partial totals cannot survive an advancing backfill cursor. */
-	public function test_a_backfill_advance_invalidates_cached_local_totals(): void {
+	/** Cached local totals cannot survive retention moving the history boundary. */
+	public function test_a_history_boundary_move_invalidates_cached_local_totals(): void {
 		$external = true === wp_using_ext_object_cache();
 		wp_using_ext_object_cache( true );
 		try {
@@ -82,8 +73,8 @@ final class ReportHistoryTest extends WP_UnitTestCase {
 			$period  = Report_Period::between( '2026-08-13', '2026-08-13', 'Asia/Kolkata' );
 			$this->assertSame( 0, $reports->totals_for_org( 8172, $period )['impressions'] );
 			$this->assertTrue( ( new \Aggressive\Ads\Repository\Rollup_Repository() )->increment( 'impressions', 817, 817, '', 0, 8172, 0, strtotime( '2026-08-12 18:30:00 UTC' ) ) );
-			$this->assertSame( 0, $reports->totals_for_org( 8172, $period )['impressions'], 'The first read was not cached, so the cursor check would prove nothing.' );
-			update_option( Report_Bucket_Repository::OPTION_NEXT, strtotime( '2026-08-14 UTC' ), false );
+			$this->assertSame( 0, $reports->totals_for_org( 8172, $period )['impressions'], 'The first read was not cached, so the boundary check would prove nothing.' );
+			update_option( Report_Bucket_Repository::OPTION_SINCE, strtotime( '2026-08-01 UTC' ), false );
 			$this->assertSame( 1, $reports->totals_for_org( 8172, $period )['impressions'] );
 		} finally {
 			wp_cache_flush_group( \Aggressive\Ads\Repository\Rollup_Report_Repository::CACHE_GROUP );

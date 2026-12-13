@@ -733,32 +733,15 @@ database availability and retry. No completion state is cached for a refusal.
 See [capacity evidence](delivery-performance.md#advertiser-export-resource-budgets)
 before changing these limits.
 
-## Local-day reporting upgrades
+## Local-day reporting history
 
-Schema 32 adds `aggr_report_buckets` without changing UTC pacing counters.
-The `aggr_reconcile_fill_rollups` job also resumes its historical backfill,
-at most seven closed UTC days per invocation. The non-autoloaded options
-`aggr_report_buckets_backfill_next` and `aggr_report_buckets_backfill_until`
-are UTC Unix timestamps; absence of `backfill_next` means the initial backfill
-is complete. Retention holds events needed by an unfinished backfill. Inspect
-these options on the relevant site when reports say earlier delivery is still
-being rebuilt; verify cron runs before changing the cursor.
-
-If either ledger's initial history query fails, no history cursor is committed.
-Local history remains unavailable, retention preserves its source events, and
-the reconciliation job retries initialization. Check database availability and
-the ledger tables when this state persists; do not manufacture a completion
-option to silence it. UTC reports continue to use the existing daily history.
-
-The oldest retained event/conversion timestamp is recorded in
-`aggr_report_buckets_since`. Local reports and CSV headers disclose ranges
-that predate it; their trend comparisons are withheld. Raw history that was
-already purged cannot be reconstructed. The **View UTC days** option continues
-to read the existing daily table, including older history. An upgrade during
-a UTC day initially has partial current-day buckets; the closed-day reconciler
-repairs that day after the midnight grace period. The backfill stays pending
-until that repair, keeping local totals marked incomplete in the meantime.
-
-Rollback leaves the additive bucket table in place. Daily pacing and lifetime
-counters retain their old schema and semantics; do not delete their history to
-roll back reporting. A forward upgrade can resume an unfinished backfill.
+Local-day reports read the fifteen-minute buckets in `aggr_report_buckets`,
+written live and rebuilt for each closed UTC day by the
+`aggr_reconcile_fill_rollups` job. Install records when local-day history starts
+in the non-autoloaded option `aggr_report_buckets_since` (UTC Unix seconds);
+event retention moves it forward as it purges old buckets, and restarts it at
+the current time if the option is ever lost. Local reports and CSV
+headers disclose a range that predates it, and their trend comparisons are
+withheld. Raw history that was purged cannot be split into local days; the
+**View UTC days** option reads the daily table, including older history. Daily
+pacing and lifetime counters are separate and unaffected.

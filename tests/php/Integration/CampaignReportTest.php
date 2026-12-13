@@ -266,7 +266,6 @@ final class CampaignReportTest extends WP_UnitTestCase {
 			$this->assertTrue( $writer->increment( 'impressions', 1, $plan['campaign_id'], '', $plan['id'], $this->org, 0, strtotime( $instant ) ) );
 		}
 		update_option( \Aggressive\Ads\Repository\Report_Bucket_Repository::OPTION_SINCE, strtotime( '2026-10-01 UTC' ), false );
-		update_option( \Aggressive\Ads\Repository\Report_Bucket_Repository::OPTION_NEXT, 0, false );
 		$period = Report_Period::between( '2026-11-03', '2026-11-03', 'Asia/Kathmandu' );
 		$this->assertNotNull( $period );
 		$summary = $this->view->for_org( $this->org, $period, $this->now() );

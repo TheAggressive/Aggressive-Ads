@@ -84,8 +84,14 @@ artifact_environment() {
 # page every two seconds, and one landing in that window loaded a half-removed
 # plugin and logged a fatal the smoke test then failed on — intermittently, and
 # naming whichever class happened to be missing.
+#
+# Maintenance mode only turns away requests that start after it. One that began
+# just before keeps loading the old plugin; the health check stops waiting
+# after two seconds, but PHP does not stop with it. Give it time to finish
+# before its files go.
 swap_plugin() {
 	artifact_environment wp maintenance-mode activate
+	sleep 5
 	artifact_environment wp plugin install "$1" --activate --force
 	artifact_environment wp maintenance-mode deactivate
 }

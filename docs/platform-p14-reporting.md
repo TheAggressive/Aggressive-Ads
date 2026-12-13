@@ -148,19 +148,17 @@ transition instants computed by PHP. MySQL timezone tables are not required,
 and PHP receives daily rows rather than one row for every bucket. The range
 predicate still uses the organization/bucket index.
 
-Migration initializes a restartable cursor; the existing hourly reconciliation
-job backfills at most seven closed UTC days per run from both event and
-conversion ledgers. Retention cannot delete past the pending cursor. A failed
-rebuild leaves that day pending. Open UTC days are repaired only after closure,
-so current figures remain partial during upgrade. Existing daily rows supply
+Buckets are written live, and the hourly reconciliation job rebuilds each
+closed UTC day from both event and conversion ledgers; open UTC days are
+repaired only after closure. (The one-off backfill that built history for sites
+upgraded from before buckets existed was retired with the schema baseline.) Existing daily rows supply
 frozen organization attribution during a rebuild, including rows whose creative
 or line-item assignment no longer exists. Conflicting historical tenant evidence
 stays unattributed rather than selecting a tenant. Migration also installs
 time-leading conversion and daily-rollup indexes for those bounded reads.
 
 History already removed from the ledgers cannot be split into local days.
-Portal captions and CSV date headers disclose the retained-history boundary or
-pending backfill. Trend percentages are omitted when either comparison window
+Portal captions and CSV date headers disclose the retained-history boundary. Trend percentages are omitted when either comparison window
 has incomplete history. Choose UTC days to recover the existing daily history.
 
 Fill-outcome reports (`aggr_decision_rollups`) remain UTC days. They are a

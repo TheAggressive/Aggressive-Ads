@@ -106,18 +106,17 @@ raw address. House fills store campaign_id and creative_id as 0.
 
 `{$wpdb->prefix}aggr_rollups` is the pacing counter and the lifetime-tile source,
 unique `(placement_id, campaign_id, line_item_id, creative_id, day_utc)`.
-Org-scoped reports read `{$wpdb->prefix}aggr_report_buckets` (schema 32) so a
-local day can be summed without moving the serving clock. The daily unique key
-cannot grow an hour — that would turn `delivered_today` into a twenty-four-row
-sum. Fifteen-minute buckets preserve half-hour and 45-minute midnight
-boundaries and are backfilled from the event and conversion ledgers;
-history the ledger has purged is not invented from daily rows. UTC reports
-continue reading daily history. Install records non-autoloaded
-`aggr_report_buckets_since`, `aggr_report_buckets_backfill_next` and
-`aggr_report_buckets_backfill_until`; the reconciliation cron resumes at most
-seven days per run, and retention holds events behind the pending cursor.
-Schema 32 also adds `aggr_conversions.occurred (occurred_at_ts,id)` so the
-backfill can seek occurrence-time ranges without scanning every conversion.
+Org-scoped reports read `{$wpdb->prefix}aggr_report_buckets` so a local day
+can be summed without moving the serving clock. The daily unique key cannot
+grow an hour — that would turn `delivered_today` into a twenty-four-row sum.
+Fifteen-minute buckets preserve half-hour and 45-minute midnight boundaries.
+They are written live, and the reconciler rebuilds each closed day from the
+event and conversion ledgers; history the ledger has purged is not invented
+from daily rows. UTC reports continue reading daily history. Install records
+non-autoloaded `aggr_report_buckets_since`, where local-day history starts;
+retention moves it forward as it purges, and a local-day report before it says
+so. `aggr_conversions.occurred (occurred_at_ts,id)` lets the reconciler seek
+occurrence-time ranges without scanning every conversion.
 A `day (day_utc)` index on daily rollups bounds historical ownership recovery.
 Advertiser tiles appear only when the reporting module is on.
 
@@ -313,11 +312,12 @@ Nothing calls `get_option( 'aggr_settings' )` outside `inc/Core/class-settings.p
 `Schema::BASELINE` (44) is the oldest stored schema this code adopts. The
 upgrade history before it was retired: `Installer::install()` builds the whole
 schema at once, so a fresh install needs no migration, and `Migration_Map`
-holds only the changes since. `Schema::DB_VERSION` is 45:
+holds only the changes since. `Schema::DB_VERSION` is 46:
 
 | Step | Change |
 |---|---|
 | 45 | `aggr_invoices` gains key `org (org_id, id)`, by re-running its `dbDelta` |
+| 46 | Deletes `aggr_report_buckets_backfill_next` and `_until`, the retired report-bucket backfill's cursor |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin

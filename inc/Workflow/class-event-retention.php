@@ -100,10 +100,10 @@ final class Event_Retention implements Service {
 
 		$this->reconciler->run();
 
-		// A failed history probe must not let retention erase data needed by its retry.
-		if ( false === get_option( Report_Bucket_Repository::OPTION_SINCE, false ) ) {
-			return;
-		}
+		// Purging moves where local-day history starts, so there must be a
+		// start to move. Install sets it; a lost one restarts at now, which
+		// claims less history than exists rather than more.
+		$this->buckets->start_history();
 
 		$through = $this->reconciler->reconciled_through();
 		$safe    = '' === $through ? false : strtotime( $through . ' +1 day UTC' );
@@ -113,12 +113,6 @@ final class Event_Retention implements Service {
 		}
 
 		$cutoff = min( time() - ( $days * DAY_IN_SECONDS ), $safe );
-
-		$backfill = (int) get_option( Report_Bucket_Repository::OPTION_NEXT, 0 );
-
-		if ( $backfill > 0 ) {
-			$cutoff = min( $cutoff, $backfill );
-		}
 
 		// Whole days only: the day the cutoff falls in still has events.
 		$last_day = gmdate( 'Y-m-d', $cutoff - DAY_IN_SECONDS );

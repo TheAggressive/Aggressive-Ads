@@ -28,9 +28,8 @@ final class Report_Bucket_Repository {
 	 */
 	public const PROJECTOR_VERSION = Rollup_Repository::PROJECTOR_VERSION;
 
+	/** Unix time local-day history starts from: install, then retention's cutoff. */
 	public const OPTION_SINCE = 'aggr_report_buckets_since';
-	public const OPTION_NEXT  = 'aggr_report_buckets_backfill_next';
-	public const OPTION_UNTIL = 'aggr_report_buckets_backfill_until';
 
 	/**
 	 * SQL that turns a Unix timestamp into a UTC quarter-hour without asking
@@ -302,46 +301,6 @@ final class Report_Bucket_Repository {
 	}
 
 	/**
-	 * Projects closed buckets from the event ledger up to, not including, `$before_ts`.
-	 *
-	 * History the ledger no longer holds is not invented from daily rows: a
-	 * UTC day cannot be split honestly, and stuffing every daily total into
-	 * bucket 00:00 would make a local-day chart look precise about a guess.
-	 * Days outside retention stay on the daily table for pacing and lifetime
-	 * tiles; they do not appear in a local-day report.
-	 *
-	 * @param int $before_ts Exclusive Unix upper bound, typically midnight UTC today.
-	 * @return int Closed UTC days rebuilt (at most seven per invocation).
-	 */
-	public function backfill_from_events( int $before_ts ): int {
-		if ( ! $this->begin_backfill() ) {
-			return 0;
-		}
-
-		$next  = (int) get_option( self::OPTION_NEXT, 0 );
-		$until = min( $before_ts, (int) get_option( self::OPTION_UNTIL, 0 ) );
-		$done  = 0;
-
-		while ( $next > 0 && $next < $until && $done < 7 ) {
-			$end = min( $next + DAY_IN_SECONDS, $until );
-
-			if ( ! $this->reconcile_span( $next, $end ) ) {
-				return $done;
-			}
-
-			$next = $end;
-			update_option( self::OPTION_NEXT, $next, false );
-			++$done;
-		}
-
-		if ( $next >= (int) get_option( self::OPTION_UNTIL, 0 ) ) {
-			delete_option( self::OPTION_NEXT );
-		}
-
-		return $done;
-	}
-
-	/**
 	 * Deletes quarter-hours before a cutoff, in one batch, and moves the
 	 * history boundary up to it.
 	 *
@@ -390,42 +349,15 @@ final class Report_Bucket_Repository {
 	}
 
 	/**
-	 * Initializes a restartable backfill without aggregating on an upgrade request.
-	 * The oldest retained timestamp is the limit of what can be reconstructed.
+	 * Marks where local-day history starts, if nothing has: install, or
+	 * retention finding the mark lost. Quarter-hours are recorded live from
+	 * then on, so reports in a local timezone are complete from this point;
+	 * retention moves it later as old buckets are purged.
 	 */
-	public function begin_backfill(): bool {
-		if ( false !== get_option( self::OPTION_SINCE, false ) ) {
-			return true;
+	public function start_history(): void {
+		if ( false === get_option( self::OPTION_SINCE, false ) ) {
+			update_option( self::OPTION_SINCE, time(), false );
 		}
-
-		global $wpdb;
-
-		$events      = $wpdb->prefix . Schema::EVENTS_TABLE;
-		$conversions = $wpdb->prefix . Schema::CONVERSIONS_TABLE;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One indexed MIN per durable ledger to establish the migration cursor; names are prefix+constant.
-		$event = $wpdb->get_row( "SELECT MIN(created_at_ts) AS oldest FROM {$events}", ARRAY_A );
-		if ( ! is_array( $event ) ) {
-			return false;
-		}
-		$conversion = $wpdb->get_row( "SELECT MIN(occurred_at_ts) AS oldest FROM {$conversions}", ARRAY_A );
-		if ( ! is_array( $conversion ) ) {
-			return false;
-		}
-		// phpcs:enable
-
-		$now    = time();
-		$oldest = min( array_filter( array( (int) $event['oldest'], (int) $conversion['oldest'], $now ), static fn ( int $at ): bool => $at > 0 ) );
-		$start  = $oldest - ( $oldest % DAY_IN_SECONDS );
-		// The upgrade day's earlier traffic also needs repair. Keep it pending
-		// until that day closes; rebuilding it now would race live increments.
-		$until = $now - ( $now % DAY_IN_SECONDS ) + DAY_IN_SECONDS;
-
-		update_option( self::OPTION_UNTIL, $until, false );
-		update_option( self::OPTION_NEXT, $start, false );
-		update_option( self::OPTION_SINCE, $oldest, false );
-
-		return true;
 	}
 
 	/**
