@@ -16,7 +16,6 @@ use Aggressive\Ads\Domain\Billing_Terms;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Install\Billing_Schema;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -127,7 +126,7 @@ final class BillingAccountsOrdersTest extends WP_UnitTestCase {
 		do_action( 'aggr_campaign_transitioned', $campaign_id, Post_Statuses::REVIEW, Post_Statuses::APPROVED, array() );
 	}
 
-	public function test_the_tables_have_their_definition_and_a_migration(): void {
+	public function test_the_tables_have_their_definition(): void {
 		global $wpdb;
 
 		foreach (
@@ -149,8 +148,6 @@ final class BillingAccountsOrdersTest extends WP_UnitTestCase {
 
 			$this->assertSame( $indexes, array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
 		}
-
-		$this->assertArrayHasKey( 38, Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_only_administrators_hold_the_billing_capability(): void {

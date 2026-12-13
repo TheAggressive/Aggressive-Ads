@@ -13,7 +13,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Opportunity;
 use Aggressive\Ads\Domain\Reservation_Rules;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -175,16 +174,6 @@ final class ReservationTest extends WP_UnitTestCase {
 		$holder = $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s)', $lock ) );
 
 		$this->assertNull( $holder, 'The claim finished still holding its lock.' );
-	}
-
-	public function test_a_migration_exists_to_create_the_table(): void {
-		$this->assertTrue( $this->reservations->table_exists() );
-
-		$this->assertArrayHasKey(
-			28,
-			Migration_Map::steps( Plugin::instance()->container() ),
-			'Without a registered step a site upgrades its recorded version past a migration that never ran, and the ledger never appears.'
-		);
 	}
 
 	public function test_a_booking_within_capacity_is_held(): void {

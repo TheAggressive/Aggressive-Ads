@@ -180,53 +180,6 @@ final class Creative_Attachment_Repository {
 	}
 
 	/**
-	 * Marks the attachments of creatives promoted before the marker existed.
-	 *
-	 * Walked in batches rather than with posts_per_page => -1. A site that has
-	 * been running campaigns for a year is exactly the site that needs this,
-	 * and it is also the one where an unbounded query is most likely to exhaust
-	 * memory partway and leave the job half done.
-	 *
-	 * Idempotent: marking an attachment twice writes the same value.
-	 *
-	 * @param int $batch How many creatives to read per page.
-	 * @return int Attachments marked.
-	 */
-	public function backfill_creative_attachment_marks( int $batch = 100 ): int {
-		$marked = 0;
-		$page   = 1;
-
-		do {
-			$creative_ids = get_posts(
-				array(
-					'post_type'        => Post_Types::CREATIVE,
-					'post_status'      => 'any',
-					'posts_per_page'   => $batch,
-					'paged'            => $page,
-					'fields'           => 'ids',
-					'orderby'          => 'ID',
-					'order'            => 'ASC',
-					'suppress_filters' => false,
-					'no_found_rows'    => true,
-				)
-			);
-
-			foreach ( (array) $creative_ids as $creative_id ) {
-				$attachment_id = $this->attachment_id( (int) $creative_id );
-
-				if ( $attachment_id > 0 ) {
-					$this->mark_attachment_as_creative( $attachment_id, (int) $creative_id );
-					++$marked;
-				}
-			}
-
-			++$page;
-		} while ( array() !== (array) $creative_ids );
-
-		return $marked;
-	}
-
-	/**
 	 * Records the Media Library attachment a creative was promoted into.
 	 *
 	 * @param int $creative_id   Creative post id.

@@ -14,7 +14,6 @@ use Aggressive\Ads\Domain\Decision_Outcome;
 use Aggressive\Ads\Domain\Opportunity;
 use Aggressive\Ads\Domain\Decision_Pipeline;
 use Aggressive\Ads\Domain\No_Fill_Reason;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Decision_Rollup_Repository;
@@ -57,7 +56,6 @@ final class DecisionMetricsTest extends WP_UnitTestCase {
 		$this->metrics = new Decision_Metrics( $this->rollups );
 
 		Plugin::instance()->container()->get( Creative_Assignment_Repository::class )->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 	}
 
 	/**
@@ -68,7 +66,6 @@ final class DecisionMetricsTest extends WP_UnitTestCase {
 
 		return new Decision_Engine(
 			$container->get( Creative_Assignment_Repository::class ),
-			$container->get( Creative_Assignment_Migrator::class ),
 			$this->metrics,
 			Decision_Pipeline::standard(),
 			$container->get( Fill_Cache::class ),

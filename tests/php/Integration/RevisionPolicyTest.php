@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -84,15 +83,6 @@ final class RevisionPolicyTest extends WP_UnitTestCase {
 
 		$this->assignments->install_table();
 		$this->line_items->install_table();
-
-		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-	}
-
-	public function tear_down(): void {
-		wp_clear_scheduled_hook( Creative_Assignment_Migrator::HOOK );
-
-		parent::tear_down();
 	}
 
 	/**
@@ -323,8 +313,8 @@ final class RevisionPolicyTest extends WP_UnitTestCase {
 		$made = $this->fixture( true );
 
 		Plugin::instance()->container()
-			->get( Creative_Assignment_Migrator::class )
-			->migrate_one( $made['creative'] );
+			->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )
+			->assign( $made['creative'] );
 
 		$line_item = $this->line_items->default_for_campaign( $made['campaign'] );
 		$before    = $this->assignments->compatibility_row( (int) $line_item['id'], $made['placement'] );

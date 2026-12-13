@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Upgrade;
 
 use Aggressive\Ads\Install\Installer;
+use Aggressive\Ads\Install\Schema;
 use Aggressive\Ads\Install\Upgrader;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Security\Roles;
@@ -90,7 +91,7 @@ final class UpgraderTest extends WP_UnitTestCase {
 	 * @param int $db_version The db version to pretend is stored.
 	 * @return void
 	 */
-	private function pretend_site_is_behind( int $db_version = 1 ): void {
+	private function pretend_site_is_behind( int $db_version = Schema::BASELINE ): void {
 		$this->installer->install();
 
 		update_option( Installer::OPTION_DB_VERSION, $db_version );
@@ -152,16 +153,16 @@ final class UpgraderTest extends WP_UnitTestCase {
 			$this->installer,
 			$this->audit,
 			array(
-				4 => $this->recording_step( 4 ),
-				2 => $this->recording_step( 2 ),
-				3 => $this->recording_step( 3 ),
+				Schema::BASELINE + 3 => $this->recording_step( Schema::BASELINE + 3 ),
+				Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ),
+				Schema::BASELINE + 2 => $this->recording_step( Schema::BASELINE + 2 ),
 			)
 		);
 
 		$upgrader->maybe_upgrade();
 
-		$this->assertSame( array( 2, 3, 4 ), $this->ran );
-		$this->assertSame( 4, (int) get_option( Installer::OPTION_DB_VERSION ) );
+		$this->assertSame( array( Schema::BASELINE + 1, Schema::BASELINE + 2, Schema::BASELINE + 3 ), $this->ran );
+		$this->assertSame( Schema::BASELINE + 3, (int) get_option( Installer::OPTION_DB_VERSION ) );
 	}
 
 	/**
@@ -170,21 +171,21 @@ final class UpgraderTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_already_applied_steps_are_skipped(): void {
-		$this->pretend_site_is_behind( 3 );
+		$this->pretend_site_is_behind( Schema::BASELINE + 2 );
 
 		$upgrader = new Upgrader(
 			$this->installer,
 			$this->audit,
 			array(
-				2 => $this->recording_step( 2 ),
-				3 => $this->recording_step( 3 ),
-				4 => $this->recording_step( 4 ),
+				Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ),
+				Schema::BASELINE + 2 => $this->recording_step( Schema::BASELINE + 2 ),
+				Schema::BASELINE + 3 => $this->recording_step( Schema::BASELINE + 3 ),
 			)
 		);
 
 		$upgrader->maybe_upgrade();
 
-		$this->assertSame( array( 4 ), $this->ran );
+		$this->assertSame( array( Schema::BASELINE + 3 ), $this->ran );
 	}
 
 	/**
@@ -204,16 +205,16 @@ final class UpgraderTest extends WP_UnitTestCase {
 			$this->installer,
 			$this->audit,
 			array(
-				2 => $this->recording_step( 2 ),
-				3 => $this->failing_step( 'ALTER failed' ),
-				4 => $this->recording_step( 4 ),
+				Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ),
+				Schema::BASELINE + 2 => $this->failing_step( 'ALTER failed' ),
+				Schema::BASELINE + 3 => $this->recording_step( Schema::BASELINE + 3 ),
 			)
 		);
 
 		$upgrader->maybe_upgrade();
 
-		$this->assertSame( array( 2 ), $this->ran, 'Step 4 ran despite step 3 failing.' );
-		$this->assertSame( 2, (int) get_option( Installer::OPTION_DB_VERSION ) );
+		$this->assertSame( array( Schema::BASELINE + 1 ), $this->ran, 'The step after a failure ran.' );
+		$this->assertSame( Schema::BASELINE + 1, (int) get_option( Installer::OPTION_DB_VERSION ) );
 	}
 
 	/**
@@ -229,7 +230,7 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$upgrader = new Upgrader(
 			$this->installer,
 			$this->audit,
-			array( 2 => $this->failing_step( 'ALTER failed' ) )
+			array( Schema::BASELINE + 1 => $this->failing_step( 'ALTER failed' ) )
 		);
 
 		$upgrader->maybe_upgrade();
@@ -258,7 +259,7 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$upgrader = new Upgrader(
 			$this->installer,
 			$this->audit,
-			array( 2 => $this->failing_step( 'boom' ) )
+			array( Schema::BASELINE + 1 => $this->failing_step( 'boom' ) )
 		);
 
 		$upgrader->maybe_upgrade();
@@ -280,7 +281,7 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$upgrader = new Upgrader(
 			$this->installer,
 			$this->audit,
-			array( 2 => $this->recording_step( 2 ) )
+			array( Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ) )
 		);
 
 		$upgrader->maybe_upgrade();
@@ -302,12 +303,12 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$upgrader = new Upgrader(
 			$this->installer,
 			$this->audit,
-			array( 2 => $this->recording_step( 2 ) )
+			array( Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ) )
 		);
 
 		$upgrader->maybe_upgrade();
 
-		$this->assertSame( array( 2 ), $this->ran, 'A stale lock permanently wedged the upgrade.' );
+		$this->assertSame( array( Schema::BASELINE + 1 ), $this->ran, 'A stale lock permanently wedged the upgrade.' );
 	}
 
 	/**
@@ -329,7 +330,7 @@ final class UpgraderTest extends WP_UnitTestCase {
 			$this->installer,
 			$this->audit,
 			array(
-				2 => static function () use ( &$observed, $wpdb ): void {
+				Schema::BASELINE + 1 => static function () use ( &$observed, $wpdb ): void {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 					$observed = $wpdb->get_var(
 						$wpdb->prepare(
@@ -345,5 +346,60 @@ final class UpgraderTest extends WP_UnitTestCase {
 
 		$this->assertNotNull( $observed, 'The lock was not held while a migration ran.' );
 		$this->assertNotSame( 'yes', $observed );
+	}
+
+	/**
+	 * Data older than the baseline is never migrated: no step exists for it.
+	 *
+	 * @return void
+	 */
+	public function test_a_database_older_than_the_baseline_is_left_alone(): void {
+		$this->pretend_site_is_behind( Schema::BASELINE - 1 );
+
+		$upgrader = new Upgrader(
+			$this->installer,
+			$this->audit,
+			array( Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ) )
+		);
+
+		$this->assertTrue( Installer::predates_baseline() );
+		$this->assertFalse( $upgrader->needs_work(), 'Old data was treated as upgradable.' );
+
+		$upgrader->maybe_upgrade();
+
+		$this->assertSame( array(), $this->ran );
+		$this->assertSame( Schema::BASELINE - 1, (int) get_option( Installer::OPTION_DB_VERSION ) );
+	}
+
+	/**
+	 * Reactivating over old data must not stamp it current.
+	 *
+	 * Otherwise a deactivate and reactivate would serve from tables whose data
+	 * was never converted.
+	 *
+	 * @return void
+	 */
+	public function test_reinstalling_over_data_older_than_the_baseline_does_not_stamp_it(): void {
+		$this->pretend_site_is_behind( Schema::BASELINE - 1 );
+
+		$this->installer->install();
+
+		$this->assertSame( Schema::BASELINE - 1, (int) get_option( Installer::OPTION_DB_VERSION ) );
+	}
+
+	/**
+	 * A fresh site and a site at the baseline are both supported.
+	 *
+	 * @return void
+	 */
+	public function test_only_a_stored_version_below_the_baseline_predates_it(): void {
+		delete_option( Installer::OPTION_DB_VERSION );
+		$this->assertFalse( Installer::predates_baseline(), 'A fresh site was refused.' );
+
+		update_option( Installer::OPTION_DB_VERSION, Schema::BASELINE );
+		$this->assertFalse( Installer::predates_baseline(), 'The baseline itself was refused.' );
+
+		update_option( Installer::OPTION_DB_VERSION, 1 );
+		$this->assertTrue( Installer::predates_baseline() );
 	}
 }

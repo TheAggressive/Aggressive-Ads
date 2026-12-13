@@ -155,7 +155,7 @@ Public fill, beacon, and click hop are always registered. Native delivery is not
 | Threat | Mitigation | Test |
 |---|---|---|
 | Cached HTML over-counts | Tokens minted per fill request, never stored in the identity cache or SSR markup | `FillRoutesTest` |
-| Impression XOR click (v4 unique `token_hash`) | Schema v5 unique `(token_hash, event)` | `InstallerTest::test_event_token_uniqueness_migration_replaces_the_v4_index`, `FillRoutesTest::test_one_token_can_impression_and_click_once_each` |
+| Impression XOR click | Unique `(token_hash, event)` | `FillRoutesTest::test_one_token_can_impression_and_click_once_each` |
 | Destination replays `/ads/c/{token}` from Referer | `Referrer-Policy: no-referrer` on the hop | `FillRoutesTest::test_click_hop_redirects_to_the_house_url` |
 | Leftover token after pause | Beacon and hop call `Fill_Service::accepts()` | `FillRoutesTest::test_beacon_rejects_a_token_that_is_no_longer_live` |
 | Cross-origin fill/beacon/decisions | Origin scheme, host and effective port must match `home_url()`; malformed and opaque origins are refused; beacon also refuses `Sec-Fetch-Site: cross-site` | `FillRoutesTest::test_delivery_checks_the_complete_origin` |
@@ -449,8 +449,7 @@ context escaping. Failed reads cannot become measured-zero emails.
 
 `CampaignReportTest` exercises parent-scope forgery, foreign projection rows,
 actual dashboard scope/escaping attachment, and failure/recovery.
-`CampaignReportScaleTest` measures the production queries' actual input rows;
-`CampaignReportIndexesTest` proves failed DDL does not commit migration progress.
+`CampaignReportScaleTest` measures the production queries' actual input rows.
 The durable read limits and current-versus-period semantics live in the
 [campaign summary contract](campaign-report-summaries.md).
 

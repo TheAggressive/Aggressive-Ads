@@ -18,7 +18,6 @@ use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Install\Billing_Schema;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -240,7 +239,7 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		return Plugin::instance()->container()->get( Commercial_Overrides::class )->grant( $campaign_id, $until, 'Paid by bank transfer; reference 4471.' );
 	}
 
-	public function test_the_table_has_its_definition_and_a_migration(): void {
+	public function test_the_table_has_its_definition(): void {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion.
@@ -254,8 +253,6 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion; the primary key is what makes the guard one lookup.
 		$keys = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $this->rows->table_name() ), ARRAY_A );
 		$this->assertSame( Billing_Schema::eligibility_index_names(), array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
-
-		$this->assertArrayHasKey( 39, Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_only_administrators_may_release_a_held_campaign(): void {
@@ -661,81 +658,6 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 		$this->assertTrue( $settings->save( $document ) );
 		$this->assertTrue( $settings->module_enabled( Settings_Schema::MODULE_BILLING ), 'Saving the settings screen released every held campaign.' );
 		$this->assertSame( 'Changed', $settings->get()['brand']['tagline'] );
-	}
-
-	public function test_the_upgrade_switches_off_a_billing_flag_left_by_the_old_switch(): void {
-		$this->billing( true );
-
-		Migration_Map::steps( Plugin::instance()->container() )[39]();
-
-		$this->assertFalse( Plugin::instance()->container()->get( Settings::class )->module_enabled( Settings_Schema::MODULE_BILLING ) );
-		$this->assertContains( 'billing.stale_switch_cleared', $this->plugin_events() );
-	}
-
-	public function test_the_upgrade_records_which_campaigns_already_ran(): void {
-		$audit   = new Audit_Repository();
-		$live    = $this->campaign( Post_Statuses::LIVE );
-		$resumed = $this->campaign( Post_Statuses::SCHEDULED );
-		$waiting = $this->campaign( Post_Statuses::SCHEDULED );
-		$ended   = $this->campaign( Post_Statuses::COMPLETE );
-
-		// Went live a month ago, was paused and resumed; only the log knows.
-		$audit->insert(
-			new \Aggressive\Ads\Audit\Audit_Event(
-				event: 'campaign.transitioned',
-				object_type: 'campaign',
-				object_id: $resumed,
-				org_id: $this->org_id,
-				from_state: Post_Statuses::SCHEDULED,
-				to_state: Post_Statuses::LIVE
-			)
-		);
-
-		// Paused now; went live in a row written before created_at_ts existed.
-		$old = $this->campaign( Post_Statuses::PAUSED );
-		$audit->insert(
-			new \Aggressive\Ads\Audit\Audit_Event(
-				event: 'campaign.transitioned',
-				object_type: 'campaign',
-				object_id: $old,
-				org_id: $this->org_id,
-				from_state: Post_Statuses::SCHEDULED,
-				to_state: Post_Statuses::LIVE
-			)
-		);
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A row from before created_at_ts was recorded.
-		$wpdb->update(
-			$audit->table_name(),
-			array( 'created_at_ts' => 0 ),
-			array(
-				'object_id'   => $old,
-				'object_type' => 'campaign',
-			)
-		);
-
-		// And again later, in a row that has its time: that time is the answer.
-		$later = $audit->insert(
-			new \Aggressive\Ads\Audit\Audit_Event(
-				event: 'campaign.transitioned',
-				object_type: 'campaign',
-				object_id: $old,
-				org_id: $this->org_id,
-				from_state: Post_Statuses::SCHEDULED,
-				to_state: Post_Statuses::LIVE
-			)
-		);
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dating the later row.
-		$wpdb->update( $audit->table_name(), array( 'created_at_ts' => 1700000000 ), array( 'id' => $later ) );
-
-		Migration_Map::steps( Plugin::instance()->container() )[40]();
-
-		$this->assertSame( 1700000000, $this->campaigns->first_live_at( $old ), 'A row without a time hid the earliest one that has one.' );
-		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $old ), 'A campaign that ran before created_at_ts existed was stamped as never having run.' );
-		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $live ), 'A live campaign whose log was pruned was not recorded as having run.' );
-		$this->assertGreaterThan( 0, $this->campaigns->first_live_at( $resumed ) );
-		$this->assertSame( 0, $this->campaigns->first_live_at( $waiting ), 'A campaign that never ran was recorded as having run.' );
-		$this->assertSame( 0, $this->campaigns->first_live_at( $ended ), 'A finished campaign was given a stamp it cannot use.' );
 	}
 
 	public function test_the_route_is_capability_gated_and_thin(): void {

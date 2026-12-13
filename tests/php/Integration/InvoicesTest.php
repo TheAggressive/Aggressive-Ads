@@ -148,7 +148,7 @@ final class InvoicesTest extends WP_UnitTestCase {
 		return Plugin::instance()->container()->get( Ledger_Repository::class )->balance( $this->org_id, 'USD', Ledger_Account::RECEIVABLE );
 	}
 
-	public function test_the_table_has_its_definition_and_a_migration(): void {
+	public function test_the_table_has_its_definition(): void {
 		global $wpdb;
 
 		$table = Plugin::instance()->container()->get( Invoice_Repository::class )->table_name();
@@ -164,8 +164,6 @@ final class InvoicesTest extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion; the unique keys are what stop a second invoice.
 		$keys = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ), ARRAY_A );
 		$this->assertSame( \Aggressive\Ads\Install\Billing_Schema::invoices_index_names(), array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
-
-		$this->assertArrayHasKey( 41, \Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_approval_queues_the_invoice_without_waiting_on_stripe(): void {
@@ -442,41 +440,6 @@ final class InvoicesTest extends WP_UnitTestCase {
 		$this->assertSame( Invoice_Repository::CANCELLED, $invoices->for_order( $order['id'] )['state'] );
 		$this->assertSame( 'void', $this->objects['in_2']['status'] );
 		$this->assertSame( 0, $this->receivable() );
-	}
-
-	public function test_orders_recorded_before_invoices_existed_are_invoiced(): void {
-		$orders = Plugin::instance()->container()->get( Order_Repository::class );
-		$ids    = array();
-
-		foreach ( array( 1, 2 ) as $n ) {
-			$campaign = (int) self::factory()->post->create( array( 'post_type' => Post_Types::CAMPAIGN ) );
-			update_post_meta( $campaign, Campaign_Repository::META_ORG_ID, $this->org_id );
-			update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 45000 );
-			update_post_meta( $campaign, Campaign_Repository::META_CURRENCY, 'USD' );
-
-			$ids[ $n ]       = $orders->create(
-				array(
-					'org_id'       => $this->org_id,
-					'campaign_id'  => $campaign,
-					'currency'     => 'USD',
-					'amount_minor' => 45000,
-					'terms'        => 'prepay',
-					'net_days'     => 0,
-					'created_by'   => 0,
-				)
-			);
-			$campaigns[ $n ] = $campaign;
-		}
-
-		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
-
-		// Approved again unchanged: queued now.
-		Plugin::instance()->container()->get( Orders::class )->record_sale( $campaigns[1] );
-		$this->assertSame( Invoice_Repository::PENDING, $invoices->for_order( $ids[1] )['state'] ?? '' );
-
-		// The upgrade queues the rest.
-		\Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() )[41]();
-		$this->assertSame( Invoice_Repository::PENDING, $invoices->for_order( $ids[2] )['state'] ?? '' );
 	}
 
 	public function test_a_customer_the_key_cannot_see_is_replaced(): void {

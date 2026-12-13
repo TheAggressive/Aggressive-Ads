@@ -112,13 +112,13 @@ artifact_environment wp option update aggr_upgrade_acceptance_disposable 1
 artifact_environment wp plugin install /var/www/html/wp-content/aggr-artifacts/aggressive-ads-1.5.0.zip --activate
 # Include keeps the fixture's strict_types declaration valid under WP-CLI.
 artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php seed
-
+# 1.5.0's schema predates the candidate's baseline: the candidate must pause
+# over it untouched, and deleting it must leave room for a clean install.
 swap_plugin "/var/www/html/wp-content/aggr-artifacts/${package_name}"
-
-artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php verify
-artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-seed
-swap_plugin "/var/www/html/wp-content/aggr-artifacts/${package_name}"
-artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php modern-verify
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php paused
+artifact_environment wp plugin uninstall "${SLUG}" --deactivate
+artifact_environment wp plugin install "/var/www/html/wp-content/aggr-artifacts/${package_name}" --activate
+artifact_environment wp eval-file --use-include /var/www/html/wp-content/aggr-artifacts/release-upgrade.php fresh
 
 actual_version="$(artifact_environment wp plugin get "${SLUG}" --field=version | tail -n 1 | tr -d '\r')"
 

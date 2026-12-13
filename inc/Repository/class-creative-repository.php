@@ -323,40 +323,6 @@ final class Creative_Repository {
 	}
 
 	/**
-	 * Creative ids after a cursor, in primary-key order.
-	 *
-	 * The migration walks the id space rather than querying by campaign, so it
-	 * is resumable from a single integer and cannot revisit or skip a row when
-	 * campaigns are created or deleted mid-run.
-	 *
-	 * @param int $cursor Last id already visited.
-	 * @param int $limit  Batch size.
-	 * @return array<int, int>
-	 */
-	public function creative_ids_after( int $cursor, int $limit ): array {
-		global $wpdb;
-
-		$limit  = max( 1, min( 500, $limit ) );
-		$cursor = max( 0, $cursor );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded primary-key migration scan owned by the persistence layer.
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID > %d ORDER BY ID ASC LIMIT %d",
-				Post_Types::CREATIVE,
-				$cursor,
-				$limit
-			)
-		);
-
-		return array_map( 'intval', is_array( $ids ) ? $ids : array() );
-	}
-
-
-
-
-
-	/**
 	 * Whether a publisher has approved this revision.
 	 *
 	 * `approved` and `replaced` both mean a publisher said yes to these bytes;

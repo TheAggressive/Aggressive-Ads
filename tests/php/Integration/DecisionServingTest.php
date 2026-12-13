@@ -14,7 +14,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Settings_Schema;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -93,22 +92,11 @@ final class DecisionServingTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		delete_option( Settings::OPTION );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
 		remove_all_filters( 'wp_get_attachment_image_src' );
 		parent::tear_down();
 	}
 
-	public function test_serving_ready_is_false_while_backfill_is_incomplete(): void {
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-
-		$engine = Plugin::instance()->container()->get( Decision_Engine::class );
-
-		$this->assertFalse( $engine->serving_ready() );
-		$this->assertSame( 'backfill_pending', $engine->serving_status() );
-	}
-
 	public function test_serving_ready_is_true_when_backfill_finished_and_table_exists(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$engine = Plugin::instance()->container()->get( Decision_Engine::class );
 
@@ -116,26 +104,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		$this->assertSame( 'assignments', $engine->serving_status() );
 	}
 
-	public function test_paid_fill_is_withheld_until_backfill_completes(): void {
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-
-		$fill = Plugin::instance()->container()->get( Fill_Service::class );
-		$data = $fill->for_slug( 'decision-gate' );
-
-		$this->assertIsArray( $data );
-		$this->assertNull( $data['creative'] );
-
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
-
-		$data = $fill->for_slug( 'decision-gate' );
-
-		$this->assertIsArray( $data );
-		$this->assertIsArray( $data['creative'] );
-		$this->assertSame( 'https://example.org/creative.png', $data['creative']['image'] );
-	}
-
 	public function test_expired_schedule_withholds_paid_fill(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		global $wpdb;
 		$assignments = Plugin::instance()->container()->get( Creative_Assignment_Repository::class );
@@ -175,7 +144,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_first_fill_is_recorded_as_a_page_opportunity(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$payload = $this->fill_via_route( 0 );
 
@@ -216,7 +184,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_rotation_is_recorded_as_a_refresh_and_not_as_supply(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->permit_refresh( true, 1, 10 );
 
@@ -268,7 +235,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_page_batch_is_not_filed_under_the_previous_kind(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->permit_refresh( true, 1, 10 );
 
@@ -311,7 +277,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_creative_of_the_wrong_size_is_not_served(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$placements = Plugin::instance()->container()->get( Placement_Repository::class );
 
@@ -353,7 +318,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_size_refusal_is_recorded_as_its_own_reason(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$placements = Plugin::instance()->container()->get( Placement_Repository::class );
 
@@ -388,7 +352,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_fixed_placement_still_serves_at_every_width(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$fill = Plugin::instance()->container()->get( Fill_Service::class );
 
@@ -522,7 +485,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_category_targeted_campaign_serves_only_on_that_category(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -556,7 +518,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 
 	/** Public decisions cannot be an oracle for private content's taxonomy. */
 	public function test_contextual_delivery_refuses_nonpublic_content(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 		$this->target_on(
 			array(
 				'dimension' => 'categories',
@@ -614,7 +575,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_category_targeted_campaign_serves_on_that_category_archive(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -658,7 +618,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_term_id_passed_as_a_post_id_does_not_serve(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -700,7 +659,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_batch_route_carries_the_page_into_the_decision(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -738,7 +696,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_batch_route_does_not_confuse_a_post_with_a_term(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -800,7 +757,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_targeted_campaign_does_not_serve_without_a_page(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->target_on(
 			array(
@@ -830,7 +786,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_untargeted_campaign_serves_whatever_the_page(): void {
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$fill = Plugin::instance()->container()->get( Fill_Service::class );
 

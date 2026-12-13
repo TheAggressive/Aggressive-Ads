@@ -31,32 +31,6 @@ final class Campaign_Report_Repository {
 	);
 
 	/**
-	 * Verify the access paths before an installer stamps migration completion.
-	 *
-	 * @throws \RuntimeException When a required index is unavailable or incomplete.
-	 */
-	public function verify_indexes(): void {
-		global $wpdb;
-		$indexes = array(
-			array( Schema::LINE_ITEMS_TABLE, 'organization_report', array( 'organization_id', 'id' ) ),
-			array( Schema::ROLLUPS_TABLE, 'org_campaign_line_day', array( 'org_id', 'campaign_id', 'line_item_id', 'day_utc' ) ),
-			array( Schema::REPORT_BUCKETS_TABLE, 'org_campaign_line_bucket', array( 'org_id', 'campaign_id', 'line_item_id', 'bucket_utc' ) ),
-		);
-		foreach ( $indexes as [ $table, $name, $expected ] ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Three fixed indexes inspected only during install/upgrade.
-			$rows   = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i WHERE Key_name=%s', $wpdb->prefix . $table, $name ), ARRAY_A );
-			$actual = array();
-			foreach ( $rows as $row ) {
-				$actual[ (int) $row['Seq_in_index'] ] = (string) $row['Column_name'];
-			}
-			ksort( $actual );
-			if ( array_values( $actual ) !== $expected ) {
-				throw new \RuntimeException( 'Could not install campaign report indexes.' );
-			}
-		}
-	}
-
-	/**
 	 * Newest settings, with a keyset cursor; reads never create missing plans.
 	 *
 	 * @param int $org_id Server-resolved organization.

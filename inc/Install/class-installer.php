@@ -72,15 +72,6 @@ final class Installer {
 			Report_Bucket_Repository::OPTION_SINCE,
 			Report_Bucket_Repository::OPTION_NEXT,
 			Report_Bucket_Repository::OPTION_UNTIL,
-			Line_Item_Migrator::OPTION_CURSOR,
-			Line_Item_Migrator::OPTION_NAME_CURSOR,
-			Line_Item_Migrator::OPTION_NAME_DONE,
-			Creative_Assignment_Migrator::OPTION_CURSOR,
-			Creative_Assignment_Migrator::OPTION_DONE,
-			\Aggressive\Ads\Repository\Image_Projection_Repository::CURSOR,
-			\Aggressive\Ads\Repository\Image_Projection_Repository::DONE,
-			\Aggressive\Ads\Repository\Image_Projection_Repository::ERROR,
-			Line_Item_Migrator::OPTION_DONE,
 			Org_Access_Repository::LOOKUP_SALT_OPTION,
 			\Aggressive\Ads\Billing\Stripe_Credentials::OPTION,
 			\Aggressive\Ads\Workflow\Invoices::SITE_OPTION,
@@ -100,6 +91,18 @@ final class Installer {
 	 */
 	public static function stored_db_version(): int {
 		return self::stored_int( self::OPTION_DB_VERSION );
+	}
+
+	/**
+	 * Whether the stored schema is older than this build can adopt.
+	 *
+	 * Such a database is never installed over or migrated: stamping it current
+	 * would serve from tables whose data was never converted.
+	 */
+	public static function predates_baseline(): bool {
+		$stored = self::stored_db_version();
+
+		return $stored > 0 && $stored < Schema::BASELINE;
 	}
 
 	/**
@@ -158,6 +161,10 @@ final class Installer {
 	 * @return void
 	 */
 	public function install(): void {
+		if ( self::predates_baseline() ) {
+			return;
+		}
+
 		$this->audit_repository->install_table();
 		$this->install_org_access();
 		$this->install_delivery_tables();
@@ -165,12 +172,10 @@ final class Installer {
 		( new Report_Bucket_Repository() )->begin_backfill();
 		$this->install_line_items();
 		$this->install_creative_model();
-		( new \Aggressive\Ads\Repository\Campaign_Report_Repository() )->verify_indexes();
 		( new \Aggressive\Ads\Repository\Ledger_Repository() )->install_tables();
 		( new \Aggressive\Ads\Repository\Commercial_Account_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Order_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Invoice_Repository() )->install_table();
-		( new \Aggressive\Ads\Repository\Invoice_Repository() )->backfill_totals();
 		( new \Aggressive\Ads\Repository\Money_Movement_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Provider_Event_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->install_table();
@@ -207,10 +212,7 @@ final class Installer {
 	 * @return void
 	 */
 	public function install_org_access(): void {
-		$access = new Org_Access_Repository();
-		$access->install_table();
-
-		( new Org_Repository( $access ) )->backfill_identities();
+		( new Org_Access_Repository() )->install_table();
 	}
 
 	/**
@@ -252,15 +254,6 @@ final class Installer {
 	/** Repository supplied by the container, with a standalone-test fallback. */
 	private function line_items(): Line_Item_Repository {
 		return $this->line_items ?? new Line_Item_Repository( new Campaign_Repository() );
-	}
-
-	/**
-	 * One fill may impression and click; the same event may not replay.
-	 *
-	 * WordPress dbDelta will add token_event but will not drop the v4 token_hash unique.
-	 */
-	public function migrate_event_token_uniqueness(): void {
-		( new Event_Repository() )->migrate_token_event_unique();
 	}
 
 	/**

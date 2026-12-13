@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Upgrade;
 
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Install\Schema;
 use Aggressive\Ads\Install\Upgrader;
@@ -146,55 +145,5 @@ final class DowngradeTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $ran, 'A migration re-ran on a rolled-back site.' );
 		$this->assertSame( $ahead, (int) get_option( Installer::OPTION_DB_VERSION ) );
-	}
-
-	/**
-	 * A finished backfill survives the round trip.
-	 *
-	 * The symptom the whole file is about, asserted through the marker a
-	 * publisher would actually read.
-	 */
-	public function test_a_completed_backfill_is_not_restarted_by_a_rollback(): void {
-		$this->pretend_database_is_ahead();
-
-		// What completion leaves behind: the done marker set, the cursor gone.
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
-		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
-
-		$this->installer->install();
-
-		( new Upgrader( $this->installer, $this->audit, array() ) )->maybe_upgrade();
-
-		$this->assertSame(
-			1,
-			(int) get_option( Creative_Assignment_Migrator::OPTION_DONE, 0 ),
-			'Rolling back and forward restarted a finished backfill.'
-		);
-		$this->assertFalse(
-			get_option( Creative_Assignment_Migrator::OPTION_CURSOR, false ),
-			'A finished backfill was given a fresh cursor to walk from zero.'
-		);
-	}
-
-	/**
-	 * The P2 tables are left alone by a build that predates them.
-	 *
-	 * Why a rollback is inert rather than destructive: the older DDL does not
-	 * mention these tables, and dbDelta removes nothing it is not shown.
-	 */
-	public function test_a_rollback_leaves_the_creative_model_tables_in_place(): void {
-		global $wpdb;
-
-		$this->pretend_database_is_ahead();
-		$this->installer->install_creative_model();
-
-		$table = $wpdb->prefix . 'aggr_creative_assignments';
-
-		$this->installer->install();
-
-		$this->assertNotEmpty(
-			$wpdb->get_results( $wpdb->prepare( 'DESCRIBE %i', $table ) ),
-			'Reactivating an older build removed the assignment table.'
-		);
 	}
 }

@@ -112,7 +112,7 @@ cannot grow an hour — that would turn `delivered_today` into a twenty-four-row
 sum. Fifteen-minute buckets preserve half-hour and 45-minute midnight
 boundaries and are backfilled from the event and conversion ledgers;
 history the ledger has purged is not invented from daily rows. UTC reports
-continue reading daily history. The migration records non-autoloaded
+continue reading daily history. Install records non-autoloaded
 `aggr_report_buckets_since`, `aggr_report_buckets_backfill_next` and
 `aggr_report_buckets_backfill_until`; the reconciliation cron resumes at most
 seven days per run, and retention holds events behind the pending cursor.
@@ -198,8 +198,8 @@ fill carries `campaign_id = 0` while still matching an assignment whose campaign
 belongs to somebody, so keying on the assignment credited house inventory to
 that advertiser. House rows stay at `org_id = 0` and are never attributed.
 
-The value is filled when absent and never changed once set — by the live write,
-by the reconciler, and by the migration alike. The reconciler is the one that
+The value is filled when absent and never changed once set — by the live write
+and by the reconciler alike. The reconciler is the one that
 matters: it rebuilds closed days on a schedule, so re-deriving tenancy there
 would silently undo the freeze every night, in the code whose purpose is to
 guarantee accuracy.
@@ -242,8 +242,8 @@ timestamps. The public repository normalizes policy JSON to arrays and never
 exposes the internal compatibility key.
 
 The P1 compatibility row has `default_key = 1`. A unique
-`(campaign_id, default_key)` index guarantees exactly one default even when a
-background migration and a live read race. Future non-default line items use
+`(campaign_id, default_key)` index guarantees exactly one default even when two
+reads race to create it. Future non-default line items use
 `NULL`, which MySQL permits more than once in a unique index. Campaign/status,
 organization/status and schedule indexes support the next serving phases
 without putting those phases into P1.
@@ -269,36 +269,13 @@ first view, while the title is still "Untitled campaign", and nothing re-derived
 it afterwards — so the advertiser's Delivery strategy panel showed a name they
 had already changed. The browser suite caught it.
 
-The migration that sets `name_is_derived` on existing rows is a *second* pass,
-after the one that creates the default rows: a row has to exist before its name
-can be classified. That makes "the migration is finished" two facts, and each
-has its own cursor and completion marker — four non-autoloaded options in the
-table above. Runtime initialization resumes whichever pass is outstanding,
-because the first pass clears the scheduled hook when it completes and a lost
-cron event would otherwise strand the second one silently. Its symptom would be
-a line item still showing the placeholder name the wizard invented, which reads
-as a display bug rather than a stranded migration.
-
 **Provenance is not inferrable from `revision`.** Any edit increments it, so a
 line item whose pacing somebody adjusted would have its name frozen forever;
 that heuristic was written, rejected, and is pinned against by
 `test_an_edit_that_is_not_a_rename_leaves_the_name_derived`.
 
-Database version 13 adds the column and classifies the rows already on disk,
-comparing each stored name against the one the repository would generate today.
-The comparison calls `default_name()` rather than approximating it in SQL,
-because the two must agree exactly: a row misread as derived has a publisher's
-rename overwritten on the next projection, and a row misread as overridden keeps
-a stale name forever. It is bounded and cursor-driven like the pass before it,
-and runs after that pass, since a row must exist before its name can be
-classified.
-
-Database version 12 starts a restartable 100-campaign cron backfill. Its
-non-autoloaded cursor advances only after the line item exists, or after the
-source Campaign was concurrently deleted. Reads also create the default row
-idempotently, so an active campaign never waits for the backfill before it can
-be viewed. Native serving continues to read the Campaign during P1; switching
-the hot path happens only after the creative and decision models exist.
+Reads create the default row idempotently, so a campaign never waits for one
+before it can be viewed.
 
 ## Options
 
@@ -313,10 +290,6 @@ the hot path happens only after the creative and decision models exist.
 | `aggr_settings` | array | yes | The settings schema's storage |
 | `aggr_delivery_rewrite_version` | int | yes | Bumped when the click-hop rule changes; triggers one flush |
 | `aggr_rollups_reconciled_through` | `Y-m-d` | **no** | Last closed UTC event day exactly projected into rollups |
-| `aggr_line_item_migration_cursor` | int | **no** | Last Campaign id successfully visited by the restartable P1 backfill |
-| `aggr_line_item_migration_done` | bool | **no** | Completion marker for the P1 compatibility-row backfill |
-| `aggr_line_item_name_cursor` | int | **no** | Last line-item id visited by the P1 name-provenance backfill |
-| `aggr_line_item_name_done` | bool | **no** | Completion marker for the P1 name-provenance backfill |
 | `aggr_delete_data_on_uninstall` | bool | yes | Opt-in; default off |
 | `aggr_org_lookup_salt` | string | **no** | Plugin-owned salt for the organization name index |
 | `aggr_creative_key` | string | **no** | Base64 key encrypting creative at rest, when `AGGR_CREATIVE_KEY` is not defined |
@@ -337,31 +310,30 @@ Nothing calls `get_option( 'aggr_settings' )` outside `inc/Core/class-settings.p
 
 ## Migrations
 
+`Schema::BASELINE` (44) is the oldest stored schema this code adopts. The
+upgrade history before it was retired: `Installer::install()` builds the whole
+schema at once, so a fresh install needs no migration, and `Migration_Map` is
+empty until the first change after the baseline.
+
+**A database older than the baseline is never migrated or stamped.** The
+upgrader does nothing, a reactivation does not install over it, and the plugin
+starts no services; administrators see a notice to delete the plugin, which
+drops its tables and options, and install it again. Releases up to 1.5.0
+(schema 17) are in this position. `bin/ci/artifact.sh` proves it against the
+published 1.5.0 package.
+
 `Upgrader::maybe_upgrade()` runs on `plugins_loaded` priority 5. It reads
-`aggr_db_version` and walks an ordered map. A network-active install also runs
-on `wp_initialize_site` so a brand-new site is not migrated by its first public
-fill request.
+`aggr_db_version` and walks `Migration_Map::steps()` in version order. A
+network-active install also runs on `wp_initialize_site` so a brand-new site is
+not migrated by its first public fill request.
 
-```php
-array(
-    2 => install_org_access,
-    4 => install_delivery_tables,  // aggr_events + aggr_rollups
-    5 => migrate_event_token_uniqueness,
-    12 => install_line_items_and_start_backfill,
-    16 => migrate_line_item_attribution,  // rollups gain line_item_id
-    17 => install_delivery_tables,        // rollups gain viewables (additive)
-    18 => install_conversions,            // aggr_conversions + rollups gain conversions
-    19 => install_conversions,            // aggr_conversion_definitions
-    20 => reproject_all,                  // repairs stale assignment snapshots
-    21 => install_conversions,            // aggr_conversion_credentials
-    22 => install_table,                  // assignments gain operator_paused
-    23 => install_decision_rollups,       // aggr_decision_rollups; drops the option it replaces
-    24 => install_delivery_tables,        // + org_id, projector_version, schema_version
-         backfill_org_ids,                // fills in place; never empties the pacing counter
-)
-```
-
-There is no rewrite of previous product identifiers. **Each step is idempotent and bumps `aggr_db_version` itself on success.** A fatal partway through the sequence therefore never replays completed work — the next request resumes at the first unfinished step. A single bump after the whole loop would mean any failure re-runs everything from the beginning, which for an `ALTER TABLE` is how you turn one bad deploy into a corrupted schema.
+A new migration raises `Schema::DB_VERSION`, adds a step keyed by that version,
+and changes the matching DDL so a fresh install builds the same shape. **Each
+step is idempotent and bumps `aggr_db_version` itself on success.** A fatal
+partway through the sequence therefore never replays completed work — the next
+request resumes at the first unfinished step. A single bump after the whole loop
+would mean any failure re-runs everything from the beginning, which for an
+`ALTER TABLE` is how you turn one bad deploy into a corrupted schema.
 
 Concurrency is guarded with `add_option( 'aggr_upgrade_lock', time(), '', false )`. `add_option` returns `false` when the row already exists, which is the closest thing to an atomic test-and-set WordPress offers without a direct query. Two simultaneous requests after a deploy do not both migrate. The lock is released in a `finally`, and a stale lock older than five minutes is force-cleared, because a fatal inside a migration would otherwise wedge the site permanently.
 
@@ -402,26 +374,15 @@ their attachment reader; version 1 requires a reviewed image-set manifest and
 receipt. Version 2 uses the same columns for a staff-reviewed static HTML5
 package and its raster fallback. Version 3 carries the native-video fallback
 projection, with intrinsic media facts in versioned source/receipt metadata.
-Both reuse schema 35 with no DDL or historical kind conversion. Native playback
+All four share these columns. Native playback
 events `native_vid_start` and `native_vid_end` fit the existing varchar(16) event
 column and do not increment impression/click rollups.
 Malformed source records project to an ineligible sentinel rather than
 being mistaken for legacy images. Historical ids, weights, windows, statuses
 and counters remain in place.
 
-Migration 35 qualifies the actual additive schema before committing its marker,
-then schedules `aggr_migrate_image_projection`. The site-scoped worker reads at
-most 100 primary-id-ordered rows, writes only the three derived image columns
-with an expected-revision condition, and persists progress only after success.
-The cursor, completion and bounded error code live in
-`aggr_image_projection_cursor`, `aggr_image_projection_done` and
-`aggr_image_projection_error`. Missing events are repaired during initialization.
-Legacy readers do not select missing new columns after a failed DDL step.
-
-Two tables, added at database version 14. **Empty on arrival**: nothing reads
-them yet, and the backfill that fills them ships with the code that reads them.
-That ordering is deliberate — a table filled in one release and read in another
-is never a site serving from a migration that has not finished.
+Two tables: one asset per artwork and one assignment per creative and
+placement.
 
 Ownership of the fields is decided in
 [platform-p2-creative-model.md](platform-p2-creative-model.md#decision-everything-reviewed-belongs-to-the-revision):
@@ -508,18 +469,6 @@ while every other row stays unconstrained. That is what allows many creatives
 per placement — the P1 limitation P2 exists to remove — while still making
 concurrent lazy creation and the background backfill idempotent by database rule
 rather than by application care.
-
-
-### Backfill options
-
-| Option | Autoloaded | Purpose |
-|---|---|---|
-| `aggr_creative_assignment_cursor` | **no** | Last creative id visited by the P2 backfill |
-| `aggr_creative_assignment_done` | **no** | Completion marker for the P2 backfill |
-
-Both are removed by a destructive uninstall, and the backfill runs on
-`aggr_migrate_creative_assignments` — a single event re-queued a minute after
-each batch, which schedules nothing once finished.
 
 
 ## Attributed conversions — P12
@@ -688,11 +637,11 @@ and the ordering; `EXPLAIN` is asserted to choose it. Measured against 1,000
 rows: two queries cold — the second being the memoised `SHOW TABLES` existence
 check — and one warm, with no per-candidate read.
 
-**Wired.** Native fill reads this contract through `Workflow\Decision_Engine`
-after the P2 assignment backfill completes. Token validation still re-reads the
+**Wired.** Native fill reads this contract through `Workflow\Decision_Engine`.
+Token validation still re-reads the
 winning creative through `Delivery_Repository::candidate()`.
 
-## Scheduled report preferences — schema 33
+## Scheduled report preferences
 
 `{prefix}aggr_report_subscriptions` contains one row per `(org_id,user_id)`,
 enforced by `org_user`. `due(enabled,due_at,id)` bounds worker candidates to 20;
@@ -701,29 +650,26 @@ site timezone, enabled flag, due timestamp, delivery state, period dates, attemp
 count, last queued timestamp, allowlisted error code, and preference revision.
 No copied email address, message body, bearer token or report artifact is stored.
 
-Migration 33 is additive and retryable; it does not opt anyone in. Fresh/repair
-installs create the same table. Settings writes increment the revision and reset
+Installing the table opts nobody in. Settings writes increment the revision and reset
 old work. Workers use site-scoped nonblocking database session locks and
 compare-and-set state transitions. A persisted `sending` state after interruption
 is uncertain, never automatically resent for that period. User/organization
 deletion removes their rows; deactivation preserves them; uninstall/site deletion
 drops the current site's table. See [delivery and recovery semantics](scheduled-advertiser-reports.md).
 
-## Campaign report indexes — schema 34
+## Campaign report indexes
 
-Existing line-item, daily rollup and quarter-hour bucket tables gain
+The line-item, daily rollup and quarter-hour bucket tables carry
 `organization_report(organization_id,id)`,
 `org_campaign_line_day(org_id,campaign_id,line_item_id,day_utc)` and
 `org_campaign_line_bucket(org_id,campaign_id,line_item_id,bucket_utc)`. They
 support bounded keyset candidates and bounded projection inputs for shared
-campaign summaries. Migration 34 and fresh/repair installs verify exact index
-column order before stamping progress; a failed build retries. No new facts,
-projection table or configuration-history backfill is created. See
+campaign summaries. See
 [campaign summary bounds and semantics](campaign-report-summaries.md).
 
-## Commercial ledger — schema 37 (P19)
+## Commercial ledger (P19)
 
-Two append-only tables, installed by migration 37 and on every repair install,
+Two append-only tables, installed with the plugin and on every repair install,
 created per site, dropped on uninstall and site deletion. Nothing reads them
 on the delivery path. The rules are in the
 [P19 definition](platform-p19-billing-domain.md); `Workflow\Ledger::post()` is
@@ -774,9 +720,9 @@ Every transaction sums to zero per currency before it is written
 (`Ledger_Transaction::problems()`); `Ledger_Repository::unbalanced()` is the
 sweep that proves the stored ledger still does.
 
-## Commercial accounts and orders — schema 38 (P19)
+## Commercial accounts and orders (P19)
 
-Installed by migration 38 and on every repair install; per site; dropped on
+Installed with the plugin and on every repair install; per site; dropped on
 uninstall and site deletion. Nothing writes an order until the billing module
 (`modules.billing`) is on, which is no site yet.
 
@@ -801,12 +747,10 @@ order is not void and NULL once it is; the unique `one_open_per_campaign` key
 over it lets void orders accumulate beside the one that counts. Orders are
 never deleted.
 
-## Commercial eligibility — schema 39 (P19)
+## Commercial eligibility (P19)
 
-Installed by migration 39 and on every repair install; per site; dropped on
-uninstall and site deletion. Nothing writes it while billing is off. Migration
-39 also switches off a billing flag left on by the old "Billing UI" switch, so
-billing is never on without grandfathering.
+Installed with the plugin and on every repair install; per site; dropped on
+uninstall and site deletion. Nothing writes it while billing is off.
 
 ### `aggr_commercial_eligibility`
 
@@ -820,23 +764,17 @@ A projection: recomputable from `aggr_orders`, except `grandfathered` rows and
 the override columns, which are its own record and are never rewritten by a
 recompute. See [P19](platform-p19-billing-domain.md#commercial-eligibility--aggr_commercial_eligibility).
 
-## First went live — schema 40 (P19)
+## First went live (P19)
 
 No table: campaign meta `_aggr_first_live_at`, stamped by the lifecycle the
-first time a campaign goes live and never rewritten. Migration 40 backfills it
-for campaigns approved, scheduled, live or paused at the upgrade: from the
-earliest transition into live the audit log still holds, and the upgrade
-time for one the log shows entering live only in rows older than
-`created_at_ts` (which carry 0) or for a campaign live at the upgrade whose
-log row was pruned. A stamp is never 0: that would read as "never went live"
-and, being unique, could not be corrected. A campaign in
-none of those keeps no stamp, because nothing reads it once it has ended.
+first time a campaign goes live and never rewritten. A stamp is never 0: that
+would read as "never went live" and could not be corrected.
 
-## Invoices — schema 41 (P19)
+## Invoices (P19)
 
 ### `aggr_invoices`
 
-Installed by migration 41 and on every repair install; per site; dropped on
+Installed with the plugin and on every repair install; per site; dropped on
 uninstall and site deletion. One row per order (unique `order_id`), written
 by `Workflow\Invoices` as it issues the invoice in Stripe:
 `provider_invoice` (unique, NULL until Stripe has a draft) and
@@ -845,17 +783,17 @@ by `Workflow\Invoices` as it issues the invoice in Stripe:
 `cancelled` when its order was voided first; `attempts`, `next_attempt_at`
 and `last_error_code` (a code, never a message) drive the retries, and
 `key_generation` moves the idempotency keys on after Stripe's definite
-answer. `total_minor` (schema 43) is what was invoiced and `amount_due_minor`
+answer. `total_minor` is what was invoiced and `amount_due_minor`
 what was left to pay once Stripe applied any account credit; the ledger posts
-the total and the payment covers the rest. Migration 41 also queues an invoice for every order still `open`. Key
+the total and the payment covers the rest. Key
 `state_due (state, next_attempt_at)` serves the worker. See
 [P19](platform-p19-billing-domain.md#invoice--aggr_invoices).
 
-## Stripe event inbox — schema 42 (P19)
+## Stripe event inbox (P19)
 
 ### `aggr_provider_events`
 
-Installed by migration 42 and on every repair install; per site; dropped on
+Installed with the plugin and on every repair install; per site; dropped on
 uninstall and site deletion. One row per provider event (unique
 `provider, event_id`), inserted by the webhook route after its signature is
 verified, with the raw payload sealed (`Storage\Secret_Box`) and its SHA-256.
@@ -864,13 +802,12 @@ verified, with the raw payload sealed (`Storage\Secret_Box`) and its SHA-256.
 `last_error_code` drive retries (key `state_due`). Payloads of settled events
 are emptied after 90 days; the rows are kept as the record of what arrived.
 
-## Money movements — schema 43 (P19)
+## Money movements (P19)
 
 ### `aggr_money_movements`
 
-Installed by migration 43 and on every repair install; per site; dropped on
-uninstall and site deletion. Migration 43 also adds `aggr_invoices.total_minor`
-and fills it from `amount_due_minor` for invoices issued before it. One row per
+Installed with the plugin and on every repair install; per site; dropped on
+uninstall and site deletion. One row per
 provider object and `kind` (unique `kind, provider_ref`): `payment` (a charge,
 or the invoice when no card paid), `credit` (account credit from a credit
 note), `refund` (a refund, with its credit note in `provider_note`) and
@@ -881,10 +818,9 @@ the state it was read in. Written only by projecting what Stripe holds
 financial record. Keys `invoice` and `state` serve an invoice's history and
 the daily check of refunds still settling.
 
-## Package-change orders — schema 44 (P19)
+## Package-change orders (P19)
 
-Migration 44 adds two columns to `aggr_orders` through the table's own
-definition (`dbDelta`), so existing rows read as sales: `kind`
+Two columns on `aggr_orders`: `kind`
 (`sale` by default, `charge` for an upgrade's difference, `credit` for a
 downgrade's) and `parent_id` (the sale a change settles against, 0 for a
 sale). A change order never takes `open_campaign_id`, so a campaign still has

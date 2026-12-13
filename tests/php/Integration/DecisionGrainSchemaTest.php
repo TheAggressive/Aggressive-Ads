@@ -76,35 +76,6 @@ final class DecisionGrainSchemaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * **The superseded unique is dropped, proven against a table that has it.**
-	 *
-	 * @return void
-	 */
-	public function test_the_pre_grain_unique_is_dropped_when_it_is_present(): void {
-		global $wpdb;
-
-		$table = $this->rollups->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-P15 state this migration exists to repair.
-		$wpdb->query( "ALTER TABLE {$table} ADD UNIQUE KEY slot_day_outcome (placement_id,day_utc,outcome)" );
-
-		$this->assertContains(
-			'slot_day_outcome',
-			$this->index_names(),
-			'The fixture failed to recreate the old state, so what follows would prove nothing.'
-		);
-
-		$this->rollups->install_table();
-
-		$this->assertNotContains(
-			'slot_day_outcome',
-			$this->index_names(),
-			'The pre-P15 unique survived, so a refresh cannot hold its own row.'
-		);
-		$this->assertContains( 'slot_day_outcome_kind', $this->index_names() );
-	}
-
-	/**
 	 * A page opportunity and a refresh of it hold separate rows.
 	 *
 	 * This is what the whole key change is for, and it fails on insert rather

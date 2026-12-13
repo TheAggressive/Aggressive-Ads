@@ -158,48 +158,6 @@ final class InstallerTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * WordPress dbDelta will not drop the v4 unique; the walker must.
-	 *
-	 * @return void
-	 */
-	public function test_event_token_uniqueness_migration_replaces_the_v4_index(): void {
-		global $wpdb;
-
-		$events = new Event_Repository();
-		$table  = $events->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Rebuilding this plugin's table as the v4 shape.
-		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Installing the v4 unique so the migration has something to drop.
-		$wpdb->query(
-			"CREATE TABLE {$table} (
-				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-				created_at_ts bigint(20) unsigned NOT NULL DEFAULT 0,
-				event varchar(16) NOT NULL DEFAULT '',
-				placement_id bigint(20) unsigned NOT NULL DEFAULT 0,
-				campaign_id bigint(20) unsigned NOT NULL DEFAULT 0,
-				creative_id bigint(20) unsigned NOT NULL DEFAULT 0,
-				token_hash char(64) NOT NULL DEFAULT '',
-				ip_hash char(64) NOT NULL DEFAULT '',
-				PRIMARY KEY  (id),
-				UNIQUE KEY token_hash (token_hash),
-				KEY created (created_at_ts,id),
-				KEY campaign_day (campaign_id,created_at_ts,id)
-			) {$wpdb->get_charset_collate()}"
-		);
-
-		$this->installer->migrate_event_token_uniqueness();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integration schema assertion.
-		$rows    = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A );
-		$indexes = array_values( array_unique( array_column( $rows, 'Key_name' ) ) );
-
-		$this->assertContains( 'token_event', $indexes );
-		$this->assertNotContains( 'token_hash', $indexes );
-		$this->assert_replay_guard_is_unique();
-	}
-
-	/**
 	 * The replay guard on the installed table is genuinely unique.
 	 *
 	 * `SHOW INDEX` reporting a key named `token_event` says nothing about what

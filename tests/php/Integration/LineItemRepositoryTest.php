@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
-use Aggressive\Ads\Install\Line_Item_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
@@ -38,20 +37,6 @@ final class LineItemRepositoryTest extends WP_UnitTestCase {
 		$this->campaigns  = Plugin::instance()->container()->get( Campaign_Repository::class );
 		$this->line_items = Plugin::instance()->container()->get( Line_Item_Repository::class );
 		$this->line_items->install_table();
-		delete_option( Line_Item_Migrator::OPTION_CURSOR );
-		delete_option( Line_Item_Migrator::OPTION_DONE );
-		delete_option( Line_Item_Migrator::OPTION_NAME_CURSOR );
-		delete_option( Line_Item_Migrator::OPTION_NAME_DONE );
-		wp_clear_scheduled_hook( Line_Item_Migrator::HOOK );
-	}
-
-	public function tear_down(): void {
-		delete_option( Line_Item_Migrator::OPTION_CURSOR );
-		delete_option( Line_Item_Migrator::OPTION_DONE );
-		delete_option( Line_Item_Migrator::OPTION_NAME_CURSOR );
-		delete_option( Line_Item_Migrator::OPTION_NAME_DONE );
-		wp_clear_scheduled_hook( Line_Item_Migrator::HOOK );
-		parent::tear_down();
 	}
 
 	public function test_default_creation_is_idempotent_and_maps_campaign_fields(): void {
@@ -132,30 +117,6 @@ final class LineItemRepositoryTest extends WP_UnitTestCase {
 		wp_delete_post( $campaign, true );
 
 		$this->assertSame( array(), $this->line_items->for_campaign( $campaign ) );
-	}
-
-	public function test_backfill_is_bounded_restartable_and_eventually_complete(): void {
-		$existing = $this->line_items->campaign_ids_after( 0, 500 );
-		$baseline = array() === $existing ? 0 : max( $existing );
-		$created  = array();
-		for ( $i = 0; $i < Line_Item_Migrator::BATCH_SIZE + 3; ++$i ) {
-			$created[] = $this->campaign( 'Legacy ' . $i, Post_Statuses::DRAFT, 5 );
-		}
-
-		$migrator = new Line_Item_Migrator( $this->line_items, $this->campaigns );
-		add_option( Line_Item_Migrator::OPTION_CURSOR, $baseline, '', false );
-		$migrator->start();
-		$this->assertSame( Line_Item_Migrator::BATCH_SIZE, $migrator->run_batch() );
-		$this->assertFalse( $migrator->is_complete() );
-		$this->assertGreaterThan( 0, (int) get_option( Line_Item_Migrator::OPTION_CURSOR ) );
-
-		$this->assertSame( 3, $migrator->run_batch() );
-		$this->assertTrue( $migrator->is_complete() );
-		$this->assertFalse( get_option( Line_Item_Migrator::OPTION_CURSOR, false ) );
-
-		foreach ( $created as $campaign_id ) {
-			$this->assertNotNull( $this->line_items->default_for_campaign( $campaign_id ) );
-		}
 	}
 
 	private function campaign( string $title, string $status, int $org_id ): int {
@@ -281,69 +242,5 @@ final class LineItemRepositoryTest extends WP_UnitTestCase {
 		$this->assertSame( 'asap', $after['pacing_mode'] );
 		$this->assertSame( 'Spring season launch', $after['name'] );
 		$this->assertTrue( $after['name_is_derived'] );
-	}
-
-	/**
-	 * **The backfill classifies existing rows instead of assuming.**
-	 *
-	 * Adding the column gives every row already on disk the "derived" default.
-	 * That is right for rows nobody renamed and wrong for the rest, and getting
-	 * it wrong in that direction silently overwrites a publisher's rename on
-	 * the next projection.
-	 *
-	 * Asserted by count as well as by flag, so "it corrected something" cannot
-	 * pass for "it corrected the right row".
-	 *
-	 * @return void
-	 */
-	public function test_the_backfill_separates_derived_names_from_renamed_ones(): void {
-		$derived  = $this->campaign( 'Left alone', Post_Statuses::DRAFT, 4 );
-		$renamed  = $this->campaign( 'Also left alone', Post_Statuses::DRAFT, 4 );
-		$expected = $this->line_items->ensure_default( $derived );
-		$other    = $this->line_items->ensure_default( $renamed );
-
-		$this->assertNotNull( $expected );
-		$this->assertNotNull( $other );
-
-		// Put both rows in the state an upgrade produces: a name somebody
-		// changed, and the column default claiming both are still ours.
-		global $wpdb;
-		$table = $this->line_items->table_name();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Test fixture writing the pre-upgrade state directly.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET name = %s, name_is_derived = 1 WHERE id = %d", 'Hand-written name', (int) $other['id'] ) );
-
-		$result = $this->line_items->backfill_name_provenance( 0, 100 );
-
-		$this->assertSame( 2, $result['examined'] );
-		$this->assertSame( 1, $result['corrected'], 'Exactly the renamed row should have been corrected.' );
-		$this->assertTrue( $this->line_items->default_for_campaign( $derived )['name_is_derived'] );
-		$this->assertFalse( $this->line_items->default_for_campaign( $renamed )['name_is_derived'] );
-	}
-
-	/**
-	 * The backfill is bounded and resumes from its cursor.
-	 *
-	 * @return void
-	 */
-	public function test_the_backfill_is_bounded_and_restartable(): void {
-		$campaigns = array();
-
-		for ( $i = 0; $i < 5; $i++ ) {
-			$campaigns[] = $this->campaign( 'Campaign ' . $i, Post_Statuses::DRAFT, 4 );
-		}
-
-		foreach ( $campaigns as $campaign ) {
-			$this->line_items->ensure_default( $campaign );
-		}
-
-		$first = $this->line_items->backfill_name_provenance( 0, 2 );
-
-		$this->assertSame( 2, $first['examined'] );
-		$this->assertGreaterThan( 0, $first['cursor'] );
-
-		$second = $this->line_items->backfill_name_provenance( $first['cursor'], 100 );
-
-		$this->assertSame( 3, $second['examined'], 'The second pass must resume, not restart.' );
-		$this->assertSame( 0, $this->line_items->backfill_name_provenance( $second['cursor'], 100 )['examined'] );
 	}
 }

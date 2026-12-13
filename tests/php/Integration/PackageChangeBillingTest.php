@@ -17,7 +17,6 @@ use Aggressive\Ads\Domain\Ledger_Account;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Domain\Stripe_Signature;
 use Aggressive\Ads\Install\Billing_Schema;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -302,7 +301,7 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 		$this->assertSame( array(), Plugin::instance()->container()->get( Ledger_Repository::class )->unbalanced(), 'A ledger transaction does not balance.' );
 	}
 
-	public function test_the_order_columns_have_their_definition_and_a_migration(): void {
+	public function test_the_order_columns_have_their_definition(): void {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion.
@@ -314,7 +313,6 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 		$this->assertSame( $columns, $live );
 		$this->assertContains( 'kind', $live );
 		$this->assertContains( 'parent_id', $live );
-		$this->assertArrayHasKey( 44, Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_an_upgrade_is_invoiced_for_the_difference_as_an_order_of_its_own(): void {

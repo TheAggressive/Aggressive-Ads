@@ -306,21 +306,6 @@ final class Invoice_Repository {
 	}
 
 	/**
-	 * Gives invoices recorded before the total had its own column their
-	 * total: what was due, since no account credit could be applied then.
-	 *
-	 * @return int Rows filled.
-	 */
-	public function backfill_totals(): int {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration; rows that have a total are left alone, so a rerun changes nothing.
-		$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET total_minor = amount_due_minor WHERE total_minor = 0', $this->table_name() ) );
-
-		return (int) $written;
-	}
-
-	/**
 	 * One invoice by a unique column.
 	 *
 	 * @param string $column `id` or `order_id`.

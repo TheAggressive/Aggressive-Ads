@@ -10,7 +10,6 @@ declare(strict_types=1);
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -100,7 +99,6 @@ update_post_meta( $placement_id, Placement_Repository::META_SIZE, '728x90' );
 
 $assignments = Plugin::instance()->container()->get( Creative_Assignment_Repository::class );
 $assignments->install_table();
-update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 wp_defer_term_counting( true );
 wp_defer_comment_counting( true );

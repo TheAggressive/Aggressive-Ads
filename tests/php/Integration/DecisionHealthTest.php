@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Domain\Array_Frequency_Store;
 use Aggressive\Ads\Domain\Decision_Pipeline;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Decision_Health;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -38,11 +37,6 @@ final class DecisionHealthTest extends WP_UnitTestCase {
 		$this->health = Plugin::instance()->container()->get( Decision_Health::class );
 	}
 
-	public function tear_down(): void {
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-		parent::tear_down();
-	}
-
 	public function test_decision_health_is_registered(): void {
 		$this->assertNotFalse( has_filter( 'site_status_tests', array( $this->health, 'register_test' ) ) );
 
@@ -53,19 +47,8 @@ final class DecisionHealthTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'aggr_decision_serving_path', $result['direct'] );
 	}
 
-	public function test_backfill_pending_is_recommended(): void {
-		Plugin::instance()->container()->get( Creative_Assignment_Repository::class )->install_table();
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-
-		$result = $this->health->run_test();
-
-		$this->assertSame( 'recommended', $result['status'] );
-		$this->assertStringContainsString( 'still running', $result['label'] );
-	}
-
 	public function test_serving_ready_is_good(): void {
 		Plugin::instance()->container()->get( Creative_Assignment_Repository::class )->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$result = $this->health->run_test();
 
@@ -77,21 +60,19 @@ final class DecisionHealthTest extends WP_UnitTestCase {
 		$container   = Plugin::instance()->container();
 		$assignments = new Creative_Assignment_Repository();
 		$assignments->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$assignments->drop_table();
 
 		try {
 			$engine = new Decision_Engine(
 				$assignments,
-				$container->get( Creative_Assignment_Migrator::class ),
 				new Decision_Metrics( new \Aggressive\Ads\Repository\Decision_Rollup_Repository() ),
 				Decision_Pipeline::standard(),
 				$container->get( Fill_Cache::class ),
 				new Array_Frequency_Store(),
 				$container->get( \Aggressive\Ads\Repository\Line_Item_Repository::class )
 			);
-			$health = new Decision_Health( $engine, $container->get( Creative_Assignment_Migrator::class ) );
+			$health = new Decision_Health( $engine );
 			$result = $health->run_test();
 
 			$this->assertSame( 'critical', $result['status'] );

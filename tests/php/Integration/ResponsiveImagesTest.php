@@ -569,9 +569,7 @@ final class ResponsiveImagesTest extends WP_UnitTestCase {
 		update_post_meta( $this->campaign_id, \Aggressive\Ads\Repository\Campaign_Repository::META_END_TS, time() + DAY_IN_SECONDS );
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( $this->campaign_id, Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Creative_Approval::class )->approve( $id ) );
-		$migrator = Plugin::instance()->container()->get( \Aggressive\Ads\Install\Creative_Assignment_Migrator::class );
-		$migrator->run_batch();
-		$this->assertTrue( $migrator->is_complete() );
+		$this->assertIsArray( Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )->assign( $id ) );
 		$receipt = ( new Image_Resource_Repository() )->publication( $id );
 		$this->assertIsArray( $receipt );
 		$this->published = array_merge( $this->published, array_column( $receipt['resources'], 'attachment_id' ) );

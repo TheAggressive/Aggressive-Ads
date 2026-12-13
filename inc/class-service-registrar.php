@@ -27,10 +27,8 @@ use Aggressive\Ads\Core\Taxonomies;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Install\Assignment_Health;
 use Aggressive\Ads\Install\Conversion_Health;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Decision_Health;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Line_Item_Migrator;
 use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Install\Rewrite_Flusher;
 use Aggressive\Ads\Install\Site_Lifecycle;
@@ -264,53 +262,9 @@ final class Service_Registrar {
 		);
 
 		$container->register(
-			Line_Item_Migrator::class,
-			static fn ( Service_Container $c ): Line_Item_Migrator => new Line_Item_Migrator(
-				$c->get( Line_Item_Repository::class ),
-				$c->get( Campaign_Repository::class )
-			)
-		);
-
-		$container->register(
-			\Aggressive\Ads\Install\Image_Projection_Migrator::class,
-			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Image_Projection_Migrator => new \Aggressive\Ads\Install\Image_Projection_Migrator(
-				$c->get( \Aggressive\Ads\Repository\Image_Projection_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Image_Resource_Repository::class )
-			)
-		);
-
-		$container->register(
-			\Aggressive\Ads\Repository\Minor_Unit_Repository::class,
-			static fn (): \Aggressive\Ads\Repository\Minor_Unit_Repository => new \Aggressive\Ads\Repository\Minor_Unit_Repository()
-		);
-
-		$container->register(
-			\Aggressive\Ads\Install\Minor_Unit_Migrator::class,
-			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Minor_Unit_Migrator => new \Aggressive\Ads\Install\Minor_Unit_Migrator(
-				$c->get( \Aggressive\Ads\Repository\Minor_Unit_Repository::class ),
-				$c->get( Line_Item_Repository::class ),
-				$c->get( Audit_Repository::class )
-			)
-		);
-
-		$container->register(
-			Creative_Assignment_Migrator::class,
-			static fn ( Service_Container $c ): Creative_Assignment_Migrator => new Creative_Assignment_Migrator(
-				$c->get( Creative_Repository::class ),
-				$c->get( Creative_Attachment_Repository::class ),
-				$c->get( Creative_Asset_Repository::class ),
-				$c->get( Creative_Assignment_Repository::class ),
-				$c->get( Line_Item_Repository::class ),
-				$c->get( Campaign_Repository::class ),
-				$c->get( Creative_Revision_Repository::class )
-			)
-		);
-
-		$container->register(
 			Assignment_Health::class,
 			static fn ( Service_Container $c ): Assignment_Health => new Assignment_Health(
-				$c->get( Creative_Assignment_Repository::class ),
-				$c->get( Creative_Assignment_Migrator::class )
+				$c->get( Creative_Assignment_Repository::class )
 			)
 		);
 
@@ -333,8 +287,7 @@ final class Service_Registrar {
 		$container->register(
 			Decision_Health::class,
 			static fn ( Service_Container $c ): Decision_Health => new Decision_Health(
-				$c->get( Decision_Engine::class ),
-				$c->get( Creative_Assignment_Migrator::class )
+				$c->get( Decision_Engine::class )
 			)
 		);
 
@@ -430,7 +383,11 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): Assigned_Creatives => new Assigned_Creatives(
 				$c->get( Creative_Assignment_Repository::class ),
 				$c->get( Creative_Repository::class ),
-				$c->get( Creative_Assignment_Migrator::class )
+				$c->get( Creative_Attachment_Repository::class ),
+				$c->get( Creative_Asset_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Creative_Revision_Repository::class )
 			)
 		);
 

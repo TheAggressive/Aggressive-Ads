@@ -195,7 +195,7 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		return Plugin::instance()->container()->get( Ledger_Repository::class )->balance( $this->org_id, 'USD', $account );
 	}
 
-	public function test_the_table_has_its_definition_and_a_migration(): void {
+	public function test_the_table_has_its_definition(): void {
 		global $wpdb;
 
 		$table = Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name();
@@ -211,7 +211,6 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion; the unique key is what makes a redelivery store nothing.
 		$keys = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ), ARRAY_A );
 		$this->assertSame( \Aggressive\Ads\Install\Billing_Schema::events_index_names(), array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
-		$this->assertArrayHasKey( 42, \Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_a_paid_invoice_releases_its_campaign_and_is_posted(): void {

@@ -171,69 +171,6 @@ final class CreativeAttachmentRepositoryTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * **A migration that marks nothing reports success.**
-	 *
-	 * This runs once, against real data, to mark the attachments of creatives
-	 * promoted before the marker existed. Collapsing its body to a no-op left
-	 * the whole suite green, which for migration code is the worst available
-	 * outcome: it would have run, returned 0, logged nothing, and left every
-	 * historical creative's artwork visible in the Media Library.
-	 *
-	 * @return void
-	 */
-	public function test_the_backfill_marks_promoted_creatives_and_says_how_many(): void {
-		$promoted   = array();
-		$attachment = array();
-
-		for ( $i = 0; $i < 3; $i++ ) {
-			$creative_id  = $this->creative();
-			$attached     = $this->attachment();
-			$promoted[]   = $creative_id;
-			$attachment[] = $attached;
-
-			update_post_meta( $creative_id, Creative_Repository::META_ATTACHMENT_ID, $attached );
-		}
-
-		// One creative that was never promoted. Nothing to mark, and marking it
-		// anyway would put a marker on attachment 0.
-		$unpromoted = $this->creative();
-
-		$marked = $this->attachments->backfill_creative_attachment_marks( 2 );
-
-		$this->assertSame( 3, $marked, 'The backfill did not mark what it claims to have marked.' );
-
-		foreach ( $promoted as $index => $creative_id ) {
-			$this->assertSame(
-				$creative_id,
-				(int) get_post_meta( $attachment[ $index ], Creative_Repository::META_IS_CREATIVE, true ),
-				'A promoted creative was left unmarked.'
-			);
-		}
-
-		$this->assertSame(
-			'',
-			(string) get_post_meta( $unpromoted, Creative_Repository::META_IS_CREATIVE, true )
-		);
-	}
-
-	/**
-	 * Running it twice writes the same answer, because a migration is retried.
-	 *
-	 * The batch size is deliberately smaller than the fixture, so this also
-	 * covers the paging loop: a backfill that read only its first page would
-	 * return 2 here rather than 3.
-	 *
-	 * @return void
-	 */
-	public function test_the_backfill_is_idempotent(): void {
-		$creative_id = $this->creative();
-		update_post_meta( $creative_id, Creative_Repository::META_ATTACHMENT_ID, $this->attachment() );
-
-		$this->assertSame( 1, $this->attachments->backfill_creative_attachment_marks() );
-		$this->assertSame( 1, $this->attachments->backfill_creative_attachment_marks() );
-	}
-
-	/**
 	 * The on-disk path a copy falls back to when the private stage is gone.
 	 *
 	 * `Campaign_Copier` reads this when it cannot resolve a private original —

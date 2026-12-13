@@ -80,7 +80,7 @@ This phase does not own:
 **Compatibility:** billing is off until an administrator turns it on.
 While it is off, every campaign is commercially eligible and nothing in this
 phase changes behaviour. Campaigns already approved when billing is turned on
-are grandfathered (see *Migration*).
+are grandfathered (see *Schema and compatibility contract*).
 
 ## Entry criteria
 
@@ -129,8 +129,8 @@ never from the request.
 
 #### Package changes
 
-An approved package change on a campaign with a recorded sale is settled
-(schema 44). The amount is the new package's value still to run less the old
+An approved package change on a campaign with a recorded sale is settled through Stripe.
+The amount is the new package's value still to run less the old
 one's still unused, each price prorated on its own flight
 (`Domain\Package_Change_Settlement`): a fixed-length package can move the end
 date. A flight not yet begun, or open-ended, counts in full.
@@ -175,7 +175,7 @@ change is guarded by the state it leaves.
 
 ### Payment, credit and refund — `aggr_money_movements`
 
-One row per provider money movement (built, schema 43): `kind` (`payment` |
+One row per provider money movement (built): `kind` (`payment` |
 `credit` | `refund` | `out_of_band`) · `org_id` · `invoice_id` ·
 `provider_ref` (charge, credit note or refund id; unique per kind) ·
 `provider_note` (the credit note behind a credit or refund) · `currency` ·
@@ -282,13 +282,8 @@ This phase introduces `Core\Currency::exponent( string $code ): int`, a closed
 ISO 4217 table covering every code `Currency_Options::names()` offers, and:
 
 - `Money::format()` and every amount input use the exponent;
-- a migration rewrites stored package prices and campaign budgets in
-  zero-decimal currencies (`amount / 100`, exact; a remainder blocks the
-  migration and is reported for that object rather than rounded); and
 - the Stripe adapter refuses any currency Stripe does not support or whose
   Stripe minor units differ from the table, by name.
-
-Billing cannot be enabled while that migration is incomplete.
 
 ## Lifecycle and eligibility
 
@@ -312,8 +307,7 @@ Approval is unchanged for a reviewer. When billing is on:
    key cannot see (deleted, or from another account or mode) is replaced.
    Issuing posts `invoice_finalised` first, then moves the order to
    `invoiced`; an order paid meanwhile stays paid, and one voided meanwhile
-   has the invoice voided and the posting reversed. Orders recorded before
-   invoices existed are queued by migration 41 and on re-approval. A
+   has the invoice voided and the posting reversed. A
    failure keeps its error code and is retried after 5 min, 30 min, 2 h, then
    daily; the order stays `open` and a prepay campaign stays held. Only the
    currencies the plugin offers are billed, each checked to have the same
@@ -539,16 +533,12 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
 No screen labels a plugin page an invoice or receipt; the invoice is Stripe's
 page, linked.
 
-## Migration and compatibility contract
+## Schema and compatibility contract
 
-- **Schema:** five tables above plus the eligibility projection, under one new
-  `DB_VERSION`. Fresh install and real-version upgrade create them; multisite
-  creates them per site on activation and on new sites; site deletion drops them
-  with the site.
-- **Currency correction:** a batched, resumable migration over packages and
-  campaigns in zero-decimal currencies, cursor by id, idempotent (a marker per
-  object), audited per object, visible in Site Health while incomplete. A
-  remainder that is not divisible by 100 stops that object, not the batch.
+- **Schema:** the tables above plus the eligibility projection are part of the
+  schema baseline (see [data schema](data-schema.md#migrations)). Install and
+  repair create them; multisite creates them per site on activation and on new
+  sites; site deletion drops them with the site.
 - **Grandfathering:** whenever billing is switched on, every campaign already
   `approved`, `scheduled`, `live` or `paused` that has no row gets eligibility
   `grandfathered` and no order, in batches of 500 by post ID (a page of IDs,
@@ -563,16 +553,11 @@ page, linked.
   billing flag: the settings screen has no billing control, and a save that
   stored it off would release every held campaign. The Billing section of
   Settings switches it (see *Screens*).
-- **A stale flag is cleared on upgrade.** The settings screen once offered a
-  "Billing UI" switch that nothing read. Migration 39 switches a flag it left
-  on back off (`billing.stale_switch_cleared`), because an upgrade fires no
-  switch and so would turn billing on without grandfathering.
 - **Turning billing off** leaves every commercial record intact and makes every
   campaign eligible (`billing_off`); turning it on again restores the stored
   states.
-- **Rollback:** a plugin rollback to a version without P19 leaves the tables in
-  place and unread; re-upgrading resumes them. The currency correction is not
-  reversed by rollback and is documented as a one-way data fix.
+- **Rollback:** a rollback to a build without billing leaves the tables in
+  place and unread, and releases every held campaign; turn billing off first.
 
 ## Security, privacy and abuse cases
 
@@ -637,8 +622,7 @@ event; eligibility is recomputed after commit.
 ## Observability and operations
 
 Site Health: billing mode, keys present (yes/no only), last webhook received,
-failed events, last reconciliation, currency-migration progress, ledger balance
-check. Audit events for terms changes, overrides, credits, refunds,
+failed events, last reconciliation, ledger balance check. Audit events for terms changes, overrides, credits, refunds,
 write-offs, reconciliation corrections and failures. The runbook gains: rotate
 Stripe keys and webhook secret, replay failed events, run reconciliation,
 recover from a webhook outage, and what turning billing off does. Never logged:
@@ -667,10 +651,8 @@ the release checklist gains rows for the billing screens.
 
 - Pure tests: ledger posting rules, balance per currency, currency exponents,
   eligibility state from (terms, invoice, override, mode).
-- Schema and index tests on real MySQL; fresh install, v1.5.0 → candidate
-  upgrade, multisite and new-site creation.
-- Currency migration: JPY/KRW packages and campaigns corrected exactly; a
-  non-divisible amount stops only its object; resumption after interruption.
+- Schema and index tests on real MySQL; fresh install, multisite and new-site
+  creation.
 - Webhook: valid, wrong secret, stale, replayed, oversized, unknown object,
   out-of-order (paid before finalised), duplicate payment events.
 - Stripe test mode in CI: approval → invoice → hosted payment (test card) →

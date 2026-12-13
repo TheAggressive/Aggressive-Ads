@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -53,9 +52,9 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	/**
 	 * Backfill, for arranging migrated fixtures.
 	 *
-	 * @var Creative_Assignment_Migrator
+	 * @var \Aggressive\Ads\Workflow\Assigned_Creatives
 	 */
-	private Creative_Assignment_Migrator $migrator;
+	private \Aggressive\Ads\Workflow\Assigned_Creatives $assigned;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -64,18 +63,9 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 
 		$this->coverage    = $container->get( Coverage_Service::class );
 		$this->assignments = $container->get( Creative_Assignment_Repository::class );
-		$this->migrator    = $container->get( Creative_Assignment_Migrator::class );
+		$this->assigned    = $container->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class );
 
 		$this->assignments->install_table();
-
-		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-	}
-
-	public function tear_down(): void {
-		wp_clear_scheduled_hook( Creative_Assignment_Migrator::HOOK );
-
-		parent::tear_down();
 	}
 
 	/**
@@ -151,7 +141,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_a_correctly_sized_current_creative_is_unapproved_until_reviewed(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$this->assertSame( Coverage_Service::STATE_UNAPPROVED, $this->only_state( $made['campaign'] ) );
 		$this->assertTrue(
@@ -193,7 +183,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	/** A creative that does not fit the placement is not coverage. */
 	public function test_a_wrongly_sized_creative_is_not_usable(): void {
 		$made = $this->fixture( 300, 250 );
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$this->assertSame( Coverage_Service::STATE_WRONG_SIZE, $this->only_state( $made['campaign'] ) );
 
@@ -214,7 +204,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	/** A non-image creative is not coverage. */
 	public function test_a_non_image_creative_is_not_usable(): void {
 		$made = $this->fixture( 728, 90, 'html' );
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$this->assertSame( Coverage_Service::STATE_WRONG_KIND, $this->only_state( $made['campaign'] ) );
 	}
@@ -227,7 +217,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_a_superseded_revision_is_not_usable(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$replacement = (int) self::factory()->post->create(
 			array(
@@ -250,7 +240,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_assignment_naming_a_deleted_revision_is_not_usable(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		wp_delete_post( $made['creative'], true );
 
@@ -267,7 +257,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_two_creatives_on_one_placement_are_both_assessed(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$second = (int) self::factory()->post->create(
 			array(
@@ -282,7 +272,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 		update_post_meta( $second, Creative_Repository::META_WIDTH, 728 );
 		update_post_meta( $second, Creative_Repository::META_HEIGHT, 90 );
 
-		$this->migrator->migrate_one( $second );
+		$this->assigned->assign( $second );
 
 		// Approved, so this stays a test about two creatives on one placement
 		// rather than an accidental test of the review state.
@@ -342,7 +332,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_expired_assignment_does_not_cover_its_placement(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 		update_post_meta( $made['creative'], Creative_Repository::META_REVIEW_STATE, 'approved' );
 
 		$now = 1000000;
@@ -368,7 +358,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_assignment_ending_exactly_now_has_expired(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 		update_post_meta( $made['creative'], Creative_Repository::META_REVIEW_STATE, 'approved' );
 
 		$now = 1000000;
@@ -395,7 +385,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_assignment_starting_later_still_covers(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 		update_post_meta( $made['creative'], Creative_Repository::META_REVIEW_STATE, 'approved' );
 
 		$now = 1000000;
@@ -420,7 +410,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_a_zero_window_is_inherited_not_expired(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 		update_post_meta( $made['creative'], Creative_Repository::META_REVIEW_STATE, 'approved' );
 
 		$this->set_window( $made['campaign'], 0, 0 );
@@ -439,7 +429,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_assignment_disagreeing_with_its_revision_covers_nothing(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		// The revision now claims a different placement than its assignment.
 		update_post_meta( $made['creative'], Creative_Repository::META_PLACEMENT_ID, $made['placement'] + 1000 );
@@ -457,7 +447,7 @@ final class CoverageServiceTest extends WP_UnitTestCase {
 	 */
 	public function test_an_assignment_disagreeing_about_its_organization_covers_nothing(): void {
 		$made = $this->fixture();
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		update_post_meta( $made['creative'], Creative_Repository::META_ORG_ID, 987654 );
 

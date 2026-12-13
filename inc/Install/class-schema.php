@@ -27,6 +27,17 @@ final class Schema {
 	public const DB_VERSION = 44;
 
 	/**
+	 * The oldest stored schema this build can adopt.
+	 *
+	 * The upgrade history before it was retired: a fresh install builds the
+	 * whole schema at once, and a database older than this cannot be brought
+	 * forward. Such a site is told to delete the plugin and install it again,
+	 * and the plugin stays inactive until it does. A migration added from here
+	 * on raises DB_VERSION and leaves this alone.
+	 */
+	public const BASELINE = 44;
+
+	/**
 	 * The audit table's name, without the site's table prefix.
 	 */
 	public const AUDIT_TABLE = 'aggr_audit_log';

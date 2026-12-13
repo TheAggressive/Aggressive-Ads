@@ -20,12 +20,10 @@ final class Decision_Health implements Service {
 	/**
 	 * Builds the health check.
 	 *
-	 * @param Decision_Engine              $engine   Serving readiness.
-	 * @param Creative_Assignment_Migrator $migrator Backfill completion.
+	 * @param Decision_Engine $engine Serving readiness.
 	 */
 	public function __construct(
-		private readonly Decision_Engine $engine,
-		private readonly Creative_Assignment_Migrator $migrator
+		private readonly Decision_Engine $engine
 	) {
 	}
 
@@ -63,22 +61,14 @@ final class Decision_Health implements Service {
 			return $this->result(
 				'good',
 				__( 'Native fill is serving from creative assignments', 'aggressive-ads' ),
-				__( 'The assignment backfill has finished and the decision engine is the only serving path.', 'aggressive-ads' )
-			);
-		}
-
-		if ( ! $this->migrator->is_complete() ) {
-			return $this->result(
-				'recommended',
-				__( 'The assignment backfill is still running', 'aggressive-ads' ),
-				__( 'Paid slots stay empty until every creative has a delivery assignment. House ads still serve when configured.', 'aggressive-ads' )
+				__( 'The decision engine is serving from creative assignments.', 'aggressive-ads' )
 			);
 		}
 
 		return $this->result(
 			'critical',
 			__( 'The creative assignment table is not ready', 'aggressive-ads' ),
-			__( 'The assignment backfill reports finished but the serving table is missing. Deactivate and reactivate the plugin to repair the schema.', 'aggressive-ads' )
+			__( 'The serving table is missing. Deactivate and reactivate the plugin to repair the schema.', 'aggressive-ads' )
 		);
 	}
 

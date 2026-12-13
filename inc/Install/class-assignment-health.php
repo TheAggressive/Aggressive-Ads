@@ -29,11 +29,9 @@ final class Assignment_Health implements Service {
 	 * Builds the check.
 	 *
 	 * @param Creative_Assignment_Repository $assignments Assignment persistence.
-	 * @param Creative_Assignment_Migrator   $migrator    Backfill state.
 	 */
 	public function __construct(
-		private readonly Creative_Assignment_Repository $assignments,
-		private readonly Creative_Assignment_Migrator $migrator
+		private readonly Creative_Assignment_Repository $assignments
 	) {
 	}
 
@@ -56,10 +54,6 @@ final class Assignment_Health implements Service {
 		$tests['direct']['aggr_creative_assignments'] = array(
 			'label' => __( 'Every creative has a delivery assignment', 'aggressive-ads' ),
 			'test'  => array( $this, 'run_test' ),
-		);
-		$tests['direct']['aggr_image_projection']     = array(
-			'label' => __( 'Image eligibility upgrade', 'aggressive-ads' ),
-			'test'  => array( $this, 'image_projection' ),
 		);
 		$tests['direct']['aggr_static_html5']         = array(
 			'label' => __( 'Static HTML5 runtime', 'aggressive-ads' ),
@@ -110,27 +104,6 @@ final class Assignment_Health implements Service {
 	}
 
 	/**
-	 * Report schema and migration progress without claiming to audit every stored resource.
-	 *
-	 * @return array<string,mixed> Site Health direct-test result.
-	 */
-	public function image_projection(): array {
-		$rows           = new \Aggressive\Ads\Repository\Image_Projection_Repository();
-		$state          = $rows->state();
-		$ready          = $rows->available();
-		$complete       = $ready && $state['done'] && '' === $state['error'];
-		$result         = $this->result(
-			$complete ? 'good' : 'recommended',
-			$complete ? __( 'Image eligibility upgrade is complete', 'aggressive-ads' ) : __( 'Image eligibility upgrade needs attention', 'aggressive-ads' ),
-			$complete
-				? __( 'The image eligibility schema and bounded projection upgrade are complete. This check does not verify every media file.', 'aggressive-ads' )
-				: __( 'Complete the database upgrade and check scheduled image projection work. Existing single-image ads retain their compatibility path; responsive uploads require the new schema. See the plugin runbook for recovery.', 'aggressive-ads' )
-		);
-		$result['test'] = 'aggr_image_projection';
-		return $result;
-	}
-
-	/**
 	 * Counts creatives without an assignment.
 	 *
 	 * @return array<string, mixed> Site Health direct-test result.
@@ -150,21 +123,7 @@ final class Assignment_Health implements Service {
 			return $this->result(
 				'good',
 				__( 'Every creative has a delivery assignment', 'aggressive-ads' ),
-				__( 'The delivery model upgrade has covered every creative on this site.', 'aggressive-ads' )
-			);
-		}
-
-		// Unfinished is not a fault — a large catalogue takes many cron ticks.
-		// Finished-but-incomplete is a different matter.
-		if ( ! $this->migrator->is_complete() ) {
-			return $this->result(
-				'recommended',
-				__( 'The delivery model upgrade is still running', 'aggressive-ads' ),
-				sprintf(
-					/* translators: %d: number of creatives not yet migrated. */
-					__( '%d creatives are waiting. This runs in the background and nothing is affected while it does — advertising continues to serve normally.', 'aggressive-ads' ),
-					$missing
-				)
+				__( 'Every creative on this site can be delivered.', 'aggressive-ads' )
 			);
 		}
 
@@ -172,8 +131,8 @@ final class Assignment_Health implements Service {
 			'recommended',
 			__( 'Some creatives have no delivery assignment', 'aggressive-ads' ),
 			sprintf(
-				/* translators: %d: number of creatives left behind. */
-				__( '%d creatives were skipped by the delivery model upgrade, which reports itself finished. Advertising still serves normally. A creative with no campaign or placement is expected here; anything else is worth reporting.', 'aggressive-ads' ),
+				/* translators: %d: number of creatives without an assignment. */
+				__( '%d creatives have no delivery assignment. Advertising still serves normally. A creative with no campaign or placement is expected here; anything else is worth reporting.', 'aggressive-ads' ),
 				$missing
 			)
 		);

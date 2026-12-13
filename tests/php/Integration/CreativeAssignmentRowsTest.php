@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Portal\Creative_View_Data;
@@ -200,9 +199,9 @@ final class CreativeAssignmentRowsTest extends WP_UnitTestCase {
 		$this->assertNull( $rows[ $second ]['compat_key'] );
 
 		// Asking again makes nothing new: one row per ad, however often healed.
-		$migrator = Plugin::instance()->container()->get( Creative_Assignment_Migrator::class );
-		$migrator->migrate_one( $second );
-		$migrator->migrate_one( $first );
+		$migrator = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class );
+		$migrator->assign( $second );
+		$migrator->assign( $first );
 		$this->assertCount( 2, $this->rows_on( $this->header ) );
 	}
 

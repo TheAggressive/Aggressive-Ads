@@ -287,19 +287,4 @@ final class Order_Repository {
 
 		return 1 === (int) $written;
 	}
-
-	/**
-	 * Every order in a state, by id.
-	 *
-	 * @param string $state A state constant.
-	 * @return list<int>
-	 */
-	public function ids_in_state( string $state ): array {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A one-off migration read, served by the org/state index's state column.
-		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE state = %s ORDER BY id', $this->table_name(), $state ) );
-
-		return array_values( array_map( 'intval', $ids ) );
-	}
 }

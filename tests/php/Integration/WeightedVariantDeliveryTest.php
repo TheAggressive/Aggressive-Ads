@@ -14,7 +14,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Settings_Schema;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -74,7 +73,6 @@ final class WeightedVariantDeliveryTest extends WP_UnitTestCase {
 		parent::set_up();
 
 		( new Installer( new Audit_Repository(), new Roles() ) )->install_delivery_tables();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$settings = Plugin::instance()->container()->get( Settings::class );
 		$document = $settings->get();
