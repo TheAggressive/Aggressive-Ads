@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Portal\Acting_As;
 use Aggressive\Ads\Portal\Acting_Actions;
@@ -34,9 +36,16 @@ $aggr_items = array(
 	Request::ROUTE_CAMPAIGNS    => __( 'Campaigns', 'aggressive-ads' ),
 	Request::ROUTE_INVENTORY    => __( 'Inventory', 'aggressive-ads' ),
 	Request::ROUTE_ORGANIZATION => __( 'Organization', 'aggressive-ads' ),
+	Request::ROUTE_BILLING      => __( 'Billing', 'aggressive-ads' ),
 	Request::ROUTE_ACCOUNT      => __( 'Account', 'aggressive-ads' ),
 	Request::ROUTE_HELP         => __( 'Help', 'aggressive-ads' ),
 );
+
+// Billing is in the rail while the site bills. The page stays reachable by
+// its address after billing is switched off, for the invoices issued before.
+if ( ! Plugin::instance()->container()->get( Settings::class )->module_enabled( Settings_Schema::MODULE_BILLING ) ) {
+	unset( $aggr_items[ Request::ROUTE_BILLING ] );
+}
 ?>
 <?php
 /*

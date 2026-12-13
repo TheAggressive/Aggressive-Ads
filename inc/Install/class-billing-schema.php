@@ -88,7 +88,7 @@ final class Billing_Schema {
 	 * @return list<string>
 	 */
 	public static function invoices_index_names(): array {
-		return array( 'PRIMARY', 'one_per_order', 'provider_invoice', 'state_due', 'campaign' );
+		return array( 'PRIMARY', 'one_per_order', 'provider_invoice', 'state_due', 'campaign', 'org' );
 	}
 
 	/**
@@ -129,7 +129,8 @@ final class Billing_Schema {
 	UNIQUE KEY one_per_order (order_id),
 	UNIQUE KEY provider_invoice (provider_invoice),
 	KEY state_due (state,next_attempt_at),
-	KEY campaign (campaign_id)
+	KEY campaign (campaign_id),
+	KEY org (org_id,id)
 ) {$charset_collate};";
 	}
 

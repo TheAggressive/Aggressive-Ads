@@ -51,6 +51,14 @@ $aggr_icon = isset( $aggr_icon ) && is_string( $aggr_icon ) ? $aggr_icon : '';
 			<?php
 			break;
 
+		case 'billing':
+			?>
+			<rect x="3" y="5" width="18" height="14" rx="2" />
+			<path d="M3 10h18" />
+			<path d="M7 15h4" />
+			<?php
+			break;
+
 		case 'account':
 			?>
 			<circle cx="12" cy="8" r="3.5" />

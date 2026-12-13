@@ -180,6 +180,15 @@ final class Portal_Service_Registrar {
 			)
 		);
 		$container->register(
+			\Aggressive\Ads\Portal\Billing_View_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Billing_View_Data => new \Aggressive\Ads\Portal\Billing_View_Data(
+				$c->get( View_Data::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Campaign_Repository::class )
+			)
+		);
+		$container->register(
 			\Aggressive\Ads\Portal\Pending_Access_View_Data::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Pending_Access_View_Data => new \Aggressive\Ads\Portal\Pending_Access_View_Data(
 				$c->get( Org_Access_Repository::class )

@@ -24,7 +24,7 @@ final class Schema {
 	 *
 	 * Drives the migration walker in Upgrader.
 	 */
-	public const DB_VERSION = 44;
+	public const DB_VERSION = 45;
 
 	/**
 	 * The oldest stored schema this build can adopt.
