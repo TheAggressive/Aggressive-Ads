@@ -37,6 +37,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'DELETE /aggr/v1/organizations/(?P<id>\d+)/members/(?P<user_id>\d+)',
 			'DELETE /aggr/v1/settings/billing/stripe',
 			'DELETE /aggr/v1/settings/reviewers/(?P<id>\d+)',
+			'GET /aggr/v1/billing/invoices',
 			'GET /aggr/v1/campaigns',
 			'GET /aggr/v1/campaigns/(?P<campaign_id>\d+)/creative-assignments',
 			'GET /aggr/v1/campaigns/(?P<campaign_id>\d+)/line-items',

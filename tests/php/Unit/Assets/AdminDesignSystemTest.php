@@ -284,13 +284,17 @@ final class AdminDesignSystemTest extends TestCase {
 	 */
 	public function test_the_package_screen_converts_price_without_floating_point(): void {
 		$screen = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/packages/index.tsx' );
-		$money  = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/packages/money.ts' );
+		$money  = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/shared/money.ts' );
+		$credit = file_get_contents( AGGR_PLUGIN_DIR . 'src/admin/billing/invoice.ts' );
 
 		$this->assertIsString( $screen );
 		$this->assertIsString( $money );
-		$this->assertStringNotContainsString( 'parseFloat', $screen . $money );
+		$this->assertIsString( $credit );
+		$this->assertStringNotContainsString( 'parseFloat', $screen . $money . $credit );
 		$this->assertStringContainsString( 'export function toMinor', $money );
-		$this->assertStringContainsString( "from './money'", $screen );
+		$this->assertStringContainsString( "from '../shared/money'", $screen );
+		// A credit or refund amount is converted the same way.
+		$this->assertStringContainsString( "from '../shared/money'", $credit );
 	}
 
 	/**

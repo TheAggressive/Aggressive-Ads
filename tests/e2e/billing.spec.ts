@@ -15,6 +15,7 @@ import { wp, wpPluginFile } from './wp-cli';
 
 const SETTINGS = '/wp-admin/admin.php?page=aggr-settings';
 const ORGANIZATIONS = '/wp-admin/admin.php?page=aggr-organizations';
+const BILLING = '/wp-admin/admin.php?page=aggr-billing';
 
 /** Billing off again, whatever a test left it as, for the specs after this. */
 test.afterAll( () => {
@@ -236,4 +237,73 @@ test( 'a campaign waiting for payment is released from the keyboard', async ( {
 		panel.getByRole( 'button', { name: 'Change the release' } )
 	).toBeVisible();
 	await expectAdminA11y( page );
+} );
+
+test( 'a paid invoice offers a bounded credit or refund, and says when Stripe cannot take it', async ( {
+	page,
+} ) => {
+	const invoiceId = wpPluginFile( 'tests/e2e/seed-paid-invoice.php' ).trim();
+
+	expect( invoiceId, 'The fixture invoice was not recorded paid.' ).not.toBe(
+		'0'
+	);
+
+	await signInToAdmin( page );
+	await page.goto( BILLING );
+
+	await expect(
+		page.getByRole( 'heading', { level: 1, name: 'Billing' } )
+	).toBeVisible();
+
+	const row = page.getByRole( 'row', { name: /E2E-0001/ } );
+
+	await expect( row ).toBeVisible();
+	await expect(
+		row.getByText( 'Paid', { exact: true } ).last()
+	).toBeVisible();
+	// The invoice is Stripe's page, and the link says it leaves the site.
+	await expect(
+		row.getByRole( 'link', { name: /E2E-0001.*opens Stripe/ } )
+	).toHaveAttribute( 'href', 'https://invoice.stripe.com/i/e2e' );
+	await expectAdminA11y( page );
+
+	const open = row.getByRole( 'button', { name: 'Credit or refund' } );
+
+	await open.click();
+
+	const dialog = page.getByRole( 'dialog' );
+	const give = dialog.getByRole( 'button', { name: /^Credit / } );
+
+	await expect( dialog ).toBeVisible();
+	await expectModalA11y( page );
+
+	// More than was paid is refused before anything is sent, and the help
+	// text says what the ceiling is.
+	await dialog.getByLabel( 'Amount (USD)' ).fill( '450.01' );
+	await dialog.getByLabel( 'Reason' ).fill( 'Ran two days short.' );
+	await expect(
+		dialog.getByText( /no more than 450\.00 USD/ )
+	).toBeVisible();
+	await expect( give ).toBeDisabled();
+
+	// A valid amount names itself on the button that moves it.
+	await dialog.getByLabel( 'Amount (USD)' ).fill( '100' );
+	await expect(
+		dialog.getByRole( 'button', { name: 'Credit 100.00 USD' } )
+	).toBeEnabled();
+
+	// This site has no Stripe keys: the server refuses, the dialog stays
+	// open with the reason, and nothing is recorded as given.
+	await dialog.getByRole( 'button', { name: 'Credit 100.00 USD' } ).click();
+	await expect(
+		dialog
+			.getByRole( 'alert' )
+			.or( dialog.locator( '.components-notice.is-error' ) )
+			.first()
+	).toBeVisible();
+	await expect( dialog ).toBeVisible();
+
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect( open ).toBeFocused();
 } );

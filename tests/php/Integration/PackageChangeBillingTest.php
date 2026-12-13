@@ -177,6 +177,9 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 		$container->get( Invoices::class )->run();
 		$invoice = $container->get( Invoice_Repository::class )->for_order( $sale['id'] );
 
+		$this->assertNotNull( $invoice, 'The sale queued no invoice.' );
+		$this->assertNotSame( '', $invoice['provider_invoice'], 'The sale\'s invoice was not issued: state ' . $invoice['state'] . ', error "' . $invoice['last_error_code'] . '", next attempt ' . gmdate( 'H:i:s', $invoice['next_attempt_at'] ) . ' at ' . gmdate( 'H:i:s' ) . '.' );
+
 		if ( $paid ) {
 			$this->set(
 				(string) $invoice['provider_invoice'],

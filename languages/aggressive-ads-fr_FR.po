@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-12T23:08:12+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:37:20+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -161,6 +161,253 @@ msgctxt "audit outcome"
 msgid "Failed"
 msgstr "Échec"
 
+#: inc/Admin/class-billing-screen.php:69 inc/Admin/class-billing-screen.php:70
+#: inc/Admin/class-billing-screen.php:119
+#: inc/Admin/class-billing-screen.php:128
+#: inc/Admin/class-settings-screen.php:358
+msgid "Billing"
+msgstr "Facturation"
+
+#: inc/Admin/class-billing-screen.php:111
+#: inc/Admin/class-conversions-screen.php:146
+#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:354
+#: inc/Admin/class-organization-screen.php:116
+#: inc/Admin/class-package-screen.php:109
+#: inc/Admin/class-placement-screen.php:131
+#: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
+#: inc/Admin/class-settings-screen.php:159
+msgid "You do not have permission to view this page."
+msgstr "Vous n'avez pas la permission de consulter cette page."
+
+#: inc/Admin/class-billing-screen.php:120
+#, fuzzy
+msgid "The billing screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+"L'écran des paramètres n'a pas été construit. Exécutez « pnpm build » et "
+"rechargez."
+
+#: inc/Admin/class-billing-screen.php:129
+msgid ""
+"Invoices sent through Stripe, what has been paid, and credits or refunds "
+"given back."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:133
+#, fuzzy
+msgid "The billing screen needs JavaScript enabled."
+msgstr "L'écran des emplacements nécessite l'activation de JavaScript."
+
+#: inc/Admin/class-billing-screen.php:161
+msgid "Invoice"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:162 inc/Admin/class-review-screen.php:332
+#: inc/Core/class-post-types.php:198 templates/portal/organization.php:15
+#: templates/portal/partials/rail.php:36
+#: templates/portal/screens/account.php:143
+#: templates/portal/screens/account.php:227
+#: templates/portal/screens/organization.php:29
+#: templates/portal/screens/signup.php:78
+msgid "Organization"
+msgstr "Organisation"
+
+#: inc/Admin/class-billing-screen.php:163 inc/Admin/class-review-screen.php:299
+#: inc/Core/class-post-types.php:201 inc/Portal/class-report-actions.php:252
+#: templates/portal/partials/campaign-status.php:240
+#: templates/portal/partials/campaign-table.php:51
+msgid "Campaign"
+msgstr "Campagne"
+
+#: inc/Admin/class-billing-screen.php:164
+#, fuzzy
+msgid "Amount"
+msgstr "Compte"
+
+#: inc/Admin/class-billing-screen.php:165
+msgctxt "amount paid column heading"
+msgid "Paid"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:166
+#, fuzzy
+msgid "Due"
+msgstr "Mar"
+
+#: inc/Admin/class-billing-screen.php:168
+#, fuzzy
+msgctxt "invoice status column heading"
+msgid "State"
+msgstr "État"
+
+#: inc/Admin/class-billing-screen.php:169
+#, fuzzy
+msgid "Being created"
+msgstr "Campagne créée"
+
+#: inc/Admin/class-billing-screen.php:170
+msgctxt "invoice state"
+msgid "Open"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:171
+msgctxt "invoice state"
+msgid "Paid"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:172
+msgid "Uncollectible"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:173
+msgctxt "invoice state"
+msgid "Void"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:174
+#, fuzzy
+msgctxt "invoice state"
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: inc/Admin/class-billing-screen.php:175
+#, fuzzy
+msgid "Package change"
+msgstr "Apporter des modifications"
+
+#: inc/Admin/class-billing-screen.php:176
+#, fuzzy
+msgid "Not issued yet"
+msgstr "Pas encore lié"
+
+#: inc/Admin/class-billing-screen.php:177
+#, fuzzy
+msgid "(opens Stripe in a new tab)"
+msgstr "Ouvrir les webhooks dans Stripe (nouvel onglet)"
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:179
+#, php-format
+msgid "%s credited"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:181
+#, fuzzy, php-format
+msgid "%s refunded"
+msgstr "%s demandes"
+
+#: inc/Admin/class-billing-screen.php:182
+msgid "Credit or refund"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:183
+msgid "How to give it back"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:184
+msgid "Account credit: Stripe takes it off this organization’s next invoice"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:185
+msgid "Refund to the card that paid"
+msgstr ""
+
+#. translators: %s: currency code, such as USD.
+#: inc/Admin/class-billing-screen.php:187
+#, php-format
+msgid "Amount (%s)"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:189
+#, php-format
+msgid ""
+"Up to %s: what was paid, less what was already credited or refunded. Stripe "
+"checks this too."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:191
+#, php-format
+msgid "Enter an amount above zero and no more than %s."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:192
+#: inc/Admin/class-reports-screen.php:553 inc/Admin/class-review-screen.php:372
+msgid "Reason"
+msgstr "Motif"
+
+#: inc/Admin/class-billing-screen.php:193
+msgid "Kept in the audit log. The advertiser does not see it."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:195
+#, php-format
+msgid "Credit %s"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:197
+#, fuzzy, php-format
+msgid "Refund %s"
+msgstr "Refusé"
+
+#: inc/Admin/class-billing-screen.php:198
+msgid "Credit given. Stripe takes it off the organization’s next invoice."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:199
+msgid "Refund sent. It is recorded once the card network confirms it."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:200
+msgid "Everything paid on this invoice has already been credited or refunded."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:201
+#: inc/Admin/class-conversions-screen.php:252
+#: inc/Admin/class-organization-screen.php:207
+#: inc/Admin/class-placement-screen.php:171
+#: inc/Admin/class-review-screen.php:400
+#: inc/Admin/class-settings-screen.php:369
+#: templates/portal/partials/campaign-overlays.php:304
+#: templates/portal/partials/campaign-overlays.php:363
+#: templates/portal/partials/campaign-variant-artwork.php:86
+msgid "Cancel"
+msgstr "Annuler"
+
+#: inc/Admin/class-billing-screen.php:202
+#, fuzzy
+msgid "The invoices could not be loaded."
+msgstr "Cette liste n'a pas pu être chargée."
+
+#: inc/Admin/class-billing-screen.php:203
+#, fuzzy
+msgid "That could not be done."
+msgstr "Cette liste n'a pas pu être chargée."
+
+#: inc/Admin/class-billing-screen.php:204
+#: inc/Admin/class-organization-screen.php:192
+#: inc/Admin/class-package-screen.php:189
+#: inc/Admin/class-placement-screen.php:228
+#: inc/Admin/class-review-screen.php:508
+#: inc/Admin/class-settings-screen.php:328
+msgid "Try again"
+msgstr "Réessayer"
+
+#: inc/Admin/class-billing-screen.php:205
+msgid ""
+"No invoices match. Invoices appear here once billing is on and a priced "
+"campaign is approved."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:206
+msgid ""
+"Billing is off, so no new invoices are created. These are the invoices "
+"issued while it was on; credits and refunds still work."
+msgstr ""
+
 #: inc/Admin/class-campaign-change-actions.php:51
 msgid "You do not have permission to review campaign changes."
 msgstr ""
@@ -181,16 +428,6 @@ msgstr "Cette décision de modification de campagne n'est pas valide."
 #: templates/portal/partials/campaign-variant-comparison.php:50
 msgid "Conversions"
 msgstr ""
-
-#: inc/Admin/class-conversions-screen.php:146
-#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
-#: inc/Admin/class-organization-screen.php:116
-#: inc/Admin/class-package-screen.php:109
-#: inc/Admin/class-placement-screen.php:131
-#: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
-#: inc/Admin/class-settings-screen.php:159
-msgid "You do not have permission to view this page."
-msgstr "Vous n'avez pas la permission de consulter cette page."
 
 #: inc/Admin/class-conversions-screen.php:155
 msgid "The conversions screen has not been built. Run “pnpm build” and reload."
@@ -479,17 +716,6 @@ msgstr "Ces identifiants n'ont pas pu être émis."
 #: inc/Admin/class-conversions-screen.php:251
 msgid "Credential issued"
 msgstr "Identifiants émis"
-
-#: inc/Admin/class-conversions-screen.php:252
-#: inc/Admin/class-organization-screen.php:207
-#: inc/Admin/class-placement-screen.php:171
-#: inc/Admin/class-review-screen.php:400
-#: inc/Admin/class-settings-screen.php:369
-#: templates/portal/partials/campaign-overlays.php:304
-#: templates/portal/partials/campaign-overlays.php:363
-#: templates/portal/partials/campaign-variant-artwork.php:86
-msgid "Cancel"
-msgstr "Annuler"
 
 #: inc/Admin/class-conversions-screen.php:253
 msgid "Done"
@@ -1031,14 +1257,6 @@ msgstr "%d campagnes"
 #: inc/Admin/class-organization-screen.php:191
 msgid "That organization could not be updated."
 msgstr "Cette organisation n'a pas pu être mise à jour."
-
-#: inc/Admin/class-organization-screen.php:192
-#: inc/Admin/class-package-screen.php:189
-#: inc/Admin/class-placement-screen.php:228
-#: inc/Admin/class-review-screen.php:508
-#: inc/Admin/class-settings-screen.php:328
-msgid "Try again"
-msgstr "Réessayer"
 
 #: inc/Admin/class-organization-screen.php:193
 #: templates/portal/screens/account.php:233
@@ -1921,10 +2139,6 @@ msgstr ""
 msgid "Every refresh request was filled."
 msgstr "Toutes les demandes de rafraîchissement ont été servies."
 
-#: inc/Admin/class-reports-screen.php:553 inc/Admin/class-review-screen.php:372
-msgid "Reason"
-msgstr "Motif"
-
 #: inc/Admin/class-reports-screen.php:554
 msgid "Requests"
 msgstr "Demandes"
@@ -2260,13 +2474,6 @@ msgstr ""
 msgid "Campaign review queue table"
 msgstr "Tableau de la file d'attente de révision des campagnes"
 
-#: inc/Admin/class-review-screen.php:299 inc/Core/class-post-types.php:201
-#: inc/Portal/class-report-actions.php:252
-#: templates/portal/partials/campaign-status.php:240
-#: templates/portal/partials/campaign-table.php:51
-msgid "Campaign"
-msgstr "Campagne"
-
 #: inc/Admin/class-review-screen.php:303 inc/Core/class-post-statuses.php:205
 #: templates/portal/partials/campaign-status.php:87
 msgid "Submitted"
@@ -2384,15 +2591,6 @@ msgstr "Tarification"
 #: inc/Admin/class-review-screen.php:330
 msgid "Goal"
 msgstr "Objectif"
-
-#: inc/Admin/class-review-screen.php:332 inc/Core/class-post-types.php:198
-#: templates/portal/organization.php:15 templates/portal/partials/rail.php:36
-#: templates/portal/screens/account.php:143
-#: templates/portal/screens/account.php:227
-#: templates/portal/screens/organization.php:29
-#: templates/portal/screens/signup.php:78
-msgid "Organization"
-msgstr "Organisation"
 
 #: inc/Admin/class-review-screen.php:336
 msgid "Submission"
@@ -3417,10 +3615,6 @@ msgstr "Aperçu du portail annonceur avec ces couleurs"
 #: inc/Admin/class-settings-screen.php:357
 msgid "Always, as an administrator"
 msgstr "Toujours, en tant qu'administrateur"
-
-#: inc/Admin/class-settings-screen.php:358
-msgid "Billing"
-msgstr "Facturation"
 
 #: inc/Admin/class-settings-screen.php:359
 msgid ""
@@ -8369,7 +8563,7 @@ msgstr ""
 "Impossible de vérifier et de publier l’ensemble d’images. Veuillez réessayer."
 
 #. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
-#: inc/Workflow/class-invoices.php:341
+#: inc/Workflow/class-invoices.php:351
 #, fuzzy, php-format
 msgid "Package change: %s"
 msgstr "Apporter des modifications"

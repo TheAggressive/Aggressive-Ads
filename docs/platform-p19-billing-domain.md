@@ -19,8 +19,8 @@ invoices Stripe marks uncollectible, daily reconciliation, billing health,
 staff credits and refunds through Stripe credit notes with
 `aggr_money_movements`, settling a package change on a sold campaign
 ([below](#package-changes)), and the screens marked (built) below. Not built:
-the advertiser's and staff billing lists (the credit and refund actions have a
-route but no screen yet). The shared boundaries this must respect are in the
+the advertiser's billing page, and on the staff Billing screen a due-date
+filter and a write-off action. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -528,8 +528,17 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
   `aggr_override_commercial_hold` get the release control: 1, 3, 7, 14 or 30
   days and a reason, sent as `days` so the end is counted on the server's
   clock. Later, the order and its invoice state and link.
-- **Billing** (staff): invoices and payments across organizations, filterable
-  by state and due date; credit, refund and write-off actions.
+- **Billing** (staff, built for invoices): invoices across organizations,
+  newest first, paged and filtered by state on the server
+  (`GET /billing/invoices`), each with Stripe's page linked, what was paid,
+  credited and refunded, and a *Package change* mark on an upgrade's invoice.
+  A paid invoice offers *Credit or refund*: account credit or a refund to
+  the card, an amount the screen bounds by its own estimate of what is left
+  (the route then bounds it by Stripe's), and a reason for the audit log; the
+  button names the amount it moves. In the sidebar for `aggr_manage_billing`
+  while billing is on, and after it is switched off for as long as invoices
+  exist, so money taken can still be given back. Not built yet: filtering by
+  due date, and a write-off action (mark uncollectible in Stripe meanwhile).
 - **Portal → Billing** (advertiser): the organization's invoices with *Pay*
   links to Stripe's hosted page. The campaign screen already says that an
   approved campaign is waiting for payment and to get in touch (built); the
