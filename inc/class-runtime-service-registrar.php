@@ -34,7 +34,6 @@ use Aggressive\Ads\Repository\Campaign_Request_Repository;
 use Aggressive\Ads\Domain\Decision_Pipeline;
 use Aggressive\Ads\Domain\Frequency_Store;
 use Aggressive\Ads\Workflow\Transient_Frequency_Store;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Attachment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
@@ -395,7 +394,6 @@ final class Runtime_Service_Registrar {
 			Decision_Engine::class,
 			static fn ( Service_Container $c ): Decision_Engine => new Decision_Engine(
 				$c->get( Creative_Assignment_Repository::class ),
-				$c->get( Creative_Assignment_Migrator::class ),
 				$c->get( Decision_Metrics::class ),
 				$c->get( Decision_Pipeline::class ),
 				$c->get( Fill_Cache::class ),

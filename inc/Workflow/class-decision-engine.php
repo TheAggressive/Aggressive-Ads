@@ -17,7 +17,6 @@ use Aggressive\Ads\Domain\Decision_Trace;
 use Aggressive\Ads\Domain\Exclusion_Reason;
 use Aggressive\Ads\Domain\Frequency_Rules;
 use Aggressive\Ads\Domain\Frequency_Store;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 
@@ -36,7 +35,6 @@ final class Decision_Engine {
 	 * Builds the engine.
 	 *
 	 * @param Creative_Assignment_Repository $assignments Candidate reads.
-	 * @param Creative_Assignment_Migrator   $migrator    Backfill completion.
 	 * @param Decision_Metrics               $metrics     Exclusion counters.
 	 * @param Decision_Pipeline              $pipeline    Pure stages.
 	 * @param Fill_Cache                     $cache       Short-TTL candidate cache.
@@ -45,7 +43,6 @@ final class Decision_Engine {
 	 */
 	public function __construct(
 		private readonly Creative_Assignment_Repository $assignments,
-		private readonly Creative_Assignment_Migrator $migrator,
 		private readonly Decision_Metrics $metrics,
 		private readonly Decision_Pipeline $pipeline,
 		private readonly Fill_Cache $cache,
@@ -138,10 +135,10 @@ final class Decision_Engine {
 	}
 
 	/**
-	 * Whether the assignment backfill has finished and fill may read it.
+	 * Whether the assignment table fill reads from is installed.
 	 */
 	public function serving_ready(): bool {
-		return $this->migrator->is_complete() && $this->assignments->table_exists();
+		return $this->assignments->table_exists();
 	}
 
 	/**

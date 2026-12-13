@@ -55,7 +55,7 @@ final class UninstallPrivateFilesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Empties both private directories.
+	 * Empties the private directory.
 	 *
 	 * Runs before as well as after. The suite's uploads directory keeps
 	 * whatever earlier tests wrote — twenty-five creative files, the first time
@@ -64,8 +64,8 @@ final class UninstallPrivateFilesTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	private function clear_both(): void {
-		foreach ( array( Private_Storage::DIRECTORY, Private_Storage::LEGACY_DIRECTORY ) as $directory ) {
+	private function clear_private_root(): void {
+		foreach ( array( Private_Storage::DIRECTORY ) as $directory ) {
 			$root = $this->root( $directory );
 
 			if ( ! is_dir( $root ) ) {
@@ -89,7 +89,7 @@ final class UninstallPrivateFilesTest extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		$this->clear_both();
+		$this->clear_private_root();
 	}
 
 	/**
@@ -98,7 +98,7 @@ final class UninstallPrivateFilesTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
-		$this->clear_both();
+		$this->clear_private_root();
 
 		parent::tear_down();
 	}
@@ -116,25 +116,6 @@ final class UninstallPrivateFilesTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $deleted );
 		$this->assertFileDoesNotExist( $path );
 		$this->assertDirectoryDoesNotExist( $this->root( Private_Storage::DIRECTORY ) );
-	}
-
-	/**
-	 * The pre-6 directory is cleared too.
-	 *
-	 * A site that upgraded partway, or never upgraded, still has bytes under
-	 * the old name, and uninstall is the last chance to clear them.
-	 *
-	 * @return void
-	 */
-	public function test_it_clears_the_legacy_directory(): void {
-		$legacy  = $this->seed( Private_Storage::LEGACY_DIRECTORY, 'e5f6a7b8.png' );
-		$current = $this->seed( Private_Storage::DIRECTORY, 'c9d0e1f2.png' );
-
-		$deleted = Uninstaller::delete_private_files();
-
-		$this->assertSame( 2, $deleted );
-		$this->assertFileDoesNotExist( $legacy );
-		$this->assertFileDoesNotExist( $current );
 	}
 
 	/**

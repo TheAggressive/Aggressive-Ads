@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T02:37:20+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:54:53+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4330,6 +4330,15 @@ msgstr "Stripe est occupé ou indisponible. Réessayez dans quelques minutes."
 msgid "Stripe refused the request."
 msgstr "Stripe a refusé la demande."
 
+#. translators: %d: the stored database version.
+#: inc/class-plugin.php:293
+#, php-format
+msgid ""
+"Aggressive Ads is paused: this version cannot upgrade data from database "
+"version %d. Delete the plugin from the Plugins screen, which removes its "
+"data, and install it again."
+msgstr ""
+
 #: inc/Core/class-post-statuses.php:204
 #: inc/Portal/class-campaign-report-view-data.php:187
 #: templates/portal/partials/campaign-status.php:86
@@ -4543,32 +4552,28 @@ msgstr "Groupes d'emplacements"
 msgid "Placement group"
 msgstr "Groupe d'emplacements"
 
-#: inc/Install/class-assignment-health.php:57
-#: inc/Install/class-assignment-health.php:152
+#: inc/Install/class-assignment-health.php:55
+#: inc/Install/class-assignment-health.php:125
 msgid "Every creative has a delivery assignment"
 msgstr "Chaque création publicitaire a une affectation de diffusion"
 
-#: inc/Install/class-assignment-health.php:61
-msgid "Image eligibility upgrade"
-msgstr "Mise à niveau de la diffusion des images"
-
-#: inc/Install/class-assignment-health.php:65
+#: inc/Install/class-assignment-health.php:59
 msgid "Static HTML5 runtime"
 msgstr "Environnement HTML5 statique"
 
-#: inc/Install/class-assignment-health.php:70
+#: inc/Install/class-assignment-health.php:64
 msgid "Native video import"
 msgstr "Importation de vidéo native"
 
-#: inc/Install/class-assignment-health.php:86
+#: inc/Install/class-assignment-health.php:80
 msgid "Static HTML5 runtime is available"
 msgstr "L’environnement HTML5 statique est disponible"
 
-#: inc/Install/class-assignment-health.php:86
+#: inc/Install/class-assignment-health.php:80
 msgid "Static HTML5 runtime is unavailable"
 msgstr "L’environnement HTML5 statique est indisponible"
 
-#: inc/Install/class-assignment-health.php:88
+#: inc/Install/class-assignment-health.php:82
 msgid ""
 "Staff may upload the supported static HTML5 profile with a reviewed raster "
 "fallback. Script and external modes remain unavailable. This check does not "
@@ -4578,7 +4583,7 @@ msgstr ""
 "image de remplacement validée. Les scripts et les modes externes restent "
 "indisponibles. Ce contrôle ne vérifie pas chaque ressource publiée."
 
-#: inc/Install/class-assignment-health.php:89
+#: inc/Install/class-assignment-health.php:83
 msgid ""
 "Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, "
 "plus the completed image eligibility schema. Existing image delivery remains "
@@ -4589,15 +4594,15 @@ msgstr ""
 "images existantes reste disponible. Consultez le guide d’exploitation du "
 "plugin."
 
-#: inc/Install/class-assignment-health.php:104
+#: inc/Install/class-assignment-health.php:98
 msgid "Native video import is available"
 msgstr "L'importation de vidéo native est disponible"
 
-#: inc/Install/class-assignment-health.php:104
+#: inc/Install/class-assignment-health.php:98
 msgid "Native video import is unavailable"
 msgstr "Importation de vidéo native indisponible"
 
-#: inc/Install/class-assignment-health.php:105
+#: inc/Install/class-assignment-health.php:99
 msgid ""
 "Staff may import the bounded native VAST profile from local public media. "
 "External media and trackers remain unavailable. This check does not inspect "
@@ -4607,7 +4612,7 @@ msgstr ""
 "publics locaux. Les médias externes et les traceurs restent indisponibles. "
 "Cette vérification n'examine pas toutes les ressources publiées."
 
-#: inc/Install/class-assignment-health.php:106
+#: inc/Install/class-assignment-health.php:100
 #: inc/Workflow/class-video-handler.php:50
 msgid ""
 "Native video import is unavailable. Check the XML parser, WordPress media "
@@ -4616,38 +4621,11 @@ msgstr ""
 "L'import de vidéo native est indisponible. Vérifiez l'analyseur XML, les "
 "fichiers média WordPress et la mise à jour de la base de données."
 
-#: inc/Install/class-assignment-health.php:124
-msgid "Image eligibility upgrade is complete"
-msgstr "La mise à niveau de la diffusion des images est terminée"
-
-#: inc/Install/class-assignment-health.php:124
-msgid "Image eligibility upgrade needs attention"
-msgstr "La mise à niveau de la diffusion des images nécessite une intervention"
-
-#: inc/Install/class-assignment-health.php:126
-msgid ""
-"The image eligibility schema and bounded projection upgrade are complete. "
-"This check does not verify every media file."
-msgstr ""
-"Le schéma et la mise à jour par lots de la diffusion des images sont "
-"terminés. Ce contrôle ne vérifie pas chaque fichier multimédia."
-
-#: inc/Install/class-assignment-health.php:127
-msgid ""
-"Complete the database upgrade and check scheduled image projection work. "
-"Existing single-image ads retain their compatibility path; responsive "
-"uploads require the new schema. See the plugin runbook for recovery."
-msgstr ""
-"Terminez la mise à niveau de la base de données et vérifiez le traitement "
-"planifié des images. Les annonces existantes à image unique restent "
-"compatibles ; les téléversements adaptatifs nécessitent le nouveau schéma. "
-"Consultez le guide d’exploitation du plugin pour la récupération."
-
-#: inc/Install/class-assignment-health.php:142
+#: inc/Install/class-assignment-health.php:115
 msgid "The creative assignment table is missing"
 msgstr "Le tableau d'affectation des créations publicitaires est manquant"
 
-#: inc/Install/class-assignment-health.php:143
+#: inc/Install/class-assignment-health.php:116
 msgid ""
 "A database upgrade has not completed. Deactivating and reactivating the "
 "plugin runs it again."
@@ -4655,49 +4633,33 @@ msgstr ""
 "La mise à jour de la base de données n'est pas terminée. Désactiver puis "
 "réactiver l'extension la relance."
 
-#: inc/Install/class-assignment-health.php:153
-msgid "The delivery model upgrade has covered every creative on this site."
-msgstr ""
-"La mise à niveau du modèle de diffusion a couvert toutes les créations "
-"publicitaires de ce site."
+#: inc/Install/class-assignment-health.php:126
+#, fuzzy
+msgid "Every creative on this site can be delivered."
+msgstr "Chaque création publicitaire a une affectation de diffusion"
 
-#: inc/Install/class-assignment-health.php:162
-msgid "The delivery model upgrade is still running"
-msgstr "La mise à niveau du modèle de diffusion est toujours en cours"
-
-#. translators: %d: number of creatives not yet migrated.
-#: inc/Install/class-assignment-health.php:165
-#, php-format
-msgid ""
-"%d creatives are waiting. This runs in the background and nothing is "
-"affected while it does — advertising continues to serve normally."
-msgstr ""
-"%d créations publicitaires sont en attente. Cela s'exécute en arrière-plan "
-"et rien n'est affecté pendant ce temps — la publicité continue d'être "
-"diffusée normalement."
-
-#: inc/Install/class-assignment-health.php:173
+#: inc/Install/class-assignment-health.php:132
 msgid "Some creatives have no delivery assignment"
 msgstr ""
 "Certaines créations publicitaires n'ont aucune affectation de diffusion"
 
-#. translators: %d: number of creatives left behind.
-#: inc/Install/class-assignment-health.php:176
-#, php-format
+#. translators: %d: number of creatives without an assignment.
+#: inc/Install/class-assignment-health.php:135
+#, fuzzy, php-format
 msgid ""
-"%d creatives were skipped by the delivery model upgrade, which reports "
-"itself finished. Advertising still serves normally. A creative with no "
-"campaign or placement is expected here; anything else is worth reporting."
+"%d creatives have no delivery assignment. Advertising still serves normally. "
+"A creative with no campaign or placement is expected here; anything else is "
+"worth reporting."
 msgstr ""
 "%d créations publicitaires ont été ignorées par la mise à niveau du modèle "
 "de diffusion, qui indique qu'elle est terminée. La publicité est toujours "
 "diffusée normalement. Une création publicitaire sans campagne ni emplacement "
 "est attendue ici ; il est conseillé de signaler tout autre cas."
 
-#: inc/Install/class-assignment-health.php:195
+#: inc/Install/class-assignment-health.php:154
 #: inc/Install/class-billing-health.php:210
 #: inc/Install/class-conversion-health.php:285
-#: inc/Install/class-decision-health.php:98
+#: inc/Install/class-decision-health.php:88
 #: inc/Install/class-rewrite-health.php:281
 #: inc/Install/class-viewability-health.php:125
 msgid "Advertising"
@@ -5016,45 +4978,32 @@ msgstr[0] "%s rapport a utilisé des identifiants réservés à un autre annonce
 msgstr[1] ""
 "%s rapports ont utilisé des identifiants restreints à un autre annonceur"
 
-#: inc/Install/class-decision-health.php:49
+#: inc/Install/class-decision-health.php:47
 msgid "Advertising serving path"
 msgstr "Chemin de diffusion publicitaire"
 
-#: inc/Install/class-decision-health.php:65
+#: inc/Install/class-decision-health.php:63
 msgid "Native fill is serving from creative assignments"
 msgstr ""
 "Le remplissage natif est diffusé à partir des affectations de créations "
 "publicitaires"
 
-#: inc/Install/class-decision-health.php:66
-msgid ""
-"The assignment backfill has finished and the decision engine is the only "
-"serving path."
+#: inc/Install/class-decision-health.php:64
+#, fuzzy
+msgid "The decision engine is serving from creative assignments."
 msgstr ""
-"Le remplissage rétroactif des affectations est terminé et le moteur de "
-"décision est le seul chemin de diffusion."
+"Le remplissage natif est diffusé à partir des affectations de créations "
+"publicitaires"
 
-#: inc/Install/class-decision-health.php:73
-msgid "The assignment backfill is still running"
-msgstr "Le rétro-remplissage des affectations est toujours en cours"
-
-#: inc/Install/class-decision-health.php:74
-msgid ""
-"Paid slots stay empty until every creative has a delivery assignment. House "
-"ads still serve when configured."
-msgstr ""
-"Les emplacements payants restent vides jusqu'à ce que chaque création "
-"publicitaire ait une affectation de diffusion. Les publicités maison sont "
-"toujours diffusées lorsqu'elles sont configurées."
-
-#: inc/Install/class-decision-health.php:80
+#: inc/Install/class-decision-health.php:70
 msgid "The creative assignment table is not ready"
 msgstr "Le tableau d'affectation des créations publicitaires n'est pas prêt"
 
-#: inc/Install/class-decision-health.php:81
+#: inc/Install/class-decision-health.php:71
+#, fuzzy
 msgid ""
-"The assignment backfill reports finished but the serving table is missing. "
-"Deactivate and reactivate the plugin to repair the schema."
+"The serving table is missing. Deactivate and reactivate the plugin to repair "
+"the schema."
 msgstr ""
 "Les rapports de rétroplénage des affectations sont terminés, mais la table "
 "de diffusion est manquante. Désactivez puis réactivez l'extension pour "
@@ -7077,7 +7026,7 @@ msgid "The campaign changes could not be saved completely."
 msgstr ""
 "Les modifications de la campagne n'ont pas pu être entièrement enregistrées."
 
-#: inc/Repository/class-campaign-report-repository.php:283
+#: inc/Repository/class-campaign-report-repository.php:257
 msgid "Campaign summaries could not be loaded. Please try again."
 msgstr "Impossible de charger les résumés des campagnes. Veuillez réessayer."
 
@@ -7117,7 +7066,7 @@ msgstr "Ce nom d'organisation n'a pas pu être enregistré."
 msgid "A request for that email is already pending."
 msgstr "Une demande pour cet e-mail est déjà en attente."
 
-#: inc/Repository/class-org-access-repository.php:918
+#: inc/Repository/class-org-access-repository.php:790
 msgid "Organization access is temporarily unavailable. Please try again."
 msgstr ""
 "L’accès à l’organisation est temporairement indisponible. Veuillez réessayer."
@@ -7657,11 +7606,11 @@ msgstr ""
 "La clé de chiffrement de la création publicitaire n'a pas pu être lue ou "
 "créée."
 
-#: inc/Storage/class-private-storage.php:117
-#: inc/Storage/class-private-storage.php:217
-#: inc/Storage/class-private-storage.php:227
-#: inc/Storage/class-private-storage.php:240
-#: inc/Storage/class-private-storage.php:260
+#: inc/Storage/class-private-storage.php:98
+#: inc/Storage/class-private-storage.php:198
+#: inc/Storage/class-private-storage.php:208
+#: inc/Storage/class-private-storage.php:221
+#: inc/Storage/class-private-storage.php:241
 msgid "The upload could not be saved. Please try again."
 msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
 
@@ -8516,19 +8465,19 @@ msgstr ""
 msgid "That is more than is left to credit or refund on this invoice."
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:360
+#: inc/Workflow/class-decision-engine.php:357
 msgid "Load video"
 msgstr "Charger la vidéo"
 
-#: inc/Workflow/class-decision-engine.php:361
+#: inc/Workflow/class-decision-engine.php:358
 msgid "Visit advertiser"
 msgstr "Visiter l'annonceur"
 
-#: inc/Workflow/class-decision-engine.php:362
+#: inc/Workflow/class-decision-engine.php:359
 msgid "Loading video…"
 msgstr "Chargement de la vidéo…"
 
-#: inc/Workflow/class-decision-engine.php:363
+#: inc/Workflow/class-decision-engine.php:360
 msgid "Video unavailable. The advertisement poster is shown."
 msgstr "Vidéo indisponible. L'affiche publicitaire est affichée."
 
@@ -12101,6 +12050,68 @@ msgstr "Rotation"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "bannière"
+
+#~ msgid "Image eligibility upgrade"
+#~ msgstr "Mise à niveau de la diffusion des images"
+
+#~ msgid "Image eligibility upgrade is complete"
+#~ msgstr "La mise à niveau de la diffusion des images est terminée"
+
+#~ msgid "Image eligibility upgrade needs attention"
+#~ msgstr ""
+#~ "La mise à niveau de la diffusion des images nécessite une intervention"
+
+#~ msgid ""
+#~ "The image eligibility schema and bounded projection upgrade are complete. "
+#~ "This check does not verify every media file."
+#~ msgstr ""
+#~ "Le schéma et la mise à jour par lots de la diffusion des images sont "
+#~ "terminés. Ce contrôle ne vérifie pas chaque fichier multimédia."
+
+#~ msgid ""
+#~ "Complete the database upgrade and check scheduled image projection work. "
+#~ "Existing single-image ads retain their compatibility path; responsive "
+#~ "uploads require the new schema. See the plugin runbook for recovery."
+#~ msgstr ""
+#~ "Terminez la mise à niveau de la base de données et vérifiez le traitement "
+#~ "planifié des images. Les annonces existantes à image unique restent "
+#~ "compatibles ; les téléversements adaptatifs nécessitent le nouveau "
+#~ "schéma. Consultez le guide d’exploitation du plugin pour la récupération."
+
+#~ msgid "The delivery model upgrade has covered every creative on this site."
+#~ msgstr ""
+#~ "La mise à niveau du modèle de diffusion a couvert toutes les créations "
+#~ "publicitaires de ce site."
+
+#~ msgid "The delivery model upgrade is still running"
+#~ msgstr "La mise à niveau du modèle de diffusion est toujours en cours"
+
+#, php-format
+#~ msgid ""
+#~ "%d creatives are waiting. This runs in the background and nothing is "
+#~ "affected while it does — advertising continues to serve normally."
+#~ msgstr ""
+#~ "%d créations publicitaires sont en attente. Cela s'exécute en arrière-"
+#~ "plan et rien n'est affecté pendant ce temps — la publicité continue "
+#~ "d'être diffusée normalement."
+
+#~ msgid ""
+#~ "The assignment backfill has finished and the decision engine is the only "
+#~ "serving path."
+#~ msgstr ""
+#~ "Le remplissage rétroactif des affectations est terminé et le moteur de "
+#~ "décision est le seul chemin de diffusion."
+
+#~ msgid "The assignment backfill is still running"
+#~ msgstr "Le rétro-remplissage des affectations est toujours en cours"
+
+#~ msgid ""
+#~ "Paid slots stay empty until every creative has a delivery assignment. "
+#~ "House ads still serve when configured."
+#~ msgstr ""
+#~ "Les emplacements payants restent vides jusqu'à ce que chaque création "
+#~ "publicitaire ait une affectation de diffusion. Les publicités maison sont "
+#~ "toujours diffusées lorsqu'elles sont configurées."
 
 #, fuzzy
 #~ msgid "not set"

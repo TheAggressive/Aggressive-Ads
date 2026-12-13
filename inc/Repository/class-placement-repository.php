@@ -455,48 +455,6 @@ final class Placement_Repository {
 	}
 
 	/**
-	 * Gives every existing placement the behaviour it already had.
-	 *
-	 * **Without this, shipping the policy silently stops rotation everywhere.**
-	 * Refresh defaults to off, and the policy bounds the block — so a site whose
-	 * editors set `rotate` on a slot last month would upgrade and find it had
-	 * quietly become static. Nothing would error and nothing would log; the ads
-	 * would simply stop changing, which is not a symptom anybody reads as a
-	 * failed migration.
-	 *
-	 * So the default is a decision about placements created *afterwards*, and
-	 * existing ones are handed what the client already permitted them: the
-	 * one-second floor and the hundred-refresh hard stop from `view.js`.
-	 * Enabling the policy does not make anything rotate — a block still has to
-	 * ask — it only preserves the state where everything was permitted.
-	 *
-	 * Idempotent: a placement that already carries the flag is skipped, so an
-	 * interrupted run resumes by being run again, and a publisher who has since
-	 * tightened their own policy is never overwritten.
-	 *
-	 * @param int $legacy_seconds Interval the client already floored at.
-	 * @param int $legacy_max     Refresh cap the client already enforced.
-	 * @return int Placements given an explicit policy.
-	 */
-	public function backfill_refresh_policies( int $legacy_seconds, int $legacy_max ): int {
-		$granted = 0;
-
-		foreach ( $this->all_ids() as $placement_id ) {
-			$existing = get_post_meta( $placement_id, self::META_REFRESH_ENABLED, true );
-
-			if ( '' !== $existing && null !== $existing ) {
-				continue;
-			}
-
-			if ( $this->set_refresh_policy( $placement_id, true, $legacy_seconds, $legacy_max ) ) {
-				++$granted;
-			}
-		}
-
-		return $granted;
-	}
-
-	/**
 	 * House creative attachment, or 0.
 	 *
 	 * @param int $placement_id Placement post id.

@@ -1,32 +1,27 @@
 <?php
 /**
- * Schema 16: a delivery counts against the line item whose cap it spends.
+ * A delivery counts against the line item whose cap it spends.
  *
  * @package Aggressive\Ads
  */
 
 declare(strict_types=1);
 
-namespace Aggressive\Ads\Tests\Upgrade;
+namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
-use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
 use Aggressive\Ads\Security\Roles;
 use WP_UnitTestCase;
 
 /**
- * Counting deliveries per campaign was correct only while a campaign had
- * exactly one line item, which was true and is not a property to depend on: a
- * second would have spent its sibling's impressions against its own cap and
- * stopped delivering early, with nothing reporting why.
+ * Deliveries are counted per line item and creative, never per campaign.
  *
- * The migration has to do two things `dbDelta` will not. It must attribute the
- * rows already stored — safe precisely because of the one-line-item assumption
- * that made the old counting work — and it must drop the superseded unique,
- * which otherwise refuses the second row this whole change exists to allow.
+ * Counting per campaign would let a second line item spend its sibling's
+ * impressions against its own cap and stop delivering early, with nothing
+ * reporting why.
  */
 final class RollupLineItemAttributionTest extends WP_UnitTestCase {
 
@@ -62,7 +57,7 @@ final class RollupLineItemAttributionTest extends WP_UnitTestCase {
 	/**
 	 * Two line items on one slot and day each keep their own counter.
 	 *
-	 * The behaviour the whole change exists for, and the one the pre-v16 unique
+	 * The behaviour the whole change exists for, and the one a per-campaign unique
 	 * made impossible: `(placement, campaign, day)` accepted one row, so the
 	 * second line item's impressions landed on the first.
 	 */
@@ -111,121 +106,6 @@ final class RollupLineItemAttributionTest extends WP_UnitTestCase {
 
 		$this->assertSame( 3, $totals[555]['lifetime'] ?? 0 );
 		$this->assertSame( 2, $totals[555]['today'] ?? 0 );
-	}
-
-	/**
-	 * The migration attributes rows stored before the column existed.
-	 *
-	 * Written with `line_item_id = 0`, the state an upgraded install is in, then
-	 * attributed to the campaign's default line item — correct because a
-	 * campaign had exactly one, which is the same assumption that made counting
-	 * by campaign work in the first place.
-	 */
-	public function test_the_migration_attributes_existing_rows(): void {
-		global $wpdb;
-
-		$campaign_id = (int) self::factory()->post->create( array( 'post_type' => 'aggr_campaign' ) );
-		$default     = Plugin::instance()->container()->get( Line_Item_Repository::class )
-			->ensure_default( $campaign_id );
-
-		$this->assertIsArray( $default, 'The fixture produced no default line item.' );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Recreating the pre-v16 row shape.
-		$wpdb->insert(
-			$this->rollups->table_name(),
-			array(
-				'day_utc'      => '2026-02-01',
-				'placement_id' => 12,
-				'campaign_id'  => $campaign_id,
-				'line_item_id' => 0,
-				'impressions'  => 9,
-				'clicks'       => 2,
-			)
-		);
-
-		$this->rollups->migrate_line_item_attribution();
-
-		$totals = $this->rollups->delivery_totals_for_line_items( array( (int) $default['id'] ), '2026-02-01' );
-
-		$this->assertSame(
-			9,
-			$totals[ (int) $default['id'] ]['lifetime'] ?? 0,
-			'Existing counters were not attributed, so every cap would restart from zero.'
-		);
-	}
-
-	/**
-	 * The superseded unique is gone, not merely superseded.
-	 *
-	 * `dbDelta` adds an index and never drops one, so without this the pre-v16
-	 * `slot_day` unique stays and keeps refusing the second line item's row.
-	 */
-	public function test_the_pre_v16_unique_is_dropped(): void {
-		global $wpdb;
-
-		$table = $this->rollups->table_name();
-
-		/*
-		 * Put the old unique back first. A fresh table is built from the
-		 * current DDL and never had `slot_day`, so asserting its absence
-		 * without this passes on a table the migration never had to repair —
-		 * a sabotage run removing the drop entirely left it green.
-		 */
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-v16 shape in a test.
-		$wpdb->query( "ALTER TABLE {$table} ADD UNIQUE KEY slot_day (placement_id,campaign_id,day_utc)" );
-
-		$this->assertContains( 'slot_day', $this->index_names(), 'The fixture did not recreate the pre-v16 unique.' );
-
-		$this->rollups->migrate_line_item_attribution();
-
-		$names = $this->index_names();
-
-		$this->assertContains( 'slot_creative_day', $names, 'The new unique key was never created.' );
-		$this->assertNotContains(
-			'slot_day',
-			$names,
-			'The pre-v16 unique survived, so a second line item still cannot hold its own row.'
-		);
-	}
-
-	/**
-	 * **The pre-v30 unique is dropped too, or every variant collapses into one.**
-	 *
-	 * `slot_line_day` enforces one row per line item per day. Left in place
-	 * beside the creative column it does not error — it silently merges every
-	 * creative of a line item back into a single row, so two variants share one
-	 * set of counters and a comparison screen reports them as identical while
-	 * no query looks wrong.
-	 *
-	 * Recreated first for the same reason the case above recreates `slot_day`:
-	 * a fresh table is built from the current DDL and never had it, so
-	 * asserting its absence without this would pass over a migration that does
-	 * nothing.
-	 *
-	 * @return void
-	 */
-	public function test_the_pre_v30_line_item_unique_is_dropped(): void {
-		global $wpdb;
-
-		$table = $this->rollups->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-v30 shape in a test.
-		$wpdb->query( "ALTER TABLE {$table} DROP INDEX slot_creative_day" );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-v30 shape in a test.
-		$wpdb->query( "ALTER TABLE {$table} ADD UNIQUE KEY slot_line_day (placement_id,campaign_id,line_item_id,day_utc)" );
-
-		$this->assertContains( 'slot_line_day', $this->index_names(), 'The fixture did not recreate the pre-v30 unique.' );
-
-		$this->rollups->install_table();
-
-		$names = $this->index_names();
-
-		$this->assertNotContains(
-			'slot_line_day',
-			$names,
-			'The pre-v30 unique survived, so two creatives of one line item still share a row.'
-		);
-		$this->assertContains( 'slot_creative_day', $names );
 	}
 
 	/**

@@ -13,7 +13,6 @@ use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Campaign_Rules;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -418,8 +417,8 @@ final class CampaignValidatorTest extends WP_UnitTestCase {
 		 * Without this ordering the test passes with the filter deleted.
 		 */
 		Plugin::instance()->container()
-			->get( Creative_Assignment_Migrator::class )
-			->migrate_one( $stale );
+			->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )
+			->assign( $stale );
 
 		update_post_meta( $stale, Creative_Repository::META_REPLACED_BY, $replacement );
 

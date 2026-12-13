@@ -24,19 +24,10 @@ use Aggressive\Ads\Repository\Creative_Attachment_Repository;
  * campaign and the creative. That denormalization is only correct while
  * something refreshes it.
  *
- * Nothing did. `Assignment_Rules::status_for_campaign()` existed and was
- * correct, and its only production caller was `Creative_Assignment_Migrator` —
- * the one-time P2 backfill. So an assignment's status was set once, during that
- * migration, and then frozen: every campaign that went live afterwards kept
- * assignments at `draft`, matched no candidate, and served nothing. The same
- * held for `attachment_id`, which promotion writes onto the creative and
- * nothing copied onto the row delivery reads.
- *
- * Every delivery test passed throughout, because each one wrote
- * `'status' => Assignment_Rules::LIVE` into its own fixture — arranging by hand
- * the state production never produced. That is the shape `CLAUDE.md` records
- * for frequency capping: a correct read half, no write half, and a green suite
- * over both.
+ * This is that something: each campaign transition re-projects its rows'
+ * status and `attachment_id`. A delivery test must reach a live assignment
+ * through a transition, never by writing `Assignment_Rules::LIVE` into its
+ * own fixture, or it passes over a write half that does not exist.
  */
 final class Assignment_Projection implements Service {
 

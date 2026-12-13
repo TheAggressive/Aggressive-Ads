@@ -373,62 +373,6 @@ final class Org_Repository {
 	}
 
 	/**
-	 * Register identities for organizations created before schema version 2.
-	 *
-	 * @return void
-	 */
-	public function backfill_identities(): void {
-		$page = 1;
-
-		do {
-			$ids = get_posts(
-				array(
-					'post_type'              => Post_Types::ORGANIZATION,
-					'post_status'            => 'any',
-					'posts_per_page'         => 100,
-					'paged'                  => $page,
-					'fields'                 => 'ids',
-					'orderby'                => 'ID',
-					'order'                  => 'ASC',
-					'no_found_rows'          => true,
-					'update_post_term_cache' => false,
-					'update_post_meta_cache' => false,
-				)
-			);
-
-			foreach ( $ids as $org_id ) {
-				// The stored title, decoded — never `get_the_title()`. Comparing
-				// against display text found a difference in every name with an
-				// ampersand or a quote, and wrote the encoded form back for good.
-				$title        = Post_Title::plain( $this->raw_name( (int) $org_id ) );
-				$display_name = self::display_name( $title );
-				$canonical    = self::canonical_name( $display_name );
-
-				if ( '' === $canonical ) {
-					continue;
-				}
-
-				if ( $display_name !== $title ) {
-					wp_update_post(
-						wp_slash(
-							array(
-								'ID'         => (int) $org_id,
-								'post_title' => $display_name,
-							)
-						)
-					);
-				}
-
-				update_post_meta( (int) $org_id, self::META_CANONICAL_NAME, $canonical );
-				$this->access->register_identity( (int) $org_id, $canonical );
-			}
-
-			$count = count( $ids );
-			++$page;
-		} while ( 100 === $count );
-	}
-
-	/**
 	 * Whether a user owns an organization.
 	 *
 	 * @param int $org_id  Organization id.

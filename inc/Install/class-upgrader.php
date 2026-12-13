@@ -101,6 +101,11 @@ final class Upgrader {
 	 * @return bool
 	 */
 	public function needs_work(): bool {
+		// Nothing here can bring it forward; Plugin tells the administrator.
+		if ( Installer::predates_baseline() ) {
+			return false;
+		}
+
 		if ( Installer::stored_db_version() < Schema::DB_VERSION ) {
 			return true;
 		}

@@ -1,8 +1,10 @@
 <?php
 /**
- * Cross-process artifact upgrade acceptance. Seed runs on the published 1.5.0
- * plugin; verify runs on the candidate, so the fixture cannot install new DDL.
- * Called only in the disposable artifact environment by bin/ci/artifact.sh.
+ * Cross-process artifact acceptance. Seed runs on the published 1.5.0 plugin,
+ * whose schema predates the candidate's baseline; `paused` runs on the
+ * candidate over that data and `fresh` after the plugin was deleted and
+ * installed again. Called only in the disposable artifact environment by
+ * bin/ci/artifact.sh.
  *
  * @package Aggressive\Ads
  */
@@ -38,7 +40,7 @@ function aggr_upgrade_require( bool $condition, string $message ): void {
 
 aggr_upgrade_require( 'local' === wp_get_environment_type() && '1' === get_option( 'aggr_upgrade_acceptance_disposable' ), 'Upgrade acceptance requires its explicitly marked disposable site.' );
 $phase = $args[0] ?? '';
-aggr_upgrade_require( in_array( $phase, array( 'seed', 'verify', 'modern-seed', 'modern-verify' ), true ), 'Unknown upgrade acceptance phase.' );
+aggr_upgrade_require( in_array( $phase, array( 'seed', 'paused', 'fresh' ), true ), 'Unknown upgrade acceptance phase.' );
 $container = Plugin::instance()->container();
 $campaigns = $container->get( Campaign_Repository::class );
 $creatives = $container->get( Creative_Repository::class );
@@ -187,79 +189,27 @@ if ( 'seed' === $phase ) {
 	return;
 }
 
-$fixture = get_option( 'aggr_upgrade_acceptance_fixture' );
-aggr_upgrade_require( is_array( $fixture ), 'Stable fixture is missing.' );
-$ids = $fixture['ids'];
-if ( 'verify' === $phase ) {
-	aggr_upgrade_require( null === ( new Aggressive\Ads\Repository\Report_Subscription_Repository() )->for_member( $ids['org'], $ids['owner'] ), 'Upgrade silently subscribed an advertiser to reports.' );
-}
-
-aggr_upgrade_require( Schema::DB_VERSION === Installer::stored_db_version(), 'Candidate migrations did not finish.' );
-foreach ( $fixture['meta'] as $id => $meta ) {
-	$current = get_post_meta( (int) $id );
-	foreach ( $meta as $key => $values ) {
-		aggr_upgrade_require( isset( $current[ $key ] ) && $values === $current[ $key ], 'Upgrade changed existing object metadata.' );
+if ( 'paused' === $phase ) {
+	$fixture = get_option( 'aggr_upgrade_acceptance_fixture' );
+	aggr_upgrade_require( is_array( $fixture ), 'Stable fixture is missing.' );
+	aggr_upgrade_require( 17 === Installer::stored_db_version() && Installer::predates_baseline(), 'The candidate migrated or stamped data older than its baseline.' );
+	aggr_upgrade_require( false !== has_action( 'admin_notices', array( Plugin::instance(), 'show_reinstall_notice' ) ), 'The candidate did not tell the administrator to reinstall.' );
+	aggr_upgrade_require( false === has_action( Aggressive\Ads\Workflow\Campaign_Clock::HOOK ), 'The candidate started its services over old data.' );
+	foreach ( $fixture['meta'] as $id => $meta ) {
+		$current = get_post_meta( (int) $id );
+		foreach ( $meta as $key => $values ) {
+			aggr_upgrade_require( isset( $current[ $key ] ) && $values === $current[ $key ], 'The paused candidate changed existing metadata.' );
+		}
 	}
+	echo "The candidate paused over 1.5.0 data without changing it.\n";
+	return;
 }
-aggr_upgrade_require( 'aggr_live' === $campaigns->status( $ids['campaign'] ), 'Upgrade changed the active campaign status.' );
-aggr_upgrade_require( hash_equals( $fixture['attachment_hash'], hash_file( 'sha256', get_attached_file( $ids['attachment'] ) ) ), 'Approved artwork changed.' );
-$stored = $creatives->storage_details( $ids['pending'] );
-aggr_upgrade_require( is_array( $stored ), 'Pending private artwork metadata was lost.' );
-$private = $container->get( Aggressive\Ads\Storage\Private_Storage::class )->read( $stored['path'], 2097152 );
-aggr_upgrade_require( is_string( $private ) && hash_equals( $stored['sha256'], hash( 'sha256', $private ) ), 'Pending private artwork was lost or changed.' );
-wp_set_current_user( $ids['owner'] );
-aggr_upgrade_require( current_user_can( 'edit_aggr_campaign', $ids['campaign'] ) && ! current_user_can( 'aggr_publish' ), 'Upgrade changed advertiser authority.' );
-wp_set_current_user( $ids['triage'] );
-aggr_upgrade_require( current_user_can( 'aggr_review_campaigns' ) && ! current_user_can( 'aggr_publish' ), 'Upgrade merged review and publication authority.' );
-wp_set_current_user( get_user_by( 'login', 'admin' )->ID );
-aggr_upgrade_require( current_user_can( 'aggr_publish' ) && current_user_can( 'aggr_review_campaigns' ), 'Upgrade lost separate staff capabilities.' );
+
+aggr_upgrade_require( Schema::DB_VERSION === Installer::stored_db_version() && ! Installer::predates_baseline(), 'A clean install did not stamp the current schema.' );
+aggr_upgrade_require( Roles::VERSION === Installer::stored_roles_version(), 'A clean install did not apply the role matrix.' );
 global $wpdb;
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cross-version assertion reads the authoritative persisted counter rather than installing or repairing it.
-$total = $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(impressions) FROM %i WHERE campaign_id=%d AND day_utc=%s', $container->get( Rollup_Repository::class )->table_name(), $ids['campaign'], '2026-08-28' ) );
-aggr_upgrade_require( '3' === $total, 'Upgrade reset historical measurement.' );
-$fills    = $container->get( Aggressive\Ads\Workflow\Fill_Service::class );
-$fill     = $fills->for_slug( 'upgrade-banner' );
-$token    = $container->get( Aggressive\Ads\Workflow\Fill_Token::class )->parse( (string) ( $fill['creative']['token'] ?? '' ) );
-$selected = $token['creative_id'] ?? 0;
-aggr_upgrade_require( $ids['creative'] === $selected && $fills->accepts( $token ), 'The upgraded live campaign did not fill with its approved creative.' );
-$batch    = $fills->for_slots( array( 'upgrade-banner' ) );
-$token    = $container->get( Aggressive\Ads\Workflow\Fill_Token::class )->parse( (string) ( $batch['upgrade-banner']['creative']['token'] ?? '' ) );
-$selected = $token['creative_id'] ?? 0;
-aggr_upgrade_require( $ids['creative'] === $selected && $fills->accepts( $token ), 'The upgraded live campaign did not fill through the page batch.' );
-echo "Stable-to-candidate identities, artwork, private revisions, counters, authority and native fill preserved.\n";
-
-
-if ( 'modern-seed' === $phase ) {
-	$subscriptions = new Aggressive\Ads\Repository\Report_Subscription_Repository();
-	aggr_upgrade_require( $subscriptions->save( $ids['org'], $ids['owner'], 'weekly', 'UTC', time() + WEEK_IN_SECONDS ), 'Candidate report preference was not saved.' );
-	$booking = $container->get( Aggressive\Ads\Workflow\Booking_Service::class )->book(
-		array(
-			'placement'   => $ids['placement'],
-			'opportunity' => 'page',
-			'from'        => gmdate( 'Y-m-d', time() + DAY_IN_SECONDS ),
-			'to'          => gmdate( 'Y-m-d', time() + WEEK_IN_SECONDS ),
-			'campaign'    => $ids['campaign'],
-			'org'         => $ids['org'],
-			'quantity'    => 100,
-		),
-		'Disposable acceptance fixture with no supply history.'
-	);
-	aggr_upgrade_require( is_array( $booking ), 'Candidate reservation was not saved.' );
-	$reservations = $container->get( Aggressive\Ads\Repository\Reservation_Repository::class );
-	update_option(
-		'aggr_upgrade_acceptance_modern',
-		array(
-			'subscription' => $subscriptions->for_member( $ids['org'], $ids['owner'] ),
-			'reservation'  => $reservations->find( $booking['id'] ),
-		),
-		false
-	);
-	echo "Candidate report preference and staff reservation created for reinstall acceptance.\n";
-} elseif ( 'modern-verify' === $phase ) {
-	$modern = get_option( 'aggr_upgrade_acceptance_modern' );
-	aggr_upgrade_require( is_array( $modern ), 'Candidate reinstall fixture is missing.' );
-	$subscription = ( new Aggressive\Ads\Repository\Report_Subscription_Repository() )->for_member( $ids['org'], $ids['owner'] );
-	aggr_upgrade_require( $modern['subscription'] === $subscription, 'Reinstall changed report preferences.' );
-	aggr_upgrade_require( $modern['reservation'] === $container->get( Aggressive\Ads\Repository\Reservation_Repository::class )->find( (int) $modern['reservation']['id'] ), 'Reinstall changed inventory reservations.' );
-	echo "Candidate reinstall preserved report preferences and reservations.\n";
-}
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the rebuilt counter table directly.
+aggr_upgrade_require( '0' === $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $container->get( Rollup_Repository::class )->table_name() ) ), 'Deleting the plugin left its measurement behind.' );
+wp_set_current_user( get_user_by( 'login', 'admin' )->ID );
+aggr_upgrade_require( current_user_can( 'aggr_publish' ) && current_user_can( 'aggr_review_campaigns' ), 'A clean install did not grant staff capabilities.' );
+echo "Deleting and installing the candidate again left a clean, current site.\n";

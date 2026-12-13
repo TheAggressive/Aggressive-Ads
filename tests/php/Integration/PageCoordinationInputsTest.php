@@ -14,7 +14,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Settings_Schema;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -79,7 +78,6 @@ final class PageCoordinationInputsTest extends WP_UnitTestCase {
 		$installer->install_line_items();
 
 		Plugin::instance()->container()->get( Creative_Assignment_Repository::class )->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		foreach ( $this->slugs as $slug ) {
 			$placement_id = (int) self::factory()->post->create(
@@ -107,7 +105,6 @@ final class PageCoordinationInputsTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		delete_option( Settings::OPTION );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
 		remove_all_filters( 'wp_get_attachment_image_src' );
 
 		parent::tear_down();

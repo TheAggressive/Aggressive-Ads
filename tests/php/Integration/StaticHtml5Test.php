@@ -289,9 +289,7 @@ final class StaticHtml5Test extends WP_UnitTestCase {
 		update_post_meta( $this->campaign_id, \Aggressive\Ads\Repository\Campaign_Repository::META_START_TS, time() - 60 );
 		update_post_meta( $this->campaign_id, \Aggressive\Ads\Repository\Campaign_Repository::META_END_TS, time() + DAY_IN_SECONDS );
 		$this->assertIsInt( Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Creative_Approval::class )->approve( $id ) );
-		$migrator = Plugin::instance()->container()->get( \Aggressive\Ads\Install\Creative_Assignment_Migrator::class );
-		$migrator->run_batch();
-		$this->assertTrue( $migrator->is_complete() );
+		$this->assertIsArray( Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )->assign( $id ) );
 		$records         = new Image_Resource_Repository();
 		$receipt         = $records->publication( $id );
 		$this->published = array_merge( $this->published, array_column( $receipt['resources'], 'attachment_id' ), array( $receipt['html5']['attachment_id'] ) );

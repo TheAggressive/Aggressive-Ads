@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -45,7 +44,6 @@ final class DeliveryScaleTest extends WP_UnitTestCase {
 		$container   = Plugin::instance()->container();
 		$assignments = $container->get( Creative_Assignment_Repository::class );
 		$assignments->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		$this->seed_live_ads( $placement_id, self::ACTIVE_ADS );
 

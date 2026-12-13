@@ -43,8 +43,7 @@ launch.
 
 `aggr_org_access_unavailable` means the durable organization lookup key could
 not be read or initialized. Restore Options API/database availability and retry;
-identity/invitation writes do not proceed and the migration marker does not
-advance on a reindex failure. If the stored key is malformed, restore its known
+identity/invitation writes do not proceed. If the stored key is malformed, restore its known
 value from backup before retrying. Do not delete the registry, reset the key or
 rotate auth salts as a workaround: existing lookup keys must remain reproducible.
 
@@ -90,7 +89,14 @@ not get installed — rebuild it rather than deploying it and hoping.
 Install the ZIP, then activate **once**.
 
 Activation is doing four things that must all happen: migrate schema, install
-tables and roles, seed options, and **hard-flush rewrite rules**. Activating is
+tables and roles, seed options, and **hard-flush rewrite rules**.
+
+**Coming from 1.5.0 or earlier?** That data predates the schema baseline (44)
+and cannot be upgraded. The new version pauses itself and says so on every admin
+screen, changing nothing. Delete the plugin from the Plugins screen, which drops
+its tables and settings (and campaigns, creatives and organizations if
+`aggr_delete_data_on_uninstall` is set), then install the new ZIP. Export
+anything you need first. Activating is
 therefore the reliable path; copying files over an existing installation is not.
 
 ```bash
@@ -166,10 +172,6 @@ Recurring hooks include `aggr_reconcile_campaigns`, `aggr_notify_ending_soon`,
 `aggr_forecast_inventory`, and `aggr_send_scheduled_reports`.
 `aggr_verify_private_storage` is retired.
 
-`aggr_migrate_line_items` and `aggr_migrate_creative_assignments` appear while
-their respective backfills remain unfinished. Their absence after completion
-is expected — see steps 5a and 5b.
-
 If `DISABLE_WP_CRON` is set — and on any site with real traffic it should be —
 confirm the system cron actually runs:
 
@@ -215,10 +217,7 @@ Summary scan limits produce Not measured totals with a disclosure; they do not
 truncate a number and claim it is complete. See the
 [campaign summary contract](campaign-report-summaries.md).
 
-Schema 33 adds personal report preferences, all initially Off. A refused table
-creation leaves the migration pending and records `plugin.upgrade_failed`;
-restore database schema permissions and the next upgrade check retries it.
-Test opt-in and
+Personal report preferences are all initially Off. Test opt-in and
 transport on a disposable account with mail interception first. In Account,
 verify the next run, last queued time, and last result. Queued means transport
 acceptance, not inbox receipt. Missing cron displays an unavailable-scheduling
@@ -244,86 +243,7 @@ See [scheduled report delivery](scheduled-advertiser-reports.md) for scope.
 
 ---
 
-## 5a. Let the line-item backfill finish (upgrades only)
-
-Skip this on a fresh install: there is nothing to migrate, and both markers are
-set by the installer.
-
-Upgrading gives every existing campaign a line item — the delivery strategy that
-sits beneath it — and then makes a second pass working out which line-item names
-were chosen by a person and which were inherited from the campaign title. Both
-run in batches on cron so neither holds a request open.
-
-**Nothing waits for this.** Serving, editing, reporting and review all read
-campaigns, and a campaign with no line item yet behaves exactly as it did
-before. That is the migration's central promise, and it is asserted rather than
-assumed. So this step is a check, not a gate: you can complete the rest of the
-rollout while it runs.
-
-```bash
-wp option get aggr_line_item_migration_done
-wp option get aggr_line_item_name_done
-```
-
-Both returning `1` means it is finished. While it is running, watch it move:
-
-```bash
-wp option get aggr_line_item_migration_cursor   # rises toward your highest campaign id
-wp cron event list --fields=hook,next_run_relative | grep aggr_migrate_line_items
-```
-
-**If the cursor is not moving and no event is scheduled**, cron is not running —
-go back to step 5. The next admin request repairs the schedule by itself once
-cron works again, so there is nothing to re-run by hand.
-
-**Do not delete the four options to "start over."** Clearing the cursors makes
-the backfill re-walk everything from zero, and on a large catalogue that costs
-hours for no benefit.
-
-It will not corrupt anything, and it is worth knowing why, because the reason is
-what makes an interrupted migration safe to resume at all. Creating a line item
-for a campaign that already has one is a no-op the unique
-`(campaign_id, default_key)` key enforces. The name pass only ever *clears* the
-derived flag on a row whose name has diverged from its campaign title — it never
-sets the flag and never writes a name — so a line item a publisher renamed stays
-renamed however many times the pass visits it.
-
----
-
-## 5b. Let the creative-model backfill finish (upgrades only)
-
-Also skippable on a fresh install, and for the same reason.
-
-Database versions 14 and 15 give every creative two rows beside it: an **asset**,
-which is its identity across revisions, and an **assignment**, which is its
-weight, window and status on one placement. Version 14 creates the tables;
-version 15 walks the existing catalogue in cron batches.
-
-Under P3, native fill is assignment-driven. While the backfill runs, placements
-with unbackfilled creatives serve house creative when configured or empty fill
-until the backfill completes. The portal and review screens heal any campaign
-the walk has not reached the moment somebody opens it.
-
-```bash
-wp option get aggr_creative_assignment_done
-wp option get aggr_creative_assignment_cursor
-wp cron event list --fields=hook,next_run_relative | grep aggr_migrate_creative_assignments
-```
-
-`aggr_creative_assignment_done` returning `1` means finished. The cursor is
-**deleted** on completion rather than left at the last id, so an absent cursor
-beside a set marker is the finished state, not a lost one.
-
-Tools → Site Health gives the same answer without a shell. **"Every creative has
-a delivery assignment"** and **"Native ad serving path is active"** confirm the
-backfill state and serving readiness.
-
-If the cursor is not moving and no event is scheduled, cron is not running — go
-back to step 5.
-
----
-
-## 5c. Reading per-creative counters after an upgrade (upgrades only)
+## 5a. Reading per-creative counters on older data
 
 Delivery counters carry the creative that served them from v30 onward. Rows
 written before the upgrade keep `creative_id = 0` and are **not** backfilled.
@@ -574,10 +494,10 @@ in Stripe closes its order and leaves the campaign held: approve it again to
 bill it anew, or release it.
 
 **Webhook events after an upgrade.** Each release that handles a new kind of
-Stripe event lists it under *Settings → Billing → Stripe*. Schema 43 adds
+Stripe event lists it under *Settings → Billing → Stripe*; add it to the
+endpoint in Stripe → Developers → Webhooks. Credits and refunds need
 `credit_note.created`, `credit_note.updated`, `credit_note.voided` and
-`charge.refund.updated`: add them to the endpoint in Stripe → Developers →
-Webhooks. Until then, credits and refunds made from the plugin are still
+`charge.refund.updated`. Until they are added, credits and refunds made from the plugin are still
 recorded (the action reads them back from Stripe), and a refund still
 settling is picked up by the daily check; ones made in Stripe's dashboard wait
 for that check only if they are still settling.
@@ -675,19 +595,9 @@ sweep. Orders, terms, holds and releases are kept, and turning billing on again
 holds any campaign that has not gone live. The audit log has
 `billing.switched_off`. Saving the rest of *Settings* never changes billing.
 
-**Upgrading to schema 39.** A billing flag left on by the old "Billing UI"
-switch is turned off (`billing.stale_switch_cleared`). Turn billing on
-deliberately afterwards if it is wanted.
-
 ## Rollback
 
-Responsive image sets require database version 35 and their complete reviewed
-publication receipt. Site Health reports image-schema/projection progress; a
-completed migration is not a file-integrity audit. Check the per-site
-`aggr_image_projection_error` and cursor when work stalls. A failed row/read
-does not advance progress. After correcting the cause, initialization repairs
-the missing `aggr_migrate_image_projection` event; run that due event through the
-site's normal WordPress cron runner. Do not mark the migration complete manually.
+Responsive image sets require their complete reviewed publication receipt.
 
 On image publication failure, retry the existing review action. The private
 source remains available and files created by the failed attempt are compensated.
@@ -757,56 +667,15 @@ options. It deletes campaigns, creatives and organizations only if
 and the audit trail is not recoverable from a page cache.
 
 To return to a previous version, deactivate, install the older ZIP, and
-reactivate. Note that **schema migrations are forward-only**: an older build
-against a newer database is not a supported configuration, so restore the
-database from backup if the version you are returning to predates a migration.
+reactivate. **Schema migrations are forward-only**: an older build against a
+newer database is not a supported configuration, so restore the database from a
+backup taken before the upgrade if the older build predates a migration. A
+build from before the baseline (1.5.0 or earlier) cannot run on this data at
+all.
 
-The line-item work is one such migration — database version 13. A build older
-than it does not read `aggr_line_items` at all, so the table and its four
-progress options simply sit unused; nothing breaks and nothing is lost. Coming
-forward again resumes where the cursors left off rather than restarting, which
-is the one reason not to clear them while a rollback is in progress.
-
-The creative model is the other, database versions 14 and 15. A build older than
-14 does not read `aggr_creative_assets` or `aggr_creative_assignments` at all, so
-they sit unused the same way. This is the least eventful of the three rollbacks,
-because nothing on the serving path has been cut over to them yet.
-
-### Rolling back across the version-marker fix
-
-**Expect the backfill to run again. It costs time, not data**, and there is
-nothing the newer build can do about it, which is why it is written down rather
-than fixed.
-
-Reactivating an older ZIP runs *that build's* installer, and installers before
-this fix stamped their own database version unconditionally — a version the
-schema on disk has already passed, since dbDelta drops nothing and the newer
-tables are still sitting there. Coming forward, every migration between the two
-versions re-runs. They are idempotent, so nothing is corrupted; but a backfill
-that had finished deleted its cursor when it completed, so starting it again
-walks the whole catalogue from zero. On a large catalogue that is hours of cron.
-
-You do not need to know which builds are affected. Read the marker before and
-after reactivating the older ZIP:
-
-```bash
-wp option get aggr_db_version
-```
-
-**If the number dropped, the older build has the old behaviour** and the
-backfill will re-walk when you come forward. If it held, it does not. Builds
-carrying the fix never lower it, so a rollback between two of them re-runs no
-migration at all.
-
-Either way, use 5b to watch the backfill rather than assuming it has wedged — a
-cursor climbing from zero on a site that was already migrated is this, not a
-fault.
-
-### Rolling back below schema 39 with billing on
-
-A release before schema 39 has no payment hold, so a campaign waiting for
-payment goes live on its dates. Turn billing off before rolling back, so the
-audit log records that the waiting campaigns were let go.
+With billing on, turn it off before rolling back to a build without billing:
+such a build has no payment hold, so waiting campaigns go live on their dates,
+and turning billing off first records that in the audit log.
 
 ### If the portal 404s after a deploy
 

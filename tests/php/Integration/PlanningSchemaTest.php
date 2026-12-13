@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Install\Planning_Schema;
 use Aggressive\Ads\Install\Schema;
 use Aggressive\Ads\Plugin;
@@ -173,32 +172,6 @@ final class PlanningSchemaTest extends WP_UnitTestCase {
 			array_column( $rows, 'Column_name' ),
 			'A narrower key would refuse legitimate forecasts; a wider one would let a version repeat.'
 		);
-	}
-
-	/**
-	 * The orphaned pending-edit provenance is cleared from an upgraded site.
-	 *
-	 * Two meta keys recorded who proposed a change and when, duplicating what
-	 * the audit row for the same event already held, and nothing read either.
-	 * Deleting the code without deleting the rows would leave the next reader
-	 * a table full of evidence that a feature exists.
-	 */
-	public function test_the_orphaned_pending_edit_meta_is_removed(): void {
-		$campaign = (int) self::factory()->post->create();
-
-		update_post_meta( $campaign, '_aggr_pending_edits_at', time() );
-		update_post_meta( $campaign, '_aggr_pending_edits_by', 7 );
-
-		$this->assertNotSame( '', (string) get_post_meta( $campaign, '_aggr_pending_edits_at', true ) );
-
-		$steps = Migration_Map::steps( Plugin::instance()->container() );
-
-		$this->assertArrayHasKey( 29, $steps, 'Without a registered step the rows stay on every installed site.' );
-
-		$steps[29]();
-
-		$this->assertSame( '', (string) get_post_meta( $campaign, '_aggr_pending_edits_at', true ) );
-		$this->assertSame( '', (string) get_post_meta( $campaign, '_aggr_pending_edits_by', true ) );
 	}
 
 	/**

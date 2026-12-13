@@ -28,8 +28,6 @@ use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Install\Assignment_Health;
 use Aggressive\Ads\Install\Decision_Health;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
-use Aggressive\Ads\Install\Line_Item_Migrator;
 use Aggressive\Ads\Install\Rewrite_Flusher;
 use Aggressive\Ads\Install\Rewrite_Health;
 use Aggressive\Ads\Install\Site_Lifecycle;
@@ -276,6 +274,30 @@ final class Plugin {
 	}
 
 	/**
+	 * Tells an administrator that this site's data is too old to upgrade.
+	 *
+	 * Public because it is an `add_action` callback.
+	 *
+	 * @return void
+	 */
+	public function show_reinstall_notice(): void {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html(
+				sprintf(
+					/* translators: %d: the stored database version. */
+					__( 'Aggressive Ads is paused: this version cannot upgrade data from database version %d. Delete the plugin from the Plugins screen, which removes its data, and install it again.', 'aggressive-ads' ),
+					Installer::stored_db_version()
+				)
+			)
+		);
+	}
+
+	/**
 	 * Initializes every registered service, in the order listed here.
 	 *
 	 * Public because it is an `add_action` callback, not because anything else
@@ -289,6 +311,14 @@ final class Plugin {
 		}
 
 		$this->services_initialized = true;
+
+		// Data older than this build can read stays untouched, and so does
+		// every service that would read it, until the plugin is reinstalled.
+		if ( Installer::predates_baseline() ) {
+			add_action( 'admin_notices', array( $this, 'show_reinstall_notice' ) );
+
+			return;
+		}
 
 		foreach ( $this->service_init_order() as $id ) {
 			$service = $this->container->get( $id );
@@ -342,9 +372,6 @@ final class Plugin {
 			Campaign_State_Machine::class,
 			Line_Item_Lifecycle::class,
 			Assignment_Projection::class,
-			Line_Item_Migrator::class,
-			Creative_Assignment_Migrator::class,
-			\Aggressive\Ads\Install\Image_Projection_Migrator::class,
 			Assignment_Health::class,
 			Decision_Health::class,
 			\Aggressive\Ads\Install\Conversion_Health::class,

@@ -18,7 +18,6 @@ use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Domain\Stripe_Signature;
 use Aggressive\Ads\Install\Billing_Schema;
 use Aggressive\Ads\Install\Installer;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -254,7 +253,7 @@ final class CreditNotesTest extends WP_UnitTestCase {
 		$this->assertSame( array(), Plugin::instance()->container()->get( Ledger_Repository::class )->unbalanced(), 'A ledger transaction does not balance.' );
 	}
 
-	public function test_the_table_and_the_invoice_total_have_their_definition_and_a_migration(): void {
+	public function test_the_table_and_the_invoice_total_have_their_definition(): void {
 		global $wpdb;
 
 		$table = Plugin::instance()->container()->get( Money_Movement_Repository::class )->table_name();
@@ -273,21 +272,6 @@ final class CreditNotesTest extends WP_UnitTestCase {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration schema assertion.
 		$this->assertContains( 'total_minor', $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', Plugin::instance()->container()->get( Invoice_Repository::class )->table_name() ) ) );
-		$this->assertArrayHasKey( 43, Migration_Map::steps( Plugin::instance()->container() ) );
-	}
-
-	public function test_migration_43_gives_earlier_invoices_their_total(): void {
-		global $wpdb;
-
-		$sold  = $this->invoiced();
-		$table = Plugin::instance()->container()->get( Invoice_Repository::class )->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Puts the row back as schema 42 left it.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET total_minor = 0 WHERE id = %d', $table, $sold['id'] ) );
-
-		Migration_Map::steps( Plugin::instance()->container() )[43]();
-
-		$this->assertSame( 45000, Plugin::instance()->container()->get( Invoice_Repository::class )->find( $sold['id'] )['total_minor'] );
 	}
 
 	public function test_a_partial_refund_is_posted_when_stripe_has_made_it(): void {

@@ -45,14 +45,6 @@ use Aggressive\Ads\Repository\Decision_Rollup_Repository;
 final class Decision_Metrics implements Service {
 
 	/**
-	 * The option this class used to write.
-	 *
-	 * Kept as a name so migration 23 can delete it, and so a site that rolls
-	 * back does not leave an orphan nobody recognises. Nothing reads it.
-	 */
-	public const LEGACY_OPTION_EXCLUSIONS = 'aggr_decision_exclusion_counts';
-
-	/**
 	 * Counts for this request, keyed by placement then outcome.
 	 *
 	 * @var array<int, array<string, int>>

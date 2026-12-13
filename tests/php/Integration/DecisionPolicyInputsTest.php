@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -71,8 +70,6 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 		$container = Plugin::instance()->container();
 		$container->get( Creative_Assignment_Repository::class )->install_table();
 
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
-
 		$this->placement_id = (int) self::factory()->post->create(
 			array(
 				'post_type'   => Post_Types::PLACEMENT,
@@ -84,12 +81,6 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 		update_post_meta( $this->placement_id, Placement_Repository::META_SIZE, '728x90' );
 
 		$this->seed();
-	}
-
-	public function tear_down(): void {
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-
-		parent::tear_down();
 	}
 
 	/** A live campaign, one line item, one live assignment on the placement. */

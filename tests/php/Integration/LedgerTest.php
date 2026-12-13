@@ -13,7 +13,6 @@ use Aggressive\Ads\Domain\Ledger_Account;
 use Aggressive\Ads\Domain\Ledger_Postings;
 use Aggressive\Ads\Domain\Ledger_Transaction;
 use Aggressive\Ads\Install\Ledger_Schema;
-use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Install\Schema;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -97,7 +96,7 @@ final class LedgerTest extends WP_UnitTestCase {
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 	}
 
-	public function test_the_tables_match_their_definition_and_have_a_migration(): void {
+	public function test_the_tables_match_their_definition(): void {
 		foreach (
 			array(
 				array( $this->rows->transactions_table(), Ledger_Schema::transactions_columns(), Ledger_Schema::transactions_index_names() ),
@@ -111,7 +110,6 @@ final class LedgerTest extends WP_UnitTestCase {
 		}
 
 		$this->assertGreaterThanOrEqual( 37, Schema::DB_VERSION );
-		$this->assertArrayHasKey( 37, Migration_Map::steps( Plugin::instance()->container() ) );
 	}
 
 	public function test_an_invoice_and_its_payment_leave_nothing_owed(): void {

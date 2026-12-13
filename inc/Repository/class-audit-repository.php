@@ -91,62 +91,6 @@ final class Audit_Repository {
 	}
 
 	/**
-	 * Rebuilds the object index so it covers the organization predicate.
-	 *
-	 * The for_object() read filters on object_type, object_id *and* org_id,
-	 * then orders by id. With org_id outside the index the optimizer chose an index_merge
-	 * intersection of `object` and `org` and sorted the result: measured on a
-	 * million rows with fifty thousand on one campaign, that examined 9,645
-	 * rows and filesorted them to return fifty, at about 27ms. With org_id
-	 * inside the index it is a backward index scan that stops at fifty, about
-	 * 0.7ms — and no query hint, because the optimizer picks it unaided.
-	 *
-	 * dbDelta will not change the columns of an index that already exists, so
-	 * the old one is dropped first and dbDelta recreates it from the DDL. The
-	 * name is unchanged, so Schema::audit_index_names() still describes it.
-	 *
-	 * @return void
-	 */
-	public function migrate_object_index(): void {
-		global $wpdb;
-
-		if ( ! $this->table_exists() ) {
-			$this->install_table();
-
-			return;
-		}
-
-		$table = $this->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Schema introspection on this plugin's own table.
-		$rows = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A );
-
-		if ( ! is_array( $rows ) ) {
-			return;
-		}
-
-		$columns = array();
-
-		foreach ( $rows as $row ) {
-			if ( isset( $row['Key_name'], $row['Column_name'] ) && 'object' === $row['Key_name'] ) {
-				$columns[] = (string) $row['Column_name'];
-			}
-		}
-
-		// Already widened, or absent entirely — dbDelta handles the absent case.
-		if ( array() === $columns || in_array( 'org_id', $columns, true ) ) {
-			$this->install_table();
-
-			return;
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping the pre-9 index so dbDelta can recreate it with org_id.
-		$wpdb->query( "ALTER TABLE {$table} DROP INDEX object" );
-
-		$this->install_table();
-	}
-
-	/**
 	 * Reports whether the audit table exists.
 	 *
 	 * @return bool
@@ -224,42 +168,6 @@ final class Audit_Repository {
 		}
 
 		return (int) $wpdb->insert_id;
-	}
-
-	/**
-	 * When each object first moved into a state, from the transition log.
-	 *
-	 * Only as far back as retention has kept; an object with no row left is
-	 * missing from the result. Rows written before `created_at_ts` existed
-	 * carry 0 there, so an object that entered the state only in such rows is
-	 * returned with 0: it did enter it, at a time the log cannot say.
-	 *
-	 * @param string          $object_type Object type, for example campaign.
-	 * @param array<int, int> $object_ids  Objects; at most 500 per call.
-	 * @param string          $to_state    The state entered.
-	 * @return array<int, int> Unix seconds by object id; 0 when the time is unknown.
-	 */
-	public function first_entered( string $object_type, array $object_ids, string $to_state ): array {
-		global $wpdb;
-
-		$ids = array_slice( array_values( array_filter( array_map( 'intval', $object_ids ), static fn ( int $id ): bool => $id > 0 ) ), 0, 500 );
-
-		if ( array() === $ids ) {
-			return array();
-		}
-
-		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
-		$sql          = "SELECT object_id, COALESCE(MIN(NULLIF(created_at_ts, 0)), 0) AS first_ts FROM %i WHERE object_type = %s AND object_id IN ({$placeholders}) AND to_state = %s GROUP BY object_id";
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- A one-off migration read served by the object index; the id placeholders are generated and every value is bound.
-		$rows  = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( $this->table_name(), $object_type ), $ids, array( $to_state ) ) ), ARRAY_A );
-		$found = array();
-
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$found[ (int) $row['object_id'] ] = (int) $row['first_ts'];
-		}
-
-		return $found;
 	}
 
 	/**

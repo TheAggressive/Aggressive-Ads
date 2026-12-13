@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T02:37:20+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:54:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -3820,6 +3820,12 @@ msgstr ""
 msgid "Stripe refused the request."
 msgstr ""
 
+#. translators: %d: the stored database version.
+#: inc/class-plugin.php:293
+#, php-format
+msgid "Aggressive Ads is paused: this version cannot upgrade data from database version %d. Delete the plugin from the Plugins screen, which removes its data, and install it again."
+msgstr ""
+
 #: inc/Core/class-post-statuses.php:204
 #: inc/Portal/class-campaign-report-view-data.php:187
 #: templates/portal/partials/campaign-status.php:86
@@ -4020,108 +4026,78 @@ msgstr ""
 msgid "Placement group"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:57
-#: inc/Install/class-assignment-health.php:152
+#: inc/Install/class-assignment-health.php:55
+#: inc/Install/class-assignment-health.php:125
 msgid "Every creative has a delivery assignment"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:61
-msgid "Image eligibility upgrade"
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:65
+#: inc/Install/class-assignment-health.php:59
 msgid "Static HTML5 runtime"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:70
+#: inc/Install/class-assignment-health.php:64
 msgid "Native video import"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:86
+#: inc/Install/class-assignment-health.php:80
 msgid "Static HTML5 runtime is available"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:86
+#: inc/Install/class-assignment-health.php:80
 msgid "Static HTML5 runtime is unavailable"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:88
+#: inc/Install/class-assignment-health.php:82
 msgid "Staff may upload the supported static HTML5 profile with a reviewed raster fallback. Script and external modes remain unavailable. This check does not verify every published resource."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:89
+#: inc/Install/class-assignment-health.php:83
 msgid "Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, plus the completed image eligibility schema. Existing image delivery remains available. See the plugin runbook."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:104
+#: inc/Install/class-assignment-health.php:98
 msgid "Native video import is available"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:104
+#: inc/Install/class-assignment-health.php:98
 msgid "Native video import is unavailable"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:105
+#: inc/Install/class-assignment-health.php:99
 msgid "Staff may import the bounded native VAST profile from local public media. External media and trackers remain unavailable. This check does not inspect every published resource."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:106
+#: inc/Install/class-assignment-health.php:100
 #: inc/Workflow/class-video-handler.php:50
 msgid "Native video import is unavailable. Check the XML parser, WordPress media files and database upgrade."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:124
-msgid "Image eligibility upgrade is complete"
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:124
-msgid "Image eligibility upgrade needs attention"
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:126
-msgid "The image eligibility schema and bounded projection upgrade are complete. This check does not verify every media file."
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:127
-msgid "Complete the database upgrade and check scheduled image projection work. Existing single-image ads retain their compatibility path; responsive uploads require the new schema. See the plugin runbook for recovery."
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:142
+#: inc/Install/class-assignment-health.php:115
 msgid "The creative assignment table is missing"
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:143
+#: inc/Install/class-assignment-health.php:116
 msgid "A database upgrade has not completed. Deactivating and reactivating the plugin runs it again."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:153
-msgid "The delivery model upgrade has covered every creative on this site."
+#: inc/Install/class-assignment-health.php:126
+msgid "Every creative on this site can be delivered."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:162
-msgid "The delivery model upgrade is still running"
-msgstr ""
-
-#. translators: %d: number of creatives not yet migrated.
-#: inc/Install/class-assignment-health.php:165
-#, php-format
-msgid "%d creatives are waiting. This runs in the background and nothing is affected while it does — advertising continues to serve normally."
-msgstr ""
-
-#: inc/Install/class-assignment-health.php:173
+#: inc/Install/class-assignment-health.php:132
 msgid "Some creatives have no delivery assignment"
 msgstr ""
 
-#. translators: %d: number of creatives left behind.
-#: inc/Install/class-assignment-health.php:176
+#. translators: %d: number of creatives without an assignment.
+#: inc/Install/class-assignment-health.php:135
 #, php-format
-msgid "%d creatives were skipped by the delivery model upgrade, which reports itself finished. Advertising still serves normally. A creative with no campaign or placement is expected here; anything else is worth reporting."
+msgid "%d creatives have no delivery assignment. Advertising still serves normally. A creative with no campaign or placement is expected here; anything else is worth reporting."
 msgstr ""
 
-#: inc/Install/class-assignment-health.php:195
+#: inc/Install/class-assignment-health.php:154
 #: inc/Install/class-billing-health.php:210
 #: inc/Install/class-conversion-health.php:285
-#: inc/Install/class-decision-health.php:98
+#: inc/Install/class-decision-health.php:88
 #: inc/Install/class-rewrite-health.php:281
 #: inc/Install/class-viewability-health.php:125
 msgid "Advertising"
@@ -4344,32 +4320,24 @@ msgid_plural "%s reports used a credential scoped to another advertiser"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Install/class-decision-health.php:49
+#: inc/Install/class-decision-health.php:47
 msgid "Advertising serving path"
 msgstr ""
 
-#: inc/Install/class-decision-health.php:65
+#: inc/Install/class-decision-health.php:63
 msgid "Native fill is serving from creative assignments"
 msgstr ""
 
-#: inc/Install/class-decision-health.php:66
-msgid "The assignment backfill has finished and the decision engine is the only serving path."
+#: inc/Install/class-decision-health.php:64
+msgid "The decision engine is serving from creative assignments."
 msgstr ""
 
-#: inc/Install/class-decision-health.php:73
-msgid "The assignment backfill is still running"
-msgstr ""
-
-#: inc/Install/class-decision-health.php:74
-msgid "Paid slots stay empty until every creative has a delivery assignment. House ads still serve when configured."
-msgstr ""
-
-#: inc/Install/class-decision-health.php:80
+#: inc/Install/class-decision-health.php:70
 msgid "The creative assignment table is not ready"
 msgstr ""
 
-#: inc/Install/class-decision-health.php:81
-msgid "The assignment backfill reports finished but the serving table is missing. Deactivate and reactivate the plugin to repair the schema."
+#: inc/Install/class-decision-health.php:71
+msgid "The serving table is missing. Deactivate and reactivate the plugin to repair the schema."
 msgstr ""
 
 #: inc/Install/class-rewrite-health.php:76
@@ -6045,7 +6013,7 @@ msgstr ""
 msgid "The campaign changes could not be saved completely."
 msgstr ""
 
-#: inc/Repository/class-campaign-report-repository.php:283
+#: inc/Repository/class-campaign-report-repository.php:257
 msgid "Campaign summaries could not be loaded. Please try again."
 msgstr ""
 
@@ -6078,7 +6046,7 @@ msgstr ""
 msgid "A request for that email is already pending."
 msgstr ""
 
-#: inc/Repository/class-org-access-repository.php:918
+#: inc/Repository/class-org-access-repository.php:790
 msgid "Organization access is temporarily unavailable. Please try again."
 msgstr ""
 
@@ -6507,11 +6475,11 @@ msgstr ""
 msgid "The creative encryption key could not be read or created."
 msgstr ""
 
-#: inc/Storage/class-private-storage.php:117
-#: inc/Storage/class-private-storage.php:217
-#: inc/Storage/class-private-storage.php:227
-#: inc/Storage/class-private-storage.php:240
-#: inc/Storage/class-private-storage.php:260
+#: inc/Storage/class-private-storage.php:98
+#: inc/Storage/class-private-storage.php:198
+#: inc/Storage/class-private-storage.php:208
+#: inc/Storage/class-private-storage.php:221
+#: inc/Storage/class-private-storage.php:241
 msgid "The upload could not be saved. Please try again."
 msgstr ""
 
@@ -7192,19 +7160,19 @@ msgstr ""
 msgid "That is more than is left to credit or refund on this invoice."
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:360
+#: inc/Workflow/class-decision-engine.php:357
 msgid "Load video"
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:361
+#: inc/Workflow/class-decision-engine.php:358
 msgid "Visit advertiser"
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:362
+#: inc/Workflow/class-decision-engine.php:359
 msgid "Loading video…"
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:363
+#: inc/Workflow/class-decision-engine.php:360
 msgid "Video unavailable. The advertisement poster is shown."
 msgstr ""
 

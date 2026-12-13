@@ -14,7 +14,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Settings_Schema;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -73,7 +72,6 @@ final class FillSelectionTest extends WP_UnitTestCase {
 		update_post_meta( $this->placement_id, Placement_Repository::META_SIZE, '728x90' );
 
 		Plugin::instance()->container()->get( Creative_Assignment_Repository::class )->install_table();
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 		do_action( 'rest_api_init', rest_get_server() );
 	}

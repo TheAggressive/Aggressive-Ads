@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -48,9 +47,9 @@ final class CreativeCleanupTest extends WP_UnitTestCase {
 	/**
 	 * Backfill, for arranging migrated fixtures.
 	 *
-	 * @var Creative_Assignment_Migrator
+	 * @var \Aggressive\Ads\Workflow\Assigned_Creatives
 	 */
-	private Creative_Assignment_Migrator $migrator;
+	private \Aggressive\Ads\Workflow\Assigned_Creatives $assigned;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -59,7 +58,7 @@ final class CreativeCleanupTest extends WP_UnitTestCase {
 
 		$this->assignments = $container->get( Creative_Assignment_Repository::class );
 		$this->revisions   = $container->get( Creative_Revision_Repository::class );
-		$this->migrator    = $container->get( Creative_Assignment_Migrator::class );
+		$this->assigned    = $container->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class );
 
 		$this->assignments->install_table();
 		$container->get( Line_Item_Repository::class )->install_table();
@@ -105,7 +104,7 @@ final class CreativeCleanupTest extends WP_UnitTestCase {
 		update_post_meta( $creative, Creative_Repository::META_SHA256, str_repeat( 'f', 64 ) );
 		update_post_meta( $creative, Creative_Repository::META_CLICK_URL, 'https://example.com/a' );
 
-		$this->migrator->migrate_one( $creative );
+		$this->assigned->assign( $creative );
 
 		return compact( 'campaign', 'creative', 'placement', 'attachment' );
 	}
@@ -224,26 +223,5 @@ final class CreativeCleanupTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $rows );
 		$this->assertSame( Assignment_Rules::CANCELLED, (string) $rows[0]['status'] );
-	}
-
-	/**
-	 * A destructive uninstall leaves no P2 cron event scheduled.
-	 *
-	 * Asserted against the uninstaller's source rather than by running it: it
-	 * drops every plugin table, and DDL is not rolled back by the suite's
-	 * transaction — the mistake `UninstallOptionsTest` records. What matters is
-	 * that the uninstaller *names* the hook; one it never unschedules keeps
-	 * firing on a site where the plugin is gone.
-	 */
-	public function test_the_uninstaller_unschedules_every_migration_hook(): void {
-		$source = (string) file_get_contents( AGGR_PLUGIN_DIR . 'inc/Install/class-uninstaller.php' );
-
-		foreach ( array( 'Line_Item_Migrator::unschedule()', 'Creative_Assignment_Migrator::unschedule()' ) as $call ) {
-			$this->assertStringContainsString(
-				$call,
-				$source,
-				"Destructive uninstall never calls {$call}, so its cron event outlives the plugin."
-			);
-		}
 	}
 }

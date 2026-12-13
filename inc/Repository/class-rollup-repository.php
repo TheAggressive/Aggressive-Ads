@@ -66,7 +66,6 @@ final class Rollup_Repository {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( Schema::rollups_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
-		$this->drop_legacy_slot_day_index();
 		$this->report_buckets()->install_table();
 	}
 
@@ -116,52 +115,6 @@ final class Rollup_Repository {
 	}
 
 	/**
-	 * Fills `org_id` on rows written before the column existed.
-	 *
-	 * One statement, idempotent on `org_id = 0`: an interrupted run resumes by
-	 * being run again, and a site with nothing unattributed does no work. That
-	 * is why this needs no cursor, no batch size and no resume state — the
-	 * predicate *is* the cursor.
-	 *
-	 * **Filled in place rather than rebuilt**, because this table is the pacing
-	 * and frequency counter as well as the reporting source. Emptying it to let
-	 * the reconciler regenerate history would reset every live cap, and a
-	 * campaign whose counter restarts overdelivers for the rest of the day.
-	 *
-	 * It writes *today's* organization onto older rows, which is not a
-	 * reconstruction of history: nothing ever recorded who owned a campaign
-	 * last month. It is the same answer the read-time join returned, written
-	 * down once so it stops changing.
-	 *
-	 * House rows (`campaign_id = 0`) are skipped and keep `org_id = 0`. They
-	 * are never attributed to an organization, and an `INNER JOIN` would drop
-	 * them anyway — stating it in the predicate makes that intent rather than
-	 * an accident of the join.
-	 *
-	 * @return int Rows attributed.
-	 */
-	public function backfill_org_ids(): int {
-		global $wpdb;
-
-		$table = $this->table_name();
-		$meta  = $wpdb->postmeta;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time attribution across this plugin's projection and core postmeta; the only interpolations are table names and the meta key is prepared.
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$table} r
-				INNER JOIN {$meta} m ON m.post_id = r.campaign_id AND m.meta_key = %s
-				SET r.org_id = CAST(m.meta_value AS UNSIGNED)
-				WHERE r.org_id = 0 AND r.campaign_id > 0",
-				Campaign_Repository::META_ORG_ID
-			)
-		);
-		// phpcs:enable
-
-		return is_int( $updated ) ? $updated : 0;
-	}
-
-	/**
 	 * Drops the rollups table. Uninstall only.
 	 */
 	public function drop_table(): void {
@@ -171,112 +124,6 @@ final class Rollup_Repository {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping this plugin's own table on uninstall.
 		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
-	}
-
-	/**
-	 * Adds the line-item column and re-keys the table.
-	 *
-	 * `dbDelta` adds the column and the new unique key, and drops neither the
-	 * old `slot_day` unique nor its meaning: left in place it would refuse a
-	 * second line item's row for the same slot and day, which is exactly the
-	 * case this migration exists to allow. The same shape as the v5 token index.
-	 *
-	 * Existing rows are attributed to the campaign's default line item, which is
-	 * correct because until now a campaign had exactly one — that assumption is
-	 * what made counting by campaign work, and it is what makes the backfill
-	 * safe.
-	 *
-	 * @return void
-	 */
-	public function migrate_line_item_attribution(): void {
-		global $wpdb;
-
-		// Creates the column and drops the pre-v16 unique.
-		$this->install_table();
-
-		if ( ! $this->table_exists() ) {
-			return;
-		}
-
-		$table      = $this->table_name();
-		$line_items = $wpdb->prefix . Schema::LINE_ITEMS_TABLE;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Both table names are prefix+constant; there is no caller input in this statement.
-		$wpdb->query(
-			"UPDATE {$table} r
-			JOIN {$line_items} l ON l.campaign_id = r.campaign_id AND l.default_key = 1
-			SET r.line_item_id = l.id
-			WHERE r.line_item_id = 0"
-		);
-		// phpcs:enable
-	}
-
-	/**
-	 * `dbDelta` adds `slot_line_day` but will not drop the pre-v16 `slot_day`.
-	 *
-	 * Left in place it refuses a second line item's row for the same slot and
-	 * day — exactly the case the new key exists to allow. Dropped here rather
-	 * than only in the migration so a repair install heals it too, matching how
-	 * the events table handles its own superseded unique.
-	 *
-	 * @return void
-	 */
-	private function drop_legacy_slot_day_index(): void {
-		global $wpdb;
-
-		$table = $this->table_name();
-
-		/*
-		 * **Not guarded on `table_exists()`.** That helper asks
-		 * `SHOW TABLES LIKE`, which cannot see a temporary table — and every
-		 * table in the WordPress suite is temporary, because `WP_UnitTestCase`
-		 * rewrites `CREATE TABLE` into its `TEMPORARY` form. A guard written
-		 * that way returns early exactly where the drop is being verified, so
-		 * the migration looks correct while the superseded index survives.
-		 *
-		 * That is not hypothetical: it happened to the decision rollups table,
-		 * whose drop is reachable only after a mid-suite reinstall. This one
-		 * works today because nothing reinstalls its table first, which is an
-		 * ordering accident rather than a property.
-		 *
-		 * Asking the index list answers both questions at once: a table that is
-		 * not there has no indexes, so nothing is dropped and nothing errors.
-		 */
-		$suppressed = $wpdb->suppress_errors( true );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Schema introspection on this plugin's table.
-		$rows = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A );
-
-		$wpdb->suppress_errors( $suppressed );
-
-		$names = is_array( $rows ) ? array_values( array_unique( array_column( $rows, 'Key_name' ) ) ) : array();
-
-		if ( array() === $names ) {
-			return;
-		}
-
-		if ( in_array( 'slot_day', $names, true ) ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping the pre-v16 unique so a second line item can hold its own row.
-			$wpdb->query( "ALTER TABLE {$table} DROP INDEX slot_day" );
-		}
-
-		/*
-		 * And its successor, for the same reason one version later.
-		 *
-		 * `slot_line_day` enforces one row per line item per day, which is
-		 * exactly what a creative dimension must stop doing. Left in place it
-		 * does not error — it silently collapses every variant of a line item
-		 * back into a single row, so a comparison screen would show two
-		 * creatives sharing one set of counters and no query would look wrong.
-		 *
-		 * A test asserting this key is gone has to recreate it first: a fresh
-		 * table never had it, and the assertion would otherwise pass over a
-		 * migration that does nothing.
-		 */
-		if ( in_array( 'slot_line_day', $names, true ) ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Dropping the pre-v30 unique so one line item's variants hold their own rows.
-			$wpdb->query( "ALTER TABLE {$table} DROP INDEX slot_line_day" );
-		}
 	}
 
 	/**

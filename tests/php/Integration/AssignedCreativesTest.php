@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Install\Assignment_Health;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -48,13 +47,6 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 	 */
 	private Creative_Assignment_Repository $assignments;
 
-	/**
-	 * Backfill, used to arrange migrated fixtures.
-	 *
-	 * @var Creative_Assignment_Migrator
-	 */
-	private Creative_Assignment_Migrator $migrator;
-
 	public function set_up(): void {
 		parent::set_up();
 
@@ -62,20 +54,8 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 
 		$this->assigned    = $container->get( Assigned_Creatives::class );
 		$this->assignments = $container->get( Creative_Assignment_Repository::class );
-		$this->migrator    = $container->get( Creative_Assignment_Migrator::class );
 
 		$this->assignments->install_table();
-
-		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-	}
-
-	public function tear_down(): void {
-		delete_option( Creative_Assignment_Migrator::OPTION_CURSOR );
-		delete_option( Creative_Assignment_Migrator::OPTION_DONE );
-		wp_clear_scheduled_hook( Creative_Assignment_Migrator::HOOK );
-
-		parent::tear_down();
 	}
 
 	/**
@@ -127,7 +107,7 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 	public function test_a_migrated_campaign_reads_its_revision_from_the_assignment(): void {
 		$made = $this->campaign_with_creative();
 
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$this->assertSame(
 			array( $made['creative'] ),
@@ -201,8 +181,8 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 		$mine   = $this->campaign_with_creative();
 		$theirs = $this->campaign_with_creative();
 
-		$this->migrator->migrate_one( $mine['creative'] );
-		$this->migrator->migrate_one( $theirs['creative'] );
+		$this->assigned->assign( $mine['creative'] );
+		$this->assigned->assign( $theirs['creative'] );
 
 		$this->assertSame( array( $mine['creative'] ), $this->assigned->revision_ids( $mine['campaign'] ) );
 		$this->assertSame( array( $theirs['creative'] ), $this->assigned->revision_ids( $theirs['campaign'] ) );
@@ -229,7 +209,7 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 	public function test_reading_a_migrated_campaign_attempts_no_writes(): void {
 		$made = $this->campaign_with_creative();
 
-		$this->migrator->migrate_one( $made['creative'] );
+		$this->assigned->assign( $made['creative'] );
 
 		$table  = $this->assignments->table_name();
 		$writes = 0;
@@ -256,28 +236,9 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 
 	// --- Site Health ---
 
-	/** The health check counts a creative with no assignment. */
-	public function test_site_health_reports_an_unmigrated_creative(): void {
+	/** A creative without an assignment is worth looking at. */
+	public function test_site_health_reports_a_creative_without_an_assignment(): void {
 		$this->campaign_with_creative();
-
-		$health = Plugin::instance()->container()->get( Assignment_Health::class );
-		$result = $health->run_test();
-
-		$this->assertSame( 'recommended', $result['status'] );
-		$this->assertStringContainsString( 'still running', $result['label'] );
-	}
-
-	/**
-	 * A finished backfill with a leftover reads differently from an unfinished one.
-	 *
-	 * The distinction is the whole value of the check. A site mid-backfill is
-	 * working as designed and must not be told it has a problem; a backfill
-	 * that reports itself finished and left rows behind is worth looking at.
-	 */
-	public function test_site_health_distinguishes_running_from_stalled(): void {
-		$this->campaign_with_creative();
-
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1, false );
 
 		$health = Plugin::instance()->container()->get( Assignment_Health::class );
 		$result = $health->run_test();
@@ -286,12 +247,11 @@ final class AssignedCreativesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'no delivery assignment', $result['label'] );
 	}
 
-	/** A fully migrated site reports good. */
-	public function test_site_health_reports_good_when_everything_is_migrated(): void {
+	/** A site whose creatives are all assigned reports good. */
+	public function test_site_health_reports_good_when_every_creative_is_assigned(): void {
 		$made = $this->campaign_with_creative();
 
-		$this->migrator->migrate_one( $made['creative'] );
-		update_option( Creative_Assignment_Migrator::OPTION_DONE, 1, false );
+		$this->assigned->assign( $made['creative'] );
 
 		$health = Plugin::instance()->container()->get( Assignment_Health::class );
 

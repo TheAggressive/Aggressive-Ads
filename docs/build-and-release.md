@@ -517,18 +517,16 @@ master publishing request.
 
 The artifact runner pins the checksum-verified v1.5.0 ZIP (schema 17), installs
 it in its isolated Compose project and runs `tests/php/Fixtures/release-upgrade.php`
-to create representative data through the release's real writers. It then
-installs the candidate ZIP and checks identity, old metadata, public/private
-artwork, pending revisions, historical counters, advertiser/staff authority and
-single/batch native fill. It adds opt-in report preferences and a staff inventory
-reservation with current writers, reinstalls the candidate and checks those
-records survive. These features did not exist in v1.5.0; the two steps must not
-be presented as historical v1.5.0 data.
+to create representative data through the release's real writers. Schema 17
+predates the candidate's baseline (44), so after installing the candidate ZIP
+the `paused` phase checks the upgrade was refused: the stored version is
+unchanged, no service started, the reinstall notice is registered and the old
+metadata is untouched. The runner then deletes the plugin, installs the
+candidate again and the `fresh` phase checks a clean, current install. See the
+[migration contract](data-schema.md#migrations).
 
-Update the pinned baseline version/checksum and its fixture contract deliberately
-after a stable release.
-The older schema-13 compatibility suite remains separate from this actual
-published-artifact upgrade. Production rollback still follows the backup and
+Update the pinned release, its checksum and the fixture deliberately when the
+baseline moves past a published release. Production rollback still follows the backup and
 restore procedure in the [runbook](runbook.md), including its uninstall warning.
 
 Current candidate evidence and remaining deployment requirements are recorded in

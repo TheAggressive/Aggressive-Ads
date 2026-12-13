@@ -250,9 +250,7 @@ final class NativeVideoTest extends WP_UnitTestCase {
 		update_post_meta( $this->campaign_id, \Aggressive\Ads\Repository\Campaign_Repository::META_END_TS, time() + DAY_IN_SECONDS );
 		$this->assertIsInt( Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Creative_Approval::class )->approve( $id ) );
 		$this->publish( $id );
-		$migrator = Plugin::instance()->container()->get( \Aggressive\Ads\Install\Creative_Assignment_Migrator::class );
-		$migrator->run_batch();
-		$this->assertTrue( $migrator->is_complete() );
+		$this->assertIsArray( Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )->assign( $id ) );
 		$assignments = new \Aggressive\Ads\Repository\Creative_Assignment_Repository();
 		$row         = $assignments->for_campaign( $this->campaign_id )[0];
 		$this->assertSame( 3, (int) $row['image_version'] );

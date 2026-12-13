@@ -178,7 +178,7 @@ down.
 
 ## What runs on a schedule
 
-Eight recurring events, plus two that run only while an upgrade is finishing. If
+Eight recurring events. If
 none of them are firing, the symptom is that campaigns stop changing status by
 themselves — which looks like a bug in approval, not a cron problem.
 
@@ -192,8 +192,6 @@ themselves — which looks like a bug in approval, not a cron problem.
 | `aggr_purge_audit_log` | daily | Deletes audit rows older than the audit retention setting; does nothing while it is set to keep everything |
 | `aggr_forecast_inventory` | daily | Writes forecast snapshots, matures closed windows, expires holds whose window has passed and purges snapshots older than the delivery log retention |
 | `aggr_send_scheduled_reports` | every five minutes | Sends advertiser reports that have come due |
-| `aggr_migrate_line_items` | one-off, re-queued a minute after each batch | The P1 backfill. Not recurring: each batch schedules the next, and the last one schedules nothing, so a settled site does not carry it |
-| `aggr_migrate_creative_assignments` | one-off, same shape | The P2 backfill: an asset and an assignment row for every existing creative. Nothing serving reads them yet, so an unfinished walk cannot blank a slot |
 
 WordPress cron is request-driven. On a low-traffic site these fire late; on a
 site with `DISABLE_WP_CRON` and no real cron they never fire at all. See
@@ -256,23 +254,16 @@ almost never "nobody looked"; it is usually JavaScript being stripped by a cache
 or an optimizer.
 
 **Every creative has a delivery assignment.** Counts creatives with no assignment
-row, and — the part that makes it useful — distinguishes a backfill still running
-from one that finished and left creatives behind. The first is progress and needs
-nothing; the second is the only version worth investigating. A check that
-reported both as the same number would be noise for however many hours the walk
-takes, and noise is what teaches people to stop reading Site Health.
+row. A creative with no campaign or placement is expected there; anything else is
+worth investigating.
 
 **Advertising serving path.** Whether native fill is actually serving from
 creative assignments, which is the condition that failed silently once and took
 a release to notice — an assignment that never reached `live` matches no
 candidate, so the slot is empty and nothing anywhere reports an error.
 
-Three answers, and the middle one is the reason the check is worth having. If
-the assignment backfill is still running it says so and calls it ordinary: paid
-slots stay empty until every creative has an assignment, while house ads keep
-serving. If the backfill reports finished and the serving table is missing, that
-is critical and the repair is to deactivate and reactivate the plugin, which
-reinstalls the schema.
+If the serving table is missing, that is critical and the repair is to
+deactivate and reactivate the plugin, which reinstalls the schema.
 
 **Advertising conversions are being recorded.** The check that answers "why is
 this integration recording nothing", which is otherwise a question nobody can
@@ -326,23 +317,6 @@ follows the campaign title. Renaming the line item breaks that link on purpose:
 from then on it keeps the publisher's name and stops following the campaign.
 There is no way to re-link it from the UI, because a rename is a deliberate act
 and silently undoing it would be worse than leaving it.
-
-On a site upgraded to this version, names catch up in the background rather than
-at once — see the note on the line-item migration below.
-
-**The line-item migration seems stuck.** Upgrading creates one line item per
-existing campaign, a batch at a time on `aggr_migrate_line_items`, then makes a
-second pass to work out which names were chosen and which were inherited. On a
-large catalogue that is many cron ticks. Nothing about it is urgent: serving,
-editing and reporting all read campaigns and do not wait for it, so a
-half-finished migration is invisible except that some line items still show the
-name the wizard invented.
-
-Its progress lives in four options — `aggr_line_item_migration_cursor`,
-`aggr_line_item_migration_done`, `aggr_line_item_name_cursor` and
-`aggr_line_item_name_done`. If the hook is not scheduled and the two `_done`
-markers are not both set, cron is not running; the next admin request repairs
-the schedule on its own once it is.
 
 **Translations are not appearing.** A plugin's catalog must be named
 `aggressive-ads-<locale>.mo`. The unprefixed `<locale>.mo` naming is correct for

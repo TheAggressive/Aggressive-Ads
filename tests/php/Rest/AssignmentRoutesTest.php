@@ -12,7 +12,6 @@ namespace Aggressive\Ads\Tests\Rest;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -153,7 +152,7 @@ final class AssignmentRoutesTest extends WP_UnitTestCase {
 		update_post_meta( $creative, Creative_Repository::META_PLACEMENT_ID, $this->placement );
 		update_post_meta( $creative, Creative_Repository::META_KIND, 'image' );
 
-		$row = $container->get( Creative_Assignment_Migrator::class )->migrate_one( $creative );
+		$row = $container->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )->assign( $creative );
 
 		$this->assertIsArray( $row, 'The fixture produced no assignment to edit.' );
 
@@ -208,7 +207,7 @@ final class AssignmentRoutesTest extends WP_UnitTestCase {
 		update_post_meta( $creative, Creative_Repository::META_PLACEMENT_ID, $this->placement );
 		update_post_meta( $creative, Creative_Repository::META_KIND, 'image' );
 
-		$row = Plugin::instance()->container()->get( Creative_Assignment_Migrator::class )->migrate_one( $creative );
+		$row = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Assigned_Creatives::class )->assign( $creative );
 
 		$this->assertIsArray( $row, 'The fixture produced no second assignment.' );
 

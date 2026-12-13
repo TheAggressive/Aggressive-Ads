@@ -193,31 +193,6 @@ final class Creative_Cipher {
 	}
 
 	/**
-	 * Whether a file carries this format's magic.
-	 *
-	 * @param string $path Absolute path.
-	 * @return bool
-	 */
-	public function is_encrypted( string $path ): bool {
-		if ( ! is_readable( $path ) ) {
-			return false;
-		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads eight bytes to identify a format. WP_Filesystem has no partial read and would load the whole creative to answer.
-		$handle = fopen( $path, 'rb' );
-
-		if ( false === $handle ) {
-			return false;
-		}
-
-		$magic = fread( $handle, strlen( self::MAGIC ) );
-
-		fclose( $handle );
-
-		return self::MAGIC === $magic;
-	}
-
-	/**
 	 * Encrypts one file into another.
 	 *
 	 * The target is written from nothing; the caller owns moving it into place

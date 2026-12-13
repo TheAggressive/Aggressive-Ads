@@ -1,13 +1,13 @@
 <?php
 /**
- * The db-9 widening of the audit object index.
+ * The audit object index carries the organization.
  *
  * @package Aggressive\Ads
  */
 
 declare(strict_types=1);
 
-namespace Aggressive\Ads\Tests\Upgrade;
+namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Repository\Audit_Repository;
 use WP_UnitTestCase;
@@ -78,54 +78,6 @@ final class AuditObjectIndexTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_fresh_install_indexes_org_id(): void {
-		$this->assertSame(
-			array( 'object_type', 'object_id', 'org_id', 'id' ),
-			$this->index_columns( 'object' )
-		);
-	}
-
-	/**
-	 * A pre-9 table is rebuilt.
-	 *
-	 * The old index is recreated by hand first, because dbDelta adds indexes
-	 * but never changes the columns of one that already exists — which is the
-	 * whole reason the migration drops it explicitly.
-	 *
-	 * @return void
-	 */
-	public function test_a_pre_nine_index_is_widened(): void {
-		global $wpdb;
-
-		$table = $this->audit->table_name();
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-9 shape this migration exists to replace.
-		$wpdb->query( "ALTER TABLE {$table} DROP INDEX object" );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Recreating the pre-9 shape this migration exists to replace.
-		$wpdb->query( "ALTER TABLE {$table} ADD KEY object (object_type,object_id,id)" );
-
-		$this->assertSame(
-			array( 'object_type', 'object_id', 'id' ),
-			$this->index_columns( 'object' ),
-			'Fixture must really be the old shape before the migration runs.'
-		);
-
-		$this->audit->migrate_object_index();
-
-		$this->assertSame(
-			array( 'object_type', 'object_id', 'org_id', 'id' ),
-			$this->index_columns( 'object' )
-		);
-	}
-
-	/**
-	 * Running it again changes nothing.
-	 *
-	 * @return void
-	 */
-	public function test_the_migration_is_idempotent(): void {
-		$this->audit->migrate_object_index();
-		$this->audit->migrate_object_index();
-
 		$this->assertSame(
 			array( 'object_type', 'object_id', 'org_id', 'id' ),
 			$this->index_columns( 'object' )

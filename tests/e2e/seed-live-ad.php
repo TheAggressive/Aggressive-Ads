@@ -21,7 +21,6 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Refresh_Policy;
 use Aggressive\Ads\Domain\Slot_Options;
-use Aggressive\Ads\Install\Creative_Assignment_Migrator;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -101,7 +100,7 @@ update_post_meta( $aggr_campaign_id, Campaign_Repository::META_END_TS, time() + 
 
 /*
  * Assignments hang off the campaign's real line item, the one
- * `Creative_Assignment_Migrator` gives every creative. Writing the campaign id
+ * `Assigned_Creatives` gives every creative. Writing the campaign id
  * in its place pointed delivery at a line item that does not exist, and
  * delivery refuses a candidate whose policy it cannot read
  * (`eligibility_policy_unavailable`) rather than serving it unrestricted. The
@@ -374,7 +373,6 @@ $wpdb->insert(
 );
 
 // Serving reads assignments only once the backfill reports finished.
-update_option( Creative_Assignment_Migrator::OPTION_DONE, 1 );
 
 /*
  * The transition under test. `apply_system()` because `scheduled → live` is a

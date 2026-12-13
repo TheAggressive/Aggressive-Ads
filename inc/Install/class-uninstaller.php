@@ -79,45 +79,32 @@ final class Uninstaller {
 			WP_Filesystem();
 		}
 
+		$root  = rtrim( $base, '/\\' ) . '/' . Private_Storage::DIRECTORY;
+		$names = is_dir( $root ) ? scandir( $root ) : false;
+
+		if ( false === $names ) {
+			return 0;
+		}
+
 		$deleted = 0;
 
-		/*
-		 * The pre-6 name too. A site upgraded partway, or never upgraded at
-		 * all, still has bytes under it, and uninstall is the last chance to
-		 * clear them.
-		 */
-		foreach ( array( Private_Storage::DIRECTORY, Private_Storage::LEGACY_DIRECTORY ) as $directory ) {
-			$root = rtrim( $base, '/\\' ) . '/' . $directory;
-
-			if ( ! is_dir( $root ) ) {
+		foreach ( $names as $name ) {
+			if ( '.' === $name || '..' === $name ) {
 				continue;
 			}
 
-			$names = scandir( $root );
+			$path = $root . '/' . $name;
 
-			if ( false === $names ) {
-				continue;
+			if ( is_file( $path ) ) {
+				wp_delete_file( $path );
+				++$deleted;
 			}
+		}
 
-			foreach ( $names as $name ) {
-				if ( '.' === $name || '..' === $name ) {
-					continue;
-				}
-
-				$path = $root . '/' . $name;
-
-				if ( is_file( $path ) ) {
-					wp_delete_file( $path );
-					++$deleted;
-				}
-			}
-
-			// Left in place when anything unexpected remains: a stray
-			// directory is somebody else's, and this is not the code to decide
-			// otherwise.
-			if ( $wp_filesystem instanceof \WP_Filesystem_Base ) {
-				$wp_filesystem->rmdir( $root );
-			}
+		// Left in place when anything unexpected remains: a stray directory is
+		// somebody else's, and this is not the code to decide otherwise.
+		if ( $wp_filesystem instanceof \WP_Filesystem_Base ) {
+			$wp_filesystem->rmdir( $root );
 		}
 
 		return $deleted;
@@ -189,9 +176,6 @@ final class Uninstaller {
 		Rollup_Reconciler::unschedule();
 		\Aggressive\Ads\Workflow\Scheduled_Reports::unschedule();
 		Forecast_Scheduler::unschedule();
-		Line_Item_Migrator::unschedule();
-		Creative_Assignment_Migrator::unschedule();
-		Image_Projection_Migrator::unschedule();
 		\Aggressive\Ads\Workflow\Invoices::unschedule();
 		\Aggressive\Ads\Workflow\Stripe_Events::unschedule();
 		\Aggressive\Ads\Workflow\Package_Change_Billing::unschedule();

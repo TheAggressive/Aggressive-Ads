@@ -266,9 +266,9 @@ schema under test.
 `WP_UnitTestCase` rewrites `CREATE TABLE` and `DROP TABLE` into their
 `TEMPORARY` forms, so a repository's `drop_table()` drops nothing and
 `SHOW TABLES` cannot see what the suite created. `ConversionSchemaTest` records
-what does work, including why it invokes the migration step directly rather than
-through `maybe_upgrade()` — whose option-based lock survives the transaction
-rollback in the object cache and silently disables a later test's upgrade.
+what does work. Call a step or an installer directly rather than through
+`maybe_upgrade()`, whose option-based lock survives the transaction rollback in
+the object cache and silently disables a later test's upgrade.
 
 **A default and a decision must not look alike to the code reading them.**
 `shortcode_atts()` fills every attribute nobody typed with `''`, so a boolean
@@ -492,7 +492,7 @@ $this->assertSame( 10, has_filter( 'map_meta_cap', array( Ownership::class, 'map
 
 **unit** — the transition table; illegal transitions; the validator; URL and date validation; placement and package resolution; the `Portal\Request` grammar; audit value objects; the container; the autoloader; CPT argument maps and slug lengths.
 
-**integration** — activation and reactivation idempotence; both custom tables and every declared column/index; the upgrader replaying 0→current in order, and stopping at the last successful step on failure; roles carrying exactly the declared capabilities; persistence round trips; the rewrite rule's presence; **that no `wp/v2` route exists for any of the five post types**; native publisher cache-bust; placement catalogue create/edit with common and custom sizes, unique slugs, deactivate, house MIME/URL refusals, audit, and nonce enforcement; ending-soon receipt suppression and open-ended exclusion; private-file retention after ninety days with record retention.
+**integration** — activation and reactivation idempotence; both custom tables and every declared column/index; a fresh install stamping the current schema; roles carrying exactly the declared capabilities; persistence round trips; the rewrite rule's presence; **that no `wp/v2` route exists for any of the five post types**; native publisher cache-bust; placement catalogue create/edit with common and custom sizes, unique slugs, deactivate, house MIME/URL refusals, audit, and nonce enforcement; ending-soon receipt suppression and open-ended exclusion; private-file retention after ninety days with record retention.
 
 `DeliveryScaleTest` is the database-backed performance regression: 1,000 real
 live campaigns/creatives, complete eligibility, and cold/warm/token query
@@ -526,7 +526,7 @@ since a 204 is returned only once the row is written.
 
 **rest** — every route's permission callback, schema validation, sanitization, and the 404-not-403 rule.
 
-**upgrade** — migration ordering, idempotence, the concurrency lock, and stale-lock recovery.
+**upgrade** — migration ordering above the baseline, refusing data older than it, idempotence, the concurrency lock, and stale-lock recovery.
 
 **multisite** — two blogs, colliding post ids, a fill token from site A rejected
 on site B, fill-cache isolation, org membership invisible across sites,

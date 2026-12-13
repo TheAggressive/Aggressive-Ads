@@ -285,33 +285,6 @@ final class Commercial_Eligibility implements Service {
 	}
 
 	/**
-	 * Switches off a billing flag stored before billing did anything.
-	 *
-	 * The settings screen once offered a "Billing UI" switch that nothing
-	 * read. Left on through the upgrade that gives it meaning, it would hold
-	 * every new prepay approval with no grandfathering and no way to pay. A
-	 * publisher turns billing on deliberately instead, which grandfathers.
-	 */
-	public function clear_stale_switch(): void {
-		$stored = get_option( Settings::OPTION, null );
-
-		if ( ! self::billing_in( $stored ) ) {
-			return;
-		}
-
-		// Old to new is on to off, so nothing is grandfathered on the way.
-		update_option( Settings::OPTION, self::without_billing( $stored ), true );
-
-		$this->audit->insert(
-			new Audit_Event(
-				event: 'billing.stale_switch_cleared',
-				object_type: 'plugin',
-				message: 'Switched off a billing flag stored before billing held campaigns for payment.'
-			)
-		);
-	}
-
-	/**
 	 * Saves a campaign's stored standing, failing towards held.
 	 *
 	 * A row left as it was could release a campaign that is now owed, so a
