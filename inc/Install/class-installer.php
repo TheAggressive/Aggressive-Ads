@@ -70,8 +70,6 @@ final class Installer {
 			Click_Hop::OPTION_REWRITE,
 			Rollup_Reconciler::OPTION,
 			Report_Bucket_Repository::OPTION_SINCE,
-			Report_Bucket_Repository::OPTION_NEXT,
-			Report_Bucket_Repository::OPTION_UNTIL,
 			Org_Access_Repository::LOOKUP_SALT_OPTION,
 			\Aggressive\Ads\Billing\Stripe_Credentials::OPTION,
 			\Aggressive\Ads\Workflow\Invoices::SITE_OPTION,
@@ -169,7 +167,7 @@ final class Installer {
 		$this->install_org_access();
 		$this->install_delivery_tables();
 		$this->install_conversions();
-		( new Report_Bucket_Repository() )->begin_backfill();
+		( new Report_Bucket_Repository() )->start_history();
 		$this->install_line_items();
 		$this->install_creative_model();
 		( new \Aggressive\Ads\Repository\Ledger_Repository() )->install_tables();

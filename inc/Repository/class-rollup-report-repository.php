@@ -122,9 +122,8 @@ final class Rollup_Report_Repository {
 			return $read();
 		}
 
-		// Advancing the historical backfill must not reuse a partially rebuilt total.
+		// Retention moving the history boundary changes what a local-day total covers.
 		$args[] = (int) get_option( Report_Bucket_Repository::OPTION_SINCE, 0 );
-		$args[] = (int) get_option( Report_Bucket_Repository::OPTION_NEXT, 0 );
 
 		$key   = $name . ':' . md5( (string) wp_json_encode( $args ) );
 		$found = false;

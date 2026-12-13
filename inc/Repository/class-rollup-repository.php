@@ -382,15 +382,6 @@ final class Rollup_Repository {
 	}
 
 	/**
-	 * Advances the reporting migration in bounded batches on the existing cron.
-	 *
-	 * @param int $before_ts Exclusive closed-day limit.
-	 */
-	public function backfill_reports( int $before_ts ): int {
-		return $this->report_buckets()->backfill_from_events( $before_ts );
-	}
-
-	/**
 	 * The reporting projection, allocated on first use.
 	 */
 	private function report_buckets(): Report_Bucket_Repository {

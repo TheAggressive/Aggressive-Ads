@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T04:06:00+00:00\n"
+"POT-Creation-Date: 2026-12-13T04:15:24+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6851,7 +6851,7 @@ msgstr "No hay ninguna organización sobre la que informar."
 
 #: inc/Portal/class-report-actions.php:237
 #: inc/Portal/class-report-actions.php:281
-#: inc/Repository/class-rollup-report-repository.php:415
+#: inc/Repository/class-rollup-report-repository.php:414
 msgid ""
 "This report is too large to download. Choose a shorter date range or export "
 "a single campaign."
@@ -6860,7 +6860,7 @@ msgstr ""
 "fechas más corto o exporta una sola campaña."
 
 #: inc/Portal/class-report-actions.php:241
-#: inc/Repository/class-rollup-report-repository.php:419
+#: inc/Repository/class-rollup-report-repository.php:418
 msgid "A campaign name is too long to export. Shorten the name and try again."
 msgstr ""
 "El nombre de una campaña es demasiado largo para exportarlo. Acórtalo e "
@@ -7075,7 +7075,7 @@ msgstr "No se ha encontrado la organización."
 msgid "The organization could not be renamed."
 msgstr "No se pudo cambiar el nombre de la organización."
 
-#: inc/Repository/class-rollup-report-repository.php:412
+#: inc/Repository/class-rollup-report-repository.php:411
 msgid "The report could not be loaded. Please try again."
 msgstr "No se ha podido cargar el informe. Inténtalo de nuevo."
 
@@ -8812,17 +8812,8 @@ msgstr "Pausar la rotación de anuncios"
 msgid "Resume ad rotation"
 msgstr "Reanudar rotación de anuncios"
 
-#: inc/Workflow/class-reporting-read.php:181
-msgid ""
-"Earlier delivery is being rebuilt for local days. These totals may be "
-"incomplete; UTC days retain the daily history."
-msgstr ""
-"La publicación anterior se está reconstruyendo para los días locales. Estos "
-"totales pueden estar incompletos; los días en UTC conservan el historial "
-"diario."
-
 #. translators: %s: earliest retained timestamp in UTC.
-#: inc/Workflow/class-reporting-read.php:186
+#: inc/Workflow/class-reporting-read.php:181
 #, php-format
 msgid ""
 "Local-day history is available from %s UTC. Earlier delivery cannot be "
@@ -12041,6 +12032,14 @@ msgstr "Rotar"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid ""
+#~ "Earlier delivery is being rebuilt for local days. These totals may be "
+#~ "incomplete; UTC days retain the daily history."
+#~ msgstr ""
+#~ "La publicación anterior se está reconstruyendo para los días locales. "
+#~ "Estos totales pueden estar incompletos; los días en UTC conservan el "
+#~ "historial diario."
 
 #~ msgid "Image eligibility upgrade"
 #~ msgstr "Actualización de la entrega de imágenes"

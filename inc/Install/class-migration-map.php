@@ -37,6 +37,11 @@ final class Migration_Map {
 			45 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class )->install_table();
 			},
+			// The report-bucket backfill's cursor, retired with it.
+			46 => static function (): void {
+				delete_option( 'aggr_report_buckets_backfill_next' );
+				delete_option( 'aggr_report_buckets_backfill_until' );
+			},
 		);
 	}
 }

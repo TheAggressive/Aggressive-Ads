@@ -150,9 +150,8 @@ final class Reporting_Read {
 		}
 
 		$since = (int) get_option( Report_Bucket_Repository::OPTION_SINCE, 0 );
-		$next  = (int) get_option( Report_Bucket_Repository::OPTION_NEXT, 0 );
 
-		return $since > 0 && 0 === $next && $period->utc_start()->getTimestamp() >= $since;
+		return $since > 0 && $period->utc_start()->getTimestamp() >= $since;
 	}
 
 	/**
@@ -175,10 +174,6 @@ final class Reporting_Read {
 	public function history_note( Report_Period $period ): string {
 		if ( $this->history_complete( $period ) ) {
 			return '';
-		}
-
-		if ( (int) get_option( Report_Bucket_Repository::OPTION_SINCE, 0 ) <= 0 || (int) get_option( Report_Bucket_Repository::OPTION_NEXT, 0 ) > 0 ) {
-			return __( 'Earlier delivery is being rebuilt for local days. These totals may be incomplete; UTC days retain the daily history.', 'aggressive-ads' );
 		}
 
 		return sprintf(

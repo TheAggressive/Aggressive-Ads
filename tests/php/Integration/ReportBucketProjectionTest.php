@@ -33,9 +33,7 @@ final class ReportBucketProjectionTest extends WP_UnitTestCase {
 		parent::set_up();
 		$this->external_cache = true === wp_using_ext_object_cache();
 		wp_using_ext_object_cache( false );
-		foreach ( array( Report_Bucket_Repository::OPTION_SINCE, Report_Bucket_Repository::OPTION_NEXT, Report_Bucket_Repository::OPTION_UNTIL ) as $option ) {
-			delete_option( $option );
-		}
+		delete_option( Report_Bucket_Repository::OPTION_SINCE );
 	}
 
 	/** Repairs are asserted against the database, not cached pre-repair totals. */
@@ -115,72 +113,31 @@ final class ReportBucketProjectionTest extends WP_UnitTestCase {
 		$this->assertNull( $reports->totals_for_org( 1200, $local )['viewables'] );
 	}
 
-	/** Upgrade requests do no historical aggregation; retries resume at the last completed day. */
-	public function test_backfill_is_bounded_resumable_and_preserves_utc_history(): void {
-		$this->event( '2026-08-01 18:30:00' );
-		$this->event( '2026-08-12 18:30:00' );
-		update_post_meta( 120, Campaign_Repository::META_ORG_ID, 1200 );
+	/** Install marks where local-day history starts, and a repair never moves it back. */
+	public function test_history_starts_at_install_and_a_repair_keeps_it(): void {
 		$buckets = new Report_Bucket_Repository();
-		$buckets->begin_backfill();
-		$this->assertSame( 0, ( new Rollup_Report_Repository() )->totals_for_org( 1200, Report_Period::between( '2026-08-13', '2026-08-13', 'Asia/Kolkata' ) )['impressions'] );
-		$this->assertSame( 7, $buckets->backfill_from_events( strtotime( '2026-08-14 00:00:00 UTC' ) ) );
-		$this->assertSame( strtotime( '2026-08-08 UTC' ), (int) get_option( Report_Bucket_Repository::OPTION_NEXT ) );
-		$this->assertSame( 6, $buckets->backfill_from_events( strtotime( '2026-08-14 00:00:00 UTC' ) ) );
-		$this->assertSame( 1, ( new Rollup_Report_Repository() )->totals_for_org( 1200, Report_Period::between( '2026-08-13', '2026-08-13', 'Asia/Kolkata' ) )['impressions'] );
+		$before  = time();
+		$buckets->start_history();
+		$since = (int) get_option( Report_Bucket_Repository::OPTION_SINCE );
+		$this->assertGreaterThanOrEqual( $before, $since );
+		$this->assertLessThanOrEqual( time(), $since );
+
+		update_option( Report_Bucket_Repository::OPTION_SINCE, strtotime( '2026-08-04 UTC' ), false );
+		$buckets->start_history();
+		$this->assertSame( strtotime( '2026-08-04 UTC' ), (int) get_option( Report_Bucket_Repository::OPTION_SINCE ), 'A repair install restarted history that retention had already moved.' );
 	}
 
-	/** Earlier traffic on the upgrade day is pending until a closed-day repair can include it. */
-	public function test_backfill_waits_for_the_upgrade_day_to_close(): void {
-		$today = strtotime( gmdate( 'Y-m-d' ) . ' 00:00:00 UTC' );
-		$this->event( gmdate( 'Y-m-d H:i:s', $today ) );
-		update_post_meta( 120, Campaign_Repository::META_ORG_ID, 1200 );
-		$buckets = new Report_Bucket_Repository();
-		$buckets->begin_backfill();
+	/** Schema 46 removes the retired backfill's cursor and nothing else. */
+	public function test_step_46_removes_the_retired_backfill_cursor(): void {
+		update_option( 'aggr_report_buckets_backfill_next', 123, false );
+		update_option( 'aggr_report_buckets_backfill_until', 456, false );
+		update_option( Report_Bucket_Repository::OPTION_SINCE, 789, false );
 
-		$this->assertSame( $today + DAY_IN_SECONDS, (int) get_option( Report_Bucket_Repository::OPTION_UNTIL ) );
-		$this->assertSame( 0, $buckets->backfill_from_events( $today ) );
-		$this->assertSame( $today, (int) get_option( Report_Bucket_Repository::OPTION_NEXT ) );
-		$this->assertSame( 1, $buckets->backfill_from_events( $today + DAY_IN_SECONDS ) );
-		$this->assertFalse( get_option( Report_Bucket_Repository::OPTION_NEXT, false ) );
-		$this->assertSame( 1, ( new Rollup_Report_Repository() )->totals_for_org( 1200, Report_Period::between( gmdate( 'Y-m-d', $today ), gmdate( 'Y-m-d', $today ), '+00:15' ) )['impressions'] );
-	}
+		\Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() )[46]();
 
-	/** Failed probes leave history pending, retain its source, and retry on the next job. */
-	public function test_failed_history_probes_preserve_events_and_retry_without_claiming_complete_history(): void {
-		global $wpdb;
-		$at = strtotime( gmdate( 'Y-m-d', time() - 120 * DAY_IN_SECONDS ) . ' 12:00:00 UTC' );
-		$this->event( gmdate( 'Y-m-d H:i:s', $at ) );
-		update_post_meta( 120, Campaign_Repository::META_ORG_ID, 1200 );
-		update_option( \Aggressive\Ads\Workflow\Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ), false );
-		$buckets = new Report_Bucket_Repository();
-		$read    = \Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Reporting_Read::class );
-		$period  = Report_Period::between( gmdate( 'Y-m-d', $at ), gmdate( 'Y-m-d', $at ), '+00:15' );
-
-		foreach ( array( 'created_at_ts', 'occurred_at_ts' ) as $column ) {
-			$fail_probe     = static fn ( string $query ): string => str_starts_with( $query, 'SELECT MIN(' . $column . ')' ) ? 'SELECT aggr_nonexistent_history_column' : $query;
-			$was_suppressed = $wpdb->suppress_errors( true );
-			add_filter( 'query', $fail_probe );
-			try {
-				$this->assertFalse( $buckets->begin_backfill(), $column );
-				foreach ( array( Report_Bucket_Repository::OPTION_SINCE, Report_Bucket_Repository::OPTION_NEXT, Report_Bucket_Repository::OPTION_UNTIL ) as $option ) {
-					$this->assertFalse( get_option( $option, false ), $option );
-				}
-				$this->assertFalse( $read->history_complete( $period ) );
-				$this->assertFalse( $read->history_available( $period ) );
-				$this->assertStringContainsString( 'being rebuilt', $read->history_note( $period ) );
-				$this->assertTrue( $read->history_complete( Report_Period::between( $period->start, $period->end ) ) );
-				\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Event_Retention::class )->run();
-				$this->assertTrue( ( new Event_Repository() )->exists( 'served', hash( 'sha256', gmdate( 'Y-m-d H:i:s', $at ) . 120 ) ) );
-			} finally {
-				remove_filter( 'query', $fail_probe );
-				$wpdb->suppress_errors( $was_suppressed );
-			}
-		}
-
-		$next_day = $at - ( $at % DAY_IN_SECONDS ) + DAY_IN_SECONDS;
-		$this->assertSame( 1, $buckets->backfill_from_events( $next_day ) );
-		$this->assertSame( $next_day, (int) get_option( Report_Bucket_Repository::OPTION_NEXT ) );
-		$this->assertSame( 1, ( new Rollup_Report_Repository() )->totals_for_org( 1200, $period )['impressions'] );
+		$this->assertFalse( get_option( 'aggr_report_buckets_backfill_next', false ) );
+		$this->assertFalse( get_option( 'aggr_report_buckets_backfill_until', false ) );
+		$this->assertSame( 789, (int) get_option( Report_Bucket_Repository::OPTION_SINCE ) );
 	}
 
 	/**
@@ -231,17 +188,21 @@ final class ReportBucketProjectionTest extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( time() - 90 * DAY_IN_SECONDS, $since );
 	}
 
-	/** Retention cannot erase a ledger day that its new projection still needs. */
-	public function test_retention_waits_for_the_reporting_backfill(): void {
-		$old     = gmdate( 'Y-m-d', time() - 140 * DAY_IN_SECONDS );
-		$pending = gmdate( 'Y-m-d', time() - 120 * DAY_IN_SECONDS ) . ' 12:00:00';
-		$this->event( $old . ' 12:00:00' );
-		$this->event( $pending );
-		$buckets = new Report_Bucket_Repository();
-		$buckets->begin_backfill();
+	/**
+	 * Retention restores a lost history start instead of stopping for good.
+	 *
+	 * Purging moves the start, so retention needs one. Restarting it at now
+	 * claims less local-day history than the buckets hold, never more.
+	 */
+	public function test_retention_restores_a_lost_history_start(): void {
+		$old = gmdate( 'Y-m-d', time() - 140 * DAY_IN_SECONDS ) . ' 12:00:00';
+		$this->event( $old );
 		update_option( \Aggressive\Ads\Workflow\Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ), false );
+		$before = time();
+
 		\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Event_Retention::class )->run();
-		$this->assertTrue( ( new Event_Repository() )->exists( 'served', hash( 'sha256', $pending . 120 ) ), 'Retention overtook a pending historical report.' );
-		$this->assertFalse( ( new Event_Repository() )->exists( 'served', hash( 'sha256', $old . ' 12:00:00' . 120 ) ), 'Retention was entirely disabled rather than bounded by the cursor.' );
+
+		$this->assertFalse( ( new Event_Repository() )->exists( 'served', hash( 'sha256', $old . 120 ) ), 'Retention stopped for good once the history start was lost.' );
+		$this->assertGreaterThanOrEqual( $before, (int) get_option( Report_Bucket_Repository::OPTION_SINCE ), 'The restored start claims history from before it was lost.' );
 	}
 }
