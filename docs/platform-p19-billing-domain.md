@@ -18,9 +18,9 @@ webhook and payments (a paid invoice releases its campaign), write-offs of
 invoices Stripe marks uncollectible, daily reconciliation, billing health,
 staff credits and refunds through Stripe credit notes with
 `aggr_money_movements`, settling a package change on a sold campaign
-([below](#package-changes)), and the screens marked (built) below. Not built:
-the advertiser's billing page, and on the staff Billing screen a due-date
-filter and a write-off action. The shared boundaries this must respect are in the
+([below](#package-changes)), staff write-offs and an overdue filter on the
+Billing screen, and the screens marked (built) below. Not built: the
+advertiser's billing page. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -460,7 +460,8 @@ already soft-deleted in this plugin).
   uncollectible in Stripe is written off (`write_off` for what was due and
   unpaid); if it is paid or voided afterwards, the write-off is reversed first
   by a `correction` mirroring it exactly, so the receivable is never credited
-  twice. Staff mark an invoice uncollectible in Stripe's dashboard; the plugin
+  twice. Staff write an invoice off from the Billing screen, which asks Stripe
+  first and posts what it answers, or in Stripe's dashboard, which the plugin
   follows.
 - **Reconciliation** runs daily (`aggr_reconcile_stripe`, built): every issued
   invoice still `open` or `uncollectible` is retrieved (up to 1,000 a run,
@@ -488,7 +489,7 @@ missing and foreign-tenant objects.
 | Resend or reopen an invoice link | `aggr_manage_billing` | Calls Stripe; the email is Stripe's. |
 | Issue a credit note | `aggr_manage_billing` | Paid invoices only. Amount ≤ what Stripe says was paid less earlier credit notes; reason required; 30 an hour per person; posted from what Stripe then holds (built: `POST /billing/invoices/{id}/credit-notes`, `kind: credit`). |
 | Refund a payment | `aggr_manage_billing` | The same route and bound with `kind: refund`; posted when the refund has succeeded (built). |
-| Mark uncollectible | `aggr_manage_billing` | Through Stripe; posts a write-off on webhook. |
+| Mark uncollectible | `aggr_manage_billing` | Open invoices only; reason required; counted with credit notes, 30 an hour per person. Stripe is asked first (`POST /billing/invoices/{id}/write-off`, built) and what it answers is posted through the event projection; marking it in Stripe's dashboard posts the same on webhook. |
 | Override a hold | `aggr_override_commercial_hold` | Expiring, reasoned, audited. |
 | Reconcile now | `aggr_manage_billing` | Queues the reconciliation worker. |
 
@@ -531,8 +532,10 @@ approving a campaign does not entitle a reviewer to move money. Both appear in
   (the route then bounds it by Stripe's), and a reason for the audit log; the
   button names the amount it moves. In the sidebar for `aggr_manage_billing`
   while billing is on, and after it is switched off for as long as invoices
-  exist, so money taken can still be given back. Not built yet: filtering by
-  due date, and a write-off action (mark uncollectible in Stripe meanwhile).
+  exist, so money taken can still be given back. *Overdue* filters to open
+  invoices past their due date (by the server's clock) and marks them so in
+  the list; an open invoice offers *Write off*, which says what Stripe will
+  stop asking for, takes a reason and names the amount on its button (built).
 - **Portal → Billing** (advertiser): the organization's invoices with *Pay*
   links to Stripe's hosted page. The campaign screen already says that an
   approved campaign is waiting for payment and to get in touch (built); the

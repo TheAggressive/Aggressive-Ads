@@ -100,6 +100,7 @@ trait Simulated_Stripe {
 			'DELETE' === $method                           => $this->delete( $parts[1] ),
 			'finalize' === ( $parts[2] ?? '' )             => $this->finalize( $parts[1] ),
 			'void' === ( $parts[2] ?? '' )                 => $this->void_invoice( $parts[1] ),
+			'mark_uncollectible' === ( $parts[2] ?? '' )   => $this->mark_uncollectible( $parts[1] ),
 			'send' === ( $parts[2] ?? '' )                 => $this->answer( 200, $this->objects[ $parts[1] ] ),
 			default                                        => $this->answer( 404, array( 'error' => array( 'type' => 'invalid_request_error' ) ) ),
 		};
@@ -227,6 +228,20 @@ trait Simulated_Stripe {
 				)
 			)
 		);
+	}
+
+	/**
+	 * Marks an open invoice uncollectible; Stripe refuses any other.
+	 *
+	 * @param string $id Invoice.
+	 * @return array<string, mixed>
+	 */
+	private function mark_uncollectible( string $id ): array {
+		if ( 'open' !== ( $this->objects[ $id ]['status'] ?? '' ) ) {
+			return $this->answer( 400, array( 'error' => array( 'type' => 'invalid_request_error' ) ) );
+		}
+
+		return $this->answer( 200, $this->set( $id, array( 'status' => 'uncollectible' ) ) );
 	}
 
 	/**

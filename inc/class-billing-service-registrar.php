@@ -208,6 +208,17 @@ final class Billing_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Write_Offs::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Write_Offs => new \Aggressive\Ads\Workflow\Write_Offs(
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Billing\Stripe_Client::class ),
+				$c->get( \Aggressive\Ads\Workflow\Stripe_Events::class ),
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Security\Rate_Limiter::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Workflow\Package_Change_Billing::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Package_Change_Billing => new \Aggressive\Ads\Workflow\Package_Change_Billing(
 				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
@@ -251,6 +262,13 @@ final class Billing_Service_Registrar {
 			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Credit_Notes_Controller => new \Aggressive\Ads\REST\Credit_Notes_Controller(
 				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Write_Offs_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Write_Offs_Controller => new \Aggressive\Ads\REST\Write_Offs_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Write_Offs::class )
 			)
 		);
 

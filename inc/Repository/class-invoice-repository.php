@@ -325,30 +325,37 @@ final class Invoice_Repository {
 	 * Invoices newest first, for the staff Billing screen, with each one's
 	 * order kind (sale, or a package change's charge).
 	 *
-	 * @param int    $page     1-based page.
-	 * @param int    $per_page Rows per page.
-	 * @param string $state    One state, or '' for all.
+	 * @param int    $page        1-based page.
+	 * @param int    $per_page    Rows per page.
+	 * @param string $state       One state, or '' for all.
+	 * @param int    $due_before  With a state, only invoices due before this
+	 *                            Unix time; 0 for any due date.
 	 * @return array{rows: list<array<string, mixed>>, total: int}
 	 */
-	public function page( int $page, int $per_page, string $state = '' ): array {
+	public function page( int $page, int $per_page, string $state = '', int $due_before = 0 ): array {
 		global $wpdb;
 
 		$per_page = max( 1, $per_page );
 		$offset   = ( max( 1, $page ) - 1 ) * $per_page;
 		$orders   = $wpdb->prefix . Order_Repository::TABLE;
 		$columns  = implode( ', ', array_map( static fn ( string $column ): string => 'i.' . $column, explode( ', ', self::COLUMNS ) ) );
+		$where    = '';
+		$args     = array();
 
-		if ( '' === $state ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list; the count is a count query.
-			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->table_name() ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The column list is built from a constant.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, $per_page, $offset ), ARRAY_A );
-		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list; the count is a count query on the state key.
-			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s', $this->table_name(), $state ) );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The column list is built from a constant.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id WHERE i.state = %s ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, $state, $per_page, $offset ), ARRAY_A );
+		if ( '' !== $state ) {
+			$where  = ' WHERE i.state = %s';
+			$args[] = $state;
+
+			if ( $due_before > 0 ) {
+				$where .= ' AND i.due_at < %s';
+				$args[] = gmdate( 'Y-m-d H:i:s', $due_before );
+			}
 		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- A staff list's count; the condition is one of the fixed fragments above and its values are bound.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i i' . $where, $this->table_name(), ...$args ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The column list is built from a constant; the condition is one of the fixed fragments above and its values are bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id' . $where . ' ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, ...array_merge( $args, array( $per_page, $offset ) ) ), ARRAY_A );
 
 		return array(
 			'rows'  => array_values(

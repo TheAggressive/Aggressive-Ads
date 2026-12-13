@@ -448,6 +448,7 @@ final class Plugin {
 			\Aggressive\Ads\REST\Commercial_Overrides_Controller::class,
 			\Aggressive\Ads\REST\Stripe_Events_Controller::class,
 			\Aggressive\Ads\REST\Credit_Notes_Controller::class,
+			\Aggressive\Ads\REST\Write_Offs_Controller::class,
 			\Aggressive\Ads\REST\Billing_Invoices_Controller::class,
 			Review_Controller::class,
 			Campaigns_Controller::class,

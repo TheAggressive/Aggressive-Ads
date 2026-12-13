@@ -23,7 +23,9 @@ export type Invoice = {
 	credited: number;
 	refunded: number;
 	creditable: number;
+	owed: number;
 	due_at: number;
+	overdue: boolean;
 	state: string;
 };
 
@@ -35,6 +37,12 @@ export const STATES = [
 	'void',
 	'cancelled',
 ] as const;
+
+/**
+ * What the list filters by: a state, or `overdue` (open and past its due
+ * date), which the server works out against its own clock.
+ */
+export const FILTERS = [ ...STATES, 'overdue' ] as const;
 
 /**
  * The tone of an invoice state: emphasis over the word, never on its own.

@@ -1,11 +1,11 @@
 /**
  * The staff Billing screen: invoices across organizations, in DataViews, with
- * the credit and refund action.
+ * the credit, refund and write-off actions.
  *
  * The list is paged and filtered on the server; the first page arrives with
- * the page. Money moves only through `POST /billing/invoices/{id}/credit-notes`,
- * which checks the capability, bounds the amount by what Stripe says is left
- * and records nothing until Stripe has it. This screen's own ceiling is the
+ * the page. Money moves only through `POST /billing/invoices/{id}/credit-notes`
+ * and `POST /billing/invoices/{id}/write-off`, which check the capability,
+ * ask Stripe first and record nothing until Stripe has it. This screen's own ceiling is the
  * record's estimate, there to stop an obvious mistake before it is sent.
  *
  * Strings arrive from PHP: `wp i18n make-pot` does not parse .tsx.
@@ -46,7 +46,7 @@ import { Named } from '../shared/initials';
 import { Empty } from '../shared/empty';
 import { exponentFor } from '../shared/money';
 import { stripePageUrl } from '../shared/navigate';
-import { amountToGive, money, STATES, toneOf, type Invoice } from './invoice';
+import { amountToGive, FILTERS, money, toneOf, type Invoice } from './invoice';
 
 type ViewPayload = {
 	rows: Invoice[];
@@ -97,6 +97,7 @@ const STATE_LABELS: Record< string, string > = {
 	uncollectible: 'stateUncollectible',
 	void: 'stateVoid',
 	cancelled: 'stateCancelled',
+	overdue: 'stateOverdue',
 };
 
 /**
@@ -117,6 +118,7 @@ type Screen = {
 		amount: number,
 		reason: string
 	) => Promise< boolean >;
+	writeOff: ( invoice: Invoice, reason: string ) => Promise< boolean >;
 };
 
 const ScreenContext = createContext< Screen | null >( null );
@@ -143,7 +145,7 @@ function stateFilter( view: DataView ): string {
 
 	const value = String( filter.value ?? '' );
 
-	return ( STATES as readonly string[] ).includes( value ) ? value : '';
+	return ( FILTERS as readonly string[] ).includes( value ) ? value : '';
 }
 
 /** A Unix time as a date in the viewer's locale, or a dash. */
@@ -257,6 +259,78 @@ function CreditModal( {
 	);
 }
 
+/**
+ * Write off an open invoice that will not be paid.
+ *
+ * Says what Stripe will do and the amount, asks why, and names the amount on
+ * the button. Focus lands on the reason.
+ */
+function WriteOffModal( {
+	items,
+	closeModal,
+}: {
+	items: Invoice[];
+	closeModal?: () => void;
+} ): ReactElement {
+	const { reasonMax, exponent, busy, error, writeOff } = useScreen();
+	const invoice = items[ 0 ];
+	const [ reason, setReason ] = useState( '' );
+
+	if ( ! invoice ) {
+		return <></>;
+	}
+
+	const owed = money(
+		invoice.owed,
+		invoice.currency,
+		exponent( invoice.currency )
+	);
+	const reasonOk = '' !== reason.trim() && reason.length <= reasonMax;
+
+	return (
+		<VStack spacing={ 4 }>
+			{ '' === error ? null : (
+				<Notice status="error" isDismissible={ false }>
+					{ error }
+				</Notice>
+			) }
+			<Text>{ t( 'writeOffIntro' ).replace( '%s', owed ) }</Text>
+			<TextareaControl
+				label={ t( 'reasonLabel' ) }
+				help={ t( 'reasonHelp' ) }
+				value={ reason }
+				maxLength={ reasonMax }
+				onChange={ setReason }
+				__nextHasNoMarginBottom
+			/>
+			<HStack justify="flex-end" wrap>
+				<Button variant="tertiary" onClick={ closeModal }>
+					{ t( 'cancel' ) }
+				</Button>
+				<Button
+					variant="primary"
+					isDestructive
+					__next40pxDefaultSize
+					// Focusable while disabled, for the reason CreditModal gives.
+					accessibleWhenDisabled
+					disabled={ busy || ! reasonOk }
+					onClick={ () => {
+						void writeOff( invoice, reason.trim() ).then(
+							( done ) => {
+								if ( done ) {
+									closeModal?.();
+								}
+							}
+						);
+					} }
+				>
+					{ t( 'writeOffConfirm' ).replace( '%s', owed ) }
+				</Button>
+			</HStack>
+		</VStack>
+	);
+}
+
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
 	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
@@ -337,6 +411,31 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			setDone(
 				'refund' === kind ? t( 'refundDone' ) : t( 'creditDone' )
 			);
+			setReload( ( count ) => count + 1 );
+
+			return true;
+		},
+		[ run, clearError, data.restPath ]
+	);
+
+	const writeOff = useCallback(
+		async ( invoice: Invoice, reason: string ): Promise< boolean > => {
+			setDone( '' );
+			clearError();
+
+			const result = await run( () =>
+				apiFetch( {
+					path: `${ data.restPath }/${ invoice.id }/write-off`,
+					method: 'POST',
+					data: { reason },
+				} )
+			);
+
+			if ( null === result ) {
+				return false;
+			}
+
+			setDone( t( 'writeOffDone' ) );
 			setReload( ( count ) => count + 1 );
 
 			return true;
@@ -472,17 +571,23 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				id: 'state',
 				label: t( 'stateColumn' ),
 				enableSorting: false,
-				elements: STATES.map( ( state ) => ( {
+				// `overdue` is a filter the server answers, not a stored state:
+				// an open invoice past its due date.
+				elements: FILTERS.map( ( state ) => ( {
 					value: state,
 					label: t( STATE_LABELS[ state ] ?? '' ),
 				} ) ),
 				filterBy: { operators: [ 'is' ] },
 				getValue: ( { item }: { item: Invoice } ) => item.state,
-				render: ( { item }: { item: Invoice } ) => (
-					<State tone={ toneOf( item.state ) }>
-						{ t( STATE_LABELS[ item.state ] ?? '' ) || item.state }
-					</State>
-				),
+				render: ( { item }: { item: Invoice } ) =>
+					item.overdue ? (
+						<State tone="danger">{ t( 'stateOverdue' ) }</State>
+					) : (
+						<State tone={ toneOf( item.state ) }>
+							{ t( STATE_LABELS[ item.state ] ?? '' ) ||
+								item.state }
+						</State>
+					),
 			},
 		],
 		[ exponent ]
@@ -497,6 +602,13 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				isEligible: ( item: Invoice ) =>
 					'paid' === item.state && item.creditable > 0,
 				RenderModal: CreditModal,
+			},
+			{
+				id: 'write-off',
+				label: t( 'writeOff' ),
+				isEligible: ( item: Invoice ) =>
+					'open' === item.state && item.owed > 0,
+				RenderModal: WriteOffModal,
 			},
 		],
 		[]
@@ -521,8 +633,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			busy,
 			error,
 			give,
+			writeOff,
 		} ),
-		[ data.restPath, data.reasonMax, exponent, busy, error, give ]
+		[ data.restPath, data.reasonMax, exponent, busy, error, give, writeOff ]
 	);
 
 	return (

@@ -172,6 +172,7 @@ final class Billing_Screen implements Service {
 				'stateUncollectible' => __( 'Uncollectible', 'aggressive-ads' ),
 				'stateVoid'          => _x( 'Void', 'invoice state', 'aggressive-ads' ),
 				'stateCancelled'     => _x( 'Cancelled', 'invoice state', 'aggressive-ads' ),
+				'stateOverdue'       => _x( 'Overdue', 'invoice state', 'aggressive-ads' ),
 				'packageChange'      => __( 'Package change', 'aggressive-ads' ),
 				'notIssued'          => __( 'Not issued yet', 'aggressive-ads' ),
 				'openInStripe'       => __( '(opens Stripe in a new tab)', 'aggressive-ads' ),
@@ -198,12 +199,18 @@ final class Billing_Screen implements Service {
 				'creditDone'         => __( 'Credit given. Stripe takes it off the organization’s next invoice.', 'aggressive-ads' ),
 				'refundDone'         => __( 'Refund sent. It is recorded once the card network confirms it.', 'aggressive-ads' ),
 				'nothingLeft'        => __( 'Everything paid on this invoice has already been credited or refunded.', 'aggressive-ads' ),
+				'writeOff'           => __( 'Write off', 'aggressive-ads' ),
+				/* translators: %s: an amount with its currency. */
+				'writeOffIntro'      => __( 'Stripe marks this invoice uncollectible and stops asking the advertiser for %s, and that amount is written off. If the advertiser pays it after all, the write-off is reversed.', 'aggressive-ads' ),
+				/* translators: %s: an amount with its currency. */
+				'writeOffConfirm'    => __( 'Write off %s', 'aggressive-ads' ),
+				'writeOffDone'       => __( 'Written off. Stripe has marked the invoice uncollectible.', 'aggressive-ads' ),
 				'cancel'             => __( 'Cancel', 'aggressive-ads' ),
 				'loadFailed'         => __( 'The invoices could not be loaded.', 'aggressive-ads' ),
 				'saveFailed'         => __( 'That could not be done.', 'aggressive-ads' ),
 				'retry'              => __( 'Try again', 'aggressive-ads' ),
 				'empty'              => __( 'No invoices match. Invoices appear here once billing is on and a priced campaign is approved.', 'aggressive-ads' ),
-				'billingOff'         => __( 'Billing is off, so no new invoices are created. These are the invoices issued while it was on; credits and refunds still work.', 'aggressive-ads' ),
+				'billingOff'         => __( 'Billing is off, so no new invoices are created. These are the invoices issued while it was on; credits, refunds and write-offs still work.', 'aggressive-ads' ),
 			),
 		);
 	}

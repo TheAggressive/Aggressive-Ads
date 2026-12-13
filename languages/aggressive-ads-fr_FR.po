@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T02:54:53+00:00\n"
+"POT-Creation-Date: 2026-12-13T03:58:26+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -271,55 +271,61 @@ msgstr "Annulé"
 
 #: inc/Admin/class-billing-screen.php:175
 #, fuzzy
+msgctxt "invoice state"
+msgid "Overdue"
+msgstr "Survente"
+
+#: inc/Admin/class-billing-screen.php:176
+#, fuzzy
 msgid "Package change"
 msgstr "Apporter des modifications"
 
-#: inc/Admin/class-billing-screen.php:176
+#: inc/Admin/class-billing-screen.php:177
 #, fuzzy
 msgid "Not issued yet"
 msgstr "Pas encore lié"
 
-#: inc/Admin/class-billing-screen.php:177
+#: inc/Admin/class-billing-screen.php:178
 #, fuzzy
 msgid "(opens Stripe in a new tab)"
 msgstr "Ouvrir les webhooks dans Stripe (nouvel onglet)"
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:179
+#: inc/Admin/class-billing-screen.php:180
 #, php-format
 msgid "%s credited"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:181
+#: inc/Admin/class-billing-screen.php:182
 #, fuzzy, php-format
 msgid "%s refunded"
 msgstr "%s demandes"
 
-#: inc/Admin/class-billing-screen.php:182
+#: inc/Admin/class-billing-screen.php:183
 msgid "Credit or refund"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:183
+#: inc/Admin/class-billing-screen.php:184
 msgid "How to give it back"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:184
+#: inc/Admin/class-billing-screen.php:185
 msgid "Account credit: Stripe takes it off this organization’s next invoice"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:185
+#: inc/Admin/class-billing-screen.php:186
 msgid "Refund to the card that paid"
 msgstr ""
 
 #. translators: %s: currency code, such as USD.
-#: inc/Admin/class-billing-screen.php:187
+#: inc/Admin/class-billing-screen.php:188
 #, php-format
 msgid "Amount (%s)"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:189
+#: inc/Admin/class-billing-screen.php:190
 #, php-format
 msgid ""
 "Up to %s: what was paid, less what was already credited or refunded. Stripe "
@@ -327,45 +333,68 @@ msgid ""
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:191
+#: inc/Admin/class-billing-screen.php:192
 #, php-format
 msgid "Enter an amount above zero and no more than %s."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:192
+#: inc/Admin/class-billing-screen.php:193
 #: inc/Admin/class-reports-screen.php:553 inc/Admin/class-review-screen.php:372
 msgid "Reason"
 msgstr "Motif"
 
-#: inc/Admin/class-billing-screen.php:193
+#: inc/Admin/class-billing-screen.php:194
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:195
+#: inc/Admin/class-billing-screen.php:196
 #, php-format
 msgid "Credit %s"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:197
+#: inc/Admin/class-billing-screen.php:198
 #, fuzzy, php-format
 msgid "Refund %s"
 msgstr "Refusé"
 
-#: inc/Admin/class-billing-screen.php:198
+#: inc/Admin/class-billing-screen.php:199
 msgid "Credit given. Stripe takes it off the organization’s next invoice."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:199
+#: inc/Admin/class-billing-screen.php:200
 msgid "Refund sent. It is recorded once the card network confirms it."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:200
+#: inc/Admin/class-billing-screen.php:201
 msgid "Everything paid on this invoice has already been credited or refunded."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:201
+#: inc/Admin/class-billing-screen.php:202
+msgid "Write off"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:204
+#, php-format
+msgid ""
+"Stripe marks this invoice uncollectible and stops asking the advertiser for "
+"%s, and that amount is written off. If the advertiser pays it after all, the "
+"write-off is reversed."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:206
+#, php-format
+msgid "Write off %s"
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:207
+msgid "Written off. Stripe has marked the invoice uncollectible."
+msgstr ""
+
+#: inc/Admin/class-billing-screen.php:208
 #: inc/Admin/class-conversions-screen.php:252
 #: inc/Admin/class-organization-screen.php:207
 #: inc/Admin/class-placement-screen.php:171
@@ -377,17 +406,17 @@ msgstr ""
 msgid "Cancel"
 msgstr "Annuler"
 
-#: inc/Admin/class-billing-screen.php:202
+#: inc/Admin/class-billing-screen.php:209
 #, fuzzy
 msgid "The invoices could not be loaded."
 msgstr "Cette liste n'a pas pu être chargée."
 
-#: inc/Admin/class-billing-screen.php:203
+#: inc/Admin/class-billing-screen.php:210
 #, fuzzy
 msgid "That could not be done."
 msgstr "Cette liste n'a pas pu être chargée."
 
-#: inc/Admin/class-billing-screen.php:204
+#: inc/Admin/class-billing-screen.php:211
 #: inc/Admin/class-organization-screen.php:192
 #: inc/Admin/class-package-screen.php:189
 #: inc/Admin/class-placement-screen.php:228
@@ -396,16 +425,16 @@ msgstr "Cette liste n'a pas pu être chargée."
 msgid "Try again"
 msgstr "Réessayer"
 
-#: inc/Admin/class-billing-screen.php:205
+#: inc/Admin/class-billing-screen.php:212
 msgid ""
 "No invoices match. Invoices appear here once billing is on and a priced "
 "campaign is approved."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:206
+#: inc/Admin/class-billing-screen.php:213
 msgid ""
 "Billing is off, so no new invoices are created. These are the invoices "
-"issued while it was on; credits and refunds still work."
+"issued while it was on; credits, refunds and write-offs still work."
 msgstr ""
 
 #: inc/Admin/class-campaign-change-actions.php:51
@@ -8450,7 +8479,8 @@ msgid "Choose credit or refund, an amount above zero and a reason."
 msgstr ""
 
 #: inc/Workflow/class-credit-notes.php:91
-#: inc/Workflow/class-credit-notes.php:113
+#: inc/Workflow/class-credit-notes.php:113 inc/Workflow/class-write-offs.php:73
+#: inc/Workflow/class-write-offs.php:101
 #, fuzzy
 msgid "That invoice does not exist."
 msgstr "Cette création publicitaire n'existe plus."
@@ -8991,6 +9021,19 @@ msgstr ""
 "Cette vidéo ne correspond pas au profil VAST natif. Utilisez un MP4 ou WebM "
 "local, une image de couverture correspondante, un suivi natif et des sous-"
 "titres WebVTT simples pour l'audio."
+
+#: inc/Workflow/class-write-offs.php:61
+#, fuzzy
+msgid "You do not have permission to write off invoices."
+msgstr "Vous n'avez pas la permission de réessayer les événements Stripe."
+
+#: inc/Workflow/class-write-offs.php:67
+msgid "Give a reason for writing off this invoice."
+msgstr ""
+
+#: inc/Workflow/class-write-offs.php:77
+msgid "Only an issued invoice that is still unpaid can be written off."
+msgstr ""
 
 #: templates/portal/403.php:19
 msgid "No access"

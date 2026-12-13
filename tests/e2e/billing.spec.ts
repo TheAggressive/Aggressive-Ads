@@ -307,3 +307,68 @@ test( 'a paid invoice offers a bounded credit or refund, and says when Stripe ca
 	await expect( dialog ).toBeHidden();
 	await expect( open ).toBeFocused();
 } );
+
+test( 'an overdue invoice says so and is written off only with a reason', async ( {
+	page,
+} ) => {
+	const invoiceId = wpPluginFile(
+		'tests/e2e/seed-overdue-invoice.php'
+	).trim();
+
+	expect( invoiceId, 'The fixture invoice was not recorded open.' ).not.toBe(
+		'0'
+	);
+
+	await signInToAdmin( page );
+	await page.goto( BILLING );
+
+	const row = page.getByRole( 'row', { name: /E2E-0002/ } );
+
+	await expect( row ).toBeVisible();
+	// Past its due date and unpaid: the state says overdue in words.
+	await expect(
+		row.getByText( 'Overdue', { exact: true } ).last()
+	).toBeVisible();
+
+	const menu = row.getByRole( 'button', { name: 'Actions' } );
+
+	await menu.click();
+	await page.getByRole( 'menuitem', { name: 'Write off' } ).click();
+
+	const dialog = page.getByRole( 'dialog' );
+	const confirm = dialog.getByRole( 'button', {
+		name: 'Write off 450.00 USD',
+	} );
+
+	await expect( dialog ).toBeVisible();
+	await expect(
+		dialog.getByText( /stops asking the advertiser for 450\.00 USD/ )
+	).toBeVisible();
+	await expectModalA11y( page );
+
+	// Nothing is sent without a reason.
+	await expect( confirm ).toBeDisabled();
+	await dialog.getByLabel( 'Reason' ).fill( '   ' );
+	await expect( confirm ).toBeDisabled();
+	await dialog
+		.getByLabel( 'Reason' )
+		.fill( 'Advertiser closed; no reply in 60 days.' );
+	await expect( confirm ).toBeEnabled();
+
+	// This site has no Stripe keys: the server refuses, the dialog stays
+	// open with the reason, and the invoice is still open.
+	await confirm.click();
+	await expect(
+		dialog
+			.getByRole( 'alert' )
+			.or( dialog.locator( '.components-notice.is-error' ) )
+			.first()
+	).toBeVisible();
+	await expect( dialog ).toBeVisible();
+
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect(
+		row.getByText( 'Overdue', { exact: true } ).last()
+	).toBeVisible();
+} );
