@@ -149,6 +149,31 @@ test( 'a reviewer works the queue, claims a campaign and writes notes', async ( 
 	).toBeVisible();
 	await expect( messages.getByText( note ) ).toHaveCount( 0 );
 
+	// The account owner is chosen, stored, and cleared again.
+	const owner = page.getByRole( 'region', { name: 'Account owner' } );
+	const ownerChoice = owner.getByLabel( 'Owner', { exact: true } );
+
+	await ownerChoice.selectOption( { index: 1 } );
+	const ownerId = await ownerChoice.inputValue();
+	await owner.getByRole( 'button', { name: 'Save owner' } ).click();
+	await expect(
+		page.locator( '.aggr-flash--success' ).filter( {
+			hasText: 'Owner saved.',
+		} )
+	).toBeVisible();
+	await page.reload();
+	await expect( ownerChoice ).toHaveValue( ownerId );
+	await expectAdminA11y( page );
+
+	await ownerChoice.selectOption( '0' );
+	await owner.getByRole( 'button', { name: 'Save owner' } ).click();
+	await expect(
+		page.locator( '.aggr-flash--success' ).filter( {
+			hasText: 'Owner saved.',
+		} )
+	).toBeVisible();
+	await expect( ownerChoice ).toHaveValue( '0' );
+
 	// A bookmarked campaign opens on that campaign.
 	await page.goto( campaignUrl );
 	await expect(
@@ -163,6 +188,67 @@ test( 'a reviewer works the queue, claims a campaign and writes notes', async ( 
 		page.getByRole( 'heading', { level: 1, name: 'Campaign review' } )
 	).toBeVisible();
 	await expectAdminA11y( page );
+} );
+
+test( 'the queue assigns an owner to selected campaigns in one action', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
+
+	const first = page
+		.locator( '.dataviews-view-table__row .aggr-linkbutton' )
+		.first();
+
+	await expect( first ).toBeVisible();
+
+	// Found by its title from here on: an action re-reads the queue.
+	const title = ( await first.innerText() ).trim();
+	const row = page.locator( '.dataviews-view-table__row' ).filter( {
+		has: page.getByRole( 'button', { name: title, exact: true } ),
+	} );
+	const dialog = page.getByRole( 'dialog', { name: 'Assign an owner' } );
+
+	/**
+	 * Selects only this row and opens the owner action on it.
+	 */
+	const assignTo = async ( index: number ): Promise< string > => {
+		await row.getByRole( 'checkbox' ).check();
+		await expect( page.getByText( '1 Item selected' ) ).toBeVisible();
+		await page.getByRole( 'button', { name: 'Assign owner' } ).click();
+
+		const choice = dialog.getByLabel( 'Owner', { exact: true } );
+
+		await choice.selectOption( { index } );
+		await expectModalA11y( page );
+
+		const chosen = (
+			await choice.locator( 'option:checked' ).innerText()
+		).trim();
+
+		await dialog.getByRole( 'button', { name: 'Assign' } ).click();
+		await expect(
+			page.locator( '.aggr-flash--success' ).filter( {
+				hasText: 'Campaigns changed: 1.',
+			} )
+		).toBeVisible();
+
+		return chosen;
+	};
+
+	await expect( row ).toContainText( 'No owner' );
+
+	const owner = await assignTo( 1 );
+
+	await expect( row ).not.toContainText( 'No owner' );
+	await expect( row ).toContainText( owner );
+	// Nothing stays ticked for the next action to sweep up.
+	await expect( page.getByText( /Items? selected/ ) ).toHaveCount( 0 );
+	await expectAdminA11y( page );
+
+	// Cleared again, so a rerun starts from the same queue.
+	await assignTo( 0 );
+	await expect( row ).toContainText( 'No owner' );
 } );
 
 test( 'a tall creative stays inside its preview box', async ( { page } ) => {

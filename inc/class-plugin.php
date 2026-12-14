@@ -483,6 +483,7 @@ final class Plugin {
 			\Aggressive\Ads\REST\Write_Offs_Controller::class,
 			\Aggressive\Ads\REST\Billing_Invoices_Controller::class,
 			Review_Controller::class,
+			\Aggressive\Ads\REST\Campaign_Bulk_Controller::class,
 			Campaigns_Controller::class,
 			Line_Items_Controller::class,
 			Placements_Controller::class,

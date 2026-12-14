@@ -11,7 +11,8 @@
   for uniqueness and claim evidence.
 
 This is the phase contract. Built so far: the campaign message log (schema
-47), replacing the two notes fields. It extends the
+47), replacing the two notes fields; the account owner and the review queue's
+safe bulk actions. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -95,9 +96,21 @@ Out of scope:
 
 The staff user responsible for the campaign's commercial life. Distinct from
 the reviewer a review claim records (`reviewed_by`), which stays as it is.
-Set by staff with `aggr_review_campaigns`; must name a user who has
-`aggr_access_staff`. Written through a revision-guarded workflow and audited
-(`campaign.owner_changed`). A renewal or make-good inherits it.
+Set by staff with `aggr_review_campaigns` and the right to edit the campaign;
+written by `Workflow\Campaign_Owners` and audited (`campaign.owner_changed`,
+with the owner it replaced). A renewal or make-good inherits it. An
+advertiser's messages are emailed to the owner; with no owner, to every
+reviewer.
+
+*Refined when built (2026-12-14):*
+
+- The owner must hold `aggr_review_campaigns`, not merely `aggr_access_staff`:
+  the owner is who answers the advertiser's messages, so they must be able to
+  read and reply to them. An owner who later loses it owns nothing — the
+  review screen shows no owner and messages fall back to every reviewer.
+- Assignment changes nothing the advertiser submitted, so it neither takes
+  nor bumps the campaign's revision. Two people assigning at once is resolved
+  by the later write, and the audit shows both changes.
 
 ### Message — `aggr_campaign_messages`
 
@@ -201,7 +214,7 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 
 | Workflow | Who | Route |
 |---|---|---|
-| Assign account owner (one or many) | `aggr_review_campaigns` | `POST /campaigns/owner` |
+| Assign account owner (one or many) | `aggr_review_campaigns` | `POST /review/campaigns/bulk` with `assign_owner` (built) |
 | Post a message | staff: either visibility; advertiser: `advertiser` only | staff: `POST /review/campaigns/{id}/messages`; advertiser: the portal form (built) |
 | Read older messages | `aggr_review_campaigns` | `GET /review/campaigns/{id}/messages?before=` (built) |
 | Redact a message | `aggr_review_campaigns` | `POST /review/campaigns/{id}/messages/{mid}/redact` (built) |
@@ -211,12 +224,22 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 | Resolve with a make-good flight | `aggr_publish` | `POST /delivery/shortfalls/{id}/make-good` |
 | Resolve with a credit | `aggr_manage_billing` | `POST /delivery/shortfalls/{id}/credit` |
 | Waive, with a reason | `aggr_publish` | `POST /delivery/shortfalls/{id}/waive` |
-| Bulk action | as each item's action | `POST /campaigns/bulk` |
+| Bulk action | as each item's action | `POST /review/campaigns/bulk` (built) |
 
 The safe bulk set: assign owner, claim or release review, pause, resume, send
-a renewal offer. A bulk request carries at most 50 campaigns and returns a
-result per campaign (`done`, `refused` with its reason, or `failed`); nothing
-is rolled back because another item failed.
+a renewal offer (added with renewals). A bulk request carries at most 50
+campaigns and returns a result per campaign (`done`, `refused` with its
+reason, or `failed`); nothing is rolled back because another item failed.
+
+*Built (2026-12-14):* `Workflow\Campaign_Bulk_Actions`. Each campaign goes
+through its own workflow — the state machine for claim, release, pause and
+resume, `Campaign_Owners` for the owner — and a campaign whose status the
+action does not apply to is refused (`409 aggr_bulk_not_applicable`) before
+the workflow is asked, so a bulk *release* can never resubmit a campaign
+waiting on the advertiser. One request counts once against a limit of 20 an
+hour per person. A campaign whose workflow throws is reported `failed`
+without the error's text and audited `campaign.bulk_failed`. Assigning one
+campaign's owner is this route with one campaign: there is no second path.
 
 **Detection.** A new hourly sweep, `aggr_detect_shortfalls`, marks a running line item `at_risk`
 when `Report_Goal` says `behind` after half its flight; a recovered one is

@@ -26,10 +26,12 @@ use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\REST\Api;
+use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Campaign_Action_Requests;
 use Aggressive\Ads\Workflow\Campaign_Change_Manager;
+use Aggressive\Ads\Workflow\Campaign_Owners;
 
 /**
  * Assembles the staff review screens, so templates render and nothing else.
@@ -113,6 +115,8 @@ final class Review_Data {
 	 * @param Commercial_Eligibility                     $billing    Whether billing holds the campaign.
 	 * @param \Aggressive\Ads\Workflow\Invoices          $invoices   The campaign's invoice.
 	 * @param Campaign_Message_Repository                $messages The campaign's conversation.
+	 * @param Campaign_Owners                            $owners   Account owners.
+	 * @param User_Repository                            $users    Staff who can own a campaign.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -134,7 +138,9 @@ final class Review_Data {
 		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter,
 		private readonly Commercial_Eligibility $billing,
 		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
-		private readonly Campaign_Message_Repository $messages
+		private readonly Campaign_Message_Repository $messages,
+		private readonly Campaign_Owners $owners,
+		private readonly User_Repository $users
 	) {
 	}
 
@@ -247,6 +253,26 @@ final class Review_Data {
 			'pages' => $result['pages'],
 			'page'  => max( 1, $page ),
 		);
+	}
+
+	/**
+	 * Staff who can own a campaign, by name, for the owner choice.
+	 *
+	 * @return list<array{id: int, name: string}>
+	 */
+	public function owners(): array {
+		$rows = array();
+
+		foreach ( $this->users->with_capability( Capabilities::REVIEW_CAMPAIGNS ) as $user ) {
+			$rows[] = array(
+				'id'   => $user['id'],
+				'name' => '' !== trim( $user['name'] ) ? $user['name'] : $user['email'],
+			);
+		}
+
+		usort( $rows, static fn ( array $a, array $b ): int => strcasecmp( $a['name'], $b['name'] ) );
+
+		return $rows;
 	}
 
 	/**
@@ -416,6 +442,7 @@ final class Review_Data {
 	private function row( int $campaign_id ): array {
 		$status      = $this->campaigns->status( $campaign_id );
 		$reviewer_id = $this->campaigns->reviewed_by( $campaign_id );
+		$owner_id    = $this->owners->effective_owner( $campaign_id );
 		$names       = array();
 
 		foreach ( $this->campaigns->placement_ids( $campaign_id ) as $placement_id ) {
@@ -474,6 +501,8 @@ final class Review_Data {
 			'modified_at'      => $this->campaigns->modified_ts( $campaign_id ),
 			'reviewer_id'      => $reviewer_id,
 			'reviewer'         => Review_Format::user( $reviewer_id ),
+			'owner_id'         => $owner_id,
+			'owner'            => Review_Format::user( $owner_id ),
 			'revision'         => $this->campaigns->revision( $campaign_id ),
 			'review_notes'     => $this->messages->latest_feedback( $campaign_id ),
 			'start_ts'         => $this->campaigns->start_ts( $campaign_id ),

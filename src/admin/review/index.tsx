@@ -27,7 +27,7 @@ import { QueueView } from './queue';
 import { createQueueCache } from './queue-cache';
 import { CampaignView } from './campaign';
 import { navigateSameOrigin } from '../shared/navigate';
-import type { Bootstrap, Campaign, Queue, Tab } from './types';
+import type { Bootstrap, BulkResult, Campaign, Queue, Tab } from './types';
 
 const EMPTY: Bootstrap = {
 	filter: 'pending',
@@ -39,6 +39,7 @@ const EMPTY: Bootstrap = {
 	queue: { rows: [], total: 0, pages: 1, page: 1 },
 	campaign: null,
 	advertisers: [],
+	owners: [],
 	canCreateAdvertiser: false,
 	organizationsPath: '',
 	portalBase: '',
@@ -424,6 +425,79 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		}
 	};
 
+	/**
+	 * Applies one safe action to campaigns, then re-reads what is on screen.
+	 *
+	 * The server answers per campaign; anything it did not change is named
+	 * with its reason, so a partly applied action is never reported as done.
+	 *
+	 * @param action Bulk action.
+	 * @param ids    Campaigns.
+	 * @param owner  For assign_owner: the owner, or 0 to clear.
+	 */
+	const bulk = async (
+		action: string,
+		ids: number[],
+		owner = 0
+	): Promise< void > => {
+		setBusy( true );
+		setFlash( null );
+
+		let result: BulkResult | null = null;
+
+		try {
+			result = await apiFetch< BulkResult >( {
+				path: `${ data.restPath }/campaigns/bulk`,
+				method: 'POST',
+				data: { action, campaigns: ids, owner },
+			} );
+		} catch ( reason ) {
+			setFlash( { type: 'error', message: errorMessage( reason ) } );
+		} finally {
+			setBusy( false );
+		}
+
+		if ( ! result ) {
+			return;
+		}
+
+		// Statuses, counts and owners moved, on whichever tab they are.
+		cache.current.clear();
+
+		if ( campaign ) {
+			await loadCampaign( campaign.id, false );
+		} else {
+			await loadQueue( filter, queue.page, false, search );
+		}
+
+		const titles = new Map(
+			queue.rows.map( ( row ) => [ row.id, row.title ] )
+		);
+		const missed = result.results
+			.filter( ( item ) => 'done' !== item.outcome )
+			.map(
+				( item ) =>
+					`${ titles.get( item.id ) ?? `#${ item.id }` }: ${
+						item.message
+					}`
+			);
+
+		// Said once the page shows the result, as a save is.
+		setFlash( {
+			type: 0 === missed.length ? 'success' : 'error',
+			message: [
+				campaign && 0 === missed.length && 'assign_owner' === action
+					? t( 'ownerSaved' )
+					: t( 'bulkDone' ).replace( '%s', String( result.done ) ),
+				0 === missed.length
+					? ''
+					: t( 'bulkRefused' ).replace( '%s', missed.join( ' ' ) ),
+			]
+				.filter( ( part ) => '' !== part )
+				.join( ' ' ),
+		} );
+	};
+
 	// Back and forward move between the two views without a page load.
 	useEffect( () => {
 		const onPop = (): void => {
@@ -500,6 +574,10 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						)
 					}
 					restPath={ data.restPath }
+					owners={ data.owners }
+					onOwner={ ( owner ) =>
+						void bulk( 'assign_owner', [ campaign.id ], owner )
+					}
 					onPostMessage={ ( visibility, body ) =>
 						void write(
 							`${ data.restPath }/campaigns/${ campaign.id }/messages`,
@@ -578,6 +656,10 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					busy={ busy }
 					onCreate={ ( orgId, title ) =>
 						void createCampaign( orgId, title )
+					}
+					owners={ data.owners }
+					onBulk={ ( action, ids, owner ) =>
+						void bulk( action, ids, owner )
 					}
 				/>
 			) }

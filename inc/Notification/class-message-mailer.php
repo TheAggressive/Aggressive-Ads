@@ -20,6 +20,7 @@ use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Capabilities;
+use Aggressive\Ads\Workflow\Campaign_Owners;
 use RuntimeException;
 
 /**
@@ -51,6 +52,7 @@ final class Message_Mailer implements Service {
 	 * @param User_Repository             $users     Staff recipients.
 	 * @param Audit_Repository            $audit     Audit trail.
 	 * @param Notification_Delivery       $delivery  Receipts, locale and retries.
+	 * @param Campaign_Owners             $owners    Who answers the advertiser.
 	 */
 	public function __construct(
 		private readonly Campaign_Message_Repository $messages,
@@ -58,7 +60,8 @@ final class Message_Mailer implements Service {
 		private readonly Org_Repository $orgs,
 		private readonly User_Repository $users,
 		private readonly Audit_Repository $audit,
-		private readonly Notification_Delivery $delivery
+		private readonly Notification_Delivery $delivery,
+		private readonly Campaign_Owners $owners
 	) {
 	}
 
@@ -147,7 +150,7 @@ final class Message_Mailer implements Service {
 
 		$campaign_id = $message['campaign_id'];
 		$to_staff    = Campaign_Message_Repository::AUTHOR_ADVERTISER === $message['author_kind'];
-		$recipients  = $to_staff ? $this->staff() : $this->members( $message['org_id'] );
+		$recipients  = $to_staff ? $this->staff_for( $campaign_id ) : $this->members( $message['org_id'] );
 
 		// Never the author's own copy.
 		unset( $recipients[ $message['author_id'] ] );
@@ -198,11 +201,22 @@ final class Message_Mailer implements Service {
 	}
 
 	/**
-	 * Staff who review campaigns, by user id.
+	 * Who reads an advertiser's message, by user id.
 	 *
+	 * The campaign's account owner when it has one who can still act as one;
+	 * otherwise every reviewer, so a message is never sent to nobody.
+	 *
+	 * @param int $campaign_id Campaign.
 	 * @return array<int, string>
 	 */
-	private function staff(): array {
+	private function staff_for( int $campaign_id ): array {
+		$owner_id = $this->owners->effective_owner( $campaign_id );
+		$owner    = $owner_id > 0 ? $this->users->by_id( $owner_id ) : null;
+
+		if ( null !== $owner && is_email( $owner->user_email ) ) {
+			return array( $owner_id => trim( (string) $owner->user_email ) );
+		}
+
 		$recipients = array();
 
 		foreach ( $this->users->with_capability( Capabilities::REVIEW_CAMPAIGNS ) as $recipient ) {

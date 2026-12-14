@@ -47,6 +47,7 @@ final class Rate_Limiter {
 	public const ACTION_CONVERSION_S2S  = 'conversion_s2s';
 	public const ACTION_BILLING_MONEY   = 'billing_money';
 	public const ACTION_MESSAGE         = 'message';
+	public const ACTION_BULK            = 'bulk';
 
 	/**
 	 * Limits per action, as attempts per window.
@@ -80,6 +81,17 @@ final class Rate_Limiter {
 		),
 		self::ACTION_MESSAGE         => array(
 			'limit'  => 30,
+			'window' => HOUR_IN_SECONDS,
+		),
+
+		/*
+		 * One attempt per bulk request, however many campaigns it carries. The
+		 * request is capped at Campaign_Bulk_Actions::MAX_ITEMS, so this bounds
+		 * the work at 20 × 50 items an hour, and every item is still authorized
+		 * and audited by its own workflow.
+		 */
+		self::ACTION_BULK            => array(
+			'limit'  => 20,
 			'window' => HOUR_IN_SECONDS,
 		),
 

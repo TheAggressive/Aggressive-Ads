@@ -227,6 +227,10 @@ final class Review_Screen implements Service {
 			// query and a payload behind a control that is not on the screen.
 			'advertisers'         => $campaign_id > 0 ? array() : $this->data->advertisers(),
 
+			// Who can own a campaign: the queue's bulk assignment and the
+			// campaign's own owner choice both offer them.
+			'owners'              => $this->data->owners(),
+
 			// Creating an advertiser is organization administration, which a
 			// reviewer does not hold. The route checks it again regardless.
 			'canCreateAdvertiser' => current_user_can( Capabilities::MANAGE_ORGS ),
@@ -489,6 +493,23 @@ final class Review_Screen implements Service {
 			'summaryConditionMany'     => __( '%d targeting conditions', 'aggressive-ads' ),
 			'summaryCustom'            => __( 'Custom rule', 'aggressive-ads' ),
 			'transitioned'             => __( 'Campaign updated.', 'aggressive-ads' ),
+			'colOwner'                 => __( 'Owner', 'aggressive-ads' ),
+			'ownerNone'                => __( 'No owner', 'aggressive-ads' ),
+			'ownerLabel'               => __( 'Account owner', 'aggressive-ads' ),
+			'ownerHelp'                => __( 'Receives the advertiser’s messages about this campaign. With no owner, every reviewer does.', 'aggressive-ads' ),
+			'ownerSave'                => __( 'Save owner', 'aggressive-ads' ),
+			'ownerSaved'               => __( 'Owner saved.', 'aggressive-ads' ),
+			'bulkClaim'                => __( 'Start review', 'aggressive-ads' ),
+			'bulkRelease'              => __( 'Release review', 'aggressive-ads' ),
+			'bulkPause'                => __( 'Pause', 'aggressive-ads' ),
+			'bulkResume'               => __( 'Resume', 'aggressive-ads' ),
+			'bulkAssignOwner'          => __( 'Assign owner', 'aggressive-ads' ),
+			'bulkOwnerTitle'           => __( 'Assign an owner', 'aggressive-ads' ),
+			'bulkOwnerApply'           => __( 'Assign', 'aggressive-ads' ),
+			/* translators: %s: number of campaigns changed. */
+			'bulkDone'                 => __( 'Campaigns changed: %s.', 'aggressive-ads' ),
+			/* translators: %s: number of campaigns not changed. */
+			'bulkRefused'              => __( 'Not changed: %s.', 'aggressive-ads' ),
 			'messageSaved'             => __( 'Note saved for staff.', 'aggressive-ads' ),
 			'messageSent'              => __( 'Message sent to the advertiser.', 'aggressive-ads' ),
 			'messageRemoved'           => __( 'Message removed.', 'aggressive-ads' ),

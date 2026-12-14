@@ -29,6 +29,7 @@ final class Campaign_Repository {
 	public const META_FIRST_LIVE_AT        = '_aggr_first_live_at';
 	public const META_REVIEWED_BY          = '_aggr_reviewed_by';
 	public const META_REVIEWED_AT          = '_aggr_reviewed_at';
+	public const META_ACCOUNT_OWNER        = '_aggr_account_owner';
 	public const META_NOTIFICATION_RECEIPT = '_aggr_notification_receipt';
 	public const META_REVISION             = '_aggr_revision';
 	public const META_PLACEMENT_ID         = '_aggr_placement_id';
@@ -558,6 +559,35 @@ final class Campaign_Repository {
 	public function set_reviewed_by( int $campaign_id, int $user_id ): void {
 		update_post_meta( $campaign_id, self::META_REVIEWED_BY, $user_id );
 		update_post_meta( $campaign_id, self::META_REVIEWED_AT, 0 === $user_id ? 0 : time() );
+	}
+
+	/**
+	 * The staff user responsible for the campaign's commercial life, or 0.
+	 *
+	 * Not the reviewer: a review claim is `reviewed_by` and ends with the review.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return int
+	 */
+	public function account_owner( int $campaign_id ): int {
+		return (int) get_post_meta( $campaign_id, self::META_ACCOUNT_OWNER, true );
+	}
+
+	/**
+	 * Sets or clears the account owner.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @param int $user_id     Staff user, or 0 for none.
+	 * @return void
+	 */
+	public function set_account_owner( int $campaign_id, int $user_id ): void {
+		if ( 0 === $user_id ) {
+			delete_post_meta( $campaign_id, self::META_ACCOUNT_OWNER );
+
+			return;
+		}
+
+		update_post_meta( $campaign_id, self::META_ACCOUNT_OWNER, $user_id );
 	}
 
 	/**
