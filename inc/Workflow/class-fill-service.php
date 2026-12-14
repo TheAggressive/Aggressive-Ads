@@ -357,10 +357,6 @@ final class Fill_Service {
 	 * @return array<string, mixed>|null
 	 */
 	private function paid_creative( int $placement_id, int $viewport_width = 0, int $post_id = 0, int $term_id = 0 ): ?array {
-		if ( ! $this->decisions->serving_ready() ) {
-			return null;
-		}
-
 		$now      = time();
 		$facts    = $this->facts_for( $placement_id, $viewport_width, $post_id, $term_id );
 		$rows     = $this->decisions->cached_rows( $placement_id, $now );

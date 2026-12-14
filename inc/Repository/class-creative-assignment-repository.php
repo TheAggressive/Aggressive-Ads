@@ -19,13 +19,6 @@ use Aggressive\Ads\Install\Schema;
  */
 final class Creative_Assignment_Repository {
 
-	/**
-	 * Cached table-existence answer, or null when not yet asked.
-	 *
-	 * @var bool|null
-	 */
-	private ?bool $table_exists = null;
-
 	/** Prefixed table name, scoped to the current site. */
 	public function table_name(): string {
 		global $wpdb;
@@ -39,19 +32,16 @@ final class Creative_Assignment_Repository {
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( Schema::creative_assignments_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
-		wp_cache_delete( 'columns_' . get_current_blog_id(), 'aggr_image_schema' );
-		$this->table_exists = null;
 	}
 
-	/** Whether the table exists. */
+	/** Whether the table exists, for Site Health. Not cached: a repair must show at once. */
 	public function table_exists(): bool {
-		if ( null !== $this->table_exists ) {
-			return $this->table_exists;
-		}
+		global $wpdb;
 
-		$this->table_exists = null !== ( new Image_Projection_Repository() )->columns();
+		$table = $this->table_name();
 
-		return $this->table_exists;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema introspection on a custom table.
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
 
 	/** Drops the table during a destructive uninstall. */
@@ -61,8 +51,6 @@ final class Creative_Assignment_Repository {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstall of this repository's fixed table.
 		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
-		$this->table_exists = false;
-		wp_cache_delete( 'columns_' . get_current_blog_id(), 'aggr_image_schema' );
 	}
 
 	/**
@@ -102,7 +90,7 @@ final class Creative_Assignment_Repository {
 		$line_item_id = (int) ( $fields['line_item_id'] ?? 0 );
 		$placement_id = (int) ( $fields['placement_id'] ?? 0 );
 
-		if ( $line_item_id <= 0 || $placement_id <= 0 || ! $this->table_exists() ) {
+		if ( $line_item_id <= 0 || $placement_id <= 0 ) {
 			return null;
 		}
 
@@ -153,9 +141,6 @@ final class Creative_Assignment_Repository {
 			'updated_at_ts'   => $now,
 		);
 
-		if ( ! ( new Image_Projection_Repository() )->available() ) {
-			unset( $row['image_version'], $row['image_sizes'], $row['image_hash'] );
-		}
 		$was_suppressing = $wpdb->suppress_errors( true );
 
 		try {
@@ -205,7 +190,7 @@ final class Creative_Assignment_Repository {
 	 * @return array<string, mixed>|null
 	 */
 	public function row_for_revision( int $line_item_id, int $placement_id, int $revision_id ): ?array {
-		if ( $line_item_id <= 0 || $placement_id <= 0 || $revision_id <= 0 || ! $this->table_exists() ) {
+		if ( $line_item_id <= 0 || $placement_id <= 0 || $revision_id <= 0 ) {
 			return null;
 		}
 
@@ -234,7 +219,7 @@ final class Creative_Assignment_Repository {
 	 * @return array<string, mixed>|null
 	 */
 	public function compatibility_row( int $line_item_id, int $placement_id ): ?array {
-		if ( $line_item_id <= 0 || $placement_id <= 0 || ! $this->table_exists() ) {
+		if ( $line_item_id <= 0 || $placement_id <= 0 ) {
 			return null;
 		}
 
@@ -257,7 +242,7 @@ final class Creative_Assignment_Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function for_campaign( int $campaign_id ): array {
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return array();
 		}
 
@@ -289,7 +274,7 @@ final class Creative_Assignment_Repository {
 	 * @return bool Whether a row was moved.
 	 */
 	public function point_at_revision( int $line_item_id, int $placement_id, int $revision_id, array $snapshot, int $from_revision = 0 ): bool {
-		if ( $line_item_id <= 0 || $placement_id <= 0 || $revision_id <= 0 || ! $this->table_exists() ) {
+		if ( $line_item_id <= 0 || $placement_id <= 0 || $revision_id <= 0 ) {
 			return false;
 		}
 
@@ -315,9 +300,7 @@ final class Creative_Assignment_Repository {
 			'revision'      => (int) $current['revision'] + 1,
 			'updated_at_ts' => time(),
 		);
-		if ( ( new Image_Projection_Repository() )->available() ) {
-			$fields = array_merge( $fields, ( new Image_Resource_Repository() )->projection( $revision_id ) );
-		}
+		$fields = array_merge( $fields, ( new Image_Resource_Repository() )->projection( $revision_id ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Revision-scoped snapshot update; fixed keys and expected prior revision prevent overwriting a concurrent edit.
 		$updated = $wpdb->update(
 			$this->table_name(),
@@ -344,7 +327,7 @@ final class Creative_Assignment_Repository {
 	 * @return array<string, mixed>|null
 	 */
 	public function find_for_campaign( int $assignment_id, int $campaign_id ): ?array {
-		if ( $assignment_id <= 0 || $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $assignment_id <= 0 || $campaign_id <= 0 ) {
 			return null;
 		}
 
@@ -375,7 +358,7 @@ final class Creative_Assignment_Repository {
 	 * @return int|false New revision, or false when someone else won.
 	 */
 	public function update( int $assignment_id, int $campaign_id, array $fields, int $expected_revision ): int|false {
-		if ( $assignment_id <= 0 || array() === $fields || ! $this->table_exists() ) {
+		if ( $assignment_id <= 0 || array() === $fields ) {
 			return false;
 		}
 
@@ -455,7 +438,7 @@ final class Creative_Assignment_Repository {
 	 * @return bool True when the row moved.
 	 */
 	public function project( int $assignment_id, array $fields ): bool {
-		if ( $assignment_id <= 0 || array() === $fields || ! $this->table_exists() ) {
+		if ( $assignment_id <= 0 || array() === $fields ) {
 			return false;
 		}
 
@@ -520,7 +503,7 @@ final class Creative_Assignment_Repository {
 	public function line_item_for( int $revision_id, int $placement_id ): int {
 		global $wpdb;
 
-		if ( $revision_id <= 0 || $placement_id <= 0 || ! $this->table_exists() ) {
+		if ( $revision_id <= 0 || $placement_id <= 0 ) {
 			return 0;
 		}
 
@@ -562,7 +545,7 @@ final class Creative_Assignment_Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function candidates_for_placement( int $placement_id, int $now, int $limit = 100 ): array {
-		if ( $placement_id <= 0 || ! $this->table_exists() ) {
+		if ( $placement_id <= 0 ) {
 			return array();
 		}
 
@@ -570,23 +553,19 @@ final class Creative_Assignment_Repository {
 
 		$limit = max( 1, min( 500, $limit ) );
 
-		$image_ready  = ( new Image_Projection_Repository() )->available();
-		$image_fields = $image_ready ? 'image_version,image_sizes,image_hash' : "0 AS image_version,'' AS image_sizes,'' AS image_hash";
-		$image_guard  = $image_ready ? '' : $wpdb->prepare( 'AND NOT EXISTS (SELECT 1 FROM %i source WHERE source.post_id=revision_id AND source.meta_key=%s)', $wpdb->postmeta, Creative_Repository::META_IMAGE_SOURCE );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The only interpolated fragment is one of two fixed column lists; all values are prepared and fill caching belongs to the caller.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- All values are prepared; fill caching belongs to the caller.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, line_item_id, campaign_id, organization_id, asset_id, revision_id,
+				'SELECT id, line_item_id, campaign_id, organization_id, asset_id, revision_id,
 					placement_id, status, weight, start_at_ts, end_at_ts,
-					click_url, alt_text, width, height, attachment_id, {$image_fields}
+					click_url, alt_text, width, height, attachment_id, image_version, image_sizes, image_hash
 				FROM %i
 				WHERE placement_id = %d
 					AND status = %s
 					AND ( start_at_ts = 0 OR start_at_ts <= %d )
 					AND ( end_at_ts = 0 OR end_at_ts > %d )
-				{$image_guard}
 				ORDER BY id ASC
-				LIMIT %d",
+				LIMIT %d',
 				$this->table_name(),
 				$placement_id,
 				Assignment_Rules::LIVE,
@@ -620,7 +599,7 @@ final class Creative_Assignment_Repository {
 	 * @return int|false New revision, or false when someone else won.
 	 */
 	public function retire( int $assignment_id, int $campaign_id, int $expected_revision ): int|false {
-		if ( $assignment_id <= 0 || $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $assignment_id <= 0 || $campaign_id <= 0 ) {
 			return false;
 		}
 
@@ -666,7 +645,7 @@ final class Creative_Assignment_Repository {
 	 * @return bool Whether every row was written.
 	 */
 	public function set_weights( int $campaign_id, array $rows ): bool {
-		if ( $campaign_id <= 0 || array() === $rows || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 || array() === $rows ) {
 			return false;
 		}
 
@@ -735,7 +714,7 @@ final class Creative_Assignment_Repository {
 	 * @return int Rows retired.
 	 */
 	public function retire_for_revision( int $revision_id ): int {
-		if ( $revision_id <= 0 || ! $this->table_exists() ) {
+		if ( $revision_id <= 0 ) {
 			return 0;
 		}
 
@@ -771,7 +750,7 @@ final class Creative_Assignment_Repository {
 	 * @return int Rows retired.
 	 */
 	public function retire_for_placement( int $placement_id ): int {
-		if ( $placement_id <= 0 || ! $this->table_exists() ) {
+		if ( $placement_id <= 0 ) {
 			return 0;
 		}
 
@@ -805,10 +784,6 @@ final class Creative_Assignment_Repository {
 	 * @return int
 	 */
 	public function creatives_without_assignment(): int {
-		if ( ! $this->table_exists() ) {
-			return 0;
-		}
-
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site Health diagnostic over this plugin's own table.
@@ -833,7 +808,7 @@ final class Creative_Assignment_Repository {
 	 * @param int $campaign_id Campaign id.
 	 */
 	public function delete_for_campaign( int $campaign_id ): void {
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return;
 		}
 

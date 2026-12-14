@@ -132,7 +132,7 @@ final class Creative_Decision_Repository {
 		$revision_id = (int) ( $fields['revision_id'] ?? 0 );
 		$decision    = (string) ( $fields['decision'] ?? '' );
 
-		if ( $revision_id <= 0 || ! in_array( $decision, self::decisions(), true ) || ! $this->table_exists() ) {
+		if ( $revision_id <= 0 || ! in_array( $decision, self::decisions(), true ) ) {
 			return 0;
 		}
 
@@ -164,7 +164,7 @@ final class Creative_Decision_Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function for_revision( int $revision_id ): array {
-		if ( $revision_id <= 0 || ! $this->table_exists() ) {
+		if ( $revision_id <= 0 ) {
 			return array();
 		}
 
@@ -196,7 +196,7 @@ final class Creative_Decision_Repository {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function for_campaign( int $campaign_id ): array {
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return array();
 		}
 
@@ -224,7 +224,7 @@ final class Creative_Decision_Repository {
 	 * @return void
 	 */
 	public function delete_for_campaign( int $campaign_id ): void {
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return;
 		}
 

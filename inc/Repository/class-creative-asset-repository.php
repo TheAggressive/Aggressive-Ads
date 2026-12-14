@@ -78,7 +78,7 @@ final class Creative_Asset_Repository {
 	 * @return int Asset id, or 0 when it could not be created.
 	 */
 	public function ensure_for_root( int $root_creative_id, int $organization_id, string $name ): int {
-		if ( $root_creative_id <= 0 || ! $this->table_exists() ) {
+		if ( $root_creative_id <= 0 ) {
 			return 0;
 		}
 

@@ -41,16 +41,6 @@ final class Image_Handler {
 		if ( array() === $extra ) {
 			return $this->uploader->accept( $file, $max_bytes );
 		}
-		if ( ! ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available() ) {
-			return new \WP_Error(
-				'aggr_image_set_unavailable',
-				__( 'Responsive image delivery is not ready. Ask the publisher to complete the database upgrade, then try again.', 'aggressive-ads' ),
-				array(
-					'status' => 503,
-					'field'  => 'file',
-				)
-			);
-		}
 		$accepted  = array();
 		$resources = array();
 		$images    = array();

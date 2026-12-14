@@ -100,7 +100,7 @@ final class Conversion_Definition_Repository {
 	public function create( array $fields ): int {
 		global $wpdb;
 
-		if ( ! $this->table_exists() || $this->count() >= self::MAX_DEFINITIONS ) {
+		if ( $this->count() >= self::MAX_DEFINITIONS ) {
 			return 0;
 		}
 
@@ -143,7 +143,7 @@ final class Conversion_Definition_Repository {
 	public function update( int $id, array $fields, int $expected_revision ): bool {
 		global $wpdb;
 
-		if ( $id <= 0 || $expected_revision <= 0 || ! $this->table_exists() ) {
+		if ( $id <= 0 || $expected_revision <= 0 ) {
 			return false;
 		}
 
@@ -177,7 +177,7 @@ final class Conversion_Definition_Repository {
 	public function find( int $id ): ?array {
 		global $wpdb;
 
-		if ( $id <= 0 || ! $this->table_exists() ) {
+		if ( $id <= 0 ) {
 			return null;
 		}
 
@@ -201,7 +201,7 @@ final class Conversion_Definition_Repository {
 	public function find_by_public_key( string $public_key ): ?array {
 		global $wpdb;
 
-		if ( ! Conversion_Definition::is_valid_public_key( $public_key ) || ! $this->table_exists() ) {
+		if ( ! Conversion_Definition::is_valid_public_key( $public_key ) ) {
 			return null;
 		}
 
@@ -221,10 +221,6 @@ final class Conversion_Definition_Repository {
 	public function all(): array {
 		global $wpdb;
 
-		if ( ! $this->table_exists() ) {
-			return array();
-		}
-
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded read of this plugin's table; MAX_DEFINITIONS caps it.
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $this->table_name(), self::MAX_DEFINITIONS ), ARRAY_A );
 
@@ -240,10 +236,6 @@ final class Conversion_Definition_Repository {
 	 */
 	public function count(): int {
 		global $wpdb;
-
-		if ( ! $this->table_exists() ) {
-			return 0;
-		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded count on this plugin's table.
 		$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->table_name() ) );

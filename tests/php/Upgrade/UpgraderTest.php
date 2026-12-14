@@ -402,4 +402,58 @@ final class UpgraderTest extends WP_UnitTestCase {
 		update_option( Installer::OPTION_DB_VERSION, 1 );
 		$this->assertTrue( Installer::predates_baseline() );
 	}
+
+	/**
+	 * A schema behind the code holds the plugin until the upgrade finishes,
+	 * except a site whose data predates the baseline, which no upgrade fixes.
+	 *
+	 * @return void
+	 */
+	public function test_an_unfinished_upgrade_is_pending(): void {
+		delete_option( Installer::OPTION_DB_VERSION );
+		$this->assertTrue( Installer::upgrade_pending(), 'A site whose install failed was not held.' );
+
+		update_option( Installer::OPTION_DB_VERSION, Schema::DB_VERSION - 1 );
+		$this->assertTrue( Installer::upgrade_pending(), 'A half-finished upgrade was not held.' );
+
+		update_option( Installer::OPTION_DB_VERSION, Schema::DB_VERSION );
+		$this->assertFalse( Installer::upgrade_pending() );
+
+		update_option( Installer::OPTION_DB_VERSION, Schema::DB_VERSION + 1 );
+		$this->assertFalse( Installer::upgrade_pending(), 'Newer data than the code was held.' );
+
+		update_option( Installer::OPTION_DB_VERSION, Schema::BASELINE - 1 );
+		$this->assertFalse( Installer::upgrade_pending(), 'Data no upgrade can bring forward was reported as pending.' );
+	}
+
+	/**
+	 * While the upgrade is unfinished, nothing reads the half-built schema, the
+	 * administrator is told, and updates still arrive.
+	 *
+	 * Uses a plugin instance of its own: the shared one started its services
+	 * when the suite booted.
+	 *
+	 * @return void
+	 */
+	public function test_an_unfinished_upgrade_holds_every_service_but_updates(): void {
+		$class  = new \ReflectionClass( \Aggressive\Ads\Plugin::class );
+		$plugin = $class->newInstanceWithoutConstructor();
+		$class->getConstructor()->invoke( $plugin );
+		$class->getMethod( 'register_services' )->invoke( $plugin );
+		update_option( Installer::OPTION_DB_VERSION, Schema::DB_VERSION - 1 );
+		// The updater stays off on a checkout; this asks whether it is started, not whether it may run.
+		add_filter( 'aggr_enable_plugin_updates', '__return_true' );
+
+		$plugin->init_services();
+
+		$services = $plugin->container();
+		$this->assertNotFalse( has_action( 'admin_notices', array( $plugin, 'show_upgrade_pending_notice' ) ) );
+		$this->assertNotFalse( has_filter( 'pre_set_site_transient_update_plugins', array( $services->get( \Aggressive\Ads\Update\Plugin_Updates::class ), 'check' ) ), 'A release that fixes the upgrade could not arrive.' );
+		$this->assertFalse( has_action( 'init', array( $services->get( \Aggressive\Ads\Core\Post_Types::class ), 'register' ) ), 'A service started on a half-built schema.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		$plugin->show_upgrade_pending_notice();
+		$this->assertStringContainsString( 'database upgrade has not finished', (string) ob_get_clean() );
+	}
 }

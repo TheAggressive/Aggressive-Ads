@@ -135,20 +135,6 @@ final class Decision_Engine {
 	}
 
 	/**
-	 * Whether the assignment table fill reads from is installed.
-	 */
-	public function serving_ready(): bool {
-		return $this->assignments->table_exists();
-	}
-
-	/**
-	 * Serving status for observability surfaces.
-	 */
-	public function serving_status(): string {
-		return $this->serving_ready() ? 'assignments' : 'backfill_pending';
-	}
-
-	/**
 	 * Runs the pipeline for one placement and clock.
 	 *
 	 * @param int                             $placement_id   Placement post id.

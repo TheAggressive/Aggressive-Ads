@@ -197,9 +197,8 @@ final class ConversionDefinitionRepositoryTest extends WP_UnitTestCase {
 
 		$this->assertIsArray( $row );
 
-		// Warm the memoised table_exists() first: its SHOW TABLES is a
-		// once-per-request cost, not a per-lookup one, and counting it here
-		// would measure the fixture rather than the lookup.
+		// Warm the request's caches first, so the count measures the lookup
+		// rather than the fixture.
 		$this->definitions->find_by_public_key( $row['public_key'] );
 
 		$before = $wpdb->num_queries;

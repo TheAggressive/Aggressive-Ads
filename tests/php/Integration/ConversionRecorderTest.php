@@ -519,7 +519,7 @@ final class ConversionRecorderTest extends WP_UnitTestCase {
 
 		$click = $this->clicked_token();
 
-		// Warm the memoised table_exists() so the fixture is not what is counted.
+		// Warm the request's caches so the fixture is not what is counted.
 		$this->recorder->record( $click['parsed'], $click['hash'], str_repeat( 'd', 32 ), 'warm-up-00000001', self::CLICK_AT + 60, Conversion_Rules::SOURCE_BROWSER );
 
 		$before = $wpdb->num_queries;

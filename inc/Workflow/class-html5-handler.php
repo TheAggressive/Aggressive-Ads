@@ -40,8 +40,8 @@ final class Html5_Handler {
 		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ) {
 			return new \WP_Error( 'aggr_html5_forbidden', __( 'Only campaign reviewers may upload HTML5 creative.', 'aggressive-ads' ), array( 'status' => 403 ) );
 		}
-		if ( ! \Aggressive\Ads\Support\Html5_Runtime::available() || ! ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available() ) {
-			return new \WP_Error( 'aggr_html5_unavailable', __( 'Static HTML5 delivery is unavailable. Ask the publisher to check the runtime and database upgrade.', 'aggressive-ads' ), array( 'status' => 503 ) );
+		if ( ! \Aggressive\Ads\Support\Html5_Runtime::available() ) {
+			return new \WP_Error( 'aggr_html5_unavailable', __( 'Static HTML5 delivery is unavailable. Ask the publisher to check the HTML5 runtime in Site Health.', 'aggressive-ads' ), array( 'status' => 503 ) );
 		}
 		$budget = new Creative_Ingest_Budget();
 		$limit  = Upload_Rules::resolve_max_bytes( $max_bytes );

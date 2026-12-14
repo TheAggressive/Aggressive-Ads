@@ -72,7 +72,7 @@ final class Audit_Repository {
 	public function delete_before( int $cutoff_ts, int $limit ): int {
 		global $wpdb;
 
-		if ( $cutoff_ts <= 0 || $limit <= 0 || ! $this->table_exists() ) {
+		if ( $cutoff_ts <= 0 || $limit <= 0 ) {
 			return 0;
 		}
 

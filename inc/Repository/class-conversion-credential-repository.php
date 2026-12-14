@@ -107,10 +107,6 @@ final class Conversion_Credential_Repository {
 	 * @return array{id: int, token: string}|null Null when the write failed.
 	 */
 	public function issue( int $org_id, string $label, int $created_by ): ?array {
-		if ( ! $this->table_exists() ) {
-			return null;
-		}
-
 		global $wpdb;
 
 		$token = $this->mint();
@@ -155,7 +151,7 @@ final class Conversion_Credential_Repository {
 	 * @return array{id: int, created_at_ts: int, last_used_at_ts: int, revoked_at_ts: int, org_id: int, created_by: int, label: string}|null
 	 */
 	public function find_by_token( string $token ): ?array {
-		if ( ! Conversion_Credential::is_valid_token( $token ) || ! $this->table_exists() ) {
+		if ( ! Conversion_Credential::is_valid_token( $token ) ) {
 			return null;
 		}
 
@@ -185,7 +181,7 @@ final class Conversion_Credential_Repository {
 	 * @return bool Whether this call was the one that revoked it.
 	 */
 	public function revoke( int $credential_id ): bool {
-		if ( $credential_id <= 0 || ! $this->table_exists() ) {
+		if ( $credential_id <= 0 ) {
 			return false;
 		}
 
@@ -214,7 +210,7 @@ final class Conversion_Credential_Repository {
 	 * @param int $credential_id Credential row id.
 	 */
 	public function touch( int $credential_id ): void {
-		if ( $credential_id <= 0 || ! $this->table_exists() ) {
+		if ( $credential_id <= 0 ) {
 			return;
 		}
 
@@ -241,10 +237,6 @@ final class Conversion_Credential_Repository {
 	 * @return list<array{id: int, created_at_ts: int, last_used_at_ts: int, revoked_at_ts: int, org_id: int, created_by: int, label: string}>
 	 */
 	public function all(): array {
-		if ( ! $this->table_exists() ) {
-			return array();
-		}
-
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom-table read owned by this repository.
@@ -270,10 +262,6 @@ final class Conversion_Credential_Repository {
 	 * @return int
 	 */
 	public function live_count(): int {
-		if ( ! $this->table_exists() ) {
-			return 0;
-		}
-
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom-table read owned by this repository.
@@ -289,7 +277,7 @@ final class Conversion_Credential_Repository {
 	 * @return array{id: int, created_at_ts: int, last_used_at_ts: int, revoked_at_ts: int, org_id: int, created_by: int, label: string}|null
 	 */
 	public function find( int $credential_id ): ?array {
-		if ( $credential_id <= 0 || ! $this->table_exists() ) {
+		if ( $credential_id <= 0 ) {
 			return null;
 		}
 

@@ -287,7 +287,7 @@ final class Service_Registrar {
 		$container->register(
 			Decision_Health::class,
 			static fn ( Service_Container $c ): Decision_Health => new Decision_Health(
-				$c->get( Decision_Engine::class )
+				$c->get( Creative_Assignment_Repository::class )
 			)
 		);
 
