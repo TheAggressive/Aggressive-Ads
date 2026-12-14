@@ -193,6 +193,8 @@ export type Campaign = {
 	reviewer: string;
 	owner_id: number;
 	owner: string;
+	/** The title of the campaign this one renews; empty when it is not a renewal. */
+	renewal_of: string;
 	review_notes: string;
 	advertiser_notes: string;
 	/** A third-party tracker clicks go through first; empty when there is none. */

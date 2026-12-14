@@ -82,4 +82,66 @@ final class Publisher_Schema {
 	KEY campaign_visible (campaign_id,visibility,id)
 ) {$charset_collate};";
 	}
+	/**
+	 * The renewal table's columns, for the shape test.
+	 *
+	 * @return list<string>
+	 */
+	public static function renewals_columns(): array {
+		return array(
+			'id',
+			'source_campaign_id',
+			'renewal_campaign_id',
+			'org_id',
+			'state',
+			'price_minor',
+			'currency',
+			'offered_at',
+			'expires_at',
+			'decided_at',
+			'decided_by',
+			'last_error_code',
+		);
+	}
+
+	/**
+	 * The renewal table's index names.
+	 *
+	 * @return list<string>
+	 */
+	public static function renewals_index_names(): array {
+		return array( 'PRIMARY', 'source', 'renewal', 'state_expires' );
+	}
+
+	/**
+	 * The renewal table.
+	 *
+	 * One row per flight, enforced by `source`: a renewal is offered,
+	 * accepted, declined or expires once, and a retry after a failure reuses
+	 * the row rather than making a second renewal campaign.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Charset clause.
+	 * @return string
+	 */
+	public static function renewals_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	source_campaign_id bigint(20) unsigned NOT NULL,
+	renewal_campaign_id bigint(20) unsigned DEFAULT NULL,
+	org_id bigint(20) unsigned NOT NULL DEFAULT 0,
+	state varchar(16) NOT NULL,
+	price_minor bigint(20) NOT NULL DEFAULT 0,
+	currency char(3) NOT NULL DEFAULT '',
+	offered_at bigint(20) unsigned NOT NULL,
+	expires_at bigint(20) unsigned NOT NULL,
+	decided_at bigint(20) unsigned NOT NULL DEFAULT 0,
+	decided_by bigint(20) unsigned NOT NULL DEFAULT 0,
+	last_error_code varchar(64) NOT NULL DEFAULT '',
+	PRIMARY KEY  (id),
+	UNIQUE KEY source (source_campaign_id),
+	UNIQUE KEY renewal (renewal_campaign_id),
+	KEY state_expires (state,expires_at)
+) {$charset_collate};";
+	}
 }

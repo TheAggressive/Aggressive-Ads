@@ -91,6 +91,7 @@ final class View_Data {
 	 * @param Commercial_Eligibility            $billing       Whether billing holds a campaign.
 	 * @param \Aggressive\Ads\Workflow\Invoices $invoices    The campaign's invoice.
 	 * @param Campaign_Message_Repository       $messages The campaign's feedback.
+	 * @param Renewal_View_Data                 $renewal  The renewal panel.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -117,7 +118,8 @@ final class View_Data {
 		private readonly Campaign_Action_Requests $action_requests,
 		private readonly Commercial_Eligibility $billing,
 		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
-		private readonly Campaign_Message_Repository $messages
+		private readonly Campaign_Message_Repository $messages,
+		private readonly Renewal_View_Data $renewal
 	) {
 	}
 
@@ -258,6 +260,7 @@ final class View_Data {
 		$row = $this->reporting->attach_one( $this->campaign_list->row( $campaign_id ) );
 
 		$row['review_notes']       = $this->messages->latest_feedback( $campaign_id );
+		$row['renewal']            = $this->renewal->for_campaign( $campaign_id );
 		$row['messages']           = $this->message_thread( $campaign_id, $this->campaigns->org_id( $campaign_id ), Message_Actions::requested_before() );
 		$row['revision']           = $this->campaigns->revision( $campaign_id );
 		$row['submitted_at']       = $this->campaigns->submitted_at( $campaign_id );
@@ -346,9 +349,7 @@ final class View_Data {
 		// whose campaign this actually is.
 		$row['org_name']            = $this->orgs->name( $this->campaigns->org_id( $campaign_id ) );
 		$row['can_copy']            = current_user_can( Capabilities::SUBMIT_CAMPAIGN );
-		$row['copy_label']          = Post_Statuses::COMPLETE === $this->campaigns->status( $campaign_id )
-			? __( 'Renew campaign', 'aggressive-ads' )
-			: __( 'Duplicate campaign', 'aggressive-ads' );
+		$row['copy_label']          = __( 'Duplicate campaign', 'aggressive-ads' );
 		$row['can_request_updates'] = in_array( $this->campaigns->status( $campaign_id ), array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ), true );
 
 		/*

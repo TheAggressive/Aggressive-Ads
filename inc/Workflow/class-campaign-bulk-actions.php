@@ -39,11 +39,12 @@ final class Campaign_Bulk_Actions {
 	/** Campaigns one request may carry. */
 	public const MAX_ITEMS = 50;
 
-	public const ACTION_ASSIGN_OWNER = 'assign_owner';
-	public const ACTION_CLAIM        = 'claim';
-	public const ACTION_RELEASE      = 'release';
-	public const ACTION_PAUSE        = 'pause';
-	public const ACTION_RESUME       = 'resume';
+	public const ACTION_ASSIGN_OWNER  = 'assign_owner';
+	public const ACTION_CLAIM         = 'claim';
+	public const ACTION_RELEASE       = 'release';
+	public const ACTION_PAUSE         = 'pause';
+	public const ACTION_RESUME        = 'resume';
+	public const ACTION_OFFER_RENEWAL = 'offer_renewal';
 
 	public const DONE    = 'done';
 	public const REFUSED = 'refused';
@@ -76,6 +77,7 @@ final class Campaign_Bulk_Actions {
 	 *
 	 * @param Campaign_State_Machine $machine   Status transitions.
 	 * @param Campaign_Owners        $owners    Account owners.
+	 * @param Campaign_Renewals      $renewals  Renewal offers.
 	 * @param Campaign_Repository    $campaigns Campaign persistence.
 	 * @param Rate_Limiter           $limiter   Per-user request limit.
 	 * @param Audit_Repository       $audit     Audit trail.
@@ -83,6 +85,7 @@ final class Campaign_Bulk_Actions {
 	public function __construct(
 		private readonly Campaign_State_Machine $machine,
 		private readonly Campaign_Owners $owners,
+		private readonly Campaign_Renewals $renewals,
 		private readonly Campaign_Repository $campaigns,
 		private readonly Rate_Limiter $limiter,
 		private readonly Audit_Repository $audit
@@ -95,7 +98,7 @@ final class Campaign_Bulk_Actions {
 	 * @return list<string>
 	 */
 	public static function actions(): array {
-		return array( self::ACTION_ASSIGN_OWNER, self::ACTION_CLAIM, self::ACTION_RELEASE, self::ACTION_PAUSE, self::ACTION_RESUME );
+		return array( self::ACTION_ASSIGN_OWNER, self::ACTION_CLAIM, self::ACTION_RELEASE, self::ACTION_PAUSE, self::ACTION_RESUME, self::ACTION_OFFER_RENEWAL );
 	}
 
 	/**
@@ -194,6 +197,10 @@ final class Campaign_Bulk_Actions {
 	private function apply( string $action, int $campaign_id, int $owner_id ): bool|WP_Error {
 		if ( self::ACTION_ASSIGN_OWNER === $action ) {
 			return $this->owners->assign( $campaign_id, $owner_id );
+		}
+
+		if ( self::ACTION_OFFER_RENEWAL === $action ) {
+			return $this->renewals->offer( $campaign_id );
 		}
 
 		if ( ! $this->campaigns->exists( $campaign_id ) ) {

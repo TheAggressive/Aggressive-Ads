@@ -268,4 +268,16 @@ final class Capabilities {
 	public static function all(): array {
 		return array_merge( self::primitives(), self::all_generated() );
 	}
+
+	/**
+	 * Whether the current user is staff who may work on this campaign: a
+	 * reviewer who can also edit it. The rule behind owners, messages and
+	 * renewal offers, kept in one place so they cannot drift apart.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return bool
+	 */
+	public static function current_user_reviews_campaign( int $campaign_id ): bool {
+		return current_user_can( self::REVIEW_CAMPAIGNS ) && current_user_can( 'edit_aggr_campaign', $campaign_id );
+	}
 }

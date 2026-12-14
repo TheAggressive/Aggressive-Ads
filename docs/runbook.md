@@ -633,11 +633,29 @@ something sent by mistake): open the campaign on the Review screen, choose
 row stays, marked as removed by you, with your reason, and `message.redacted`
 is audited without the text. An email already sent cannot be recalled.
 
-**Upgrading to schema 47** moves each campaign's old *Internal notes* into one
-staff-only message and its last review feedback into one advertiser-visible
-message, then deletes the old fields. A failure keeps the note it could not
-move and leaves the upgrade to retry; *Plugin upgrade failed* in the audit log
-names the campaign.
+## Campaign renewals
+
+A week before a live or paused campaign ends, the hourly ending-soon job
+offers a renewal and the ending email links to it. Staff can offer one sooner
+from the Review queue: select campaigns and choose **Offer renewal**. The
+advertiser renews in one click from the campaign page; the new campaign starts
+the day after the old one ends, on the same package, ads and links, and goes
+to the review queue. Its summary says *Renewal of* and the old campaign's
+name.
+
+**"The price has changed"** means the package price changed after the
+advertiser opened the page; reloading shows the new price. To renew at a
+different price, have them create a new campaign.
+
+**A renewal that failed** (the audit log shows `renewal.failed` with a code,
+usually that the copy was not ready to submit, such as a placement switched
+off) left nothing behind. Fix the cause and the advertiser clicks *Renew*
+again. If the renewal campaign was deleted by mistake, the old campaign can be
+renewed again.
+
+**A campaign that cannot be renewed**: its package is no longer offered, its
+organization is inactive, or it was already renewed. The advertiser can still
+use *Duplicate campaign* and choose new dates.
 
 ## Rollback
 

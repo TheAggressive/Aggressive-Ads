@@ -609,6 +609,10 @@ function summaryFacts( campaign: Campaign ): Array< [ string, string ] > {
 		],
 	];
 
+	if ( '' !== campaign.renewal_of ) {
+		facts.push( [ t( 'renewalOf' ), campaign.renewal_of ] );
+	}
+
 	for ( const item of campaign.line_items ) {
 		if ( item.name !== campaign.title ) {
 			facts.push( [ t( 'lineItem' ), item.name ] );

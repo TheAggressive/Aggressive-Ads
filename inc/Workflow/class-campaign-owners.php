@@ -57,7 +57,7 @@ final class Campaign_Owners {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
 		}
 
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( 'edit_aggr_campaign', $campaign_id ) ) {
+		if ( ! Capabilities::current_user_reviews_campaign( $campaign_id ) ) {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
 
@@ -71,6 +71,43 @@ final class Campaign_Owners {
 			return true;
 		}
 
+		$this->write( $campaign_id, $previous, $owner_id, array() );
+
+		return true;
+	}
+
+	/**
+	 * Carries a campaign's owner to the campaign made from it.
+	 *
+	 * Called by the workflow that made the new campaign, which has already
+	 * authorized that; the advertiser accepting a renewal could not assign an
+	 * owner themselves, and should not need to.
+	 *
+	 * @param int $from_id The source campaign.
+	 * @param int $to_id   The campaign made from it.
+	 * @return void
+	 */
+	public function inherit( int $from_id, int $to_id ): void {
+		$owner_id = $this->effective_owner( $from_id );
+		$previous = $this->campaigns->account_owner( $to_id );
+
+		if ( 0 === $owner_id || $previous === $owner_id ) {
+			return;
+		}
+
+		$this->write( $to_id, $previous, $owner_id, array( 'carried_from' => $from_id ) );
+	}
+
+	/**
+	 * Stores the owner and audits the change.
+	 *
+	 * @param int                  $campaign_id Campaign.
+	 * @param int                  $previous    The owner it replaces, or 0.
+	 * @param int                  $owner_id    The new owner, or 0.
+	 * @param array<string, mixed> $context     Extra audit context.
+	 * @return void
+	 */
+	private function write( int $campaign_id, int $previous, int $owner_id, array $context ): void {
 		$this->campaigns->set_account_owner( $campaign_id, $owner_id );
 
 		$this->audit->insert(
@@ -83,12 +120,10 @@ final class Campaign_Owners {
 				context: array(
 					'from' => $previous,
 					'to'   => $owner_id,
-				),
+				) + $context,
 				actor_user_id: get_current_user_id()
 			)
 		);
-
-		return true;
 	}
 
 	/**

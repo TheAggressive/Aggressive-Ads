@@ -41,7 +41,7 @@ import type {
 import type { Owner, Queue, QueueRow } from './types';
 
 /**
- * A transition the queue offers on several campaigns at once, and the
+ * An action the queue offers on several campaigns at once, and the
  * statuses it applies to. The server refuses the rest regardless.
  */
 const MOVES: Array< { id: string; label: string; from: string[] } > = [
@@ -53,6 +53,11 @@ const MOVES: Array< { id: string; label: string; from: string[] } > = [
 		from: [ 'aggr_scheduled', 'aggr_live' ],
 	},
 	{ id: 'resume', label: 'bulkResume', from: [ 'aggr_paused' ] },
+	{
+		id: 'offer_renewal',
+		label: 'bulkOfferRenewal',
+		from: [ 'aggr_scheduled', 'aggr_live', 'aggr_paused', 'aggr_complete' ],
+	},
 ];
 
 export function QueueTable( {

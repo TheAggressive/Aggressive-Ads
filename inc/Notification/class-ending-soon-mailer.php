@@ -17,6 +17,7 @@ use Aggressive\Ads\Portal\Routes;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
+use Aggressive\Ads\Repository\Renewal_Repository;
 use RuntimeException;
 
 /**
@@ -38,12 +39,14 @@ final class Ending_Soon_Mailer implements Service {
 	 * @param Org_Repository        $orgs      Organization persistence.
 	 * @param Audit_Repository      $audit     Audit persistence.
 	 * @param Notification_Delivery $delivery  Shared receipt and retry helpers.
+	 * @param Renewal_Repository    $renewals  Whether a renewal is on offer.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Org_Repository $orgs,
 		private readonly Audit_Repository $audit,
-		private readonly Notification_Delivery $delivery
+		private readonly Notification_Delivery $delivery,
+		private readonly Renewal_Repository $renewals
 	) {
 	}
 
@@ -266,20 +269,25 @@ final class Ending_Soon_Mailer implements Service {
 						$title
 					)
 				);
-				$body = implode(
-					"\n",
-					array(
-						__( 'This campaign is scheduled to stop running soon.', 'aggressive-ads' ),
-						'',
-						/* translators: %s: campaign title. */
-						sprintf( __( 'Campaign: %s', 'aggressive-ads' ), $title ),
-						/* translators: %s: localized end date. */
-						sprintf( __( 'Ends on: %s', 'aggressive-ads' ), $end_date ),
-						'',
-						__( 'Open your campaign:', 'aggressive-ads' ),
-						Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ),
-					)
+				$lines = array(
+					__( 'This campaign is scheduled to stop running soon.', 'aggressive-ads' ),
+					'',
+					/* translators: %s: campaign title. */
+					sprintf( __( 'Campaign: %s', 'aggressive-ads' ), $title ),
+					/* translators: %s: localized end date. */
+					sprintf( __( 'Ends on: %s', 'aggressive-ads' ), $end_date ),
+					'',
 				);
+
+				if ( $this->renewal_offered( $campaign_id ) ) {
+					$lines[] = __( 'To run it again from the day it ends, renew it in one click:', 'aggressive-ads' );
+					$lines[] = Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ) . '#aggr-renewal-heading';
+				} else {
+					$lines[] = __( 'Open your campaign:', 'aggressive-ads' );
+					$lines[] = Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id );
+				}
+
+				$body = implode( "\n", $lines );
 
 				// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_mail_wp_mail -- Transactional notification to a member of the owning organization, not bulk or marketing email.
 				return wp_mail( $email, $subject, $body, Notification_Delivery::sender_headers() );
@@ -287,5 +295,17 @@ final class Ending_Soon_Mailer implements Service {
 		);
 
 		return true === $result;
+	}
+
+	/**
+	 * Whether an open renewal offer stands for the campaign.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return bool
+	 */
+	private function renewal_offered( int $campaign_id ): bool {
+		$renewal = $this->renewals->for_source( $campaign_id );
+
+		return null !== $renewal && Renewal_Repository::OFFERED === $renewal['state'];
 	}
 }

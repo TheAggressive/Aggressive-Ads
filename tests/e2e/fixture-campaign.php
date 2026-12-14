@@ -34,9 +34,19 @@ if ( ! function_exists( 'aggr_e2e_delete_campaign' ) ) {
 	function aggr_e2e_delete_campaign( string $slug ): void {
 		$campaign = get_page_by_path( $slug, OBJECT, Post_Types::CAMPAIGN );
 
-		if ( ! $campaign instanceof WP_Post ) {
-			return;
+		if ( $campaign instanceof WP_Post ) {
+			aggr_e2e_delete_campaign_post( $campaign );
 		}
+	}
+
+	/**
+	 * Deletes one campaign post with what it owns. For a campaign made by the
+	 * plugin during a test, which has no slug to find it by.
+	 *
+	 * @param WP_Post $campaign Campaign post.
+	 * @return void
+	 */
+	function aggr_e2e_delete_campaign_post( WP_Post $campaign ): void {
 
 		$storage = new Private_Storage();
 

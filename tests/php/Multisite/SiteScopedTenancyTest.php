@@ -655,6 +655,7 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 					'orders'                 => ( new \Aggressive\Ads\Repository\Order_Repository() )->table_name(),
 					'commercial_eligibility' => ( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->table_name(),
 					'campaign_messages'      => ( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->table_name(),
+					'renewals'               => ( new \Aggressive\Ads\Repository\Renewal_Repository() )->table_name(),
 				);
 
 				$suppress = $wpdb->suppress_errors();
@@ -694,6 +695,7 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 			'orders'                 => $expected,
 			'commercial_eligibility' => $expected,
 			'campaign_messages'      => $expected,
+			'renewals'               => $expected,
 		);
 	}
 
