@@ -5,10 +5,11 @@
 - Phase: **P19 — Billing domain**; tracking: #263.
 - Roadmap state: `[ ]` — in progress.
 - Owner: plugin maintainers.
-- Last audited: 2026-12-09.
+- Last audited: 2026-12-13.
 - Authoritative environments: the CI lanes in
-  [build and release](build-and-release.md); Stripe's test mode for provider
-  behaviour; real MySQL for ledger and lock evidence.
+  [build and release](build-and-release.md), with Stripe simulated; one
+  recorded run against a real Stripe sandbox for provider behaviour; real MySQL
+  for ledger and lock evidence.
 
 This is the phase contract. Built so far: currency exponents and the
 zero-decimal correction, the ledger, commercial accounts and orders, the
@@ -20,7 +21,9 @@ staff credits and refunds through Stripe credit notes with
 `aggr_money_movements`, settling a package change on a sold campaign
 ([below](#package-changes)), staff write-offs and an overdue filter on the
 Billing screen, the advertiser's billing page in the portal, and the screens
-marked (built) below. What is left is closeout evidence. The shared boundaries this must respect are in the
+marked (built) below. The closeout evidence is recorded
+[below](#exit-evidence-and-decision); closing the phase is the maintainers'
+decision. The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -672,8 +675,10 @@ the release checklist gains rows for the billing screens.
   creation.
 - Webhook: valid, wrong secret, stale, replayed, oversized, unknown object,
   out-of-order (paid before finalised), duplicate payment events.
-- Stripe test mode in CI: approval → invoice → hosted payment (test card) →
+- Stripe simulated in CI (`Simulated_Stripe`): approval → invoice → payment →
   webhook → campaign goes live; credit note; partial refund; uncollectible.
+  Because CI holds no Stripe keys, the same path is also run once against a
+  real Stripe sandbox, and the run is recorded on the tracking issue.
 - Idempotency and concurrency: two workers on one event, a staff refund racing
   its webhook, approval retried while invoice creation is in flight.
 - Outages: Stripe unreachable at approval, during processing, and during a
@@ -696,8 +701,9 @@ release checklist, and `platform-implementation-progress.md`.
 
 P19 may move to `[x]` only when:
 
-1. An approved campaign is invoiced, paid on Stripe's hosted page and goes live
-   from the webhook, end to end in Stripe test mode in CI.
+1. An approved campaign is invoiced, paid and goes live from the webhook, end
+   to end, against simulated Stripe in CI and once against a real Stripe
+   sandbox.
 2. Prepay holds, invoice terms release, and overrides expire, as stated.
 3. The ledger is immutable, balanced per currency and replay-safe, proven by
    tests and by the balance sweep.
@@ -712,4 +718,20 @@ P19 may move to `[x]` only when:
 
 ## Exit evidence and decision
 
-Not started.
+Recorded 2026-12-13. Decision: **pending** — the maintainers close #263.
+
+| Criterion | Evidence |
+|---|---|
+| 1. Invoiced, paid, live from the webhook | CI: `InvoicesTest`, `StripeEventsTest::test_a_paid_invoice_releases_its_campaign_and_is_posted`, `CommercialEligibilityTest::test_a_prepay_sale_is_held_on_approval_and_goes_live_once_paid`. Sandbox: [run on #263](https://github.com/TheAggressive/Aggressive-Ads/issues/263#issuecomment-7686932791) — approve, invoice, pay with the test card, both payment events delivered signed and processed once, campaign live; then a credit and a partial refund through the staff route, and an over-limit refund refused before Stripe. Stripe's records (invoice, credit notes, customer balance) matched the ledger. |
+| 2. Holds, terms, overrides | `CommercialEligibilityTest`: prepay held, invoice terms and free campaigns released, override expiry, pause/resume, billing off and on, grandfathering. |
+| 3. Ledger immutable, balanced, replay-safe | `LedgerTransactionTest` (pure), `LedgerTest::test_a_replayed_event_posts_once`, `StripeEventsTest::test_a_redelivered_event_is_stored_and_posted_once`, `CreditNotesTest::test_the_staff_action_its_webhook_and_the_daily_check_record_it_once`; the repository has no update or delete; `unbalanced()` empty after the sandbox run. |
+| 4. Zero-decimal currencies | `CurrencyMinorUnitsTest`. The correction of stored amounts was a migration and was retired with the schema 44 baseline (#428). |
+| 5. Fill makes no billing or provider call | `FillSelectionTest::test_a_fill_with_billing_on_asks_no_billing_table_and_calls_no_provider`: both fill routes, cold and warm cache, no query on a billing table and no outbound request. |
+| 6. Outages | `InvoicesTest::test_approval_queues_the_invoice_without_waiting_on_stripe` and `…_a_retry_after_stripe_answered_uses_a_new_key_and_after_a_timeout_the_same`, `StripeEventsTest::test_stripe_unreachable_while_processing_retries_then_gives_up_loudly`, `CreditNotesTest::test_stripe_unreachable_during_a_refund_posts_nothing`, `WriteOffsTest::test_a_refusal_or_timeout_from_stripe_posts_nothing`; reconciliation catches a lost event (`StripeEventsTest::test_reconciliation_catches_a_payment_whose_event_never_arrived`). |
+| 7. Tenancy, capabilities, webhook authenticity | `AuthorizationSurfaceTest`, `StripeSignatureTest`, `StripeEventsTest::test_an_unsigned_stale_or_oversized_request_stores_nothing` and `…_another_sites_or_unknown_objects_and_other_types_are_ignored`, `CreditNotesTest::test_only_a_billing_manager_may_credit_or_refund`, `StripeKeysNetworkTest` (multisite). |
+| 8. Baseline, packaging, installed artifact | Full CI on every P19 PR (#413–#431), including installed-artifact acceptance. |
+| 9. Documentation | This contract, `data-schema.md`, `rest-api.md`, `roles-and-capabilities.md`, `threat-model.md`, `runbook.md`. Stripe, not the plugin, provides the hosted payment page, card handling, tax and invoice emails; the plugin stores Stripe object ids and hosted links, never card data. |
+
+Not covered by this evidence: a payment completed on Stripe's hosted page in a
+browser (the sandbox run paid through the API with Stripe's test card), and a
+live-mode payment.
