@@ -12,12 +12,14 @@ namespace Aggressive\Ads\Tests\Rest;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -227,6 +229,75 @@ final class FillSelectionTest extends WP_UnitTestCase {
 	/**
 	 * Turns native delivery on for this request.
 	 */
+	/**
+	 * **Serving never asks billing or Stripe anything (P19 exit criterion 5).**
+	 *
+	 * Payment decides whether a campaign may go live, through the lifecycle
+	 * guard; it is never re-checked per request. So with billing on and the
+	 * campaign's standing recorded, both fill routes answer without one query
+	 * on a billing table and without any outbound HTTP request, warm cache or
+	 * cold.
+	 *
+	 * @return void
+	 */
+	public function test_a_fill_with_billing_on_asks_no_billing_table_and_calls_no_provider(): void {
+		global $wpdb;
+
+		$this->enable_native();
+		$this->stub_images();
+
+		$document = $this->settings->get();
+		$document['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		update_option( Settings::OPTION, $document );
+		$this->assertTrue( $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ) );
+
+		$eligibility = new Commercial_Eligibility_Repository();
+		$eligibility->install_table();
+
+		$served = $this->live_campaign( 'https://example.com/paid' );
+		$this->assertTrue( $eligibility->save_standing( $served['campaign'], Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_PAID ) );
+
+		$billing_tables = array( 'aggr_commercial_accounts', 'aggr_orders', 'aggr_invoices', 'aggr_money_movements', 'aggr_ledger_', 'aggr_provider_events', 'aggr_commercial_eligibility' );
+		$asked          = array();
+		$http           = array();
+		$record_query   = static function ( string $query ) use ( &$asked, $billing_tables, $wpdb ): string {
+			foreach ( $billing_tables as $table ) {
+				if ( str_contains( $query, $wpdb->prefix . $table ) ) {
+					$asked[] = $query;
+				}
+			}
+			return $query;
+		};
+		$record_http    = static function ( $pre, array $args, string $url ) use ( &$http ) {
+			$http[] = $url;
+			return new \WP_Error( 'aggr_test_no_http', 'No request may leave a fill.' );
+		};
+
+		add_filter( 'query', $record_query );
+		add_filter( 'pre_http_request', $record_http, 10, 3 );
+
+		foreach ( array( 'cold', 'warm' ) as $pass ) {
+			if ( 'cold' === $pass ) {
+				Plugin::instance()->container()->get( Fill_Cache::class )->delete( $this->placement_id );
+			}
+
+			$single = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/aggr/v1/fill/leaderboard' ) );
+			$batch  = new WP_REST_Request( 'POST', '/aggr/v1/decisions' );
+			$batch->set_body_params( array( 'slots' => array( 'leaderboard' ) ) );
+			$batched = rest_get_server()->dispatch( $batch );
+
+			$this->assertSame( 200, $single->get_status(), $pass );
+			$this->assertSame( 200, $batched->get_status(), $pass );
+			$this->assertIsArray( $single->get_data()['creative'], "The paid campaign was not served ($pass)." );
+		}
+
+		remove_filter( 'query', $record_query );
+		remove_filter( 'pre_http_request', $record_http, 10 );
+
+		$this->assertSame( array(), $asked, 'A fill queried a billing table.' );
+		$this->assertSame( array(), $http, 'A fill made an outbound request.' );
+	}
+
 	private function enable_native(): void {
 		$document = $this->settings->get();
 		$document['modules'][ Settings_Schema::MODULE_NATIVE_DELIVERY ] = true;
