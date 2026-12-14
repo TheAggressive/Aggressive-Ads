@@ -3,7 +3,7 @@
 ## Status
 
 - Phase: **P20 — Publisher workflow**; tracking: #264.
-- Roadmap state: `[ ]` — defined, not started.
+- Roadmap state: `[ ]` — defined, not started; entry criteria met.
 - Owner: plugin maintainers.
 - Last audited: 2026-12-13.
 - Authoritative environments: the CI lanes in
