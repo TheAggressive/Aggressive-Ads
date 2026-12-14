@@ -41,6 +41,7 @@ use WP_UnitTestCase;
  */
 final class CampaignChangeTest extends WP_UnitTestCase {
 	use CampaignEditorFixtures;
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	private const DAY = 86400;
 
@@ -560,7 +561,7 @@ final class CampaignChangeTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->changes->reject( $campaign_id, 'Please keep the original name.' ) );
 		$this->assertSame( 'Original name', get_post_field( 'post_title', $campaign_id ) );
 		$this->assertFalse( $this->requests->has_pending_edits( $campaign_id ) );
-		$this->assertStringContainsString( 'original name', $this->campaigns->review_notes( $campaign_id ) );
+		$this->assertStringContainsString( 'original name', $this->message_repository()->latest_feedback( $campaign_id ) );
 	}
 
 	/**
@@ -911,7 +912,7 @@ final class CampaignChangeTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->action_requests()->resolve_action( $campaign_id, 'Your flight ends in two days anyway.' ) );
 		$this->assertSame( array(), $this->requests->action_request( $campaign_id ) );
-		$this->assertStringContainsString( 'two days', $this->campaigns->review_notes( $campaign_id ) );
+		$this->assertStringContainsString( 'two days', $this->message_repository()->latest_feedback( $campaign_id ) );
 		$this->assertSame( Post_Statuses::LIVE, get_post_status( $campaign_id ) );
 	}
 

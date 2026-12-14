@@ -89,12 +89,14 @@ final class Campaign_State_Machine implements Service {
 	 * @param Campaign_Repository                                                $campaigns Campaign persistence.
 	 * @param Audit_Repository                                                   $audit     Audit persistence.
 	 * @param Transition_Guards                                                  $guards    Guard evaluation.
+	 * @param Campaign_Messages                                                  $messages  Where the review feedback is recorded.
 	 * @param array<string, callable(int, Campaign_Transition): (true|WP_Error)> $effects   Failable effect handlers, keyed by effect name.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Audit_Repository $audit,
 		private readonly Transition_Guards $guards,
+		private readonly Campaign_Messages $messages,
 		private readonly array $effects = array()
 	) {
 	}
@@ -573,7 +575,7 @@ final class Campaign_State_Machine implements Service {
 		}
 
 		if ( $transition->has_guard( Transition_Table::GUARD_REVIEW_NOTES ) && isset( $context['review_notes'] ) && is_string( $context['review_notes'] ) ) {
-			$this->campaigns->set_review_notes( $campaign_id, trim( $context['review_notes'] ) );
+			$this->messages->record_feedback( $campaign_id, $context['review_notes'] );
 		}
 	}
 

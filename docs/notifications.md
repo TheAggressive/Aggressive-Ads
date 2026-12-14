@@ -36,8 +36,15 @@ when a reviewer merely releases an assignment.
 
 Messages are localized in each recipient's user locale and sent as plain text.
 They contain the organization, campaign title, revision, and authenticated
-staff-review URL. They never contain internal notes, creative paths or tokens,
+staff-review URL. They never contain internal messages, creative paths or tokens,
 advertiser contact data, or another reviewer's address.
+
+A campaign message the advertiser can see is emailed by `Message_Mailer`: a
+staff message to the organization's members, an advertiser's message to staff
+who review campaigns, never to its author. An internal message is never emailed
+to anyone; that is decided before any recipient is resolved. Each recipient is
+sent a message once (receipt `campaign_message:{id}:{user}`), and a failure is
+retried on the same bounded schedule (`aggr_retry_message_notifications`).
 
 ## Recipient resolution
 

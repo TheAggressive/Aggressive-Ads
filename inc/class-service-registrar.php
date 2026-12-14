@@ -800,7 +800,8 @@ final class Service_Registrar {
 				new Campaign_Change_Summary( $c->get( Placement_Repository::class ), $c->get( Package_Repository::class ) ),
 				$c->get( Live_Package_Change::class ),
 				$c->get( Live_Link_Change::class ),
-				$c->get( Request_Notifier::class )
+				$c->get( Request_Notifier::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class )
 			)
 		);
 
@@ -820,7 +821,8 @@ final class Service_Registrar {
 				$c->get( Campaign_Request_Repository::class ),
 				$c->get( Rate_Limiter::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Request_Notifier::class )
+				$c->get( Request_Notifier::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class )
 			)
 		);
 

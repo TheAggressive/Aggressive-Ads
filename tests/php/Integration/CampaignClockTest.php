@@ -424,6 +424,7 @@ final class CampaignClockTest extends WP_UnitTestCase {
 					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => Plugin::instance()->container()->get( Commercial_Eligibility::class )->as_guard(),
 				)
 			),
+			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 			array(
 				Transition_Table::EFFECT_PUBLISH  => $done,
 				Transition_Table::EFFECT_SUPPRESS => $done,

@@ -38,16 +38,18 @@ final class Campaign_List_View_Data {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository  $campaigns  Campaign persistence.
-	 * @param Placement_Repository $placements Placement names.
-	 * @param Package_Repository   $packages   Package names.
-	 * @param Reporting_Read       $reporting  All-time metrics for list rows.
+	 * @param Campaign_Repository                                    $campaigns  Campaign persistence.
+	 * @param Placement_Repository                                   $placements Placement names.
+	 * @param Package_Repository                                     $packages   Package names.
+	 * @param Reporting_Read                                         $reporting  All-time metrics for list rows.
+	 * @param \Aggressive\Ads\Repository\Campaign_Message_Repository $messages The feedback a sent-back row shows.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Placement_Repository $placements,
 		private readonly Package_Repository $packages,
-		private readonly Reporting_Read $reporting
+		private readonly Reporting_Read $reporting,
+		private readonly \Aggressive\Ads\Repository\Campaign_Message_Repository $messages
 	) {
 	}
 
@@ -84,8 +86,11 @@ final class Campaign_List_View_Data {
 		$this->prime( $result['ids'] );
 		$rows = array();
 
+		// One query for every row's feedback, rather than one per row.
+		$feedback = $this->messages->latest_feedback_for( $result['ids'] );
+
 		foreach ( $result['ids'] as $campaign_id ) {
-			$rows[] = $this->row( $campaign_id );
+			$rows[] = $this->row( $campaign_id ) + array( 'review_notes' => $feedback[ $campaign_id ] ?? '' );
 		}
 
 		return array(
@@ -236,20 +241,19 @@ final class Campaign_List_View_Data {
 		$package_id = $this->campaigns->package_id( $campaign_id );
 
 		return array(
-			'id'           => $campaign_id,
-			'title'        => $this->campaigns->title( $campaign_id ),
-			'status'       => $status,
-			'status_text'  => $this->status_label( $status ),
-			'pill'         => View_Data::pill_for( $status ),
-			'placements'   => $names,
-			'dates'        => $this->window( $campaign_id ),
-			'url'          => Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ),
+			'id'          => $campaign_id,
+			'title'       => $this->campaigns->title( $campaign_id ),
+			'status'      => $status,
+			'status_text' => $this->status_label( $status ),
+			'pill'        => View_Data::pill_for( $status ),
+			'placements'  => $names,
+			'dates'       => $this->window( $campaign_id ),
+			'url'         => Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ),
 
 			// What a list row shows under the name, and in its own columns.
-			'package'      => $package_id > 0 ? $this->packages->name( $package_id ) : '',
-			'sizes'        => count( $names ),
-			'schedule'     => $this->short_window( $campaign_id ),
-			'review_notes' => $this->campaigns->review_notes( $campaign_id ),
+			'package'     => $package_id > 0 ? $this->packages->name( $package_id ) : '',
+			'sizes'       => count( $names ),
+			'schedule'    => $this->short_window( $campaign_id ),
 		);
 	}
 

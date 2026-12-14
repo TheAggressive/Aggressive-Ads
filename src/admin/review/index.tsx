@@ -499,11 +499,21 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 							t( 'releaseSaved' )
 						)
 					}
-					onNotes={ ( notes ) =>
+					restPath={ data.restPath }
+					onPostMessage={ ( visibility, body ) =>
 						void write(
-							`${ data.restPath }/campaigns/${ campaign.id }/notes`,
-							{ notes },
-							t( 'notesSaved' )
+							`${ data.restPath }/campaigns/${ campaign.id }/messages`,
+							{ visibility, body },
+							'advertiser' === visibility
+								? t( 'messageSent' )
+								: t( 'messageSaved' )
+						)
+					}
+					onRedactMessage={ ( id, reason ) =>
+						void write(
+							`${ data.restPath }/campaigns/${ campaign.id }/messages/${ id }/redact`,
+							{ reason },
+							t( 'messageRemoved' )
 						)
 					}
 					onChanges={ ( decision, notes ) =>

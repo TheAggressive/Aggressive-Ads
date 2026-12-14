@@ -69,7 +69,6 @@ use Aggressive\Ads\Workflow\Organization_State_Manager;
 use Aggressive\Ads\Workflow\Package_Manager;
 use Aggressive\Ads\Workflow\Placement_Manager;
 use Aggressive\Ads\Workflow\Placement_Slot;
-use Aggressive\Ads\Workflow\Review_Actions;
 use Aggressive\Ads\Workflow\Rollup_Reconciler;
 use Aggressive\Ads\Workflow\Transition_Guards;
 
@@ -112,6 +111,7 @@ final class Runtime_Service_Registrar {
 				$c->get( Campaign_Repository::class ),
 				$c->get( Audit_Repository::class ),
 				$c->get( Transition_Guards::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 				$c->get( Ad_Provider_Interface::class )->transition_effects()
 			)
 		);
@@ -123,7 +123,8 @@ final class Runtime_Service_Registrar {
 				$c->get( Org_Repository::class ),
 				$c->get( User_Repository::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Notification_Delivery::class )
+				$c->get( Notification_Delivery::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
 			)
 		);
 
@@ -148,7 +149,8 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Edit_Window::class ),
 				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class ),
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
-				$c->get( \Aggressive\Ads\Workflow\Invoices::class )
+				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
 			)
 		);
 
@@ -166,15 +168,6 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Validator::class ),
 				$c->get( Creative_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class )
-			)
-		);
-
-		$container->register(
-			Review_Actions::class,
-			static fn ( Service_Container $c ): Review_Actions => new Review_Actions(
-				$c->get( Campaign_State_Machine::class ),
-				$c->get( Campaign_Repository::class ),
-				$c->get( Audit_Repository::class )
 			)
 		);
 
@@ -197,7 +190,7 @@ final class Runtime_Service_Registrar {
 			Review_Controller::class,
 			static fn ( Service_Container $c ): Review_Controller => new Review_Controller(
 				$c->get( Review_Data::class ),
-				$c->get( Review_Actions::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 				$c->get( Campaign_Change_Actions::class ),
 				$c->get( \Aggressive\Ads\Workflow\Creative_Approval::class )
 			)

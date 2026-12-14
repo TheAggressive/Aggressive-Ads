@@ -271,6 +271,7 @@ final class Plugin {
 		( new Rest_Service_Registrar() )->register( $this->container );
 		( new Portal_Service_Registrar() )->register( $this->container );
 		( new Billing_Service_Registrar() )->register( $this->container );
+		( new Publisher_Service_Registrar() )->register( $this->container );
 	}
 
 	/**
@@ -435,6 +436,8 @@ final class Plugin {
 			Notification_Service::class,
 			Request_Mailer::class,
 			Creative_Mailer::class,
+			\Aggressive\Ads\Notification\Message_Mailer::class,
+			\Aggressive\Ads\Workflow\Campaign_Messages::class,
 			Menu::class,
 			Review_Screen::class,
 			Action_Notice::class,
@@ -458,6 +461,7 @@ final class Plugin {
 			Assets::class,
 			Brand_Styles::class,
 			Campaign_Actions::class,
+			\Aggressive\Ads\Portal\Message_Actions::class,
 			\Aggressive\Ads\Portal\Inventory_Actions::class,
 			Acting_Actions::class,
 			Creative_Actions::class,

@@ -161,6 +161,7 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->eligibility->as_guard(),
 				)
 			),
+			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 			array(
 				Transition_Table::EFFECT_PUBLISH   => static fn (): bool => true,
 				Transition_Table::EFFECT_SUPPRESS  => static fn (): bool => true,

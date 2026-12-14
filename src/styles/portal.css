@@ -38,6 +38,7 @@
 @import './components/_device-preview.css';
 @import './components/_calendar.css';
 @import './components/_changes.css';
+@import './components/_messages.css';
 @import './components/_status.css';
 @import './components/_creative-card.css';
 @import './components/_overlay.css';

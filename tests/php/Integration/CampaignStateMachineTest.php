@@ -29,6 +29,7 @@ use WP_UnitTestCase;
  * with nothing behind it.
  */
 final class CampaignStateMachineTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * Campaign persistence.
@@ -109,6 +110,7 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 			$this->campaigns,
 			$this->audit,
 			new Transition_Guards( $this->campaigns, $guards + array( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->passing_guard() ) ),
+			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 			$effects
 		);
 	}
@@ -639,7 +641,7 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 		$this->assertTrue( $accepted );
 		$this->assertSame(
 			'The leaderboard is 1200x400, not 1200x300.',
-			$this->campaigns->review_notes( $campaign )
+			$this->message_repository()->latest_feedback( $campaign )
 		);
 	}
 

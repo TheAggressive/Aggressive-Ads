@@ -88,7 +88,8 @@ final class Rest_Service_Registrar {
 				$c->get( Edit_Window::class ),
 				$c->get( Acting_As::class ),
 				$c->get( Line_Item_Repository::class ),
-				$c->get( Link_Checker::class )
+				$c->get( Link_Checker::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
 			)
 		);
 		$container->register(

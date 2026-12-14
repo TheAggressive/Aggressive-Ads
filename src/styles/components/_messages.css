@@ -1,0 +1,73 @@
+/*
+ * A campaign's conversation with the review team.
+ *
+ * A list rather than chat bubbles: the portal reads as a document, and an
+ * advertiser scanning for what the team said wants the names and dates in one
+ * column. The team's messages carry an accent rule so they are found first.
+ */
+.aggr-messages__list {
+	display: grid;
+	gap: var(--aggr-space-md);
+	margin: 0 0 var(--aggr-space-lg);
+	padding: 0;
+	list-style: none;
+}
+
+.aggr-message {
+	padding-inline-start: var(--aggr-space-md);
+	border-inline-start: 3px solid var(--aggr-border-color-strong);
+}
+
+.aggr-message--team {
+	border-inline-start-color: var(--aggr-color-accent);
+}
+
+.aggr-message__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aggr-space-sm);
+	margin: 0;
+	color: var(--aggr-color-text-muted);
+}
+
+.aggr-message__meta strong {
+	color: var(--aggr-color-text-body);
+}
+
+/* The writer's own line breaks; the body is escaped plain text. */
+.aggr-message__body {
+	margin: var(--aggr-space-xs) 0 0;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * Staff see both kinds in one thread, so who can read each one is marked on
+ * it, in words; the colour only repeats what the label says.
+ */
+.aggr-message--internal {
+	border-inline-start-color: var(--aggr-color-pending);
+}
+
+.aggr-message__badge {
+	padding: 0 var(--aggr-space-xs);
+	border-radius: var(--aggr-radius-pill);
+	background: var(--aggr-color-pending-tint);
+	color: var(--aggr-color-pending);
+	font-size: 0.85em;
+}
+
+.aggr-message__badge--shared {
+	background: var(--aggr-color-info-tint);
+	color: var(--aggr-color-info);
+}
+
+.aggr-messages__composer {
+	display: grid;
+	gap: var(--aggr-space-sm);
+	justify-items: start;
+}
+
+.aggr-messages__composer .components-base-control {
+	inline-size: 100%;
+}

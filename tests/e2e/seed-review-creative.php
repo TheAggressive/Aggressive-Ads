@@ -84,7 +84,7 @@ if ( $aggr_post instanceof WP_Post ) {
 		)
 	);
 
-	delete_post_meta( $aggr_post->ID, Campaign_Repository::META_REVIEW_NOTES );
+	( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->delete_for_campaign( $aggr_post->ID );
 	delete_post_meta( $aggr_post->ID, Campaign_Repository::META_REVIEWED_BY );
 
 	foreach ( ( new Creative_Repository() )->for_campaign( $aggr_post->ID ) as $aggr_existing ) {

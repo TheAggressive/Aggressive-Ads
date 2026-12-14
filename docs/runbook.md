@@ -621,6 +621,24 @@ sweep. Orders, terms, holds and releases are kept, and turning billing on again
 holds any campaign that has not gone live. The audit log has
 `billing.switched_off`. Saving the rest of *Settings* never changes billing.
 
+## Campaign messages
+
+Staff and the advertiser talk on the campaign: staff on the Review screen's
+**Messages** panel, the advertiser in the portal. A note marked *Staff only*
+is never shown or emailed to the advertiser.
+
+**Removing a message** that should not be kept (a card number, a password,
+something sent by mistake): open the campaign on the Review screen, choose
+**Remove** on the message and give a reason. The text is deleted for good; the
+row stays, marked as removed by you, with your reason, and `message.redacted`
+is audited without the text. An email already sent cannot be recalled.
+
+**Upgrading to schema 47** moves each campaign's old *Internal notes* into one
+staff-only message and its last review feedback into one advertiser-visible
+message, then deletes the old fields. A failure keeps the note it could not
+move and leaves the upgrade to retry; *Plugin upgrade failed* in the audit log
+names the campaign.
+
 ## Rollback
 
 Responsive image sets require their complete reviewed publication receipt.

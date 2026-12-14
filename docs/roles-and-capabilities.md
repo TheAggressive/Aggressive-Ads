@@ -9,7 +9,7 @@ Declared once in `inc/Security/class-capabilities.php`, which is the source of t
 | `aggr_access_portal` | Reach the front-end portal at all |
 | `aggr_upload_creative` | Upload a creative file |
 | `aggr_submit_campaign` | Move a campaign into review |
-| `aggr_review_campaigns` | See the queue; claim, request changes, reject |
+| `aggr_review_campaigns` | See the queue; claim, request changes, reject; write staff-only and advertiser-visible campaign messages and remove one (P20) |
 | `aggr_publish` | Approve, which publishes |
 | `aggr_manage_placements` | Reach the Ad delivery screen and change placement-to-ad-group mappings |
 | `aggr_manage_packages` | Reach the Packages screen and create or edit the catalogue |

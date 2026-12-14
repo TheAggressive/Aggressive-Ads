@@ -17,6 +17,7 @@ use Aggressive\Ads\Portal\View_Data;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Campaign_Request_Repository;
 use Aggressive\Ads\Repository\Creative_Attachment_Repository;
+use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Creative_Decision_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Creative_Revision_Repository;
@@ -111,6 +112,7 @@ final class Review_Data {
 	 * @param \Aggressive\Ads\Workflow\Creative_Promoter $promoter   Whether a creative has artwork to publish.
 	 * @param Commercial_Eligibility                     $billing    Whether billing holds the campaign.
 	 * @param \Aggressive\Ads\Workflow\Invoices          $invoices   The campaign's invoice.
+	 * @param Campaign_Message_Repository                $messages The campaign's conversation.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -131,7 +133,8 @@ final class Review_Data {
 		private readonly \Aggressive\Ads\Workflow\Edit_Window $window,
 		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter,
 		private readonly Commercial_Eligibility $billing,
-		private readonly \Aggressive\Ads\Workflow\Invoices $invoices
+		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
+		private readonly Campaign_Message_Repository $messages
 	) {
 	}
 
@@ -292,7 +295,7 @@ final class Review_Data {
 		$row['pending_price']    = $facts['price'];
 		$row['action_request']   = self::labelled_request( $this->requests->action_request( $campaign_id ) );
 		$row['actions']          = $this->actions_for( $campaign_id, $row['status'] );
-		$row['internal_notes']   = $this->campaigns->internal_notes( $campaign_id );
+		$row['messages']         = $this->messages( $campaign_id );
 		$row['can_view_audit']   = current_user_can( Capabilities::VIEW_AUDIT_LOG );
 		$row['audit']            = $row['can_view_audit'] ? $this->trail->for_campaign( $campaign_id, $this->campaigns->org_id( $campaign_id ) ) : array();
 
@@ -472,7 +475,7 @@ final class Review_Data {
 			'reviewer_id'      => $reviewer_id,
 			'reviewer'         => Review_Format::user( $reviewer_id ),
 			'revision'         => $this->campaigns->revision( $campaign_id ),
-			'review_notes'     => $this->campaigns->review_notes( $campaign_id ),
+			'review_notes'     => $this->messages->latest_feedback( $campaign_id ),
 			'start_ts'         => $this->campaigns->start_ts( $campaign_id ),
 			'end_ts'           => $this->campaigns->end_ts( $campaign_id ),
 			'pending_updates'  => $this->campaigns->pending_update_count( $campaign_id ),
@@ -674,6 +677,51 @@ final class Review_Data {
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * One page of the campaign's messages for staff, oldest first.
+	 *
+	 * No gate of its own, like everything here: `Review_Controller::permission()`
+	 * is what stands between this and an advertiser, and it is the only caller
+	 * that reaches it over HTTP.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @param int $before_id   Only messages older than this; zero for the newest page.
+	 * @return array{items: list<array{id: int, visibility: string, kind: string, author: string, author_kind: string, body: string, at: int, at_text: string, redacted: bool, redaction: string}>, has_older: bool}
+	 */
+	public function messages( int $campaign_id, int $before_id = 0 ): array {
+		$page  = $this->messages->for_staff( $campaign_id, $before_id );
+		$items = array();
+
+		foreach ( $page['items'] as $row ) {
+			$items[] = array(
+				'id'          => (int) $row['id'],
+				'visibility'  => (string) $row['visibility'],
+				'kind'        => (string) $row['kind'],
+				'author'      => Campaign_Message_Repository::AUTHOR_SYSTEM === $row['author_kind']
+					? __( 'System', 'aggressive-ads' )
+					: Review_Format::user( (int) $row['author_id'] ),
+				'author_kind' => (string) $row['author_kind'],
+				'body'        => (string) $row['body'],
+				'at'          => (int) $row['created_at_ts'],
+				'at_text'     => Review_Format::date( (int) $row['created_at_ts'], true ),
+				'redacted'    => (bool) $row['redacted'],
+				'redaction'   => (bool) $row['redacted']
+					? sprintf(
+						/* translators: 1: who removed the message. 2: their reason. */
+						__( 'Removed by %1$s: %2$s', 'aggressive-ads' ),
+						Review_Format::user( (int) $row['redacted_by'] ),
+						(string) $row['redaction_reason']
+					)
+					: '',
+			);
+		}
+
+		return array(
+			'items'     => $items,
+			'has_older' => $page['has_older'],
+		);
 	}
 
 	/**

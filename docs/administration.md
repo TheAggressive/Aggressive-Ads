@@ -29,7 +29,7 @@ in [admin-ui.md](admin-ui.md).
 
 | Screen | Capability | What it is for |
 |---|---|---|
-| Review | `aggr_review_campaigns` | The queue. Approve, reject, pause, resume, cancel; the advertiser's submission notes; internal notes; audit history |
+| Review | `aggr_review_campaigns` | The queue. Approve, reject, pause, resume, cancel; the advertiser's submission notes; the campaign's messages (staff-only notes and messages to the advertiser); audit history |
 | Organizations | `aggr_manage_orgs` | Tenants, membership, suspension |
 | Placements | `aggr_manage_placements` | The catalogue of slots a campaign can be bought into |
 | Outlook | `aggr_manage_placements` | Forecast, booked and remaining impressions per placement, and which are oversold |

@@ -99,7 +99,7 @@ PACKAGE_REQUIRED=(
 	inc/Workflow/class-campaign-editor.php
 	inc/Workflow/class-campaign-copier.php
 	inc/Workflow/class-creative-manager.php
-	inc/Workflow/class-review-actions.php
+	inc/Workflow/class-campaign-messages.php
 	inc/Workflow/class-review-readiness.php
 	inc/Workflow/class-advertiser-registration.php
 	inc/Workflow/class-fill-service.php

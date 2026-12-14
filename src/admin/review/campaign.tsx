@@ -20,6 +20,7 @@ import { DeliveryPolicy } from './delivery';
 import { Activity } from './activity';
 import { Readiness } from './readiness';
 import { PaymentHold } from './payment';
+import { Messages } from './messages';
 import { scheduleProgress } from './schedule';
 import { t } from '../shared/save';
 import { Named } from '../shared/initials';
@@ -71,53 +72,15 @@ function ClickTracker( { value }: { value: string } ): ReactElement | null {
 	);
 }
 
-/** The staff-only notes, saved on a button rather than as you type. */
-function InternalNotes( {
-	value,
-	busy,
-	onSave,
-}: {
-	value: string;
-	busy: boolean;
-	onSave: ( notes: string ) => void;
-} ): ReactElement {
-	const [ notes, setNotes ] = useState( value );
-
-	return (
-		<section className="aggr-panel" aria-labelledby="aggr-internal-notes">
-			<h2 id="aggr-internal-notes" className="aggr-panel__head">
-				{ t( 'internalNotes' ) }
-			</h2>
-			<div className="aggr-form">
-				<label htmlFor="aggr-internal-notes-field">
-					{ t( 'staffOnly' ) }
-				</label>
-				<textarea
-					id="aggr-internal-notes-field"
-					rows={ 4 }
-					value={ notes }
-					onChange={ ( event ) => setNotes( event.target.value ) }
-				/>
-				<Button
-					variant="secondary"
-					__next40pxDefaultSize
-					disabled={ busy }
-					onClick={ () => onSave( notes ) }
-				>
-					{ t( 'saveInternalNotes' ) }
-				</Button>
-			</div>
-		</section>
-	);
-}
-
 export function CampaignView( {
 	campaign,
 	busy,
 	onBack,
 	onEdit,
 	onTransition,
-	onNotes,
+	onPostMessage,
+	onRedactMessage,
+	restPath,
 	onChanges,
 	onDeclineRequest,
 	onReplacement,
@@ -133,7 +96,9 @@ export function CampaignView( {
 	onBack: () => void;
 	onEdit: () => void;
 	onTransition: ( to: string, notes: string ) => void;
-	onNotes: ( notes: string ) => void;
+	onPostMessage: ( visibility: string, body: string ) => void;
+	onRedactMessage: ( id: number, reason: string ) => void;
+	restPath: string;
 	onChanges: ( decision: string, notes: string ) => void;
 	onDeclineRequest: ( notes: string ) => void;
 	onReplacement: ( id: number, decision: string, notes: string ) => void;
@@ -536,9 +501,8 @@ export function CampaignView( {
 							</section>
 						) }
 						{ /*
-						 * Internal notes stand alone now. The Review Actions panel beside
-						 * it held nothing but the two feedback boxes, and those moved into
-						 * the dialog the header buttons open.
+						 * The Review Actions panel held nothing but the two feedback
+						 * boxes, and those moved into the dialog the header buttons open.
 						 */ }
 						{ 0 === campaign.actions.length ? (
 							<section
@@ -559,13 +523,13 @@ export function CampaignView( {
 						<ClickTracker value={ campaign.click_tracker } />
 						<AdvertiserNotes value={ campaign.advertiser_notes } />
 
-						<InternalNotes
-							// Remounted when the server's copy changes, so the box shows
-							// what was stored rather than what was typed.
-							key={ campaign.internal_notes }
-							value={ campaign.internal_notes }
+						<Messages
+							campaignId={ campaign.id }
+							thread={ campaign.messages }
+							restPath={ restPath }
 							busy={ busy }
-							onSave={ onNotes }
+							onPost={ onPostMessage }
+							onRedact={ onRedactMessage }
 						/>
 					</div>
 				</div>

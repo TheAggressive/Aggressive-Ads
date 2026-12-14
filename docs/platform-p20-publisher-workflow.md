@@ -3,14 +3,15 @@
 ## Status
 
 - Phase: **P20 — Publisher workflow**; tracking: #264.
-- Roadmap state: `[ ]` — defined, not started; entry criteria met.
+- Roadmap state: `[ ]` — in progress.
 - Owner: plugin maintainers.
-- Last audited: 2026-12-13.
+- Last audited: 2026-12-14.
 - Authoritative environments: the CI lanes in
   [build and release](build-and-release.md), with Stripe simulated; real MySQL
   for uniqueness and claim evidence.
 
-This is the phase contract. Nothing in it is built yet. It extends the
+This is the phase contract. Built so far: the campaign message log (schema
+47), replacing the two notes fields. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -37,6 +38,12 @@ Taken with the maintainer on 2026-12-13:
 4. **Messages are a threaded log.** Each campaign has one append-only log of
    messages, each either internal or advertiser-visible. The two existing
    notes fields are carried into it once.
+
+   *Refined when built (2026-12-14):* the review feedback and staff-only
+   notes fields are carried; the advertiser's own notes for the reviewer
+   (`_aggr_advertiser_notes`) stay a campaign field. They are part of what was
+   submitted, edited with the campaign and its revision and proposed changes,
+   not a turn in a conversation.
 
 ## Outcome
 
@@ -99,10 +106,12 @@ Set by staff with `aggr_review_campaigns`; must name a user who has
 | `id` | |
 | `campaign_id`, `org_id` | the org is copied at write, so a tenant check never needs the campaign |
 | `visibility` | `internal` or `advertiser` |
+| `kind` | `message`, or `feedback`: the reason behind a review decision, which the portal also shows as the current feedback |
 | `author_id`, `author_kind` | `staff`, `advertiser` or `system` |
-| `body` | plain text, bounded length |
-| `created_at` | |
-| `redacted_at`, `redacted_by`, `redaction_reason` | redaction blanks `body`; the row stays |
+| `body` | plain text, at most 2,000 characters |
+| `origin` | NULL for what a person writes; a stable key, unique, for a row the plugin writes on someone's behalf, so a retry cannot duplicate it |
+| `created_at_ts` | |
+| `redacted_at_ts`, `redacted_by`, `redaction_reason` | redaction blanks `body` once; the row stays |
 
 Append-only: no edit, no delete except with the campaign's own deletion and
 uninstall. An advertiser can write only `advertiser` messages, on campaigns of
@@ -173,13 +182,15 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 
 ## Migration and compatibility contract
 
-- Schema 47 adds the three tables and the account-owner meta key, on install,
-  repair and every site of a network; uninstall and site deletion drop them.
-- The same step carries each campaign's `_aggr_internal_notes` into one
-  `internal` message and `_aggr_review_notes` / `_aggr_advertiser_notes` into
-  `advertiser` messages, authored `system`, dated at migration, idempotent by
-  a marker per campaign. The old meta is then removed in the same step's
-  second pass, after the copy is verified.
+- Schema 47 (built) adds `aggr_campaign_messages`, on install, repair and
+  every site of a network; uninstall and site deletion drop it. The renewal
+  and shortfall tables arrive with their slices, each in its own step.
+- Step 47 carries each campaign's `_aggr_internal_notes` into one `internal`
+  message and `_aggr_review_notes` into one `advertiser` feedback message,
+  authored `system`, dated at migration. Each message's `origin`
+  (`notes:internal:{id}`, `notes:review:{id}`) makes the copy idempotent, and
+  each meta row is deleted only once its message is confirmed stored; a note
+  that cannot be stored fails the step, keeps its meta, and is retried.
 - `Campaign_Copier` keeps its current renew/duplicate behaviour for staff;
   the advertiser's *Renew* uses the renewal workflow instead.
 - Rollback before release is a revert. After release, the new tables are
@@ -191,8 +202,9 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 | Workflow | Who | Route |
 |---|---|---|
 | Assign account owner (one or many) | `aggr_review_campaigns` | `POST /campaigns/owner` |
-| Post a message | staff: either visibility; advertiser: `advertiser` only | `POST /campaigns/{id}/messages`, portal form |
-| Redact a message | `aggr_review_campaigns` | `POST /campaigns/{id}/messages/{mid}/redact` |
+| Post a message | staff: either visibility; advertiser: `advertiser` only | staff: `POST /review/campaigns/{id}/messages`; advertiser: the portal form (built) |
+| Read older messages | `aggr_review_campaigns` | `GET /review/campaigns/{id}/messages?before=` (built) |
+| Redact a message | `aggr_review_campaigns` | `POST /review/campaigns/{id}/messages/{mid}/redact` (built) |
 | Offer a renewal (also sent by the ending sweep) | system; staff with `aggr_review_campaigns` | `POST /campaigns/{id}/renewal` |
 | Accept or decline a renewal | advertiser of the org | portal form |
 | List at-risk and under-delivered | `aggr_review_campaigns` | `GET /delivery/shortfalls` |

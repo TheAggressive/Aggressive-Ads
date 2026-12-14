@@ -31,6 +31,7 @@ use WP_UnitTestCase;
  * Proves recipient resolution, private fan-out, deduplication and failure mode.
  */
 final class NotificationServiceTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * Campaign persistence.
@@ -244,7 +245,7 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 		add_filter( 'user_has_cap', $dynamic_grant, 10, 4 );
 
 		$campaign = $this->campaign();
-		$this->campaigns->set_internal_notes( $campaign, 'Never include this in email.' );
+		$this->leave_internal_note( $campaign, 'Never include this in email.' );
 
 		$user_ids = array();
 
@@ -386,7 +387,8 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 			new Transition_Guards(
 				$this->campaigns,
 				array( Transition_Table::GUARD_VALIDATOR => static fn (): bool => true )
-			)
+			),
+			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class )
 		);
 
 		$this->assertTrue( $machine->apply( $campaign, Post_Statuses::SUBMITTED ) );
@@ -453,8 +455,8 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_requested_changes_reach_the_advertiser_with_the_feedback(): void {
 		$campaign = $this->campaign( Post_Statuses::CHANGES );
 
-		$this->campaigns->set_review_notes( $campaign, 'The leaderboard artwork is 720x90 and must be 728x90.' );
-		$this->campaigns->set_internal_notes( $campaign, 'Third time this agency has done this.' );
+		$this->leave_feedback( $campaign, 'The leaderboard artwork is 720x90 and must be 728x90.' );
+		$this->leave_internal_note( $campaign, 'Third time this agency has done this.' );
 
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::CHANGES );
 
@@ -479,8 +481,8 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_internal_notes_never_reach_the_advertiser(): void {
 		$campaign = $this->campaign( Post_Statuses::REJECTED );
 
-		$this->campaigns->set_review_notes( $campaign, 'This does not meet our content guidelines.' );
-		$this->campaigns->set_internal_notes( $campaign, 'Do not take bookings from them again.' );
+		$this->leave_feedback( $campaign, 'This does not meet our content guidelines.' );
+		$this->leave_internal_note( $campaign, 'Do not take bookings from them again.' );
 
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::REJECTED );
 
@@ -519,7 +521,7 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_approval_does_not_replay_old_feedback(): void {
 		$campaign = $this->campaign( Post_Statuses::APPROVED );
 
-		$this->campaigns->set_review_notes( $campaign, 'Left over from the previous round.' );
+		$this->leave_feedback( $campaign, 'Left over from the previous round.' );
 
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::APPROVED );
 
@@ -619,7 +621,7 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_a_repeated_decision_hook_sends_once(): void {
 		$campaign = $this->campaign( Post_Statuses::CHANGES );
 
-		$this->campaigns->set_review_notes( $campaign, 'Please resize the artwork.' );
+		$this->leave_feedback( $campaign, 'Please resize the artwork.' );
 
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::CHANGES );
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::CHANGES );
@@ -640,11 +642,11 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_a_second_round_of_changes_sends_again(): void {
 		$campaign = $this->campaign( Post_Statuses::CHANGES );
 
-		$this->campaigns->set_review_notes( $campaign, 'First round.' );
+		$this->leave_feedback( $campaign, 'First round.' );
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::CHANGES );
 
 		$this->campaigns->increment_revision( $campaign );
-		$this->campaigns->set_review_notes( $campaign, 'Second round.' );
+		$this->leave_feedback( $campaign, 'Second round.' );
 		$this->service->campaign_transitioned( $campaign, Post_Statuses::REVIEW, Post_Statuses::CHANGES );
 
 		$this->assertCount( 2, $this->mail );
@@ -660,7 +662,7 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 	public function test_a_failed_advertiser_notice_is_retried(): void {
 		$campaign = $this->campaign( Post_Statuses::CHANGES );
 
-		$this->campaigns->set_review_notes( $campaign, 'Please resize the artwork.' );
+		$this->leave_feedback( $campaign, 'Please resize the artwork.' );
 		$this->mail_results['advertiser@example.test'] = false;
 
 		$threw = false;

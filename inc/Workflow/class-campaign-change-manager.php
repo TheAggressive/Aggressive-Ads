@@ -64,6 +64,7 @@ final class Campaign_Change_Manager implements Service {
 	 * @param Live_Package_Change         $package_change Upgrades and downgrades.
 	 * @param Live_Link_Change            $links      The link every ad goes to.
 	 * @param Request_Notifier            $notifier   Tells the review team.
+	 * @param Campaign_Messages           $messages   Where the reason for a refusal is recorded.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -77,7 +78,8 @@ final class Campaign_Change_Manager implements Service {
 		private readonly Campaign_Change_Summary $summary,
 		private readonly Live_Package_Change $package_change,
 		private readonly Live_Link_Change $links,
-		private readonly Request_Notifier $notifier
+		private readonly Request_Notifier $notifier,
+		private readonly Campaign_Messages $messages
 	) {
 	}
 
@@ -504,7 +506,7 @@ final class Campaign_Change_Manager implements Service {
 			return $this->error( 'aggr_no_pending_edits', __( 'This campaign has no changes waiting for review.', 'aggressive-ads' ), 404 );
 		}
 
-		$this->campaigns->set_review_notes( $campaign_id, $notes );
+		$this->messages->record_feedback( $campaign_id, $notes );
 		$this->requests->clear_pending_edits( $campaign_id );
 
 		$this->log( 'campaign.changes_rejected', $campaign_id, $edits, 'Campaign changes rejected.' );
