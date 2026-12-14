@@ -116,7 +116,7 @@ final class Campaign_Renewals implements Service {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
 		}
 
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( 'edit_aggr_campaign', $source_id ) ) {
+		if ( ! Capabilities::current_user_reviews_campaign( $source_id ) ) {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
 

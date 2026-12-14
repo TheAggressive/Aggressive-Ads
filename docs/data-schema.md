@@ -851,11 +851,7 @@ behalf, under a unique key, so a retried write cannot duplicate it. Keys
 `campaign (campaign_id, id)` and `campaign_visible (campaign_id, visibility, id)`
 serve the staff and advertiser pages.
 
-Migration 47 carried each campaign's `_aggr_internal_notes` into one internal
-message and `_aggr_review_notes` into one advertiser-visible feedback message
-(origins `notes:internal:{id}` and `notes:review:{id}`), deleting each meta row
-only after its message was stored. `_aggr_advertiser_notes` stays a campaign
-field. See [P20](platform-p20-publisher-workflow.md#message--aggr_campaign_messages).
+`_aggr_advertiser_notes` stays a campaign field. See [P20](platform-p20-publisher-workflow.md#message--aggr_campaign_messages).
 
 ## Campaign renewals — schema 48 (P20)
 

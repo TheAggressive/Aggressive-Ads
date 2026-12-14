@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
-use Aggressive\Ads\Install\Campaign_Notes_Carrier;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Install\Migration_Map;
 use Aggressive\Ads\Install\Publisher_Schema;
@@ -26,7 +25,6 @@ use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Messages;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
-use RuntimeException;
 use WP_Error;
 use WP_UnitTestCase;
 
@@ -343,77 +341,14 @@ final class CampaignMessagesTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->messages->for_staff( $this->campaign )['items'] );
 	}
 
-	public function test_the_notes_fields_are_carried_once_and_then_removed(): void {
-		$sent_back = $this->campaign_in( $this->org_id, Post_Statuses::CHANGES );
-
-		update_post_meta( $sent_back, Campaign_Notes_Carrier::META_REVIEW, 'Resize the leaderboard.' );
-		update_post_meta( $sent_back, Campaign_Notes_Carrier::META_INTERNAL, 'Agency is slow to pay.' );
-		update_post_meta( $this->campaign, Campaign_Notes_Carrier::META_INTERNAL, '' );
-
-		$carrier = new Campaign_Notes_Carrier( $this->messages, Plugin::instance()->container()->get( Campaign_Repository::class ) );
-
-		$this->assertSame( 2, $carrier->run() );
-		$this->assertSame( 0, $carrier->run(), 'A second run found something left to carry.' );
-
-		$this->assertSame( 'Resize the leaderboard.', $this->messages->latest_feedback( $sent_back ) );
-		$this->assertSame( array( 'Agency is slow to pay.' ), $this->internal_notes_of( $sent_back ) );
-		$this->assertSame( array( 'Resize the leaderboard.' ), array_column( $this->messages->for_advertiser( $sent_back, $this->org_id )['items'], 'body' ), 'The internal note became visible to the advertiser.' );
-
-		foreach ( array( $sent_back, $this->campaign ) as $campaign ) {
-			$this->assertSame( '', get_post_meta( $campaign, Campaign_Notes_Carrier::META_REVIEW, true ) );
-			$this->assertFalse( metadata_exists( 'post', $campaign, Campaign_Notes_Carrier::META_INTERNAL ) );
-		}
-	}
-
-	public function test_a_note_already_carried_is_not_carried_twice(): void {
-		update_post_meta( $this->campaign, Campaign_Notes_Carrier::META_INTERNAL, 'Carried before an interruption.' );
-
-		// The step stopped after writing the message and before deleting the meta.
-		$this->messages->insert(
-			array(
-				'campaign_id' => $this->campaign,
-				'org_id'      => $this->org_id,
-				'visibility'  => Campaign_Message_Repository::INTERNAL,
-				'author_id'   => 0,
-				'author_kind' => Campaign_Message_Repository::AUTHOR_SYSTEM,
-				'body'        => 'Carried before an interruption.',
-				'origin'      => 'notes:internal:' . $this->campaign,
-			)
-		);
-
-		( new Campaign_Notes_Carrier( $this->messages, Plugin::instance()->container()->get( Campaign_Repository::class ) ) )->run();
-
-		$this->assertSame( array( 'Carried before an interruption.' ), $this->internal_notes_of( $this->campaign ) );
-		$this->assertFalse( metadata_exists( 'post', $this->campaign, Campaign_Notes_Carrier::META_INTERNAL ) );
-	}
-
-	public function test_a_note_that_cannot_be_stored_is_kept_and_the_step_fails(): void {
-		update_post_meta( $this->campaign, Campaign_Notes_Carrier::META_INTERNAL, 'Must survive a failed write.' );
-
-		$fail = static function ( string $query ): string {
-			return str_contains( $query, Campaign_Message_Repository::TABLE ) && str_starts_with( ltrim( $query ), 'INSERT' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
-		};
-
-		add_filter( 'query', $fail );
-
-		try {
-			( new Campaign_Notes_Carrier( $this->messages, Plugin::instance()->container()->get( Campaign_Repository::class ) ) )->run();
-			$this->fail( 'The step reported success without storing the note.' );
-		} catch ( RuntimeException ) {
-			$this->assertSame( 'Must survive a failed write.', get_post_meta( $this->campaign, Campaign_Notes_Carrier::META_INTERNAL, true ) );
-		} finally {
-			remove_filter( 'query', $fail );
-		}
-	}
-
-	public function test_step_47_installs_the_table_and_carries_the_notes(): void {
+	public function test_step_47_installs_the_table(): void {
 		$this->assertArrayHasKey( 47, Migration_Map::steps( Plugin::instance()->container() ) );
 
-		update_post_meta( $this->campaign, Campaign_Notes_Carrier::META_REVIEW, 'From before the upgrade.' );
-
+		// Safe to run again on an installed site.
 		Migration_Map::steps( Plugin::instance()->container() )[47]();
 
-		$this->assertSame( 'From before the upgrade.', $this->messages->latest_feedback( $this->campaign ) );
+		wp_set_current_user( $this->reviewer );
+		$this->assertIsInt( $this->workflow->post( $this->campaign, Campaign_Message_Repository::INTERNAL, 'After the step.' ) );
 	}
 
 	/**

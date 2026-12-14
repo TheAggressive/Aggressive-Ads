@@ -633,12 +633,6 @@ something sent by mistake): open the campaign on the Review screen, choose
 row stays, marked as removed by you, with your reason, and `message.redacted`
 is audited without the text. An email already sent cannot be recalled.
 
-**Upgrading to schema 47** moves each campaign's old *Internal notes* into one
-staff-only message and its last review feedback into one advertiser-visible
-message, then deletes the old fields. A failure keeps the note it could not
-move and leaves the upgrade to retry; *Plugin upgrade failed* in the audit log
-names the campaign.
-
 ## Campaign renewals
 
 A week before a live or paused campaign ends, the hourly ending-soon job

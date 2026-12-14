@@ -230,20 +230,18 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 
 ## Migration and compatibility contract
 
-- Schema 47 (built) adds `aggr_campaign_messages`, on install, repair and
-  every site of a network; uninstall and site deletion drop it. The renewal
-  and shortfall tables arrive with their slices, each in its own step.
-- Step 47 carries each campaign's `_aggr_internal_notes` into one `internal`
-  message and `_aggr_review_notes` into one `advertiser` feedback message,
-  authored `system`, dated at migration. Each message's `origin`
-  (`notes:internal:{id}`, `notes:review:{id}`) makes the copy idempotent, and
-  each meta row is deleted only once its message is confirmed stored; a note
-  that cannot be stored fails the step, keeps its meta, and is retried.
+- Schema 47 (built) adds `aggr_campaign_messages` and schema 48 (built)
+  `aggr_renewals`, on install, repair and every site of a network; uninstall
+  and site deletion drop them. The shortfall table arrives with its slice.
+- The old `_aggr_internal_notes` and `_aggr_review_notes` fields are not
+  carried into the log. The only site that held them ran a one-time move
+  during development, and every other install starts from the 2.0.0 baseline,
+  which never had them (decision 2026-12-14). The `origin` column stays as the
+  idempotency key for anything the plugin writes on someone's behalf.
 - `Campaign_Copier` keeps its current renew/duplicate behaviour for staff;
   the advertiser's *Renew* uses the renewal workflow instead.
 - Rollback before release is a revert. After release, the new tables are
-  additive and older code ignores them; the notes carried into messages are
-  not restored to meta.
+  additive and older code ignores them.
 
 ## Workflows and API
 

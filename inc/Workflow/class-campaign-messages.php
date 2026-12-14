@@ -143,7 +143,7 @@ final class Campaign_Messages implements Service {
 	 * @return true|WP_Error
 	 */
 	public function redact( int $campaign_id, int $message_id, string $reason ): bool|WP_Error {
-		if ( ! $this->is_staff_for( $campaign_id ) ) {
+		if ( ! Capabilities::current_user_reviews_campaign( $campaign_id ) ) {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
 
@@ -230,7 +230,7 @@ final class Campaign_Messages implements Service {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
 		}
 
-		if ( $this->is_staff_for( $campaign_id ) ) {
+		if ( Capabilities::current_user_reviews_campaign( $campaign_id ) ) {
 			return Campaign_Message_Repository::AUTHOR_STAFF;
 		}
 
@@ -247,16 +247,6 @@ final class Campaign_Messages implements Service {
 		}
 
 		return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
-	}
-
-	/**
-	 * Whether the current user is staff who may act on this campaign.
-	 *
-	 * @param int $campaign_id Campaign.
-	 * @return bool
-	 */
-	private function is_staff_for( int $campaign_id ): bool {
-		return current_user_can( Capabilities::REVIEW_CAMPAIGNS ) && current_user_can( 'edit_aggr_campaign', $campaign_id );
 	}
 
 	/**

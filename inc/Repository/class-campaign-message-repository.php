@@ -227,19 +227,6 @@ final class Campaign_Message_Repository {
 	}
 
 	/**
-	 * Whether a row with this origin is stored.
-	 *
-	 * @param string $origin Origin key.
-	 * @return bool
-	 */
-	public function has_origin( string $origin ): bool {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Checked straight after the write it confirms.
-		return null !== $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE origin = %s', $this->table_name(), $origin ) );
-	}
-
-	/**
 	 * The review team's latest feedback on a campaign, or an empty string.
 	 *
 	 * Feedback is always advertiser-visible, and a redacted one counts as
@@ -327,49 +314,6 @@ final class Campaign_Message_Repository {
 		);
 
 		return 1 === $updated;
-	}
-
-	/**
-	 * A batch of the retired notes fields, oldest meta row first.
-	 *
-	 * Schema 47 reads these once to carry them into the log.
-	 *
-	 * @param array<int, string> $keys  Retired meta keys.
-	 * @param int                $after Meta id to read after.
-	 * @param int                $limit Rows at most.
-	 * @return list<array{meta_id: int, campaign_id: int, key: string, value: string}>
-	 */
-	public function retired_notes_after( array $keys, int $after, int $limit ): array {
-		global $wpdb;
-
-		if ( array() === $keys ) {
-			return array();
-		}
-
-		$placeholders = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One-time upgrade read of the plugin's own retired meta; the key placeholders are generated and every value is bound.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE meta_key IN ({$placeholders}) AND meta_id > %d ORDER BY meta_id ASC LIMIT %d", array_merge( array( $wpdb->postmeta ), $keys, array( $after, $limit ) ) ), ARRAY_A );
-
-		return array_map(
-			static fn ( array $row ): array => array(
-				'meta_id'     => (int) $row['meta_id'],
-				'campaign_id' => (int) $row['post_id'],
-				'key'         => (string) $row['meta_key'],
-				'value'       => (string) $row['meta_value'],
-			),
-			is_array( $rows ) ? array_values( $rows ) : array()
-		);
-	}
-
-	/**
-	 * Deletes one retired notes row once it has been carried.
-	 *
-	 * @param int $meta_id Meta row.
-	 * @return void
-	 */
-	public function delete_retired_note( int $meta_id ): void {
-		delete_metadata_by_mid( 'post', $meta_id );
 	}
 
 	/**

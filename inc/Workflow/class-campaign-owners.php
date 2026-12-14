@@ -57,7 +57,7 @@ final class Campaign_Owners {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
 		}
 
-		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( 'edit_aggr_campaign', $campaign_id ) ) {
+		if ( ! Capabilities::current_user_reviews_campaign( $campaign_id ) ) {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
 
@@ -71,22 +71,7 @@ final class Campaign_Owners {
 			return true;
 		}
 
-		$this->campaigns->set_account_owner( $campaign_id, $owner_id );
-
-		$this->audit->insert(
-			new Audit_Event(
-				event: 'campaign.owner_changed',
-				object_type: 'campaign',
-				object_id: $campaign_id,
-				org_id: $this->campaigns->org_id( $campaign_id ),
-				message: 'Campaign account owner changed.',
-				context: array(
-					'from' => $previous,
-					'to'   => $owner_id,
-				),
-				actor_user_id: get_current_user_id()
-			)
-		);
+		$this->write( $campaign_id, $previous, $owner_id, array() );
 
 		return true;
 	}
@@ -104,25 +89,38 @@ final class Campaign_Owners {
 	 */
 	public function inherit( int $from_id, int $to_id ): void {
 		$owner_id = $this->effective_owner( $from_id );
+		$previous = $this->campaigns->account_owner( $to_id );
 
-		if ( 0 === $owner_id || $this->campaigns->account_owner( $to_id ) === $owner_id ) {
+		if ( 0 === $owner_id || $previous === $owner_id ) {
 			return;
 		}
 
-		$this->campaigns->set_account_owner( $to_id, $owner_id );
+		$this->write( $to_id, $previous, $owner_id, array( 'carried_from' => $from_id ) );
+	}
+
+	/**
+	 * Stores the owner and audits the change.
+	 *
+	 * @param int                  $campaign_id Campaign.
+	 * @param int                  $previous    The owner it replaces, or 0.
+	 * @param int                  $owner_id    The new owner, or 0.
+	 * @param array<string, mixed> $context     Extra audit context.
+	 * @return void
+	 */
+	private function write( int $campaign_id, int $previous, int $owner_id, array $context ): void {
+		$this->campaigns->set_account_owner( $campaign_id, $owner_id );
 
 		$this->audit->insert(
 			new Audit_Event(
 				event: 'campaign.owner_changed',
 				object_type: 'campaign',
-				object_id: $to_id,
-				org_id: $this->campaigns->org_id( $to_id ),
-				message: 'Campaign account owner carried over.',
+				object_id: $campaign_id,
+				org_id: $this->campaigns->org_id( $campaign_id ),
+				message: 'Campaign account owner changed.',
 				context: array(
-					'from'         => 0,
-					'to'           => $owner_id,
-					'carried_from' => $from_id,
-				),
+					'from' => $previous,
+					'to'   => $owner_id,
+				) + $context,
 				actor_user_id: get_current_user_id()
 			)
 		);
