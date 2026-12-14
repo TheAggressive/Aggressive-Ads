@@ -34,6 +34,7 @@ use WP_UnitTestCase;
  * Copy is a new draft, not a transition backwards.
  */
 final class CampaignCopyTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * Advertiser user id.
@@ -227,8 +228,8 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 		$this->assertSame( 'USD', $this->campaigns->currency( $result ) );
 		$this->assertSame( 0, $this->campaigns->start_ts( $result ) );
 		$this->assertSame( 0, $this->campaigns->end_ts( $result ) );
-		$this->assertSame( '', $this->campaigns->internal_notes( $result ) );
-		$this->assertSame( '', $this->campaigns->review_notes( $result ) );
+		$this->assertSame( array(), $this->internal_notes_of( $result ) );
+		$this->assertSame( '', $this->message_repository()->latest_feedback( $result ) );
 		// Details, not creative: the artwork came across, the dates never do.
 		$this->assertSame( 'details', $this->campaigns->wizard_step( $result ) );
 		$this->assertStringEndsWith( ' (renewal)', $this->campaigns->title( $result ) );
@@ -408,8 +409,8 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 			)
 		);
 
-		update_post_meta( $campaign_id, Campaign_Repository::META_INTERNAL_NOTES, 'Staff only.' );
-		update_post_meta( $campaign_id, Campaign_Repository::META_REVIEW_NOTES, 'Looks good.' );
+		$this->leave_internal_note( $campaign_id, 'Staff only.' );
+		$this->leave_feedback( $campaign_id, 'Looks good.' );
 		update_post_meta( $creative_id, Creative_Repository::META_ATTACHMENT_ID, 42 );
 
 		wp_update_post(

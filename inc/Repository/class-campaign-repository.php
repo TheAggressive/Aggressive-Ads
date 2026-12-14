@@ -29,8 +29,6 @@ final class Campaign_Repository {
 	public const META_FIRST_LIVE_AT        = '_aggr_first_live_at';
 	public const META_REVIEWED_BY          = '_aggr_reviewed_by';
 	public const META_REVIEWED_AT          = '_aggr_reviewed_at';
-	public const META_REVIEW_NOTES         = '_aggr_review_notes';
-	public const META_INTERNAL_NOTES       = '_aggr_internal_notes';
 	public const META_NOTIFICATION_RECEIPT = '_aggr_notification_receipt';
 	public const META_REVISION             = '_aggr_revision';
 	public const META_PLACEMENT_ID         = '_aggr_placement_id';
@@ -560,49 +558,6 @@ final class Campaign_Repository {
 	public function set_reviewed_by( int $campaign_id, int $user_id ): void {
 		update_post_meta( $campaign_id, self::META_REVIEWED_BY, $user_id );
 		update_post_meta( $campaign_id, self::META_REVIEWED_AT, 0 === $user_id ? 0 : time() );
-	}
-
-	/**
-	 * The advertiser-visible review feedback.
-	 *
-	 * @param int $campaign_id Campaign post id.
-	 * @return string
-	 */
-	public function review_notes( int $campaign_id ): string {
-		return (string) get_post_meta( $campaign_id, self::META_REVIEW_NOTES, true );
-	}
-
-	/**
-	 * Records advertiser-visible review feedback.
-	 *
-	 * @param int    $campaign_id Campaign post id.
-	 * @param string $notes       Feedback.
-	 * @return void
-	 */
-	public function set_review_notes( int $campaign_id, string $notes ): void {
-		// Slashed: `update_post_meta()` unslashes, so a backslash in a note was lost.
-		update_post_meta( $campaign_id, self::META_REVIEW_NOTES, wp_slash( $notes ) );
-	}
-
-	/**
-	 * Staff-only notes that never leave the review interface.
-	 *
-	 * @param int $campaign_id Campaign post id.
-	 * @return string
-	 */
-	public function internal_notes( int $campaign_id ): string {
-		return (string) get_post_meta( $campaign_id, self::META_INTERNAL_NOTES, true );
-	}
-
-	/**
-	 * Saves the staff-only notes for a campaign.
-	 *
-	 * @param int    $campaign_id Campaign post id.
-	 * @param string $notes       Internal notes.
-	 * @return void
-	 */
-	public function set_internal_notes( int $campaign_id, string $notes ): void {
-		update_post_meta( $campaign_id, self::META_INTERNAL_NOTES, wp_slash( $notes ) );
 	}
 
 	/**

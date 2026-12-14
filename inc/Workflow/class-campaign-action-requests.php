@@ -63,13 +63,15 @@ final class Campaign_Action_Requests {
 	 * @param Rate_Limiter                $limiter   Abuse bounding.
 	 * @param Audit_Repository            $audit     Audit persistence.
 	 * @param Request_Notifier            $notifier  Tells the review team.
+	 * @param Campaign_Messages           $messages  Where the answer to a declined request is recorded.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Campaign_Request_Repository $requests,
 		private readonly Rate_Limiter $limiter,
 		private readonly Audit_Repository $audit,
-		private readonly Request_Notifier $notifier
+		private readonly Request_Notifier $notifier,
+		private readonly Campaign_Messages $messages
 	) {
 	}
 
@@ -217,9 +219,7 @@ final class Campaign_Action_Requests {
 
 		$notes = trim( $notes );
 
-		if ( '' !== $notes ) {
-			$this->campaigns->set_review_notes( $campaign_id, $notes );
-		}
+		$this->messages->record_feedback( $campaign_id, $notes );
 
 		$this->requests->clear_action_request( $campaign_id );
 		$this->log( 'campaign.action_request_resolved', $campaign_id, array(), 'Campaign action request resolved by staff.' );

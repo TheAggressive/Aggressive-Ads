@@ -19,6 +19,8 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Decision_Outcome;
 use Aggressive\Ads\Domain\No_Fill_Reason;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Plugin;
+use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Decision_Rollup_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
@@ -237,10 +239,18 @@ foreach ( $campaigns as $campaign ) {
 	}
 
 	if ( Post_Statuses::DRAFT === $campaign_status ) {
-		update_post_meta(
-			$campaign_id,
-			Campaign_Repository::META_REVIEW_NOTES,
-			'The leaderboard artwork is 728x90 but the file supplied is 720x90. Please re-export at the exact size.'
+		// The origin makes a re-run seed write it once.
+		Plugin::instance()->container()->get( Campaign_Message_Repository::class )->insert(
+			array(
+				'campaign_id' => $campaign_id,
+				'org_id'      => $org_id,
+				'visibility'  => Campaign_Message_Repository::ADVERTISER,
+				'kind'        => Campaign_Message_Repository::KIND_FEEDBACK,
+				'author_id'   => 0,
+				'author_kind' => Campaign_Message_Repository::AUTHOR_SYSTEM,
+				'body'        => 'The leaderboard artwork is 728x90 but the file supplied is 720x90. Please re-export at the exact size.',
+				'origin'      => 'seed:feedback:' . $campaign_id,
+			)
 		);
 	}
 }

@@ -400,7 +400,7 @@ endif;
  * the portal — before this each screen built its own banner and chose its own
  * colours.
  */
-if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved' ), true ) ) {
+if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'message_sent' ), true ) ) {
 	Portal_Notice::add(
 		match ( $aggr_notice ) {
 			'created'           => __( 'Campaign created. Choose a package and when it should run.', 'aggressive-ads' ),
@@ -412,6 +412,7 @@ if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', '
 			'changes_requested' => __( 'Edits submitted for review. Your campaign keeps running as approved until the review team decides.', 'aggressive-ads' ),
 			'changes_cancelled' => __( 'Edits discarded. Nothing about your running campaign changed.', 'aggressive-ads' ),
 			'changes_saved'     => __( 'Saved. Nothing is sent to the review team until you submit these edits.', 'aggressive-ads' ),
+			'message_sent'      => __( 'Message sent to the review team.', 'aggressive-ads' ),
 			default             => __( 'Saved. Now add an ad for each size.', 'aggressive-ads' ),
 		},
 		'success'
@@ -639,6 +640,8 @@ if ( true !== $aggr_campaign['editable'] && ! $aggr_editing_changes ) {
 	?>
 
 	<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-request.php'; ?>
+
+	<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-messages.php'; ?>
 
 	<?php if ( true !== $aggr_campaign['can_request_updates'] ) : ?>
 <section class="aggr-panel" aria-labelledby="aggr-creatives-heading">

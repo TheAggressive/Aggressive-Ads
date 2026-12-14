@@ -15,6 +15,7 @@ use Aggressive\Ads\Domain\Campaign_Filter;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Reporting_Rules;
 use Aggressive\Ads\Domain\Transition_Table;
+use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Campaign_Request_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
@@ -89,6 +90,7 @@ final class View_Data {
 	 * @param Campaign_Action_Requests          $action_requests Pause, restart and cancel requests.
 	 * @param Commercial_Eligibility            $billing       Whether billing holds a campaign.
 	 * @param \Aggressive\Ads\Workflow\Invoices $invoices    The campaign's invoice.
+	 * @param Campaign_Message_Repository       $messages The campaign's feedback.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -114,7 +116,8 @@ final class View_Data {
 		private readonly Campaign_Edit_View_Data $edit_view,
 		private readonly Campaign_Action_Requests $action_requests,
 		private readonly Commercial_Eligibility $billing,
-		private readonly \Aggressive\Ads\Workflow\Invoices $invoices
+		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
+		private readonly Campaign_Message_Repository $messages
 	) {
 	}
 
@@ -254,7 +257,8 @@ final class View_Data {
 
 		$row = $this->reporting->attach_one( $this->campaign_list->row( $campaign_id ) );
 
-		$row['review_notes']       = $this->campaigns->review_notes( $campaign_id );
+		$row['review_notes']       = $this->messages->latest_feedback( $campaign_id );
+		$row['messages']           = $this->message_thread( $campaign_id, $this->campaigns->org_id( $campaign_id ), Message_Actions::requested_before() );
 		$row['revision']           = $this->campaigns->revision( $campaign_id );
 		$row['submitted_at']       = $this->campaigns->submitted_at( $campaign_id );
 		$row['creatives']          = $this->creative_view->creative_rows( $campaign_id );
@@ -702,5 +706,49 @@ final class View_Data {
 			Post_Statuses::CANCELLED => 'danger',
 			default                  => 'neutral',
 		};
+	}
+
+	/**
+	 * One page of what the campaign's advertiser may read, oldest first.
+	 *
+	 * Read through `Campaign_Message_Repository::for_advertiser()`, whose query
+	 * cannot return an internal message or another organization's.
+	 *
+	 * Staff are named as "the review team": an advertiser is talking to the
+	 * publisher, and a staff member's name is theirs to give.
+	 *
+	 * @param int $campaign_id Campaign, already authorized for reading.
+	 * @param int $org_id      The campaign's organization.
+	 * @param int $before_id   Older-page cursor; zero for the newest page.
+	 * @return array{items: list<array{id: int, author: string, from_team: bool, body: string, at_text: string, redacted: bool}>, has_older: bool, older_url: string}
+	 */
+	private function message_thread( int $campaign_id, int $org_id, int $before_id = 0 ): array {
+		$page  = $this->messages->for_advertiser( $campaign_id, $org_id, $before_id );
+		$items = array();
+
+		foreach ( $page['items'] as $row ) {
+			$from_team = Campaign_Message_Repository::AUTHOR_ADVERTISER !== $row['author_kind'];
+			$author    = $from_team ? false : get_userdata( (int) $row['author_id'] );
+			$at        = wp_date( get_option( 'date_format', 'M j, Y' ) . ' ' . get_option( 'time_format', 'g:i a' ), (int) $row['created_at_ts'] );
+
+			$items[] = array(
+				'id'        => (int) $row['id'],
+				'author'    => $from_team
+					? __( 'Review team', 'aggressive-ads' )
+					: ( false === $author ? __( 'Your team', 'aggressive-ads' ) : (string) $author->display_name ),
+				'from_team' => $from_team,
+				'body'      => (string) $row['body'],
+				'at_text'   => is_string( $at ) ? $at : '',
+				'redacted'  => (bool) $row['redacted'],
+			);
+		}
+
+		return array(
+			'items'     => $items,
+			'has_older' => $page['has_older'],
+			'older_url' => $page['has_older'] && array() !== $items
+				? add_query_arg( Message_Actions::BEFORE_ARG, $items[0]['id'], Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ) ) . '#' . Message_Actions::ANCHOR
+				: '',
+		);
 	}
 }

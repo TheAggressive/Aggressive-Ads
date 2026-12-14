@@ -46,6 +46,7 @@ final class Rate_Limiter {
 	public const ACTION_CONVERSION      = 'conversion';
 	public const ACTION_CONVERSION_S2S  = 'conversion_s2s';
 	public const ACTION_BILLING_MONEY   = 'billing_money';
+	public const ACTION_MESSAGE         = 'message';
 
 	/**
 	 * Limits per action, as attempts per window.
@@ -75,6 +76,10 @@ final class Rate_Limiter {
 		),
 		self::ACTION_COPY            => array(
 			'limit'  => 20,
+			'window' => HOUR_IN_SECONDS,
+		),
+		self::ACTION_MESSAGE         => array(
+			'limit'  => 30,
 			'window' => HOUR_IN_SECONDS,
 		),
 

@@ -241,7 +241,7 @@ final class WriteRoutesTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $data['autosave_rev'] );
 		$this->assertSame( 'creative', $data['wizard_step'] );
 		$this->assertSame( $original_org, get_post_meta( $this->campaign_id, Campaign_Repository::META_ORG_ID, true ) );
-		$this->assertSame( '', get_post_meta( $this->campaign_id, Campaign_Repository::META_INTERNAL_NOTES, true ) );
+		$this->assertSame( array(), \Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )->for_staff( $this->campaign_id )['items'], 'An advertiser cannot write a staff message through the campaign route.' );
 	}
 
 	/**

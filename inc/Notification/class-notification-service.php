@@ -59,18 +59,20 @@ final class Notification_Service implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository   $campaigns Campaign persistence.
-	 * @param Org_Repository        $orgs      Organization persistence.
-	 * @param User_Repository       $users     Recipient resolution.
-	 * @param Audit_Repository      $audit     Audit persistence.
-	 * @param Notification_Delivery $delivery  Shared receipt and retry helpers.
+	 * @param Campaign_Repository                                    $campaigns Campaign persistence.
+	 * @param Org_Repository                                         $orgs      Organization persistence.
+	 * @param User_Repository                                        $users     Recipient resolution.
+	 * @param Audit_Repository                                       $audit     Audit persistence.
+	 * @param Notification_Delivery                                  $delivery  Shared receipt and retry helpers.
+	 * @param \Aggressive\Ads\Repository\Campaign_Message_Repository $messages The feedback a decision email quotes.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Org_Repository $orgs,
 		private readonly User_Repository $users,
 		private readonly Audit_Repository $audit,
-		private readonly Notification_Delivery $delivery
+		private readonly Notification_Delivery $delivery,
+		private readonly \Aggressive\Ads\Repository\Campaign_Message_Repository $messages
 	) {
 	}
 
@@ -560,7 +562,7 @@ final class Notification_Service implements Service {
 			sprintf( __( 'Campaign: %s', 'aggressive-ads' ), $title ),
 		);
 
-		$notes = trim( $this->campaigns->review_notes( $campaign_id ) );
+		$notes = trim( $this->messages->latest_feedback( $campaign_id ) );
 
 		if ( '' !== $notes && in_array( $status, array( Post_Statuses::CHANGES, Post_Statuses::REJECTED ), true ) ) {
 			$body[] = '';

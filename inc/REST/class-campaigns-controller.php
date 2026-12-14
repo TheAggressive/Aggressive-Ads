@@ -48,19 +48,20 @@ final class Campaigns_Controller implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository  $campaigns  Campaign persistence.
-	 * @param Creative_Repository  $creatives  Creative persistence.
-	 * @param Placement_Repository $placements Placement persistence.
-	 * @param Org_Repository       $orgs       Organization lookups.
-	 * @param Campaign_Editor      $editor     Draft creation and editing.
-	 * @param Campaign_Copier      $copier     Campaign copy into a new draft.
-	 * @param Review_Readiness     $readiness  Safe canonical review readiness.
-	 * @param Rate_Limiter         $limiter    Autosave abuse bounding.
-	 * @param Reporting_Read       $reporting  Native rollup reads.
-	 * @param Edit_Window          $window     When editing is permitted.
-	 * @param Acting_As            $acting     Staff acting for an advertiser.
-	 * @param Line_Item_Repository $line_items Campaign delivery strategies.
-	 * @param Link_Checker         $links      The campaign link check.
+	 * @param Campaign_Repository                                    $campaigns  Campaign persistence.
+	 * @param Creative_Repository                                    $creatives  Creative persistence.
+	 * @param Placement_Repository                                   $placements Placement persistence.
+	 * @param Org_Repository                                         $orgs       Organization lookups.
+	 * @param Campaign_Editor                                        $editor     Draft creation and editing.
+	 * @param Campaign_Copier                                        $copier     Campaign copy into a new draft.
+	 * @param Review_Readiness                                       $readiness  Safe canonical review readiness.
+	 * @param Rate_Limiter                                           $limiter    Autosave abuse bounding.
+	 * @param Reporting_Read                                         $reporting  Native rollup reads.
+	 * @param Edit_Window                                            $window     When editing is permitted.
+	 * @param Acting_As                                              $acting     Staff acting for an advertiser.
+	 * @param Line_Item_Repository                                   $line_items Campaign delivery strategies.
+	 * @param Link_Checker                                           $links      The campaign link check.
+	 * @param \Aggressive\Ads\Repository\Campaign_Message_Repository $messages The campaign's feedback.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -75,7 +76,8 @@ final class Campaigns_Controller implements Service {
 		private readonly Edit_Window $window,
 		private readonly Acting_As $acting,
 		private readonly Line_Item_Repository $line_items,
-		private readonly Link_Checker $links
+		private readonly Link_Checker $links,
+		private readonly \Aggressive\Ads\Repository\Campaign_Message_Repository $messages
 	) {
 	}
 
@@ -550,7 +552,7 @@ final class Campaigns_Controller implements Service {
 
 			// Advertiser-visible feedback, which is the whole point of the
 			// field. Internal notes are a different key and never appear here.
-			'review_notes'      => $this->campaigns->review_notes( $campaign_id ),
+			'review_notes'      => $this->messages->latest_feedback( $campaign_id ),
 			'advertiser_notes'  => $this->campaigns->advertiser_notes( $campaign_id ),
 			'default_click_url' => $this->campaigns->default_click_url( $campaign_id ),
 			'click_tracker'     => $this->campaigns->click_tracker( $campaign_id ),

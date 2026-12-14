@@ -832,3 +832,27 @@ one open sale. A `credit` order ends `credited` once Stripe has the credit
 note, or `void`. The prices a package change was submitted at are post meta
 `_aggr_proposed_prices` beside the proposal, cleared with it. See
 [package changes](platform-p19-billing-domain.md#package-changes).
+
+## Campaign messages — schema 47 (P20)
+
+### `aggr_campaign_messages`
+
+Installed by migration 47 and on every repair install; per site; dropped on
+uninstall and site deletion; a deleted campaign takes its rows. One
+append-only row per message: `campaign_id`, `org_id` (copied at write, so a
+tenant check never needs the campaign), `visibility` (`internal` or
+`advertiser`), `kind` (`message`, or `feedback` for the reason behind a review
+decision), `author_id` and `author_kind` (`staff`, `advertiser` or `system`),
+`body` (plain text, at most 2,000 characters) and `created_at_ts`. Redaction
+blanks `body` once and fills `redacted_at_ts`, `redacted_by` and
+`redaction_reason`; nothing else updates a row. `origin` is NULL for anything
+a person writes and a stable key for a row the plugin writes on someone's
+behalf, under a unique key, so a retried write cannot duplicate it. Keys
+`campaign (campaign_id, id)` and `campaign_visible (campaign_id, visibility, id)`
+serve the staff and advertiser pages.
+
+Migration 47 carried each campaign's `_aggr_internal_notes` into one internal
+message and `_aggr_review_notes` into one advertiser-visible feedback message
+(origins `notes:internal:{id}` and `notes:review:{id}`), deleting each meta row
+only after its message was stored. `_aggr_advertiser_notes` stays a campaign
+field. See [P20](platform-p20-publisher-workflow.md#message--aggr_campaign_messages).

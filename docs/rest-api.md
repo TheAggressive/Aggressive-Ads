@@ -58,8 +58,10 @@ Routes marked “planned” remain contracts for later phases. Every other row i
 | `POST` | `/settings/billing` | `aggr_manage_billing` | Turns billing on or off. Body: `enabled` (boolean). Returns `{enabled}`. The same state again changes and audits nothing; a switch on that could not grandfather what was already sold is `500 aggr_billing_not_switched` and leaves billing off. Audited `billing.switched_on` / `billing.switched_off` (P19) |
 | `POST` | `/settings` | `aggr_manage_settings` | Autosave for the Settings screen. Replaces the whole document except the billing switch, which it keeps as stored; shares `Settings_Input` and `Settings::save()` with the admin-post form, so the WCAG contrast gate applies identically. Rejects the whole payload on any schema error |
 | `GET` | `/review/queue` | `aggr_review_campaigns` | Queue page plus tab counts. An unknown `filter` falls back to the default rather than erroring |
-| `GET` | `/review/campaigns/{id}` | `aggr_review_campaigns` | The staff view: internal notes, private creative previews, audit timeline. **The capability check on this route is the only gate** — `Review_Data` holds none |
-| `POST` | `/review/campaigns/{id}/notes` | `aggr_review_campaigns` + `edit_aggr_campaign` | Staff-only internal notes. Returns the refreshed campaign |
+| `GET` | `/review/campaigns/{id}` | `aggr_review_campaigns` | The staff view: the newest page of messages (internal and advertiser-visible), private creative previews, audit timeline. **The capability check on this route is the only gate** — `Review_Data` holds none |
+| `GET` | `/review/campaigns/{id}/messages` | `aggr_review_campaigns` + `edit_aggr_campaign` | An older page of the conversation: `before` (message id). Returns `{items, has_older}`, oldest first, 25 per page (P20) |
+| `POST` | `/review/campaigns/{id}/messages` | `aggr_review_campaigns` + `edit_aggr_campaign` | Posts a message. Body: `visibility` (`internal` or `advertiser`), `body` (plain text, at most 2,000 characters). Rate limited per user (30 an hour). Returns the refreshed campaign (P20) |
+| `POST` | `/review/campaigns/{id}/messages/{message}/redact` | `aggr_review_campaigns` + `edit_aggr_campaign` | Blanks a message's text once, keeping the row with who removed it and why. Body: `reason` (required, at most 500). Audited `message.redacted` without the text. `409 aggr_message_already_redacted` the second time (P20) |
 | `POST` | `/review/campaigns/{id}/changes` | `aggr_review_campaigns` | `approve` or `reject` the advertiser's proposed campaign edits |
 | `POST` | `/review/campaigns/{id}/request` | `aggr_review_campaigns` | Closes an advertiser's action request with an explanation they will read |
 | `GET` | `/audit` | `aggr_view_audit_log` | **Planned as REST.** Current staff timeline is org-filtered **in SQL** |
@@ -494,7 +496,7 @@ destination URLs, or alternative text.
 
 ## Responses
 
-Advertiser-facing responses never include: `_aggr_internal_notes`, `_aggr_adgroup_term_id`, raw file paths, `_aggr_private_token`, reviewer identities, or provider ids. Response shaping is explicit per-route — never `get_post_meta( $id )` serialized wholesale, which is how internal fields leak the moment someone adds one.
+Advertiser-facing responses never include: internal messages, `_aggr_adgroup_term_id`, raw file paths, `_aggr_private_token`, reviewer identities, or provider ids. Response shaping is explicit per-route — never `get_post_meta( $id )` serialized wholesale, which is how internal fields leak the moment someone adds one.
 
 Errors use `WP_Error` with a `aggr_` code prefix and a message safe to show a user. Diagnostics go to the audit log, not the response body.
 

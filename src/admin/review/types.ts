@@ -191,7 +191,8 @@ export type Campaign = {
 	advertiser_notes: string;
 	/** A third-party tracker clicks go through first; empty when there is none. */
 	click_tracker: string;
-	internal_notes: string;
+	/** The newest page of the conversation, oldest first. */
+	messages: MessageThread;
 	creatives: Creative[];
 	creative_updates: CreativeUpdate[];
 	pending_edits: ChangeRow[];
@@ -258,3 +259,26 @@ export function requestOf( campaign: Campaign ): ActionRequest | null {
 
 	return Array.isArray( request ) ? null : request;
 }
+
+/** One message in a campaign's conversation. */
+export type Message = {
+	id: number;
+	/** `internal` (staff only) or `advertiser`. */
+	visibility: string;
+	/** `message`, or `feedback` for the reason behind a review decision. */
+	kind: string;
+	author: string;
+	author_kind: string;
+	body: string;
+	at: number;
+	at_text: string;
+	redacted: boolean;
+	/** Who removed it and why; empty unless redacted. */
+	redaction: string;
+};
+
+/** One page of a conversation, oldest first. */
+export type MessageThread = {
+	items: Message[];
+	has_older: boolean;
+};

@@ -27,6 +27,7 @@ use WP_UnitTestCase;
  * organization's campaigns, or a campaign outside the slice, must not do.
  */
 final class CampaignListTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * The assembler under test.
@@ -123,8 +124,8 @@ final class CampaignListTest extends WP_UnitTestCase {
 	 */
 	public function test_attention_lists_every_waiting_campaign_with_its_reason(): void {
 		$sent_back = $this->make_campaign( $this->org_a, Post_Statuses::CHANGES, 'Fall guide' );
-		update_post_meta( $sent_back, Campaign_Repository::META_REVIEW_NOTES, 'Please send a new 300x250 file.' );
-		update_post_meta( $sent_back, Campaign_Repository::META_INTERNAL_NOTES, 'Staff only: slow payer.' );
+		$this->leave_feedback( $sent_back, 'Please send a new 300x250 file.' );
+		$this->leave_internal_note( $sent_back, 'Staff only: slow payer.' );
 
 		$bare = $this->make_campaign( $this->org_a, Post_Statuses::CHANGES, 'No note left' );
 		$this->make_campaign( $this->org_a, Post_Statuses::DRAFT, 'Unfinished' );

@@ -771,7 +771,7 @@ final class Campaign_Actions implements Service {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post/redirect/get display state; never authorizes or mutates anything.
 		$value = isset( $_GET['aggr_notice'] ) ? sanitize_key( wp_unslash( $_GET['aggr_notice'] ) ) : '';
 
-		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'error' ), true ) ? $value : '';
+		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'message_sent', 'error' ), true ) ? $value : '';
 	}
 
 	/**
@@ -844,6 +844,9 @@ final class Campaign_Actions implements Service {
 			'aggr_action_reason_long'      => __( 'That explanation is too long.', 'aggressive-ads' ),
 			'aggr_action_not_saved'        => __( 'The request could not be saved. Please try again.', 'aggressive-ads' ),
 			'aggr_no_action_request'       => __( 'There is no request to withdraw.', 'aggressive-ads' ),
+			'aggr_message_required'        => __( 'Write a message first.', 'aggressive-ads' ),
+			'aggr_message_long'            => __( 'That message is too long.', 'aggressive-ads' ),
+			'aggr_message_not_saved'       => __( 'The message could not be sent. Please try again.', 'aggressive-ads' ),
 			default                            => __( 'The campaign could not be saved. Please try again.', 'aggressive-ads' ),
 		};
 	}
@@ -856,6 +859,8 @@ final class Campaign_Actions implements Service {
 	 */
 	public static function error_field( string $code ): string {
 		return match ( $code ) {
+			'aggr_message_required',
+			'aggr_message_long'            => 'aggr-message-body',
 			'aggr_title_required',
 			'aggr_title_too_long'          => 'aggr-title',
 			'aggr_end_date_required',

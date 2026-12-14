@@ -13,7 +13,7 @@ use Aggressive\Ads\Admin\Campaign_Change_Actions;
 use Aggressive\Ads\Admin\Review_Data;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Security\Capabilities;
-use Aggressive\Ads\Workflow\Review_Actions;
+use Aggressive\Ads\Workflow\Campaign_Messages;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -30,7 +30,7 @@ use WP_REST_Response;
  *
  * **The read routes carry their own capability check, and that is the point of
  * this class existing rather than the screen simply calling `Review_Data`.**
- * `Review_Data::campaign()` has no gate of its own — it returns internal notes,
+ * `Review_Data::campaign()` has no gate of its own — it returns internal messages,
  * private creative previews and the audit timeline — and was safe only while
  * `Review_Screen::render()` was its sole caller. Reaching it over HTTP without
  * repeating that check here is exactly how a read model with no gate becomes an
@@ -55,13 +55,13 @@ final class Review_Controller implements Service {
 	 * Constructor.
 	 *
 	 * @param Review_Data                                $data      Queue and campaign read model.
-	 * @param Review_Actions                             $actions   Internal-notes writes.
+	 * @param Campaign_Messages                          $messages  The campaign's conversation.
 	 * @param Campaign_Change_Actions                    $changes   Advertiser change decisions.
 	 * @param \Aggressive\Ads\Workflow\Creative_Approval $creatives Creative publication.
 	 */
 	public function __construct(
 		private readonly Review_Data $data,
-		private readonly Review_Actions $actions,
+		private readonly Campaign_Messages $messages,
 		private readonly Campaign_Change_Actions $changes,
 		private readonly \Aggressive\Ads\Workflow\Creative_Approval $creatives
 	) {
@@ -120,12 +120,62 @@ final class Review_Controller implements Service {
 		);
 
 		Creative_File_Controller::register_route(
-			'/review/campaigns/(?P<id>\d+)/notes',
+			'/review/campaigns/(?P<id>\d+)/messages',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'messages' ),
+					'permission_callback' => array( $this, 'permission' ),
+					'args'                => self::id_arg() + array(
+						'before' => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'minimum'           => 0,
+							'sanitize_callback' => 'absint',
+						),
+					),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'post_message' ),
+					'permission_callback' => array( $this, 'permission' ),
+					'args'                => self::id_arg() + array(
+						// Not required here: a missing field is the workflow's
+						// 422 after the permission check, not a 400 before it
+						// that tells an outsider the route's shape.
+						'visibility' => array(
+							'type'              => 'string',
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_key',
+						),
+						'body'       => array(
+							'type'              => 'string',
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_textarea_field',
+						),
+					),
+				),
+			)
+		);
+
+		Creative_File_Controller::register_route(
+			'/review/campaigns/(?P<id>\d+)/messages/(?P<message>\d+)/redact',
 			array(
 				'methods'             => 'POST',
-				'callback'            => array( $this, 'save_notes' ),
+				'callback'            => array( $this, 'redact_message' ),
 				'permission_callback' => array( $this, 'permission' ),
-				'args'                => self::id_arg(),
+				'args'                => self::id_arg() + array(
+					'message' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+					'reason'  => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+				),
 			)
 		);
 
@@ -287,22 +337,54 @@ final class Review_Controller implements Service {
 	}
 
 	/**
-	 * Saves the staff-only notes.
+	 * An older page of the campaign's messages.
 	 *
 	 * @param WP_REST_Request $request The request.
 	 * @return WP_REST_Response|WP_Error
 	 *
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 */
-	public function save_notes( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+	public function messages( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$campaign_id = (int) $request->get_param( 'id' );
-		$result      = $this->actions->save_internal_notes( $campaign_id, self::notes( $request ) );
 
-		if ( is_wp_error( $result ) ) {
-			return self::as_response_error( $result );
+		if ( ! current_user_can( 'edit_aggr_campaign', $campaign_id ) ) {
+			return new WP_Error( 'aggr_campaign_not_found', __( 'That campaign could not be found.', 'aggressive-ads' ), array( 'status' => 404 ) );
 		}
 
-		return $this->refreshed( $campaign_id );
+		return new WP_REST_Response( $this->data->messages( $campaign_id, (int) $request->get_param( 'before' ) ), 200 );
+	}
+
+	/**
+	 * Posts a message, internal or to the advertiser.
+	 *
+	 * Errors keep the status the workflow gave them: a refused message, a rate
+	 * limit and a missing campaign are different answers.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function post_message( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$campaign_id = (int) $request->get_param( 'id' );
+		$result      = $this->messages->post( $campaign_id, (string) $request->get_param( 'visibility' ), (string) $request->get_param( 'body' ) );
+
+		return is_wp_error( $result ) ? $result : $this->refreshed( $campaign_id );
+	}
+
+	/**
+	 * Removes a message's text, keeping the record that it was there.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function redact_message( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$campaign_id = (int) $request->get_param( 'id' );
+		$result      = $this->messages->redact( $campaign_id, (int) $request->get_param( 'message' ), (string) $request->get_param( 'reason' ) );
+
+		return is_wp_error( $result ) ? $result : $this->refreshed( $campaign_id );
 	}
 
 	/**

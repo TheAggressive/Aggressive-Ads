@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Plugin;
-use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Campaign_Request_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Creative_Revision_Repository;
@@ -173,18 +172,24 @@ final class BackslashMetaTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A campaign's review and internal notes keep their backslashes.
+	 * Review feedback and a staff message keep their backslashes.
+	 *
+	 * They used to be post meta, which unslashes; they are rows now, written
+	 * through the message workflow, and must still come back as typed.
 	 *
 	 * @return void
 	 */
-	public function test_campaign_notes_keep_backslashes(): void {
-		$campaigns = Plugin::instance()->container()->get( Campaign_Repository::class );
+	public function test_campaign_messages_keep_backslashes(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$campaigns->set_review_notes( $this->campaign_id, self::TEXT );
-		$campaigns->set_internal_notes( $this->campaign_id, self::TEXT . ' (internal)' );
+		$workflow = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class );
+		$messages = Plugin::instance()->container()->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class );
 
-		$this->assertSame( self::TEXT, $campaigns->review_notes( $this->campaign_id ) );
-		$this->assertSame( self::TEXT . ' (internal)', $campaigns->internal_notes( $this->campaign_id ) );
+		$workflow->record_feedback( $this->campaign_id, self::TEXT );
+		$this->assertIsInt( $workflow->post( $this->campaign_id, 'internal', self::TEXT . ' (internal)' ) );
+
+		$this->assertSame( self::TEXT, $messages->latest_feedback( $this->campaign_id ) );
+		$this->assertSame( self::TEXT . ' (internal)', $messages->for_staff( $this->campaign_id )['items'][1]['body'] );
 	}
 
 	/**

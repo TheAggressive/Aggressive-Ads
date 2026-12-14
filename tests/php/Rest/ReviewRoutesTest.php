@@ -34,6 +34,7 @@ use WP_UnitTestCase;
  * class is about.
  */
 final class ReviewRoutesTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	private const QUEUE = '/aggr/v1/review/queue';
 
@@ -159,7 +160,8 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 
 		$this->assertArrayHasKey( self::QUEUE, $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)', $routes );
-		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/notes', $routes );
+		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/messages', $routes );
+		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/messages/(?P<message>\d+)/redact', $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/changes', $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/request', $routes );
 
@@ -241,7 +243,7 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 	public function test_a_reviewer_reads_one_campaign(): void {
 		wp_set_current_user( $this->reviewer );
 
-		$this->campaigns->set_internal_notes( $this->campaign, 'Staff only.' );
+		$this->leave_internal_note( $this->campaign, 'Staff only.' );
 
 		$response = $this->call( 'GET', $this->campaign_route() );
 		$data     = $response->get_data();
@@ -249,7 +251,8 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertIsArray( $data );
 		$this->assertSame( $this->campaign, $data['campaign']['id'] );
-		$this->assertSame( 'Staff only.', $data['campaign']['internal_notes'] );
+		$this->assertSame( 'Staff only.', $data['campaign']['messages']['items'][0]['body'] );
+		$this->assertSame( 'internal', $data['campaign']['messages']['items'][0]['visibility'] );
 	}
 
 	/**
@@ -264,7 +267,7 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 	public function test_an_advertiser_cannot_read_the_review_view(): void {
 		wp_set_current_user( $this->advertiser );
 
-		$this->campaigns->set_internal_notes( $this->campaign, 'Never leaves the admin.' );
+		$this->leave_internal_note( $this->campaign, 'Never leaves the admin.' );
 
 		// The fixture is only real if this advertiser genuinely owns the
 		// campaign — a denial against somebody else's campaign would prove
@@ -328,46 +331,97 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Internal notes save, and come back on the refreshed campaign.
+	 * A staff message is stored, and comes back on the refreshed campaign.
 	 *
 	 * @return void
 	 */
-	public function test_a_reviewer_saves_internal_notes(): void {
+	public function test_a_reviewer_posts_a_message(): void {
 		wp_set_current_user( $this->reviewer );
 
 		$response = $this->call(
 			'POST',
-			$this->campaign_route( '/notes' ),
-			array( 'notes' => 'Confirm destination with sales.' )
+			$this->campaign_route( '/messages' ),
+			array(
+				'visibility' => 'internal',
+				'body'       => 'Confirm destination with sales.',
+			)
 		);
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame(
-			'Confirm destination with sales.',
-			$this->campaigns->internal_notes( $this->campaign )
-		);
-		$this->assertSame(
-			'Confirm destination with sales.',
-			$response->get_data()['campaign']['internal_notes']
-		);
+		$this->assertSame( array( 'Confirm destination with sales.' ), $this->internal_notes_of( $this->campaign ) );
+		$this->assertSame( 'Confirm destination with sales.', $response->get_data()['campaign']['messages']['items'][0]['body'] );
 	}
 
 	/**
-	 * **An advertiser cannot write internal notes.**
+	 * A message is removed with a reason, once, and stays as a record.
 	 *
 	 * @return void
 	 */
-	public function test_an_advertiser_cannot_write_internal_notes(): void {
+	public function test_a_reviewer_redacts_a_message_once(): void {
+		wp_set_current_user( $this->reviewer );
+
+		$id    = $this->leave_internal_note( $this->campaign, 'Card number 4242 4242 4242 4242.' );
+		$route = $this->campaign_route( '/messages/' . $id . '/redact' );
+
+		$response = $this->call( 'POST', $route, array( 'reason' => 'Payment details do not belong here.' ) );
+		$item     = $response->get_data()['campaign']['messages']['items'][0];
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $item['redacted'] );
+		$this->assertSame( '', $item['body'] );
+		$this->assertStringContainsString( 'Payment details do not belong here.', $item['redaction'] );
+		$this->assertSame( 409, $this->call( 'POST', $route, array( 'reason' => 'Again.' ) )->get_status() );
+		$this->assertSame( 422, $this->call( 'POST', $route, array( 'reason' => ' ' ) )->get_status(), 'A removal needs a reason.' );
+
+		$other = $this->campaign_route( '/messages/' . ( $id + 999 ) . '/redact' );
+
+		$this->assertSame( 404, $this->call( 'POST', $other, array( 'reason' => 'Not there.' ) )->get_status() );
+	}
+
+	/**
+	 * Older pages are read through the route, oldest first, behind the same gate.
+	 *
+	 * @return void
+	 */
+	public function test_older_messages_are_paged(): void {
+		wp_set_current_user( $this->reviewer );
+
+		for ( $i = 1; $i <= 30; $i++ ) {
+			$this->leave_internal_note( $this->campaign, 'Note ' . $i );
+		}
+
+		$first = $this->call( 'GET', $this->campaign_route() )->get_data()['campaign']['messages'];
+
+		$this->assertTrue( $first['has_older'] );
+		$this->assertCount( 25, $first['items'] );
+		$this->assertSame( 'Note 6', $first['items'][0]['body'] );
+		$this->assertSame( 'Note 30', $first['items'][24]['body'] );
+
+		$older = $this->call( 'GET', $this->campaign_route( '/messages' ), array(), array( 'before' => $first['items'][0]['id'] ) )->get_data();
+
+		$this->assertFalse( $older['has_older'] );
+		$this->assertSame( array( 'Note 1', 'Note 2', 'Note 3', 'Note 4', 'Note 5' ), array_column( $older['items'], 'body' ) );
+	}
+
+	/**
+	 * **An advertiser cannot write a message through the staff route.**
+	 *
+	 * @return void
+	 */
+	public function test_an_advertiser_cannot_post_through_the_staff_route(): void {
 		wp_set_current_user( $this->advertiser );
 
 		$response = $this->call(
 			'POST',
-			$this->campaign_route( '/notes' ),
-			array( 'notes' => 'Advertiser overwrite.' )
+			$this->campaign_route( '/messages' ),
+			array(
+				'visibility' => 'advertiser',
+				'body'       => 'Advertiser overwrite.',
+			)
 		);
 
 		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( '', $this->campaigns->internal_notes( $this->campaign ) );
+		$this->assertSame( array(), $this->message_repository()->for_staff( $this->campaign )['items'] );
 	}
 
 	/**
@@ -426,7 +480,9 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 		$calls = array(
 			array( 'GET', self::QUEUE ),
 			array( 'GET', $this->campaign_route() ),
-			array( 'POST', $this->campaign_route( '/notes' ) ),
+			array( 'GET', $this->campaign_route( '/messages' ) ),
+			array( 'POST', $this->campaign_route( '/messages' ) ),
+			array( 'POST', $this->campaign_route( '/messages/1/redact' ) ),
 			array( 'POST', $this->campaign_route( '/changes' ) ),
 			array( 'POST', $this->campaign_route( '/request' ) ),
 		);

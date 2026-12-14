@@ -32,7 +32,7 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 | `aggr_draft` | `aggr_cancelled` | advertiser | `delete_aggr_campaign` | — |
 | `aggr_submitted` | `aggr_draft` | advertiser | `edit_aggr_campaign` | Unclaimed (`_aggr_reviewed_by` is `0`) |
 | `aggr_submitted` | `aggr_review` | staff | `aggr_review_campaigns` | Sets `_aggr_reviewed_by` |
-| `aggr_submitted` | `aggr_changes` | staff | `aggr_review_campaigns` | Non-empty `_aggr_review_notes` |
+| `aggr_submitted` | `aggr_changes` | staff | `aggr_review_campaigns` | Non-empty review notes, recorded as a feedback message |
 | `aggr_review` | `aggr_submitted` | staff | `aggr_review_campaigns` | Unclaim; clears `_aggr_reviewed_by` |
 | `aggr_review` | `aggr_changes` | staff | `aggr_review_campaigns` | Non-empty review notes |
 | `aggr_review` | `aggr_rejected` | staff | `aggr_review_campaigns` | Non-empty review notes |

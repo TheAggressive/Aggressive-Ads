@@ -33,6 +33,7 @@ use WP_UnitTestCase;
  * organization's campaigns, and the response carries nothing internal.
  */
 final class ReadRoutesTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * An advertiser.
@@ -109,8 +110,8 @@ final class ReadRoutesTest extends WP_UnitTestCase {
 		);
 
 		update_post_meta( $campaign, Campaign_Repository::META_ORG_ID, $org );
-		update_post_meta( $campaign, Campaign_Repository::META_REVIEW_NOTES, 'Visible feedback' );
-		update_post_meta( $campaign, '_aggr_internal_notes', 'Staff only, never shown' );
+		$this->leave_feedback( $campaign, 'Visible feedback' );
+		$this->leave_internal_note( $campaign, 'Staff only, never shown' );
 		add_post_meta( $campaign, '_aggr_adsanity_ad_id', 4242 );
 
 		return $campaign;

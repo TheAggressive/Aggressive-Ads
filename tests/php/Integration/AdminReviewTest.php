@@ -24,7 +24,8 @@ use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
-use Aggressive\Ads\Workflow\Review_Actions;
+use Aggressive\Ads\Workflow\Campaign_Messages;
+use Aggressive\Ads\Workflow\Campaign_State_Machine;
 use WP_Error;
 use WP_UnitTestCase;
 
@@ -33,6 +34,7 @@ use WP_UnitTestCase;
  * advertisers or leaking the private-storage implementation into the page.
  */
 final class AdminReviewTest extends WP_UnitTestCase {
+	use \Aggressive\Ads\Tests\Integration\MessageFixtures;
 
 	/**
 	 * Review data presenter under test.
@@ -63,11 +65,18 @@ final class AdminReviewTest extends WP_UnitTestCase {
 	private Campaign_Repository $campaigns;
 
 	/**
-	 * The review writes the REST routes call.
+	 * The message writes the REST routes call.
 	 *
-	 * @var Review_Actions
+	 * @var Campaign_Messages
 	 */
-	private Review_Actions $actions;
+	private Campaign_Messages $messages;
+
+	/**
+	 * The lifecycle the review screen's decisions go through.
+	 *
+	 * @var Campaign_State_Machine
+	 */
+	private Campaign_State_Machine $machine;
 
 	/**
 	 * Reviewer user id.
@@ -117,9 +126,10 @@ final class AdminReviewTest extends WP_UnitTestCase {
 
 		Plugin::instance()->container()->get( Ownership::class )->flush_cache();
 
-		$this->data    = Plugin::instance()->container()->get( Review_Data::class );
-		$this->screen  = Plugin::instance()->container()->get( Review_Screen::class );
-		$this->actions = Plugin::instance()->container()->get( Review_Actions::class );
+		$this->data     = Plugin::instance()->container()->get( Review_Data::class );
+		$this->screen   = Plugin::instance()->container()->get( Review_Screen::class );
+		$this->messages = Plugin::instance()->container()->get( Campaign_Messages::class );
+		$this->machine  = Plugin::instance()->container()->get( Campaign_State_Machine::class );
 	}
 
 	/**
@@ -558,7 +568,7 @@ final class AdminReviewTest extends WP_UnitTestCase {
 	/**
 	 * **The review capability alone is not a licence over every organization.**
 	 *
-	 * `save_internal_notes()` checks the capability *and* `edit_aggr_campaign`
+	 * `Campaign_Messages::post()` checks the capability *and* `edit_aggr_campaign`
 	 * against the specific campaign, and only the first half was tested: the
 	 * object check could be deleted with the suite green, because the reviewer
 	 * role holds the cross-organization primitive and every existing test uses
@@ -572,7 +582,7 @@ final class AdminReviewTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_review_capability_alone_cannot_write_notes_on_another_organization(): void {
+	public function test_the_review_capability_alone_cannot_write_messages_on_another_organization(): void {
 		$other_org      = (int) self::factory()->post->create(
 			array(
 				'post_type'   => Post_Types::ORGANIZATION,
@@ -606,11 +616,11 @@ final class AdminReviewTest extends WP_UnitTestCase {
 
 		wp_set_current_user( $this->advertiser );
 
-		$denied = $this->actions->save_internal_notes( $other_campaign, 'Reaching into another tenant.' );
+		$denied = $this->messages->post( $other_campaign, 'internal', 'Reaching into another tenant.' );
 
 		$this->assertInstanceOf( WP_Error::class, $denied );
 		$this->assertSame( 'aggr_forbidden', $denied->get_error_code() );
-		$this->assertSame( '', $this->campaigns->internal_notes( $other_campaign ) );
+		$this->assertSame( array(), $this->internal_notes_of( $other_campaign ) );
 	}
 
 	/**
@@ -707,35 +717,31 @@ final class AdminReviewTest extends WP_UnitTestCase {
 
 		wp_set_current_user( $this->reviewer );
 
-		$this->assertTrue( $this->actions->transition( $campaign, Post_Statuses::REVIEW ) );
+		$this->assertTrue( $this->machine->apply( $campaign, Post_Statuses::REVIEW ) );
 		$this->assertSame( Post_Statuses::REVIEW, $this->campaigns->status( $campaign ) );
 		$this->assertSame( $this->reviewer, $this->campaigns->reviewed_by( $campaign ) );
 	}
 
 	/**
-	 * Internal notes are staff-only and every write enters the audit timeline.
+	 * Staff write internal messages; the advertiser cannot, even on their own campaign.
 	 *
 	 * @return void
 	 */
-	public function test_internal_notes_are_authorized_and_audited(): void {
+	public function test_only_staff_write_internal_messages(): void {
 		$campaign = $this->campaign( Post_Statuses::REVIEW );
 
 		wp_set_current_user( $this->reviewer );
 
-		$this->assertTrue( $this->actions->save_internal_notes( $campaign, 'Confirm destination with sales.' ) );
-		$this->assertSame( 'Confirm destination with sales.', $this->campaigns->internal_notes( $campaign ) );
-
-		$events = $this->audit->for_object( 'campaign', $campaign, $this->org_id );
-
-		$this->assertSame( 'campaign.internal_notes_updated', $events[0]['event'] );
+		$this->assertIsInt( $this->messages->post( $campaign, 'internal', 'Confirm destination with sales.' ) );
+		$this->assertSame( array( 'Confirm destination with sales.' ), $this->internal_notes_of( $campaign ) );
 
 		wp_set_current_user( $this->advertiser );
 
-		$denied = $this->actions->save_internal_notes( $campaign, 'Advertiser overwrite' );
+		$denied = $this->messages->post( $campaign, 'internal', 'Advertiser overwrite' );
 
 		$this->assertInstanceOf( WP_Error::class, $denied );
 		$this->assertSame( 'aggr_forbidden', $denied->get_error_code() );
-		$this->assertSame( 'Confirm destination with sales.', $this->campaigns->internal_notes( $campaign ) );
+		$this->assertSame( array( 'Confirm destination with sales.' ), $this->internal_notes_of( $campaign ) );
 	}
 
 	/**
@@ -773,7 +779,7 @@ final class AdminReviewTest extends WP_UnitTestCase {
 	public function test_render_refuses_a_user_without_the_review_capability(): void {
 		$campaign = $this->campaign( Post_Statuses::REVIEW );
 
-		$this->campaigns->set_internal_notes( $campaign, 'Never shown to an advertiser.' );
+		$this->leave_internal_note( $campaign, 'Never shown to an advertiser.' );
 
 		wp_set_current_user( $this->advertiser );
 
@@ -822,7 +828,7 @@ final class AdminReviewTest extends WP_UnitTestCase {
 
 		wp_set_current_user( $this->reviewer );
 
-		$this->assertTrue( $this->actions->transition( $campaign, Post_Statuses::REVIEW ) );
+		$this->assertTrue( $this->machine->apply( $campaign, Post_Statuses::REVIEW ) );
 
 		$row = $this->data->campaign( $campaign );
 

@@ -185,6 +185,7 @@ final class Installer {
 		( new \Aggressive\Ads\Repository\Money_Movement_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Provider_Event_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->install_table();
+		( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->install_table();
 
 		$this->install_roles();
 

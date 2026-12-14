@@ -176,7 +176,8 @@ final class Portal_Service_Registrar {
 				$c->get( \Aggressive\Ads\Portal\Campaign_Edit_View_Data::class ),
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Action_Requests::class ),
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
-				$c->get( \Aggressive\Ads\Workflow\Invoices::class )
+				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
 			)
 		);
 		$container->register(
@@ -219,7 +220,8 @@ final class Portal_Service_Registrar {
 				$c->get( Campaign_Repository::class ),
 				$c->get( Placement_Repository::class ),
 				$c->get( Package_Repository::class ),
-				$c->get( Reporting_Read::class )
+				$c->get( Reporting_Read::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
 			)
 		);
 		$container->register(

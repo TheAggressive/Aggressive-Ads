@@ -34,6 +34,7 @@ final class AdvertiserEventsTest extends TestCase {
 	public static function hidden(): array {
 		return array(
 			'internal notes'                => array( 'campaign.internal_notes_updated', Audit_Event::OUTCOME_OK ),
+			'message removed'               => array( 'message.redacted', Audit_Event::OUTCOME_OK ),
 			'refused transition'            => array( 'campaign.transition_denied', Audit_Event::OUTCOME_DENIED ),
 			'mail failure'                  => array( 'campaign.notification_failed', Audit_Event::OUTCOME_FAILED ),
 			'queued mail'                   => array( 'campaign.notification_queued', Audit_Event::OUTCOME_OK ),

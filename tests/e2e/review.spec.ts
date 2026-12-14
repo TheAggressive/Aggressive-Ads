@@ -108,22 +108,46 @@ test( 'a reviewer works the queue, claims a campaign and writes notes', async ( 
 		await expect( claim ).toBeHidden();
 	}
 
-	// Internal notes round-trip through the route, not through a form post.
+	// A staff-only note round-trips through the message route.
 	const note = `Checked by e2e ${ Date.now() }`;
+	const messages = page.getByRole( 'region', { name: 'Messages' } );
 
-	await page.getByLabel( 'Visible to staff only' ).fill( note );
-	await page.getByRole( 'button', { name: 'Save internal notes' } ).click();
+	await messages.getByLabel( 'New message' ).fill( note );
+	await messages.getByRole( 'button', { name: 'Save note' } ).click();
 	await expect(
 		page.locator( '.aggr-flash--success' ).filter( {
-			hasText: 'Internal notes saved.',
+			hasText: 'Note saved for staff.',
 		} )
 	).toBeVisible();
+	await expect( messages.getByLabel( 'New message' ) ).toHaveValue( '' );
 
 	// Reloading proves it was stored rather than only drawn.
 	await page.reload();
-	await expect( page.getByLabel( 'Visible to staff only' ) ).toHaveValue(
-		note
-	);
+	const stored = messages.getByRole( 'listitem' ).filter( { hasText: note } );
+
+	await expect( stored ).toContainText( 'Staff only' );
+	await expectAdminA11y( page );
+
+	// Removing it asks why, and leaves no trace of the text.
+	await stored.getByRole( 'button', { name: 'Remove' } ).click();
+	const removal = page.getByRole( 'dialog', {
+		name: 'Remove this message?',
+	} );
+
+	await expect(
+		removal.getByRole( 'button', { name: 'Remove' } )
+	).toBeDisabled();
+	await removal
+		.getByLabel( 'Why is it being removed?' )
+		.fill( 'Wrong campaign.' );
+	await expectAdminA11y( page );
+	await removal.getByRole( 'button', { name: 'Remove' } ).click();
+	await expect(
+		page.locator( '.aggr-flash--success' ).filter( {
+			hasText: 'Message removed.',
+		} )
+	).toBeVisible();
+	await expect( messages.getByText( note ) ).toHaveCount( 0 );
 
 	// A bookmarked campaign opens on that campaign.
 	await page.goto( campaignUrl );

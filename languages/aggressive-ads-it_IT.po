@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-14T00:20:51+00:00\n"
+"POT-Creation-Date: 2026-12-14T19:41:11+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -141,7 +141,7 @@ msgstr "Posizionamenti"
 msgid "Artwork and links"
 msgstr "Creatività e link"
 
-#: inc/Admin/class-audit-trail.php:78
+#: inc/Admin/class-audit-trail.php:78 inc/Admin/class-review-data.php:703
 msgid "System"
 msgstr "Sistema"
 
@@ -430,7 +430,7 @@ msgstr "Non è stato possibile caricare quell'elenco."
 #: inc/Admin/class-organization-screen.php:192
 #: inc/Admin/class-package-screen.php:189
 #: inc/Admin/class-placement-screen.php:228
-#: inc/Admin/class-review-screen.php:508
+#: inc/Admin/class-review-screen.php:522
 #: inc/Admin/class-settings-screen.php:328
 msgid "Try again"
 msgstr "Riprovare"
@@ -781,7 +781,7 @@ msgstr "La schermata delle conversioni richiede JavaScript abilitato."
 #. translators: %d: number of days.
 #. translators: %d: run length in days (one day).
 #: inc/Admin/class-conversions-screen.php:385
-#: inc/Admin/class-package-screen.php:160 inc/Admin/class-review-data.php:706
+#: inc/Admin/class-package-screen.php:160 inc/Admin/class-review-data.php:754
 #: templates/portal/partials/campaign-review-step.php:119
 #: templates/portal/partials/delivery-card.php:147
 #, php-format
@@ -935,7 +935,7 @@ msgstr "Gestisca i posizionamenti"
 #: inc/Admin/class-reports-screen.php:623 inc/Admin/class-review-screen.php:301
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
-#: templates/portal/screens/campaign.php:659
+#: templates/portal/screens/campaign.php:662
 #: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
@@ -1211,6 +1211,7 @@ msgstr "Proprietà trasferita."
 
 #: inc/Admin/class-organization-screen.php:172
 #: inc/Admin/class-placement-screen.php:199
+#: inc/Admin/class-review-screen.php:506
 #: inc/Admin/class-settings-screen.php:322
 #: inc/Admin/class-settings-screen.php:390
 #: templates/portal/partials/campaign-creative-step.php:273
@@ -1697,7 +1698,7 @@ msgstr ""
 "minuscole, numeri e trattini."
 
 #: inc/Admin/class-placement-screen.php:180
-#: templates/portal/screens/campaign.php:660
+#: templates/portal/screens/campaign.php:663
 msgid "Size"
 msgstr "Dimensione"
 
@@ -1994,20 +1995,23 @@ msgstr "Nessun motivo è stato registrato"
 
 #: inc/Admin/class-report-export.php:78
 #: inc/Portal/class-account-actions.php:220
-#: inc/Portal/class-campaign-actions.php:907
+#: inc/Portal/class-campaign-actions.php:912
 #: inc/Portal/class-creative-actions.php:707
 #: inc/Portal/class-email-change-actions.php:177
 #: inc/Portal/class-inventory-actions.php:42
 #: inc/Portal/class-inventory-view-data.php:51
+#: inc/Portal/class-message-actions.php:79
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-report-actions.php:81
 #: inc/Portal/class-report-preference-actions.php:47
-#: inc/Workflow/class-campaign-state-machine.php:365
-#: inc/Workflow/class-campaign-state-machine.php:383
+#: inc/Workflow/class-campaign-messages.php:98
+#: inc/Workflow/class-campaign-messages.php:147
+#: inc/Workflow/class-campaign-messages.php:249
+#: inc/Workflow/class-campaign-state-machine.php:367
+#: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
-#: inc/Workflow/class-review-actions.php:62
 msgid "You do not have permission to do that."
 msgstr "Non ha l'autorizzazione per farlo."
 
@@ -2284,22 +2288,28 @@ msgstr ""
 "%s richieste non hanno un esito registrato. Questo è un difetto che è "
 "opportuno segnalare: ogni richiesta deve essere o un fill o un motivo."
 
-#: inc/Admin/class-review-data.php:328
-#: inc/Portal/class-campaign-list-view-data.php:267
-#: inc/Portal/class-campaign-list-view-data.php:299
+#: inc/Admin/class-review-data.php:331
+#: inc/Portal/class-campaign-list-view-data.php:271
+#: inc/Portal/class-campaign-list-view-data.php:303
 msgid "Not scheduled"
 msgstr "Non pianificata"
 
 #. translators: 1: campaign start date. 2: campaign end date.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
-#: inc/Admin/class-review-data.php:339
-#: inc/Portal/class-campaign-list-view-data.php:315
+#: inc/Admin/class-review-data.php:342
+#: inc/Portal/class-campaign-list-view-data.php:319
 #: inc/Workflow/class-campaign-editor.php:740
 #, php-format
 msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
 
-#: inc/Admin/class-review-data.php:694
+#. translators: 1: who removed the message. 2: their reason.
+#: inc/Admin/class-review-data.php:713
+#, fuzzy, php-format
+msgid "Removed by %1$s: %2$s"
+msgstr "Periodo precedente, %1$s: %2$s"
+
+#: inc/Admin/class-review-data.php:742
 msgid ""
 "Released by an administrator while it waits for payment. It goes live on its "
 "dates until the release ends."
@@ -2307,7 +2317,7 @@ msgstr ""
 "Rilasciata da un amministratore mentre è in attesa di pagamento. Diventa "
 "attiva nelle sue date fino alla fine del rilascio."
 
-#: inc/Admin/class-review-data.php:695
+#: inc/Admin/class-review-data.php:743
 msgid ""
 "Held: the sale could not be recorded when it was approved, so it waits until "
 "an administrator releases it."
@@ -2315,7 +2325,7 @@ msgstr ""
 "In sospeso: la vendita non è stata registrata al momento dell'approvazione, "
 "pertanto resta in attesa fino a quando un amministratore non la rilascia."
 
-#: inc/Admin/class-review-data.php:696
+#: inc/Admin/class-review-data.php:744
 msgid ""
 "Waiting for payment. This organization prepays, so the campaign goes live on "
 "its dates once it is paid or released."
@@ -2325,108 +2335,108 @@ msgstr ""
 "stato effettuato o rilasciato."
 
 #. translators: 1: Stripe's invoice number. 2: the date it is due.
-#: inc/Admin/class-review-data.php:736
+#: inc/Admin/class-review-data.php:784
 #, php-format
 msgid "Invoice %1$s was sent and is due %2$s."
 msgstr "La fattura %1$s è stata inviata e la scadenza è %2$s."
 
-#: inc/Admin/class-review-data.php:738
+#: inc/Admin/class-review-data.php:786
 msgid "The invoice is being created in Stripe."
 msgstr "La fattura è in fase di creazione in Stripe."
 
 #. translators: 1: why the invoice was not created. 2: when it is tried again.
-#: inc/Admin/class-review-data.php:740
+#: inc/Admin/class-review-data.php:788
 #, php-format
 msgid "The invoice has not been created yet: %1$s. It is tried again %2$s."
 msgstr ""
 "La fattura non è stata ancora creata: %1$s. Il tentativo verrà ripreso %2$s."
 
-#: inc/Admin/class-review-data.php:757
+#: inc/Admin/class-review-data.php:805
 msgid "Stripe is not connected under Settings → Billing"
 msgstr "Stripe non è collegato in Impostazioni → Fatturazione"
 
-#: inc/Admin/class-review-data.php:758
+#: inc/Admin/class-review-data.php:806
 msgid "Stripe refused the secret key"
 msgstr "Stripe ha rifiutato la chiave segreta"
 
-#: inc/Admin/class-review-data.php:759
+#: inc/Admin/class-review-data.php:807
 msgid "Stripe could not be reached"
 msgstr "Non è stato possibile raggiungere Stripe"
 
-#: inc/Admin/class-review-data.php:760
+#: inc/Admin/class-review-data.php:808
 msgid "billing in this currency is not set up"
 msgstr "La fatturazione in questa valuta non è configurata"
 
 #. translators: %s: an error code.
-#: inc/Admin/class-review-data.php:762
+#: inc/Admin/class-review-data.php:810
 #, php-format
 msgid "Stripe refused it (%s)"
 msgstr "Stripe l'ha rifiutata (%s)"
 
-#: inc/Admin/class-review-data.php:774
+#: inc/Admin/class-review-data.php:822
 msgid "Needs review"
 msgstr "Da revisionare"
 
-#: inc/Admin/class-review-data.php:775 inc/Admin/class-review-screen.php:305
+#: inc/Admin/class-review-data.php:823 inc/Admin/class-review-screen.php:305
 msgid "Ad updates"
 msgstr "Aggiornamenti annunci"
 
-#: inc/Admin/class-review-data.php:776
+#: inc/Admin/class-review-data.php:824
 msgid "Advertiser requests"
 msgstr "Richieste inserzionista"
 
-#: inc/Admin/class-review-data.php:777
+#: inc/Admin/class-review-data.php:825
 msgid "With the advertiser"
 msgstr "Con l'inserzionista"
 
-#: inc/Admin/class-review-data.php:778 inc/Core/class-post-statuses.php:208
+#: inc/Admin/class-review-data.php:826 inc/Core/class-post-statuses.php:208
 msgid "Rejected"
 msgstr "Rifiutata"
 
-#: inc/Admin/class-review-data.php:779
-#: inc/Portal/class-campaign-list-view-data.php:210
+#: inc/Admin/class-review-data.php:827
+#: inc/Portal/class-campaign-list-view-data.php:215
 #: inc/Portal/class-creative-view-data.php:355
 msgid "Running"
 msgstr "In esecuzione"
 
-#: inc/Admin/class-review-data.php:780
+#: inc/Admin/class-review-data.php:828
 #: inc/Portal/class-campaign-history-view-data.php:186
 msgid "Finished"
 msgstr "Completato"
 
-#: inc/Admin/class-review-data.php:796
+#: inc/Admin/class-review-data.php:844
 msgid "Start review"
 msgstr "Avvii la revisione"
 
-#: inc/Admin/class-review-data.php:797
+#: inc/Admin/class-review-data.php:845
 msgid "Release back to the queue"
 msgstr "Rilasci di nuovo nella coda"
 
-#: inc/Admin/class-review-data.php:798
+#: inc/Admin/class-review-data.php:846
 msgid "Request changes"
 msgstr "Richieda modifiche"
 
-#: inc/Admin/class-review-data.php:799
+#: inc/Admin/class-review-data.php:847
 msgid "Reject"
 msgstr "Rifiuti"
 
-#: inc/Admin/class-review-data.php:800
+#: inc/Admin/class-review-data.php:848
 msgid "Approve and publish"
 msgstr "Approvi e pubblichi"
 
-#: inc/Admin/class-review-data.php:801
+#: inc/Admin/class-review-data.php:849
 msgid "Reopen as a draft"
 msgstr "Riapra come bozza"
 
-#: inc/Admin/class-review-data.php:802
+#: inc/Admin/class-review-data.php:850
 msgid "Pause campaign"
 msgstr "Sospenda la campagna"
 
-#: inc/Admin/class-review-data.php:803
+#: inc/Admin/class-review-data.php:851
 msgid "Resume campaign"
 msgstr "Riprendi campagna"
 
-#: inc/Admin/class-review-data.php:804 inc/Portal/class-view-data.php:393
+#: inc/Admin/class-review-data.php:852 inc/Portal/class-view-data.php:397
 msgid "Cancel campaign"
 msgstr "Annulli la campagna"
 
@@ -2736,7 +2746,7 @@ msgstr "Testo alternativo"
 #: templates/portal/partials/campaign-ad-card.php:75
 #: templates/portal/partials/campaign-review-step.php:128
 #: templates/portal/partials/campaign-upload-form.php:169
-#: templates/portal/screens/campaign.php:661
+#: templates/portal/screens/campaign.php:664
 msgid "Destination"
 msgstr "Destinazione"
 
@@ -2921,7 +2931,7 @@ msgstr ""
 "Questa azione non può essere revocata: una campagna annullata non può essere "
 "riaperta."
 
-#: inc/Admin/class-review-screen.php:403 inc/Admin/class-review-screen.php:475
+#: inc/Admin/class-review-screen.php:403 inc/Admin/class-review-screen.php:472
 #: templates/portal/partials/campaign-overlays.php:263
 #: templates/portal/partials/campaign-request-form.php:103
 msgid "Close"
@@ -3101,68 +3111,56 @@ msgid "The advertiser left no notes."
 msgstr "L'inserzionista non ha lasciato note."
 
 #: inc/Admin/class-review-screen.php:450
-msgid "Internal notes"
-msgstr "Note interne"
-
-#: inc/Admin/class-review-screen.php:451
-msgid "Visible to staff only"
-msgstr "Visibile solo al personale"
-
-#: inc/Admin/class-review-screen.php:452
-msgid "Save internal notes"
-msgstr "Salvi note interne"
-
-#: inc/Admin/class-review-screen.php:453
 msgid "Audit timeline"
 msgstr "Cronologia audit"
 
-#: inc/Admin/class-review-screen.php:454
+#: inc/Admin/class-review-screen.php:451
 msgid "No audit events have been recorded for this campaign."
 msgstr "Non sono stati registrati eventi di audit per questa campagna."
 
-#: inc/Admin/class-review-screen.php:455
+#: inc/Admin/class-review-screen.php:452
 msgid "Unknown user"
 msgstr "Utente sconosciuto"
 
 #. translators: 1: how many identical entries were collapsed into one. 2: date and time of the earliest of them.
-#: inc/Admin/class-review-screen.php:457
+#: inc/Admin/class-review-screen.php:454
 #, php-format
 msgid "%1$d times since %2$s"
 msgstr "%1$d volte da %2$s"
 
 #. translators: %d: number of older audit entries not shown.
-#: inc/Admin/class-review-screen.php:459
+#: inc/Admin/class-review-screen.php:456
 #, php-format
 msgid "Show %d earlier entries"
 msgstr "Mostri %d voci precedenti"
 
-#: inc/Admin/class-review-screen.php:460
+#: inc/Admin/class-review-screen.php:457
 msgid "Show fewer"
 msgstr "Mostra meno"
 
 #. translators: 1: current day of the schedule. 2: total days in the schedule.
-#: inc/Admin/class-review-screen.php:462
+#: inc/Admin/class-review-screen.php:459
 #, php-format
 msgid "Day %1$d of %2$d"
 msgstr "Giorno %1$d di %2$d"
 
-#: inc/Admin/class-review-screen.php:463
+#: inc/Admin/class-review-screen.php:460
 msgid "Before approval"
 msgstr "Prima dell'approvazione"
 
-#: inc/Admin/class-review-screen.php:464
+#: inc/Admin/class-review-screen.php:461
 msgid "Ready to approve"
 msgstr "Pronto per l'approvazione"
 
-#: inc/Admin/class-review-screen.php:465
+#: inc/Admin/class-review-screen.php:462
 msgid "Show what blocks it"
 msgstr "Mostrare ciò che lo blocca"
 
-#: inc/Admin/class-review-screen.php:466
+#: inc/Admin/class-review-screen.php:463
 msgid "Artwork file missing"
 msgstr "File di creatività mancante"
 
-#: inc/Admin/class-review-screen.php:467
+#: inc/Admin/class-review-screen.php:464
 msgid ""
 "This ad’s file is gone, so it cannot be previewed or published. Ask the "
 "advertiser to upload it again."
@@ -3172,120 +3170,200 @@ msgstr ""
 "caricarlo di nuovo."
 
 #. translators: %d: number of readiness checks that block approval (one).
-#: inc/Admin/class-review-screen.php:469
+#: inc/Admin/class-review-screen.php:466
 #, php-format
 msgid "%d check blocks approval"
 msgstr "%d verifica blocca l'approvazione"
 
 #. translators: %d: number of readiness checks that block approval (more than one).
-#: inc/Admin/class-review-screen.php:471
+#: inc/Admin/class-review-screen.php:468
 #, php-format
 msgid "%d checks block approval"
 msgstr "%d controlli bloccano l'approvazione"
 
-#: inc/Admin/class-review-screen.php:472
+#: inc/Admin/class-review-screen.php:469
 msgctxt "readiness check state, read after its name"
 msgid "(passed)"
 msgstr "(superato)"
 
-#: inc/Admin/class-review-screen.php:473
+#: inc/Admin/class-review-screen.php:470
 msgctxt "readiness check state, read after its name"
 msgid "(blocks approval)"
 msgstr "(blocca l'approvazione)"
 
-#: inc/Admin/class-review-screen.php:474
+#: inc/Admin/class-review-screen.php:471
 msgid "Edit delivery"
 msgstr "Modifica erogazione"
 
 #. translators: %s: delivery priority number.
-#: inc/Admin/class-review-screen.php:477
+#: inc/Admin/class-review-screen.php:474
 #, php-format
 msgid "Priority %s"
 msgstr "Priorità %s"
 
 #. translators: %s: impressions per day.
-#: inc/Admin/class-review-screen.php:479
+#: inc/Admin/class-review-screen.php:476
 #, php-format
 msgid "%s a day"
 msgstr "%s al giorno"
 
 #. translators: %s: impressions in total.
-#: inc/Admin/class-review-screen.php:481
+#: inc/Admin/class-review-screen.php:478
 #, php-format
 msgid "%s in total"
 msgstr "%s in totale"
 
-#: inc/Admin/class-review-screen.php:482
+#: inc/Admin/class-review-screen.php:479
 msgid "No impression limits"
 msgstr "Nessun limite di impressioni"
 
 #. translators: 1: most views per visitor. 2: the period, e.g. "day" or "visit".
-#: inc/Admin/class-review-screen.php:484
+#: inc/Admin/class-review-screen.php:481
 #, php-format
 msgid "At most %1$s per %2$s"
 msgstr "Al massimo %1$s per %2$s"
 
-#: inc/Admin/class-review-screen.php:485
+#: inc/Admin/class-review-screen.php:482
 msgid "No repeat-view limit"
 msgstr "Nessun limite di visualizzazioni ripetute"
 
-#: inc/Admin/class-review-screen.php:486
+#: inc/Admin/class-review-screen.php:483
 msgid "Any time"
 msgstr "In qualsiasi momento"
 
-#: inc/Admin/class-review-screen.php:487
+#: inc/Admin/class-review-screen.php:484
 msgid "Certain days and hours"
 msgstr "Giorni e ore specifici"
 
-#: inc/Admin/class-review-screen.php:488
+#: inc/Admin/class-review-screen.php:485
 msgid "Everyone"
 msgstr "Tutti"
 
 #. translators: %d: number of targeting conditions (one).
-#: inc/Admin/class-review-screen.php:490
+#: inc/Admin/class-review-screen.php:487
 #, php-format
 msgid "%d targeting condition"
 msgstr "%d condizione di targeting"
 
 #. translators: %d: number of targeting conditions (more than one).
-#: inc/Admin/class-review-screen.php:492
+#: inc/Admin/class-review-screen.php:489
 #, php-format
 msgid "%d targeting conditions"
 msgstr "%d condizioni di targeting"
 
-#: inc/Admin/class-review-screen.php:493
+#: inc/Admin/class-review-screen.php:490
 msgid "Custom rule"
 msgstr "Regola personalizzata"
 
-#: inc/Admin/class-review-screen.php:494
+#: inc/Admin/class-review-screen.php:491
 msgid "Campaign updated."
 msgstr "Campagna aggiornata."
 
+#: inc/Admin/class-review-screen.php:492
+#, fuzzy
+msgid "Note saved for staff."
+msgstr "Non salvato."
+
+#: inc/Admin/class-review-screen.php:493
+#, fuzzy
+msgid "Message sent to the advertiser."
+msgstr "Note dell'inserzionista"
+
+#: inc/Admin/class-review-screen.php:494
+#, fuzzy
+msgid "Message removed."
+msgstr "Membro rimosso."
+
 #: inc/Admin/class-review-screen.php:495
-msgid "Internal notes saved."
-msgstr "Note interne salvate."
+#: templates/portal/partials/campaign-messages.php:30
+msgid "Messages"
+msgstr ""
 
 #: inc/Admin/class-review-screen.php:496
+#, fuzzy
+msgid "No messages yet."
+msgstr "Ancora nessuna creatività"
+
+#: inc/Admin/class-review-screen.php:497
+#: templates/portal/partials/campaign-messages.php:34
+#, fuzzy
+msgid "Show earlier messages"
+msgstr "Mostri %d voci precedenti"
+
+#: inc/Admin/class-review-screen.php:498
+msgid "Staff only"
+msgstr ""
+
+#: inc/Admin/class-review-screen.php:499
+#, fuzzy
+msgid "Seen by advertiser"
+msgstr "Un inserzionista"
+
+#: inc/Admin/class-review-screen.php:500
+#, fuzzy
+msgid "Review feedback"
+msgstr "Esaminato"
+
+#: inc/Admin/class-review-screen.php:501
+#, fuzzy
+msgid "New message"
+msgstr "Nuovo pacchetto"
+
+#: inc/Admin/class-review-screen.php:502 inc/Admin/class-targeting-copy.php:30
+msgid "Who can see it"
+msgstr "Chi può vederlo"
+
+#: inc/Admin/class-review-screen.php:503
+#, fuzzy
+msgid "Staff and the advertiser"
+msgstr "Con l'inserzionista"
+
+#: inc/Admin/class-review-screen.php:504
+#, fuzzy
+msgid "Save note"
+msgstr "Salvi il nome"
+
+#: inc/Admin/class-review-screen.php:505
+#, fuzzy
+msgid "Send to advertiser"
+msgstr "Un inserzionista"
+
+#: inc/Admin/class-review-screen.php:507
+#, fuzzy
+msgid "Remove this message?"
+msgstr "Rimuovere questa creatività?"
+
+#: inc/Admin/class-review-screen.php:508
+msgid ""
+"Its text is deleted. A note that it was removed, by whom and why, stays in "
+"its place."
+msgstr ""
+
+#: inc/Admin/class-review-screen.php:509
+msgid "Why is it being removed?"
+msgstr ""
+
+#: inc/Admin/class-review-screen.php:510
 msgid "Campaign changes approved."
 msgstr "Modifiche alla campagna approvate."
 
-#: inc/Admin/class-review-screen.php:497
+#: inc/Admin/class-review-screen.php:511
 msgid "Campaign changes rejected."
 msgstr "Modifiche alla campagna rifiutate."
 
-#: inc/Admin/class-review-screen.php:498
+#: inc/Admin/class-review-screen.php:512
 msgid "The advertiser request was declined."
 msgstr "La richiesta dell'inserzionista è stata rifiutata."
 
-#: inc/Admin/class-review-screen.php:499
+#: inc/Admin/class-review-screen.php:513
 msgid "Ad update approved."
 msgstr "Aggiornamento dell'annuncio approvato."
 
-#: inc/Admin/class-review-screen.php:500
+#: inc/Admin/class-review-screen.php:514
 msgid "Publish this advertisement"
 msgstr "Pubblichi questo annuncio"
 
-#: inc/Admin/class-review-screen.php:501
+#: inc/Admin/class-review-screen.php:515
 msgid ""
 "Added after this campaign went live, so it has not been published yet and is "
 "not being served."
@@ -3293,27 +3371,27 @@ msgstr ""
 "Aggiunto dopo che questa campagna è andata online, quindi non è ancora stato "
 "pubblicato e non viene erogato."
 
-#: inc/Admin/class-review-screen.php:502
+#: inc/Admin/class-review-screen.php:516
 msgid "Advertisement published."
 msgstr "Annuncio pubblicato."
 
-#: inc/Admin/class-review-screen.php:503
+#: inc/Admin/class-review-screen.php:517
 msgid "Do not publish"
 msgstr "Non pubblicare"
 
-#: inc/Admin/class-review-screen.php:504
+#: inc/Admin/class-review-screen.php:518
 msgid "Why not? The advertiser will read this."
 msgstr "Perché no? L'inserzionista lo leggerà."
 
-#: inc/Admin/class-review-screen.php:505
+#: inc/Admin/class-review-screen.php:519
 msgid "Advertisement turned down."
 msgstr "Annuncio rifiutato."
 
-#: inc/Admin/class-review-screen.php:506
+#: inc/Admin/class-review-screen.php:520
 msgid "Ad update rejected."
 msgstr "Aggiornamento dell'annuncio rifiutato."
 
-#: inc/Admin/class-review-screen.php:507
+#: inc/Admin/class-review-screen.php:521
 msgid "That change could not be saved."
 msgstr "Quella modifica non è stata salvata."
 
@@ -3945,10 +4023,6 @@ msgstr ""
 msgid "Advertising settings need JavaScript enabled."
 msgstr "Le impostazioni della pubblicità richiedono JavaScript abilitato."
 
-#: inc/Admin/class-targeting-copy.php:30
-msgid "Who can see it"
-msgstr "Chi può vederlo"
-
 #: inc/Admin/class-targeting-copy.php:31
 msgid "Add a condition"
 msgstr "Aggiunga una condizione"
@@ -4087,11 +4161,11 @@ msgstr "Avviso"
 msgid "Creative uploaded."
 msgstr "Creatività caricata."
 
-#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:427
+#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:428
 msgid "Creative removed."
 msgstr "Creatività rimossa."
 
-#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:433
+#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:434
 msgid "Destination saved."
 msgstr "Destinazione salvata."
 
@@ -4099,7 +4173,7 @@ msgstr "Destinazione salvata."
 msgid "Artwork replaced."
 msgstr "Creatività sostituita."
 
-#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:432
+#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:433
 msgid "Dates saved."
 msgstr "Date salvate."
 
@@ -4359,7 +4433,7 @@ msgid "Stripe refused the request."
 msgstr "Stripe ha rifiutato la richiesta."
 
 #. translators: %d: the stored database version.
-#: inc/class-plugin.php:293
+#: inc/class-plugin.php:294
 #, php-format
 msgid ""
 "Aggressive Ads is paused: this version cannot upgrade data from database "
@@ -4367,7 +4441,7 @@ msgid ""
 "data, and install it again."
 msgstr ""
 
-#: inc/class-plugin.php:314
+#: inc/class-plugin.php:315
 msgid ""
 "Aggressive Ads is paused: its database upgrade has not finished. It is "
 "retried on every page load. If this notice stays, deactivate and reactivate "
@@ -4513,7 +4587,7 @@ msgstr "Pacchetto"
 msgid "Creative"
 msgstr "Creatività"
 
-#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:646
+#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:649
 msgid "Creatives"
 msgstr "Creatività"
 
@@ -5175,7 +5249,7 @@ msgstr ""
 
 #. translators: %s: organization name.
 #: inc/Notification/class-creative-mailer.php:346
-#: inc/Notification/class-notification-service.php:642
+#: inc/Notification/class-notification-service.php:644
 #: inc/Notification/class-request-mailer.php:331
 #, php-format
 msgid "Organization: %s"
@@ -5184,15 +5258,16 @@ msgstr "Organizzazione: %s"
 #. translators: %s: campaign title.
 #: inc/Notification/class-creative-mailer.php:348
 #: inc/Notification/class-ending-soon-mailer.php:275
-#: inc/Notification/class-notification-service.php:560
-#: inc/Notification/class-notification-service.php:644
+#: inc/Notification/class-message-mailer.php:260
+#: inc/Notification/class-notification-service.php:562
+#: inc/Notification/class-notification-service.php:646
 #: inc/Notification/class-request-mailer.php:333
 #, php-format
 msgid "Campaign: %s"
 msgstr "Campagna: %s"
 
 #: inc/Notification/class-creative-mailer.php:350
-#: inc/Notification/class-notification-service.php:648
+#: inc/Notification/class-notification-service.php:650
 #: inc/Notification/class-request-mailer.php:355
 msgid "Review campaign:"
 msgstr "Revisione campagna:"
@@ -5245,89 +5320,117 @@ msgid "Ends on: %s"
 msgstr "Scade il: %s"
 
 #: inc/Notification/class-ending-soon-mailer.php:279
-#: inc/Notification/class-notification-service.php:572
+#: inc/Notification/class-notification-service.php:574
 msgid "Open your campaign:"
 msgstr "Apri la Sua campagna:"
 
-#: inc/Notification/class-notification-service.php:541
+#. translators: %s: organization name.
+#: inc/Notification/class-message-mailer.php:254
+#, php-format
+msgid "%s sent a message about a campaign."
+msgstr ""
+
+#: inc/Notification/class-message-mailer.php:257
+#, fuzzy
+msgid "The review team sent you a message about your campaign."
+msgstr ""
+"Il team di revisione non è stato in grado di approvare questa campagna."
+
+#: inc/Notification/class-message-mailer.php:264
+#, fuzzy
+msgid "Reply on the campaign:"
+msgstr "Rinnovi campagna"
+
+#: inc/Notification/class-message-mailer.php:264
+#, fuzzy
+msgid "Reply on your campaign:"
+msgstr "Apri la Sua campagna:"
+
+#. translators: 1: site name. 2: campaign title.
+#: inc/Notification/class-message-mailer.php:271
+#, fuzzy, php-format
+msgid "[%1$s] New message: %2$s"
+msgstr "[%1$s] Nuova campagna inviata: %2$s"
+
+#: inc/Notification/class-notification-service.php:543
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:178
 msgid "Changes requested"
 msgstr "Modifiche richieste"
 
-#: inc/Notification/class-notification-service.php:542
+#: inc/Notification/class-notification-service.php:544
 msgid "Campaign not approved"
 msgstr "Campagna non approvata"
 
-#: inc/Notification/class-notification-service.php:543
+#: inc/Notification/class-notification-service.php:545
 msgid "Campaign approved"
 msgstr "Campagna approvata"
 
-#: inc/Notification/class-notification-service.php:544
+#: inc/Notification/class-notification-service.php:546
 msgid "Campaign is now running"
 msgstr "La campagna è ora attiva"
 
-#: inc/Notification/class-notification-service.php:545
+#: inc/Notification/class-notification-service.php:547
 msgid "Campaign finished"
 msgstr "Campagna terminata"
 
-#: inc/Notification/class-notification-service.php:549
+#: inc/Notification/class-notification-service.php:551
 msgid "The review team has asked for changes before this campaign can run."
 msgstr ""
 "Il team di revisione ha richiesto modifiche prima che questa campagna possa "
 "essere avviata."
 
-#: inc/Notification/class-notification-service.php:550
+#: inc/Notification/class-notification-service.php:552
 msgid "The review team was not able to approve this campaign."
 msgstr ""
 "Il team di revisione non è stato in grado di approvare questa campagna."
 
-#: inc/Notification/class-notification-service.php:551
+#: inc/Notification/class-notification-service.php:553
 msgid "This campaign has been approved and will run on its scheduled dates."
 msgstr ""
 "Questa campagna è stata approvata e sarà erogata nelle date programmate."
 
-#: inc/Notification/class-notification-service.php:552
+#: inc/Notification/class-notification-service.php:554
 msgid "This campaign is now being shown on the site."
 msgstr "Questa campagna è ora visualizzata sul sito."
 
-#: inc/Notification/class-notification-service.php:553
+#: inc/Notification/class-notification-service.php:555
 msgid "This campaign has reached its end date and is no longer being shown."
 msgstr "Questa campagna ha raggiunto la data di fine e non viene più mostrata."
 
-#: inc/Notification/class-notification-service.php:567
+#: inc/Notification/class-notification-service.php:569
 msgid "Feedback from the review team:"
 msgstr "Feedback del team di revisione:"
 
 #. translators: 1: site name. 2: headline, e.g. Changes requested. 3: campaign title.
-#: inc/Notification/class-notification-service.php:579
+#: inc/Notification/class-notification-service.php:581
 #: inc/Notification/class-request-mailer.php:366
 #, php-format
 msgid "[%1$s] %2$s: %3$s"
 msgstr "[%1$s] %2$s: %3$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:628
+#: inc/Notification/class-notification-service.php:630
 #, php-format
 msgid "[%1$s] Campaign resubmitted: %2$s"
 msgstr "[%1$s] Campagna reinviata: %2$s"
 
 #. translators: 1: site name. 2: campaign title.
-#: inc/Notification/class-notification-service.php:631
+#: inc/Notification/class-notification-service.php:633
 #, php-format
 msgid "[%1$s] New campaign submitted: %2$s"
 msgstr "[%1$s] Nuova campagna inviata: %2$s"
 
-#: inc/Notification/class-notification-service.php:635
+#: inc/Notification/class-notification-service.php:637
 msgid "A revised advertising campaign is ready for review."
 msgstr "Una campagna pubblicitaria rivista è pronta per la revisione."
 
-#: inc/Notification/class-notification-service.php:636
+#: inc/Notification/class-notification-service.php:638
 msgid "A new advertising campaign is ready for review."
 msgstr "Una nuova campagna pubblicitaria è pronta per la revisione."
 
 #. translators: %s: campaign revision number.
-#: inc/Notification/class-notification-service.php:646
+#: inc/Notification/class-notification-service.php:648
 #, php-format
 msgid "Revision: %s"
 msgstr "Revisione: %s"
@@ -5843,37 +5946,53 @@ msgid "The campaign could not be submitted. Please try again."
 msgstr "La campagna non è stata inviata. Riprovi."
 
 #: inc/Portal/class-campaign-actions.php:841
-#: inc/Workflow/class-campaign-action-requests.php:143
+#: inc/Workflow/class-campaign-action-requests.php:145
 msgid "That cannot be requested for this campaign."
 msgstr "Non può essere richiesto per questa campagna."
 
 #: inc/Portal/class-campaign-actions.php:842
-#: inc/Workflow/class-campaign-action-requests.php:153
+#: inc/Workflow/class-campaign-action-requests.php:155
 msgid "You have already asked the review team about this campaign."
 msgstr "Ha già chiesto al team di revisione informazioni su questa campagna."
 
 #: inc/Portal/class-campaign-actions.php:843
-#: inc/Workflow/class-campaign-action-requests.php:159
+#: inc/Workflow/class-campaign-action-requests.php:161
 msgid "Tell the review team why."
 msgstr "Informi il team di revisione del motivo."
 
 #: inc/Portal/class-campaign-actions.php:844
-#: inc/Workflow/class-campaign-action-requests.php:163
-#: inc/Workflow/class-campaign-change-manager.php:498
+#: inc/Workflow/class-campaign-action-requests.php:165
+#: inc/Workflow/class-campaign-change-manager.php:500
 msgid "That explanation is too long."
 msgstr "Quella spiegazione è troppo lunga."
 
 #: inc/Portal/class-campaign-actions.php:845
-#: inc/Workflow/class-campaign-action-requests.php:167
+#: inc/Workflow/class-campaign-action-requests.php:169
 msgid "The request could not be saved. Please try again."
 msgstr "La richiesta non è stata salvata. Riprovi."
 
 #: inc/Portal/class-campaign-actions.php:846
-#: inc/Workflow/class-campaign-action-requests.php:190
+#: inc/Workflow/class-campaign-action-requests.php:192
 msgid "There is no request to withdraw."
 msgstr "Non esiste alcuna richiesta di recesso."
 
 #: inc/Portal/class-campaign-actions.php:847
+#: inc/Workflow/class-campaign-messages.php:104
+msgid "Write a message first."
+msgstr ""
+
+#: inc/Portal/class-campaign-actions.php:848
+#: inc/Workflow/class-campaign-messages.php:108
+#, fuzzy
+msgid "That message is too long."
+msgstr "Quella spiegazione è troppo lunga."
+
+#: inc/Portal/class-campaign-actions.php:849
+#, fuzzy
+msgid "The message could not be sent. Please try again."
+msgstr "Le modifiche non sono state salvate. Si prega di riprovare."
+
+#: inc/Portal/class-campaign-actions.php:850
 #: inc/Workflow/class-campaign-editor.php:265
 msgid "The campaign could not be saved. Please try again."
 msgstr "La campagna non è stata salvata. Si prega di riprovare."
@@ -6004,51 +6123,52 @@ msgid "The review team"
 msgstr "Squadra di revisione"
 
 #: inc/Portal/class-campaign-history-view-data.php:222
+#: inc/Portal/class-view-data.php:738
 msgid "Your team"
 msgstr "Il Suo team"
 
-#: inc/Portal/class-campaign-list-view-data.php:173
+#: inc/Portal/class-campaign-list-view-data.php:178
 msgid "The review team asked for changes."
 msgstr "Il team di revisione ha richiesto modifiche."
 
-#: inc/Portal/class-campaign-list-view-data.php:174
+#: inc/Portal/class-campaign-list-view-data.php:179
 msgid "Not submitted yet."
 msgstr "Non ancora inviato."
 
-#: inc/Portal/class-campaign-list-view-data.php:175
+#: inc/Portal/class-campaign-list-view-data.php:180
 #: templates/portal/partials/campaign-table.php:140
 msgid "Make changes"
 msgstr "Apporti modifiche"
 
-#: inc/Portal/class-campaign-list-view-data.php:175
+#: inc/Portal/class-campaign-list-view-data.php:180
 #: templates/portal/partials/campaign-table.php:138
 msgid "Continue setup"
 msgstr "Continui la configurazione"
 
-#: inc/Portal/class-campaign-list-view-data.php:211
+#: inc/Portal/class-campaign-list-view-data.php:216
 #: templates/portal/partials/campaign-status.php:88
 msgid "In review"
 msgstr "In revisione"
 
-#: inc/Portal/class-campaign-list-view-data.php:212
+#: inc/Portal/class-campaign-list-view-data.php:217
 #: templates/portal/screens/dashboard.php:159
 msgid "Needs your attention"
 msgstr "Richiede la Sua attenzione"
 
-#: inc/Portal/class-campaign-list-view-data.php:213
+#: inc/Portal/class-campaign-list-view-data.php:218
 #: templates/portal/screens/dashboard.php:112
 msgid "All campaigns"
 msgstr "Tutte le campagne"
 
 #. translators: %s: campaign start date.
-#: inc/Portal/class-campaign-list-view-data.php:275
-#: inc/Portal/class-campaign-list-view-data.php:308
+#: inc/Portal/class-campaign-list-view-data.php:279
+#: inc/Portal/class-campaign-list-view-data.php:312
 #, php-format
 msgid "From %s"
 msgstr "Da %s"
 
 #. translators: 1: campaign start date, e.g. Sep 6. 2: campaign end date, e.g. Oct 4.
-#: inc/Portal/class-campaign-list-view-data.php:282
+#: inc/Portal/class-campaign-list-view-data.php:286
 #, php-format
 msgid "%1$s → %2$s"
 msgstr "%1$s → %2$s"
@@ -7015,17 +7135,22 @@ msgid "We could not create the account. Please try again later."
 msgstr ""
 "Non è stato possibile creare l'account. La preghiamo di riprovare più tardi."
 
-#: inc/Portal/class-view-data.php:346
+#: inc/Portal/class-view-data.php:350
 msgid "Renew campaign"
 msgstr "Rinnovi campagna"
 
-#: inc/Portal/class-view-data.php:347
+#: inc/Portal/class-view-data.php:351
 msgid "Duplicate campaign"
 msgstr "Duplicare campagna"
 
-#: inc/Portal/class-view-data.php:392
+#: inc/Portal/class-view-data.php:396
 msgid "Delete campaign"
 msgstr "Eliminare campagna"
+
+#: inc/Portal/class-view-data.php:737
+#, fuzzy
+msgid "Review team"
+msgstr "Squadra di revisione"
 
 #: inc/Repository/class-campaign-draft-persistence.php:50
 msgid "The campaign changes could not be saved completely."
@@ -7134,12 +7259,12 @@ msgstr "Quella impressione non è stata registrata. Riprovi, per favore."
 msgid "That token has already been used."
 msgstr "Quel token è già stato utilizzato."
 
-#: inc/REST/class-campaigns-controller.php:344
+#: inc/REST/class-campaigns-controller.php:346
 #: inc/Workflow/class-campaign-editor.php:129
 msgid "That advertiser could not be found."
 msgstr "Quell'inserzionista non è stato trovato."
 
-#: inc/REST/class-campaigns-controller.php:500
+#: inc/REST/class-campaigns-controller.php:502
 #: inc/REST/class-creative-file-controller.php:463
 #: inc/REST/class-line-items-controller.php:366
 #: inc/Workflow/class-assignment-editor.php:384
@@ -7326,8 +7451,9 @@ msgstr "Quella organizzazione non esiste più."
 msgid "That change could not be made."
 msgstr "Non è stato possibile apportare tale modifica."
 
-#: inc/REST/class-review-controller.php:281
-#: inc/REST/class-review-controller.php:363
+#: inc/REST/class-review-controller.php:331
+#: inc/REST/class-review-controller.php:351
+#: inc/REST/class-review-controller.php:445
 msgid "That campaign could not be found."
 msgstr "Quella campagna non è stata trovata."
 
@@ -7582,13 +7708,13 @@ msgstr "Se non è il Suo server, uno di questi sarà:"
 msgid "Security"
 msgstr "Sicurezza"
 
-#: inc/Security/class-rate-limiter.php:252
+#: inc/Security/class-rate-limiter.php:257
 msgid "This request could not be safely accepted. Please try again."
 msgstr ""
 "Questa richiesta non può essere accettata in modo sicuro. Riprovi, per "
 "favore."
 
-#: inc/Security/class-rate-limiter.php:275
+#: inc/Security/class-rate-limiter.php:280
 msgid ""
 "That is more requests than we can accept right now. Please wait a moment and "
 "try again."
@@ -7727,11 +7853,11 @@ msgstr ""
 msgid "The booking could not be recorded."
 msgstr "La prenotazione non è stata registrata."
 
-#: inc/Workflow/class-campaign-action-requests.php:211
+#: inc/Workflow/class-campaign-action-requests.php:213
 msgid "You do not have permission to decide campaign requests."
 msgstr "Non ha l'autorizzazione per decidere le richieste di campagna."
 
-#: inc/Workflow/class-campaign-action-requests.php:215
+#: inc/Workflow/class-campaign-action-requests.php:217
 msgid "This campaign has no request waiting."
 msgstr "Questa campagna non ha richieste in attesa."
 
@@ -7760,35 +7886,35 @@ msgid "End this campaign now"
 msgstr "Termini questa campagna ora"
 
 #: inc/Workflow/class-campaign-action-requests.php:314
-#: inc/Workflow/class-campaign-change-manager.php:711
+#: inc/Workflow/class-campaign-change-manager.php:713
 msgid "You do not have permission to change that campaign."
 msgstr "Non ha l'autorizzazione per modificare quella campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:188
-#: inc/Workflow/class-campaign-change-manager.php:258
+#: inc/Workflow/class-campaign-change-manager.php:190
+#: inc/Workflow/class-campaign-change-manager.php:260
 msgid "Changes to running campaigns are not accepted on this site."
 msgstr "Le modifiche alle campagne in corso non sono accettate su questo sito."
 
-#: inc/Workflow/class-campaign-change-manager.php:192
-#: inc/Workflow/class-campaign-change-manager.php:262
+#: inc/Workflow/class-campaign-change-manager.php:194
+#: inc/Workflow/class-campaign-change-manager.php:264
 msgid "This campaign is not running, so there is nothing to change."
 msgstr "Questa campagna non è attiva, quindi non c'è nulla da modificare."
 
-#: inc/Workflow/class-campaign-change-manager.php:202
+#: inc/Workflow/class-campaign-change-manager.php:204
 msgid ""
 "This campaign already has changes waiting for review. Withdraw them first."
 msgstr ""
 "Questa campagna ha già modifiche in attesa di revisione. Ritirarle prima."
 
-#: inc/Workflow/class-campaign-change-manager.php:213
+#: inc/Workflow/class-campaign-change-manager.php:215
 msgid "These changes cannot be requested yet."
 msgstr "Queste modifiche non possono ancora essere richieste."
 
-#: inc/Workflow/class-campaign-change-manager.php:228
+#: inc/Workflow/class-campaign-change-manager.php:230
 msgid "The requested changes could not be saved. Please try again."
 msgstr "Le modifiche richieste non sono state salvate. Riprovi."
 
-#: inc/Workflow/class-campaign-change-manager.php:266
+#: inc/Workflow/class-campaign-change-manager.php:268
 msgid ""
 "These changes are already with the review team. Withdraw them to keep "
 "editing."
@@ -7796,43 +7922,43 @@ msgstr ""
 "Queste modifiche sono già presso il team di revisione. Ritirarle per "
 "continuare a modificarle."
 
-#: inc/Workflow/class-campaign-change-manager.php:303
+#: inc/Workflow/class-campaign-change-manager.php:305
 msgid "These changes cannot be saved yet."
 msgstr "Queste modifiche non possono ancora essere salvate."
 
-#: inc/Workflow/class-campaign-change-manager.php:319
+#: inc/Workflow/class-campaign-change-manager.php:321
 msgid "The changes could not be saved. Please try again."
 msgstr "Le modifiche non sono state salvate. Si prega di riprovare."
 
-#: inc/Workflow/class-campaign-change-manager.php:345
+#: inc/Workflow/class-campaign-change-manager.php:347
 msgid "These changes are already with the review team."
 msgstr "Queste modifiche sono già presso il team di revisione."
 
-#: inc/Workflow/class-campaign-change-manager.php:354
+#: inc/Workflow/class-campaign-change-manager.php:356
 msgid "These changes cannot be submitted yet."
 msgstr "Queste modifiche non possono ancora essere inviate."
 
-#: inc/Workflow/class-campaign-change-manager.php:363
-#: inc/Workflow/class-campaign-change-manager.php:379
+#: inc/Workflow/class-campaign-change-manager.php:365
+#: inc/Workflow/class-campaign-change-manager.php:381
 msgid "The changes could not be submitted. Please try again."
 msgstr "Le modifiche non sono state inviate. Si prega di riprovare."
 
-#: inc/Workflow/class-campaign-change-manager.php:396
+#: inc/Workflow/class-campaign-change-manager.php:398
 msgid "You do not have permission to approve campaign changes."
 msgstr "Non ha i permessi per approvare le modifiche alla campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:402
-#: inc/Workflow/class-campaign-change-manager.php:504
+#: inc/Workflow/class-campaign-change-manager.php:404
+#: inc/Workflow/class-campaign-change-manager.php:506
 msgid "This campaign has no changes waiting for review."
 msgstr "Questa campagna non ha modifiche in attesa di revisione."
 
-#: inc/Workflow/class-campaign-change-manager.php:416
+#: inc/Workflow/class-campaign-change-manager.php:418
 msgid "This campaign is no longer running, so its changes cannot be approved."
 msgstr ""
 "Questa campagna non è più attiva, quindi le sue modifiche non possono essere "
 "approvate."
 
-#: inc/Workflow/class-campaign-change-manager.php:429
+#: inc/Workflow/class-campaign-change-manager.php:431
 msgid ""
 "These changes are no longer valid and cannot be approved. Ask the advertiser "
 "to request them again."
@@ -7840,7 +7966,7 @@ msgstr ""
 "Queste modifiche non sono più valide e non possono essere approvate. Chieda "
 "all'inserzionista di richiederle di nuovo."
 
-#: inc/Workflow/class-campaign-change-manager.php:451
+#: inc/Workflow/class-campaign-change-manager.php:453
 #, fuzzy
 msgid ""
 "The package price has changed since this was submitted, so it cannot be "
@@ -7849,17 +7975,17 @@ msgstr ""
 "Queste modifiche non sono più valide e non possono essere approvate. Chieda "
 "all'inserzionista di richiederle di nuovo."
 
-#: inc/Workflow/class-campaign-change-manager.php:488
+#: inc/Workflow/class-campaign-change-manager.php:490
 msgid "You do not have permission to decide campaign changes."
 msgstr "Non ha l'autorizzazione a decidere le modifiche alla campagna."
 
-#: inc/Workflow/class-campaign-change-manager.php:494
+#: inc/Workflow/class-campaign-change-manager.php:496
 msgid "Tell the advertiser why the changes were not accepted."
 msgstr ""
 "Informi l'inserzionista del motivo per cui le modifiche non sono state "
 "accettate."
 
-#: inc/Workflow/class-campaign-change-manager.php:531
+#: inc/Workflow/class-campaign-change-manager.php:533
 msgid "There are no requested changes to withdraw."
 msgstr "Non ci sono modifiche richieste da ritirare."
 
@@ -7941,28 +8067,56 @@ msgstr ""
 "Quel pacchetto include un posizionamento non disponibile. La prego di "
 "scegliere un altro pacchetto o di contattarci."
 
-#: inc/Workflow/class-campaign-state-machine.php:263
-#: inc/Workflow/class-campaign-state-machine.php:302
+#: inc/Workflow/class-campaign-messages.php:94
+msgid "Choose who can see this message."
+msgstr ""
+
+#: inc/Workflow/class-campaign-messages.php:129
+#, fuzzy
+msgid "The message could not be saved. Please try again."
+msgstr "Le modifiche non sono state salvate. Si prega di riprovare."
+
+#: inc/Workflow/class-campaign-messages.php:153
+msgid "Say why this message is being removed."
+msgstr ""
+
+#: inc/Workflow/class-campaign-messages.php:157
+#, fuzzy
+msgid "That reason is too long."
+msgstr "Quella spiegazione è troppo lunga."
+
+#: inc/Workflow/class-campaign-messages.php:163
+#, fuzzy
+msgid "That message could not be found."
+msgstr "Il pacchetto non è stato trovato."
+
+#: inc/Workflow/class-campaign-messages.php:167
+#, fuzzy
+msgid "That message has already been removed."
+msgstr "Quel token è già stato utilizzato."
+
+#: inc/Workflow/class-campaign-messages.php:230
+#: inc/Workflow/class-campaign-state-machine.php:265
+#: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
-#: inc/Workflow/class-review-actions.php:69
 msgid "Campaign not found."
 msgstr "Campagna non trovata."
 
-#: inc/Workflow/class-campaign-state-machine.php:278
+#: inc/Workflow/class-campaign-state-machine.php:280
 msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 "Un'altra richiesta sta già aggiornando questa campagna. Riprovi, per favore."
 
-#: inc/Workflow/class-campaign-state-machine.php:317
-#: inc/Workflow/class-campaign-state-machine.php:343
+#: inc/Workflow/class-campaign-state-machine.php:319
+#: inc/Workflow/class-campaign-state-machine.php:345
 msgid "That is not something this campaign can do right now."
 msgstr "Non è qualcosa che questa campagna può fare al momento."
 
-#: inc/Workflow/class-campaign-state-machine.php:424
+#: inc/Workflow/class-campaign-state-machine.php:426
 msgid "The campaign could not be updated."
 msgstr "La campagna non è stata aggiornata."
 
-#: inc/Workflow/class-campaign-state-machine.php:526
+#: inc/Workflow/class-campaign-state-machine.php:528
 #: inc/Workflow/class-transition-guards.php:92
 msgid "This action cannot be completed yet."
 msgstr "Questa azione non può ancora essere completata."
@@ -9403,7 +9557,7 @@ msgstr "Torni alla campagna"
 
 #: templates/portal/partials/campaign-creative-step.php:85
 #: templates/portal/partials/campaign-editor-modules.php:43
-#: templates/portal/screens/campaign.php:537
+#: templates/portal/screens/campaign.php:538
 #: templates/portal/screens/help.php:29
 msgid "Add your ads"
 msgstr "Aggiunga i Suoi annunci"
@@ -9609,16 +9763,35 @@ msgid "Step %1$s of %2$s: %3$s"
 msgstr "Passo %1$s di %2$s: %3$s"
 
 #: templates/portal/partials/campaign-editor-modules.php:42
-#: templates/portal/screens/campaign.php:536
+#: templates/portal/screens/campaign.php:537
 #: templates/portal/screens/help.php:28
 msgid "Choose a package and dates"
 msgstr "Sceglia un pacchetto e le date"
 
 #: templates/portal/partials/campaign-editor-modules.php:44
-#: templates/portal/screens/campaign.php:538
+#: templates/portal/screens/campaign.php:539
 #: templates/portal/screens/help.php:30
 msgid "Review and submit"
 msgstr "Riveda e invii"
+
+#: templates/portal/partials/campaign-messages.php:38
+#, fuzzy
+msgid "No messages yet. Ask the review team anything about this campaign."
+msgstr "Ha già chiesto al team di revisione informazioni su questa campagna."
+
+#: templates/portal/partials/campaign-messages.php:48
+#, fuzzy
+msgid "This message was removed."
+msgstr "Un annuncio è stato rimosso"
+
+#: templates/portal/partials/campaign-messages.php:62
+#, fuzzy
+msgid "Message the review team"
+msgstr "Note per il team di revisione"
+
+#: templates/portal/partials/campaign-messages.php:65
+msgid "Send message"
+msgstr ""
 
 #: templates/portal/partials/campaign-more-actions.php:49
 msgid "More actions"
@@ -11164,52 +11337,57 @@ msgstr ""
 "invia queste modifiche."
 
 #: templates/portal/screens/campaign.php:415
+#, fuzzy
+msgid "Message sent to the review team."
+msgstr "Note per il team di revisione"
+
+#: templates/portal/screens/campaign.php:416
 msgid "Saved. Now add an ad for each size."
 msgstr "Salvato. Ora aggiunga un annuncio per ogni dimensione."
 
-#: templates/portal/screens/campaign.php:426
+#: templates/portal/screens/campaign.php:427
 msgid "Creative uploaded and stored privately."
 msgstr "Creatività caricata e archiviata in modo privato."
 
-#: templates/portal/screens/campaign.php:428
+#: templates/portal/screens/campaign.php:429
 msgid "Your ad update is waiting for review. The current ad will keep running."
 msgstr ""
 "Il Suo aggiornamento della pubblicità è in attesa di revisione. La "
 "pubblicità attuale continuerà a essere erogata."
 
-#: templates/portal/screens/campaign.php:429
+#: templates/portal/screens/campaign.php:430
 msgid "Share saved. The new split applies to the next advertisement served."
 msgstr ""
 "Quota salvata. La nuova ripartizione si applica alla prossima pubblicità "
 "erogata."
 
-#: templates/portal/screens/campaign.php:430
+#: templates/portal/screens/campaign.php:431
 msgid "Paused. The other creatives on that placement take its share."
 msgstr ""
 "In pausa. Le altre creatività su quel posizionamento ne prendono la quota."
 
-#: templates/portal/screens/campaign.php:431
+#: templates/portal/screens/campaign.php:432
 msgid "Resumed. It starts serving again on the next request."
 msgstr "Ripresa. L'erogazione riprenderà alla prossima richiesta."
 
-#: templates/portal/screens/campaign.php:434
+#: templates/portal/screens/campaign.php:435
 msgid "The pending ad update was withdrawn."
 msgstr "L'aggiornamento in sospeso dell'annuncio è stato ritirato."
 
-#: templates/portal/screens/campaign.php:450
+#: templates/portal/screens/campaign.php:451
 msgid "Notes from the review team"
 msgstr "Note del team di revisione"
 
-#: templates/portal/screens/campaign.php:468
+#: templates/portal/screens/campaign.php:469
 msgid "Your notes for the review team"
 msgstr "Le Sue note per il team di revisione"
 
-#: templates/portal/screens/campaign.php:495
+#: templates/portal/screens/campaign.php:496
 msgid "You are editing on behalf of this advertiser"
 msgstr "Sta modificando per conto di questo inserzionista"
 
 #. translators: %s: organization name.
-#: templates/portal/screens/campaign.php:501
+#: templates/portal/screens/campaign.php:502
 #, php-format
 msgid ""
 "Changes you save here are recorded against %s and appear in their audit "
@@ -11218,20 +11396,20 @@ msgstr ""
 "Le modifiche che salva qui vengono registrate a nome di %s e compaiono nella "
 "relativa cronologia di audit come modifica del personale."
 
-#: templates/portal/screens/campaign.php:605
+#: templates/portal/screens/campaign.php:606
 msgid "Delivery"
 msgstr "Erogazione"
 
-#: templates/portal/screens/campaign.php:651
+#: templates/portal/screens/campaign.php:654
 msgid "No creatives yet"
 msgstr "Ancora nessuna creatività"
 
-#: templates/portal/screens/campaign.php:652
+#: templates/portal/screens/campaign.php:655
 msgid "A campaign needs at least one creative before it can be submitted."
 msgstr ""
 "Una campagna richiede almeno una creatività prima di poter essere inviata."
 
-#: templates/portal/screens/campaign.php:655
+#: templates/portal/screens/campaign.php:658
 msgid "Creatives table"
 msgstr "Tabella creatività"
 
@@ -12089,6 +12267,18 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "Internal notes"
+#~ msgstr "Note interne"
+
+#~ msgid "Visible to staff only"
+#~ msgstr "Visibile solo al personale"
+
+#~ msgid "Save internal notes"
+#~ msgstr "Salvi note interne"
+
+#~ msgid "Internal notes saved."
+#~ msgstr "Note interne salvate."
 
 #~ msgid ""
 #~ "Earlier delivery is being rebuilt for local days. These totals may be "

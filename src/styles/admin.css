@@ -15,6 +15,7 @@
 
 @import './base/_admin-tokens.css';
 @import './components/_review-detail.css';
+@import './components/_messages.css';
 
 /*
  * Restores the gutter wp-admin gives every screen.
