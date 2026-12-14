@@ -1,0 +1,322 @@
+# Platform P20 — Publisher workflow
+
+## Status
+
+- Phase: **P20 — Publisher workflow**; tracking: #264.
+- Roadmap state: `[ ]` — defined, not started; entry criteria met.
+- Owner: plugin maintainers.
+- Last audited: 2026-12-13.
+- Authoritative environments: the CI lanes in
+  [build and release](build-and-release.md), with Stripe simulated; real MySQL
+  for uniqueness and claim evidence.
+
+This is the phase contract. Nothing in it is built yet. It extends the
+campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
+commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
+both but never rewrites a ledger entry, an invoice, a delivery event or an
+audit row.
+
+## Decisions taken before implementation
+
+Taken with the maintainer on 2026-12-13:
+
+1. **Renewal is an offer the advertiser accepts in one click.** Before a
+   campaign ends the advertiser is emailed and sees *Renew* in the portal.
+   Accepting makes the next flight on the same package and creatives, starting
+   when the current one ends. Unchanged creatives on an unchanged package skip
+   re-review; anything changed goes through review as now. The renewal is
+   billed like any approval, so a prepay renewal waits for payment.
+2. **Make-goods are chosen per case by staff**: either a free make-good flight
+   linked to the original, which delivers the shortfall and is never invoiced,
+   or an account credit through Stripe for the undelivered share. The original
+   sale, invoice and ledger entries are never changed.
+3. **Under-delivery** is measured only for line items with an impressions or
+   clicks goal. A flight is flagged *at risk* while it runs when pacing says it
+   is behind, and recorded *under-delivered* when it ends below a threshold of
+   its goal — 90% by default, a setting.
+4. **Messages are a threaded log.** Each campaign has one append-only log of
+   messages, each either internal or advertiser-visible. The two existing
+   notes fields are carried into it once.
+
+## Outcome
+
+Publisher staff can run the commercial life of a campaign without leaving the
+plugin: they own their accounts' campaigns, act on many at once where that is
+safe, renew what is ending, notice what is under-delivering, and make it good,
+while every commercial, delivery, audit and communication fact stays exactly
+as it happened.
+
+## Scope boundary
+
+In scope:
+
+- staff ownership of campaigns (an account owner), separate from the reviewer
+  who claims a review;
+- bulk staff actions limited to the safe set below;
+- the renewal offer, acceptance and its expiry;
+- expiry notices: the existing seven-day ending notice gains the renewal offer,
+  and an ended notice summarises delivery;
+- under-delivery detection, the at-risk and under-delivered lists, and their
+  resolution;
+- make-good flights and make-good credits;
+- the campaign message log, its authorization and its notifications.
+
+Out of scope:
+
+- automatic make-goods without a staff decision;
+- renewal at a negotiated price (a changed price is a new campaign through
+  review, or a staff-issued credit afterwards);
+- recurring subscriptions or automatic renewal without the advertiser's click;
+- sales intelligence and renewal forecasting (#284);
+- bulk approve or reject: each needs its own review and advertiser feedback;
+- changing P19's ledger rules, invoice lifecycle or eligibility guard.
+
+## Entry criteria
+
+- P19 is complete: [exit evidence](platform-p19-billing-domain.md#exit-evidence-and-decision)
+  recorded and #263 closed. Make-good credits use P19's credit notes; renewals
+  use its order, invoice and hold.
+- Line-item goals and pacing state (P6) and campaign goal progress
+  (`Domain\Report_Goal`) are stable; under-delivery reads them and does not
+  re-derive them.
+- `Workflow\Campaign_Copier` is the only way a campaign is copied.
+- The complete P0 regression baseline is green before implementation starts.
+
+## Canonical model and ownership
+
+### Account owner — campaign meta `_aggr_account_owner`
+
+The staff user responsible for the campaign's commercial life. Distinct from
+the reviewer a review claim records (`reviewed_by`), which stays as it is.
+Set by staff with `aggr_review_campaigns`; must name a user who has
+`aggr_access_staff`. Written through a revision-guarded workflow and audited
+(`campaign.owner_changed`). A renewal or make-good inherits it.
+
+### Message — `aggr_campaign_messages`
+
+| Column | Notes |
+|---|---|
+| `id` | |
+| `campaign_id`, `org_id` | the org is copied at write, so a tenant check never needs the campaign |
+| `visibility` | `internal` or `advertiser` |
+| `author_id`, `author_kind` | `staff`, `advertiser` or `system` |
+| `body` | plain text, bounded length |
+| `created_at` | |
+| `redacted_at`, `redacted_by`, `redaction_reason` | redaction blanks `body`; the row stays |
+
+Append-only: no edit, no delete except with the campaign's own deletion and
+uninstall. An advertiser can write only `advertiser` messages, on campaigns of
+their own organization. Required feedback on *changes requested* and
+*rejected* is written by the transition as an `advertiser` message, so the
+advertiser sees the reason where they see every other message.
+
+### Renewal — `aggr_renewals`
+
+| Column | Notes |
+|---|---|
+| `id` | |
+| `source_campaign_id` | unique: one renewal per flight |
+| `renewal_campaign_id` | null until accepted |
+| `org_id` | |
+| `state` | `offered`, `accepted`, `declined`, `expired`, `failed` |
+| `price_minor`, `currency` | the package price shown when the advertiser clicked |
+| `offered_at`, `expires_at`, `decided_at`, `decided_by` | |
+| `last_error_code` | for `failed` |
+
+The renewal campaign is a normal campaign made by `Campaign_Copier`, starting
+when the source ends (or at acceptance if the source has already ended) and
+lasting the package's duration.
+
+### Shortfall — `aggr_delivery_shortfalls`
+
+| Column | Notes |
+|---|---|
+| `id` | |
+| `campaign_id`, `line_item_id`, `org_id` | unique on `line_item_id` |
+| `metric` | `impressions` or `clicks` |
+| `goal`, `delivered`, `threshold_pct` | as measured when the flight ended |
+| `state` | `at_risk`, `underdelivered`, `made_good`, `credited`, `waived` |
+| `detected_at`, `resolved_at`, `resolved_by`, `resolution_reason` | |
+| `make_good_campaign_id`, `credit_movement_id` | what resolved it |
+
+`at_risk` rows are a projection and may be deleted when pacing recovers;
+`underdelivered` and every resolved row are facts and are never deleted.
+
+### Make-good flight
+
+A campaign copied from the original with `_aggr_make_good_of` set, a goal equal
+to the shortfall and the same creatives. Its commercial standing is a new
+`Commercial_Standing` basis, `make_good`: eligible with no order, because
+nothing is sold. A priced campaign without a recorded sale stays held as
+`unrecorded`, so only the make-good workflow may set this basis.
+
+## Invariants
+
+- No P20 workflow updates or deletes a ledger entry, invoice, order, money
+  movement, delivery event, rollup or audit row. Compensation is always a new
+  fact (a make-good campaign or a credit) linked to the shortfall.
+- One renewal per flight, enforced by a unique key; one shortfall per line
+  item, enforced by a unique key.
+- A shortfall is resolved at most once: the resolving update is conditional on
+  `state = 'underdelivered'`.
+- A make-good credit is bounded by P19's creditable amount for the original
+  invoice, and its idempotency key is the shortfall id.
+- An internal message is never shown to, emailed to or exported for an
+  advertiser. Tenant and visibility are checked in the repository query, not
+  only in the controller.
+- Bulk actions run each item through the same workflow, authorization and
+  revision check as a single action; a bulk request is never a separate path.
+- Renewal auto-approval happens only when every condition holds: same package,
+  package still active, its current price equals the price shown, no creative
+  changed since the source's approval, and the source was not cancelled.
+  Otherwise the renewal is submitted for review.
+
+## Migration and compatibility contract
+
+- Schema 47 adds the three tables and the account-owner meta key, on install,
+  repair and every site of a network; uninstall and site deletion drop them.
+- The same step carries each campaign's `_aggr_internal_notes` into one
+  `internal` message and `_aggr_review_notes` / `_aggr_advertiser_notes` into
+  `advertiser` messages, authored `system`, dated at migration, idempotent by
+  a marker per campaign. The old meta is then removed in the same step's
+  second pass, after the copy is verified.
+- `Campaign_Copier` keeps its current renew/duplicate behaviour for staff;
+  the advertiser's *Renew* uses the renewal workflow instead.
+- Rollback before release is a revert. After release, the new tables are
+  additive and older code ignores them; the notes carried into messages are
+  not restored to meta.
+
+## Workflows and API
+
+| Workflow | Who | Route |
+|---|---|---|
+| Assign account owner (one or many) | `aggr_review_campaigns` | `POST /campaigns/owner` |
+| Post a message | staff: either visibility; advertiser: `advertiser` only | `POST /campaigns/{id}/messages`, portal form |
+| Redact a message | `aggr_review_campaigns` | `POST /campaigns/{id}/messages/{mid}/redact` |
+| Offer a renewal (also sent by the ending sweep) | system; staff with `aggr_review_campaigns` | `POST /campaigns/{id}/renewal` |
+| Accept or decline a renewal | advertiser of the org | portal form |
+| List at-risk and under-delivered | `aggr_review_campaigns` | `GET /delivery/shortfalls` |
+| Resolve with a make-good flight | `aggr_publish` | `POST /delivery/shortfalls/{id}/make-good` |
+| Resolve with a credit | `aggr_manage_billing` | `POST /delivery/shortfalls/{id}/credit` |
+| Waive, with a reason | `aggr_publish` | `POST /delivery/shortfalls/{id}/waive` |
+| Bulk action | as each item's action | `POST /campaigns/bulk` |
+
+The safe bulk set: assign owner, claim or release review, pause, resume, send
+a renewal offer. A bulk request carries at most 50 campaigns and returns a
+result per campaign (`done`, `refused` with its reason, or `failed`); nothing
+is rolled back because another item failed.
+
+**Detection.** A new hourly sweep, `aggr_detect_shortfalls`, marks a running line item `at_risk`
+when `Report_Goal` says `behind` after half its flight; a recovered one is
+cleared. On `aggr_complete` (and by the sweep, for any it missed) a line item
+with an impressions or clicks goal is recorded `underdelivered` when delivered
+is below the threshold, otherwise any `at_risk` row is cleared.
+
+**Make-good credit amount.** `floor(paid × shortfall ÷ goal)` in the invoice's
+currency, capped at what is still creditable on the original invoice. Issued
+through `Credit_Notes` as a `credit`, so P19's webhook, ledger and
+reconciliation apply unchanged.
+
+## Security, privacy and abuse cases
+
+- Advertisers read messages only through a query restricted to their
+  organization and `visibility = 'advertiser'`; tests assert an internal
+  message never appears in portal HTML, REST, emails or exports.
+- Message bodies are plain text, escaped on output, length-bounded and rate
+  limited per user with the existing limiter.
+- A renewal acceptance is a nonce-protected portal form by an org member; the
+  price shown is stored and the acceptance refused if the package price has
+  changed since the page was rendered.
+- Make-good and credit are separate capabilities, so a reviewer cannot move
+  money and a billing manager cannot create delivery.
+- Bulk requests are capability-checked per item and size-capped.
+- Threat model additions: message disclosure across tenants, internal note
+  leakage by email, duplicate compensation, and renewal at a stale price.
+
+## Failure, recovery and rollback
+
+- **Renewal copy fails part-way:** the renewal is `failed` with its error, the
+  copy's own draft is removed, and staff or the advertiser can retry; the
+  unique key prevents a second renewal campaign.
+- **Make-good campaign creation fails:** the shortfall stays `underdelivered`;
+  nothing is half-resolved.
+- **Stripe unavailable for a make-good credit:** P19's behaviour — nothing is
+  posted, the request reports the failure, and the shortfall stays
+  `underdelivered` until a retry succeeds.
+- **Notification failure** never reverses a message, renewal or resolution;
+  P5's bounded retry applies.
+- **Detection missed** (cron down): the sweep records shortfalls for flights
+  that completed while it was not running, so nothing ends unmeasured.
+
+## Performance and scale contract
+
+- Nothing in this phase runs on the fill path; it reads no P20 table.
+- The shortfall sweep reads goals and totals in batches of 100 through the
+  rollup repository; it never scans raw events.
+- Message lists and the shortfall list are paginated (25 per page) and indexed
+  by campaign and by state.
+
+## Observability and operations
+
+- Site Health: shortfalls left `underdelivered` for more than 14 days, and
+  renewals in `failed`.
+- Audit entries: `campaign.owner_changed`, `message.redacted`,
+  `renewal.offered|accepted|declined|expired|failed|auto_approved`,
+  `shortfall.recorded|made_good|credited|waived`.
+- The runbook gains: retrying a failed renewal, resolving a shortfall, and
+  what the ended notice reports.
+
+## Accessibility and internationalization
+
+New staff screens use the existing admin components; dialogs follow the P19
+credit dialog's focus and Escape behaviour. Portal additions (messages, renew)
+are server-rendered forms with labelled fields and announced results. Every
+new string is translatable; amounts use `Money::format()`.
+
+## Required executable evidence
+
+- Pure tests: make-good credit amount, renewal auto-approval conditions,
+  shortfall classification at the threshold boundary.
+- Integration: one renewal per flight under two concurrent accepts; stale
+  price refused; changed creative goes to review; prepay renewal held until
+  paid.
+- Integration: shortfall recorded at completion and by the catch-up sweep;
+  resolved once under two concurrent resolutions; make-good flight eligible
+  with no order; credit through simulated Stripe with the shortfall as key;
+  Stripe outage leaves it unresolved.
+- Ledger, invoices and delivery rows byte-identical before and after every
+  resolution.
+- Message privacy across REST, portal HTML, email and export, for another
+  organization and for internal visibility.
+- Migration of the two notes fields, idempotent and on multisite.
+- Bulk: per-item authorization, partial failure, cap.
+- Browser and axe coverage for the shortfall list, resolution dialogs, the
+  message thread and the portal renew flow.
+- The complete P0 baseline, packaging and installed-artifact acceptance.
+
+## Documentation deliverables
+
+`domain-model.md`, `data-schema.md`, `rest-api.md`, `roles-and-capabilities.md`,
+`threat-model.md`, `campaign-workflow.md` (renewal and make-good), `runbook.md`,
+`administration.md`, the advertiser-facing renewal text, and
+`platform-implementation-progress.md`.
+
+## Exit criteria
+
+P20 may move to `[x]` only when:
+
+1. An advertiser renews in one click; an unchanged renewal is approved without
+   review and billed as a sale; a changed one is reviewed.
+2. Under-delivery is flagged in flight and recorded at completion at the
+   configured threshold, including flights that ended while cron was down.
+3. A shortfall is resolved exactly once, by a make-good flight or a credit,
+   and no earlier commercial or delivery record changes.
+4. Internal messages are proven private across every surface; advertisers see
+   and reply to visible ones.
+5. Bulk actions are per-item authorized and report partial failure.
+6. Every failure above has its stated behaviour, proven.
+7. The P0 baseline, packaging and installed-artifact acceptance are green.
+
+## Exit evidence and decision
+
+Not started.

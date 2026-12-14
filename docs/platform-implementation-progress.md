@@ -109,12 +109,14 @@ Shared contract:
   qualification in progress. Staff tags (#376) remain pending. Executable HTML5 and live
   external modes remain unavailable pending browser qualification and P27.
   The phase remains open until its exit evidence is complete.
-- [ ] **P19 — Billing domain.** Tracking: #263. Accounts, orders, invoices,
+- [x] **P19 — Billing domain.** Tracking: #263. Accounts, orders, invoices,
   payments, credits, refunds and an immutable commercial ledger; hosted payment
-  flows only; delivery reads local commercial eligibility.
+  flows only; delivery reads local commercial eligibility. See
+  [platform-p19-billing-domain.md](platform-p19-billing-domain.md).
 - [ ] **P20 — Publisher workflow.** Tracking: #264. Review/work ownership, bulk
-  actions, renewals, expiry, underdelivery and make-goods. Commercially
-  meaningful renewal/make-good work is blocked on P19.
+  actions, renewals, expiry, underdelivery and make-goods. Defined in
+  [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md);
+  P19, its dependency, is complete.
 
 ### Platform/API/privacy
 

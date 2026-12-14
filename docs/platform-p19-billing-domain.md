@@ -3,7 +3,7 @@
 ## Status
 
 - Phase: **P19 — Billing domain**; tracking: #263.
-- Roadmap state: `[ ]` — in progress.
+- Roadmap state: `[x]` — complete; #263 closed 2026-12-13.
 - Owner: plugin maintainers.
 - Last audited: 2026-12-13.
 - Authoritative environments: the CI lanes in
@@ -11,7 +11,7 @@
   recorded run against a real Stripe sandbox for provider behaviour; real MySQL
   for ledger and lock evidence.
 
-This is the phase contract. Built so far: currency exponents and the
+This is the phase contract. The phase is complete. Built: currency exponents and the
 zero-decimal correction, the ledger, commercial accounts and orders, the
 eligibility projection with its guard, override and grandfathering, the
 billing switch, the Stripe connection, invoices issued in Stripe, the signed
@@ -21,9 +21,8 @@ staff credits and refunds through Stripe credit notes with
 `aggr_money_movements`, settling a package change on a sold campaign
 ([below](#package-changes)), staff write-offs and an overdue filter on the
 Billing screen, the advertiser's billing page in the portal, and the screens
-marked (built) below. The closeout evidence is recorded
-[below](#exit-evidence-and-decision); closing the phase is the maintainers'
-decision. The shared boundaries this must respect are in the
+marked (built) below. The closeout evidence and decision are recorded
+[below](#exit-evidence-and-decision). The shared boundaries this must respect are in the
 [inventory and commerce contract](platform-inventory-commerce-contract.md).
 
 ## Decisions taken before implementation
@@ -718,7 +717,8 @@ P19 may move to `[x]` only when:
 
 ## Exit evidence and decision
 
-Recorded 2026-12-13. Decision: **pending** — the maintainers close #263.
+Recorded 2026-12-13. Decision: **complete** — the maintainers closed #263 on
+2026-12-13.
 
 | Criterion | Evidence |
 |---|---|

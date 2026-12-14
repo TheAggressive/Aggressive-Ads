@@ -67,8 +67,8 @@ operations and documentation as applicable.
 |---|---:|---|
 | P17 Creative experience | #260 | Closed 2026-09-22. Four slices built. |
 | P18 Rich creative types | #262 | [Detailed contract](platform-p18-rich-creative-types.md); responsive images #374 and constrained static HTML5 #375; native video #377 is under qualification; tags #376 remain. Script/external modes retain browser/P27 gates. |
-| P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (in progress): per-advertiser prepay/invoice terms, Stripe-hosted invoices, signed webhook, reconciliation, credits and refunds, immutable per-currency ledger, eligibility gate on go-live. Remaining: closeout evidence. |
-| P20 Publisher workflow | #264 | Blocked on P19 for renewals/make-goods with commercial meaning. |
+| P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (complete): per-advertiser prepay/invoice terms, Stripe-hosted invoices, signed webhook, reconciliation, credits and refunds, immutable per-currency ledger, eligibility gate on go-live. |
+| P20 Publisher workflow | #264 | [Phase definition](platform-p20-publisher-workflow.md) (defined, not started): account owner, safe bulk actions, one-click renewal, under-delivery detection, make-good flights or credits, threaded campaign messages. Ready to start: P19 is complete. |
 | P21 Organization RBAC | #265 | Replaces the one-org-per-user invariant. |
 | P22 Public API/service accounts | #266 | Blocked on P21 authorization semantics. |
 | P23 Webhooks | #267 | Builds on P21/P22 identities and scopes. |
@@ -110,22 +110,21 @@ The near-term competitive work (#279, #280 and #281) is complete. Issue numbers 
 identifiers, not priority. The remaining dependency order is:
 
 1. P18 rich creatives: #262.
-2. P19 billing/commercial domain: #263.
-3. Commercial product layer: #282 (#281 is complete).
-4. P20 publisher workflow: #264.
-5. Sales operations: #283 and #284.
-6. P21 RBAC: #265.
-7. P22 API/service accounts: #266.
-8. P23 webhooks: #267.
-9. CRM boundary: #285.
-10. P27 privacy/consent: #271 before new identifier-dependent provider work.
-11. Cross-channel model: #286.
-12. Newsletter and sponsored-content channels: #287 and #288.
-13. Provider/programmatic/supply chain: #268 → #269 → #270.
-14. Traffic quality: #272.
-15. Scale/ingestion/observability/performance: #273 → #274 → #275 → #276.
-16. P33 accessibility (#277) remains an active gate throughout all UI work.
-17. P34 intelligence (#278) begins only after the data/privacy/audit model is
+2. Commercial product layer: #282 (#281 is complete).
+3. P20 publisher workflow: #264.
+4. Sales operations: #283 and #284.
+5. P21 RBAC: #265.
+6. P22 API/service accounts: #266.
+7. P23 webhooks: #267.
+8. CRM boundary: #285.
+9. P27 privacy/consent: #271 before new identifier-dependent provider work.
+10. Cross-channel model: #286.
+11. Newsletter and sponsored-content channels: #287 and #288.
+12. Provider/programmatic/supply chain: #268 → #269 → #270.
+13. Traffic quality: #272.
+14. Scale/ingestion/observability/performance: #273 → #274 → #275 → #276.
+15. P33 accessibility (#277) remains an active gate throughout all UI work.
+16. P34 intelligence (#278) begins only after the data/privacy/audit model is
     mature enough to constrain and evaluate suggestions.
 
 Independent work may run in parallel when it does not share an unresolved
