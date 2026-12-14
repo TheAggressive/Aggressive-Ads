@@ -64,20 +64,22 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 	/** Newly installed sites qualify their own schema and revision-publication claims. */
 	public function test_responsive_image_schema_and_locks_are_site_scoped(): void {
 		$this->network_activate();
-		$first       = (int) self::factory()->blog->create();
-		$second      = (int) self::factory()->blog->create();
-		$records     = new \Aggressive\Ads\Repository\Image_Resource_Repository();
-		$rows        = new \Aggressive\Ads\Repository\Image_Projection_Repository();
+		$first   = (int) self::factory()->blog->create();
+		$second  = (int) self::factory()->blog->create();
+		$records = new \Aggressive\Ads\Repository\Image_Resource_Repository();
+		$rows    = new \Aggressive\Ads\Repository\Creative_Assignment_Repository();
+		// The suite creates a new site's tables as temporary tables, which SHOW TABLES cannot see.
+		$image_ready = static fn (): bool => in_array( 'image_hash', array_column( (array) $GLOBALS['wpdb']->get_results( $GLOBALS['wpdb']->prepare( 'SHOW COLUMNS FROM %i', $rows->table_name() ), ARRAY_A ), 'Field' ), true );
 		$first_lock  = '';
 		$second_lock = '';
 		try {
 			switch_to_blog( $first );
-			$this->assertTrue( $rows->available() );
+			$this->assertTrue( $image_ready() );
 			$first_lock = $records->claim( 777 );
 			$this->assertNotSame( '', $first_lock );
 			restore_current_blog();
 			switch_to_blog( $second );
-			$this->assertTrue( $rows->available() );
+			$this->assertTrue( $image_ready() );
 			$second_lock = $records->claim( 777 );
 			$this->assertNotSame( '', $second_lock );
 			$this->assertNotSame( $first_lock, $second_lock );

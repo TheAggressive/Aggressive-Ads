@@ -9,14 +9,9 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Integration;
 
-use Aggressive\Ads\Domain\Array_Frequency_Store;
-use Aggressive\Ads\Domain\Decision_Pipeline;
 use Aggressive\Ads\Install\Decision_Health;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
-use Aggressive\Ads\Workflow\Decision_Engine;
-use Aggressive\Ads\Workflow\Decision_Metrics;
-use Aggressive\Ads\Workflow\Fill_Cache;
 use WP_UnitTestCase;
 
 /**
@@ -56,29 +51,18 @@ final class DecisionHealthTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'creative assignments', $result['label'] );
 	}
 
-	public function test_finished_backfill_without_table_is_critical(): void {
-		$container   = Plugin::instance()->container();
-		$assignments = new Creative_Assignment_Repository();
-		$assignments->install_table();
-
-		$assignments->drop_table();
+	public function test_a_missing_table_is_critical(): void {
+		// A real DROP here only drops a temporary copy, so the probe is answered instead.
+		$missing = static fn ( string $query ): string => str_starts_with( $query, 'SHOW TABLES LIKE' ) && str_contains( $query, 'creative' ) && str_contains( $query, 'assignments' ) ? 'SELECT NULL' : $query;
+		add_filter( 'query', $missing );
 
 		try {
-			$engine = new Decision_Engine(
-				$assignments,
-				new Decision_Metrics( new \Aggressive\Ads\Repository\Decision_Rollup_Repository() ),
-				Decision_Pipeline::standard(),
-				$container->get( Fill_Cache::class ),
-				new Array_Frequency_Store(),
-				$container->get( \Aggressive\Ads\Repository\Line_Item_Repository::class )
-			);
-			$health = new Decision_Health( $engine );
-			$result = $health->run_test();
-
-			$this->assertSame( 'critical', $result['status'] );
-			$this->assertStringContainsString( 'not ready', $result['label'] );
+			$result = ( new Decision_Health( new Creative_Assignment_Repository() ) )->run_test();
 		} finally {
-			$assignments->install_table();
+			remove_filter( 'query', $missing );
 		}
+
+		$this->assertSame( 'critical', $result['status'] );
+		$this->assertStringContainsString( 'not ready', $result['label'] );
 	}
 }

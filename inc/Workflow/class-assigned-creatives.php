@@ -16,7 +16,6 @@ use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Attachment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Creative_Revision_Repository;
-use Aggressive\Ads\Repository\Image_Projection_Repository;
 use Aggressive\Ads\Repository\Image_Resource_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 
@@ -157,7 +156,7 @@ final class Assigned_Creatives {
 			$this->creatives->title( $root )
 		);
 
-		$image_fields = ( new Image_Projection_Repository() )->available() ? ( new Image_Resource_Repository() )->projection( $creative_id ) : array();
+		$image_fields = ( new Image_Resource_Repository() )->projection( $creative_id );
 		return $this->assignments->ensure(
 			array_merge(
 				$image_fields,

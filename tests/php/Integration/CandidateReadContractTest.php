@@ -251,11 +251,7 @@ final class CandidateReadContractTest extends WP_UnitTestCase {
 	 * is invisible at three rows and ruinous at five hundred, and nothing about
 	 * the code says which it is doing.
 	 *
-	 * Cold is two, not one. The extra is `table_exists()`'s `SHOW TABLES`, which
-	 * memoises for the rest of the request — so a fill pays it once and every
-	 * later read is one query. The promise being asserted is that the count is
-	 * *constant*, not that it is one: measured at 1,000 rows, and the same at
-	 * three.
+	 * One query, cold or warm: measured at 1,000 rows, and the same at three.
 	 */
 	public function test_a_thousand_candidates_cost_one_query_cold_and_warm(): void {
 		global $wpdb;
@@ -277,8 +273,8 @@ final class CandidateReadContractTest extends WP_UnitTestCase {
 		$warm_queries = $wpdb->num_queries - $before;
 
 		$this->assertCount( 500, $cold );
-		$this->assertLessThanOrEqual(
-			2,
+		$this->assertSame(
+			1,
 			$cold_queries,
 			sprintf( 'Cold read of 1,000 candidates used %d queries in %.2fms.', $cold_queries, $cold_ms )
 		);

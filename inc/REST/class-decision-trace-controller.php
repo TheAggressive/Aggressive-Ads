@@ -124,7 +124,6 @@ final class Decision_Trace_Controller implements Service {
 				'placement_id'  => $placement_id,
 				'evaluated_at'  => $now,
 				'seed'          => $seed,
-				'path'          => $this->engine->serving_status(),
 				'result'        => array(
 					'winner' => $result->winner,
 					'reason' => $result->reason,

@@ -298,6 +298,24 @@ final class Plugin {
 	}
 
 	/**
+	 * Tells an administrator that the database upgrade has not finished.
+	 *
+	 * Public because it is an `add_action` callback.
+	 *
+	 * @return void
+	 */
+	public function show_upgrade_pending_notice(): void {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html__( 'Aggressive Ads is paused: its database upgrade has not finished. It is retried on every page load. If this notice stays, deactivate and reactivate the plugin: activation runs the upgrade again and shows any error.', 'aggressive-ads' )
+		);
+	}
+
+	/**
 	 * Initializes every registered service, in the order listed here.
 	 *
 	 * Public because it is an `add_action` callback, not because anything else
@@ -316,6 +334,16 @@ final class Plugin {
 		// every service that would read it, until the plugin is reinstalled.
 		if ( Installer::predates_baseline() ) {
 			add_action( 'admin_notices', array( $this, 'show_reinstall_notice' ) );
+
+			return;
+		}
+
+		// An upgrade that has not finished leaves tables or columns this build
+		// reads missing, so nothing runs on them; the next request retries it.
+		// Updates still do, so a release that fixes the upgrade can arrive.
+		if ( Installer::upgrade_pending() ) {
+			$this->container->get( \Aggressive\Ads\Update\Plugin_Updates::class )->init();
+			add_action( 'admin_notices', array( $this, 'show_upgrade_pending_notice' ) );
 
 			return;
 		}

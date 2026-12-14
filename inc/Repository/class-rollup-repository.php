@@ -102,10 +102,6 @@ final class Rollup_Repository {
 	public function projector_versions(): array {
 		global $wpdb;
 
-		if ( ! $this->table_exists() ) {
-			return array();
-		}
-
 		$table = $this->table_name();
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Diagnostic over this plugin's own projection; a cached answer is how a stale rollout looks finished.
@@ -473,7 +469,7 @@ final class Rollup_Repository {
 			'conversions' => null,
 		);
 
-		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day_utc ) || ! $this->table_exists() ) {
+		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day_utc ) ) {
 			return $empty;
 		}
 
@@ -531,7 +527,7 @@ final class Rollup_Repository {
 			'viewables'   => null,
 		);
 
-		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day_utc ) || ! $this->table_exists() ) {
+		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day_utc ) ) {
 			return $empty;
 		}
 

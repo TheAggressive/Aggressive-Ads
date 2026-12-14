@@ -83,7 +83,7 @@ final class Line_Item_Repository {
 	 */
 	public function delete_for_campaign( int $campaign_id ): void {
 		global $wpdb;
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return;
 		}
 
@@ -104,7 +104,7 @@ final class Line_Item_Repository {
 			return $current;
 		}
 
-		if ( ! $this->campaigns->exists( $campaign_id ) || ! $this->table_exists() ) {
+		if ( ! $this->campaigns->exists( $campaign_id ) ) {
 			return null;
 		}
 
@@ -154,7 +154,7 @@ final class Line_Item_Repository {
 	 */
 	public function default_for_campaign( int $campaign_id ): ?array {
 		global $wpdb;
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return null;
 		}
 
@@ -205,7 +205,7 @@ final class Line_Item_Repository {
 
 		$ids = array_values( $ids );
 
-		if ( array() === $ids || ! $this->table_exists() ) {
+		if ( array() === $ids ) {
 			return array();
 		}
 
@@ -302,7 +302,7 @@ final class Line_Item_Repository {
 	 */
 	public function for_campaign( int $campaign_id ): array {
 		global $wpdb;
-		if ( $campaign_id <= 0 || ! $this->table_exists() ) {
+		if ( $campaign_id <= 0 ) {
 			return array();
 		}
 

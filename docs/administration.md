@@ -257,12 +257,8 @@ or an optimizer.
 row. A creative with no campaign or placement is expected there; anything else is
 worth investigating.
 
-**Advertising serving path.** Whether native fill is actually serving from
-creative assignments, which is the condition that failed silently once and took
-a release to notice — an assignment that never reached `live` matches no
-candidate, so the slot is empty and nothing anywhere reports an error.
-
-If the serving table is missing, that is critical and the repair is to
+**Advertising serving path.** Whether the creative assignment table that native
+fill reads from exists. If it is missing, that is critical and the repair is to
 deactivate and reactivate the plugin, which reinstalls the schema.
 
 **Advertising conversions are being recorded.** The check that answers "why is

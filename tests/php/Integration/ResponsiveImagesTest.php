@@ -56,7 +56,6 @@ final class ResponsiveImagesTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->assertTrue( ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available() );
 		$this->owner        = (int) self::factory()->user->create( array( 'role' => 'aggr_advertiser' ) );
 		$this->placement_id = $this->placement( 'Responsive test banner', '728x90' );
 		$this->assertTrue(

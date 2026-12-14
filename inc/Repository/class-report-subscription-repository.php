@@ -222,7 +222,7 @@ final class Report_Subscription_Repository {
 	 * @param int    $id Deleted id.
 	 */
 	public function delete_for( string $column, int $id ): void {
-		if ( $id <= 0 || ! in_array( $column, array( 'user_id', 'org_id' ), true ) || ! $this->table_exists() ) {
+		if ( $id <= 0 || ! in_array( $column, array( 'user_id', 'org_id' ), true ) ) {
 			return;
 		}
 		global $wpdb;

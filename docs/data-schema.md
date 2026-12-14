@@ -638,8 +638,7 @@ so a candidate is seen twice or not at all.
 **Cost.** One query, whatever the candidate count. `delivery
 (placement_id, status, start_at_ts, end_at_ts, id)` serves the whole predicate
 and the ordering; `EXPLAIN` is asserted to choose it. Measured against 1,000
-rows: two queries cold — the second being the memoised `SHOW TABLES` existence
-check — and one warm, with no per-candidate read.
+rows: one query cold and one warm, with no per-candidate read.
 
 **Wired.** Native fill reads this contract through `Workflow\Decision_Engine`.
 Token validation still re-reads the

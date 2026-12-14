@@ -117,6 +117,15 @@ That is the supported path for updates, and it covers itself: schema upgrades
 run at `plugins_loaded` priority 5, and rewrite rules re-flush once when a
 declared rewrite version moves.
 
+**An upgrade that does not finish holds the plugin.** Until `aggr_db_version`
+reaches the build's schema, no ad is served and no screen, route or job runs;
+only the self-updater does, so a release that fixes the upgrade can still arrive.
+Administrators see *"Aggressive Ads is paused: its database upgrade has not
+finished"*. Every request retries the upgrade, so a passing failure (a lock, a
+lost connection) clears by itself. If the notice stays, deactivate and
+reactivate the plugin: activation runs the upgrade again and shows its error.
+The usual cause is a database user without DDL permission.
+
 The gap is a **route change shipped without a version bump**. Symptom: the
 portal 404s and it looks like a broken deploy rather than a stale cache. Step 3
 catches it.

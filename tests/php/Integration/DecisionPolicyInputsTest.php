@@ -195,15 +195,10 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 	 *
 	 * @dataProvider policy_read_failures
 	 */
-	public function test_policy_read_errors_do_not_disclose_sql_or_change_error_policy( string $source, bool $suppressed ): void {
+	public function test_policy_read_errors_do_not_disclose_sql_or_change_error_policy( bool $suppressed ): void {
 		global $wpdb;
 		$repo                 = new Line_Item_Repository( Plugin::instance()->container()->get( Campaign_Repository::class ) );
-		$fail                 = static function ( string $sql ) use ( $source ): string {
-			if ( 'schema' === $source && str_starts_with( $sql, 'SHOW TABLES LIKE' ) && str_contains( $sql, 'aggr_line_items' ) ) {
-				return 'SHOW AGGR_UNAVAILABLE_TABLES';
-			}
-			return 'policy' === $source && str_contains( $sql, 'COALESCE(SUM(r.impressions), 0) AS delivered_lifetime' ) ? str_replace( 'l.daily_cap,', 'l.nonexistent_policy_column,', $sql ) : $sql;
-		};
+		$fail                 = static fn ( string $sql ): string => str_contains( $sql, 'COALESCE(SUM(r.impressions), 0) AS delivered_lifetime' ) ? str_replace( 'l.daily_cap,', 'l.nonexistent_policy_column,', $sql ) : $sql;
 		$previous_show        = $wpdb->show_errors( true );
 		$previous_suppression = $wpdb->suppress_errors( $suppressed );
 		add_filter( 'query', $fail );
@@ -224,16 +219,14 @@ final class DecisionPolicyInputsTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Both policy queries and schema probes preserve either incoming error policy.
+	 * A failed policy read preserves either incoming error policy.
 	 *
-	 * @return array<string, array{string, bool}>
+	 * @return array<string, array{bool}>
 	 */
 	public static function policy_read_failures(): array {
 		return array(
-			'policy, diagnostics enabled' => array( 'policy', false ),
-			'schema, diagnostics enabled' => array( 'schema', false ),
-			'policy, already suppressed'  => array( 'policy', true ),
-			'schema, already suppressed'  => array( 'schema', true ),
+			'diagnostics enabled' => array( false ),
+			'already suppressed'  => array( true ),
 		);
 	}
 

@@ -30,7 +30,7 @@ final class Video_Handler {
 
 	/** The optional format must not change existing image delivery readiness. */
 	public static function available(): bool {
-		return class_exists( \DOMDocument::class ) && is_file( ABSPATH . 'wp-includes/ID3/getid3.php' ) && ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available();
+		return class_exists( \DOMDocument::class ) && is_file( ABSPATH . 'wp-includes/ID3/getid3.php' );
 	}
 
 	/**

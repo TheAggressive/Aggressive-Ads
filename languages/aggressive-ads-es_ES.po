@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-13T04:15:24+00:00\n"
+"POT-Creation-Date: 2026-12-14T00:20:51+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4349,6 +4349,13 @@ msgid ""
 "data, and install it again."
 msgstr ""
 
+#: inc/class-plugin.php:314
+msgid ""
+"Aggressive Ads is paused: its database upgrade has not finished. It is "
+"retried on every page load. If this notice stays, deactivate and reactivate "
+"the plugin: activation runs the upgrade again and shows any error."
+msgstr ""
+
 #: inc/Core/class-post-statuses.php:204
 #: inc/Portal/class-campaign-report-view-data.php:187
 #: templates/portal/partials/campaign-status.php:86
@@ -4593,10 +4600,10 @@ msgstr ""
 "deshabilitados. Esta comprobación no verifica todos los recursos publicados."
 
 #: inc/Install/class-assignment-health.php:83
+#, fuzzy
 msgid ""
-"Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, "
-"plus the completed image eligibility schema. Existing image delivery remains "
-"available. See the plugin runbook."
+"Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser. "
+"Existing image delivery remains available. See the plugin runbook."
 msgstr ""
 "HTML5 estático requiere PHP 8.4 o posterior con ZIP y el analizador DOM de "
 "HTML5, además del esquema actualizado de entrega de imágenes. La entrega de "
@@ -6401,7 +6408,7 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:279
 #: inc/Workflow/class-campaign-validator.php:213
-#: inc/Workflow/class-image-handler.php:151
+#: inc/Workflow/class-image-handler.php:141
 msgid ""
 "Choose a base image and up to five different renditions in the placement’s "
 "supported sizes, totaling no more than 2 MB."
@@ -6410,7 +6417,6 @@ msgstr ""
 "tamaños admitidos por la ubicación, con un total máximo de 2 MB."
 
 #: inc/Portal/class-creative-feedback.php:280
-#: inc/Workflow/class-image-handler.php:47
 msgid ""
 "Responsive image delivery is not ready. Ask the publisher to complete the "
 "database upgrade, then try again."
@@ -6520,7 +6526,7 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:361
 #: inc/Workflow/class-creative-manager.php:209
 #: inc/Workflow/class-creative-manager.php:254
-#: inc/Workflow/class-image-handler.php:139
+#: inc/Workflow/class-image-handler.php:129
 msgid "The creative could not be saved. Please try again."
 msgstr "No se pudo guardar la creatividad. Por favor, inténtelo de nuevo."
 
@@ -7181,115 +7187,115 @@ msgstr "Vista previa del anuncio"
 msgid "That decision is not available."
 msgstr "Esa decisión no está disponible."
 
-#: inc/REST/class-decision-trace-controller.php:168
+#: inc/REST/class-decision-trace-controller.php:167
 msgid "Invalid click URL"
 msgstr "URL de clic no válida"
 
-#: inc/REST/class-decision-trace-controller.php:169
+#: inc/REST/class-decision-trace-controller.php:168
 msgid "Missing attachment"
 msgstr "Adjunto faltante"
 
-#: inc/REST/class-decision-trace-controller.php:170
+#: inc/REST/class-decision-trace-controller.php:169
 msgid "Invalid weight"
 msgstr "Peso no válido"
 
-#: inc/REST/class-decision-trace-controller.php:171
+#: inc/REST/class-decision-trace-controller.php:170
 msgid "Wrong size for this placement"
 msgstr "Tamaño incorrecto para este emplazamiento"
 
-#: inc/REST/class-decision-trace-controller.php:172
+#: inc/REST/class-decision-trace-controller.php:171
 msgid "Eligibility check failed"
 msgstr "Error en la comprobación de elegibilidad"
 
-#: inc/REST/class-decision-trace-controller.php:173
+#: inc/REST/class-decision-trace-controller.php:172
 msgid "Delivery policy unavailable"
 msgstr "Política de publicación no disponible"
 
-#: inc/REST/class-decision-trace-controller.php:174
+#: inc/REST/class-decision-trace-controller.php:173
 msgid "Scheduled to start later"
 msgstr "Programado para comenzar más tarde"
 
-#: inc/REST/class-decision-trace-controller.php:175
+#: inc/REST/class-decision-trace-controller.php:174
 msgid "Schedule has ended"
 msgstr "La programación ha finalizado"
 
-#: inc/REST/class-decision-trace-controller.php:176
+#: inc/REST/class-decision-trace-controller.php:175
 msgid "Outside its booked hours"
 msgstr "Fuera de sus horas reservadas"
 
-#: inc/REST/class-decision-trace-controller.php:177
+#: inc/REST/class-decision-trace-controller.php:176
 msgid "Unreadable schedule timezone"
 msgstr "Zona horaria de programación no legible"
 
-#: inc/REST/class-decision-trace-controller.php:178
+#: inc/REST/class-decision-trace-controller.php:177
 msgid "Schedule check failed"
 msgstr "Error al comprobar la programación"
 
-#: inc/REST/class-decision-trace-controller.php:179
+#: inc/REST/class-decision-trace-controller.php:178
 msgid "Targeting did not match this page"
 msgstr "La segmentación no coincidió con esta página"
 
-#: inc/REST/class-decision-trace-controller.php:180
+#: inc/REST/class-decision-trace-controller.php:179
 msgid "Targeting check failed"
 msgstr "Comprobación de segmentación fallida"
 
-#: inc/REST/class-decision-trace-controller.php:181
+#: inc/REST/class-decision-trace-controller.php:180
 msgid "This visitor has seen it enough"
 msgstr "Este visitante ya lo ha visto lo suficiente"
 
-#: inc/REST/class-decision-trace-controller.php:182
+#: inc/REST/class-decision-trace-controller.php:181
 msgid "Frequency check failed"
 msgstr "Error en la comprobación de frecuencia"
 
-#: inc/REST/class-decision-trace-controller.php:183
+#: inc/REST/class-decision-trace-controller.php:182
 msgid "Daily cap reached"
 msgstr "Límite diario alcanzado"
 
-#: inc/REST/class-decision-trace-controller.php:184
+#: inc/REST/class-decision-trace-controller.php:183
 msgid "Lifetime cap reached"
 msgstr "Límite de vida útil alcanzado"
 
-#: inc/REST/class-decision-trace-controller.php:185
+#: inc/REST/class-decision-trace-controller.php:184
 msgid "Held back to spread delivery"
 msgstr "Retenido para repartir la publicación"
 
-#: inc/REST/class-decision-trace-controller.php:186
+#: inc/REST/class-decision-trace-controller.php:185
 msgid "Throttled to stay on pace"
 msgstr "Limitado para mantener el ritmo"
 
-#: inc/REST/class-decision-trace-controller.php:187
+#: inc/REST/class-decision-trace-controller.php:186
 msgid "Pacing check failed"
 msgstr "Error en la comprobación del ritmo de publicación"
 
-#: inc/REST/class-decision-trace-controller.php:188
+#: inc/REST/class-decision-trace-controller.php:187
 msgid "Delivery counts unavailable"
 msgstr "Conteos de publicación no disponibles"
 
-#: inc/REST/class-decision-trace-controller.php:189
+#: inc/REST/class-decision-trace-controller.php:188
 msgid "Outranked by a higher priority"
 msgstr "Superado por una prioridad superior"
 
-#: inc/REST/class-decision-trace-controller.php:190
+#: inc/REST/class-decision-trace-controller.php:189
 msgid "Priority check failed"
 msgstr "Error al comprobar la prioridad"
 
-#: inc/REST/class-decision-trace-controller.php:191
+#: inc/REST/class-decision-trace-controller.php:190
 msgid "A competitor is already on this page"
 msgstr "Un competidor ya está en esta página"
 
-#: inc/REST/class-decision-trace-controller.php:192
+#: inc/REST/class-decision-trace-controller.php:191
 msgid "Roadblock could not fill every slot"
 msgstr "Roadblock no pudo atender todos los emplazamientos"
 
-#: inc/REST/class-decision-trace-controller.php:193
+#: inc/REST/class-decision-trace-controller.php:192
 msgid "Already shown on this page"
 msgstr "Ya mostrado en esta página"
 
-#: inc/REST/class-decision-trace-controller.php:194
+#: inc/REST/class-decision-trace-controller.php:193
 msgid "Lost competition"
 msgstr "Competencia perdida"
 
-#: inc/REST/class-decision-trace-controller.php:195
+#: inc/REST/class-decision-trace-controller.php:194
 msgid "No eligible assignment"
 msgstr "Sin asignación elegible"
 
@@ -8424,19 +8430,19 @@ msgstr ""
 msgid "That is more than is left to credit or refund on this invoice."
 msgstr ""
 
-#: inc/Workflow/class-decision-engine.php:357
+#: inc/Workflow/class-decision-engine.php:343
 msgid "Load video"
 msgstr "Cargar vídeo"
 
-#: inc/Workflow/class-decision-engine.php:358
+#: inc/Workflow/class-decision-engine.php:344
 msgid "Visit advertiser"
 msgstr "Visite al anunciante"
 
-#: inc/Workflow/class-decision-engine.php:359
+#: inc/Workflow/class-decision-engine.php:345
 msgid "Loading video…"
 msgstr "Cargando vídeo…"
 
-#: inc/Workflow/class-decision-engine.php:360
+#: inc/Workflow/class-decision-engine.php:346
 msgid "Video unavailable. The advertisement poster is shown."
 msgstr "Video no disponible. Se muestra el póster del anuncio."
 
@@ -8445,9 +8451,10 @@ msgid "Only campaign reviewers may upload HTML5 creative."
 msgstr "Solo quienes revisan campañas pueden subir creatividades HTML5."
 
 #: inc/Workflow/class-html5-handler.php:44
+#, fuzzy
 msgid ""
-"Static HTML5 delivery is unavailable. Ask the publisher to check the runtime "
-"and database upgrade."
+"Static HTML5 delivery is unavailable. Ask the publisher to check the HTML5 "
+"runtime in Site Health."
 msgstr ""
 "La entrega de HTML5 estático no está disponible. Pida al editor que "
 "compruebe el entorno y la actualización de la base de datos."

@@ -233,9 +233,8 @@ final class ConversionLedgerTest extends WP_UnitTestCase {
 	public function test_the_write_path_reads_nothing_before_it_inserts(): void {
 		global $wpdb;
 
-		// Warm the memoised table_exists(): its SHOW TABLES is a
-		// once-per-request cost, and counting it here would measure the
-		// fixture rather than the write.
+		// Warm the request's caches first, so the count measures the write
+		// rather than the fixture.
 		$this->assertTrue( $this->conversions->insert( $this->conversion( array( 'idempotency_key' => 'warm-up-key' ) ) ) );
 
 		$before = $wpdb->num_queries;

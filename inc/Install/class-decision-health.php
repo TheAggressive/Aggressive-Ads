@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Install;
 
 use Aggressive\Ads\Core\Service;
-use Aggressive\Ads\Workflow\Decision_Engine;
+use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 
 /**
  * Fill reads assignments only after the P2 backfill has finished.
@@ -20,10 +20,10 @@ final class Decision_Health implements Service {
 	/**
 	 * Builds the health check.
 	 *
-	 * @param Decision_Engine $engine Serving readiness.
+	 * @param Creative_Assignment_Repository $assignments The table fill serves from.
 	 */
 	public function __construct(
-		private readonly Decision_Engine $engine
+		private readonly Creative_Assignment_Repository $assignments
 	) {
 	}
 
@@ -57,7 +57,7 @@ final class Decision_Health implements Service {
 	 * @return array<string, mixed> Site Health direct-test result.
 	 */
 	public function run_test(): array {
-		if ( $this->engine->serving_ready() ) {
+		if ( $this->assignments->table_exists() ) {
 			return $this->result(
 				'good',
 				__( 'Native fill is serving from creative assignments', 'aggressive-ads' ),

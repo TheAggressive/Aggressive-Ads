@@ -104,6 +104,14 @@ final class Installer {
 	}
 
 	/**
+	 * Whether this site's schema is behind the code and can still be brought
+	 * forward: never installed, or an upgrade that has not finished.
+	 */
+	public static function upgrade_pending(): bool {
+		return self::stored_db_version() < Schema::DB_VERSION && ! self::predates_baseline();
+	}
+
+	/**
 	 * Stored roles-matrix version.
 	 *
 	 * @return int
@@ -246,7 +254,7 @@ final class Installer {
 	public function install_creative_model(): void {
 		( new Creative_Asset_Repository() )->install_table();
 		( new Creative_Decision_Repository() )->install_table();
-		( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->install();
+		( new \Aggressive\Ads\Repository\Creative_Assignment_Repository() )->install_table();
 	}
 
 	/** Repository supplied by the container, with a standalone-test fallback. */

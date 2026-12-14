@@ -96,14 +96,6 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		parent::tear_down();
 	}
 
-	public function test_serving_ready_is_true_when_backfill_finished_and_table_exists(): void {
-
-		$engine = Plugin::instance()->container()->get( Decision_Engine::class );
-
-		$this->assertTrue( $engine->serving_ready() );
-		$this->assertSame( 'assignments', $engine->serving_status() );
-	}
-
 	public function test_expired_schedule_withholds_paid_fill(): void {
 
 		global $wpdb;

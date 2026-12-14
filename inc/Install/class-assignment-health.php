@@ -74,13 +74,13 @@ final class Assignment_Health implements Service {
 	 * @return array<string,mixed> Site Health direct-test result.
 	 */
 	public function static_html5(): array {
-		$ready          = \Aggressive\Ads\Support\Html5_Runtime::available() && ( new \Aggressive\Ads\Repository\Image_Projection_Repository() )->available();
+		$ready          = \Aggressive\Ads\Support\Html5_Runtime::available();
 		$result         = $this->result(
 			$ready ? 'good' : 'recommended',
 			$ready ? __( 'Static HTML5 runtime is available', 'aggressive-ads' ) : __( 'Static HTML5 runtime is unavailable', 'aggressive-ads' ),
 			$ready
 				? __( 'Staff may upload the supported static HTML5 profile with a reviewed raster fallback. Script and external modes remain unavailable. This check does not verify every published resource.', 'aggressive-ads' )
-				: __( 'Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser, plus the completed image eligibility schema. Existing image delivery remains available. See the plugin runbook.', 'aggressive-ads' )
+				: __( 'Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser. Existing image delivery remains available. See the plugin runbook.', 'aggressive-ads' )
 		);
 		$result['test'] = 'aggr_static_html5';
 		return $result;
