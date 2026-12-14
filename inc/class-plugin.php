@@ -438,6 +438,8 @@ final class Plugin {
 			Creative_Mailer::class,
 			\Aggressive\Ads\Notification\Message_Mailer::class,
 			\Aggressive\Ads\Workflow\Campaign_Messages::class,
+			\Aggressive\Ads\Workflow\Campaign_Renewals::class,
+			\Aggressive\Ads\Portal\Renewal_Actions::class,
 			Menu::class,
 			Review_Screen::class,
 			Action_Notice::class,

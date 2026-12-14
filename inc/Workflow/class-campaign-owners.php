@@ -92,6 +92,43 @@ final class Campaign_Owners {
 	}
 
 	/**
+	 * Carries a campaign's owner to the campaign made from it.
+	 *
+	 * Called by the workflow that made the new campaign, which has already
+	 * authorized that; the advertiser accepting a renewal could not assign an
+	 * owner themselves, and should not need to.
+	 *
+	 * @param int $from_id The source campaign.
+	 * @param int $to_id   The campaign made from it.
+	 * @return void
+	 */
+	public function inherit( int $from_id, int $to_id ): void {
+		$owner_id = $this->effective_owner( $from_id );
+
+		if ( 0 === $owner_id || $this->campaigns->account_owner( $to_id ) === $owner_id ) {
+			return;
+		}
+
+		$this->campaigns->set_account_owner( $to_id, $owner_id );
+
+		$this->audit->insert(
+			new Audit_Event(
+				event: 'campaign.owner_changed',
+				object_type: 'campaign',
+				object_id: $to_id,
+				org_id: $this->campaigns->org_id( $to_id ),
+				message: 'Campaign account owner carried over.',
+				context: array(
+					'from'         => 0,
+					'to'           => $owner_id,
+					'carried_from' => $from_id,
+				),
+				actor_user_id: get_current_user_id()
+			)
+		);
+	}
+
+	/**
 	 * The campaign's owner if they can still act as one, otherwise 0.
 	 *
 	 * An owner who has since left the staff (or was deleted) owns nothing:

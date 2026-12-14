@@ -147,6 +147,12 @@ never double-sends and a later schedule change can re-arm. Open-ended campaigns
 (`end_ts` of 0) are never candidates. Failures retry with the same bounded
 backoff as decision mail and never reverse status.
 
+Before mailing, the sweep offers each campaign a renewal (P20). When an offer
+stands, the email links to the campaign page's *Renew* panel
+(`#aggr-renewal-heading`) instead of the plain campaign link. A campaign that
+cannot be renewed (its package withdrawn, already renewed) is still told it is
+ending. The same sweep expires offers nobody answered.
+
 ## Private-file retention
 
 `Workflow\Creative_Retention` runs daily. For campaigns in a terminal status

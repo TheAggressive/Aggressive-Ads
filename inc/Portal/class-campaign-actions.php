@@ -771,7 +771,7 @@ final class Campaign_Actions implements Service {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post/redirect/get display state; never authorizes or mutates anything.
 		$value = isset( $_GET['aggr_notice'] ) ? sanitize_key( wp_unslash( $_GET['aggr_notice'] ) ) : '';
 
-		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'message_sent', 'error' ), true ) ? $value : '';
+		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'message_sent', 'renewal_submitted', 'renewal_declined', 'error' ), true ) ? $value : '';
 	}
 
 	/**
@@ -847,6 +847,13 @@ final class Campaign_Actions implements Service {
 			'aggr_message_required'        => __( 'Write a message first.', 'aggressive-ads' ),
 			'aggr_message_long'            => __( 'That message is too long.', 'aggressive-ads' ),
 			'aggr_message_not_saved'       => __( 'The message could not be sent. Please try again.', 'aggressive-ads' ),
+			'aggr_renewal_price_changed'   => __( 'The price has changed since this page was opened. Check the new price and renew again.', 'aggressive-ads' ),
+			'aggr_renewal_taken'           => __( 'This campaign has already been renewed.', 'aggressive-ads' ),
+			'aggr_renewal_not_renewable'   => __( 'Only a campaign that is running or has finished can be renewed.', 'aggressive-ads' ),
+			'aggr_renewal_package_unavailable' => __( 'This campaign’s package is no longer offered, so it cannot be renewed as it is. Create a new campaign instead.', 'aggressive-ads' ),
+			'aggr_renewal_org_inactive'    => __( 'This organization is not active.', 'aggressive-ads' ),
+			'aggr_renewal_not_open'        => __( 'There is no renewal offer to decline.', 'aggressive-ads' ),
+			'aggr_renewal_failed'          => __( 'The renewal could not be made. Please try again.', 'aggressive-ads' ),
 			default                            => __( 'The campaign could not be saved. Please try again.', 'aggressive-ads' ),
 		};
 	}

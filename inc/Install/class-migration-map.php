@@ -48,6 +48,10 @@ final class Migration_Map {
 				$messages->install_table();
 				( new Campaign_Notes_Carrier( $messages, $c->get( \Aggressive\Ads\Repository\Campaign_Repository::class ) ) )->run();
 			},
+			// Renewal offers, one per flight.
+			48 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )->install_table();
+			},
 		);
 	}
 }

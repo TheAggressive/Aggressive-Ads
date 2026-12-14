@@ -856,3 +856,20 @@ message and `_aggr_review_notes` into one advertiser-visible feedback message
 (origins `notes:internal:{id}` and `notes:review:{id}`), deleting each meta row
 only after its message was stored. `_aggr_advertiser_notes` stays a campaign
 field. See [P20](platform-p20-publisher-workflow.md#message--aggr_campaign_messages).
+
+## Campaign renewals — schema 48 (P20)
+
+### `aggr_renewals`
+
+Installed by migration 48 and on every repair install; per site; dropped on
+uninstall and site deletion. One row per flight that was offered or renewed:
+`source_campaign_id` (unique, so a flight is renewed once),
+`renewal_campaign_id` (unique, NULL until a campaign is made), `org_id`,
+`state` (`offered`, `accepted`, `declined`, `expired`, `failed`),
+`price_minor` and `currency` (the price accepted), `offered_at`,
+`expires_at`, `decided_at`, `decided_by` and `last_error_code`. Every state
+change is one conditional `UPDATE` naming the states it may leave. Key
+`state_expires (state, expires_at)` serves the expiry sweep. Deleting the
+source deletes its row; deleting the renewal campaign returns the row to
+`failed` with `aggr_renewal_deleted`. Nothing on the delivery path reads it.
+See [P20](platform-p20-publisher-workflow.md#renewal--aggr_renewals).
