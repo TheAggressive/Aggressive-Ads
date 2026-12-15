@@ -144,4 +144,73 @@ final class Publisher_Schema {
 	KEY state_expires (state,expires_at)
 ) {$charset_collate};";
 	}
+
+	/**
+	 * The shortfall table's columns, for the shape test.
+	 *
+	 * @return list<string>
+	 */
+	public static function shortfalls_columns(): array {
+		return array(
+			'id',
+			'campaign_id',
+			'line_item_id',
+			'org_id',
+			'metric',
+			'goal',
+			'delivered',
+			'threshold_pct',
+			'state',
+			'detected_at',
+			'resolved_at',
+			'resolved_by',
+			'resolution_reason',
+			'make_good_campaign_id',
+			'credit_movement_id',
+		);
+	}
+
+	/**
+	 * The shortfall table's index names.
+	 *
+	 * @return list<string>
+	 */
+	public static function shortfalls_index_names(): array {
+		return array( 'PRIMARY', 'line_item', 'state_detected', 'campaign' );
+	}
+
+	/**
+	 * The shortfall table.
+	 *
+	 * One row per line item, enforced by `line_item`: a flight is measured
+	 * once, and resolved at most once. An `at_risk` row is a projection that
+	 * may be deleted; every other state is a fact.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Charset clause.
+	 * @return string
+	 */
+	public static function shortfalls_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	campaign_id bigint(20) unsigned NOT NULL,
+	line_item_id bigint(20) unsigned NOT NULL,
+	org_id bigint(20) unsigned NOT NULL DEFAULT 0,
+	metric varchar(16) NOT NULL,
+	goal bigint(20) unsigned NOT NULL DEFAULT 0,
+	delivered bigint(20) unsigned NOT NULL DEFAULT 0,
+	threshold_pct tinyint(3) unsigned NOT NULL DEFAULT 0,
+	state varchar(16) NOT NULL,
+	detected_at bigint(20) unsigned NOT NULL,
+	resolved_at bigint(20) unsigned NOT NULL DEFAULT 0,
+	resolved_by bigint(20) unsigned NOT NULL DEFAULT 0,
+	resolution_reason varchar(500) NOT NULL DEFAULT '',
+	make_good_campaign_id bigint(20) unsigned DEFAULT NULL,
+	credit_movement_id bigint(20) unsigned DEFAULT NULL,
+	PRIMARY KEY  (id),
+	UNIQUE KEY line_item (line_item_id),
+	KEY state_detected (state,detected_at,id),
+	KEY campaign (campaign_id)
+) {$charset_collate};";
+	}
 }

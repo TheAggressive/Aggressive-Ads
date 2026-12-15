@@ -50,6 +50,9 @@ final class Migration_Map {
 			48 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )->install_table();
 			},
+			49 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class )->install_table();
+			},
 		);
 	}
 }

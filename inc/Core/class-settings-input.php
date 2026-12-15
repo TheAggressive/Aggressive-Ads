@@ -151,7 +151,9 @@ final class Settings_Input {
 			'house_policy' => isset( $section['house_policy'] ) && is_string( $section['house_policy'] )
 				? sanitize_key( $section['house_policy'] )
 				: '',
-		);
+		) + ( isset( $section['shortfall_threshold_pct'] ) && is_numeric( $section['shortfall_threshold_pct'] )
+			? array( 'shortfall_threshold_pct' => (int) $section['shortfall_threshold_pct'] )
+			: array() );
 	}
 
 	/**

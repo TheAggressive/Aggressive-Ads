@@ -269,6 +269,18 @@ final class Renewal_Repository {
 	}
 
 	/**
+	 * Renewals that failed and have not been retried or declined.
+	 *
+	 * @return int
+	 */
+	public function failed_count(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site Health count over the state index.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s', $this->table_name(), self::FAILED ) );
+	}
+
+	/**
 	 * Forgets a deleted campaign's renewal rows.
 	 *
 	 * A deleted source takes its offer with it. A deleted renewal campaign

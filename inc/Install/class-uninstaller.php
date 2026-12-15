@@ -154,6 +154,7 @@ final class Uninstaller {
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Renewal_Repository() )->drop_table();
+		( new \Aggressive\Ads\Repository\Shortfall_Repository() )->drop_table();
 		( new Org_Access_Repository() )->drop_table();
 		( new Event_Repository() )->drop_table();
 		( new Rollup_Repository() )->drop_table();
@@ -181,6 +182,7 @@ final class Uninstaller {
 		\Aggressive\Ads\Workflow\Invoices::unschedule();
 		\Aggressive\Ads\Workflow\Stripe_Events::unschedule();
 		\Aggressive\Ads\Workflow\Package_Change_Billing::unschedule();
+		\Aggressive\Ads\Workflow\Shortfall_Detector::unschedule();
 
 		/*
 		 * Legacy, and named as literals on purpose: the service that owned these

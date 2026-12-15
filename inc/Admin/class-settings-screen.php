@@ -257,6 +257,7 @@ final class Settings_Screen implements Service {
 			),
 			'delivery'  => array(
 				'fillTtl'      => (int) $settings['delivery']['fill_ttl'],
+				'shortfallPct' => (int) $settings['delivery']['shortfall_threshold_pct'],
 				'housePolicy'  => (string) $settings['delivery']['house_policy'],
 				'houseOptions' => array(
 					array(
@@ -341,6 +342,13 @@ final class Settings_Screen implements Service {
 				'delivery'                   => __( 'Delivery and tracking', 'aggressive-ads' ),
 				'deliveryHelp'               => __( 'Native fill cache and house-ad policy.', 'aggressive-ads' ),
 				'fillTtl'                    => __( 'Fill cache TTL (seconds)', 'aggressive-ads' ),
+				'shortfallPct'               => __( 'Under-delivery threshold (% of goal)', 'aggressive-ads' ),
+				'shortfallPctHelp'           => sprintf(
+					/* translators: 1: lowest allowed percent, 2: highest allowed percent. */
+					__( 'A finished flight with an impressions or clicks goal that delivered less than this is listed for a make-good or credit. Between %1$d and %2$d.', 'aggressive-ads' ),
+					\Aggressive\Ads\Domain\Shortfall_Rules::MIN_THRESHOLD_PCT,
+					\Aggressive\Ads\Domain\Shortfall_Rules::MAX_THRESHOLD_PCT
+				),
 				'houseAds'                   => __( 'House ads', 'aggressive-ads' ),
 				'retention'                  => __( 'Retention', 'aggressive-ads' ),
 				'retentionHelp'              => __( 'How long delivery detail and unapproved artwork are kept. Reported totals are never affected.', 'aggressive-ads' ),

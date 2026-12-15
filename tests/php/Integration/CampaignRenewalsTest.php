@@ -351,6 +351,24 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 			)
 		);
 
+		$start  = $this->campaigns->start_ts( $renewal );
+		$end    = $this->campaigns->end_ts( $renewal );
+		$budget = $this->campaigns->budget_cents( $renewal );
+
+		update_post_meta( $renewal, Campaign_Repository::META_END_TS, $end + DAY_IN_SECONDS );
+		$this->assertWPError( $guard( $renewal ), 'a longer flight for the same price' );
+		update_post_meta( $renewal, Campaign_Repository::META_END_TS, $end );
+
+		update_post_meta( $renewal, Campaign_Repository::META_START_TS, $start - DAY_IN_SECONDS );
+		update_post_meta( $renewal, Campaign_Repository::META_END_TS, $end - DAY_IN_SECONDS );
+		$this->assertWPError( $guard( $renewal ), 'a flight overlapping the source' );
+		update_post_meta( $renewal, Campaign_Repository::META_START_TS, $start );
+		update_post_meta( $renewal, Campaign_Repository::META_END_TS, $end );
+
+		update_post_meta( $renewal, Campaign_Repository::META_BUDGET_CENTS, $budget + 100 );
+		$this->assertWPError( $guard( $renewal ), 'a larger budget' );
+		update_post_meta( $renewal, Campaign_Repository::META_BUDGET_CENTS, $budget );
+
 		$this->assertTrue( $guard( $renewal ), 'every change above was restored' );
 
 		wp_set_current_user( $this->reviewer );
@@ -493,6 +511,7 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( Renewal_Repository::FAILED, $row['state'] );
 		$this->assertSame( (string) $result->get_error_code(), $row['last_error_code'] );
 		$this->assertContains( 'renewal.failed', $this->events( $source ) );
+		$this->assertSame( 'recommended', Plugin::instance()->container()->get( \Aggressive\Ads\Install\Publisher_Health::class )->renewals_test()['status'] );
 
 		$this->assertTrue( $this->rows->claim_acceptance( $source, $this->advertiser, time() ) );
 	}
