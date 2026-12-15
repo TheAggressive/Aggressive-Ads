@@ -59,10 +59,11 @@ final class Campaign_Copier {
 	 * the copy, its snapshot and its private creative bytes under whichever
 	 * organization the staff member happened to belong to.
 	 *
-	 * @param int $source_id Source campaign post id.
+	 * @param int  $source_id Source campaign post id.
+	 * @param bool $renewal   Whether this copy is a renewal, which names it so.
 	 * @return int|WP_Error
 	 */
-	public function copy( int $source_id ): int|WP_Error {
+	public function copy( int $source_id, bool $renewal = false ): int|WP_Error {
 		if ( ! current_user_can( Capabilities::SUBMIT_CAMPAIGN ) || ! current_user_can( 'create_aggr_campaigns' ) ) {
 			return $this->denied( $source_id, __( 'You do not have permission to create a campaign.', 'aggressive-ads' ) );
 		}
@@ -71,7 +72,7 @@ final class Campaign_Copier {
 			return $this->denied( $source_id, __( 'You do not have permission to copy that campaign.', 'aggressive-ads' ) );
 		}
 
-		$title       = $this->copied_title( $source_id );
+		$title       = $this->copied_title( $source_id, $renewal );
 		$source_org  = $this->campaigns->org_id( $source_id );
 		$campaign_id = current_user_can( Capabilities::REVIEW_CAMPAIGNS )
 			? $this->editor->create_for_org( $source_org, $title )
@@ -84,7 +85,7 @@ final class Campaign_Copier {
 		$copied = $this->copy_snapshot( $source_id, $campaign_id );
 
 		if ( is_wp_error( $copied ) ) {
-			$this->abandon( $campaign_id );
+			$this->discard( $campaign_id );
 
 			return $copied;
 		}
@@ -92,7 +93,7 @@ final class Campaign_Copier {
 		$creatives = $this->copy_creatives( $source_id, $campaign_id );
 
 		if ( is_wp_error( $creatives ) ) {
-			$this->abandon( $campaign_id );
+			$this->discard( $campaign_id );
 
 			return $creatives;
 		}
@@ -101,7 +102,7 @@ final class Campaign_Copier {
 		$step   = $this->campaigns->update_draft( $campaign_id, array( 'wizard_step' => $wizard ) );
 
 		if ( is_wp_error( $step ) ) {
-			$this->abandon( $campaign_id );
+			$this->discard( $campaign_id );
 
 			return $this->failed( $campaign_id );
 		}
@@ -117,7 +118,7 @@ final class Campaign_Copier {
 				context: array(
 					'source_id'        => $source_id,
 					'copied_creatives' => $creatives,
-					'renewal'          => Post_Statuses::COMPLETE === $this->campaigns->status( $source_id ),
+					'renewal'          => $renewal || Post_Statuses::COMPLETE === $this->campaigns->status( $source_id ),
 				),
 				actor_user_id: get_current_user_id()
 			)
@@ -259,10 +260,11 @@ final class Campaign_Copier {
 	/**
 	 * Title with a bounded suffix. Complete campaigns are labelled as a renewal.
 	 *
-	 * @param int $source_id Source campaign.
+	 * @param int  $source_id Source campaign.
+	 * @param bool $renewal   Whether the copy is a renewal.
 	 */
-	private function copied_title( int $source_id ): string {
-		$suffix = Post_Statuses::COMPLETE === $this->campaigns->status( $source_id )
+	private function copied_title( int $source_id, bool $renewal ): string {
+		$suffix = $renewal || Post_Statuses::COMPLETE === $this->campaigns->status( $source_id )
 			? ' (renewal)'
 			: ' (copy)';
 		$base   = $this->campaigns->title( $source_id );
@@ -281,7 +283,7 @@ final class Campaign_Copier {
 	 *
 	 * @param int $campaign_id New draft.
 	 */
-	private function abandon( int $campaign_id ): void {
+	public function discard( int $campaign_id ): void {
 		foreach ( $this->creatives->for_campaign( $campaign_id ) as $creative ) {
 			$stored = $this->creatives->storage_details( $creative['id'] );
 

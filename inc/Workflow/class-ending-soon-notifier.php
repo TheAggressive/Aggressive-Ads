@@ -47,10 +47,12 @@ final class Ending_Soon_Notifier implements Service {
 	 *
 	 * @param Campaign_Lifecycle_Repository $lifecycle Batch campaign lookups.
 	 * @param Ending_Soon_Mailer            $mailer    Delivery.
+	 * @param Campaign_Renewals             $renewals  Renewal offers made as a flight ends.
 	 */
 	public function __construct(
 		private readonly Campaign_Lifecycle_Repository $lifecycle,
-		private readonly Ending_Soon_Mailer $mailer
+		private readonly Ending_Soon_Mailer $mailer,
+		private readonly Campaign_Renewals $renewals
 	) {
 	}
 
@@ -113,9 +115,15 @@ final class Ending_Soon_Notifier implements Service {
 		$count = 0;
 
 		foreach ( $this->lifecycle->ids_ending_between( $from, $to, self::BATCH ) as $campaign_id ) {
+			// The offer first, so the email can link to it. A campaign that
+			// cannot be renewed (package withdrawn, already renewed) is still
+			// told it is ending.
+			$this->renewals->offer_as_system( $campaign_id );
 			$this->mailer->notify( $campaign_id );
 			++$count;
 		}
+
+		$this->renewals->expire_due();
 
 		return $count;
 	}

@@ -404,7 +404,7 @@ final class User_Repository {
 	 * reviewer. Submission is not a hot read path, so correctness wins here.
 	 *
 	 * @param string $capability Primitive capability.
-	 * @return array<int, array{id: int, email: string}>
+	 * @return array<int, array{id: int, email: string, name: string}>
 	 */
 	public function with_capability( string $capability ): array {
 		if ( '' === trim( $capability ) ) {
@@ -433,6 +433,7 @@ final class User_Repository {
 				$rows[] = array(
 					'id'    => (int) $user->ID,
 					'email' => (string) $user->user_email,
+					'name'  => (string) $user->display_name,
 				);
 			}
 

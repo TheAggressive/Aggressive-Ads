@@ -17,6 +17,12 @@
  * The status pill is rendered by this plugin's own design system through the
  * field's `render`, which is what keeps the queue looking like the rest of the
  * portal rather than like stock wp-admin.
+ *
+ * **Bulk actions are the safe set only**: start or release review, pause,
+ * resume and assign an owner. Each campaign is still checked and audited by
+ * its own workflow on the server, and an action is offered only on the rows
+ * whose status it applies to. Approving and rejecting need their own look, so
+ * they are not here.
  */
 
 import type { ReactElement } from 'react';
@@ -24,13 +30,35 @@ import { DataViews } from '@wordpress/dataviews';
 import { useMemo, useState } from '@wordpress/element';
 
 import { t } from '../shared/save';
+import { OwnerChoice } from './owner';
 
 import type {
+	Action as DataAction,
 	Field as DataField,
 	View as DataView,
 } from '@wordpress/dataviews';
 
-import type { Queue, QueueRow } from './types';
+import type { Owner, Queue, QueueRow } from './types';
+
+/**
+ * An action the queue offers on several campaigns at once, and the
+ * statuses it applies to. The server refuses the rest regardless.
+ */
+const MOVES: Array< { id: string; label: string; from: string[] } > = [
+	{ id: 'claim', label: 'bulkClaim', from: [ 'aggr_submitted' ] },
+	{ id: 'release', label: 'bulkRelease', from: [ 'aggr_review' ] },
+	{
+		id: 'pause',
+		label: 'bulkPause',
+		from: [ 'aggr_scheduled', 'aggr_live' ],
+	},
+	{ id: 'resume', label: 'bulkResume', from: [ 'aggr_paused' ] },
+	{
+		id: 'offer_renewal',
+		label: 'bulkOfferRenewal',
+		from: [ 'aggr_scheduled', 'aggr_live', 'aggr_paused', 'aggr_complete' ],
+	},
+];
 
 export function QueueTable( {
 	queue,
@@ -39,6 +67,8 @@ export function QueueTable( {
 	onPage,
 	onSearch,
 	onOpen,
+	owners,
+	onBulk,
 }: {
 	queue: Queue;
 	busy: boolean;
@@ -46,6 +76,8 @@ export function QueueTable( {
 	onPage: ( page: number ) => void;
 	onSearch: ( words: string ) => void;
 	onOpen: ( id: number ) => void;
+	owners: Owner[];
+	onBulk: ( action: string, ids: number[], owner?: number ) => void;
 } ): ReactElement {
 	const [ view, setView ] = useState< DataView >( {
 		type: 'table',
@@ -60,6 +92,7 @@ export function QueueTable( {
 			'pill',
 			'submitted_text',
 			'reviewer',
+			'owner',
 			'pending_updates',
 		],
 		layout: {},
@@ -149,12 +182,69 @@ export function QueueTable( {
 				),
 			},
 			{
+				id: 'owner',
+				label: t( 'colOwner' ),
+				enableSorting: false,
+				render: ( { item }: { item: QueueRow } ) => (
+					<>{ '' === item.owner ? t( 'ownerNone' ) : item.owner }</>
+				),
+			},
+			{
 				id: 'pending_updates',
 				label: t( 'colUpdates' ),
 				enableSorting: false,
 			},
 		],
 		[ onOpen ]
+	);
+
+	/*
+	 * Held here so an action can clear it. Left to DataViews, the rows stayed
+	 * ticked after the queue was re-read, and the next action quietly included
+	 * campaigns from the last one.
+	 */
+	const [ selection, setSelection ] = useState< string[] >( [] );
+
+	const actions: DataAction< QueueRow >[] = useMemo(
+		() => [
+			...MOVES.map(
+				( move ): DataAction< QueueRow > => ( {
+					id: move.id,
+					label: t( move.label ),
+					supportsBulk: true,
+					isEligible: ( item: QueueRow ) =>
+						move.from.includes( item.status ),
+					callback: ( items: QueueRow[] ) => {
+						setSelection( [] );
+						onBulk(
+							move.id,
+							items.map( ( item ) => item.id )
+						);
+					},
+				} )
+			),
+			{
+				id: 'assign_owner',
+				label: t( 'bulkAssignOwner' ),
+				modalHeader: t( 'bulkOwnerTitle' ),
+				supportsBulk: true,
+				RenderModal: ( { items, closeModal } ) => (
+					<OwnerChoice
+						owners={ owners }
+						closeModal={ closeModal }
+						onAssign={ ( owner ) => {
+							setSelection( [] );
+							onBulk(
+								'assign_owner',
+								items.map( ( item ) => item.id ),
+								owner
+							);
+						} }
+					/>
+				),
+			},
+		],
+		[ owners, onBulk ]
 	);
 
 	return (
@@ -184,7 +274,9 @@ export function QueueTable( {
 				totalPages: queue.pages,
 			} }
 			defaultLayouts={ { table: {} } }
-			actions={ [] }
+			actions={ actions }
+			selection={ selection }
+			onChangeSelection={ setSelection }
 			getItemId={ ( item ) => String( item.id ) }
 			/*
 			 * **Every tab and page change is a REST round trip**, because the

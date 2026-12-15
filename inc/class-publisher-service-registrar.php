@@ -15,9 +15,17 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
+use Aggressive\Ads\Repository\Package_Repository;
+use Aggressive\Ads\Repository\Renewal_Repository;
 use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Rate_Limiter;
+use Aggressive\Ads\Workflow\Campaign_Bulk_Actions;
+use Aggressive\Ads\Workflow\Campaign_Copier;
+use Aggressive\Ads\Workflow\Campaign_Editor;
 use Aggressive\Ads\Workflow\Campaign_Messages;
+use Aggressive\Ads\Workflow\Campaign_Owners;
+use Aggressive\Ads\Workflow\Campaign_Renewals;
+use Aggressive\Ads\Workflow\Campaign_State_Machine;
 
 /**
  * Registers the P20 publisher workflow services.
@@ -64,7 +72,72 @@ final class Publisher_Service_Registrar {
 				$c->get( Org_Repository::class ),
 				$c->get( User_Repository::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Notification_Delivery::class )
+				$c->get( Notification_Delivery::class ),
+				$c->get( Campaign_Owners::class )
+			)
+		);
+
+		$container->register(
+			Campaign_Owners::class,
+			static fn ( Service_Container $c ): Campaign_Owners => new Campaign_Owners(
+				$c->get( Campaign_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			Renewal_Repository::class,
+			static fn (): Renewal_Repository => new Renewal_Repository()
+		);
+
+		$container->register(
+			Campaign_Renewals::class,
+			static fn ( Service_Container $c ): Campaign_Renewals => new Campaign_Renewals(
+				$c->get( Renewal_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Campaign_Copier::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Campaign_Owners::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Renewal_View_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Renewal_View_Data => new \Aggressive\Ads\Portal\Renewal_View_Data(
+				$c->get( Campaign_Renewals::class ),
+				$c->get( Renewal_Repository::class ),
+				$c->get( Campaign_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Renewal_Actions::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Renewal_Actions => new \Aggressive\Ads\Portal\Renewal_Actions(
+				$c->get( Campaign_Renewals::class ),
+				$c->get( Rate_Limiter::class )
+			)
+		);
+
+		$container->register(
+			Campaign_Bulk_Actions::class,
+			static fn ( Service_Container $c ): Campaign_Bulk_Actions => new Campaign_Bulk_Actions(
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Campaign_Owners::class ),
+				$c->get( Campaign_Renewals::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Rate_Limiter::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Campaign_Bulk_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Campaign_Bulk_Controller => new \Aggressive\Ads\REST\Campaign_Bulk_Controller(
+				$c->get( Campaign_Bulk_Actions::class )
 			)
 		);
 	}

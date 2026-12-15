@@ -150,7 +150,10 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class ),
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
 				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
-				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Owners::class ),
+				$c->get( \Aggressive\Ads\Repository\User_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )
 			)
 		);
 

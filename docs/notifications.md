@@ -40,8 +40,9 @@ staff-review URL. They never contain internal messages, creative paths or tokens
 advertiser contact data, or another reviewer's address.
 
 A campaign message the advertiser can see is emailed by `Message_Mailer`: a
-staff message to the organization's members, an advertiser's message to staff
-who review campaigns, never to its author. An internal message is never emailed
+staff message to the organization's members, an advertiser's message to the
+campaign's account owner — or, with no owner who can still review campaigns,
+to every reviewer — never to its author. An internal message is never emailed
 to anyone; that is decided before any recipient is resolved. Each recipient is
 sent a message once (receipt `campaign_message:{id}:{user}`), and a failure is
 retried on the same bounded schedule (`aggr_retry_message_notifications`).
@@ -145,6 +146,12 @@ member, receipt-keyed on `ending_soon:{end_ts}:{user_id}` so the same end date
 never double-sends and a later schedule change can re-arm. Open-ended campaigns
 (`end_ts` of 0) are never candidates. Failures retry with the same bounded
 backoff as decision mail and never reverse status.
+
+Before mailing, the sweep offers each campaign a renewal (P20). When an offer
+stands, the email links to the campaign page's *Renew* panel
+(`#aggr-renewal-heading`) instead of the plain campaign link. A campaign that
+cannot be renewed (its package withdrawn, already renewed) is still told it is
+ending. The same sweep expires offers nobody answered.
 
 ## Private-file retention
 

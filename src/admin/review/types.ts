@@ -17,11 +17,15 @@ export type QueueRow = {
 	title: string;
 	org_name: string;
 	placements: string[];
+	status: string;
 	status_text: string;
 	pill: string;
 	submitted_at: number;
 	submitted_text: string;
 	reviewer: string;
+	/** The account owner who answers the advertiser; 0 and empty when none. */
+	owner_id: number;
+	owner: string;
 	pending_updates: number;
 };
 
@@ -187,6 +191,10 @@ export type Campaign = {
 	submitted_text: string;
 	revision: number;
 	reviewer: string;
+	owner_id: number;
+	owner: string;
+	/** The title of the campaign this one renews; empty when it is not a renewal. */
+	renewal_of: string;
 	review_notes: string;
 	advertiser_notes: string;
 	/** A third-party tracker clicks go through first; empty when there is none. */
@@ -224,6 +232,25 @@ export type Advertiser = {
 	name: string;
 };
 
+/** Someone on the staff who can own a campaign. */
+export type Owner = {
+	id: number;
+	name: string;
+};
+
+/** What a bulk action did to each campaign. */
+export type BulkResult = {
+	results: Array< {
+		id: number;
+		outcome: 'done' | 'refused' | 'failed';
+		code: string;
+		message: string;
+	} >;
+	done: number;
+	refused: number;
+	failed: number;
+};
+
 export type Bootstrap = {
 	filter: string;
 	paged: number;
@@ -234,6 +261,8 @@ export type Bootstrap = {
 	queue: Queue;
 	campaign: Campaign | null;
 	advertisers: Advertiser[];
+	/** Staff who can own a campaign. */
+	owners: Owner[];
 	/** Whether this user may create an advertiser (`aggr_manage_orgs`). */
 	canCreateAdvertiser: boolean;
 	/** `POST` here creates an advertiser. */

@@ -21,10 +21,11 @@ import { Activity } from './activity';
 import { Readiness } from './readiness';
 import { PaymentHold } from './payment';
 import { Messages } from './messages';
+import { OwnerPanel } from './owner';
 import { scheduleProgress } from './schedule';
 import { t } from '../shared/save';
 import { Named } from '../shared/initials';
-import type { Bootstrap, Campaign, ReviewAction } from './types';
+import type { Bootstrap, Campaign, Owner, ReviewAction } from './types';
 import { requestOf } from './types';
 
 /*
@@ -81,6 +82,8 @@ export function CampaignView( {
 	onPostMessage,
 	onRedactMessage,
 	restPath,
+	owners,
+	onOwner,
 	onChanges,
 	onDeclineRequest,
 	onReplacement,
@@ -99,6 +102,8 @@ export function CampaignView( {
 	onPostMessage: ( visibility: string, body: string ) => void;
 	onRedactMessage: ( id: number, reason: string ) => void;
 	restPath: string;
+	owners: Owner[];
+	onOwner: ( owner: number ) => void;
 	onChanges: ( decision: string, notes: string ) => void;
 	onDeclineRequest: ( notes: string ) => void;
 	onReplacement: ( id: number, decision: string, notes: string ) => void;
@@ -520,6 +525,15 @@ export function CampaignView( {
 								</p>
 							</section>
 						) : null }
+						<OwnerPanel
+							// Remounted when the stored owner changes, so it
+							// starts from what the server holds.
+							key={ campaign.owner_id }
+							current={ campaign.owner_id }
+							owners={ owners }
+							busy={ busy }
+							onSave={ onOwner }
+						/>
 						<ClickTracker value={ campaign.click_tracker } />
 						<AdvertiserNotes value={ campaign.advertiser_notes } />
 
@@ -594,6 +608,10 @@ function summaryFacts( campaign: Campaign ): Array< [ string, string ] > {
 				: campaign.submitted_text,
 		],
 	];
+
+	if ( '' !== campaign.renewal_of ) {
+		facts.push( [ t( 'renewalOf' ), campaign.renewal_of ] );
+	}
 
 	for ( const item of campaign.line_items ) {
 		if ( item.name !== campaign.title ) {

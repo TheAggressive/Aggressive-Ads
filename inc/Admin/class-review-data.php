@@ -26,10 +26,12 @@ use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\REST\Api;
+use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Campaign_Action_Requests;
 use Aggressive\Ads\Workflow\Campaign_Change_Manager;
+use Aggressive\Ads\Workflow\Campaign_Owners;
 
 /**
  * Assembles the staff review screens, so templates render and nothing else.
@@ -93,26 +95,29 @@ final class Review_Data {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository                        $campaigns  Campaign persistence.
-	 * @param Creative_Repository                        $creatives  Creative persistence.
-	 * @param Creative_Attachment_Repository             $attachments Media Library copy of the artwork.
-	 * @param Creative_Revision_Repository               $revisions Revision chain persistence.
-	 * @param Assigned_Creatives                         $assigned   What is assigned where.
-	 * @param Placement_Repository                       $placements Placement persistence.
-	 * @param Org_Repository                             $orgs       Organization lookups.
-	 * @param Audit_Trail                                $trail      The campaign's audit log, as the timeline reads it.
-	 * @param Campaign_Change_Manager                    $changes    Running-campaign change proposals.
-	 * @param Line_Item_Repository                       $line_items Campaign delivery strategies.
-	 * @param \Aggressive\Ads\Workflow\Creative_Approval $approvals  Creatives awaiting publication.
-	 * @param Pending_Work                               $pending    Waiting-work count, shared with the menu.
-	 * @param Campaign_Request_Repository                $requests   Advertiser requests and proposed changes.
-	 * @param Creative_Decision_Repository               $decisions  What a reviewer decided about each revision.
-	 * @param Approval_Readiness                         $readiness  What blocks approval, from the approval guard's own check.
-	 * @param \Aggressive\Ads\Workflow\Edit_Window       $window     Whether the campaign's status still allows edits.
-	 * @param \Aggressive\Ads\Workflow\Creative_Promoter $promoter   Whether a creative has artwork to publish.
-	 * @param Commercial_Eligibility                     $billing    Whether billing holds the campaign.
-	 * @param \Aggressive\Ads\Workflow\Invoices          $invoices   The campaign's invoice.
-	 * @param Campaign_Message_Repository                $messages The campaign's conversation.
+	 * @param Campaign_Repository                           $campaigns  Campaign persistence.
+	 * @param Creative_Repository                           $creatives  Creative persistence.
+	 * @param Creative_Attachment_Repository                $attachments Media Library copy of the artwork.
+	 * @param Creative_Revision_Repository                  $revisions Revision chain persistence.
+	 * @param Assigned_Creatives                            $assigned   What is assigned where.
+	 * @param Placement_Repository                          $placements Placement persistence.
+	 * @param Org_Repository                                $orgs       Organization lookups.
+	 * @param Audit_Trail                                   $trail      The campaign's audit log, as the timeline reads it.
+	 * @param Campaign_Change_Manager                       $changes    Running-campaign change proposals.
+	 * @param Line_Item_Repository                          $line_items Campaign delivery strategies.
+	 * @param \Aggressive\Ads\Workflow\Creative_Approval    $approvals  Creatives awaiting publication.
+	 * @param Pending_Work                                  $pending    Waiting-work count, shared with the menu.
+	 * @param Campaign_Request_Repository                   $requests   Advertiser requests and proposed changes.
+	 * @param Creative_Decision_Repository                  $decisions  What a reviewer decided about each revision.
+	 * @param Approval_Readiness                            $readiness  What blocks approval, from the approval guard's own check.
+	 * @param \Aggressive\Ads\Workflow\Edit_Window          $window     Whether the campaign's status still allows edits.
+	 * @param \Aggressive\Ads\Workflow\Creative_Promoter    $promoter   Whether a creative has artwork to publish.
+	 * @param Commercial_Eligibility                        $billing    Whether billing holds the campaign.
+	 * @param \Aggressive\Ads\Workflow\Invoices             $invoices   The campaign's invoice.
+	 * @param Campaign_Message_Repository                   $messages The campaign's conversation.
+	 * @param Campaign_Owners                               $owners   Account owners.
+	 * @param User_Repository                               $users    Staff who can own a campaign.
+	 * @param \Aggressive\Ads\Repository\Renewal_Repository $renewals Which campaign a renewal renews.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -134,7 +139,10 @@ final class Review_Data {
 		private readonly \Aggressive\Ads\Workflow\Creative_Promoter $promoter,
 		private readonly Commercial_Eligibility $billing,
 		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
-		private readonly Campaign_Message_Repository $messages
+		private readonly Campaign_Message_Repository $messages,
+		private readonly Campaign_Owners $owners,
+		private readonly User_Repository $users,
+		private readonly \Aggressive\Ads\Repository\Renewal_Repository $renewals
 	) {
 	}
 
@@ -250,6 +258,26 @@ final class Review_Data {
 	}
 
 	/**
+	 * Staff who can own a campaign, by name, for the owner choice.
+	 *
+	 * @return list<array{id: int, name: string}>
+	 */
+	public function owners(): array {
+		$rows = array();
+
+		foreach ( $this->users->with_capability( Capabilities::REVIEW_CAMPAIGNS ) as $user ) {
+			$rows[] = array(
+				'id'   => $user['id'],
+				'name' => '' !== trim( $user['name'] ) ? $user['name'] : $user['email'],
+			);
+		}
+
+		usort( $rows, static fn ( array $a, array $b ): int => strcasecmp( $a['name'], $b['name'] ) );
+
+		return $rows;
+	}
+
+	/**
 	 * Active advertisers, for creating a campaign on one's behalf.
 	 *
 	 * Only active organizations: an inactive one is refused by the editor, so
@@ -287,6 +315,9 @@ final class Review_Data {
 
 		$row = $this->row( $campaign_id );
 
+		// Detail only: each is its own read, and the queue shows neither.
+		$row['review_notes']     = $this->messages->latest_feedback( $campaign_id );
+		$row['renewal_of']       = $this->renewal_of( $campaign_id );
 		$row['creatives']        = $this->creative_rows( $campaign_id );
 		$row['creative_updates'] = $this->replacement_rows( $campaign_id );
 		$row['pending_edits']    = $this->changes->pending_summary( $campaign_id );
@@ -416,6 +447,7 @@ final class Review_Data {
 	private function row( int $campaign_id ): array {
 		$status      = $this->campaigns->status( $campaign_id );
 		$reviewer_id = $this->campaigns->reviewed_by( $campaign_id );
+		$owner_id    = $this->owners->effective_owner( $campaign_id );
 		$names       = array();
 
 		foreach ( $this->campaigns->placement_ids( $campaign_id ) as $placement_id ) {
@@ -474,12 +506,27 @@ final class Review_Data {
 			'modified_at'      => $this->campaigns->modified_ts( $campaign_id ),
 			'reviewer_id'      => $reviewer_id,
 			'reviewer'         => Review_Format::user( $reviewer_id ),
+			'owner_id'         => $owner_id,
+			'owner'            => Review_Format::user( $owner_id ),
 			'revision'         => $this->campaigns->revision( $campaign_id ),
-			'review_notes'     => $this->messages->latest_feedback( $campaign_id ),
 			'start_ts'         => $this->campaigns->start_ts( $campaign_id ),
 			'end_ts'           => $this->campaigns->end_ts( $campaign_id ),
 			'pending_updates'  => $this->campaigns->pending_update_count( $campaign_id ),
 		);
+	}
+
+	/**
+	 * The title of the campaign this one renews, or empty.
+	 *
+	 * @param int $campaign_id Campaign id.
+	 * @return string
+	 */
+	private function renewal_of( int $campaign_id ): string {
+		$renewal = $this->renewals->for_renewal_campaign( $campaign_id );
+
+		return null === $renewal || ! $this->campaigns->exists( $renewal['source_campaign_id'] )
+			? ''
+			: $this->campaigns->title( $renewal['source_campaign_id'] );
 	}
 
 	/**

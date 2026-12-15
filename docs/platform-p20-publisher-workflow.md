@@ -11,7 +11,9 @@
   for uniqueness and claim evidence.
 
 This is the phase contract. Built so far: the campaign message log (schema
-47), replacing the two notes fields. It extends the
+47), replacing the two notes fields; the account owner and the review queue's
+safe bulk actions; renewal offers and one-click acceptance (schema 48), with
+the unchanged-renewal auto-approval still to come. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -95,9 +97,21 @@ Out of scope:
 
 The staff user responsible for the campaign's commercial life. Distinct from
 the reviewer a review claim records (`reviewed_by`), which stays as it is.
-Set by staff with `aggr_review_campaigns`; must name a user who has
-`aggr_access_staff`. Written through a revision-guarded workflow and audited
-(`campaign.owner_changed`). A renewal or make-good inherits it.
+Set by staff with `aggr_review_campaigns` and the right to edit the campaign;
+written by `Workflow\Campaign_Owners` and audited (`campaign.owner_changed`,
+with the owner it replaced). A renewal or make-good inherits it. An
+advertiser's messages are emailed to the owner; with no owner, to every
+reviewer.
+
+*Refined when built (2026-12-14):*
+
+- The owner must hold `aggr_review_campaigns`, not merely `aggr_access_staff`:
+  the owner is who answers the advertiser's messages, so they must be able to
+  read and reply to them. An owner who later loses it owns nothing — the
+  review screen shows no owner and messages fall back to every reviewer.
+- Assignment changes nothing the advertiser submitted, so it neither takes
+  nor bumps the campaign's revision. Two people assigning at once is resolved
+  by the later write, and the audit shows both changes.
 
 ### Message — `aggr_campaign_messages`
 
@@ -135,6 +149,40 @@ advertiser sees the reason where they see every other message.
 The renewal campaign is a normal campaign made by `Campaign_Copier`, starting
 when the source ends (or at acceptance if the source has already ended) and
 lasting the package's duration.
+
+*Refined when built (2026-12-14), `Workflow\Campaign_Renewals`:*
+
+- **Who offers.** The hourly ending-soon sweep offers every live or paused
+  campaign ending within seven days, before it sends the ending email, which
+  then links to the offer. Staff offer through the bulk route
+  (`offer_renewal`); there is no separate per-campaign route.
+- **Lifetime.** An offer is shown until 14 days after the source ends, then
+  the sweep marks it `expired`. A finished campaign can still be renewed from
+  its own page for as long as its package is offered: the row is made at
+  acceptance if there was no offer. A declined or expired offer is not shown
+  again on a campaign that is still running.
+- **Dates.** The renewal starts at the midnight after the source's last day
+  (whatever time its end was stored at, so the two never share a day), or
+  today if that has passed. It lasts the package's duration; for a package
+  whose length the advertiser chooses, the source's own length.
+- **Price.** The price the page showed is posted with the click and compared
+  with the package's current price; a difference is refused (409) and the page
+  shows the new price. The accepted price is recorded on the row.
+- **One renewal, even under two clicks.** Acceptance is claimed with a
+  conditional update, then the campaign is made and recorded. A claim whose
+  request died is free again after 10 minutes. If any step fails, the copy is
+  discarded and the row is `failed` with its error code, retryable.
+- **Deletion.** Deleting the source deletes its row. Deleting the renewal
+  campaign makes the source renewable again (`failed`,
+  `aggr_renewal_deleted`).
+- **Review.** The renewal is submitted like any campaign; the review screen
+  shows *Renewal of* with the source's title. Approving an unchanged renewal
+  without review is the next slice.
+- **Owner.** The renewal inherits the source's account owner, audited as
+  `campaign.owner_changed` with `carried_from`.
+- **The plain copy stays.** The portal's *Duplicate campaign* and the campaign
+  list's *Run again* still copy into a new draft with no dates; the
+  More-actions label no longer says *Renew* for a finished campaign.
 
 ### Shortfall — `aggr_delivery_shortfalls`
 
@@ -182,41 +230,49 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 
 ## Migration and compatibility contract
 
-- Schema 47 (built) adds `aggr_campaign_messages`, on install, repair and
-  every site of a network; uninstall and site deletion drop it. The renewal
-  and shortfall tables arrive with their slices, each in its own step.
-- Step 47 carries each campaign's `_aggr_internal_notes` into one `internal`
-  message and `_aggr_review_notes` into one `advertiser` feedback message,
-  authored `system`, dated at migration. Each message's `origin`
-  (`notes:internal:{id}`, `notes:review:{id}`) makes the copy idempotent, and
-  each meta row is deleted only once its message is confirmed stored; a note
-  that cannot be stored fails the step, keeps its meta, and is retried.
+- Schema 47 (built) adds `aggr_campaign_messages` and schema 48 (built)
+  `aggr_renewals`, on install, repair and every site of a network; uninstall
+  and site deletion drop them. The shortfall table arrives with its slice.
+- The old `_aggr_internal_notes` and `_aggr_review_notes` fields are not
+  carried into the log. The only site that held them ran a one-time move
+  during development, and every other install starts from the 2.0.0 baseline,
+  which never had them (decision 2026-12-14). The `origin` column stays as the
+  idempotency key for anything the plugin writes on someone's behalf.
 - `Campaign_Copier` keeps its current renew/duplicate behaviour for staff;
   the advertiser's *Renew* uses the renewal workflow instead.
 - Rollback before release is a revert. After release, the new tables are
-  additive and older code ignores them; the notes carried into messages are
-  not restored to meta.
+  additive and older code ignores them.
 
 ## Workflows and API
 
 | Workflow | Who | Route |
 |---|---|---|
-| Assign account owner (one or many) | `aggr_review_campaigns` | `POST /campaigns/owner` |
+| Assign account owner (one or many) | `aggr_review_campaigns` | `POST /review/campaigns/bulk` with `assign_owner` (built) |
 | Post a message | staff: either visibility; advertiser: `advertiser` only | staff: `POST /review/campaigns/{id}/messages`; advertiser: the portal form (built) |
 | Read older messages | `aggr_review_campaigns` | `GET /review/campaigns/{id}/messages?before=` (built) |
 | Redact a message | `aggr_review_campaigns` | `POST /review/campaigns/{id}/messages/{mid}/redact` (built) |
-| Offer a renewal (also sent by the ending sweep) | system; staff with `aggr_review_campaigns` | `POST /campaigns/{id}/renewal` |
-| Accept or decline a renewal | advertiser of the org | portal form |
+| Offer a renewal (also sent by the ending sweep) | system; staff with `aggr_review_campaigns` | `POST /review/campaigns/bulk` with `offer_renewal` (built) |
+| Accept or decline a renewal | advertiser of the org | portal form (built) |
 | List at-risk and under-delivered | `aggr_review_campaigns` | `GET /delivery/shortfalls` |
 | Resolve with a make-good flight | `aggr_publish` | `POST /delivery/shortfalls/{id}/make-good` |
 | Resolve with a credit | `aggr_manage_billing` | `POST /delivery/shortfalls/{id}/credit` |
 | Waive, with a reason | `aggr_publish` | `POST /delivery/shortfalls/{id}/waive` |
-| Bulk action | as each item's action | `POST /campaigns/bulk` |
+| Bulk action | as each item's action | `POST /review/campaigns/bulk` (built) |
 
 The safe bulk set: assign owner, claim or release review, pause, resume, send
-a renewal offer. A bulk request carries at most 50 campaigns and returns a
-result per campaign (`done`, `refused` with its reason, or `failed`); nothing
-is rolled back because another item failed.
+a renewal offer. A bulk request carries at most 50
+campaigns and returns a result per campaign (`done`, `refused` with its
+reason, or `failed`); nothing is rolled back because another item failed.
+
+*Built (2026-12-14):* `Workflow\Campaign_Bulk_Actions`. Each campaign goes
+through its own workflow — the state machine for claim, release, pause and
+resume, `Campaign_Owners` for the owner — and a campaign whose status the
+action does not apply to is refused (`409 aggr_bulk_not_applicable`) before
+the workflow is asked, so a bulk *release* can never resubmit a campaign
+waiting on the advertiser. One request counts once against a limit of 20 an
+hour per person. A campaign whose workflow throws is reported `failed`
+without the error's text and audited `campaign.bulk_failed`. Assigning one
+campaign's owner is this route with one campaign: there is no second path.
 
 **Detection.** A new hourly sweep, `aggr_detect_shortfalls`, marks a running line item `at_risk`
 when `Report_Goal` says `behind` after half its flight; a recovered one is
@@ -273,8 +329,10 @@ reconciliation apply unchanged.
 - Site Health: shortfalls left `underdelivered` for more than 14 days, and
   renewals in `failed`.
 - Audit entries: `campaign.owner_changed`, `message.redacted`,
-  `renewal.offered|accepted|declined|expired|failed|auto_approved`,
+  `renewal.offered|accepted|declined|failed|auto_approved`,
   `shortfall.recorded|made_good|credited|waived`.
+  Expiry is one bounded update by the sweep and is recorded in the row's
+  state, not audited per offer (refined 2026-12-14).
 - The runbook gains: retrying a failed renewal, resolving a shortfall, and
   what the ended notice reports.
 

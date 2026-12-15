@@ -29,7 +29,7 @@ import {
 } from '@wordpress/components';
 import { QueueTable } from './queue-table';
 import { t } from '../shared/save';
-import type { Advertiser, Queue, Tab } from './types';
+import type { Advertiser, Owner, Queue, Tab } from './types';
 
 /** "New advertiser" in the select: not an organization id. */
 const NEW = -1;
@@ -293,6 +293,8 @@ export function QueueView( {
 	organizationsPath,
 	busy,
 	onCreate,
+	owners,
+	onBulk,
 }: {
 	tabs: Tab[];
 	queue: Queue;
@@ -307,6 +309,8 @@ export function QueueView( {
 	organizationsPath: string;
 	busy: boolean;
 	onCreate: ( orgId: number, title: string ) => void;
+	owners: Owner[];
+	onBulk: ( action: string, ids: number[], owner?: number ) => void;
 } ): ReactElement {
 	const [ creating, setCreating ] = useState( false );
 
@@ -402,6 +406,8 @@ export function QueueView( {
 						onPage={ onPage }
 						onSearch={ onSearch }
 						onOpen={ onOpen }
+						owners={ owners }
+						onBulk={ onBulk }
 					/>
 				) }
 			</section>

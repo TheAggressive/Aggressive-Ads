@@ -42,11 +42,13 @@ final class Migration_Map {
 				delete_option( 'aggr_report_buckets_backfill_next' );
 				delete_option( 'aggr_report_buckets_backfill_until' );
 			},
-			// The campaign message log; the two notes fields it replaces are carried into it.
+			// The campaign message log.
 			47 => static function () use ( $c ): void {
-				$messages = $c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class );
-				$messages->install_table();
-				( new Campaign_Notes_Carrier( $messages, $c->get( \Aggressive\Ads\Repository\Campaign_Repository::class ) ) )->run();
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )->install_table();
+			},
+			// Renewal offers, one per flight.
+			48 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )->install_table();
 			},
 		);
 	}

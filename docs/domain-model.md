@@ -82,6 +82,7 @@ All meta is `_aggr_`-prefixed and leading-underscore. The underscore is load-bea
 | `_aggr_first_live_at` | int | UTC Unix seconds the campaign first went live; never rewritten. Stamped by the clock's edges into live (`EFFECT_STAMP_FIRST_LIVE`); billing reads it to tell a campaign that ran from one that never did. Migration 40 backfilled it from the audit log, and with the upgrade time for a campaign live then |
 | `_aggr_reviewed_by` | int | `0` = unclaimed |
 | `_aggr_reviewed_at` | int | |
+| `_aggr_account_owner` | int | The staff user responsible for the campaign, who receives the advertiser's messages; absent when none. Distinct from the review claim. Written only by `Workflow\Campaign_Owners` ([P20](platform-p20-publisher-workflow.md#account-owner--campaign-meta-_aggr_account_owner)) |
 | `_aggr_notification_receipt` | string, repeated | Internal notification type/revision/recipient receipt for idempotent delivery |
 | `_aggr_advertiser_notes` | string | What the advertiser told the reviewer with the submission; part of the campaign and its revision, not a message. Review feedback and staff-only notes are rows in `aggr_campaign_messages` (schema 47, [P20](platform-p20-publisher-workflow.md#message--aggr_campaign_messages)) |
 | `_aggr_default_click_url` | string | The link new ads start from. Empty or a valid click URL; every creative still stores and validates its own `_aggr_click_url`, and delivery never reads this one |

@@ -640,7 +640,8 @@ final class Service_Registrar {
 				$c->get( Campaign_Repository::class ),
 				$c->get( Org_Repository::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Notification_Delivery::class )
+				$c->get( Notification_Delivery::class ),
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )
 			)
 		);
 
@@ -660,7 +661,8 @@ final class Service_Registrar {
 			Ending_Soon_Notifier::class,
 			static fn ( Service_Container $c ): Ending_Soon_Notifier => new Ending_Soon_Notifier(
 				$c->get( Campaign_Lifecycle_Repository::class ),
-				$c->get( Ending_Soon_Mailer::class )
+				$c->get( Ending_Soon_Mailer::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Renewals::class )
 			)
 		);
 

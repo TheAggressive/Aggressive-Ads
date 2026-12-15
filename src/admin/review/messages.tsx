@@ -20,7 +20,7 @@ import {
 	SelectControl,
 	TextareaControl,
 } from '@wordpress/components';
-import { t } from '../shared/save';
+import { errorMessage, t } from '../shared/save';
 import type { Message, MessageThread } from './types';
 
 /** The longest message the server stores. */
@@ -29,6 +29,12 @@ const MAX_BODY = 2000;
 /** The longest removal reason the server stores. */
 const MAX_REASON = 500;
 
+/**
+ * Who can see a message: staff only, or shared (and whether it is feedback).
+ *
+ * @param props         Component props.
+ * @param props.message The message.
+ */
 function Badge( { message }: { message: Message } ): ReactElement {
 	if ( 'internal' === message.visibility ) {
 		return (
@@ -185,6 +191,7 @@ export function Messages( {
 	const [ older, setOlder ] = useState< Message[] >( [] );
 	const [ hasOlder, setHasOlder ] = useState< boolean | null >( null );
 	const [ loading, setLoading ] = useState( false );
+	const [ failure, setFailure ] = useState( '' );
 	const [ redacting, setRedacting ] = useState< number | null >( null );
 
 	/*
@@ -203,6 +210,7 @@ export function Messages( {
 		}
 
 		setLoading( true );
+		setFailure( '' );
 
 		try {
 			const page = await apiFetch< MessageThread >( {
@@ -214,6 +222,8 @@ export function Messages( {
 
 			setOlder( [ ...page.items, ...older ] );
 			setHasOlder( page.has_older );
+		} catch ( reason ) {
+			setFailure( errorMessage( reason ) );
 		} finally {
 			setLoading( false );
 		}
@@ -233,6 +243,11 @@ export function Messages( {
 					{ t( 'messagesOlder' ) }
 				</Button>
 			) : null }
+			{ '' === failure ? null : (
+				<p className="aggr-form__error" role="alert">
+					{ failure }
+				</p>
+			) }
 			{ 0 === items.length ? (
 				<p className="aggr-quiet">{ t( 'messagesNone' ) }</p>
 			) : (
