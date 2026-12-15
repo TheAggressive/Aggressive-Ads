@@ -266,8 +266,7 @@ final class Publisher_Service_Registrar {
 		$container->register(
 			\Aggressive\Ads\REST\Proposals_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Proposals_Controller => new \Aggressive\Ads\REST\Proposals_Controller(
-				$c->get( \Aggressive\Ads\Workflow\Proposals::class ),
-				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )
+				$c->get( \Aggressive\Ads\Workflow\Proposals::class )
 			)
 		);
 

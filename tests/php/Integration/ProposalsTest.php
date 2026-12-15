@@ -375,12 +375,82 @@ final class ProposalsTest extends WP_UnitTestCase {
 		$this->assertIsArray( $view );
 		$this->assertSame( Proposal_Rules::EXPIRED, $view['proposal']['state'] );
 		$this->assertSame( 1, $this->audits( 'proposal.expired', $id ) );
+		$this->assertSame( $this->org_id, $this->audit_org( 'proposal.expired', $id ), 'The expiry is filed under its organization.' );
 
 		// An expired offer can be re-sent as a new version.
 		$revised = $this->save( $id, array( $this->line( 50000 ) ), '', $saved['terms_hash'], 1 );
 		$this->assertIsArray( $revised );
 		$this->assertSame( 2, $revised['version'] );
 		$this->assertTrue( $this->proposals->send( $id, 2, $revised['terms_hash'], 14 ) );
+	}
+
+	public function test_an_interrupted_send_is_finished_by_sending_again(): void {
+		wp_set_current_user( $this->reviewer );
+
+		$id    = $this->create();
+		$saved = $this->save( $id, array( $this->line( 50000 ) ) );
+		$this->assertIsArray( $saved );
+		$version = $this->rows->version( $id, 1 );
+		$this->assertIsArray( $version );
+
+		// The earlier attempt froze the version and stopped there.
+		$this->assertTrue( $this->rows->mark_sent( $version['id'], $saved['terms_hash'], $this->reviewer, time(), time() + 7 * DAY_IN_SECONDS ) );
+		$this->assertSame( Proposal_Rules::DRAFT, $this->rows->find( $id )['state'] ?? '' );
+		$this->assertSame( 0, $this->line_rows( $id, 1 ) );
+
+		$this->assertTrue( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) );
+		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] ?? '' );
+		$this->assertSame( 1, $this->line_rows( $id, 1 ), 'Finishing writes the line rows.' );
+		$this->assertSame( 1, $this->audits( 'proposal.sent', $id ) );
+		$this->assertSame( 'aggr_proposal_not_draft', $this->code( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) ), 'Sent once.' );
+
+		// A send whose line rows could not be written stays a draft and is
+		// finished by trying again.
+		$id    = $this->create();
+		$saved = $this->save( $id, array( $this->line( 50000 ) ) );
+		$this->assertIsArray( $saved );
+		$fail = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, 'aggr_proposal_lines' ) ? 'SELECT broken FROM nowhere_at_all' : $query;
+		add_filter( 'query', $fail );
+		$this->assertSame( 'aggr_proposal_not_sent', $this->code( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) ) );
+		remove_filter( 'query', $fail );
+		$this->assertSame( Proposal_Rules::DRAFT, $this->rows->find( $id )['state'] ?? '' );
+		$this->assertSame( 0, $this->audits( 'proposal.sent', $id ) );
+		$this->assertTrue( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) );
+		$this->assertSame( 1, $this->line_rows( $id, 1 ) );
+
+		// One that stopped so long ago that its offer lapsed is revised instead.
+		$id    = $this->create();
+		$saved = $this->save( $id, array( $this->line( 50000 ) ) );
+		$this->assertIsArray( $saved );
+		$version = $this->rows->version( $id, 1 );
+		$this->assertIsArray( $version );
+		$this->assertTrue( $this->rows->mark_sent( $version['id'], $saved['terms_hash'], $this->reviewer, time() - 2 * DAY_IN_SECONDS, time() - DAY_IN_SECONDS ) );
+		$this->assertSame( 'aggr_proposal_not_draft', $this->code( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) ) );
+		$this->assertSame( 0, $this->line_rows( $id, 1 ) );
+	}
+
+	public function test_the_staff_list_is_staff_only_and_filtered_by_state(): void {
+		wp_set_current_user( $this->reviewer );
+
+		$draft = $this->create();
+		$sent  = $this->create();
+		$saved = $this->save( $sent, array( $this->line( 50000 ) ) );
+		$this->assertIsArray( $saved );
+		$this->assertTrue( $this->proposals->send( $sent, 1, $saved['terms_hash'], 14 ) );
+
+		$page = $this->proposals->page( Proposal_Rules::SENT, 1, 25 );
+		$this->assertIsArray( $page );
+		$this->assertSame( array( $sent ), array_column( $page['rows'], 'id' ) );
+		$this->assertSame( 1, $page['total'] );
+
+		$all = $this->proposals->page( '', 1, 25 );
+		$this->assertIsArray( $all );
+		$this->assertEqualsCanonicalizing( array( $draft, $sent ), array_column( $all['rows'], 'id' ) );
+
+		$this->assertSame( 'aggr_proposal_state_invalid', $this->code( $this->proposals->page( 'bogus', 1, 25 ) ) );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertSame( 'aggr_forbidden', $this->code( $this->proposals->page( '', 1, 25 ) ) );
 	}
 
 	public function test_rest_dates_are_read_in_the_site_timezone(): void {
@@ -596,6 +666,14 @@ final class ProposalsTest extends WP_UnitTestCase {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test assertion.
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}aggr_audit_log WHERE event = %s AND object_type = 'proposal' AND object_id = %d", $event, $id ) );
+	}
+
+	/** The organization an audit event was filed under. */
+	private function audit_org( string $event, int $id ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test assertion.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT org_id FROM {$wpdb->prefix}aggr_audit_log WHERE event = %s AND object_type = 'proposal' AND object_id = %d", $event, $id ) );
 	}
 
 	/**

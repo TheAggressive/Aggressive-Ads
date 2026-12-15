@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T21:36:15+00:00\n"
+"POT-Creation-Date: 2026-12-15T23:27:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -1335,7 +1335,7 @@ msgstr ""
 
 #: inc/Admin/class-package-screen.php:176
 #: templates/portal/partials/campaign-renewal.php:67
-#: templates/portal/screens/proposal.php:86
+#: templates/portal/screens/proposal.php:96
 msgid "Price"
 msgstr ""
 
@@ -1830,8 +1830,8 @@ msgstr ""
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-proposal-responses.php:77
-#: inc/Workflow/class-proposal-responses.php:156
-#: inc/Workflow/class-proposal-responses.php:234
+#: inc/Workflow/class-proposal-responses.php:164
+#: inc/Workflow/class-proposal-responses.php:242
 msgid "You do not have permission to do that."
 msgstr ""
 
@@ -2393,7 +2393,7 @@ msgid "Pricing"
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:334
-#: templates/portal/screens/proposal.php:85
+#: templates/portal/screens/proposal.php:95
 msgid "Goal"
 msgstr ""
 
@@ -4311,7 +4311,7 @@ msgstr[1] ""
 #: templates/portal/partials/campaign-review-step.php:108
 #: templates/portal/partials/campaign-status.php:247
 #: templates/portal/screens/inventory.php:48
-#: templates/portal/screens/proposal.php:83
+#: templates/portal/screens/proposal.php:93
 msgid "Package"
 msgstr ""
 
@@ -6402,7 +6402,7 @@ msgid "If a portal account uses that address, a one-time password link has been 
 msgstr ""
 
 #: inc/Portal/class-proposal-actions.php:92
-#: inc/Workflow/class-proposal-responses.php:252
+#: inc/Workflow/class-proposal-responses.php:260
 msgid "This offer has expired. Ask the publisher to send it again."
 msgstr ""
 
@@ -6415,7 +6415,7 @@ msgid "This offer changed since you opened it. Check it again below."
 msgstr ""
 
 #: inc/Portal/class-proposal-actions.php:95
-#: inc/Workflow/class-proposal-responses.php:137
+#: inc/Workflow/class-proposal-responses.php:145
 msgid "Say what you would like changed."
 msgstr ""
 
@@ -7396,7 +7396,7 @@ msgid "That campaign step is not valid."
 msgstr ""
 
 #: inc/Workflow/class-campaign-editor.php:691
-#: inc/Workflow/class-proposals.php:408
+#: inc/Workflow/class-proposals.php:462
 msgid "That package is not available."
 msgstr ""
 
@@ -8230,32 +8230,33 @@ msgstr ""
 msgid "Resume ad rotation"
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:163
+#: inc/Workflow/class-proposal-responses.php:171
 msgid "Your account is not linked to an advertising organization yet."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:190
+#: inc/Workflow/class-proposal-responses.php:198
 msgid "Your request could not be sent. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:248
+#: inc/Workflow/class-proposal-responses.php:256
 msgid "This offer is no longer open. Reload the page to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:427
+#: inc/Workflow/class-proposal-responses.php:436
 msgid "This offer changed since you opened it. Reload the page and check it again."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:432
-#: inc/Workflow/class-proposals.php:559
+#: inc/Workflow/class-proposal-responses.php:441
+#: inc/Workflow/class-proposals.php:613
 msgid "Proposal not found."
 msgstr ""
 
 #: inc/Workflow/class-proposals.php:79
-#: inc/Workflow/class-proposals.php:111
-#: inc/Workflow/class-proposals.php:143
-#: inc/Workflow/class-proposals.php:266
-#: inc/Workflow/class-proposals.php:346
+#: inc/Workflow/class-proposals.php:113
+#: inc/Workflow/class-proposals.php:131
+#: inc/Workflow/class-proposals.php:163
+#: inc/Workflow/class-proposals.php:287
+#: inc/Workflow/class-proposals.php:367
 msgid "You are not allowed to manage proposals."
 msgstr ""
 
@@ -8271,73 +8272,82 @@ msgstr ""
 msgid "The proposal could not be saved. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:155
+#: inc/Workflow/class-proposals.php:117
+msgid "Unknown proposal state."
+msgstr ""
+
+#: inc/Workflow/class-proposals.php:175
 msgid "This proposal can no longer be changed. Start a new one instead."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:212
+#: inc/Workflow/class-proposals.php:233
 msgid "Only someone who manages billing can approve a discount."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:218
+#: inc/Workflow/class-proposals.php:239
 msgid "Say why this discount is approved."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:234
+#: inc/Workflow/class-proposals.php:255
 msgid "Nothing in this proposal is priced below list, so there is nothing to approve."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:270
+#: inc/Workflow/class-proposals.php:291
 msgid "Choose an expiry between 1 and 90 days."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:282
+#: inc/Workflow/class-proposals.php:303
+#: inc/Workflow/class-proposals.php:317
 msgid "Only a draft can be sent. Revise the proposal to send new terms."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:290
-msgid "Add at least one line before sending."
+#: inc/Workflow/class-proposals.php:328
+msgid "The proposal could not be sent. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:301
-msgid "A price below list needs approval from someone who manages billing before it can be sent."
-msgstr ""
-
-#: inc/Workflow/class-proposals.php:313
+#: inc/Workflow/class-proposals.php:334
 msgid "This proposal was closed while it was being sent."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:356
+#: inc/Workflow/class-proposals.php:377
 msgid "This proposal is already closed."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:393
+#: inc/Workflow/class-proposals.php:417
+msgid "Add at least one line before sending."
+msgstr ""
+
+#: inc/Workflow/class-proposals.php:428
+msgid "A price below list needs approval from someone who manages billing before it can be sent."
+msgstr ""
+
+#: inc/Workflow/class-proposals.php:447
 msgid "A proposal can have at most 20 lines."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:412
+#: inc/Workflow/class-proposals.php:466
 msgid "Every line must be priced in the same currency."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:430
+#: inc/Workflow/class-proposals.php:484
 msgid "Enter a price of zero or more."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:434
+#: inc/Workflow/class-proposals.php:488
 msgid "A goal is a number of impressions or clicks above zero, or none."
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:442
+#: inc/Workflow/class-proposals.php:496
 msgid "The package's price has changed since this line was saved. Save the proposal again to use the current price."
 msgstr ""
 
 #. translators: 1: line number, 2: what is wrong with it.
-#: inc/Workflow/class-proposals.php:544
+#: inc/Workflow/class-proposals.php:598
 #, php-format
 msgid "Line %1$d: %2$s"
 msgstr ""
 
-#: inc/Workflow/class-proposals.php:554
+#: inc/Workflow/class-proposals.php:608
 msgid "This proposal changed since you opened it. Reload it and try again."
 msgstr ""
 
@@ -9130,7 +9140,7 @@ msgstr ""
 
 #: templates/portal/partials/campaign-order-summary.php:215
 #: templates/portal/partials/campaign-status.php:323
-#: templates/portal/screens/proposal.php:101
+#: templates/portal/screens/proposal.php:111
 #: templates/portal/screens/proposals.php:60
 msgid "Total"
 msgstr ""
@@ -9303,13 +9313,13 @@ msgid "Run this campaign again with the same package, ads and links. It goes to 
 msgstr ""
 
 #: templates/portal/partials/campaign-renewal.php:52
-#: templates/portal/screens/proposal.php:84
+#: templates/portal/screens/proposal.php:94
 msgid "Runs"
 msgstr ""
 
 #. translators: %s: date the offer closes.
 #: templates/portal/partials/campaign-renewal.php:77
-#: templates/portal/screens/proposal.php:112
+#: templates/portal/screens/proposal.php:122
 #, php-format
 msgid "This offer is open until %s."
 msgstr ""
@@ -10078,7 +10088,7 @@ msgstr ""
 
 #: templates/portal/partials/rail.php:39
 #: templates/portal/proposals.php:15
-#: templates/portal/screens/proposal.php:47
+#: templates/portal/screens/proposal.php:57
 #: templates/portal/screens/proposals.php:26
 #: templates/portal/screens/proposals.php:39
 #: templates/portal/screens/proposals.php:53
@@ -10218,7 +10228,7 @@ msgstr ""
 
 #. translators: %d: proposal number.
 #: templates/portal/proposals-detail.php:38
-#: templates/portal/screens/proposal.php:51
+#: templates/portal/screens/proposal.php:61
 #: templates/portal/screens/proposals.php:72
 #, php-format
 msgid "Proposal #%d"
@@ -11114,74 +11124,74 @@ msgstr ""
 msgid "Back to proposals"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:27
+#: templates/portal/screens/proposal.php:29
 msgid "Decline"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:27
+#: templates/portal/screens/proposal.php:30
 msgid "Why are you declining? (optional)"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:28
+#: templates/portal/screens/proposal.php:35
 msgid "Ask for changes"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:28
+#: templates/portal/screens/proposal.php:36
 msgid "What would you like changed?"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:36
-msgid "Accepted. The publisher has been told and will set up your campaigns on these terms."
+#: templates/portal/screens/proposal.php:46
+msgid "Accepted. The publisher has been told. Each line becomes a campaign on these terms for you to add your ads."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:37
+#: templates/portal/screens/proposal.php:47
 msgid "Declined. The publisher has been told."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:38
+#: templates/portal/screens/proposal.php:48
 msgid "Sent. The publisher will revise the offer and send it to you again."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:39
+#: templates/portal/screens/proposal.php:49
 msgid "Request sent. The publisher will price it and send you a proposal."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:60
+#: templates/portal/screens/proposal.php:70
 msgid "What you asked for"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:66
+#: templates/portal/screens/proposal.php:76
 msgid "The publisher is preparing a quote. You will get an email when it is ready."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:73
+#: templates/portal/screens/proposal.php:83
 msgid "The offer"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:79
+#: templates/portal/screens/proposal.php:89
 msgid "Lines of the offer"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:94
+#: templates/portal/screens/proposal.php:104
 msgid "As the package"
 msgstr ""
 
 #. translators: %s: date of the answer.
-#: templates/portal/screens/proposal.php:121
+#: templates/portal/screens/proposal.php:131
 #, php-format
 msgid "Your message on %s:"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:130
+#: templates/portal/screens/proposal.php:140
 msgid "Your answer"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:131
+#: templates/portal/screens/proposal.php:141
 msgid "Accepting agrees these prices and dates. You then add your ads, and each campaign goes to review as usual."
 msgstr ""
 
 #. translators: %s: proposal total.
-#: templates/portal/screens/proposal.php:142
+#: templates/portal/screens/proposal.php:152
 #, php-format
 msgid "Accept for %s"
 msgstr ""

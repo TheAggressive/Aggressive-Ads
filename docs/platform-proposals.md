@@ -73,7 +73,6 @@ One row per deal, owned by one organization.
 | `state` | `requested`, `draft`, `sent`, `changes_requested`, `accepted`, `declined`, `expired`, `withdrawn`. |
 | `current_version` | The version staff are editing or the one last sent. |
 | `sent_version` | The version members see: set when a version is sent, so a draft staff are revising is never shown. 0 until the first send. |
-| `amends_id` | A correction to an accepted proposal is a new proposal pointing at it. |
 | `requested_by`, `request_note` | The member who asked for a quote and what they asked for; 0 and empty when staff started the proposal. |
 | `created_at_ts`, `updated_at_ts` | |
 
@@ -149,7 +148,9 @@ showed; `Workflow\Proposal_Responses` checks them and the repository records
 the answer behind one conditional state change. *Ask for a quote* on Inventory posts
 the checked package and dates and an optional message; the request starts at
 list price for the caller's own organization, with no owner, and is charged to
-the same 20-per-hour budget as preparing a campaign request.
+the same 20-per-hour budget as preparing a campaign request. The first staff
+member to save it turns it into a draft and becomes its owner, so the answer
+to the offer they send comes back to them.
 
 Emails (`Notification\Proposal_Mailer`) carry a link, never the terms: a sent
 offer goes to the organization's members who can submit campaigns; an answer
@@ -191,8 +192,9 @@ A duplicate or renewal of a proposal campaign is a new sale and is priced at
 the package's current list price, never at the agreed price, so a discount
 cannot be copied into another campaign.
 
-A correction to accepted terms is a new proposal with `amends_id` set; the
-accepted version and the campaigns it created are not rewritten.
+Accepted terms are never rewritten. A correction is a new proposal; linking it
+to the one it corrects is left until a slice needs it, so no column is stored
+for it now.
 
 ## Insertion order
 

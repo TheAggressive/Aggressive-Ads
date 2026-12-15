@@ -101,6 +101,26 @@ final class Proposals implements Service {
 	}
 
 	/**
+	 * A page of proposals for the staff list, newest activity first.
+	 *
+	 * @param string $state    One of Proposal_Rules::STATES, or '' for all.
+	 * @param int    $page     Page, from 1.
+	 * @param int    $per_page Rows per page.
+	 * @return array{rows: list<Proposal>, total: int}|WP_Error
+	 */
+	public function page( string $state, int $page, int $per_page ): array|WP_Error {
+		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ) {
+			return self::error( 'aggr_forbidden', __( 'You are not allowed to manage proposals.', 'aggressive-ads' ), 403 );
+		}
+
+		if ( '' !== $state && ! in_array( $state, Proposal_Rules::STATES, true ) ) {
+			return self::error( 'aggr_proposal_state_invalid', __( 'Unknown proposal state.', 'aggressive-ads' ), 400 );
+		}
+
+		return $this->proposals->page( $state, $page, $per_page );
+	}
+
+	/**
 	 * A proposal and its current version, for staff.
 	 *
 	 * @param int $id Proposal.
@@ -187,9 +207,10 @@ final class Proposals implements Service {
 			return self::stale();
 		}
 
-		// Staff picking up an advertiser's request makes it a working draft.
+		// Staff picking up an advertiser's request make it a working draft
+		// and theirs.
 		if ( Proposal_Rules::REQUESTED === $proposal['state'] ) {
-			$this->proposals->transition( $id, array( Proposal_Rules::REQUESTED ), Proposal_Rules::DRAFT, $now );
+			$this->proposals->claim_request( $id, get_current_user_id(), $now );
 		}
 
 		return array(
@@ -278,7 +299,7 @@ final class Proposals implements Service {
 
 		[ $proposal, $current ] = $found;
 
-		if ( ! in_array( $proposal['state'], array( Proposal_Rules::DRAFT, Proposal_Rules::REQUESTED ), true ) || $current['sent_at_ts'] > 0 ) {
+		if ( ! in_array( $proposal['state'], array( Proposal_Rules::DRAFT, Proposal_Rules::REQUESTED ), true ) ) {
 			return self::error( 'aggr_proposal_not_draft', __( 'Only a draft can be sent. Revise the proposal to send new terms.', 'aggressive-ads' ), 409 );
 		}
 
@@ -286,25 +307,25 @@ final class Proposals implements Service {
 			return self::stale();
 		}
 
-		if ( array() === $current['lines'] ) {
-			return self::error( 'aggr_proposal_empty', __( 'Add at least one line before sending.', 'aggressive-ads' ), 422 );
-		}
-
-		// Packages and dates may have changed since the draft was saved.
-		$recheck = $this->clean_lines( $current['lines'], true );
-
-		if ( is_wp_error( $recheck ) ) {
-			return $recheck;
-		}
-
-		if ( Proposal_Rules::has_discount( $current['lines'] ) && ! self::discount_approved( $current ) ) {
-			return self::error( 'aggr_proposal_discount_unapproved', __( 'A price below list needs approval from someone who manages billing before it can be sent.', 'aggressive-ads' ), 409 );
-		}
-
 		$now = time();
 
-		if ( ! $this->proposals->mark_sent( $current['id'], $expected_hash, get_current_user_id(), $now, $now + $expires_days * DAY_IN_SECONDS ) ) {
-			return self::stale();
+		// A frozen version on a proposal still in draft is an earlier send
+		// that stopped part-way: finish it rather than freezing again, unless
+		// the offer it froze has already lapsed.
+		if ( $current['sent_at_ts'] > 0 ) {
+			if ( $current['expires_at_ts'] <= $now ) {
+				return self::error( 'aggr_proposal_not_draft', __( 'Only a draft can be sent. Revise the proposal to send new terms.', 'aggressive-ads' ), 409 );
+			}
+		} else {
+			$frozen = $this->freeze( $current, $expected_hash, $expires_days, $now );
+
+			if ( is_wp_error( $frozen ) ) {
+				return $frozen;
+			}
+		}
+
+		if ( ! $this->proposals->write_lines( $current['id'] ) ) {
+			return self::error( 'aggr_proposal_not_sent', __( 'The proposal could not be sent. Please try again.', 'aggressive-ads' ), 500 );
 		}
 
 		// The version is frozen either way; only a proposal still open becomes
@@ -370,15 +391,48 @@ final class Proposals implements Service {
 		$now     = time();
 		$expired = 0;
 
-		foreach ( $this->proposals->lapsed( $now, self::EXPIRE_BATCH ) as $id ) {
+		foreach ( $this->proposals->lapsed( $now, self::EXPIRE_BATCH ) as $id => $org_id ) {
 			if ( $this->proposals->transition( $id, array( Proposal_Rules::SENT ), Proposal_Rules::EXPIRED, $now ) ) {
-				$proposal = $this->proposals->find( $id );
-				$this->record( 'proposal.expired', $id, null === $proposal ? 0 : $proposal['org_id'], 'Proposal expired unanswered.' );
+				$this->record( 'proposal.expired', $id, $org_id, 'Proposal expired unanswered.' );
 				++$expired;
 			}
 		}
 
 		return $expired;
+	}
+
+	/**
+	 * Checks an unsent version can go out and freezes it.
+	 *
+	 * @param array<string, mixed> $current       Version being sent.
+	 * @param string               $expected_hash Terms hash read.
+	 * @param int                  $expires_days  Days until the offer lapses.
+	 * @param int                  $now           Unix time.
+	 * @return true|WP_Error
+	 *
+	 * @phpstan-param Version $current
+	 */
+	private function freeze( array $current, string $expected_hash, int $expires_days, int $now ): bool|WP_Error {
+		if ( array() === $current['lines'] ) {
+			return self::error( 'aggr_proposal_empty', __( 'Add at least one line before sending.', 'aggressive-ads' ), 422 );
+		}
+
+		// Packages and dates may have changed since the draft was saved.
+		$recheck = $this->clean_lines( $current['lines'], true );
+
+		if ( is_wp_error( $recheck ) ) {
+			return $recheck;
+		}
+
+		if ( Proposal_Rules::has_discount( $current['lines'] ) && ! self::discount_approved( $current ) ) {
+			return self::error( 'aggr_proposal_discount_unapproved', __( 'A price below list needs approval from someone who manages billing before it can be sent.', 'aggressive-ads' ), 409 );
+		}
+
+		if ( ! $this->proposals->mark_sent( $current['id'], $expected_hash, get_current_user_id(), $now, $now + $expires_days * DAY_IN_SECONDS ) ) {
+			return self::stale();
+		}
+
+		return true;
 	}
 
 	/**

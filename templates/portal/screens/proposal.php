@@ -24,8 +24,18 @@ $aggr_state   = $aggr_states[ $aggr_offer['state'] ] ?? array( 'neutral', (strin
 $aggr_id      = (int) $aggr_offer['id'];
 $aggr_notice  = Proposal_Actions::request_notice();
 $aggr_answers = array(
-	Proposal_Actions::DECLINE_ACTION => array( 'aggr-proposal-decline', __( 'Decline', 'aggressive-ads' ), __( 'Why are you declining? (optional)', 'aggressive-ads' ), false ),
-	Proposal_Actions::CHANGES_ACTION => array( 'aggr-proposal-changes', __( 'Ask for changes', 'aggressive-ads' ), __( 'What would you like changed?', 'aggressive-ads' ), true ),
+	Proposal_Actions::DECLINE_ACTION => array(
+		'field'    => 'aggr-proposal-decline',
+		'button'   => __( 'Decline', 'aggressive-ads' ),
+		'label'    => __( 'Why are you declining? (optional)', 'aggressive-ads' ),
+		'required' => false,
+	),
+	Proposal_Actions::CHANGES_ACTION => array(
+		'field'    => 'aggr-proposal-changes',
+		'button'   => __( 'Ask for changes', 'aggressive-ads' ),
+		'label'    => __( 'What would you like changed?', 'aggressive-ads' ),
+		'required' => true,
+	),
 );
 
 if ( 'error' === $aggr_notice ) {
@@ -33,7 +43,7 @@ if ( 'error' === $aggr_notice ) {
 } elseif ( '' !== $aggr_notice ) {
 	Portal_Notice::add(
 		match ( $aggr_notice ) {
-			'proposal_accepted'          => __( 'Accepted. The publisher has been told and will set up your campaigns on these terms.', 'aggressive-ads' ),
+			'proposal_accepted'          => __( 'Accepted. The publisher has been told. Each line becomes a campaign on these terms for you to add your ads.', 'aggressive-ads' ),
 			'proposal_declined'          => __( 'Declined. The publisher has been told.', 'aggressive-ads' ),
 			'proposal_changes_requested' => __( 'Sent. The publisher will revise the offer and send it to you again.', 'aggressive-ads' ),
 			default                      => __( 'Request sent. The publisher will price it and send you a proposal.', 'aggressive-ads' ),
@@ -152,10 +162,10 @@ endif;
 				<input type="hidden" name="terms_hash" value="<?php echo esc_attr( (string) $aggr_offer['terms_hash'] ); ?>">
 				<?php wp_nonce_field( Proposal_Actions::nonce_action( $aggr_action, $aggr_id ) ); ?>
 				<div class="aggr-field">
-					<label for="<?php echo esc_attr( $aggr_answer[0] ); ?>"><?php echo esc_html( $aggr_answer[2] ); ?></label>
-					<textarea id="<?php echo esc_attr( $aggr_answer[0] ); ?>" name="note" rows="3" maxlength="<?php echo esc_attr( (string) Proposal_Rules::MAX_NOTE ); ?>"<?php echo $aggr_answer[3] ? ' required' : ''; ?>></textarea>
+					<label for="<?php echo esc_attr( $aggr_answer['field'] ); ?>"><?php echo esc_html( $aggr_answer['label'] ); ?></label>
+					<textarea id="<?php echo esc_attr( $aggr_answer['field'] ); ?>" name="note" rows="3" maxlength="<?php echo esc_attr( (string) Proposal_Rules::MAX_NOTE ); ?>"<?php echo $aggr_answer['required'] ? ' required' : ''; ?>></textarea>
 				</div>
-				<button class="aggr-button aggr-button--secondary" type="submit"><?php echo esc_html( $aggr_answer[1] ); ?></button>
+				<button class="aggr-button aggr-button--secondary" type="submit"><?php echo esc_html( $aggr_answer['button'] ); ?></button>
 			</form>
 		<?php endforeach; ?>
 	</section>

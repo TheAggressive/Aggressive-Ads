@@ -77,10 +77,12 @@ final class Proposal_Responses {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
 
-		$offers = array();
+		$proposals = $this->proposals->for_org( $org_id, self::LIST_LIMIT );
+		$sent      = $this->proposals->sent_versions( array_column( $proposals, 'id' ) );
+		$offers    = array();
 
-		foreach ( $this->proposals->for_org( $org_id, self::LIST_LIMIT ) as $proposal ) {
-			$offers[] = $this->shape( $proposal );
+		foreach ( $proposals as $proposal ) {
+			$offers[] = $this->shape( $proposal, $sent[ $proposal['id'] ] ?? null );
 		}
 
 		return $offers;
@@ -95,7 +97,13 @@ final class Proposal_Responses {
 	public function offer( int $id ): array|WP_Error {
 		$proposal = $this->visible( $id );
 
-		return is_wp_error( $proposal ) ? $proposal : $this->shape( $proposal );
+		if ( is_wp_error( $proposal ) ) {
+			return $proposal;
+		}
+
+		$sent = $proposal['sent_version'] > 0 ? $this->proposals->version( $proposal['id'], $proposal['sent_version'] ) : null;
+
+		return $this->shape( $proposal, $sent );
 	}
 
 	/**
@@ -308,13 +316,14 @@ final class Proposal_Responses {
 	/**
 	 * The member-facing shape: never list prices, discounts or the owner.
 	 *
-	 * @param array<string, mixed> $proposal Proposal.
+	 * @param array<string, mixed>      $proposal Proposal.
+	 * @param array<string, mixed>|null $sent     The version last sent, or null.
 	 * @return Offer
 	 *
 	 * @phpstan-param Proposal $proposal
+	 * @phpstan-param Version|null $sent
 	 */
-	private function shape( array $proposal ): array {
-		$sent  = $proposal['sent_version'] > 0 ? $this->proposals->version( $proposal['id'], $proposal['sent_version'] ) : null;
+	private function shape( array $proposal, ?array $sent ): array {
 		$state = $proposal['state'];
 		$now   = time();
 

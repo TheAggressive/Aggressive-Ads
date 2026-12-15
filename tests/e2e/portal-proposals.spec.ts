@@ -58,7 +58,7 @@ test( 'an advertiser accepts an offer and asks for a quote', async ( {
 
 	await expect(
 		page.getByText(
-			'Accepted. The publisher has been told and will set up your campaigns on these terms.'
+			'Accepted. The publisher has been told. Each line becomes a campaign on these terms for you to add your ads.'
 		)
 	).toBeVisible();
 	await expect( page.getByText( 'Accepted', { exact: true } ) ).toBeVisible();

@@ -263,6 +263,11 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$this->assertFalse( $offer['can_answer'] );
 		wp_set_current_user( $this->advertiser );
 		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $id, $shown['version'], $shown['terms_hash'] ) ) );
+
+		$listed = $this->responses->for_org( $this->org_id );
+		$this->assertIsArray( $listed );
+		$this->assertSame( 1, $listed[0]['version'], 'The list also shows the version sent, not the draft.' );
+		$this->assertSame( 50000, $listed[0]['total_minor'] );
 	}
 
 	public function test_asking_for_changes_needs_a_message_and_returns_the_offer_to_staff(): void {
@@ -332,6 +337,53 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->reviewer );
 		$this->assertTrue( $this->staff->send( $id, 1, $version['terms_hash'], 7 ) );
 		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] ?? '' );
+	}
+
+	public function test_the_first_staff_member_to_save_a_request_owns_it(): void {
+		wp_set_current_user( $this->advertiser );
+		$start = ( new \DateTimeImmutable( 'today +10 days', wp_timezone() ) )->getTimestamp();
+		$id    = $this->responses->request_quote( $this->package_id, $start, 0, '' );
+		$this->assertIsInt( $id );
+
+		wp_set_current_user( $this->reviewer );
+		$saved = $this->staff->save( $id, 1, $this->hash( $id, 1 ), array( $this->line( 45000 ) ), 'Our offer' );
+		$this->assertIsArray( $saved );
+
+		$proposal = $this->rows->find( $id );
+		$this->assertIsArray( $proposal );
+		$this->assertSame( Proposal_Rules::DRAFT, $proposal['state'] );
+		$this->assertSame( $this->reviewer, $proposal['owner_id'] );
+
+		// Someone else saving the draft afterwards does not take it over.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertIsArray( $this->staff->save( $id, 1, $saved['terms_hash'], array( $this->line( 46000 ) ), 'Our offer' ) );
+		$this->assertSame( $this->reviewer, $this->rows->find( $id )['owner_id'] ?? 0 );
+	}
+
+	public function test_the_list_reads_the_same_number_of_queries_however_many_offers(): void {
+		global $wpdb;
+
+		$this->sent_offer();
+		$this->sent_offer();
+
+		$count = function () use ( $wpdb ): int {
+			$before = $wpdb->num_queries;
+			$listed = $this->responses->for_org( $this->org_id );
+			$this->assertIsArray( $listed );
+
+			return $wpdb->num_queries - $before;
+		};
+
+		// The caller's memberships are read once per request; warm them first.
+		$count();
+		$two = $count();
+
+		foreach ( range( 1, 4 ) as $unused ) {
+			$this->sent_offer();
+		}
+
+		$this->assertCount( 6, $this->responses->for_org( $this->org_id ) );
+		$this->assertSame( $two, $count(), 'Each offer must not cost its own query.' );
 	}
 
 	public function test_a_quote_request_is_refused_without_a_membership_or_a_valid_plan(): void {

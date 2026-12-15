@@ -900,7 +900,7 @@ billing reads them. See [proposals](platform-proposals.md).
 
 - `aggr_proposals`: one row per deal: `org_id`, `owner_id`, `state`,
   `current_version`, `sent_version` (the version members see, set when it is
-  sent; 0 until then), `amends_id`, `requested_by` and `request_note` (the
+  sent; 0 until then), `requested_by` and `request_note` (the
   member who asked for a quote and what they asked; 0 and empty when staff
   started it), `created_at_ts`, `updated_at_ts`. Keys:
   `org_state (org_id, state, id)`, `state_updated (state, updated_at_ts)`.
@@ -916,7 +916,9 @@ billing reads them. See [proposals](platform-proposals.md).
   then writes the decision onto the version. A draft is saved
   with one `UPDATE` conditioned on `sent_at_ts = 0` and the terms hash the
   editor read; sending sets `sent_at_ts` under the same condition, after which
-  the row's terms never change. Key: `sent_expires (sent_at_ts, expires_at_ts)`.
+  the row's terms never change. A send that stops after freezing the version
+  is finished by sending again; the line rows are written before the proposal
+  becomes `sent`.
 - `aggr_proposal_lines`: a sent version's lines, written from `lines_json` by
   one multi-row `INSERT IGNORE` (unique `version_line (version_id, line_no)`,
   so a retry adds nothing): `package_id`, `list_price_minor`, `price_minor`,

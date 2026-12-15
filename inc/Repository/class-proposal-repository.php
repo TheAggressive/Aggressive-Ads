@@ -20,7 +20,7 @@ use Aggressive\Ads\Install\Proposal_Schema;
  * proposal state), so two people acting at once get one outcome and the loser
  * is told, never silently overwritten.
  *
- * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, amends_id: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
+ * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
  * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int}
  * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string, decision_note: string}
  */
@@ -87,13 +87,12 @@ final class Proposal_Repository {
 				'owner_id'        => $owner_id,
 				'state'           => $state,
 				'current_version' => 1,
-				'amends_id'       => 0,
 				'requested_by'    => $requested_by,
 				'request_note'    => $request_note,
 				'created_at_ts'   => $now,
 				'updated_at_ts'   => $now,
 			),
-			array( '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%d', '%d' )
+			array( '%d', '%d', '%s', '%d', '%d', '%s', '%d', '%d' )
 		);
 
 		if ( 1 !== $inserted ) {
@@ -147,17 +146,41 @@ final class Proposal_Repository {
 			return null;
 		}
 
-		$shaped = self::shape_version( $row );
+		return $this->with_campaigns( array( self::shape_version( $row ) ) )[0];
+	}
 
-		// A sent version's conversion state lives in the lines table.
-		if ( $shaped['sent_at_ts'] > 0 ) {
-			$campaigns = $this->line_campaigns( $shaped['id'] );
-			foreach ( $shaped['lines'] as $i => $line ) {
-				$shaped['lines'][ $i ]['campaign_id'] = $campaigns[ $line['line_no'] ] ?? 0;
-			}
+	/**
+	 * The version each proposal last sent, in one read, keyed by proposal.
+	 * Proposals never sent are absent.
+	 *
+	 * @param int[] $ids Proposals.
+	 * @return array<int, Version>
+	 *
+	 * @phpstan-param list<int> $ids
+	 */
+	public function sent_versions( array $ids ): array {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		if ( array() === $ids ) {
+			return array();
 		}
 
-		return $shaped;
+		$slots = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders for the ids.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One bounded read on the proposal_version key instead of one per row.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT v.* FROM %i v JOIN %i p ON p.id = v.proposal_id AND v.version = p.sent_version WHERE p.id IN ({$slots})", $this->versions_table(), $this->proposals_table(), ...$ids ), ARRAY_A );
+		// phpcs:enable
+
+		$out = array();
+
+		foreach ( $this->with_campaigns( array_values( array_map( array( self::class, 'shape_version' ), is_array( $rows ) ? $rows : array() ) ) ) as $version ) {
+			$out[ $version['proposal_id'] ] = $version;
+		}
+
+		return $out;
 	}
 
 	/**
@@ -225,7 +248,7 @@ final class Proposal_Repository {
 	}
 
 	/**
-	 * Freezes a version as sent and writes its line rows.
+	 * Freezes a version as sent. Its line rows are written by write_lines().
 	 *
 	 * @param int    $version_id    Version row.
 	 * @param string $expected_hash Terms being sent.
@@ -250,7 +273,7 @@ final class Proposal_Repository {
 			)
 		);
 
-		return 1 === $updated && $this->write_lines( $version_id );
+		return 1 === $updated;
 	}
 
 	/**
@@ -508,28 +531,63 @@ final class Proposal_Repository {
 	}
 
 	/**
-	 * Sent proposals whose current version has lapsed.
+	 * Sent proposals whose current version has lapsed, with their organization.
 	 *
 	 * @param int $now   Unix time.
 	 * @param int $limit Most to return.
-	 * @return list<int>
+	 * @return array<int, int> Organization by proposal.
 	 */
 	public function lapsed( int $now, int $limit ): array {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded sweep on the state index.
-		$ids = $wpdb->get_col(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT p.id FROM %i p JOIN %i v ON v.proposal_id = p.id AND v.version = p.current_version WHERE p.state = %s AND v.expires_at_ts > 0 AND v.expires_at_ts <= %d ORDER BY p.id LIMIT %d',
+				'SELECT p.id, p.org_id FROM %i p JOIN %i v ON v.proposal_id = p.id AND v.version = p.current_version WHERE p.state = %s AND v.expires_at_ts > 0 AND v.expires_at_ts <= %d ORDER BY p.id LIMIT %d',
 				$this->proposals_table(),
 				$this->versions_table(),
 				Proposal_Rules::SENT,
 				$now,
 				$limit
+			),
+			ARRAY_A
+		);
+
+		$out = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[ (int) $row['id'] ] = (int) $row['org_id'];
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Staff picking up an advertiser's request: it becomes a working draft
+	 * owned by them. A request is created without an owner.
+	 *
+	 * @param int $id      Proposal.
+	 * @param int $user_id Staff user.
+	 * @param int $now     Unix time.
+	 * @return bool Whether it was still a request.
+	 */
+	public function claim_request( int $id, int $user_id, int $now ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional state change.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET state = %s, owner_id = %d, updated_at_ts = %d WHERE id = %d AND state = %s',
+				$this->proposals_table(),
+				Proposal_Rules::DRAFT,
+				$user_id,
+				$now,
+				$id,
+				Proposal_Rules::REQUESTED
 			)
 		);
 
-		return array_values( array_map( 'intval', is_array( $ids ) ? $ids : array() ) );
+		return 1 === $updated;
 	}
 
 	/**
@@ -579,23 +637,57 @@ final class Proposal_Repository {
 	}
 
 	/**
-	 * Campaigns converted from a sent version's lines, by line number.
+	 * Fills each sent version's lines with the campaign converted from it,
+	 * which lives in the lines table, in one read for all of them.
 	 *
-	 * @param int $version_id Version row.
-	 * @return array<int, int>
+	 * @param array<int, array<string, mixed>> $versions Versions.
+	 * @return list<Version>
+	 *
+	 * @phpstan-param list<Version> $versions
 	 */
-	private function line_campaigns( int $version_id ): array {
+	private function with_campaigns( array $versions ): array {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- At most MAX_LINES rows on the unique version_line key.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT line_no, campaign_id FROM %i WHERE version_id = %d', $this->lines_table(), $version_id ), ARRAY_A );
-		$out  = array();
+		$sent = array();
 
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$out[ (int) $row['line_no'] ] = (int) ( $row['campaign_id'] ?? 0 );
+		foreach ( $versions as $version ) {
+			if ( $version['sent_at_ts'] > 0 ) {
+				$sent[] = $version['id'];
+			}
 		}
 
-		return $out;
+		if ( array() === $sent ) {
+			return $versions;
+		}
+
+		$slots = implode( ',', array_fill( 0, count( $sent ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders for the version ids.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- At most MAX_LINES rows per version on the unique version_line key.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT version_id, line_no, campaign_id FROM %i WHERE version_id IN ({$slots})", $this->lines_table(), ...$sent ), ARRAY_A );
+		// phpcs:enable
+
+		$campaigns = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$campaigns[ (int) $row['version_id'] ][ (int) $row['line_no'] ] = (int) ( $row['campaign_id'] ?? 0 );
+		}
+
+		$filled = array();
+
+		foreach ( $versions as $version ) {
+			$lines = array();
+
+			foreach ( $version['lines'] as $line ) {
+				$line['campaign_id'] = $campaigns[ $version['id'] ][ $line['line_no'] ] ?? 0;
+				$lines[]             = $line;
+			}
+
+			$version['lines'] = $lines;
+			$filled[]         = $version;
+		}
+
+		return $filled;
 	}
 
 	/**
@@ -648,7 +740,6 @@ final class Proposal_Repository {
 			'state'           => (string) $row['state'],
 			'current_version' => (int) $row['current_version'],
 			'sent_version'    => (int) $row['sent_version'],
-			'amends_id'       => (int) $row['amends_id'],
 			'requested_by'    => (int) $row['requested_by'],
 			'request_note'    => (string) $row['request_note'],
 			'created_at_ts'   => (int) $row['created_at_ts'],
