@@ -20,6 +20,14 @@ test( 'an under-delivered flight is made good, credited only against an invoice,
 } ) => {
 	const seeded = wpPluginFile( 'tests/e2e/seed-shortfalls.php' ).trim();
 
+	// Credit is offered only once there is an invoice to credit somewhere.
+	// Seeded here, not left to another spec: the shards run in any order.
+	// It belongs to another campaign, so these flights still have none.
+	expect(
+		wpPluginFile( 'tests/e2e/seed-paid-invoice.php' ).trim(),
+		'The invoice that makes Credit available was not seeded.'
+	).not.toBe( '0' );
+
 	expect( seeded, 'The under-delivered flights were not seeded.' ).toMatch(
 		/^[1-9]\d*,[1-9]\d*$/
 	);
