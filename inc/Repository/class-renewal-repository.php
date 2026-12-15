@@ -203,12 +203,13 @@ final class Renewal_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releases this request's own claim.
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET state = %s, last_error_code = %s WHERE source_campaign_id = %d AND state = %s AND renewal_campaign_id IS NULL',
+				'UPDATE %i SET state = %s, last_error_code = %s WHERE source_campaign_id = %d AND state IN (%s, %s) AND renewal_campaign_id IS NULL',
 				$this->table_name(),
 				self::FAILED,
 				substr( $code, 0, 64 ),
 				$source_id,
-				self::ACCEPTED
+				self::ACCEPTED,
+				self::FAILED
 			)
 		);
 	}

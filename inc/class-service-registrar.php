@@ -738,6 +738,7 @@ final class Service_Registrar {
 						Transition_Table::GUARD_VALIDATOR  => $c->get( Campaign_Validator::class )->as_guard(),
 						Transition_Table::GUARD_APPROVABLE => $c->get( Campaign_Validator::class )->as_approval_guard(),
 						Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->as_guard(),
+						Transition_Table::GUARD_UNCHANGED_RENEWAL => $c->get( \Aggressive\Ads\Workflow\Renewal_Approval_Guard::class )->as_guard(),
 					)
 				);
 			}

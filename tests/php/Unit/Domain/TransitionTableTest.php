@@ -45,6 +45,7 @@ final class TransitionTableTest extends TestCase {
 			'aggr_review->aggr_changes',
 			'aggr_review->aggr_rejected',
 			'aggr_review->aggr_approved',
+			'aggr_submitted->aggr_approved',
 			'aggr_changes->aggr_submitted',
 			'aggr_changes->aggr_cancelled',
 			'aggr_rejected->aggr_draft',
@@ -272,14 +273,17 @@ final class TransitionTableTest extends TestCase {
 	}
 
 	/**
-	 * Approval is reachable only from review, and requires both capabilities.
+	 * A person approves only from review, with both capabilities; the plugin
+	 * approves only an unchanged renewal.
 	 *
 	 * Reviewing is a judgement; publishing writes to a public site and can bill
-	 * a customer. A path to approved that skipped review would skip both.
+	 * a customer. The one path that skips review is system-only and carries the
+	 * unchanged-renewal guard, the reviewer's own approval guard and the same
+	 * publish effect: it re-approves exactly what a reviewer already approved.
 	 *
 	 * @return void
 	 */
-	public function test_approval_is_reachable_only_from_review(): void {
+	public function test_approval_needs_a_reviewer_or_an_unchanged_renewal(): void {
 		$sources = array();
 
 		foreach ( Transition_Table::all() as $transition ) {
@@ -288,13 +292,23 @@ final class TransitionTableTest extends TestCase {
 			}
 		}
 
-		$this->assertSame( array( Post_Statuses::REVIEW ), $sources );
+		sort( $sources );
+		$expected = array( Post_Statuses::REVIEW, Post_Statuses::SUBMITTED );
+		sort( $expected );
+		$this->assertSame( $expected, $sources );
 
 		$approval = Transition_Table::find( Post_Statuses::REVIEW, Post_Statuses::APPROVED );
 
 		$this->assertNotNull( $approval );
 		$this->assertContains( Capabilities::REVIEW_CAMPAIGNS, $approval->capabilities );
 		$this->assertContains( Capabilities::PUBLISH, $approval->capabilities );
+
+		$renewal = Transition_Table::find( Post_Statuses::SUBMITTED, Post_Statuses::APPROVED );
+
+		$this->assertNotNull( $renewal );
+		$this->assertSame( array( Transition_Table::ACTOR_SYSTEM ), $renewal->actors );
+		$this->assertSame( array( Transition_Table::GUARD_UNCHANGED_RENEWAL, Transition_Table::GUARD_APPROVABLE ), $renewal->guards );
+		$this->assertSame( $approval->effects, $renewal->effects );
 	}
 
 	/**

@@ -400,7 +400,7 @@ endif;
  * the portal — before this each screen built its own banner and chose its own
  * colours.
  */
-if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'message_sent', 'renewal_submitted', 'renewal_declined' ), true ) ) {
+if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'message_sent', 'renewal_submitted', 'renewal_approved', 'renewal_declined' ), true ) ) {
 	Portal_Notice::add(
 		match ( $aggr_notice ) {
 			'created'           => __( 'Campaign created. Choose a package and when it should run.', 'aggressive-ads' ),
@@ -414,6 +414,7 @@ if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', '
 			'changes_saved'     => __( 'Saved. Nothing is sent to the review team until you submit these edits.', 'aggressive-ads' ),
 			'message_sent'      => __( 'Message sent to the review team.', 'aggressive-ads' ),
 			'renewal_submitted' => __( 'Renewed. This is the new campaign, and it is in the review queue.', 'aggressive-ads' ),
+			'renewal_approved'  => __( 'Renewed. Nothing changed, so it is approved without review and runs on its dates.', 'aggressive-ads' ),
 			'renewal_declined'  => __( 'Renewal declined. You can still renew from this page after the campaign ends.', 'aggressive-ads' ),
 			default             => __( 'Saved. Now add an ad for each size.', 'aggressive-ads' ),
 		},

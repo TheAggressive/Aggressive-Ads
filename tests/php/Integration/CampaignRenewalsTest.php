@@ -28,6 +28,10 @@ use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Storage\Private_Storage;
 use Aggressive\Ads\Workflow\Campaign_Bulk_Actions;
+use Aggressive\Ads\Workflow\Campaign_Clock;
+use Aggressive\Ads\Workflow\Campaign_Messages;
+use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Renewal_Approval_Guard;
 use Aggressive\Ads\Workflow\Campaign_Editor;
 use Aggressive\Ads\Workflow\Campaign_Renewals;
 use Aggressive\Ads\Workflow\Ending_Soon_Notifier;
@@ -244,15 +248,23 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( Publisher_Schema::renewals_index_names(), array_values( array_unique( array_column( is_array( $keys ) ? $keys : array(), 'Key_name' ) ) ) );
 	}
 
-	public function test_accepting_makes_a_submitted_campaign_from_the_day_it_could_start(): void {
+	public function test_an_unchanged_renewal_runs_without_review_from_the_day_it_could_start(): void {
 		$source = $this->campaign( Post_Statuses::COMPLETE );
 		$this->campaigns->set_account_owner( $source, $this->reviewer );
 
 		wp_set_current_user( $this->advertiser );
 		$renewal = $this->renewals->accept( $source, 45000 );
 
+		// Nothing a reviewer has not already approved, so it is approved at
+		// once and, starting today, goes live.
 		$this->assertIsInt( $renewal );
-		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ) );
+		$this->assertSame( Post_Statuses::LIVE, $this->campaigns->status( $renewal ) );
+
+		// The advertiser hears "approved" once; no reviewer is asked to look.
+		$reviewer_email = get_userdata( $this->reviewer )->user_email;
+		$to             = array_map( static fn ( array $mail ): string => is_array( $mail['to'] ) ? implode( ',', $mail['to'] ) : (string) $mail['to'], $this->mail );
+		$this->assertSame( array( 'advertiser@example.test' ), $to );
+		$this->assertNotContains( $reviewer_email, $to );
 		$this->assertSame( $this->org_id, $this->campaigns->org_id( $renewal ) );
 		$this->assertSame( $this->package_id, $this->campaigns->package_id( $renewal ) );
 		$this->assertCount( 1, $this->creatives->for_campaign( $renewal ) );
@@ -277,6 +289,109 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 
 		$this->assertContains( 'renewal.accepted', $this->events( $source ) );
 		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $source ) );
+	}
+
+	public function test_a_renewal_that_differs_from_its_source_goes_to_review(): void {
+		$source = $this->campaign( Post_Statuses::COMPLETE );
+		$change = $this->change_renewal_links( $source );
+
+		wp_set_current_user( $this->advertiser );
+		$renewal = $this->renewals->accept( $source, 45000 );
+		remove_action( 'transition_post_status', $change, 10 );
+
+		$this->assertIsInt( $renewal );
+		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ) );
+	}
+
+	public function test_the_guard_refuses_anything_a_reviewer_has_not_approved(): void {
+		$source = $this->campaign( Post_Statuses::COMPLETE );
+
+		wp_set_current_user( $this->advertiser );
+		$renewal = $this->renewals->accept( $source, 45000 );
+		$this->assertIsInt( $renewal );
+
+		$guard = Plugin::instance()->container()->get( Renewal_Approval_Guard::class )->as_guard();
+		$this->assertTrue( $guard( $renewal ) );
+
+		// Not a renewal at all.
+		$this->assertWPError( $guard( $source ) );
+
+		$creative = $this->creatives->for_campaign( $renewal )[0]['id'];
+		update_post_meta( $creative, Creative_Repository::META_ALT_TEXT, 'A different poster' );
+		$this->assertWPError( $guard( $renewal ), 'a changed ad' );
+		update_post_meta( $creative, Creative_Repository::META_ALT_TEXT, 'Season poster' );
+
+		update_post_meta( $renewal, Campaign_Repository::META_CLICK_TRACKER, 'https://tracker.example.com/?u={url}' );
+		$this->assertWPError( $guard( $renewal ), 'a changed click tracker' );
+		delete_post_meta( $renewal, Campaign_Repository::META_CLICK_TRACKER );
+
+		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, 50000 );
+		$this->assertWPError( $guard( $renewal ), 'a price other than the one accepted' );
+		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, 45000 );
+
+		update_post_meta( $this->package_id, Package_Repository::META_CURRENCY, 'EUR' );
+		$this->assertWPError( $guard( $renewal ), 'a currency other than the one accepted' );
+		update_post_meta( $this->package_id, Package_Repository::META_CURRENCY, 'USD' );
+
+		update_post_meta( $this->package_id, Package_Repository::META_IS_ACTIVE, 0 );
+		$this->assertWPError( $guard( $renewal ), 'a withdrawn package' );
+		update_post_meta( $this->package_id, Package_Repository::META_IS_ACTIVE, 1 );
+
+		wp_update_post(
+			array(
+				'ID'          => $source,
+				'post_status' => Post_Statuses::CANCELLED,
+			)
+		);
+		$this->assertWPError( $guard( $renewal ), 'a cancelled source' );
+		wp_update_post(
+			array(
+				'ID'          => $source,
+				'post_status' => Post_Statuses::COMPLETE,
+			)
+		);
+
+		$this->assertTrue( $guard( $renewal ), 'every change above was restored' );
+
+		wp_set_current_user( $this->reviewer );
+		Plugin::instance()->container()->get( Campaign_Messages::class )->record_feedback( $renewal, 'Please use the new logo.' );
+		$this->assertWPError( $guard( $renewal ), 'a reviewer sent it back' );
+	}
+
+	public function test_a_renewal_sent_back_needs_a_reviewer_when_resubmitted_unchanged(): void {
+		$source = $this->campaign( Post_Statuses::COMPLETE );
+		$change = $this->change_renewal_links( $source );
+
+		wp_set_current_user( $this->advertiser );
+		$renewal = $this->renewals->accept( $source, 45000 );
+		$this->assertIsInt( $renewal );
+		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ) );
+
+		// Put the source's link back: only the request for changes now
+		// stands between the renewal and approval.
+		remove_action( 'transition_post_status', $change, 10 );
+		update_post_meta( $renewal, Campaign_Repository::META_DEFAULT_CLICK_URL, $this->campaigns->default_click_url( $source ) );
+
+		$machine = Plugin::instance()->container()->get( Campaign_State_Machine::class );
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertTrue( $machine->apply( $renewal, Post_Statuses::REVIEW ) );
+		$this->assertTrue( $machine->apply( $renewal, Post_Statuses::CHANGES, array( 'review_notes' => 'Please use the new logo.' ) ) );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertTrue( $machine->apply( $renewal, Post_Statuses::SUBMITTED ) );
+		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ) );
+
+		wp_set_current_user( 0 );
+		Plugin::instance()->container()->get( Campaign_Clock::class )->reconcile_campaign( $renewal );
+		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ) );
+	}
+
+	public function test_the_clock_never_approves_a_campaign_that_is_not_a_renewal(): void {
+		$campaign = $this->campaign( Post_Statuses::SUBMITTED, time() + DAY_IN_SECONDS, time() + ( 30 * DAY_IN_SECONDS ) );
+
+		$this->assertFalse( Plugin::instance()->container()->get( Campaign_Clock::class )->reconcile_campaign( $campaign ) );
+		$this->assertSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $campaign ) );
 	}
 
 	public function test_a_running_campaign_renews_from_the_day_after_it_ends(): void {
@@ -644,6 +759,25 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		wp_set_current_user( 0 );
 
 		return $campaign_id;
+	}
+
+	/**
+	 * Gives the renewal a different click URL as it is submitted, as one
+	 * edited away from its source would have.
+	 *
+	 * @param int $source_id Source campaign.
+	 * @return \Closure The hook, to remove.
+	 */
+	private function change_renewal_links( int $source_id ): \Closure {
+		$change = static function ( string $new_status, string $old_status, \WP_Post $post ) use ( $source_id ): void {
+			if ( Post_Statuses::SUBMITTED === $new_status && Post_Types::CAMPAIGN === $post->post_type && $post->ID !== $source_id ) {
+				update_post_meta( $post->ID, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.com/a-different-page' );
+			}
+		};
+
+		add_action( 'transition_post_status', $change, 10, 3 );
+
+		return $change;
 	}
 
 	/**

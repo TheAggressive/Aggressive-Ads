@@ -227,6 +227,31 @@ final class Campaign_Message_Repository {
 	}
 
 	/**
+	 * Whether a reviewer has ever sent the campaign back.
+	 *
+	 * Redacted feedback counts: removing the words does not undo the request
+	 * for changes.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return bool
+	 */
+	public function has_feedback( int $campaign_id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Checked at the moment of approval.
+		$found = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT 1 FROM %i WHERE campaign_id = %d AND kind = %s LIMIT 1',
+				$this->table_name(),
+				$campaign_id,
+				self::KIND_FEEDBACK
+			)
+		);
+
+		return null !== $found;
+	}
+
+	/**
 	 * The review team's latest feedback on a campaign, or an empty string.
 	 *
 	 * Feedback is always advertiser-visible, and a redacted one counts as
