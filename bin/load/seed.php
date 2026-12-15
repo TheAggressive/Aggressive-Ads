@@ -14,6 +14,7 @@ use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
+use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 
 const AGGR_LOAD_ADS         = 1_000;
@@ -100,6 +101,10 @@ update_post_meta( $placement_id, Placement_Repository::META_SIZE, '728x90' );
 $assignments = Plugin::instance()->container()->get( Creative_Assignment_Repository::class );
 $assignments->install_table();
 
+// Delivery refuses an assignment whose line item it cannot read, so every ad
+// gets its campaign's real default line item, made by the plugin's own writer.
+$line_items = Plugin::instance()->container()->get( Line_Item_Repository::class );
+
 wp_defer_term_counting( true );
 wp_defer_comment_counting( true );
 wp_suspend_cache_invalidation( true );
@@ -118,6 +123,12 @@ try {
 			)
 		);
 		add_post_meta( $campaign_id, Campaign_Repository::META_PLACEMENT_ID, $placement_id );
+
+		$line_item = $line_items->ensure_default( $campaign_id );
+
+		if ( null === $line_item ) {
+			WP_CLI::error( sprintf( 'Could not create the line item for load campaign %d.', $campaign_id ) );
+		}
 
 		$creative_id = aggr_load_insert_post(
 			array(
@@ -142,7 +153,7 @@ try {
 		$wpdb->insert(
 			$assignments->table_name(),
 			array(
-				'line_item_id'  => $index,
+				'line_item_id'  => (int) $line_item['id'],
 				'campaign_id'   => $campaign_id,
 				'placement_id'  => $placement_id,
 				'revision_id'   => $creative_id,

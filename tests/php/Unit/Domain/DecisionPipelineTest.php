@@ -90,6 +90,54 @@ final class DecisionPipelineTest extends TestCase {
 		);
 	}
 
+	public function test_every_loser_is_marked_once_and_the_winner_is_not(): void {
+		$rows = array();
+
+		for ( $id = 1; $id <= 500; ++$id ) {
+			$rows[] = $this->row( array( 'id' => $id ) );
+		}
+
+		$result  = Decision_Pipeline::standard()->decide( $rows, new Decision_Request( 1, 1_700_000_000, 7 ) );
+		$winner  = (int) ( $result['result']->winner['id'] ?? 0 );
+		$lost    = 0;
+		$entries = $result['trace']->entries;
+
+		foreach ( $entries as $entry ) {
+			if ( $entry['assignment_id'] === $winner ) {
+				$this->assertFalse( $entry['excluded'] );
+				continue;
+			}
+
+			$this->assertSame( Exclusion_Reason::COMPETITION_LOST, $entry['reason'] );
+			++$lost;
+		}
+
+		$this->assertGreaterThan( 0, $winner );
+		$this->assertSame( 499, $lost );
+	}
+
+	/**
+	 * Marking the losers must stay linear in the candidates.
+	 *
+	 * It compared every loser with every candidate once: about 25 million
+	 * comparisons here, seconds of work, against milliseconds in one pass. The
+	 * limit sits far from both, so slow hardware cannot fail the linear pass.
+	 */
+	public function test_marking_the_losers_scales_linearly(): void {
+		$rows = array();
+
+		for ( $id = 1; $id <= 5_000; ++$id ) {
+			$rows[] = $this->row( array( 'id' => $id ) );
+		}
+
+		$started = hrtime( true );
+		$result  = Decision_Pipeline::standard()->decide( $rows, new Decision_Request( 1, 1_700_000_000, 7 ) );
+		$elapsed = ( hrtime( true ) - $started ) / 1e6;
+
+		$this->assertSame( 5_000, $result['servable'] );
+		$this->assertLessThan( 750.0, $elapsed, sprintf( 'Deciding among 5,000 candidates took %.0f ms.', $elapsed ) );
+	}
+
 	public function test_the_servable_count_is_taken_before_selection(): void {
 		$pipeline = Decision_Pipeline::standard();
 		$rows     = array(

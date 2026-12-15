@@ -18,7 +18,9 @@ after( () => {
 function snapshot( overrides = {} ) {
 	return {
 		fixture_ads: 1000,
-		candidate_count: 1000,
+		candidate_limit: 500,
+		candidate_count: 500,
+		eligible_count: 500,
 		event_count: 20,
 		rollup_count: 20,
 		duplicate_count: 0,
@@ -130,4 +132,46 @@ test( 'the runner refuses to load test a remote host by default', () => {
 
 	assert.notEqual( result.status, 0 );
 	assert.match( result.stderr, /Refusing a remote load test/ );
+} );
+
+test( 'candidates delivery would refuse fail the catalogue check', () => {
+	const evaluation = evaluateEvidence(
+		snapshot( { eligible_count: 0 } ),
+		snapshot( { event_count: 120, rollup_count: 120 } ),
+		loadResult()
+	);
+
+	assert.ok(
+		evaluation.failures.some( ( failure ) =>
+			failure.includes( 'eligible to compete' )
+		)
+	);
+} );
+
+test( 'a catalogue the fill cannot fully read fails the catalogue check', () => {
+	const evaluation = evaluateEvidence(
+		snapshot( { candidate_count: 100 } ),
+		snapshot( { event_count: 120, rollup_count: 120 } ),
+		loadResult()
+	);
+
+	assert.ok(
+		evaluation.failures.some( ( failure ) =>
+			failure.includes( 'eligible to compete' )
+		)
+	);
+} );
+
+test( 'a full eligible catalogue passes the catalogue check', () => {
+	const evaluation = evaluateEvidence(
+		snapshot(),
+		snapshot( { event_count: 120, rollup_count: 120 } ),
+		loadResult()
+	);
+
+	assert.ok(
+		! evaluation.failures.some( ( failure ) =>
+			failure.includes( 'catalogue' )
+		)
+	);
 } );
