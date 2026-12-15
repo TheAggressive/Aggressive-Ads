@@ -36,6 +36,7 @@ use Aggressive\Ads\Workflow\Invoices;
 use Aggressive\Ads\Workflow\Stripe_Events;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * A refund and an account credit post what Stripe holds; account credit is
@@ -48,7 +49,6 @@ final class CreditNotesTest extends WP_UnitTestCase {
 
 	use \Aggressive\Ads\Tests\Simulated_Stripe;
 
-	private const SIGNING = 'whsec_AbCdEfGhIjKlMnOpQrStUvWx9876';
 
 	/**
 	 * Organization.
@@ -85,8 +85,8 @@ final class CreditNotesTest extends WP_UnitTestCase {
 		update_option( Settings::OPTION, $settings );
 
 		$credentials = $container->get( Stripe_Credentials::class );
-		$credentials->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
-		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+		$credentials->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, Fake_Stripe_Keys::signing_secret() );
 
 		$this->org_id = (int) self::factory()->post->create(
 			array(
@@ -212,7 +212,7 @@ final class CreditNotesTest extends WP_UnitTestCase {
 
 		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/stripe/events' );
 		$request->set_header( 'content-type', 'application/json' );
-		$request->set_header( 'stripe-signature', Stripe_Signature::header( $payload, self::SIGNING, time() ) );
+		$request->set_header( 'stripe-signature', Stripe_Signature::header( $payload, Fake_Stripe_Keys::signing_secret(), time() ) );
 		$request->set_body( $payload );
 
 		$response = rest_do_request( $request );

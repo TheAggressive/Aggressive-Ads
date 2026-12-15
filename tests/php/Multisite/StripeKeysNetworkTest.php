@@ -16,6 +16,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Stripe_Connection;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * A site administrator manages billing on their site but is not trusted with
@@ -47,7 +48,7 @@ final class StripeKeysNetworkTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertFalse( Stripe_Connection::may_change() );
 		$this->assertFalse( $connection->status()['may_change'] );
-		$this->assertSame( 'aggr_forbidden', $connection->save( array( Stripe_Credentials::SECRET_KEY => 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' ) )->get_error_code() );
+		$this->assertSame( 'aggr_forbidden', $connection->save( array( Stripe_Credentials::SECRET_KEY => Fake_Stripe_Keys::secret_key() ) )->get_error_code() );
 		$this->assertSame( 'aggr_forbidden', $connection->remove( Stripe_Credentials::SECRET_KEY )->get_error_code() );
 
 		$super = self::factory()->user->create( array( 'role' => 'administrator' ) );
@@ -59,7 +60,7 @@ final class StripeKeysNetworkTest extends WP_UnitTestCase {
 	public function test_a_key_sealed_on_one_site_does_not_open_on_another(): void {
 		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
 
-		$this->assertTrue( $credentials->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' ) );
+		$this->assertTrue( $credentials->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() ) );
 		$sealed = get_option( Stripe_Credentials::OPTION );
 
 		$other = self::factory()->blog->create();
@@ -68,6 +69,6 @@ final class StripeKeysNetworkTest extends WP_UnitTestCase {
 		$this->assertNull( $credentials->get( Stripe_Credentials::SECRET_KEY ), 'A key copied from another site opened.' );
 		restore_current_blog();
 
-		$this->assertSame( 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242', $credentials->get( Stripe_Credentials::SECRET_KEY ) );
+		$this->assertSame( Fake_Stripe_Keys::secret_key(), $credentials->get( Stripe_Credentials::SECRET_KEY ) );
 	}
 }
