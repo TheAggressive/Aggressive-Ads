@@ -113,11 +113,9 @@ Shared contract:
   payments, credits, refunds and an immutable commercial ledger; hosted payment
   flows only; delivery reads local commercial eligibility. See
   [platform-p19-billing-domain.md](platform-p19-billing-domain.md).
-- [ ] **P20 — Publisher workflow.** Tracking: #264. Review/work ownership, bulk
-  actions, renewals, expiry, underdelivery and make-goods. Every slice is
-  built and the exit evidence is recorded in
-  [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md);
-  closing it is the maintainer's decision.
+- [x] **P20 — Publisher workflow.** Tracking: #264. Review/work ownership, bulk
+  actions, renewals, expiry, underdelivery and make-goods. See
+  [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md).
 
 ### Platform/API/privacy
 

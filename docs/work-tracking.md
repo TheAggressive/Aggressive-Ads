@@ -66,9 +66,9 @@ operations and documentation as applicable.
 | Phase | Tracking issue | Notes |
 |---|---:|---|
 | P17 Creative experience | #260 | Closed 2026-09-22. Four slices built. |
-| P18 Rich creative types | #262 | [Detailed contract](platform-p18-rich-creative-types.md); responsive images #374 and constrained static HTML5 #375; native video #377 is under qualification; tags #376 remain. Script/external modes retain browser/P27 gates. |
+| P18 Rich creative types | #262 | [Detailed contract](platform-p18-rich-creative-types.md); responsive images #374 and constrained static HTML5 #375; native video #377 (PR #390), with manual qualification in #388; tags #376 remain. Script/external modes retain browser/P27 gates. |
 | P19 Billing domain | #263 | [Phase definition](platform-p19-billing-domain.md) (complete): per-advertiser prepay/invoice terms, Stripe-hosted invoices, signed webhook, reconciliation, credits and refunds, immutable per-currency ledger, eligibility gate on go-live. |
-| P20 Publisher workflow | #264 | [Phase definition](platform-p20-publisher-workflow.md) (built; exit evidence recorded, closing is the maintainer's decision): account owner, safe bulk actions, one-click renewal, under-delivery detection, make-good flights or credits, threaded campaign messages, the Under-delivery screen. |
+| P20 Publisher workflow | #264 | [Phase definition](platform-p20-publisher-workflow.md) (complete): account owner, safe bulk actions, one-click renewal, under-delivery detection, make-good flights or credits, threaded campaign messages, the Under-delivery screen. |
 | P21 Organization RBAC | #265 | Replaces the one-org-per-user invariant. |
 | P22 Public API/service accounts | #266 | Blocked on P21 authorization semantics. |
 | P23 Webhooks | #267 | Builds on P21/P22 identities and scopes. |
@@ -111,13 +111,12 @@ identifiers, not priority. The remaining dependency order is:
 
 1. P18 rich creatives: #262.
 2. Commercial product layer: #282 (#281 is complete).
-3. P20 publisher workflow: #264.
-4. Sales operations: #283 and #284.
-5. P21 RBAC: #265.
-6. P22 API/service accounts: #266.
-7. P23 webhooks: #267.
-8. CRM boundary: #285.
-9. P27 privacy/consent: #271 before new identifier-dependent provider work.
+3. Sales operations: #283 and #284.
+4. P21 RBAC: #265.
+5. P22 API/service accounts: #266.
+6. P23 webhooks: #267.
+7. CRM boundary: #285.
+8. P27 privacy/consent: #271 before new identifier-dependent provider work.
 10. Cross-channel model: #286.
 11. Newsletter and sponsored-content channels: #287 and #288.
 12. Provider/programmatic/supply chain: #268 → #269 → #270.
