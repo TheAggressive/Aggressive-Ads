@@ -358,7 +358,10 @@ jobs:
     name: Build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [structure, frontend, gate]
+    # Compiling needs only the source. Lint and type checks still gate the run
+    # through CI Summary and the release job; waiting for them here only put a
+    # minute on the path to the browser tests.
+    needs: [gate]
     if: needs.gate.outputs.version_sync != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -378,12 +381,19 @@ jobs:
           path: dist/
           retention-days: 7
 
+  # Split across runners by spec file. Each shard starts its own WordPress, so
+  # the one-worker rule still holds: no two tests ever share a site. A shard
+  # that fails does not cancel the others, so one run reports every failure.
   e2e:
-    name: Browser E2E
+    name: Browser E2E (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: [build, gate]
     if: needs.gate.outputs.version_sync != 'true' && needs.gate.outputs.prose_only != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -440,6 +450,7 @@ jobs:
       - run: pnpm ci:e2e
         env:
           AGGR_E2E_SKIP_WEBKIT: ${{ github.event_name == 'pull_request' }}
+          AGGR_E2E_SHARD: ${{ matrix.shard }}/3
       # The diagnostics a failure is investigated from, and they have to
       # actually arrive.
       #
@@ -461,7 +472,7 @@ jobs:
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             .playwright-results/
@@ -474,20 +485,18 @@ jobs:
     name: Package
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, gate]
+    # Packages the build as soon as it exists, alongside the tests, so the
+    # archive and its acceptance run are ready when the tests finish rather
+    # than starting after them. Building a package grants nothing: CI Summary
+    # still requires every lane, and the release job below refuses to sign or
+    # publish unless every lane succeeded.
+    needs: [release-plan, build, gate]
     if: >-
-      always() &&
+      always() && !cancelled() &&
       needs.gate.outputs.version_sync != 'true' &&
       needs.gate.outputs.prose_only != 'true' &&
       (needs.release-plan.result == 'success' || needs.release-plan.result == 'skipped') &&
-      needs.security.result == 'success' &&
-      needs.structure.result == 'success' &&
-      needs.frontend.result == 'success' &&
-      needs.php.result == 'success' &&
-      needs.coverage.result == 'success' &&
-      needs.wordpress.result == 'success' &&
-      needs.build.result == 'success' &&
-      needs.e2e.result == 'success'
+      needs.build.result == 'success'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -719,7 +728,11 @@ jobs:
     name: Release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [release-plan, package, artifact]
+    # Every lane, not only the package. The package no longer waits for the
+    # tests, so this is where "nothing ships unless everything passed" is
+    # enforced: success() is false if any of these failed, was cancelled or
+    # was skipped.
+    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, package, artifact]
     if: >-
       success() &&
       github.event_name == 'workflow_dispatch' &&

@@ -563,6 +563,14 @@ into a misleading portal failure. Chromium runs with one worker because the
 WordPress site is shared mutable state, and retries are zero so a flaky gate
 cannot hide.
 
+CI splits the suite by spec file across three runners (`AGGR_E2E_SHARD`,
+`current/total`, read by `playwright.config.ts`). Each shard starts its own
+WordPress and runs global setup, so the one-worker rule holds per site and no
+two tests ever share one. A spec therefore must not depend on data an earlier
+spec file left behind: it gets the global-setup state and nothing else. A failing
+shard does not cancel the others. Locally the variable is unset and the whole
+suite runs.
+
 ## Accessibility testing
 
 `@axe-core/playwright`, scoped to the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa` tags. Best-practice rules are excluded deliberately — they are advice, and mixing advice with conformance means the conformance signal gets muted the first time someone needs to ship.

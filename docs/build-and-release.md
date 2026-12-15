@@ -441,6 +441,12 @@ refuse an update whose signature does not verify; see
 section.
 A failed release stays invisible to the updater. Published assets are immutable.
 
+Packaging and artifact acceptance start as soon as the build exists, alongside
+the tests, so the accepted ZIP is ready when the tests finish. Building or
+accepting a package grants nothing: `CI Summary` requires every lane, and the
+release job lists every lane in its own `needs` and runs only on `success()`,
+so a failed, cancelled or skipped lane stops signing and publishing.
+
 The artifact invariant is:
 
 > The ZIP accepted by CI is the same ZIP checksummed, signed, attested,
