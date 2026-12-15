@@ -10,14 +10,14 @@ Declared once in `inc/Security/class-capabilities.php`, which is the source of t
 | `aggr_upload_creative` | Upload a creative file |
 | `aggr_submit_campaign` | Move a campaign into review |
 | `aggr_review_campaigns` | See the queue; claim, request changes, reject; write staff-only and advertiser-visible campaign messages and remove one; assign a campaign's account owner, and be one; the queue's bulk actions, each still checked per campaign (P20) |
-| `aggr_publish` | Approve, which publishes |
+| `aggr_publish` | Approve, which publishes; with `aggr_review_campaigns`, waive under-delivery or make it good with a free flight (P20) |
 | `aggr_manage_placements` | Reach the Ad delivery screen and change placement-to-ad-group mappings |
 | `aggr_manage_packages` | Reach the Packages screen and create or edit the catalogue |
 | `aggr_manage_orgs` | Edit any organization |
 | `aggr_view_audit_log` | Read the audit log |
 | `aggr_manage_settings` | Change plugin settings (Settings screen under Advertising) |
 | `aggr_view_reports` | Read the Reports screen: fill rate, and why a slot stayed empty |
-| `aggr_manage_billing` | Turn billing on or off; change an organization's billing terms; connect Stripe; see every organization's invoices on *Advertising → Billing* and credit or refund a paid one (P19). Administrators only: reviewers approve ads, they do not move money |
+| `aggr_manage_billing` | Turn billing on or off; change an organization's billing terms; connect Stripe; see every organization's invoices on *Advertising → Billing* and credit or refund a paid one (P19); credit under-delivery (P20). Administrators only: reviewers approve ads, they do not move money |
 | `aggr_override_commercial_hold` | Release a campaign awaiting payment until a date at most 30 days ahead, with a reason; audited and expires by itself (P19). Administrators only, and separate from `aggr_manage_billing` so a site can let someone vouch for an advertiser without letting them change terms or refund money |
 
 `aggr_access_staff` is **not** a primitive. It is derived at `user_has_cap` when the user holds any Advertising submenu capability, so the parent menu appears without a second install-time grant. It is never stored on a role.
@@ -28,6 +28,8 @@ shipped, and made the first person who should read numbers without approving
 creatives into an argument about an already-granted capability map. P21
 introduces an organization-scoped analyst and will need exactly one thing to
 scope; this is it.
+
+A make-good flight (P20) is read by its organization's members but changed, withdrawn, copied, renewed or deleted only by staff: `Security\Ownership` refuses `edit_` and `delete_` on a campaign marked `_aggr_make_good_of` to anyone without `aggr_review_campaigns`, and the portal derives its edit, withdraw, duplicate and change-request controls from that answer.
 
 `aggr_review_campaigns` and `aggr_publish` are separate on purpose. Reviewing is a judgement; publishing writes to a third-party system and can bill a customer. Keeping them apart allows a future junior-reviewer role that can triage but not go live, without redesigning anything.
 

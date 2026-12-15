@@ -252,8 +252,14 @@ final class Service_Registrar {
 		$container->register(
 			Ownership::class,
 			static fn ( Service_Container $c ): Ownership => new Ownership(
-				$c->get( Org_Repository::class )
+				$c->get( Org_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
 			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Make_Good_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Make_Good_Repository => new \Aggressive\Ads\Repository\Make_Good_Repository()
 		);
 
 		$container->register(
@@ -563,7 +569,8 @@ final class Service_Registrar {
 				$c->get( Private_Storage::class ),
 				$c->get( Audit_Repository::class ),
 				$c->get( Line_Item_Repository::class ),
-				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class )
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
 			)
 		);
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-15T06:33:07+00:00\n"
+"POT-Creation-Date: 2026-12-15T09:33:02+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2019,8 +2019,8 @@ msgstr "Aucune raison n'a été enregistrée"
 #: inc/Workflow/class-campaign-messages.php:147
 #: inc/Workflow/class-campaign-messages.php:249
 #: inc/Workflow/class-campaign-owners.php:61
-#: inc/Workflow/class-campaign-renewals.php:121
-#: inc/Workflow/class-campaign-renewals.php:301
+#: inc/Workflow/class-campaign-renewals.php:124
+#: inc/Workflow/class-campaign-renewals.php:304
 #: inc/Workflow/class-campaign-state-machine.php:367
 #: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
@@ -2453,7 +2453,7 @@ msgstr "Mettre la campagne en pause"
 msgid "Resume campaign"
 msgstr "Reprendre la campagne"
 
-#: inc/Admin/class-review-data.php:899 inc/Portal/class-view-data.php:398
+#: inc/Admin/class-review-data.php:899 inc/Portal/class-view-data.php:404
 msgid "Cancel campaign"
 msgstr "Annuler la campagne"
 
@@ -5952,7 +5952,7 @@ msgid "You do not have permission to end that campaign."
 msgstr "Vous n'avez pas la permission de terminer cette campagne."
 
 #: inc/Portal/class-campaign-actions.php:525
-#: inc/Workflow/class-campaign-copier.php:68
+#: inc/Workflow/class-campaign-copier.php:84
 #: inc/Workflow/class-campaign-editor.php:95
 #: inc/Workflow/class-storefront-request.php:37
 msgid "You do not have permission to create a campaign."
@@ -5967,7 +5967,7 @@ msgid "You do not have permission to edit that campaign."
 msgstr "Vous n'avez pas la permission de modifier cette campagne."
 
 #: inc/Portal/class-campaign-actions.php:558
-#: inc/Workflow/class-campaign-copier.php:72
+#: inc/Workflow/class-campaign-copier.php:88
 msgid "You do not have permission to copy that campaign."
 msgstr "Vous n'avez pas la permission de copier cette campagne."
 
@@ -6108,7 +6108,7 @@ msgstr ""
 "Cette campagne a déjà été soumise ou ne peut pas être soumise pour le moment."
 
 #: inc/Portal/class-campaign-actions.php:837
-#: inc/Workflow/class-campaign-copier.php:341
+#: inc/Workflow/class-campaign-copier.php:369
 msgid "The campaign could not be copied. Please try again."
 msgstr "La campagne n'a pas pu être copiée. Veuillez réessayer."
 
@@ -6169,7 +6169,7 @@ msgid "The message could not be sent. Please try again."
 msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:850
-#: inc/Workflow/class-campaign-renewals.php:185
+#: inc/Workflow/class-campaign-renewals.php:188
 #, fuzzy
 msgid ""
 "The price has changed since this page was opened. Check the new price and "
@@ -6179,39 +6179,39 @@ msgstr ""
 "Demandez à l'annonceur de les demander à nouveau."
 
 #: inc/Portal/class-campaign-actions.php:851
-#: inc/Workflow/class-campaign-renewals.php:196
-#: inc/Workflow/class-campaign-renewals.php:205
-#: inc/Workflow/class-campaign-renewals.php:335
+#: inc/Workflow/class-campaign-renewals.php:199
+#: inc/Workflow/class-campaign-renewals.php:208
+#: inc/Workflow/class-campaign-renewals.php:345
 #, fuzzy
 msgid "This campaign has already been renewed."
 msgstr "Cet identifiant a déjà été utilisé."
 
 #: inc/Portal/class-campaign-actions.php:852
-#: inc/Workflow/class-campaign-renewals.php:319
+#: inc/Workflow/class-campaign-renewals.php:329
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:853
-#: inc/Workflow/class-campaign-renewals.php:325
+#: inc/Workflow/class-campaign-renewals.php:335
 msgid ""
 "This campaign’s package is no longer offered, so it cannot be renewed as it "
 "is. Create a new campaign instead."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:854
-#: inc/Workflow/class-campaign-renewals.php:329
+#: inc/Workflow/class-campaign-renewals.php:339
 #, fuzzy
 msgid "This organization is not active."
 msgstr "Le nom de l'organisation n'est pas valide."
 
 #: inc/Portal/class-campaign-actions.php:855
-#: inc/Workflow/class-campaign-renewals.php:250
+#: inc/Workflow/class-campaign-renewals.php:253
 #, fuzzy
 msgid "There is no renewal offer to decline."
 msgstr "Aucune organisation à signaler."
 
 #: inc/Portal/class-campaign-actions.php:856
-#: inc/Workflow/class-campaign-renewals.php:355
+#: inc/Workflow/class-campaign-renewals.php:365
 #, fuzzy
 msgid "The renewal could not be made. Please try again."
 msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
@@ -6345,7 +6345,7 @@ msgid "The review team"
 msgstr "L'équipe de révision"
 
 #: inc/Portal/class-campaign-history-view-data.php:222
-#: inc/Portal/class-view-data.php:739
+#: inc/Portal/class-view-data.php:745
 msgid "Your team"
 msgstr "Votre équipe"
 
@@ -7387,15 +7387,15 @@ msgstr "L'inscription de compte n'est pas disponible pour le moment."
 msgid "We could not create the account. Please try again later."
 msgstr "Impossible de créer le compte. Veuillez réessayer plus tard."
 
-#: inc/Portal/class-view-data.php:352
+#: inc/Portal/class-view-data.php:356
 msgid "Duplicate campaign"
 msgstr "Dupliquer la campagne"
 
-#: inc/Portal/class-view-data.php:397
+#: inc/Portal/class-view-data.php:403
 msgid "Delete campaign"
 msgstr "Supprimer la campagne"
 
-#: inc/Portal/class-view-data.php:738
+#: inc/Portal/class-view-data.php:744
 #, fuzzy
 msgid "Review team"
 msgstr "L'équipe de révision"
@@ -8209,9 +8209,9 @@ msgstr ""
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
-#: inc/Workflow/class-campaign-renewals.php:117
-#: inc/Workflow/class-campaign-renewals.php:297
-#: inc/Workflow/class-campaign-renewals.php:315
+#: inc/Workflow/class-campaign-renewals.php:120
+#: inc/Workflow/class-campaign-renewals.php:300
+#: inc/Workflow/class-campaign-renewals.php:318
 #: inc/Workflow/class-campaign-state-machine.php:265
 #: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
@@ -8360,7 +8360,16 @@ msgstr "Date de fin"
 msgid "Open-ended"
 msgstr "Ouvert"
 
-#: inc/Workflow/class-campaign-copier.php:271
+#: inc/Workflow/class-campaign-copier.php:94
+#, fuzzy
+msgid "A make-good campaign cannot be copied or renewed."
+msgstr "Cette campagne ne peut pas être modifiée pour le moment."
+
+#: inc/Workflow/class-campaign-copier.php:294
+msgid "(make-good)"
+msgstr ""
+
+#: inc/Workflow/class-campaign-copier.php:299
 #: inc/Workflow/class-campaign-editor.php:163
 msgid "Untitled campaign"
 msgstr "Campagne sans titre"
@@ -8455,6 +8464,11 @@ msgstr "Cet identifiant a déjà été utilisé."
 #, fuzzy
 msgid "Choose someone who reviews campaigns."
 msgstr "Afficher plus de campagnes"
+
+#: inc/Workflow/class-campaign-renewals.php:325
+#, fuzzy
+msgid "A make-good campaign cannot be renewed."
+msgstr "Cette campagne n'a aucune demande en attente."
 
 #: inc/Workflow/class-campaign-state-machine.php:280
 msgid "Another request is already updating this campaign. Please try again."
@@ -8622,7 +8636,7 @@ msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 "Ces termes ont été modifiés par une autre personne. Rechargez pour les voir."
 
-#: inc/Workflow/class-commercial-eligibility.php:234
+#: inc/Workflow/class-commercial-eligibility.php:245
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
 "Cette campagne est en attente de paiement, elle ne peut donc pas encore être "
@@ -9105,6 +9119,48 @@ msgstr ""
 "Le prix passe de %1$s à %2$s, avec une différence de %3$s. Rien n'est encore "
 "débité ou crédité : la facturation le règle."
 
+#: inc/Workflow/class-make-goods.php:87
+#, fuzzy
+msgid "You are not allowed to make up under-delivery."
+msgstr ""
+"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+
+#: inc/Workflow/class-make-goods.php:93
+#: inc/Workflow/class-shortfall-credits.php:75
+#: inc/Workflow/class-shortfalls.php:64
+#, fuzzy
+msgid "Under-delivery record not found."
+msgstr "Cet annonceur est introuvable."
+
+#: inc/Workflow/class-make-goods.php:97 inc/Workflow/class-make-goods.php:118
+#: inc/Workflow/class-shortfall-credits.php:79
+#: inc/Workflow/class-shortfall-credits.php:103
+#: inc/Workflow/class-shortfalls.php:70
+msgid "This shortfall has already been resolved, or is not finished yet."
+msgstr ""
+
+#: inc/Workflow/class-make-goods.php:104
+#, fuzzy
+msgid "The campaign that under-delivered no longer exists."
+msgstr "Cette création publicitaire n'existe plus."
+
+#: inc/Workflow/class-make-goods.php:108
+msgid ""
+"This organization is not active, so no make-good flight can be made for it."
+msgstr ""
+
+#: inc/Workflow/class-make-goods.php:112
+#: inc/Workflow/class-shortfall-credits.php:91
+#, fuzzy
+msgid "Nothing is owed on this shortfall."
+msgstr "Les rapports ne sont pas disponibles sur ce site."
+
+#: inc/Workflow/class-make-goods.php:130 inc/Workflow/class-make-goods.php:174
+#: inc/Workflow/class-make-goods.php:182
+#, fuzzy
+msgid "The make-good flight could not be made. Please try again."
+msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+
 #: inc/Workflow/class-organization-membership.php:113
 #: inc/Workflow/class-organization-membership.php:209
 #: inc/Workflow/class-organization-membership.php:264
@@ -9390,6 +9446,23 @@ msgstr "Vous n'avez pas l'autorisation de modifier l'accès publicitaire."
 msgid "Report delivery every five minutes"
 msgstr "Envoi des rapports toutes les cinq minutes"
 
+#: inc/Workflow/class-shortfall-credits.php:69
+#, fuzzy
+msgid "You are not allowed to credit under-delivery."
+msgstr ""
+"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+
+#: inc/Workflow/class-shortfall-credits.php:85
+msgid ""
+"This campaign has no issued invoice to credit. Make the delivery good with a "
+"free flight instead, or waive it."
+msgstr ""
+
+#: inc/Workflow/class-shortfall-credits.php:118
+#, fuzzy
+msgid "Nothing is left to credit on this campaign's invoice."
+msgstr "Non utilisé : %s. Aucune taille dans cette campagne n'attend celui-ci."
+
 #: inc/Workflow/class-shortfalls.php:52
 #, fuzzy
 msgid "You are not allowed to resolve under-delivery."
@@ -9398,15 +9471,6 @@ msgstr ""
 
 #: inc/Workflow/class-shortfalls.php:58
 msgid "Say why this shortfall needs no make-good or credit."
-msgstr ""
-
-#: inc/Workflow/class-shortfalls.php:64
-#, fuzzy
-msgid "Under-delivery record not found."
-msgstr "Cet annonceur est introuvable."
-
-#: inc/Workflow/class-shortfalls.php:70
-msgid "This shortfall has already been resolved, or is not finished yet."
 msgstr ""
 
 #: inc/Workflow/class-stripe-connection.php:82

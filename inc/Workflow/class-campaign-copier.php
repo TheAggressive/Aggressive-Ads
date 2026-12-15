@@ -15,6 +15,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
+use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Storage\Private_Storage;
 use WP_Error;
@@ -23,6 +24,15 @@ use WP_Error;
  * Renew and duplicate are this copy, not a transition backwards.
  */
 final class Campaign_Copier {
+
+	/** A duplicate the advertiser edits. */
+	public const AS_COPY = 'copy';
+
+	/** The next flight of a campaign, accepted from a renewal offer. */
+	public const AS_RENEWAL = 'renewal';
+
+	/** A free flight owed for a shortfall, made by staff. */
+	public const AS_MAKE_GOOD = 'make_good';
 
 	/**
 	 * Constructor.
@@ -35,6 +45,7 @@ final class Campaign_Copier {
 	 * @param Audit_Repository          $audit     Audit persistence.
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
 	 * @param Package_Terms|null        $terms      Delivery terms the package presets.
+	 * @param Make_Good_Repository|null $make_goods Which campaigns may not be copied.
 	 */
 	public function __construct(
 		private readonly Campaign_Editor $editor,
@@ -44,7 +55,8 @@ final class Campaign_Copier {
 		private readonly Private_Storage $storage,
 		private readonly Audit_Repository $audit,
 		private readonly ?Line_Item_Repository $line_items = null,
-		private readonly ?Package_Terms $terms = null
+		private readonly ?Package_Terms $terms = null,
+		private readonly ?Make_Good_Repository $make_goods = null
 	) {
 	}
 
@@ -59,11 +71,15 @@ final class Campaign_Copier {
 	 * the copy, its snapshot and its private creative bytes under whichever
 	 * organization the staff member happened to belong to.
 	 *
-	 * @param int  $source_id Source campaign post id.
-	 * @param bool $renewal   Whether this copy is a renewal, which names it so.
+	 * A make-good flight is never a source. Its budget is a placeholder for
+	 * delivery that was owed, so a copy of it would sell the original's price
+	 * for a flight shaped by somebody else's shortfall.
+	 *
+	 * @param int    $source_id Source campaign post id.
+	 * @param string $purpose   One of the AS_ constants, which names the copy.
 	 * @return int|WP_Error
 	 */
-	public function copy( int $source_id, bool $renewal = false ): int|WP_Error {
+	public function copy( int $source_id, string $purpose = self::AS_COPY ): int|WP_Error {
 		if ( ! current_user_can( Capabilities::SUBMIT_CAMPAIGN ) || ! current_user_can( 'create_aggr_campaigns' ) ) {
 			return $this->denied( $source_id, __( 'You do not have permission to create a campaign.', 'aggressive-ads' ) );
 		}
@@ -72,7 +88,15 @@ final class Campaign_Copier {
 			return $this->denied( $source_id, __( 'You do not have permission to copy that campaign.', 'aggressive-ads' ) );
 		}
 
-		$title       = $this->copied_title( $source_id, $renewal );
+		if ( $this->make_goods?->is_make_good( $source_id ) ) {
+			return new WP_Error(
+				'aggr_campaign_make_good_not_copyable',
+				__( 'A make-good campaign cannot be copied or renewed.', 'aggressive-ads' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		$title       = $this->copied_title( $source_id, $purpose );
 		$source_org  = $this->campaigns->org_id( $source_id );
 		$campaign_id = current_user_can( Capabilities::REVIEW_CAMPAIGNS )
 			? $this->editor->create_for_org( $source_org, $title )
@@ -118,7 +142,8 @@ final class Campaign_Copier {
 				context: array(
 					'source_id'        => $source_id,
 					'copied_creatives' => $creatives,
-					'renewal'          => $renewal || Post_Statuses::COMPLETE === $this->campaigns->status( $source_id ),
+					'renewal'          => self::AS_RENEWAL === $purpose || ( self::AS_COPY === $purpose && Post_Statuses::COMPLETE === $this->campaigns->status( $source_id ) ),
+					'make_good'        => self::AS_MAKE_GOOD === $purpose,
 				),
 				actor_user_id: get_current_user_id()
 			)
@@ -258,15 +283,18 @@ final class Campaign_Copier {
 	}
 
 	/**
-	 * Title with a bounded suffix. Complete campaigns are labelled as a renewal.
+	 * Title with a bounded suffix. A copy of a complete campaign is labelled as
+	 * a renewal.
 	 *
-	 * @param int  $source_id Source campaign.
-	 * @param bool $renewal   Whether the copy is a renewal.
+	 * @param int    $source_id Source campaign.
+	 * @param string $purpose   One of the AS_ constants.
 	 */
-	private function copied_title( int $source_id, bool $renewal ): string {
-		$suffix = $renewal || Post_Statuses::COMPLETE === $this->campaigns->status( $source_id )
-			? ' (renewal)'
-			: ' (copy)';
+	private function copied_title( int $source_id, string $purpose ): string {
+		$suffix = match ( true ) {
+			self::AS_MAKE_GOOD === $purpose => ' ' . __( '(make-good)', 'aggressive-ads' ),
+			self::AS_RENEWAL === $purpose, Post_Statuses::COMPLETE === $this->campaigns->status( $source_id ) => ' (renewal)',
+			default => ' (copy)',
+		};
 		$base   = $this->campaigns->title( $source_id );
 		$base   = '' === $base ? __( 'Untitled campaign', 'aggressive-ads' ) : $base;
 		$budget = Campaign_Editor::MAX_TITLE_LENGTH - mb_strlen( $suffix );

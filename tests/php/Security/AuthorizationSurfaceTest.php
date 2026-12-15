@@ -80,6 +80,8 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/conversion-credentials',
 			'POST /aggr/v1/conversion-definitions',
 			'POST /aggr/v1/conversions',
+			'POST /aggr/v1/delivery/shortfalls/(?P<id>\d+)/credit',
+			'POST /aggr/v1/delivery/shortfalls/(?P<id>\d+)/make-good',
 			'POST /aggr/v1/delivery/shortfalls/(?P<id>\d+)/waive',
 			'POST /aggr/v1/conversions/server',
 			'POST /aggr/v1/creative-replacements/(?P<id>\d+)/decision',

@@ -59,4 +59,20 @@ final class ShortfallRulesTest extends TestCase {
 		$this->assertFalse( Shortfall_Rules::at_risk( 'on_pace', 0.9 ) );
 		$this->assertFalse( Shortfall_Rules::at_risk( 'asap', 0.9 ) );
 	}
+	public function test_a_make_good_owes_what_was_not_delivered(): void {
+		$this->assertSame( 600, Shortfall_Rules::owed( 1000, 400 ) );
+		$this->assertSame( 0, Shortfall_Rules::owed( 1000, 1200 ), 'Over-delivery owes nothing.' );
+		$this->assertSame( 1000, Shortfall_Rules::owed( 1000, -5 ), 'A negative count is no delivery.' );
+	}
+
+	public function test_a_credit_is_the_undelivered_share_rounded_down(): void {
+		$this->assertSame( 27000, Shortfall_Rules::credit_amount( 45000, 1000, 400 ) );
+		$this->assertSame( 33333, Shortfall_Rules::credit_amount( 100000, 3, 2 ), 'Down to a whole minor unit, never up.' );
+		$this->assertSame( 99965, Shortfall_Rules::credit_amount( 99999, 3000, 1 ), 'Integer arithmetic: no float rounding.' );
+		$this->assertSame( 45000, Shortfall_Rules::credit_amount( 45000, 1000, 0 ), 'Never more than the price.' );
+		$this->assertSame( 0, Shortfall_Rules::credit_amount( 45000, 1000, 1000 ) );
+		$this->assertSame( 0, Shortfall_Rules::credit_amount( 0, 1000, 10 ), 'A free flight credits nothing.' );
+		$this->assertSame( 0, Shortfall_Rules::credit_amount( 45000, 0, 0 ), 'No goal, no share.' );
+		$this->assertSame( 2_000_000_000 - 1, Shortfall_Rules::credit_amount( 2_000_000_000, 2_000_000_000, 1 ), 'Large values do not overflow.' );
+	}
 }

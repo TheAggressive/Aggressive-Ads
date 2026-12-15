@@ -5,7 +5,7 @@
 - Phase: **P20 — Publisher workflow**; tracking: #264.
 - Roadmap state: `[ ]` — in progress.
 - Owner: plugin maintainers.
-- Last audited: 2026-12-14.
+- Last audited: 2026-12-15.
 - Authoritative environments: the CI lanes in
   [build and release](build-and-release.md), with Stripe simulated; real MySQL
   for uniqueness and claim evidence.
@@ -14,8 +14,8 @@ This is the phase contract. Built so far: the campaign message log (schema
 47), replacing the two notes fields; the account owner and the review queue's
 safe bulk actions; renewal offers and one-click acceptance (schema 48);
 approval without review for an unchanged renewal; and under-delivery
-detection with the waive decision (schema 49). Make-good flights, credits and
-the staff screen are still to come. It extends the
+detection with the waive decision (schema 49); and make-good flights and
+make-good credits (no schema change). The staff screen is still to come. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -257,6 +257,53 @@ to the shortfall and the same creatives. Its commercial standing is a new
 nothing is sold. A priced campaign without a recorded sale stays held as
 `unrecorded`, so only the make-good workflow may set this basis.
 
+*Built (2026-12-15), with refinements:*
+- **`Workflow\Make_Goods`.** Claims the shortfall, copies the original
+  (`Campaign_Copier::AS_MAKE_GOOD`, titled "(make-good)"), marks it, carries
+  the account owner over, sets its line item's goal to `goal − delivered` in
+  the same metric, dates it from tomorrow for the original's length (the
+  package's days, as a renewal is), and submits it to the review queue. A
+  reviewer approves it like any campaign.
+- **Nothing is sold.** The copy keeps the original's budget because a
+  campaign needs one; `Orders::sale()` returns nothing for a marked campaign,
+  so approval records no order and no invoice, and `Commercial_Eligibility`
+  stores the `make_good` basis.
+- **Staff only change it.** `Security\Ownership` refuses `edit_` and
+  `delete_` on a marked campaign to anyone without `aggr_review_campaigns`, so
+  every editor, creative, line-item and withdraw path refuses the advertiser
+  through the capability it already checks. The copier refuses a make-good as
+  a source and renewals never offer one. The portal derives its controls from
+  the same capability.
+- **The marker** is `Repository\Make_Good_Repository`, protected post meta
+  (underscore-prefixed, not registered for REST), written once by the
+  workflow and never copied.
+- **Failure** part-way removes the copy and releases the claim
+  (`shortfall.make_good_failed`); the shortfall stays `underdelivered`.
+
+### Make-good credit
+
+*Built (2026-12-15).* `Workflow\Shortfall_Credits`, `aggr_manage_billing`
+only. The amount is `Shortfall_Rules::credit_amount()`: the undelivered share
+of the **sale invoice's total**, in integer arithmetic, rounded down. (The
+contract said "paid"; the total is what was sold, and Stripe's cap below
+already limits a paid invoice to what was paid and an open one to what is
+still owed.) Issued through `Credit_Notes::credit_against()`, the same
+computed-credit path as a package downgrade, capped at what Stripe says is
+left, keyed `aggr-shortfall-{site}-{id}` and tagged `aggr_shortfall` in the
+note's metadata. The shortfall's `credit_movement_id` is the recorded credit's
+money movement. Needs an open or paid invoice for the campaign's sale;
+otherwise `409 aggr_shortfall_no_invoice`.
+
+### Resolving once
+
+`Shortfall_Repository::claim()` moves the row out of `underdelivered` before
+any campaign is made or any money moves; `settle()` fills its link;
+`release()` returns an unsettled claim to `underdelivered` when the work
+failed. A claim left unsettled for 10 minutes (the request died) may be
+retaken, but only as the same resolution: a credit that may already have
+reached Stripe is retried as a credit under the same key, never also made
+good.
+
 ## Invariants
 
 - No P20 workflow updates or deletes a ledger entry, invoice, order, money
@@ -268,6 +315,8 @@ nothing is sold. A priced campaign without a recorded sale stays held as
   `state = 'underdelivered'`.
 - A make-good credit is bounded by P19's creditable amount for the original
   invoice, and its idempotency key is the shortfall id.
+- A shortfall is claimed before it is compensated, and a dead claim is retaken
+  only as the same resolution, so it is never both made good and credited.
 - An internal message is never shown to, emailed to or exported for an
   advertiser. Tenant and visibility are checked in the repository query, not
   only in the controller.

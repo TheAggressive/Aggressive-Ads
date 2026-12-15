@@ -141,6 +141,24 @@ final class Money_Movement_Repository {
 	}
 
 	/**
+	 * A movement's id, by its provider object.
+	 *
+	 * @param string $kind         Kind.
+	 * @param string $provider_ref Provider object id.
+	 * @return int Movement id, or 0 if it is not recorded.
+	 */
+	public function id_of( string $kind, string $provider_ref ): int {
+		global $wpdb;
+
+		if ( '' === $provider_ref ) {
+			return 0;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read by the unique key.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE kind = %s AND provider_ref = %s', $this->table_name(), $kind, $provider_ref ) );
+	}
+
+	/**
 	 * The invoice a provider object was recorded against.
 	 *
 	 * @param string $kind         Kind.

@@ -18,6 +18,7 @@ use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
+use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use WP_Error;
 
@@ -82,6 +83,7 @@ final class Commercial_Eligibility implements Service {
 	 * @param Settings                          $settings   The billing switch.
 	 * @param Audit_Repository                  $audit      Audit persistence.
 	 * @param Campaign_Repository               $campaigns  Campaign persistence.
+	 * @param Make_Good_Repository              $make_goods Which campaigns are owed, not sold.
 	 */
 	public function __construct(
 		private readonly Commercial_Eligibility_Repository $rows,
@@ -89,7 +91,8 @@ final class Commercial_Eligibility implements Service {
 		private readonly Order_Repository $order_rows,
 		private readonly Settings $settings,
 		private readonly Audit_Repository $audit,
-		private readonly Campaign_Repository $campaigns
+		private readonly Campaign_Repository $campaigns,
+		private readonly Make_Good_Repository $make_goods
 	) {
 	}
 
@@ -147,6 +150,14 @@ final class Commercial_Eligibility implements Service {
 	 */
 	public function recompute( int $campaign_id ): void {
 		if ( ! $this->billing_on() ) {
+			return;
+		}
+
+		// Recorded as eligible on its own basis, so a held list or an audit
+		// reads "make-good" rather than an unexplained absence of a sale.
+		if ( $this->make_goods->is_make_good( $campaign_id ) ) {
+			$this->store( $campaign_id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_MAKE_GOOD );
+
 			return;
 		}
 

@@ -101,6 +101,17 @@ actually served, which may no longer be the one on screen. The audit row for
 each on-behalf edit records who changed what and when, which is what makes the
 divergence explainable after the fact.
 
+### Make-good flights (P20)
+
+Staff resolve an under-delivered flight with a free *make-good* flight:
+`Workflow\Make_Goods` copies the campaign (titled "(make-good)"), marks it
+`_aggr_make_good_of`, aims its line item at what was not delivered, dates it
+from tomorrow for the original's length and submits it as staff. It is then
+reviewed and approved like any campaign. Billing records no sale for it
+(commercial basis `make_good`), and only staff may change, withdraw, copy,
+renew or delete it; the advertiser reads it in the portal. See
+[P20](platform-p20-publisher-workflow.md#make-good-flight).
+
 ## Editing, and the edit window
 
 Capability answers *whether* a user may touch a campaign. The edit window
