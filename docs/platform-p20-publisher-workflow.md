@@ -3,21 +3,20 @@
 ## Status
 
 - Phase: **P20 — Publisher workflow**; tracking: #264.
-- Roadmap state: `[ ]` — in progress.
+- Roadmap state: `[x]` — complete; decided by the maintainer on 2026-12-15.
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Authoritative environments: the CI lanes in
   [build and release](build-and-release.md), with Stripe simulated; real MySQL
   for uniqueness and claim evidence.
 
-This is the phase contract. Built so far: the campaign message log (schema
+This is the phase contract. Built: the campaign message log (schema
 47), replacing the two notes fields; the account owner and the review queue's
 safe bulk actions; renewal offers and one-click acceptance (schema 48);
 approval without review for an unchanged renewal; and under-delivery
 detection with the waive decision (schema 49); make-good flights and
 make-good credits (no schema change); and the staff *Under-delivery* screen.
-Every slice is built; the exit evidence is below, and moving the phase to
-`[x]` is the maintainer's decision. It extends the
+The exit evidence is below. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -548,4 +547,5 @@ Collected 2026-12-15, against the exit criteria above.
 the `Credit_Notes` path proven in P19's sandbox run, #263), and translations
 of the new strings, which wait for the next translation run.
 
-Decision: pending the maintainer.
+Decision: **complete** — decided by the maintainer on 2026-12-15; #264 is
+closed with this record.
