@@ -1,4 +1,5 @@
-import { amountToGive, money, toneOf } from '../invoice';
+import { money } from '../../shared/money';
+import { amountToGive, toneOf } from '../invoice';
 
 describe( 'billing invoice helpers', () => {
 	it( 'writes an amount at its currency’s own precision', () => {

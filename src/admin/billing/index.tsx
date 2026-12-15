@@ -44,9 +44,9 @@ import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
 import { Empty } from '../shared/empty';
-import { exponentFor } from '../shared/money';
+import { exponentFor, money } from '../shared/money';
 import { stripePageUrl } from '../shared/navigate';
-import { amountToGive, FILTERS, money, toneOf, type Invoice } from './invoice';
+import { amountToGive, FILTERS, toneOf, type Invoice } from './invoice';
 
 type ViewPayload = {
 	rows: Invoice[];

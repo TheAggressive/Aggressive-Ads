@@ -40,9 +40,6 @@ use WP_Error;
  */
 final class Make_Goods {
 
-	/** Longest note staff may attach. */
-	public const MAX_REASON = 500;
-
 	/**
 	 * Constructor.
 	 *
@@ -112,7 +109,7 @@ final class Make_Goods {
 			return self::error( 'aggr_make_good_nothing_owed', __( 'Nothing is owed on this shortfall.', 'aggressive-ads' ), 409 );
 		}
 
-		$reason = mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, self::MAX_REASON );
+		$reason = mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, Shortfalls::MAX_REASON );
 
 		if ( ! $this->shortfalls->claim( $shortfall_id, Shortfall_Repository::MADE_GOOD, get_current_user_id(), $reason, time() ) ) {
 			return self::error( 'aggr_shortfall_not_open', __( 'This shortfall has already been resolved, or is not finished yet.', 'aggressive-ads' ), 409 );

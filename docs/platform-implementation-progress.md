@@ -114,9 +114,10 @@ Shared contract:
   flows only; delivery reads local commercial eligibility. See
   [platform-p19-billing-domain.md](platform-p19-billing-domain.md).
 - [ ] **P20 — Publisher workflow.** Tracking: #264. Review/work ownership, bulk
-  actions, renewals, expiry, underdelivery and make-goods. Defined in
+  actions, renewals, expiry, underdelivery and make-goods. Every slice is
+  built and the exit evidence is recorded in
   [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md);
-  P19, its dependency, is complete.
+  closing it is the maintainer's decision.
 
 ### Platform/API/privacy
 

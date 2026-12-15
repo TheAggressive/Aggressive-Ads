@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Admin;
 
+use Aggressive\Ads\Domain\Shortfall_Rules;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Shortfall_Repository;
@@ -50,25 +51,35 @@ final class Shortfall_Data {
 
 		// Every campaign and organization on the page in one load, so each row
 		// reads from cache rather than querying.
-		$this->campaigns->prime( array_merge( array_column( $found['rows'], 'campaign_id' ), array_column( $found['rows'], 'org_id' ) ) );
+		$this->campaigns->prime(
+			array_merge(
+				array_column( $found['rows'], 'campaign_id' ),
+				array_column( $found['rows'], 'org_id' ),
+				array_filter( array_column( $found['rows'], 'make_good_campaign_id' ) )
+			)
+		);
 
 		foreach ( $found['rows'] as $row ) {
-			$exists = $this->campaigns->exists( $row['campaign_id'] );
+			$exists    = $this->campaigns->exists( $row['campaign_id'] );
+			$make_good = $row['make_good_campaign_id'];
 
 			$rows[] = array(
 				'id'           => $row['id'],
 				'campaignId'   => $row['campaign_id'],
 				'campaign'     => $exists ? $this->campaigns->title( $row['campaign_id'] ) : __( '(deleted campaign)', 'aggressive-ads' ),
+				'campaignUrl'  => $exists ? Review_Screen::campaign_url( $row['campaign_id'] ) : '',
 				'organization' => $this->orgs->name( $row['org_id'] ),
 				'metric'       => $row['metric'],
 				'goal'         => $row['goal'],
 				'delivered'    => $row['delivered'],
+				'owed'         => Shortfall_Rules::owed( $row['goal'], $row['delivered'] ),
 				'thresholdPct' => $row['threshold_pct'],
 				'state'        => $row['state'],
 				'detectedAt'   => $row['detected_at'],
 				'resolvedAt'   => $row['resolved_at'],
 				'reason'       => $row['resolution_reason'],
-				'makeGoodId'   => $row['make_good_campaign_id'],
+				'makeGoodId'   => $make_good,
+				'makeGoodUrl'  => $make_good > 0 && $this->campaigns->exists( $make_good ) ? Review_Screen::campaign_url( $make_good ) : '',
 			);
 		}
 

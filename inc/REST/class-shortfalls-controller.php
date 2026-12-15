@@ -119,7 +119,23 @@ final class Shortfalls_Controller implements Service {
 					'reason' => array(
 						'type'      => 'string',
 						'default'   => '',
-						'maxLength' => Make_Goods::MAX_REASON,
+						'maxLength' => Shortfalls::MAX_REASON,
+					),
+				),
+			)
+		);
+
+		Creative_File_Controller::register_route(
+			'/delivery/shortfalls/(?P<id>\d+)/credit',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'quote' ),
+				'permission_callback' => array( $this, 'credit_permission' ),
+				'args'                => array(
+					'id' => array(
+						'type'     => 'integer',
+						'minimum'  => 1,
+						'required' => true,
 					),
 				),
 			)
@@ -140,7 +156,7 @@ final class Shortfalls_Controller implements Service {
 					'reason' => array(
 						'type'      => 'string',
 						'default'   => '',
-						'maxLength' => Make_Goods::MAX_REASON,
+						'maxLength' => Shortfalls::MAX_REASON,
 					),
 				),
 			)
@@ -192,6 +208,18 @@ final class Shortfalls_Controller implements Service {
 				),
 				201
 			);
+	}
+
+	/**
+	 * What a credit would give, before anything is sent.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function quote( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$quote = $this->credits->quote( (int) $request->get_param( 'id' ) );
+
+		return is_wp_error( $quote ) ? $quote : new WP_REST_Response( $quote );
 	}
 
 	/**

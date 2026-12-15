@@ -19,6 +19,7 @@ use Aggressive\Ads\Admin\Placement_Screen;
 use Aggressive\Ads\Admin\Reports_Screen;
 use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Admin\Settings_Screen;
+use Aggressive\Ads\Admin\Shortfall_Screen;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Plugin;
@@ -85,6 +86,7 @@ final class MenuOrderTest extends WP_UnitTestCase {
 			Organization_Screen::class,
 			Conversions_Screen::class,
 			Billing_Screen::class,
+			Shortfall_Screen::class,
 			Placement_Screen::class,
 		);
 	}

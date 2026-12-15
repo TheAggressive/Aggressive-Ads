@@ -171,6 +171,15 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Admin\Shortfall_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Shortfall_Screen => new \Aggressive\Ads\Admin\Shortfall_Screen(
+				$c->get( \Aggressive\Ads\Admin\Shortfall_Data::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Core\Settings::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Publisher_Health => new \Aggressive\Ads\Install\Publisher_Health(
 				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
