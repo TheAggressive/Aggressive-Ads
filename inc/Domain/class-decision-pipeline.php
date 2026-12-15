@@ -106,11 +106,18 @@ final class Decision_Pipeline {
 			);
 		}
 
+		// One pass over a set of the losers' ids: comparing every loser with
+		// every candidate was quadratic, about 250,000 comparisons a fill at the
+		// 500-candidate limit, and most of the decision's cost.
+		$lost = array();
+
 		foreach ( $selection['losers'] as $loser ) {
-			foreach ( $candidates as $index => $candidate ) {
-				if ( $candidate->id() === $loser->id() ) {
-					$candidates[ $index ] = $candidate->exclude( self::STAGE_SELECTION, Exclusion_Reason::COMPETITION_LOST );
-				}
+			$lost[ $loser->id() ] = true;
+		}
+
+		foreach ( $candidates as $index => $candidate ) {
+			if ( isset( $lost[ $candidate->id() ] ) ) {
+				$candidates[ $index ] = $candidate->exclude( self::STAGE_SELECTION, Exclusion_Reason::COMPETITION_LOST );
 			}
 		}
 
