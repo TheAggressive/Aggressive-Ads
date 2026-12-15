@@ -15,12 +15,18 @@ export function evaluateEvidence( before, after, result ) {
 	}
 
 	for ( const snapshot of [ before, after ] ) {
+		// The fill reads at most candidate_limit of the catalogue, so that many
+		// compete; every one of them must be one delivery would serve.
+		const competing = Math.min( 1000, snapshot.candidate_limit ?? 0 );
+
 		if (
 			snapshot.fixture_ads !== 1000 ||
-			snapshot.candidate_count !== 1000
+			competing <= 0 ||
+			snapshot.candidate_count !== competing ||
+			snapshot.eligible_count !== competing
 		) {
 			failures.push(
-				'the measured catalogue did not contain exactly 1,000 eligible ads'
+				`the measured catalogue did not contain 1,000 live ads with ${ competing } eligible to compete in each fill`
 			);
 		}
 

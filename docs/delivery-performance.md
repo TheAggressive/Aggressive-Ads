@@ -32,6 +32,13 @@ Reference result from the PHP 8.4 container on 2026-08-14:
 1,000-ad delivery: cold=11 queries/165.29ms warm=3 queries/1.54ms validate=5 queries/1.03ms
 ```
 
+Native run on 2026-12-15, after the decision pipeline's loser marking became
+linear (before it, the same run measured warm=19.47ms):
+
+```text
+1,000-ad delivery: cold=10 queries/14.10ms warm=2 queries/2.28ms validate=5 queries/3.73ms
+```
+
 Elapsed time is reported, not asserted, because shared CI hardware is noisy.
 The deterministic gate is query count: it catches a return to campaign-by-
 campaign reads. The repeatable Phase 11 concurrent p50/p95/p99 gate, reference

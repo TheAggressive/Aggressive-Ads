@@ -25,7 +25,7 @@ use Aggressive\Ads\Repository\Line_Item_Repository;
  */
 final class Decision_Engine {
 
-	private const CANDIDATE_LIMIT = 500;
+	public const CANDIDATE_LIMIT = 500;
 
 	/** Bounded wait for the request currently rebuilding a placement. */
 	private const REBUILD_WAIT_ATTEMPTS     = 10;
