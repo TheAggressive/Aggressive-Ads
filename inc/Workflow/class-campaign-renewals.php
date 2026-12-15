@@ -55,7 +55,7 @@ final class Campaign_Renewals implements Service {
 	private const EXPIRE_BATCH = 200;
 
 	/** Statuses a campaign can be renewed from. */
-	private const RENEWABLE = array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED, Post_Statuses::COMPLETE );
+	public const RENEWABLE = array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED, Post_Statuses::COMPLETE );
 
 	/**
 	 * Constructor.
@@ -195,29 +195,27 @@ final class Campaign_Renewals implements Service {
 			return self::error( 'aggr_renewal_taken', __( 'This campaign has already been renewed.', 'aggressive-ads' ), 409 );
 		}
 
-		$renewal_id = 0;
+		$renewal_id = $this->copier->copy( $source_id, true );
 
-		try {
-			$renewal_id = $this->make( $source_id, $package_id );
-		} catch ( Throwable $error ) {
-			$renewal_id = self::error( 'aggr_renewal_failed', __( 'The renewal could not be made. Please try again.', 'aggressive-ads' ), 500 );
-		}
-
-		if ( is_wp_error( $renewal_id ) ) {
-			$this->renewals->fail( $source_id, (string) $renewal_id->get_error_code() );
-			$this->record( 'renewal.failed', $source_id, Audit_Event::OUTCOME_FAILED, array( 'code' => (string) $renewal_id->get_error_code() ) );
-
-			return $renewal_id;
-		}
-
-		if ( ! $this->renewals->complete_acceptance( $source_id, $renewal_id, $price, $currency ) ) {
+		if ( ! is_wp_error( $renewal_id ) && ! $this->renewals->complete_acceptance( $source_id, $renewal_id, $price, $currency ) ) {
 			// Another request reclaimed a stale acceptance and finished first.
 			$this->copier->discard( $renewal_id );
 
 			return self::error( 'aggr_renewal_taken', __( 'This campaign has already been renewed.', 'aggressive-ads' ), 409 );
 		}
 
-		$this->owners->inherit( $source_id, $renewal_id );
+		if ( ! is_wp_error( $renewal_id ) ) {
+			$renewal_id = $this->submit( $source_id, $renewal_id, $package_id );
+		}
+
+		if ( is_wp_error( $renewal_id ) ) {
+			// Discarding the renewal already marked the row failed; this
+			// records why.
+			$this->renewals->fail( $source_id, (string) $renewal_id->get_error_code() );
+			$this->record( 'renewal.failed', $source_id, Audit_Event::OUTCOME_FAILED, array( 'code' => (string) $renewal_id->get_error_code() ) );
+
+			return $renewal_id;
+		}
 
 		$this->record(
 			'renewal.accepted',
@@ -227,6 +225,7 @@ final class Campaign_Renewals implements Service {
 				'renewal_campaign_id' => $renewal_id,
 				'price_minor'         => $price,
 				'currency'            => $currency,
+				'auto_approved'       => Post_Statuses::SUBMITTED !== $this->campaigns->status( $renewal_id ),
 			)
 		);
 
@@ -339,18 +338,44 @@ final class Campaign_Renewals implements Service {
 	}
 
 	/**
-	 * Copies, dates and submits the renewal campaign.
+	 * Dates and submits a recorded renewal, discarding it if that fails.
+	 *
+	 * Discarding marks the row failed, so the advertiser can renew again.
 	 *
 	 * @param int $source_id  Source campaign.
+	 * @param int $renewal_id Renewal draft, already recorded on the row.
 	 * @param int $package_id Its package.
-	 * @return int|WP_Error
+	 * @return int|WP_Error The renewal campaign.
 	 */
-	private function make( int $source_id, int $package_id ): int|WP_Error {
-		$renewal_id = $this->copier->copy( $source_id, true );
-
-		if ( is_wp_error( $renewal_id ) ) {
-			return $renewal_id;
+	private function submit( int $source_id, int $renewal_id, int $package_id ): int|WP_Error {
+		try {
+			$submitted = $this->date_and_submit( $source_id, $renewal_id, $package_id );
+		} catch ( Throwable $error ) {
+			$submitted = self::error( 'aggr_renewal_failed', __( 'The renewal could not be made. Please try again.', 'aggressive-ads' ), 500 );
 		}
+
+		if ( is_wp_error( $submitted ) ) {
+			$this->copier->discard( $renewal_id );
+
+			return $submitted;
+		}
+
+		return $renewal_id;
+	}
+
+	/**
+	 * Gives the renewal its owner and dates, and submits it.
+	 *
+	 * The renewal is already recorded on its row, so submitting it lets the
+	 * state machine approve an unchanged one at once (GUARD_UNCHANGED_RENEWAL).
+	 *
+	 * @param int $source_id  Campaign being renewed.
+	 * @param int $renewal_id Renewal draft.
+	 * @param int $package_id Package it is sold on.
+	 * @return true|WP_Error
+	 */
+	private function date_and_submit( int $source_id, int $renewal_id, int $package_id ): true|WP_Error {
+		$this->owners->inherit( $source_id, $renewal_id );
 
 		$dates = $this->dates( $source_id, $package_id );
 		$saved = $this->editor->save(
@@ -364,20 +389,12 @@ final class Campaign_Renewals implements Service {
 		);
 
 		if ( is_wp_error( $saved ) ) {
-			$this->copier->discard( $renewal_id );
-
 			return $saved;
 		}
 
 		$submitted = $this->machine->apply( $renewal_id, Post_Statuses::SUBMITTED );
 
-		if ( is_wp_error( $submitted ) ) {
-			$this->copier->discard( $renewal_id );
-
-			return $submitted;
-		}
-
-		return $renewal_id;
+		return is_wp_error( $submitted ) ? $submitted : true;
 	}
 
 	/**

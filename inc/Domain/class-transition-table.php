@@ -91,6 +91,17 @@ final class Transition_Table {
 	 */
 	public const GUARD_COMMERCIALLY_ELIGIBLE = 'commercially_eligible';
 
+	/**
+	 * The campaign is a renewal a reviewer would see nothing new in: made by an
+	 * accepted renewal, at the price accepted, on a package still offered,
+	 * with the source's placements, links and byte-identical ads, and never
+	 * sent back by a reviewer. P20.
+	 *
+	 * The only guard that lets the plugin approve a campaign. It is on one
+	 * edge, from submitted, together with the approval guard.
+	 */
+	public const GUARD_UNCHANGED_RENEWAL = 'unchanged_renewal';
+
 	public const EFFECT_STAMP_SUBMITTED    = 'stamp_submitted';
 	public const EFFECT_CLAIM_REVIEWER     = 'claim_reviewer';
 	public const EFFECT_RELEASE_REVIEWER   = 'release_reviewer';
@@ -227,6 +238,25 @@ final class Transition_Table {
 				array( self::ACTOR_STAFF ),
 				array( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH ),
 				array( self::GUARD_APPROVABLE ),
+				array( self::EFFECT_PUBLISH )
+			),
+
+			/*
+			 * An unchanged renewal approves itself (P20).
+			 *
+			 * The approval was already given to exactly this: GUARD_UNCHANGED_RENEWAL
+			 * proves the renewal is the approved campaign again, and the approval
+			 * guard and publish effect are the reviewer's own. A system edge, so
+			 * no person can take it, and the state machine takes it right after
+			 * the submission lands: the advertiser hears "approved" once and no
+			 * reviewer is asked to look.
+			 */
+			new Campaign_Transition(
+				Post_Statuses::SUBMITTED,
+				Post_Statuses::APPROVED,
+				array( self::ACTOR_SYSTEM ),
+				array(),
+				array( self::GUARD_UNCHANGED_RENEWAL, self::GUARD_APPROVABLE ),
 				array( self::EFFECT_PUBLISH )
 			),
 
@@ -507,6 +537,7 @@ final class Transition_Table {
 			self::GUARD_NOT_STARTED,
 			self::GUARD_ENDED,
 			self::GUARD_COMMERCIALLY_ELIGIBLE,
+			self::GUARD_UNCHANGED_RENEWAL,
 		);
 	}
 

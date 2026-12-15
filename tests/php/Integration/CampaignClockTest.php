@@ -312,14 +312,16 @@ final class CampaignClockTest extends WP_UnitTestCase {
 	/**
 	 * The sweep covers every status the table gives the system an exit from.
 	 *
-	 * Derived from Transition_Table rather than listed, so a fifth system edge
-	 * cannot be added without its source joining the sweep.
+	 * Derived from Transition_Table rather than listed, so a new system edge
+	 * cannot be added without its source joining the sweep. Submitted is
+	 * there for an unchanged renewal (P20), which normally approves itself
+	 * the moment it is submitted.
 	 *
 	 * @return void
 	 */
 	public function test_the_sweep_covers_every_system_source(): void {
 		$this->assertSame(
-			array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE ),
+			array( Post_Statuses::SUBMITTED, Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE ),
 			Transition_Table::system_sources()
 		);
 	}

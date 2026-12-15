@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-14T21:59:22+00:00\n"
+"POT-Creation-Date: 2026-12-15T03:34:18+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -936,7 +936,7 @@ msgstr "Gestionar emplazamientos"
 #: inc/Admin/class-reports-screen.php:623 inc/Admin/class-review-screen.php:305
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
-#: templates/portal/screens/campaign.php:666
+#: templates/portal/screens/campaign.php:667
 #: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
@@ -1698,7 +1698,7 @@ msgstr ""
 "emplazamiento. Minúsculas, números y guiones."
 
 #: inc/Admin/class-placement-screen.php:180
-#: templates/portal/screens/campaign.php:667
+#: templates/portal/screens/campaign.php:668
 msgid "Size"
 msgstr "Tamaño"
 
@@ -2000,7 +2000,7 @@ msgstr "No se registró ningún motivo"
 #: inc/Portal/class-inventory-view-data.php:51
 #: inc/Portal/class-message-actions.php:79
 #: inc/Portal/class-organization-actions.php:222
-#: inc/Portal/class-renewal-actions.php:99
+#: inc/Portal/class-renewal-actions.php:106
 #: inc/Portal/class-report-actions.php:81
 #: inc/Portal/class-report-preference-actions.php:47
 #: inc/Workflow/class-campaign-bulk-actions.php:114
@@ -2009,7 +2009,7 @@ msgstr "No se registró ningún motivo"
 #: inc/Workflow/class-campaign-messages.php:249
 #: inc/Workflow/class-campaign-owners.php:61
 #: inc/Workflow/class-campaign-renewals.php:120
-#: inc/Workflow/class-campaign-renewals.php:301
+#: inc/Workflow/class-campaign-renewals.php:300
 #: inc/Workflow/class-campaign-state-machine.php:367
 #: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
@@ -2749,7 +2749,7 @@ msgstr "Texto alternativo"
 #: templates/portal/partials/campaign-ad-card.php:75
 #: templates/portal/partials/campaign-review-step.php:128
 #: templates/portal/partials/campaign-upload-form.php:169
-#: templates/portal/screens/campaign.php:668
+#: templates/portal/screens/campaign.php:669
 msgid "Destination"
 msgstr "Destino"
 
@@ -4234,11 +4234,11 @@ msgstr "Aviso"
 msgid "Creative uploaded."
 msgstr "Creatividad subida."
 
-#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:430
+#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:431
 msgid "Creative removed."
 msgstr "Creatividad eliminada."
 
-#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:436
+#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:437
 msgid "Destination saved."
 msgstr "Destino guardado."
 
@@ -4246,7 +4246,7 @@ msgstr "Destino guardado."
 msgid "Artwork replaced."
 msgstr "Creatividad reemplazada."
 
-#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:435
+#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:436
 msgid "Dates saved."
 msgstr "Fechas guardadas."
 
@@ -4651,7 +4651,7 @@ msgstr "Paquete"
 msgid "Creative"
 msgstr "Creatividad"
 
-#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:653
+#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:654
 msgid "Creatives"
 msgstr "Creatividades"
 
@@ -6054,38 +6054,38 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:851
 #: inc/Workflow/class-campaign-renewals.php:195
-#: inc/Workflow/class-campaign-renewals.php:217
-#: inc/Workflow/class-campaign-renewals.php:335
+#: inc/Workflow/class-campaign-renewals.php:204
+#: inc/Workflow/class-campaign-renewals.php:334
 #, fuzzy
 msgid "This campaign has already been renewed."
 msgstr "Ese token ya se ha utilizado."
 
 #: inc/Portal/class-campaign-actions.php:852
-#: inc/Workflow/class-campaign-renewals.php:319
+#: inc/Workflow/class-campaign-renewals.php:318
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:853
-#: inc/Workflow/class-campaign-renewals.php:325
+#: inc/Workflow/class-campaign-renewals.php:324
 msgid ""
 "This campaign’s package is no longer offered, so it cannot be renewed as it "
 "is. Create a new campaign instead."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:854
-#: inc/Workflow/class-campaign-renewals.php:329
+#: inc/Workflow/class-campaign-renewals.php:328
 #, fuzzy
 msgid "This organization is not active."
 msgstr "El nombre de la organización no es válido."
 
 #: inc/Portal/class-campaign-actions.php:855
-#: inc/Workflow/class-campaign-renewals.php:250
+#: inc/Workflow/class-campaign-renewals.php:249
 #, fuzzy
 msgid "There is no renewal offer to decline."
 msgstr "No hay ninguna organización sobre la que informar."
 
 #: inc/Portal/class-campaign-actions.php:856
-#: inc/Workflow/class-campaign-renewals.php:203
+#: inc/Workflow/class-campaign-renewals.php:354
 #, fuzzy
 msgid "The renewal could not be made. Please try again."
 msgstr "La solicitud no se pudo guardar. Inténtelo de nuevo."
@@ -8031,8 +8031,8 @@ msgstr ""
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
 #: inc/Workflow/class-campaign-renewals.php:116
-#: inc/Workflow/class-campaign-renewals.php:297
-#: inc/Workflow/class-campaign-renewals.php:315
+#: inc/Workflow/class-campaign-renewals.php:296
+#: inc/Workflow/class-campaign-renewals.php:314
 #: inc/Workflow/class-campaign-state-machine.php:265
 #: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
@@ -9154,6 +9154,11 @@ msgstr "Pausar la rotación de anuncios"
 msgid "Resume ad rotation"
 msgstr "Reanudar rotación de anuncios"
 
+#: inc/Workflow/class-renewal-approval-guard.php:59
+#, fuzzy
+msgid "This campaign needs a reviewer’s approval."
+msgstr "Esta campaña no tiene ninguna solicitud pendiente."
+
 #. translators: %s: earliest retained timestamp in UTC.
 #: inc/Workflow/class-reporting-read.php:181
 #, php-format
@@ -9707,7 +9712,7 @@ msgstr "Volver a la campaña"
 
 #: templates/portal/partials/campaign-creative-step.php:85
 #: templates/portal/partials/campaign-editor-modules.php:43
-#: templates/portal/screens/campaign.php:540
+#: templates/portal/screens/campaign.php:541
 #: templates/portal/screens/help.php:29
 msgid "Add your ads"
 msgstr "Añada sus anuncios"
@@ -9910,13 +9915,13 @@ msgid "Step %1$s of %2$s: %3$s"
 msgstr "Paso %1$s de %2$s: %3$s"
 
 #: templates/portal/partials/campaign-editor-modules.php:42
-#: templates/portal/screens/campaign.php:539
+#: templates/portal/screens/campaign.php:540
 #: templates/portal/screens/help.php:28
 msgid "Choose a package and dates"
 msgstr "Elija un paquete y fechas"
 
 #: templates/portal/partials/campaign-editor-modules.php:44
-#: templates/portal/screens/campaign.php:541
+#: templates/portal/screens/campaign.php:542
 #: templates/portal/screens/help.php:30
 msgid "Review and submit"
 msgstr "Revisar y enviar"
@@ -11528,54 +11533,60 @@ msgstr "Campaña enviada. Ahora está en la cola de revisión."
 
 #: templates/portal/screens/campaign.php:417
 msgid ""
-"Renewal declined. You can still renew from this page after the campaign ends."
+"Renewed. Nothing changed, so it is approved without review and runs on its "
+"dates."
 msgstr ""
 
 #: templates/portal/screens/campaign.php:418
+msgid ""
+"Renewal declined. You can still renew from this page after the campaign ends."
+msgstr ""
+
+#: templates/portal/screens/campaign.php:419
 msgid "Saved. Now add an ad for each size."
 msgstr "Guardado. Ahora, añada un anuncio para cada tamaño."
 
-#: templates/portal/screens/campaign.php:429
+#: templates/portal/screens/campaign.php:430
 msgid "Creative uploaded and stored privately."
 msgstr "Creatividad subida y almacenada en privado."
 
-#: templates/portal/screens/campaign.php:431
+#: templates/portal/screens/campaign.php:432
 msgid "Your ad update is waiting for review. The current ad will keep running."
 msgstr ""
 "La actualización de su anuncio está pendiente de revisión. El anuncio actual "
 "seguirá publicándose."
 
-#: templates/portal/screens/campaign.php:432
+#: templates/portal/screens/campaign.php:433
 msgid "Share saved. The new split applies to the next advertisement served."
 msgstr ""
 "Porcentaje guardado. El nuevo reparto se aplica al próximo anuncio publicado."
 
-#: templates/portal/screens/campaign.php:433
+#: templates/portal/screens/campaign.php:434
 msgid "Paused. The other creatives on that placement take its share."
 msgstr "Pausada. Las otras creatividades de ese emplazamiento asumen su parte."
 
-#: templates/portal/screens/campaign.php:434
+#: templates/portal/screens/campaign.php:435
 msgid "Resumed. It starts serving again on the next request."
 msgstr "Reanudado. Vuelve a publicarse en la próxima solicitud."
 
-#: templates/portal/screens/campaign.php:437
+#: templates/portal/screens/campaign.php:438
 msgid "The pending ad update was withdrawn."
 msgstr "La actualización pendiente del anuncio se ha retirado."
 
-#: templates/portal/screens/campaign.php:453
+#: templates/portal/screens/campaign.php:454
 msgid "Notes from the review team"
 msgstr "Notas del equipo de revisión"
 
-#: templates/portal/screens/campaign.php:471
+#: templates/portal/screens/campaign.php:472
 msgid "Your notes for the review team"
 msgstr "Sus notas para el equipo de revisión"
 
-#: templates/portal/screens/campaign.php:498
+#: templates/portal/screens/campaign.php:499
 msgid "You are editing on behalf of this advertiser"
 msgstr "Está editando en nombre de este anunciante"
 
 #. translators: %s: organization name.
-#: templates/portal/screens/campaign.php:504
+#: templates/portal/screens/campaign.php:505
 #, php-format
 msgid ""
 "Changes you save here are recorded against %s and appear in their audit "
@@ -11584,19 +11595,19 @@ msgstr ""
 "Los cambios que guarde aquí se registran en %s y aparecen en su historial de "
 "auditoría como una edición de personal."
 
-#: templates/portal/screens/campaign.php:608
+#: templates/portal/screens/campaign.php:609
 msgid "Delivery"
 msgstr "Publicación"
 
-#: templates/portal/screens/campaign.php:658
+#: templates/portal/screens/campaign.php:659
 msgid "No creatives yet"
 msgstr "Aún no hay creatividades"
 
-#: templates/portal/screens/campaign.php:659
+#: templates/portal/screens/campaign.php:660
 msgid "A campaign needs at least one creative before it can be submitted."
 msgstr "Una campaña necesita al menos una creatividad antes de poder enviarse."
 
-#: templates/portal/screens/campaign.php:662
+#: templates/portal/screens/campaign.php:663
 msgid "Creatives table"
 msgstr "Tabla de creatividades"
 

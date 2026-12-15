@@ -12,8 +12,8 @@
 
 This is the phase contract. Built so far: the campaign message log (schema
 47), replacing the two notes fields; the account owner and the review queue's
-safe bulk actions; renewal offers and one-click acceptance (schema 48), with
-the unchanged-renewal auto-approval still to come. It extends the
+safe bulk actions; renewal offers and one-click acceptance (schema 48); and
+approval without review for an unchanged renewal. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -176,8 +176,32 @@ lasting the package's duration.
   campaign makes the source renewable again (`failed`,
   `aggr_renewal_deleted`).
 - **Review.** The renewal is submitted like any campaign; the review screen
-  shows *Renewal of* with the source's title. Approving an unchanged renewal
-  without review is the next slice.
+  shows *Renewal of* with the source's title. An unchanged one approves itself
+  at once (below).
+- **Unchanged renewals skip review.** The renewal is recorded on its row
+  before it is submitted, so the state machine can take a system-only edge,
+  `aggr_submitted → aggr_approved`, in the same request. The edge carries
+  `GUARD_UNCHANGED_RENEWAL`, the reviewer's own `GUARD_APPROVABLE` and
+  `EFFECT_PUBLISH`, so approval publishes exactly as a reviewer's would and
+  billing records the sale (a prepay renewal still waits for payment). The
+  advertiser hears *approved* once; no reviewer is emailed. The portal says
+  *approved without review* or *in the review queue* accordingly.
+  `Workflow\Renewal_Approval_Guard` reads repositories only (the renewal
+  workflow depends on the state machine, so the guard cannot depend on it),
+  and `Domain\Renewal_Match` decides "unchanged". Built 2026-12-14.
+- **What "unchanged" means.** All of: the row is `accepted` for this
+  campaign; the source still exists in a renewable status; the same package,
+  still offered, at the price and currency accepted; the same placements,
+  default link and click tracker; the same ads, compared by placement, size,
+  kind, stored file checksum, link and alt text; and no reviewer has ever
+  sent this campaign back (redacted feedback still counts). A source ad
+  with no stored checksum cannot vouch for its copy. Anything else goes to
+  review.
+- **The clock also checks submitted campaigns.** The hourly sweep settles
+  every status with a system exit, which now includes `aggr_submitted`. For a
+  campaign that is not a renewal this is one indexed lookup that finds no row.
+  A renewal that missed approval at submission is approved by a later sweep
+  only if every condition above then holds.
 - **Owner.** The renewal inherits the source's account owner, audited as
   `campaign.owner_changed` with `carried_from`.
 - **The plain copy stays.** The portal's *Duplicate campaign* and the campaign
@@ -224,9 +248,10 @@ nothing is sold. A priced campaign without a recorded sale stays held as
 - Bulk actions run each item through the same workflow, authorization and
   revision check as a single action; a bulk request is never a separate path.
 - Renewal auto-approval happens only when every condition holds: same package,
-  package still active, its current price equals the price shown, no creative
-  changed since the source's approval, and the source was not cancelled.
-  Otherwise the renewal is submitted for review.
+  package still active, its current price equals the price accepted, no
+  placement, link or ad differs from the source, the source is still in a
+  renewable status, and no reviewer has sent the renewal back. Otherwise the
+  renewal is submitted for review.
 
 ## Migration and compatibility contract
 
@@ -329,7 +354,8 @@ reconciliation apply unchanged.
 - Site Health: shortfalls left `underdelivered` for more than 14 days, and
   renewals in `failed`.
 - Audit entries: `campaign.owner_changed`, `message.redacted`,
-  `renewal.offered|accepted|declined|failed|auto_approved`,
+  `renewal.offered|accepted|declined|failed` (an accepted renewal that
+  approved itself carries `auto_approved: true`; refined 2026-12-14),
   `shortfall.recorded|made_good|credited|waived`.
   Expiry is one bounded update by the sweep and is recorded in the row's
   state, not audited per offer (refined 2026-12-14).

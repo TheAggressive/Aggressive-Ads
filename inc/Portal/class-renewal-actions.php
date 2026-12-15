@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Portal;
 
+use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Campaign_Renewals;
@@ -33,11 +35,13 @@ final class Renewal_Actions implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Renewals $renewals The renewal workflow.
-	 * @param Rate_Limiter      $limiter  Per-user request limit.
+	 * @param Campaign_Renewals   $renewals  The renewal workflow.
+	 * @param Campaign_Repository $campaigns Reads where the renewal landed.
+	 * @param Rate_Limiter        $limiter   Per-user request limit.
 	 */
 	public function __construct(
 		private readonly Campaign_Renewals $renewals,
+		private readonly Campaign_Repository $campaigns,
 		private readonly Rate_Limiter $limiter
 	) {
 	}
@@ -73,7 +77,10 @@ final class Renewal_Actions implements Service {
 			$this->back( $campaign_id, $this->error_args( (string) $result->get_error_code() ) );
 		}
 
-		wp_safe_redirect( add_query_arg( array( 'aggr_notice' => 'renewal_submitted' ), Routes::url( Request::ROUTE_CAMPAIGNS, (int) $result ) ) );
+		// An unchanged renewal approved itself; anything else is in review.
+		$notice = Post_Statuses::SUBMITTED === $this->campaigns->status( (int) $result ) ? 'renewal_submitted' : 'renewal_approved';
+
+		wp_safe_redirect( add_query_arg( array( 'aggr_notice' => $notice ), Routes::url( Request::ROUTE_CAMPAIGNS, (int) $result ) ) );
 		exit;
 	}
 

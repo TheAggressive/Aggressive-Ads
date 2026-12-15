@@ -7,8 +7,9 @@ import { wpPluginFile } from './wp-cli';
  * Renewing a finished campaign in one click.
  *
  * The panel names the package, the new dates and the price, and the button
- * says what it costs. Clicking it opens the new campaign, already in the
- * review queue; the old one then links to it instead of offering again.
+ * says what it costs. Clicking it opens the new campaign; nothing changed,
+ * so it is approved without review. The old one then links to it instead of
+ * offering again.
  */
 test( 'an advertiser renews a finished campaign in one click', async ( {
 	page,
@@ -40,7 +41,7 @@ test( 'an advertiser renews a finished campaign in one click', async ( {
 
 	await expect(
 		page.getByText(
-			'Renewed. This is the new campaign, and it is in the review queue.'
+			'Renewed. Nothing changed, so it is approved without review and runs on its dates.'
 		)
 	).toBeVisible();
 	await expect(

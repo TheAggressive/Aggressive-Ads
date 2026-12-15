@@ -14,6 +14,7 @@ use Aggressive\Ads\Notification\Notification_Delivery;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Renewal_Repository;
@@ -26,6 +27,7 @@ use Aggressive\Ads\Workflow\Campaign_Messages;
 use Aggressive\Ads\Workflow\Campaign_Owners;
 use Aggressive\Ads\Workflow\Campaign_Renewals;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Renewal_Approval_Guard;
 
 /**
  * Registers the P20 publisher workflow services.
@@ -91,6 +93,17 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			Renewal_Approval_Guard::class,
+			static fn ( Service_Container $c ): Renewal_Approval_Guard => new Renewal_Approval_Guard(
+				$c->get( Renewal_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Creative_Repository::class ),
+				$c->get( Campaign_Message_Repository::class )
+			)
+		);
+
+		$container->register(
 			Campaign_Renewals::class,
 			static fn ( Service_Container $c ): Campaign_Renewals => new Campaign_Renewals(
 				$c->get( Renewal_Repository::class ),
@@ -118,6 +131,7 @@ final class Publisher_Service_Registrar {
 			\Aggressive\Ads\Portal\Renewal_Actions::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Renewal_Actions => new \Aggressive\Ads\Portal\Renewal_Actions(
 				$c->get( Campaign_Renewals::class ),
+				$c->get( Campaign_Repository::class ),
 				$c->get( Rate_Limiter::class )
 			)
 		);
