@@ -45,7 +45,10 @@ production. The pre/post snapshot fails unless:
 
 - WordPress reports an external object cache;
 - an atomic add/increment/delete round trip succeeds;
-- all 1,000 candidates are independently visible from the delivery repository;
+- the placement holds 1,000 live ads, the fill's candidate read returns its
+  limit of them (`Decision_Engine::CANDIDATE_LIMIT`, 500), and every one it
+  returns passes the decision engine's eligibility, so the catalogue is one
+  delivery would actually serve;
 - event reconciliation and retention are scheduled; and
 - the event and rollup tables are available.
 
@@ -59,6 +62,29 @@ test therefore needs distributed injectors or a staging-only trusted proxy that
 maps the harness's `X-Aggr-Load-IP` header to `REMOTE_ADDR`. Never add that trust
 to a public production listener: the application correctly ignores forwarded
 headers because an ordinary client can forge them.
+
+## Local stack
+
+`bin/load/stack.sh` builds the reference shape on one host with no Docker and
+no root: nginx, PHP-FPM with OPcache (32 children, `pm.max_requests=10000`),
+Redis through the Redis Object Cache drop-in, MySQL from `bin/local/mysql.sh`
+on its own data directory, and `DISABLE_WP_CRON` as production should have it.
+Everything lives under `.cache/load/stack` and listens on loopback only, which
+is the only reason its nginx may map `X-Aggr-Load-IP` to `REMOTE_ADDR`.
+
+```bash
+bin/load/stack.sh start      # build on first run, then start
+bin/load/stack.sh qualify    # seed, snapshot, run the gate, snapshot, evaluate
+bin/load/stack.sh stop       # or destroy to delete it
+```
+
+It needs nginx, `php-fpm` 8.4+, `mysqld`, `redis-server`, wp-cli and Node. Two
+settings are deliberate. nginx keeps no FastCGI connections open to PHP-FPM:
+each kept connection pins one child, and with more kept connections than
+children, requests waited on idle ones until the client's 5-second timeout.
+And wp-cli runs with PHP notices on stderr, because the snapshots are JSON on
+stdout and a newer PHP's deprecation notices from inside the wp-cli phar
+corrupted them.
 
 ## Reproduce the qualification
 
@@ -94,6 +120,52 @@ signal the environment did not expose.
 
 ## Recorded reference qualification
 
+The reference profile passed again on 15 December 2026, on the current decision
+engine, through `bin/load/stack.sh` on the same host as before:
+
+- Intel Core i9-13900K, 16 physical cores/32 threads and 31 GiB RAM, under WSL2;
+- nginx 1.24.0 with eight workers and no FastCGI keepalive;
+- PHP-FPM 8.5.6 with OPcache enabled, a dynamic 32-child pool and
+  `pm.max_requests=10000`;
+- WordPress 7.2, 1,000 live ads with real default line items, 500 of them read
+  per fill and all 500 eligible;
+- Redis 8.12.2 through the Redis Object Cache drop-in (Predis); and
+- MySQL 8.0.46 on the same host.
+
+| Measure | Recorded result |
+|---|---:|
+| Fill-only throughput | 729.32 requests/second |
+| Mixed throughput | 474.39 requests/second |
+| Completed views | 237.20/second; 213,525 total |
+| Fill-only latency | p50 84.00 ms; p95 114.62 ms; p99 150.82 ms |
+| Mixed latency | p50 127.11 ms; p95 197.65 ms; p99 242.36 ms |
+| Slowest completed mixed request | 678.90 ms |
+| HTTP/socket/timeout/parser errors | 0 |
+| Ledger delta | 213,525 |
+| Reporting-rollup delta | 213,525 |
+| Duplicate event pairs / new deadlocks | 0 / 0 |
+
+Web-server, PHP-FPM and Redis logs showed only normal worker recycling. The
+completed-view rate is more than twice the 100-view/second target.
+
+**Why it had to be re-run.** The August result below was measured on the
+delivery path that preceded the decision engine (#98, #105), and the harness
+had drifted from the plugin since: the seed invented line item ids that
+delivery has refused since #391, the snapshot counted the pre-P10 `impression`
+event instead of `served`, and the catalogue check demanded 1,000 candidates
+from a read capped at 500. Re-running it found a quadratic step in the decision
+pipeline: marking the losers compared every loser with every candidate, about
+250,000 comparisons a fill. A warm 500-candidate decision fell from 18.75 ms to
+1.42 ms when it became one pass, and `DecisionPipelineTest` now fails if marking
+stops being linear.
+
+The difference from August's throughput is the decision engine doing more per
+fill (eligibility, schedule, targeting, frequency, pacing and priority over 500
+candidates) than the old direct read did. Before the fix the same stack managed
+about 312 fills a second and missed the p95 limit.
+
+### August 2026 (superseded)
+
 The reference profile passed on 23 August 2026. This was an isolated,
 single-host staging stack over loopback, not a claim about arbitrary hosting:
 
@@ -128,7 +200,7 @@ production topology before relying on that deployment's capacity.
 ## Harness regression coverage
 
 `bin/load/evaluate.test.mjs` proves the evidence gate fails closed on ledger or
-rollup drift, a missing persistent/atomic cache, a new InnoDB deadlock, or an
+rollup drift, a catalogue the fill cannot fully read or would refuse to serve, a missing persistent/atomic cache, a new InnoDB deadlock, or an
 unconfirmed remote target. `bin/load/mixed-view.test.mjs` covers duration and
 percentile rules, response parsing, and exact fill/beacon accounting through a
 real loopback HTTP server. The load fixture and snapshot PHP are included in
