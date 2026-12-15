@@ -206,6 +206,14 @@ is allowed, so deriving the target from the caller filed the copy, its snapshot
 and its private creative bytes under whichever organization the staff member
 happened to belong to.
 
+**A copy or a renewal is a new sale at the package's price today.** Its price
+snapshot is the package's current price and currency, not the source's, which
+may be an older price or one agreed in a proposal. Billing invoices that
+snapshot at approval, so a renewal is invoiced at the price the advertiser was
+shown and accepted, and a negotiated discount cannot be copied into another
+campaign. A make-good flight keeps its source's figure: it is owed delivery on
+the original sale and is never invoiced.
+
 ## What every transition does
 
 `Campaign_State_Machine::apply( int $campaign_id, string $to, array $context ): true|WP_Error`

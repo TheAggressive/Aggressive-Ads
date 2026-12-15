@@ -16,6 +16,7 @@ use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Make_Good_Repository;
+use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Storage\Private_Storage;
 use WP_Error;
@@ -43,6 +44,7 @@ final class Campaign_Copier {
 	 * @param Creative_Source           $sources   Where each creative's bytes are read from.
 	 * @param Private_Storage           $storage   Private file storage.
 	 * @param Audit_Repository          $audit     Audit persistence.
+	 * @param Package_Repository        $packages  The package's current price.
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
 	 * @param Package_Terms|null        $terms      Delivery terms the package presets.
 	 * @param Make_Good_Repository|null $make_goods Which campaigns may not be copied.
@@ -54,6 +56,7 @@ final class Campaign_Copier {
 		private readonly Creative_Source $sources,
 		private readonly Private_Storage $storage,
 		private readonly Audit_Repository $audit,
+		private readonly Package_Repository $packages,
 		private readonly ?Line_Item_Repository $line_items = null,
 		private readonly ?Package_Terms $terms = null,
 		private readonly ?Make_Good_Repository $make_goods = null
@@ -106,7 +109,7 @@ final class Campaign_Copier {
 			return $campaign_id;
 		}
 
-		$copied = $this->copy_snapshot( $source_id, $campaign_id );
+		$copied = $this->copy_snapshot( $source_id, $campaign_id, $purpose );
 
 		if ( is_wp_error( $copied ) ) {
 			$this->discard( $campaign_id );
@@ -162,20 +165,33 @@ final class Campaign_Copier {
 	}
 
 	/**
-	 * Copies the stored commercial snapshot. Does not re-resolve the catalogue.
+	 * Copies what was bought onto the new draft.
 	 *
-	 * @param int $source_id   Source campaign.
-	 * @param int $campaign_id New draft.
+	 * **A copy or a renewal is a new sale at the package's price today.** The
+	 * source's snapshot is what it was sold for: an older price, or a price
+	 * agreed in a proposal. Copying it would invoice the new campaign at that
+	 * price, which for a renewal is not the price the advertiser was shown
+	 * and accepted, and would let a negotiated discount be copied into any
+	 * number of campaigns. A make-good flight is the exception: it is owed
+	 * delivery on the original sale and is never invoiced, so it carries the
+	 * source's own figure.
+	 *
+	 * @param int    $source_id   Campaign copied.
+	 * @param int    $campaign_id New draft.
+	 * @param string $purpose     One of the AS_* constants.
 	 * @return true|WP_Error
 	 */
-	private function copy_snapshot( int $source_id, int $campaign_id ): bool|WP_Error {
+	private function copy_snapshot( int $source_id, int $campaign_id, string $purpose ): bool|WP_Error {
+		$package_id = $this->campaigns->package_id( $source_id );
+		$current    = self::AS_MAKE_GOOD !== $purpose && $package_id > 0;
+
 		$saved = $this->campaigns->update_draft(
 			$campaign_id,
 			array(
-				'package_id'        => $this->campaigns->package_id( $source_id ),
+				'package_id'        => $package_id,
 				'placement_ids'     => $this->campaigns->placement_ids( $source_id ),
-				'budget_cents'      => $this->campaigns->budget_cents( $source_id ),
-				'currency'          => $this->campaigns->currency( $source_id ),
+				'budget_cents'      => $current ? $this->packages->price_cents( $package_id ) : $this->campaigns->budget_cents( $source_id ),
+				'currency'          => $current ? $this->packages->currency( $package_id ) : $this->campaigns->currency( $source_id ),
 				'advertiser_notes'  => $this->campaigns->advertiser_notes( $source_id ),
 				'default_click_url' => $this->campaigns->default_click_url( $source_id ),
 				'click_tracker'     => $this->campaigns->click_tracker( $source_id ),
