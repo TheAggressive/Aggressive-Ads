@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Security;
 
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Repository\Event_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
 use Aggressive\Ads\Workflow\Event_Retention;
@@ -22,14 +23,24 @@ use Aggressive\Ads\Workflow\Rollup_Reconciler;
 final class Delivery_Health implements Service {
 
 	/**
+	 * Days past the retention period before old events count as not removed.
+	 *
+	 * Retention deletes whole days, and only days the nightly recount has
+	 * finished, so the oldest event is normally a day or so past the period.
+	 */
+	public const RETENTION_GRACE_DAYS = 2;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Event_Repository  $events  Event ledger schema.
-	 * @param Rollup_Repository $rollups Reporting projection schema.
+	 * @param Event_Repository  $events   Event ledger.
+	 * @param Rollup_Repository $rollups  Reporting projection schema.
+	 * @param Settings          $settings Retention period.
 	 */
 	public function __construct(
 		private readonly Event_Repository $events,
-		private readonly Rollup_Repository $rollups
+		private readonly Rollup_Repository $rollups,
+		private readonly Settings $settings
 	) {
 	}
 
@@ -105,10 +116,84 @@ final class Delivery_Health implements Service {
 			);
 		}
 
+		$behind = $this->retention_behind();
+
+		if ( '' !== $behind ) {
+			return $this->result(
+				'recommended',
+				__( 'Old advertising events are not being removed', 'aggressive-ads' ),
+				$behind . $this->footprint()
+			);
+		}
+
 		return $this->result(
 			'good',
 			__( 'Advertising delivery dependencies are healthy', 'aggressive-ads' ),
-			__( 'Tracking tables exist, the 1,000-creative and atomic-counter cache probes succeeded, and projection and retention jobs are scheduled.', 'aggressive-ads' ) . $this->projection_state()
+			__( 'Tracking tables exist, the 1,000-creative and atomic-counter cache probes succeeded, and projection and retention jobs are scheduled.', 'aggressive-ads' ) . $this->projection_state() . $this->footprint()
+		);
+	}
+
+	/**
+	 * Why events older than the retention period are still stored, if they are.
+	 *
+	 * Retention never deletes a day the nightly recount has not finished, so a
+	 * stalled recount stops it without any error. This is where that shows.
+	 *
+	 * @return string Empty when retention is keeping up.
+	 */
+	private function retention_behind(): string {
+		$now    = time();
+		$days   = $this->settings->retention_days();
+		$oldest = $this->events->oldest_created_ts();
+
+		if ( $oldest <= 0 || $oldest >= $now - ( ( $days + self::RETENTION_GRACE_DAYS ) * DAY_IN_SECONDS ) ) {
+			return '';
+		}
+
+		$stored = sprintf(
+			/* translators: 1: date of the oldest stored event, e.g. 2026-01-31; 2: retention period in days. */
+			__( 'The oldest stored event is from %1$s, but events are kept for %2$d days.', 'aggressive-ads' ),
+			gmdate( 'Y-m-d', $oldest ),
+			$days
+		);
+
+		$next = wp_next_scheduled( Event_Retention::HOOK );
+
+		if ( false !== $next && $next < $now - HOUR_IN_SECONDS ) {
+			return $stored . ' ' . __( 'The hourly cleanup job is scheduled but has not run for over an hour, so WordPress cron is not running. Run it from a real system cron.', 'aggressive-ads' );
+		}
+
+		$through = (string) get_option( Rollup_Reconciler::OPTION, '' );
+		$recount = '' === $through ? false : strtotime( $through . ' UTC' );
+
+		if ( false === $recount || $recount < $now - ( 3 * DAY_IN_SECONDS ) ) {
+			return $stored . ' ' . __( 'Old events are removed only after the nightly recount has finished their day, and the recount has stopped. Check that WordPress cron runs and that the reconciliation job is not failing.', 'aggressive-ads' );
+		}
+
+		return $stored . ' ' . sprintf(
+			/* translators: %s: rows removed per hourly run, e.g. 100,000. */
+			__( 'More events arrive than the hourly cleanup removes (up to %s an hour). Run WordPress cron from a real system cron, or shorten the retention period.', 'aggressive-ads' ),
+			number_format_i18n( Event_Retention::MAX_ROWS_PER_RUN )
+		);
+	}
+
+	/**
+	 * The events table's approximate size, as a sentence.
+	 *
+	 * @return string
+	 */
+	private function footprint(): string {
+		$size = $this->events->footprint();
+
+		if ( $size['bytes'] <= 0 ) {
+			return '';
+		}
+
+		return ' ' . sprintf(
+			/* translators: 1: approximate number of stored events; 2: table size, e.g. 1.2 GB. */
+			__( 'The events table holds about %1$s events (%2$s).', 'aggressive-ads' ),
+			number_format_i18n( $size['rows'] ),
+			size_format( $size['bytes'] )
 		);
 	}
 

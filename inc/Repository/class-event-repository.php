@@ -244,6 +244,43 @@ final class Event_Repository {
 	}
 
 	/**
+	 * When the oldest event still stored was recorded.
+	 *
+	 * @return int UTC Unix seconds; 0 when there are no events.
+	 */
+	public function oldest_created_ts(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site Health read; MIN over the leading column of the `created` key is one index probe.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(created_at_ts) FROM %i', $this->table_name() ) );
+	}
+
+	/**
+	 * The table's approximate rows and bytes, from MySQL's statistics.
+	 *
+	 * Estimates, not a count: counting a large InnoDB table scans it.
+	 *
+	 * @return array{rows: int, bytes: int}
+	 */
+	public function footprint(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site Health read of the table's own statistics.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT TABLE_ROWS AS row_count, DATA_LENGTH + INDEX_LENGTH AS byte_count FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+				$this->table_name()
+			),
+			ARRAY_A
+		);
+
+		return array(
+			'rows'  => is_array( $row ) ? (int) $row['row_count'] : 0,
+			'bytes' => is_array( $row ) ? (int) $row['byte_count'] : 0,
+		);
+	}
+
+	/**
 	 * Deletes events older than the retention cutoff.
 	 *
 	 * @param int $before_ts UTC Unix seconds.

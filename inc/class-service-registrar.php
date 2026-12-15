@@ -483,7 +483,8 @@ final class Service_Registrar {
 			Delivery_Health::class,
 			static fn ( Service_Container $c ): Delivery_Health => new Delivery_Health(
 				$c->get( Event_Repository::class ),
-				$c->get( Rollup_Repository::class )
+				$c->get( Rollup_Repository::class ),
+				$c->get( Settings::class )
 			)
 		);
 
