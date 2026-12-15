@@ -36,6 +36,7 @@ $aggr_items = array(
 	Request::ROUTE_CAMPAIGNS    => __( 'Campaigns', 'aggressive-ads' ),
 	Request::ROUTE_INVENTORY    => __( 'Inventory', 'aggressive-ads' ),
 	Request::ROUTE_ORGANIZATION => __( 'Organization', 'aggressive-ads' ),
+	Request::ROUTE_PROPOSALS    => __( 'Proposals', 'aggressive-ads' ),
 	Request::ROUTE_BILLING      => __( 'Billing', 'aggressive-ads' ),
 	Request::ROUTE_ACCOUNT      => __( 'Account', 'aggressive-ads' ),
 	Request::ROUTE_HELP         => __( 'Help', 'aggressive-ads' ),

@@ -307,7 +307,11 @@ final class Proposals implements Service {
 			return self::stale();
 		}
 
-		$this->proposals->transition( $id, array( Proposal_Rules::DRAFT, Proposal_Rules::REQUESTED ), Proposal_Rules::SENT, $now );
+		// The version is frozen either way; only a proposal still open becomes
+		// the advertiser's offer.
+		if ( ! $this->proposals->mark_proposal_sent( $id, $version, $now ) ) {
+			return self::error( 'aggr_proposal_closed', __( 'This proposal was closed while it was being sent.', 'aggressive-ads' ), 409 );
+		}
 
 		$this->record(
 			'proposal.sent',
@@ -320,6 +324,13 @@ final class Proposals implements Service {
 				'currency'    => $current['currency'],
 			)
 		);
+
+		/**
+		 * Fires after a proposal version is sent to its organization.
+		 *
+		 * @param int $id Proposal.
+		 */
+		do_action( 'aggr_proposal_sent', $id );
 
 		return true;
 	}

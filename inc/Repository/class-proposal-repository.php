@@ -20,9 +20,9 @@ use Aggressive\Ads\Install\Proposal_Schema;
  * proposal state), so two people acting at once get one outcome and the loser
  * is told, never silently overwritten.
  *
- * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, amends_id: int, created_at_ts: int, updated_at_ts: int}
+ * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, amends_id: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
  * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int}
- * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string}
+ * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string, decision_note: string}
  */
 final class Proposal_Repository {
 
@@ -70,11 +70,13 @@ final class Proposal_Repository {
 	 *
 	 * @param int    $org_id   Buying organization.
 	 * @param int    $owner_id Responsible staff user, or 0.
-	 * @param string $state    `requested` or `draft`.
-	 * @param int    $now      Unix time.
+	 * @param string $state        `requested` or `draft`.
+	 * @param int    $now          Unix time.
+	 * @param int    $requested_by Advertiser who asked for it, or 0 when staff started it.
+	 * @param string $request_note What they asked for.
 	 * @return int Proposal id, or 0 when nothing was written.
 	 */
-	public function create( int $org_id, int $owner_id, string $state, int $now ): int {
+	public function create( int $org_id, int $owner_id, string $state, int $now, int $requested_by = 0, string $request_note = '' ): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Insert into this plugin's own table.
@@ -86,10 +88,12 @@ final class Proposal_Repository {
 				'state'           => $state,
 				'current_version' => 1,
 				'amends_id'       => 0,
+				'requested_by'    => $requested_by,
+				'request_note'    => $request_note,
 				'created_at_ts'   => $now,
 				'updated_at_ts'   => $now,
 			),
-			array( '%d', '%d', '%s', '%d', '%d', '%d', '%d' )
+			array( '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%d', '%d' )
 		);
 
 		if ( 1 !== $inserted ) {
@@ -353,6 +357,126 @@ final class Proposal_Repository {
 	}
 
 	/**
+	 * Marks the proposal sent with the version just frozen, if nobody revised
+	 * or closed it meanwhile. `sent_version` is the version the advertiser
+	 * sees from now on, even while staff draft the next one.
+	 *
+	 * @param int $id      Proposal.
+	 * @param int $version Version sent.
+	 * @param int $now     Unix time.
+	 * @return bool
+	 */
+	public function mark_proposal_sent( int $id, int $version, int $now ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional state change.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET state = %s, sent_version = %d, updated_at_ts = %d WHERE id = %d AND current_version = %d AND state IN (%s, %s)',
+				$this->proposals_table(),
+				Proposal_Rules::SENT,
+				$version,
+				$now,
+				$id,
+				$version,
+				Proposal_Rules::DRAFT,
+				Proposal_Rules::REQUESTED
+			)
+		);
+
+		return 1 === $updated;
+	}
+
+	/**
+	 * Records an organization member's answer to the offer they were shown.
+	 *
+	 * The proposal row is the lock: it leaves `sent` in one conditional
+	 * statement, and only while that version is current, sent, unexpired and
+	 * holds the terms read. Withdrawal, revision and expiry move
+	 * the same row out of `sent` the same way, so two answers, or an answer
+	 * racing any of them, get one outcome. The winner then writes the decision
+	 * onto its version. Two single-table statements rather than one joined
+	 * update, which the SQLite driver used by local sites does not support.
+	 *
+	 * @param int    $id      Proposal.
+	 * @param int    $version Version answered.
+	 * @param string $hash    Terms hash the member was shown.
+	 * @param string $state   ACCEPTED, DECLINED or CHANGES_REQUESTED.
+	 * @param int    $user_id Member answering.
+	 * @param string $note    Their message, or ''.
+	 * @param int    $now     Unix time.
+	 * @return bool
+	 */
+	public function decide( int $id, int $version, string $hash, string $state, int $user_id, string $note, int $now ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional state change; the WHERE clause is the answer's whole precondition.
+		$claimed = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET state = %s, updated_at_ts = %d
+				WHERE id = %d AND state = %s AND current_version = %d
+					AND EXISTS ( SELECT 1 FROM %i WHERE proposal_id = %d AND version = %d AND sent_at_ts > 0 AND expires_at_ts > %d AND terms_hash = %s )',
+				$this->proposals_table(),
+				$state,
+				$now,
+				$id,
+				Proposal_Rules::SENT,
+				$version,
+				$this->versions_table(),
+				$id,
+				$version,
+				$now,
+				$hash
+			)
+		);
+
+		if ( 1 !== $claimed ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The winner records its answer on the version.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET decided_by = %d, decided_at_ts = %d, decision = %s, decision_note = %s WHERE proposal_id = %d AND version = %d AND decided_at_ts = 0',
+				$this->versions_table(),
+				$user_id,
+				$now,
+				$state,
+				$note,
+				$id,
+				$version
+			)
+		);
+
+		return true;
+	}
+
+	/**
+	 * An organization's proposals that its members may see: those sent at
+	 * least once, and those its members asked for. Newest first.
+	 *
+	 * @param int $org_id Organization.
+	 * @param int $limit  Most to return.
+	 * @return list<Proposal>
+	 */
+	public function for_org( int $org_id, int $limit ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded read on the org_state index; the organization is part of the query, not a later filter.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE org_id = %d AND ( sent_version > 0 OR requested_by > 0 ) ORDER BY id DESC LIMIT %d',
+				$this->proposals_table(),
+				$org_id,
+				$limit
+			),
+			ARRAY_A
+		);
+
+		return array_values( array_map( array( self::class, 'shape' ), is_array( $rows ) ? $rows : array() ) );
+	}
+
+	/**
 	 * A page of proposals for staff, newest activity first.
 	 *
 	 * @param string $state    A state, or '' for all.
@@ -523,7 +647,10 @@ final class Proposal_Repository {
 			'owner_id'        => (int) $row['owner_id'],
 			'state'           => (string) $row['state'],
 			'current_version' => (int) $row['current_version'],
+			'sent_version'    => (int) $row['sent_version'],
 			'amends_id'       => (int) $row['amends_id'],
+			'requested_by'    => (int) $row['requested_by'],
+			'request_note'    => (string) $row['request_note'],
 			'created_at_ts'   => (int) $row['created_at_ts'],
 			'updated_at_ts'   => (int) $row['updated_at_ts'],
 		);
@@ -555,6 +682,7 @@ final class Proposal_Repository {
 			'decided_by'           => (int) $row['decided_by'],
 			'decided_at_ts'        => (int) $row['decided_at_ts'],
 			'decision'             => (string) $row['decision'],
+			'decision_note'        => (string) $row['decision_note'],
 		);
 	}
 }

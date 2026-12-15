@@ -444,6 +444,8 @@ final class Plugin {
 			\Aggressive\Ads\REST\Shortfalls_Controller::class,
 			\Aggressive\Ads\Workflow\Proposals::class,
 			\Aggressive\Ads\REST\Proposals_Controller::class,
+			\Aggressive\Ads\Portal\Proposal_Actions::class,
+			\Aggressive\Ads\Notification\Proposal_Mailer::class,
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			Menu::class,
 			Review_Screen::class,
