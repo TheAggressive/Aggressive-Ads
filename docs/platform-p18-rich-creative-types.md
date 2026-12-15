@@ -10,9 +10,9 @@
 
 This defines the phase contract and its acceptance requirements. Responsive
 images are implemented in #374 / PR #378 and described below.
-Constrained static HTML5 is implemented in PR #379 (tracking #375). The native
-VAST implementation for #377 is undergoing qualification on
-`feat/native-vast-video`; tags (#376) remain pending. This is not phase exit
+Constrained static HTML5 is implemented in PR #379 (tracking #375), and native
+VAST video in PR #390 (tracking #377); their manual assistive-technology and
+deployment qualification is tracked in #388. Tags (#376) remain pending. This is not phase exit
 evidence; script and external modes retain their browser/P27 gates.
 
 ### Responsive image implementation
