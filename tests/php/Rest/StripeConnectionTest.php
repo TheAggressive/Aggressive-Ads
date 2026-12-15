@@ -19,6 +19,7 @@ use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Storage\Secret_Box;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * The keys are checked with Stripe before they are stored, stored sealed,
@@ -28,11 +29,7 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 
 	private const ROUTE = '/aggr/v1/settings/billing/stripe';
 
-	/** A secret key of the right shape. */
-	private const KEY = 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242';
 
-	/** A signing secret of the right shape. */
-	private const SIGNING = 'whsec_AbCdEfGhIjKlMnOpQrStUvWx9876';
 
 	/**
 	 * Requests that reached the simulated Stripe.
@@ -131,8 +128,8 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 			'administrator',
 			'POST',
 			array(
-				Stripe_Credentials::SECRET_KEY     => self::KEY,
-				Stripe_Credentials::WEBHOOK_SECRET => self::SIGNING,
+				Stripe_Credentials::SECRET_KEY     => Fake_Stripe_Keys::secret_key(),
+				Stripe_Credentials::WEBHOOK_SECRET => Fake_Stripe_Keys::signing_secret(),
 			)
 		);
 
@@ -141,16 +138,16 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 		// Checked with Stripe, with the key, the pinned version and a timeout.
 		$this->assertCount( 1, $this->sent );
 		$this->assertSame( Stripe_Client::BASE_URL . 'customers?limit=1', $this->sent[0]['url'] );
-		$this->assertSame( 'Bearer ' . self::KEY, $this->sent[0]['args']['headers']['Authorization'] );
+		$this->assertSame( 'Bearer ' . Fake_Stripe_Keys::secret_key(), $this->sent[0]['args']['headers']['Authorization'] );
 		$this->assertSame( Stripe_Client::API_VERSION, $this->sent[0]['args']['headers']['Stripe-Version'] );
 		$this->assertSame( Stripe_Client::TIMEOUT, $this->sent[0]['args']['timeout'] );
 		$this->assertSame( 0, $this->sent[0]['args']['redirection'] );
 
 		// Stored sealed: the database holds neither secret.
 		$stored = (string) wp_json_encode( get_option( Stripe_Credentials::OPTION ) );
-		$this->assertStringNotContainsString( self::KEY, $stored );
-		$this->assertStringNotContainsString( 'AbCdEfGhIjKlMnOpQrStUvWx', $stored );
-		$this->assertSame( self::KEY, Plugin::instance()->container()->get( Stripe_Credentials::class )->get( Stripe_Credentials::SECRET_KEY ) );
+		$this->assertStringNotContainsString( Fake_Stripe_Keys::secret_key(), $stored );
+		$this->assertStringNotContainsString( Fake_Stripe_Keys::SECRET_KEY_BODY, $stored );
+		$this->assertSame( Fake_Stripe_Keys::secret_key(), Plugin::instance()->container()->get( Stripe_Credentials::class )->get( Stripe_Credentials::SECRET_KEY ) );
 
 		// Never handed back: what the route and the screen say.
 		$status = $this->call( 'administrator', 'GET' )->get_data();
@@ -165,11 +162,11 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 			),
 			$status[ Stripe_Credentials::SECRET_KEY ]
 		);
-		$this->assertStringNotContainsString( 'AbCdEfGh', (string) wp_json_encode( $saved->get_data() ) . wp_json_encode( $status ) . $this->screen_payload() );
+		$this->assertStringNotContainsString( substr( Fake_Stripe_Keys::SECRET_KEY_BODY, 0, 12 ), (string) wp_json_encode( $saved->get_data() ) . wp_json_encode( $status ) . $this->screen_payload() );
 
 		// Audited without the key.
 		$this->assertSame( array( 'billing.stripe_keys_saved' ), $this->plugin_events() );
-		$this->assertStringNotContainsString( 'AbCdEfGh', $this->audit_dump() );
+		$this->assertStringNotContainsString( substr( Fake_Stripe_Keys::SECRET_KEY_BODY, 0, 12 ), $this->audit_dump() );
 	}
 
 	public function test_a_key_stripe_refuses_is_not_stored(): void {
@@ -178,22 +175,22 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 			array(
 				'error' => array(
 					'type'    => 'invalid_request_error',
-					'message' => 'Invalid API Key provided: ' . self::KEY,
+					'message' => 'Invalid API Key provided: ' . Fake_Stripe_Keys::secret_key(),
 				),
 			),
 		);
 
-		$refused = $this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) );
+		$refused = $this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => Fake_Stripe_Keys::secret_key() ) );
 
 		$this->assertSame( 422, $refused->get_status() );
 		$this->assertSame( 'aggr_stripe_unauthorized', $refused->get_data()['code'] );
-		$this->assertStringNotContainsString( self::KEY, (string) wp_json_encode( $refused->get_data() ), 'Stripe\'s message, with the key in it, reached the browser.' );
+		$this->assertStringNotContainsString( Fake_Stripe_Keys::secret_key(), (string) wp_json_encode( $refused->get_data() ), 'Stripe\'s message, with the key in it, reached the browser.' );
 		$this->assertFalse( get_option( Stripe_Credentials::OPTION ) );
 		$this->assertSame( array(), $this->plugin_events() );
 
 		// Unreachable is its own answer, and stores nothing either.
 		$this->answer = null;
-		$this->assertSame( 'aggr_stripe_unreachable', $this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) )->get_data()['code'] );
+		$this->assertSame( 'aggr_stripe_unreachable', $this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => Fake_Stripe_Keys::secret_key() ) )->get_data()['code'] );
 		$this->assertFalse( get_option( Stripe_Credentials::OPTION ) );
 	}
 
@@ -201,8 +198,8 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 		foreach (
 			array(
 				array( Stripe_Credentials::SECRET_KEY => 'pk_test_51AbCdEfGhIjKlMnOpQrStUvWx' ),
-				array( Stripe_Credentials::SECRET_KEY => self::SIGNING ),
-				array( Stripe_Credentials::WEBHOOK_SECRET => self::KEY ),
+				array( Stripe_Credentials::SECRET_KEY => Fake_Stripe_Keys::signing_secret() ),
+				array( Stripe_Credentials::WEBHOOK_SECRET => Fake_Stripe_Keys::secret_key() ),
 			) as $given
 		) {
 			$this->assertSame( 'aggr_stripe_key_invalid', $this->call( 'administrator', 'POST', $given )->get_data()['code'], (string) wp_json_encode( array_keys( $given ) ) );
@@ -216,7 +213,7 @@ final class StripeConnectionTest extends WP_UnitTestCase {
 	public function test_a_stored_key_can_be_removed_and_one_sealed_elsewhere_does_not_open(): void {
 		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
 
-		$this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => self::KEY ) );
+		$this->call( 'administrator', 'POST', array( Stripe_Credentials::SECRET_KEY => Fake_Stripe_Keys::secret_key() ) );
 
 		// The salts rotated: the stored key is reported unreadable, not used.
 		add_filter( 'salt', $rotated = static fn (): string => 'rotated salt' );

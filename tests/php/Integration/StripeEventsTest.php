@@ -33,6 +33,7 @@ use Aggressive\Ads\Workflow\Invoices;
 use Aggressive\Ads\Workflow\Stripe_Events;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * Valid, wrong secret, stale, replayed, oversized, unknown object, another
@@ -43,7 +44,6 @@ final class StripeEventsTest extends WP_UnitTestCase {
 
 	use \Aggressive\Ads\Tests\Simulated_Stripe;
 
-	private const SIGNING = 'whsec_AbCdEfGhIjKlMnOpQrStUvWx9876';
 
 	/**
 	 * Organization.
@@ -79,8 +79,8 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		update_option( Settings::OPTION, $settings );
 
 		$credentials = $container->get( Stripe_Credentials::class );
-		$credentials->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
-		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+		$credentials->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, Fake_Stripe_Keys::signing_secret() );
 
 		$this->org_id = (int) self::factory()->post->create(
 			array(
@@ -146,11 +146,12 @@ final class StripeEventsTest extends WP_UnitTestCase {
 	 * @param string   $type    Event type.
 	 * @param string   $invoice Invoice id.
 	 * @param int|null $signed  When it was signed; now when null.
-	 * @param string   $secret  Signing secret.
+	 * @param string   $secret  Signing secret; the site's own when empty.
 	 * @param string   $id      Event id; a new one when empty.
 	 * @return \WP_REST_Response
 	 */
-	private function deliver( string $type, string $invoice, ?int $signed = null, string $secret = self::SIGNING, string $id = '' ): \WP_REST_Response {
+	private function deliver( string $type, string $invoice, ?int $signed = null, string $secret = '', string $id = '' ): \WP_REST_Response {
+		$secret  = '' === $secret ? Fake_Stripe_Keys::signing_secret() : $secret;
 		$payload = (string) wp_json_encode(
 			array(
 				'id'   => '' === $id ? 'evt_' . ( ++$this->delivered ) : $id,
@@ -255,7 +256,7 @@ final class StripeEventsTest extends WP_UnitTestCase {
 
 		$huge    = str_repeat( 'x', Stripe_Events::MAX_BODY + 1 );
 		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/stripe/events' );
-		$request->set_header( 'stripe-signature', Stripe_Signature::header( $huge, self::SIGNING, time() ) );
+		$request->set_header( 'stripe-signature', Stripe_Signature::header( $huge, Fake_Stripe_Keys::signing_secret(), time() ) );
 		$request->set_body( $huge );
 		$this->assertSame( 413, rest_do_request( $request )->get_status() );
 
@@ -276,8 +277,8 @@ final class StripeEventsTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, self::SIGNING, 'evt_same' )->get_status() );
-		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, self::SIGNING, 'evt_same' )->get_status() );
+		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, Fake_Stripe_Keys::signing_secret(), 'evt_same' )->get_status() );
+		$this->assertSame( 200, $this->deliver( 'invoice.paid', $sold['invoice'], null, Fake_Stripe_Keys::signing_secret(), 'evt_same' )->get_status() );
 		$this->assertCount( 1, $this->event_states() );
 
 		// And two different events about one payment still post it once.
@@ -532,7 +533,7 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$credentials = Plugin::instance()->container()->get( Stripe_Credentials::class );
 		$credentials->forget( Stripe_Credentials::WEBHOOK_SECRET );
 		$this->assertSame( 'recommended', $health->run_test()['status'] );
-		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, Fake_Stripe_Keys::signing_secret() );
 
 		// An event given up on: critical.
 		$this->deliver( 'customer.updated', 'cus_1' );
