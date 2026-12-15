@@ -53,6 +53,10 @@ final class Migration_Map {
 			49 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class )->install_table();
 			},
+			// Proposals, their versions and lines.
+			50 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )->install_table();
+			},
 		);
 	}
 }

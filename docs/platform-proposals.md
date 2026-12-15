@@ -4,7 +4,8 @@
 
 - Feature: **proposal, quote and insertion-order workflow**; tracking: #282
   (competitive roadmap parent #258).
-- Roadmap state: `[ ]` — contract written; nothing built.
+- Roadmap state: `[ ]` — in progress. Built: slice 1 (schema 50, the staff
+  workflow and REST).
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Builds on: P19 billing ([P19](platform-p19-billing-domain.md)), the
@@ -83,8 +84,9 @@ draft; sending freezes it, and every later change starts a new version.
 | `proposal_id`, `version` | Unique together. |
 | `currency` | One currency per version; a line whose package is priced in another currency is refused. |
 | `total_minor` | Sum of line prices, in the currency's minor unit. |
-| `terms_hash` | SHA-256 of the canonical terms (lines, prices, dates, goals, currency, expiry). |
-| `discount_approved_by`, `discount_approved_at`, `discount_reason` | Set only by a billing manager, and bound to `terms_hash`: any edit clears it. |
+| `terms_hash` | SHA-256 of the canonical terms: each line's package, list price, agreed price, dates and goal, plus the currency and note. Expiry is checked separately and is not part of it. |
+| `lines_json` | The version's lines. Saving a draft is one conditional `UPDATE` of this row; the lines table is written from it when the version is sent. |
+| `discount_approved_by`, `discount_approved_at`, `discount_reason`, `discount_hash` | Set only by a billing manager. `discount_hash` is the `terms_hash` approved, so any later change, including a list-price rise, needs approving again. |
 | `expires_at_ts` | Chosen when sending, 1–90 days ahead. |
 | `sent_by`, `sent_at_ts` | |
 | `decided_by`, `decided_at_ts`, `decision` | Accept, decline or change request, by an organization member. |
@@ -124,8 +126,9 @@ requested ─▶ draft ─▶ sent ─▶ accepted ─▶ (lines converted)
   accept racing a withdrawal, produce one outcome.
 - **Ask for changes** records the advertiser's message in the proposal's
   history and returns it to staff; the sent version is never edited.
-- **Expiry** is evaluated when a proposal is read and by an hourly sweep;
-  an expired proposal can be re-sent only as a new version.
+- **Expiry** is enforced when accepting and recorded by the hourly campaign
+  clock (`aggr_reconcile_campaigns`); an expired proposal can be re-sent only
+  as a new version.
 
 ## Conversion and locked terms
 
