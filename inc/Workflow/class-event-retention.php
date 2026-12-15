@@ -36,6 +36,9 @@ final class Event_Retention implements Service {
 	private const BATCH_SIZE          = 10_000;
 	private const MAX_BATCHES_PER_RUN = 10;
 
+	/** The most rows one run removes from each table. */
+	public const MAX_ROWS_PER_RUN = self::BATCH_SIZE * self::MAX_BATCHES_PER_RUN;
+
 	/**
 	 * Constructor.
 	 *
