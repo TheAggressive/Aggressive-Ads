@@ -20,6 +20,34 @@ const skipWebKit = 'true' === process.env.AGGR_E2E_SKIP_WEBKIT;
  */
 const artifactRun = 'true' === process.env.AGGR_E2E_ARTIFACT;
 
+/**
+ * This runner's share of the suite, as `current/total`.
+ *
+ * Set only by CI, which gives each shard its own runner and its own
+ * WordPress, so splitting never puts two tests on one site. Unset, the whole
+ * suite runs. A malformed value fails the run instead of quietly running all
+ * of it, or none.
+ */
+function shardFromEnv(
+	value: string | undefined
+): { current: number; total: number } | null {
+	if ( undefined === value || '' === value ) {
+		return null;
+	}
+
+	const match = /^(\d+)\/(\d+)$/.exec( value );
+	const current = match ? Number( match[ 1 ] ) : 0;
+	const total = match ? Number( match[ 2 ] ) : 0;
+
+	if ( current < 1 || current > total ) {
+		throw new Error(
+			`AGGR_E2E_SHARD must be "current/total", got "${ value }".`
+		);
+	}
+
+	return { current, total };
+}
+
 export default defineConfig( {
 	testDir: './tests/e2e',
 	fullyParallel: false,
@@ -30,6 +58,7 @@ export default defineConfig( {
 		timeout: 10_000,
 	},
 	forbidOnly: Boolean( process.env.CI ),
+	shard: shardFromEnv( process.env.AGGR_E2E_SHARD ),
 	globalSetup: './tests/e2e/global-setup.ts',
 	globalTeardown: './tests/e2e/global-teardown.ts',
 	/*
