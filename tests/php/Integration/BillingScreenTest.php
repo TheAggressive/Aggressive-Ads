@@ -34,6 +34,7 @@ use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Invoices;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * Only those who manage billing read the list; it pages and filters on the
@@ -68,7 +69,7 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$container->get( Ledger_Repository::class )->install_tables();
 
 		$this->billing( true );
-		$container->get( Stripe_Credentials::class )->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
+		$container->get( Stripe_Credentials::class )->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() );
 
 		$this->org_id = (int) self::factory()->post->create(
 			array(

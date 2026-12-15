@@ -32,6 +32,7 @@ use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Invoices;
 use Aggressive\Ads\Workflow\Orders;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * Approval queues an invoice and a worker issues it: customer, draft, line,
@@ -67,7 +68,7 @@ final class InvoicesTest extends WP_UnitTestCase {
 		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = true;
 		update_option( Settings::OPTION, $settings );
 
-		$container->get( Stripe_Credentials::class )->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
+		$container->get( Stripe_Credentials::class )->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() );
 
 		$owner        = self::factory()->user->create(
 			array(

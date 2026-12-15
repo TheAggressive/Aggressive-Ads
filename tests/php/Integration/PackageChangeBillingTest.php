@@ -37,6 +37,7 @@ use Aggressive\Ads\Workflow\Package_Change_Billing;
 use Aggressive\Ads\Workflow\Stripe_Events;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Fake_Stripe_Keys;
 
 /**
  * An approved upgrade is invoiced for the difference; a downgrade is credited
@@ -52,7 +53,6 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 
 	private const DAY = DAY_IN_SECONDS;
 
-	private const SIGNING = 'whsec_AbCdEfGhIjKlMnOpQrStUvWx9876';
 
 	/**
 	 * Events delivered so far, to number the next.
@@ -79,8 +79,8 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 		$this->billing( true );
 
 		$credentials = $container->get( Stripe_Credentials::class );
-		$credentials->store( Stripe_Credentials::SECRET_KEY, 'sk_test_51AbCdEfGhIjKlMnOpQrStUvWx4242' );
-		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, self::SIGNING );
+		$credentials->store( Stripe_Credentials::SECRET_KEY, Fake_Stripe_Keys::secret_key() );
+		$credentials->store( Stripe_Credentials::WEBHOOK_SECRET, Fake_Stripe_Keys::signing_secret() );
 
 		add_filter( 'pre_http_request', array( $this, 'stripe' ), 10, 3 );
 		do_action( 'rest_api_init', rest_get_server() );
@@ -244,7 +244,7 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 
 		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/stripe/events' );
 		$request->set_header( 'content-type', 'application/json' );
-		$request->set_header( 'stripe-signature', Stripe_Signature::header( $payload, self::SIGNING, time() ) );
+		$request->set_header( 'stripe-signature', Stripe_Signature::header( $payload, Fake_Stripe_Keys::signing_secret(), time() ) );
 		$request->set_body( $payload );
 
 		$this->assertSame( 200, rest_do_request( $request )->get_status() );
