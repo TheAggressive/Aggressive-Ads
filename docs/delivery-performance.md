@@ -117,6 +117,14 @@ selected by a plain read and deleted by primary key: no index leads with
 cron after measuring delete latency; do not increase an individual transaction
 without measuring locks and replica lag.
 
+Retention stops at the last reconciled day, so a stalled reconciler stops it
+silently. Site Health's delivery test therefore reports the events table's
+approximate rows and bytes (MySQL's statistics, not a count) and turns
+`recommended` when the oldest event is more than two days past the retention
+period, naming the cause: cron not running, reconciliation stopped, or volume
+above the hourly cap. Both reads are one index probe and one
+`information_schema` row.
+
 Traffic, not active-ad count, determines raw storage. Before clicks:
 
 | Average impression rate | Events over 90 days |

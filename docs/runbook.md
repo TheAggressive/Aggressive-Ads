@@ -194,6 +194,20 @@ confirm the system cron actually runs:
 wp cron event run aggr_reconcile_campaigns
 ```
 
+**Old events still stored.** Site Health (*Advertising delivery has its
+production dependencies*) reports the events table's approximate size, and warns
+*Old advertising events are not being removed* when the oldest stored event is
+more than two days past the retention period. It names the cause:
+
+- **cron not running:** the hourly cleanup is over an hour overdue. Set up the
+  system cron above.
+- **recount stopped:** old events are deleted only after the nightly recount
+  (`aggr_reconcile_fill_rollups`) has finished their day, so a stalled recount
+  stops cleanup with no other error. Run it by hand and read its audit entries.
+- **volume:** cleanup removes up to 100,000 rows per table an hour. Run cron
+  more often, or shorten *Settings → Delivery and tracking → Delivery log
+  retention (days)*.
+
 ---
 
 ### Rate-limit storage recovery

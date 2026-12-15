@@ -81,6 +81,105 @@ final class DeliveryHealthTest extends WP_UnitTestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
+	public function test_events_within_retention_are_good_and_the_size_is_reported(): void {
+		$this->empty_events();
+		$this->event( time() - DAY_IN_SECONDS );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) );
+
+		$result = $this->healthy_result();
+
+		$this->assertSame( 'good', $result['status'] );
+		$this->assertStringContainsString( 'The events table holds about', $result['description'] );
+	}
+
+	public function test_a_stalled_recount_that_stops_retention_is_named(): void {
+		$this->empty_events();
+		$this->event( $this->beyond_retention() );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - ( 10 * DAY_IN_SECONDS ) ) );
+
+		$result = $this->healthy_result();
+
+		$this->assertSame( 'recommended', $result['status'] );
+		$this->assertSame( 'Old advertising events are not being removed', $result['label'] );
+		$this->assertStringContainsString( 'the recount has stopped', $result['description'] );
+	}
+
+	public function test_cron_not_running_is_named_before_the_recount(): void {
+		$this->empty_events();
+		$this->event( $this->beyond_retention() );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - ( 10 * DAY_IN_SECONDS ) ) );
+
+		$container = Plugin::instance()->container();
+		$container->get( Rollup_Reconciler::class )->ensure_scheduled();
+		wp_clear_scheduled_hook( Event_Retention::HOOK );
+		wp_schedule_event( time() - ( 2 * HOUR_IN_SECONDS ), 'hourly', Event_Retention::HOOK );
+
+		$external = wp_using_ext_object_cache();
+		wp_using_ext_object_cache( true );
+
+		try {
+			$result = $this->health->run_test();
+		} finally {
+			wp_using_ext_object_cache( $external );
+			wp_clear_scheduled_hook( Event_Retention::HOOK );
+		}
+
+		$this->assertSame( 'recommended', $result['status'] );
+		$this->assertStringContainsString( 'WordPress cron is not running', $result['description'] );
+	}
+
+	public function test_volume_beyond_the_hourly_cleanup_is_named_when_cron_and_recount_are_fine(): void {
+		$this->empty_events();
+		$this->event( $this->beyond_retention() );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) );
+
+		$result = $this->healthy_result();
+
+		$this->assertSame( 'recommended', $result['status'] );
+		$this->assertStringContainsString( 'More events arrive than the hourly cleanup removes', $result['description'] );
+	}
+
+	public function test_an_event_just_inside_the_grace_is_not_flagged(): void {
+		$this->empty_events();
+		$this->event( $this->beyond_retention() + ( 2 * HOUR_IN_SECONDS ) );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) );
+
+		$this->assertSame( 'good', $this->healthy_result()['status'] );
+	}
+
+	/**
+	 * Slightly older than the retention period plus its grace.
+	 *
+	 * @return int
+	 */
+	private function beyond_retention(): int {
+		$days = Plugin::instance()->container()->get( \Aggressive\Ads\Core\Settings::class )->retention_days();
+
+		return time() - ( ( $days + Delivery_Health::RETENTION_GRACE_DAYS ) * DAY_IN_SECONDS ) - HOUR_IN_SECONDS;
+	}
+
+	/**
+	 * One impression through the real writer, recorded at a given time.
+	 *
+	 * @param int $at UTC Unix seconds.
+	 */
+	private function event( int $at ): void {
+		$recorded = ( new \Aggressive\Ads\Repository\Event_Repository() )->insert( 'impression', 1, 1, 1, hash( 'sha256', uniqid( '', true ) ), hash( 'sha256', 'ip' ), $at );
+
+		$this->assertTrue( $recorded );
+	}
+
+	/**
+	 * An emptied events table; other classes share it.
+	 */
+	private function empty_events(): void {
+		global $wpdb;
+
+		$table = ( new \Aggressive\Ads\Repository\Event_Repository() )->table_name();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test fixture reset on the plugin's own table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $table ) );
+	}
+
 	private function healthy_result(): array {
 		$container = Plugin::instance()->container();
 		$container->get( Rollup_Reconciler::class )->ensure_scheduled();

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-15T05:44:09+00:00\n"
+"POT-Creation-Date: 2026-12-15T06:33:07+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -7733,15 +7733,15 @@ msgstr "Les événements Stripe ne sont pas acceptés sur ce site."
 msgid "The Stripe event was not accepted."
 msgstr "L'événement Stripe n'a pas été accepté."
 
-#: inc/Security/class-delivery-health.php:53
+#: inc/Security/class-delivery-health.php:64
 msgid "Advertising delivery has its production dependencies"
 msgstr "La diffusion publicitaire a ses dépendances de production"
 
-#: inc/Security/class-delivery-health.php:69
+#: inc/Security/class-delivery-health.php:80
 msgid "Advertising tracking tables are missing"
 msgstr "Les tables de suivi publicitaire sont manquantes."
 
-#: inc/Security/class-delivery-health.php:70
+#: inc/Security/class-delivery-health.php:81
 msgid ""
 "Run the plugin database upgrade before serving ads. Impressions and clicks "
 "cannot be durably recorded."
@@ -7750,13 +7750,13 @@ msgstr ""
 "des publicités. Les impressions et les clics ne peuvent pas être enregistrés "
 "durablement."
 
-#: inc/Security/class-delivery-health.php:77
+#: inc/Security/class-delivery-health.php:88
 msgid "Persistent object caching is required for high-volume advertising"
 msgstr ""
 "La mise en cache persistante des objets est requise pour la publicité à fort "
 "volume"
 
-#: inc/Security/class-delivery-health.php:78
+#: inc/Security/class-delivery-health.php:89
 msgid ""
 "Install and monitor Redis or Memcached before operating large placements. "
 "Without it, candidate lists rebuild in each PHP request and rate limits use "
@@ -7766,11 +7766,11 @@ msgstr ""
 "emplacements. Sans cela, les listes de candidats sont reconstruites à chaque "
 "requête PHP et les limites de débit utilisent des verrous de base de données."
 
-#: inc/Security/class-delivery-health.php:95
+#: inc/Security/class-delivery-health.php:106
 msgid "Persistent advertising cache failed its capacity probe"
 msgstr "Échec de la sonde de capacité du cache publicitaire persistant"
 
-#: inc/Security/class-delivery-health.php:96
+#: inc/Security/class-delivery-health.php:107
 msgid ""
 "The configured object cache could not round-trip a representative 1,000-"
 "creative identifier list and atomically increment a rate-limit counter. "
@@ -7783,11 +7783,11 @@ msgstr ""
 "la connectivité du cache, la sérialisation, les limites d'éléments et la "
 "prise en charge de l'incrément atomique."
 
-#: inc/Security/class-delivery-health.php:103
+#: inc/Security/class-delivery-health.php:114
 msgid "Advertising maintenance jobs are not scheduled"
 msgstr "Les tâches de maintenance publicitaire ne sont pas planifiées"
 
-#: inc/Security/class-delivery-health.php:104
+#: inc/Security/class-delivery-health.php:115
 msgid ""
 "Configure a real system cron to invoke WordPress cron and confirm that "
 "rollup reconciliation and bounded event retention remain scheduled."
@@ -7796,11 +7796,16 @@ msgstr ""
 "que la réconciliation des agrégations et la rétention bornée des événements "
 "restent planifiées."
 
-#: inc/Security/class-delivery-health.php:110
+#: inc/Security/class-delivery-health.php:124
+#, fuzzy
+msgid "Old advertising events are not being removed"
+msgstr "Les conversions publicitaires sont en cours d'enregistrement"
+
+#: inc/Security/class-delivery-health.php:131
 msgid "Advertising delivery dependencies are healthy"
 msgstr "Les dépendances de diffusion publicitaire sont saines"
 
-#: inc/Security/class-delivery-health.php:111
+#: inc/Security/class-delivery-health.php:132
 msgid ""
 "Tracking tables exist, the 1,000-creative and atomic-counter cache probes "
 "succeeded, and projection and retention jobs are scheduled."
@@ -7809,18 +7814,52 @@ msgstr ""
 "publicitaires et du compteur atomique ont réussi, et les tâches de "
 "projection et de rétention sont planifiées."
 
-#: inc/Security/class-delivery-health.php:138
+#. translators: 1: date of the oldest stored event, e.g. 2026-01-31; 2: retention period in days.
+#: inc/Security/class-delivery-health.php:155
+#, php-format
+msgid ""
+"The oldest stored event is from %1$s, but events are kept for %2$d days."
+msgstr ""
+
+#: inc/Security/class-delivery-health.php:163
+msgid ""
+"The hourly cleanup job is scheduled but has not run for over an hour, so "
+"WordPress cron is not running. Run it from a real system cron."
+msgstr ""
+
+#: inc/Security/class-delivery-health.php:170
+msgid ""
+"Old events are removed only after the nightly recount has finished their "
+"day, and the recount has stopped. Check that WordPress cron runs and that "
+"the reconciliation job is not failing."
+msgstr ""
+
+#. translators: %s: rows removed per hourly run, e.g. 100,000.
+#: inc/Security/class-delivery-health.php:175
+#, php-format
+msgid ""
+"More events arrive than the hourly cleanup removes (up to %s an hour). Run "
+"WordPress cron from a real system cron, or shorten the retention period."
+msgstr ""
+
+#. translators: 1: approximate number of stored events; 2: table size, e.g. 1.2 GB.
+#: inc/Security/class-delivery-health.php:194
+#, php-format
+msgid "The events table holds about %1$s events (%2$s)."
+msgstr ""
+
+#: inc/Security/class-delivery-health.php:223
 msgid "No day has been reconciled yet."
 msgstr "Aucun jour n'a encore été rapproché."
 
 #. translators: %s: last fully reconciled UTC day, e.g. 2026-09-01.
-#: inc/Security/class-delivery-health.php:141
+#: inc/Security/class-delivery-health.php:226
 #, php-format
 msgid "Reconciled through %s (UTC)."
 msgstr "Rapproché jusqu'au %s (UTC)."
 
 #. translators: %s: comma-separated projector version numbers, e.g. 1, 2.
-#: inc/Security/class-delivery-health.php:153
+#: inc/Security/class-delivery-health.php:238
 #, php-format
 msgid ""
 "Counters were written by more than one projector (%s). This is normal while "
@@ -7832,7 +7871,7 @@ msgstr ""
 "persiste, ces jours ont été écrits par un code qui ne s'exécute plus et "
 "peuvent être reprojectés."
 
-#: inc/Security/class-delivery-health.php:171
+#: inc/Security/class-delivery-health.php:256
 msgid "Performance"
 msgstr ""
 
