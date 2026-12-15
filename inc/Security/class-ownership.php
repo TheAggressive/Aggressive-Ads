@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Security;
 
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 
 /**
@@ -55,9 +56,13 @@ final class Ownership implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Org_Repository $orgs Organization lookups.
+	 * @param Org_Repository       $orgs       Organization lookups.
+	 * @param Make_Good_Repository $make_goods Which campaigns only staff may change.
 	 */
-	public function __construct( private readonly Org_Repository $orgs ) {
+	public function __construct(
+		private readonly Org_Repository $orgs,
+		private readonly Make_Good_Repository $make_goods
+	) {
 	}
 
 	/**
@@ -159,6 +164,18 @@ final class Ownership implements Service {
 		$is_staff  = $this->holds_review_capability( $user_id );
 
 		if ( ! $is_member && ! $is_staff ) {
+			return array( 'do_not_allow' );
+		}
+
+		// A make-good flight is delivery staff owe, set up by staff. The
+		// advertiser reads it; changing, withdrawing or deleting it is staff
+		// work, so the free flight can never be edited into a different one.
+		if (
+			! $is_staff
+			&& 'read' !== $action
+			&& Post_Types::CAMPAIGN === $post_type
+			&& $this->make_goods->is_make_good( $post_id )
+		) {
 			return array( 'do_not_allow' );
 		}
 

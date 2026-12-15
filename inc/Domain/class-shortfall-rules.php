@@ -76,6 +76,40 @@ final class Shortfall_Rules {
 	}
 
 	/**
+	 * What a make-good flight owes: the part of the goal not delivered.
+	 *
+	 * @param int $goal      Goal.
+	 * @param int $delivered Delivered.
+	 * @return int Never negative.
+	 */
+	public static function owed( int $goal, int $delivered ): int {
+		return max( 0, $goal - max( 0, $delivered ) );
+	}
+
+	/**
+	 * A make-good credit: the undelivered share of what the flight was sold
+	 * for, rounded down to a whole minor unit.
+	 *
+	 * Integer arithmetic throughout. A float would round 2,999 of 3,000 owed
+	 * on a price of 100,000 one way on one machine and the other way on the
+	 * next; money is not allowed to depend on that. The product is bounded by
+	 * price × goal, both well under 2^31 for any real campaign, so it cannot
+	 * overflow a 64-bit integer.
+	 *
+	 * @param int $price     What the flight was sold for, in minor units.
+	 * @param int $goal      Goal.
+	 * @param int $delivered Delivered.
+	 * @return int Never negative, never more than the price.
+	 */
+	public static function credit_amount( int $price, int $goal, int $delivered ): int {
+		if ( $price <= 0 || $goal <= 0 ) {
+			return 0;
+		}
+
+		return intdiv( $price * min( $goal, self::owed( $goal, $delivered ) ), $goal );
+	}
+
+	/**
 	 * Whether a running flight is at risk.
 	 *
 	 * @param string     $goal_state Report_Goal state.

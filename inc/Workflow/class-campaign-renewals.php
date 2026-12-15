@@ -17,6 +17,7 @@ use Aggressive\Ads\Domain\Campaign_Rules;
 use Aggressive\Ads\Domain\Renewal_Match;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Renewal_Repository;
@@ -70,6 +71,7 @@ final class Campaign_Renewals implements Service {
 	 * @param Campaign_State_Machine $machine   Submits it.
 	 * @param Campaign_Owners        $owners    Carries the account owner over.
 	 * @param Audit_Repository       $audit     Audit trail.
+	 * @param Make_Good_Repository   $make_goods Which campaigns are make-goods.
 	 */
 	public function __construct(
 		private readonly Renewal_Repository $renewals,
@@ -80,7 +82,8 @@ final class Campaign_Renewals implements Service {
 		private readonly Campaign_Editor $editor,
 		private readonly Campaign_State_Machine $machine,
 		private readonly Campaign_Owners $owners,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Make_Good_Repository $make_goods
 	) {
 	}
 
@@ -196,7 +199,7 @@ final class Campaign_Renewals implements Service {
 			return self::error( 'aggr_renewal_taken', __( 'This campaign has already been renewed.', 'aggressive-ads' ), 409 );
 		}
 
-		$renewal_id = $this->copier->copy( $source_id, true );
+		$renewal_id = $this->copier->copy( $source_id, Campaign_Copier::AS_RENEWAL );
 
 		if ( ! is_wp_error( $renewal_id ) && ! $this->renewals->complete_acceptance( $source_id, $renewal_id, $price, $currency ) ) {
 			// Another request reclaimed a stale acceptance and finished first.
@@ -313,6 +316,13 @@ final class Campaign_Renewals implements Service {
 	private function renewable( int $source_id ): bool|WP_Error {
 		if ( ! $this->campaigns->exists( $source_id ) ) {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
+		}
+
+		// A make-good is owed delivery, not a flight the advertiser bought, so
+		// there is nothing of theirs to renew. Refused here so it is never
+		// offered, not only when the copy is attempted.
+		if ( $this->make_goods->is_make_good( $source_id ) ) {
+			return self::error( 'aggr_renewal_make_good', __( 'A make-good campaign cannot be renewed.', 'aggressive-ads' ), 409 );
 		}
 
 		if ( ! in_array( $this->campaigns->status( $source_id ), self::RENEWABLE, true ) ) {

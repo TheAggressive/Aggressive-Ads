@@ -207,12 +207,14 @@ final class Package_Change_Billing implements Service {
 			return;
 		}
 
-		$given = $this->credits->credit_for_change( $invoice, $order['amount_minor'], 'aggr-change-' . Invoices::site_key() . '-' . $id );
+		$credited = $this->credits->credit_against( $invoice, $order['amount_minor'], 'aggr-change-' . Invoices::site_key() . '-' . $id );
 
-		if ( is_wp_error( $given ) ) {
+		if ( is_wp_error( $credited ) ) {
 			// Stripe unreachable or refusing: the hourly run tries again.
 			return;
 		}
+
+		$given = $credited['amount'];
 
 		// Nothing left on the invoice to credit (already credited or refunded
 		// in full), or not this site's: closed rather than retried forever.

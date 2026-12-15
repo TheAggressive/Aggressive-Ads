@@ -339,8 +339,12 @@ final class View_Data {
 		$row['advertiser_notes'] = $this->campaigns->advertiser_notes( $campaign_id );
 		$row['autosave_rev']     = $this->campaigns->autosave_revision( $campaign_id );
 		$row['readiness']        = $this->readiness->for_campaign( $campaign_id );
-		$row['editable']         = $this->window->allows( $campaign_id );
-		$row['on_behalf']        = $this->window->is_on_behalf( $campaign_id );
+		// The status says whether a campaign can be edited at all; the
+		// capability says whether this viewer may. They differ for a
+		// make-good flight, which only staff change.
+		$may_edit         = current_user_can( 'edit_aggr_campaign', $campaign_id );
+		$row['editable']  = $this->window->allows( $campaign_id ) && $may_edit;
+		$row['on_behalf'] = $this->window->is_on_behalf( $campaign_id );
 		$this->line_items->ensure_default( $campaign_id );
 		$row['line_items'] = $this->line_items->for_campaign( $campaign_id );
 
@@ -348,7 +352,7 @@ final class View_Data {
 		// the top bar's org name is blank for them and cannot name the client
 		// whose campaign this actually is.
 		$row['org_name']            = $this->orgs->name( $this->campaigns->org_id( $campaign_id ) );
-		$row['can_copy']            = current_user_can( Capabilities::SUBMIT_CAMPAIGN );
+		$row['can_copy']            = current_user_can( Capabilities::SUBMIT_CAMPAIGN ) && $may_edit;
 		$row['copy_label']          = __( 'Duplicate campaign', 'aggressive-ads' );
 		$row['can_request_updates'] = in_array( $this->campaigns->status( $campaign_id ), array( Post_Statuses::SCHEDULED, Post_Statuses::LIVE ), true );
 
@@ -364,7 +368,8 @@ final class View_Data {
 		 * only narrow the window, never close it.
 		 */
 		$row['can_withdraw'] = Post_Statuses::SUBMITTED === $this->campaigns->status( $campaign_id )
-			&& current_user_can( Capabilities::SUBMIT_CAMPAIGN );
+			&& current_user_can( Capabilities::SUBMIT_CAMPAIGN )
+			&& $may_edit;
 
 		/*
 		 * Changes to a running campaign. `live_edit_fields` is the site's
@@ -377,6 +382,7 @@ final class View_Data {
 		$row['edits_submitted']     = $this->requests->pending_edits_submitted( $campaign_id );
 		$row['can_request_changes'] = $this->changes->accepts_changes( $campaign_id )
 			&& current_user_can( Capabilities::SUBMIT_CAMPAIGN )
+			&& $may_edit
 			&& ! $row['edits_submitted'];
 		$row['live_edit_fields']    = $this->changes->accepts_changes( $campaign_id )
 			? $this->changes->allowed_fields()

@@ -53,6 +53,9 @@ final class Shortfall_Repository {
 	/** Started by the install that created the table: earlier flights are never measured. */
 	public const OPTION_SINCE = 'aggr_shortfalls_since';
 
+	/** Seconds after which an unsettled claim is taken to have died. */
+	public const CLAIM_TIMEOUT = 600;
+
 	/**
 	 * Prefixed table name.
 	 *
@@ -304,6 +307,111 @@ final class Shortfall_Repository {
 				mb_substr( $reason, 0, 500 ),
 				$id,
 				self::UNDERDELIVERED
+			)
+		);
+
+		return 1 === (int) $done;
+	}
+
+	/**
+	 * Claims an under-delivered shortfall for a make-good or a credit.
+	 *
+	 * The claim is the resolution: it moves the row out of `underdelivered`
+	 * before any campaign is made or any money moves, so two staff acting at
+	 * once cannot both compensate. Its link column stays NULL until settle()
+	 * fills it; release() undoes a claim whose work failed.
+	 *
+	 * A claim left unsettled for CLAIM_TIMEOUT (the request died part-way) may
+	 * be taken again, but only for the same resolution: a credit that may
+	 * already have reached Stripe is retried as a credit, under the same
+	 * idempotency key, never turned into a make-good as well.
+	 *
+	 * @param int    $id      Shortfall.
+	 * @param string $state   MADE_GOOD or CREDITED.
+	 * @param int    $user_id Who decided.
+	 * @param string $reason  Why.
+	 * @param int    $now     Clock.
+	 * @return bool Whether this call holds the claim.
+	 */
+	public function claim( int $id, string $state, int $user_id, string $reason, int $now ): bool {
+		global $wpdb;
+
+		if ( ! in_array( $state, array( self::MADE_GOOD, self::CREDITED ), true ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-guarded resolution.
+		$done = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET state = %s, resolved_at = %d, resolved_by = %d, resolution_reason = %s
+				WHERE id = %d AND (
+					state = %s
+					OR ( state = %s AND make_good_campaign_id IS NULL AND credit_movement_id IS NULL AND resolved_at < %d )
+				)',
+				$this->table_name(),
+				$state,
+				$now,
+				$user_id,
+				mb_substr( $reason, 0, 500 ),
+				$id,
+				self::UNDERDELIVERED,
+				$state,
+				$now - self::CLAIM_TIMEOUT
+			)
+		);
+
+		return 1 === (int) $done;
+	}
+
+	/**
+	 * Records what resolved a claimed shortfall.
+	 *
+	 * @param int    $id    Shortfall.
+	 * @param string $state The state it was claimed as.
+	 * @param int    $link  The make-good campaign, or the credit's money
+	 *                      movement (0 when Stripe made the credit but it is
+	 *                      not projected yet; still settled).
+	 * @return bool Whether this call settled it.
+	 */
+	public function settle( int $id, string $state, int $link ): bool {
+		global $wpdb;
+
+		$column = self::MADE_GOOD === $state ? 'make_good_campaign_id' : 'credit_movement_id';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fills the link of a claim this request holds.
+		$done = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET %i = %d WHERE id = %d AND state = %s AND make_good_campaign_id IS NULL AND credit_movement_id IS NULL',
+				$this->table_name(),
+				$column,
+				max( 0, $link ),
+				$id,
+				$state
+			)
+		);
+
+		return 1 === (int) $done;
+	}
+
+	/**
+	 * Returns an unsettled claim to `underdelivered`, because its work failed.
+	 *
+	 * @param int    $id    Shortfall.
+	 * @param string $state The state it was claimed as.
+	 * @return bool Whether this call released it.
+	 */
+	public function release( int $id, string $state ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Undoes a claim this request holds.
+		$done = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i SET state = %s, resolved_at = 0, resolved_by = 0, resolution_reason = ''
+				WHERE id = %d AND state = %s AND make_good_campaign_id IS NULL AND credit_movement_id IS NULL",
+				$this->table_name(),
+				self::UNDERDELIVERED,
+				$id,
+				$state
 			)
 		);
 

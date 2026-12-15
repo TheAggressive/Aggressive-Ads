@@ -14,6 +14,7 @@ use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 
 /**
@@ -45,12 +46,13 @@ final class Orders {
 	/**
 	 * Constructor.
 	 *
-	 * @param Order_Repository    $orders    Order persistence.
-	 * @param Campaign_Repository $campaigns Campaign persistence.
-	 * @param Commercial_Accounts $accounts  Billing terms.
-	 * @param Settings            $settings  The billing switch.
-	 * @param Audit_Repository    $audit     Audit persistence.
-	 * @param Invoices            $invoices  Issues each order's invoice.
+	 * @param Order_Repository     $orders    Order persistence.
+	 * @param Campaign_Repository  $campaigns Campaign persistence.
+	 * @param Commercial_Accounts  $accounts  Billing terms.
+	 * @param Settings             $settings  The billing switch.
+	 * @param Audit_Repository     $audit     Audit persistence.
+	 * @param Invoices             $invoices  Issues each order's invoice.
+	 * @param Make_Good_Repository $make_goods Which campaigns are owed, not sold.
 	 */
 	public function __construct(
 		private readonly Order_Repository $orders,
@@ -58,7 +60,8 @@ final class Orders {
 		private readonly Commercial_Accounts $accounts,
 		private readonly Settings $settings,
 		private readonly Audit_Repository $audit,
-		private readonly Invoices $invoices
+		private readonly Invoices $invoices,
+		private readonly Make_Good_Repository $make_goods
 	) {
 	}
 
@@ -245,6 +248,12 @@ final class Orders {
 
 		// A free campaign, or one without a priced package.
 		if ( $amount <= 0 || 1 !== preg_match( '/^[A-Z]{3}$/', $currency ) || $org_id <= 0 ) {
+			return null;
+		}
+
+		// A make-good flight carries its source's budget, because a campaign
+		// needs one, but it is delivery already owed: nothing is sold.
+		if ( $this->make_goods->is_make_good( $campaign_id ) ) {
 			return null;
 		}
 

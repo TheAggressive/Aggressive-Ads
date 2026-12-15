@@ -68,6 +68,7 @@ final class Shortfall_Data {
 				'detectedAt'   => $row['detected_at'],
 				'resolvedAt'   => $row['resolved_at'],
 				'reason'       => $row['resolution_reason'],
+				'makeGoodId'   => $row['make_good_campaign_id'],
 			);
 		}
 

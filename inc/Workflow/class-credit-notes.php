@@ -182,20 +182,24 @@ final class Credit_Notes {
 	}
 
 	/**
-	 * Credits a package downgrade against the sale's invoice.
+	 * Credits a computed amount against a sale's invoice.
 	 *
-	 * Not a staff action: the amount is fixed by the two package prices the
-	 * advertiser was shown, and the caller records it as an order first, so
-	 * there is no capability or rate limit here. Once paid, the credit goes on
-	 * the customer's balance for the next invoice; while open, it comes off
-	 * what is owed. Never more than Stripe says is left to credit.
+	 * For credits whose amount the plugin fixes rather than a person types:
+	 * a package downgrade (the two prices the advertiser was shown) and a
+	 * make-good credit (the undelivered share). The caller authorizes and
+	 * records the decision first, so there is no capability or rate limit
+	 * here. Once paid, the credit goes on the customer's balance for the next
+	 * invoice; while open, it comes off what is owed. Never more than Stripe
+	 * says is left to credit.
 	 *
-	 * @param array<string, mixed> $invoice The sale's local invoice, issued.
-	 * @param int                  $amount  Minor units wanted.
-	 * @param string               $key     Idempotency key, from the credit order.
-	 * @return int|WP_Error What was credited (0 when nothing could be), or why to try again.
+	 * @param array<string, mixed>  $invoice  The sale's local invoice, issued.
+	 * @param int                   $amount   Minor units wanted.
+	 * @param string                $key      Idempotency key, from the decision.
+	 * @param array<string, string> $metadata Extra Stripe metadata naming the decision.
+	 * @return array{amount: int, credit_note: string}|WP_Error What was credited
+	 *         (amount 0 when nothing could be), or why to try again.
 	 */
-	public function credit_for_change( array $invoice, int $amount, string $key ): int|WP_Error {
+	public function credit_against( array $invoice, int $amount, string $key, array $metadata = array() ): array|WP_Error {
 		$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( (string) $invoice['provider_invoice'] ) );
 
 		if ( is_wp_error( $current ) ) {
@@ -203,7 +207,10 @@ final class Credit_Notes {
 		}
 
 		if ( ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
-			return 0;
+			return array(
+				'amount'      => 0,
+				'credit_note' => '',
+			);
 		}
 
 		$status = (string) ( $current['status'] ?? '' );
@@ -215,7 +222,10 @@ final class Credit_Notes {
 		$amount = min( $amount, $bound );
 
 		if ( $amount < 1 ) {
-			return 0;
+			return array(
+				'amount'      => 0,
+				'credit_note' => '',
+			);
 		}
 
 		$params = array(
@@ -224,7 +234,7 @@ final class Credit_Notes {
 			'metadata' => array(
 				'aggr_site'    => Invoices::site_key(),
 				'aggr_invoice' => (string) $invoice['id'],
-			),
+			) + $metadata,
 		);
 
 		if ( 'paid' === $status ) {
@@ -239,7 +249,10 @@ final class Credit_Notes {
 
 		$this->sync( $invoice );
 
-		return $amount;
+		return array(
+			'amount'      => $amount,
+			'credit_note' => is_string( $note['id'] ?? null ) ? $note['id'] : '',
+		);
 	}
 
 	/**

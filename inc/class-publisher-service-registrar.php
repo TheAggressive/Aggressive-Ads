@@ -114,7 +114,8 @@ final class Publisher_Service_Registrar {
 				$c->get( Campaign_Editor::class ),
 				$c->get( Campaign_State_Machine::class ),
 				$c->get( Campaign_Owners::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
 			)
 		);
 
@@ -181,7 +182,40 @@ final class Publisher_Service_Registrar {
 			\Aggressive\Ads\REST\Shortfalls_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Shortfalls_Controller => new \Aggressive\Ads\REST\Shortfalls_Controller(
 				$c->get( \Aggressive\Ads\Admin\Shortfall_Data::class ),
-				$c->get( \Aggressive\Ads\Workflow\Shortfalls::class )
+				$c->get( \Aggressive\Ads\Workflow\Shortfalls::class ),
+				$c->get( \Aggressive\Ads\Workflow\Make_Goods::class ),
+				$c->get( \Aggressive\Ads\Workflow\Shortfall_Credits::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Make_Goods::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Make_Goods => new \Aggressive\Ads\Workflow\Make_Goods(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Line_Item_Repository::class ),
+				$c->get( Campaign_Copier::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( \Aggressive\Ads\Workflow\Line_Item_Editor::class ),
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Campaign_Owners::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Shortfall_Credits::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Shortfall_Credits => new \Aggressive\Ads\Workflow\Shortfall_Credits(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Order_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Invoice_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Credit_Notes::class ),
+				$c->get( \Aggressive\Ads\Repository\Money_Movement_Repository::class ),
+				$c->get( \Aggressive\Ads\Security\Rate_Limiter::class ),
+				$c->get( Audit_Repository::class )
 			)
 		);
 

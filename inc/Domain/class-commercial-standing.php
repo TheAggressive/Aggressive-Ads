@@ -52,6 +52,13 @@ final class Commercial_Standing {
 	/** Read only: a campaign with no price is never held. */
 	public const BASIS_NOT_BILLED = 'not_billed';
 
+	/**
+	 * A make-good flight: delivery owed for an earlier shortfall, not sold.
+	 * Eligible with no order. Only the make-good workflow marks a campaign
+	 * as one; a priced campaign without a sale stays held as unrecorded.
+	 */
+	public const BASIS_MAKE_GOOD = 'make_good';
+
 	/** The longest an override may release a held campaign for. */
 	public const MAX_OVERRIDE_DAYS = 30;
 

@@ -690,10 +690,26 @@ Delivery → *Under-delivery threshold*, 90% by default) it is recorded as
 under-delivered and the audit log shows `shortfall.recorded`. Flights that
 ended before this version was installed are never measured.
 
-**Deciding.** Each under-delivered flight needs a decision: a make-good
-flight, a credit, or a waiver with a reason (`POST
-/delivery/shortfalls/{id}/waive`). Site Health warns when one has waited more
-than 14 days.
+**Deciding.** Each under-delivered flight needs a decision, made once:
+
+- **Make-good flight** (`POST /delivery/shortfalls/{id}/make-good`, reviewers
+  who can publish): a free copy of the campaign that owes what was not
+  delivered, from tomorrow for the original's length. It waits in the review
+  queue like any campaign and is never invoiced. Only staff can change it; the
+  advertiser sees it in the portal. If making it fails (a retired placement
+  or package, for example) nothing is left behind and the shortfall stays
+  open: fix the cause and try again.
+- **Credit** (`POST /delivery/shortfalls/{id}/credit`, administrators): the
+  undelivered share of the sale's invoice, as a Stripe credit note on the
+  organization's balance (or off what is still owed on an unpaid invoice).
+  Needs an issued invoice. If Stripe does not answer, the shortfall stays
+  open; try again.
+- **Waive** with a reason (`POST /delivery/shortfalls/{id}/waive`).
+
+Site Health warns when one has waited more than 14 days. The audit log shows
+`shortfall.made_good`, `shortfall.credited` or `shortfall.waived`, and
+`shortfall.make_good_failed` or `shortfall.credit_failed` for attempts that
+changed nothing.
 
 **Nothing is being measured.** Check that the rollup repair has run
 (`aggr_rollups_reconciled_through` should be yesterday or the day before) and

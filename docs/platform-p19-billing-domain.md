@@ -256,7 +256,9 @@ was grandfathered, or was given an override.
 **Stored versus effective.** The row stores what the order says:
 `invoice_terms` and `paid` are eligible, `awaiting_payment` (an unpaid prepay
 order) is held, `grandfathered` is eligible for good, and `unrecorded` (a
-priced campaign whose sale failed to record) is held. Anything that depends on
+priced campaign whose sale failed to record) is held. `make_good` (P20) is
+eligible with no order: a make-good flight is delivery owed, so nothing is
+sold. Anything that depends on
 the moment is decided when read (`Domain\Commercial_Standing::effective()`):
 `billing_off` releases everything without a query, an unexpired override
 releases a held row as `override`, and a campaign with no row is `not_billed`
