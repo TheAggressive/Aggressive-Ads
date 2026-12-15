@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T09:39:51+00:00\n"
+"POT-Creation-Date: 2026-12-15T10:03:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -165,13 +165,14 @@ msgstr ""
 #: inc/Admin/class-billing-screen.php:111
 #: inc/Admin/class-conversions-screen.php:146
 #: inc/Admin/class-forecast-screen.php:116
-#: inc/Admin/class-menu.php:354
+#: inc/Admin/class-menu.php:350
 #: inc/Admin/class-organization-screen.php:116
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
 #: inc/Admin/class-reports-screen.php:144
 #: inc/Admin/class-review-screen.php:183
 #: inc/Admin/class-settings-screen.php:159
+#: inc/Admin/class-shortfall-screen.php:111
 msgid "You do not have permission to view this page."
 msgstr ""
 
@@ -194,6 +195,7 @@ msgstr ""
 
 #: inc/Admin/class-billing-screen.php:162
 #: inc/Admin/class-review-screen.php:336
+#: inc/Admin/class-shortfall-screen.php:169
 #: inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15
 #: templates/portal/partials/rail.php:38
@@ -206,6 +208,7 @@ msgstr ""
 
 #: inc/Admin/class-billing-screen.php:163
 #: inc/Admin/class-review-screen.php:303
+#: inc/Admin/class-shortfall-screen.php:168
 #: inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
@@ -332,15 +335,18 @@ msgstr ""
 #: inc/Admin/class-billing-screen.php:193
 #: inc/Admin/class-reports-screen.php:553
 #: inc/Admin/class-review-screen.php:377
+#: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:194
+#: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr ""
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:196
+#: inc/Admin/class-shortfall-screen.php:198
 #, php-format
 msgid "Credit %s"
 msgstr ""
@@ -389,6 +395,7 @@ msgstr ""
 #: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:405
 #: inc/Admin/class-settings-screen.php:377
+#: inc/Admin/class-shortfall-screen.php:208
 #: templates/portal/partials/campaign-overlays.php:304
 #: templates/portal/partials/campaign-overlays.php:363
 #: templates/portal/partials/campaign-variant-artwork.php:86
@@ -400,6 +407,7 @@ msgid "The invoices could not be loaded."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:210
+#: inc/Admin/class-shortfall-screen.php:210
 msgid "That could not be done."
 msgstr ""
 
@@ -3643,8 +3651,157 @@ msgstr ""
 msgid "Advertising settings need JavaScript enabled."
 msgstr ""
 
-#: inc/Admin/class-shortfall-data.php:61
+#: inc/Admin/class-shortfall-data.php:69
+#: inc/Admin/class-shortfall-screen.php:187
 msgid "(deleted campaign)"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:69
+#: inc/Admin/class-shortfall-screen.php:70
+#: inc/Admin/class-shortfall-screen.php:119
+#: inc/Admin/class-shortfall-screen.php:128
+msgid "Under-delivery"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:120
+msgid "The under-delivery screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:129
+msgid "Campaigns behind on their delivery goal, and those that finished short of it, to make good, credit or waive."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:133
+msgid "The under-delivery screen needs JavaScript enabled."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:170
+msgid "Delivered"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:171
+msgid "Found"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:173
+msgctxt "under-delivery status column heading"
+msgid "State"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:174
+msgid "Behind pace"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:175
+msgid "Under-delivered"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:176
+msgid "Met its goal"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:177
+msgid "Made good"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:178
+msgctxt "under-delivery state"
+msgid "Credited"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:179
+msgid "Waived"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:180
+msgid "impressions"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:181
+msgid "clicks"
+msgstr ""
+
+#. translators: 1: delivered count, 2: goal, 3: metric such as "impressions".
+#: inc/Admin/class-shortfall-screen.php:183
+#, php-format
+msgid "%1$s of %2$s %3$s"
+msgstr ""
+
+#. translators: 1: count still owed, 2: metric such as "impressions".
+#: inc/Admin/class-shortfall-screen.php:185
+#, php-format
+msgid "%1$s %2$s short"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:186
+msgid "Open the make-good flight"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:188
+msgid "Make good"
+msgstr ""
+
+#. translators: 1: count still owed, 2: metric such as "impressions".
+#: inc/Admin/class-shortfall-screen.php:190
+#, php-format
+msgid "A free flight with the same ads and placements, aimed at the %1$s %2$s that were not delivered. It starts tomorrow, runs as long as the original, and waits in the review queue like any campaign. It is never invoiced."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:191
+msgid "Create make-good flight"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:192
+msgid "Make-good flight created. It is waiting in the review queue."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:193
+msgctxt "resolve under-delivery with account credit"
+msgid "Credit"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:194
+msgid "Working out the credit…"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-shortfall-screen.php:196
+#, php-format
+msgid "Stripe credits %s, the undelivered share of this campaign’s invoice, to the organization’s account. If the invoice has less left to credit, Stripe gives less, and the result says so."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-shortfall-screen.php:200
+#, php-format
+msgid "%s credited. Stripe takes it off the organization’s next invoice."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:201
+msgid "Waive"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:202
+msgid "Close this shortfall with no make-good and no credit. Nothing changes for the advertiser."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:203
+msgid "Waive shortfall"
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:204
+msgid "Shortfall waived."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:206
+msgid "Kept in the audit log. The advertiser does not see it. Optional."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:209
+msgid "The list could not be loaded."
+msgstr ""
+
+#: inc/Admin/class-shortfall-screen.php:211
+msgid "Nothing needs attention. Campaigns with an impressions or clicks goal appear here when they fall behind or finish short."
 msgstr ""
 
 #: inc/Admin/class-targeting-copy.php:31
@@ -7707,40 +7864,40 @@ msgstr ""
 msgid "Price changes from %1$s to %2$s, a difference of %3$s. Nothing is charged or credited yet: billing settles it."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:87
+#: inc/Workflow/class-make-goods.php:84
 msgid "You are not allowed to make up under-delivery."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:93
-#: inc/Workflow/class-shortfall-credits.php:75
+#: inc/Workflow/class-make-goods.php:90
+#: inc/Workflow/class-shortfall-credits.php:172
 #: inc/Workflow/class-shortfalls.php:64
 msgid "Under-delivery record not found."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:97
-#: inc/Workflow/class-make-goods.php:118
-#: inc/Workflow/class-shortfall-credits.php:79
-#: inc/Workflow/class-shortfall-credits.php:103
+#: inc/Workflow/class-make-goods.php:94
+#: inc/Workflow/class-make-goods.php:115
+#: inc/Workflow/class-shortfall-credits.php:107
+#: inc/Workflow/class-shortfall-credits.php:176
 #: inc/Workflow/class-shortfalls.php:70
 msgid "This shortfall has already been resolved, or is not finished yet."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:104
+#: inc/Workflow/class-make-goods.php:101
 msgid "The campaign that under-delivered no longer exists."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:108
+#: inc/Workflow/class-make-goods.php:105
 msgid "This organization is not active, so no make-good flight can be made for it."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:112
-#: inc/Workflow/class-shortfall-credits.php:91
+#: inc/Workflow/class-make-goods.php:109
+#: inc/Workflow/class-shortfall-credits.php:188
 msgid "Nothing is owed on this shortfall."
 msgstr ""
 
-#: inc/Workflow/class-make-goods.php:130
-#: inc/Workflow/class-make-goods.php:174
-#: inc/Workflow/class-make-goods.php:182
+#: inc/Workflow/class-make-goods.php:127
+#: inc/Workflow/class-make-goods.php:171
+#: inc/Workflow/class-make-goods.php:179
 msgid "The make-good flight could not be made. Please try again."
 msgstr ""
 
@@ -8001,16 +8158,16 @@ msgstr ""
 msgid "Report delivery every five minutes"
 msgstr ""
 
-#: inc/Workflow/class-shortfall-credits.php:69
+#: inc/Workflow/class-shortfall-credits.php:122
+msgid "Nothing is left to credit on this campaign's invoice."
+msgstr ""
+
+#: inc/Workflow/class-shortfall-credits.php:166
 msgid "You are not allowed to credit under-delivery."
 msgstr ""
 
-#: inc/Workflow/class-shortfall-credits.php:85
+#: inc/Workflow/class-shortfall-credits.php:182
 msgid "This campaign has no issued invoice to credit. Make the delivery good with a free flight instead, or waive it."
-msgstr ""
-
-#: inc/Workflow/class-shortfall-credits.php:118
-msgid "Nothing is left to credit on this campaign's invoice."
 msgstr ""
 
 #: inc/Workflow/class-shortfalls.php:52

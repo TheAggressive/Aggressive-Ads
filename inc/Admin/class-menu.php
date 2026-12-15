@@ -48,6 +48,7 @@ final class Menu implements Service {
 	 */
 	public const SCREENS = array(
 		Review_Screen::MENU_SLUG       => Capabilities::REVIEW_CAMPAIGNS,
+		Shortfall_Screen::MENU_SLUG    => Capabilities::REVIEW_CAMPAIGNS,
 		Placement_Screen::MENU_SLUG    => Capabilities::MANAGE_PLACEMENTS,
 		Forecast_Screen::MENU_SLUG     => Capabilities::MANAGE_PLACEMENTS,
 		Package_Screen::MENU_SLUG      => Capabilities::MANAGE_PACKAGES,
@@ -58,11 +59,6 @@ final class Menu implements Service {
 		Settings_Screen::MENU_SLUG     => Capabilities::MANAGE_SETTINGS,
 	);
 
-	/**
-	 * Constructor.
-	 *
-	 * @param Settings $settings Product name for the sidebar label.
-	 */
 	/**
 	 * Constructor.
 	 *

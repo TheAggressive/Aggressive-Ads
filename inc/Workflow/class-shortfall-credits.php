@@ -32,6 +32,8 @@ use WP_Error;
  * which reviewers do not hold. The shortfall is claimed before Stripe is
  * called, and the Stripe request is keyed by the shortfall, so a double
  * click, a retry or two staff at once credit once.
+ *
+ * @phpstan-import-type Shortfall from Shortfall_Repository
  */
 final class Shortfall_Credits {
 
@@ -58,6 +60,26 @@ final class Shortfall_Credits {
 	}
 
 	/**
+	 * What a credit would give, so staff see the amount before confirming.
+	 *
+	 * Reads only. Stripe may give less if the invoice has less left to
+	 * credit; `credit()` reports what was actually given.
+	 *
+	 * @param int $shortfall_id Shortfall.
+	 * @return array{amount: int, currency: string}|WP_Error
+	 */
+	public function quote( int $shortfall_id ): array|WP_Error {
+		$assessed = $this->assess( $shortfall_id );
+
+		return is_wp_error( $assessed )
+			? $assessed
+			: array(
+				'amount'   => $assessed['amount'],
+				'currency' => $assessed['invoice']['currency'],
+			);
+	}
+
+	/**
 	 * Credits the undelivered share of a shortfall's sale.
 	 *
 	 * @param int    $shortfall_id Shortfall.
@@ -65,31 +87,13 @@ final class Shortfall_Credits {
 	 * @return array{amount: int, currency: string}|WP_Error What was credited.
 	 */
 	public function credit( int $shortfall_id, string $reason = '' ): array|WP_Error {
-		if ( ! current_user_can( Capabilities::MANAGE_BILLING ) ) {
-			return self::error( 'aggr_forbidden', __( 'You are not allowed to credit under-delivery.', 'aggressive-ads' ), 403 );
+		$assessed = $this->assess( $shortfall_id );
+
+		if ( is_wp_error( $assessed ) ) {
+			return $assessed;
 		}
 
-		$shortfall = $this->shortfalls->find( $shortfall_id );
-
-		if ( null === $shortfall ) {
-			return self::error( 'aggr_shortfall_not_found', __( 'Under-delivery record not found.', 'aggressive-ads' ), 404 );
-		}
-
-		if ( Shortfall_Repository::UNDERDELIVERED !== $shortfall['state'] ) {
-			return self::error( 'aggr_shortfall_not_open', __( 'This shortfall has already been resolved, or is not finished yet.', 'aggressive-ads' ), 409 );
-		}
-
-		$invoice = $this->sale_invoice( $shortfall['campaign_id'] );
-
-		if ( null === $invoice ) {
-			return self::error( 'aggr_shortfall_no_invoice', __( 'This campaign has no issued invoice to credit. Make the delivery good with a free flight instead, or waive it.', 'aggressive-ads' ), 409 );
-		}
-
-		$amount = Shortfall_Rules::credit_amount( $invoice['total_minor'], $shortfall['goal'], $shortfall['delivered'] );
-
-		if ( $amount < 1 ) {
-			return self::error( 'aggr_shortfall_nothing_to_credit', __( 'Nothing is owed on this shortfall.', 'aggressive-ads' ), 409 );
-		}
+		[ 'shortfall' => $shortfall, 'invoice' => $invoice, 'amount' => $amount ] = $assessed;
 
 		$allowed = $this->limiter->attempt( Rate_Limiter::ACTION_BILLING_MONEY, get_current_user_id() );
 
@@ -97,7 +101,7 @@ final class Shortfall_Credits {
 			return $allowed;
 		}
 
-		$reason = mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, Make_Goods::MAX_REASON );
+		$reason = mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, Shortfalls::MAX_REASON );
 
 		if ( ! $this->shortfalls->claim( $shortfall_id, Shortfall_Repository::CREDITED, get_current_user_id(), $reason, time() ) ) {
 			return self::error( 'aggr_shortfall_not_open', __( 'This shortfall has already been resolved, or is not finished yet.', 'aggressive-ads' ), 409 );
@@ -148,6 +152,46 @@ final class Shortfall_Credits {
 		return array(
 			'amount'   => $credited['amount'],
 			'currency' => $invoice['currency'],
+		);
+	}
+
+	/**
+	 * Everything a credit needs, or why there can be none.
+	 *
+	 * @param int $shortfall_id Shortfall.
+	 * @return array{shortfall: Shortfall, invoice: array<string, mixed>, amount: int}|WP_Error
+	 */
+	private function assess( int $shortfall_id ): array|WP_Error {
+		if ( ! current_user_can( Capabilities::MANAGE_BILLING ) ) {
+			return self::error( 'aggr_forbidden', __( 'You are not allowed to credit under-delivery.', 'aggressive-ads' ), 403 );
+		}
+
+		$shortfall = $this->shortfalls->find( $shortfall_id );
+
+		if ( null === $shortfall ) {
+			return self::error( 'aggr_shortfall_not_found', __( 'Under-delivery record not found.', 'aggressive-ads' ), 404 );
+		}
+
+		if ( Shortfall_Repository::UNDERDELIVERED !== $shortfall['state'] ) {
+			return self::error( 'aggr_shortfall_not_open', __( 'This shortfall has already been resolved, or is not finished yet.', 'aggressive-ads' ), 409 );
+		}
+
+		$invoice = $this->sale_invoice( $shortfall['campaign_id'] );
+
+		if ( null === $invoice ) {
+			return self::error( 'aggr_shortfall_no_invoice', __( 'This campaign has no issued invoice to credit. Make the delivery good with a free flight instead, or waive it.', 'aggressive-ads' ), 409 );
+		}
+
+		$amount = Shortfall_Rules::credit_amount( $invoice['total_minor'], $shortfall['goal'], $shortfall['delivered'] );
+
+		if ( $amount < 1 ) {
+			return self::error( 'aggr_shortfall_nothing_to_credit', __( 'Nothing is owed on this shortfall.', 'aggressive-ads' ), 409 );
+		}
+
+		return array(
+			'shortfall' => $shortfall,
+			'invoice'   => $invoice,
+			'amount'    => $amount,
 		);
 	}
 

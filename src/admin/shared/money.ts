@@ -72,3 +72,21 @@ export function toMinor( amount: string, exponent: number ): number {
 
 	return ( '-' === match[ 1 ] ? -1 : 1 ) * ( whole * 10 ** exponent + part );
 }
+
+/**
+ * An amount with its currency code, at the currency's own precision.
+ *
+ * Plain digits and the ISO code rather than a locale symbol: staff compare
+ * these against Stripe's dashboard, and "$" does not say which dollar.
+ *
+ * @param minor    Minor units.
+ * @param currency ISO 4217 code.
+ * @param exponent The currency's decimals.
+ */
+export function money(
+	minor: number,
+	currency: string,
+	exponent: number
+): string {
+	return `${ toAmount( minor, exponent ) } ${ currency }`;
+}

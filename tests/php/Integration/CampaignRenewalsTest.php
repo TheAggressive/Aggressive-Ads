@@ -12,14 +12,20 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Admin\Review_Data;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Campaign_Rules;
+use Aggressive\Ads\Domain\Commercial_Standing;
+use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Install\Publisher_Schema;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Portal\Renewal_View_Data;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Commercial_Account_Repository;
+use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
+use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -289,6 +295,41 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 
 		$this->assertContains( 'renewal.accepted', $this->events( $source ) );
 		$this->assertSame( Post_Statuses::COMPLETE, $this->campaigns->status( $source ) );
+	}
+
+	public function test_an_unchanged_renewal_is_sold_and_a_prepay_one_waits_for_payment(): void {
+		$container = Plugin::instance()->container();
+
+		( new Commercial_Account_Repository() )->install_table();
+		$container->get( Order_Repository::class )->install_table();
+		$container->get( Commercial_Eligibility_Repository::class )->install_table();
+
+		$settings = Settings_Schema::merge( get_option( Settings::OPTION, null ) );
+
+		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		update_option( Settings::OPTION, $settings );
+
+		$source = $this->campaign( Post_Statuses::COMPLETE );
+
+		wp_set_current_user( $this->advertiser );
+		$renewal = $this->renewals->accept( $source, 45000 );
+
+		$this->assertIsInt( $renewal );
+
+		// Approved without a reviewer, and sold like any approval: the order
+		// is the price the advertiser accepted.
+		$order = $container->get( Order_Repository::class )->open_for_campaign( $renewal );
+		$this->assertNotNull( $order, 'An approved renewal is a sale.' );
+		$this->assertSame( 45000, $order['amount_minor'] );
+		$this->assertSame( 'USD', $order['currency'] );
+
+		// The organization prepays, so it waits for payment instead of going live.
+		$this->assertSame( Post_Statuses::APPROVED, $this->campaigns->status( $renewal ) );
+		$standing = $container->get( Commercial_Eligibility_Repository::class )->find( $renewal );
+		$this->assertSame( Commercial_Standing::HELD, $standing['state'] ?? '' );
+		$this->assertSame( Commercial_Standing::BASIS_AWAITING_PAYMENT, $standing['basis'] ?? '' );
+
+		delete_option( Settings::OPTION );
 	}
 
 	public function test_a_renewal_that_differs_from_its_source_goes_to_review(): void {

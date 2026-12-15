@@ -14,8 +14,10 @@ This is the phase contract. Built so far: the campaign message log (schema
 47), replacing the two notes fields; the account owner and the review queue's
 safe bulk actions; renewal offers and one-click acceptance (schema 48);
 approval without review for an unchanged renewal; and under-delivery
-detection with the waive decision (schema 49); and make-good flights and
-make-good credits (no schema change). The staff screen is still to come. It extends the
+detection with the waive decision (schema 49); make-good flights and
+make-good credits (no schema change); and the staff *Under-delivery* screen.
+Every slice is built; the exit evidence is below, and moving the phase to
+`[x]` is the maintainer's decision. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -354,10 +356,11 @@ good.
 | Redact a message | `aggr_review_campaigns` | `POST /review/campaigns/{id}/messages/{mid}/redact` (built) |
 | Offer a renewal (also sent by the ending sweep) | system; staff with `aggr_review_campaigns` | `POST /review/campaigns/bulk` with `offer_renewal` (built) |
 | Accept or decline a renewal | advertiser of the org | portal form (built) |
-| List at-risk and under-delivered | `aggr_review_campaigns` | `GET /delivery/shortfalls` |
-| Resolve with a make-good flight | `aggr_publish` | `POST /delivery/shortfalls/{id}/make-good` |
-| Resolve with a credit | `aggr_manage_billing` | `POST /delivery/shortfalls/{id}/credit` |
-| Waive, with a reason | `aggr_publish` | `POST /delivery/shortfalls/{id}/waive` |
+| List at-risk and under-delivered | `aggr_review_campaigns` | `GET /delivery/shortfalls`; the *Under-delivery* screen (built) |
+| Resolve with a make-good flight | `aggr_publish` | `POST /delivery/shortfalls/{id}/make-good` (built) |
+| See what a credit would give | `aggr_manage_billing` | `GET /delivery/shortfalls/{id}/credit` (built) |
+| Resolve with a credit | `aggr_manage_billing` | `POST /delivery/shortfalls/{id}/credit` (built) |
+| Waive, with a reason | `aggr_publish` | `POST /delivery/shortfalls/{id}/waive` (built) |
 | Bulk action | as each item's action | `POST /review/campaigns/bulk` (built) |
 
 The safe bulk set: assign owner, claim or release review, pause, resume, send
@@ -382,8 +385,9 @@ above), a line item with an impressions or clicks goal is recorded
 `underdelivered` when delivered is below the threshold, otherwise `met`; an
 `at_risk` row becomes that fact.
 
-**Make-good credit amount.** `floor(paid × shortfall ÷ goal)` in the invoice's
-currency, capped at what is still creditable on the original invoice. Issued
+**Make-good credit amount.** `floor(invoice total × shortfall ÷ goal)` in the
+invoice's currency, capped at what is still creditable on the original invoice
+(see [Make-good credit](#make-good-credit)). Issued
 through `Credit_Notes` as a `credit`, so P19's webhook, ledger and
 reconciliation apply unchanged.
 
@@ -442,7 +446,18 @@ reconciliation apply unchanged.
 ## Accessibility and internationalization
 
 New staff screens use the existing admin components; dialogs follow the P19
-credit dialog's focus and Escape behaviour. Portal additions (messages, renew)
+credit dialog's focus and Escape behaviour.
+
+*Built (2026-12-15):* *Advertising → Under-delivery* (`Admin\Shortfall_Screen`,
+`aggr_review_campaigns`), in DataViews like the Billing screen. With no filter
+it lists what needs attention (behind pace or finished short); a state filter
+shows the rest, and a made-good row links to the flight that was made. Each
+action is offered only to those who may take it: *Make good* and *Waive* need
+`aggr_publish`; *Credit* needs `aggr_manage_billing` and billing on or
+invoices left. The credit dialog asks the server for the amount when it opens
+(`GET …/credit`, which sends nothing to Stripe) and names it on the button;
+a flight with no invoice says why there is nothing to credit. Waiving needs
+a reason; the other two take an optional one. Portal additions (messages, renew)
 are server-rendered forms with labelled fields and announced results. Every
 new string is translatable; amounts use `Money::format()`.
 
@@ -492,4 +507,45 @@ P20 may move to `[x]` only when:
 
 ## Exit evidence and decision
 
-Not started.
+Collected 2026-12-15, against the exit criteria above.
+
+1. **Renewal.** `CampaignRenewalsTest`: renewed once under two accepts, a
+   changed price refused, an unchanged renewal approved without review, sold
+   at the accepted price and, for a prepay organization, held for payment; a
+   changed one, or one sent back, reviewed. Browser:
+   `campaign-renewal.spec.ts`. #438, #440, #441.
+2. **Detection.** `ShortfallsTest`: at risk in flight and cleared on
+   recovery; recorded once at the threshold, which is the setting, after the
+   last day is final, whenever the sweep next runs (it looks back to when
+   measuring began, not to its last run). #441.
+3. **Resolved once, nothing earlier changed.** `MakeGoodsTest`: two
+   resolutions at once, a dead claim retaken only as itself, a credit quoted
+   then given through simulated Stripe keyed by the shortfall, a Stripe
+   refusal leaving it open, and orders, invoices, money movements, ledger and
+   rollups identical before and after. Browser: `shortfalls.spec.ts`. #446
+   and the screen.
+4. **Message privacy.** `CampaignMessagesTest`: another organization can
+   neither read nor write; an internal message never reaches the portal or
+   an email; a removed one is not emailed on retry. The plugin has no
+   personal-data export that includes messages, so there is no export
+   surface to prove. #437.
+5. **Bulk.** `CampaignOwnersBulkTest`: each campaign authorized by its own
+   workflow, one failing never undoes the others, the cap and rate limit.
+   #438.
+6. **Failures.** A renewal copy failing part-way, or refused at submission,
+   leaves nothing behind and can be retried (`CampaignRenewalsTest`); a
+   make-good that fails, or a credit Stripe refuses, leaves the shortfall
+   open (`MakeGoodsTest`); flights that ended while the sweep was not running
+   are measured on its next run (`ShortfallsTest`). Notification failure is
+   proven only for messages (a removed message is not sent on retry). Renewal
+   and make-good mail goes out from the state machine's notification hook
+   after the status is saved, which catches and audits a failure, so a send
+   cannot undo the change; no P20 test forces one.
+7. **Baseline.** CI on each PR: unit, integration, multisite, browser shards
+   with axe, packaging and installed-artifact acceptance.
+
+**Not covered:** a make-good credit against a real Stripe sandbox (it uses
+the `Credit_Notes` path proven in P19's sandbox run, #263), and translations
+of the new strings, which wait for the next translation run.
+
+Decision: pending the maintainer.

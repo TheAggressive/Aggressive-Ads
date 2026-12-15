@@ -1,12 +1,12 @@
 /**
- * The pure parts of the Billing screen: how an amount reads, what a typed
- * amount is in minor units, and the tone each invoice state is drawn in.
+ * The pure parts of the Billing screen: what a typed amount is in minor
+ * units, and the tone each invoice state is drawn in.
  *
  * Kept out of the components so they can be tested without a DOM.
  */
 
 import type { Tone } from '../shared/state';
-import { toAmount, toMinor } from '../shared/money';
+import { toMinor } from '../shared/money';
 
 export type Invoice = {
 	id: number;
@@ -62,24 +62,6 @@ export function toneOf( state: string ): Tone {
 		default:
 			return 'neutral';
 	}
-}
-
-/**
- * An amount with its currency code, at the currency's own precision.
- *
- * Plain digits and the ISO code rather than a locale symbol: staff compare
- * these against Stripe's dashboard, and "$" does not say which dollar.
- *
- * @param minor    Minor units.
- * @param currency ISO 4217 code.
- * @param exponent The currency's decimals.
- */
-export function money(
-	minor: number,
-	currency: string,
-	exponent: number
-): string {
-	return `${ toAmount( minor, exponent ) } ${ currency }`;
 }
 
 /**

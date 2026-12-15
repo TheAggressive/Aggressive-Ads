@@ -690,7 +690,8 @@ Delivery → *Under-delivery threshold*, 90% by default) it is recorded as
 under-delivered and the audit log shows `shortfall.recorded`. Flights that
 ended before this version was installed are never measured.
 
-**Deciding.** Each under-delivered flight needs a decision, made once:
+**Deciding.** Each under-delivered flight needs a decision, made once, on
+*Advertising → Under-delivery* (or through the routes named below):
 
 - **Make-good flight** (`POST /delivery/shortfalls/{id}/make-good`, reviewers
   who can publish): a free copy of the campaign that owes what was not

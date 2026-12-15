@@ -10,6 +10,9 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Billing\Stripe_Credentials;
+use Aggressive\Ads\Admin\Menu;
+use Aggressive\Ads\Admin\Review_Screen;
+use Aggressive\Ads\Admin\Shortfall_Screen;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Settings;
@@ -468,6 +471,82 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 		$this->assertSame( 201, $made->get_status() );
 		$this->assertSame( Shortfall_Repository::MADE_GOOD, $made->get_data()['state'] ?? '' );
 		$this->assertGreaterThan( 0, $made->get_data()['make_good_campaign_id'] ?? 0 );
+	}
+
+	public function test_a_credit_is_quoted_before_anything_is_sent(): void {
+		$this->billing();
+		$sale      = $this->sold_and_paid();
+		$shortfall = $this->shortfall( 1000, 400, $sale['campaign'] );
+		$path      = '/aggr/v1/delivery/shortfalls/' . $shortfall['id'] . '/credit';
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertSame( 403, rest_do_request( new WP_REST_Request( 'GET', $path ) )->get_status(), 'Reviewers do not see what money would move.' );
+
+		wp_set_current_user( $this->admin );
+		$quote = rest_do_request( new WP_REST_Request( 'GET', $path ) );
+
+		$this->assertSame( 200, $quote->get_status() );
+		$this->assertSame(
+			array(
+				'amount'   => 27000,
+				'currency' => 'USD',
+			),
+			$quote->get_data()
+		);
+		$this->assertSame( array(), $this->sent_to( 'POST', 'credit_notes' ), 'A quote sends nothing.' );
+		$this->assertSame( Shortfall_Repository::UNDERDELIVERED, $this->rows()->find( $shortfall['id'] )['state'] ?? '' );
+
+		$this->assertSame( 27000, $this->credits()->credit( $shortfall['id'] )['amount'] ?? 0, 'The credit gives what was quoted.' );
+		$this->assertSame( 409, rest_do_request( new WP_REST_Request( 'GET', $path ) )->get_status(), 'A resolved shortfall has nothing to quote.' );
+	}
+
+	public function test_a_listed_shortfall_links_its_campaign_and_its_make_good(): void {
+		$shortfall = $this->shortfall( 1000, 400 );
+
+		wp_set_current_user( $this->reviewer );
+		$make_good = $this->make_goods()->create( $shortfall['id'] );
+		$this->assertIsInt( $make_good );
+
+		$request = new WP_REST_Request( 'GET', '/aggr/v1/delivery/shortfalls' );
+		$request->set_param( 'state', Shortfall_Repository::MADE_GOOD );
+		$rows = rest_do_request( $request )->get_data()['rows'];
+
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 600, $rows[0]['owed'] );
+		$this->assertSame( Review_Screen::campaign_url( $shortfall['campaign_id'] ), $rows[0]['campaignUrl'] );
+		$this->assertSame( Review_Screen::campaign_url( $make_good ), $rows[0]['makeGoodUrl'] );
+
+		wp_delete_post( $make_good, true );
+		$rows = rest_do_request( $request )->get_data()['rows'];
+		$this->assertSame( '', $rows[0]['makeGoodUrl'], 'No link to a deleted make-good.' );
+	}
+
+	public function test_the_under_delivery_screen_offers_only_what_the_viewer_may_do(): void {
+		$screen  = Plugin::instance()->container()->get( Shortfall_Screen::class );
+		$payload = new \ReflectionMethod( $screen, 'payload' );
+		$listed  = function () use ( $screen ): bool {
+			global $submenu;
+
+			$submenu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- A fresh sidebar per check.
+			$screen->register_menu();
+
+			return in_array( Shortfall_Screen::MENU_SLUG, array_column( (array) ( $submenu[ Menu::PARENT_SLUG ] ?? array() ), 2 ), true );
+		};
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertFalse( $listed() );
+
+		wp_set_current_user( $this->admin );
+		$this->assertFalse( $payload->invoke( $screen )['canCredit'], 'No billing, nothing to credit against.' );
+
+		$this->billing();
+		$this->assertTrue( $payload->invoke( $screen )['canCredit'] );
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertTrue( $listed() );
+		$seen = $payload->invoke( $screen );
+		$this->assertTrue( $seen['canResolve'] );
+		$this->assertFalse( $seen['canCredit'], 'Reviewers do not move money, even with billing on.' );
 	}
 
 	/**

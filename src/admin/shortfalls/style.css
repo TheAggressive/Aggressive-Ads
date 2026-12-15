@@ -1,0 +1,23 @@
+/*
+ * The under-delivery screen's modals.
+ *
+ * The page header and the table's surface are shared with every Advertising
+ * screen and live in `src/styles/admin-native.css`. Modals render at the end
+ * of `<body>`, outside `.aggr-admin`; the tokens reach them through
+ * `body.aggr-admin-screen`.
+ */
+.dataviews-action-modal {
+	--aggr-measure: 60ch;
+}
+
+/* Waiving gives nothing back: core's danger colour, contrast-measured. */
+.dataviews-action-modal .components-button.is-destructive:not(:disabled) {
+	color: var(--aggr-color-danger);
+}
+
+/* Sized to what it holds, between a floor and a readable measure. */
+.dataviews-action-modal .components-modal__frame {
+	width: fit-content;
+	min-width: min(90vw, 26rem);
+	max-width: min(90vw, var(--aggr-measure, 60ch));
+}

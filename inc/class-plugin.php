@@ -445,6 +445,7 @@ final class Plugin {
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			Menu::class,
 			Review_Screen::class,
+			\Aggressive\Ads\Admin\Shortfall_Screen::class,
 			Action_Notice::class,
 			Placement_Screen::class,
 			Forecast_Screen::class,
