@@ -75,6 +75,8 @@ final class Installer {
 			\Aggressive\Ads\Workflow\Invoices::SITE_OPTION,
 			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILE_CURSOR,
 			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILED_OPTION,
+			\Aggressive\Ads\Repository\Shortfall_Repository::OPTION_SINCE,
+			\Aggressive\Ads\Workflow\Shortfall_Detector::OPTION_CURSOR,
 			// Removed last, and only on a data-deleting uninstall: the private
 			// files it decrypts are deleted in the same run, so leaving it
 			// behind would keep a secret for bytes that no longer exist.
@@ -187,6 +189,7 @@ final class Installer {
 		( new \Aggressive\Ads\Repository\Commercial_Eligibility_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Renewal_Repository() )->install_table();
+		( new \Aggressive\Ads\Repository\Shortfall_Repository() )->install_table();
 
 		$this->install_roles();
 

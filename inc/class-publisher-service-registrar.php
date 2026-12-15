@@ -137,6 +137,55 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Shortfall_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Shortfall_Repository => new \Aggressive\Ads\Repository\Shortfall_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Shortfall_Detector::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Shortfall_Detector => new \Aggressive\Ads\Workflow\Shortfall_Detector(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Rollup_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Rollup_Reconciler::class ),
+				$c->get( \Aggressive\Ads\Core\Settings::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Shortfalls::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Shortfalls => new \Aggressive\Ads\Workflow\Shortfalls(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Shortfall_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Shortfall_Data => new \Aggressive\Ads\Admin\Shortfall_Data(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Org_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Install\Publisher_Health::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Publisher_Health => new \Aggressive\Ads\Install\Publisher_Health(
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( Renewal_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Shortfalls_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Shortfalls_Controller => new \Aggressive\Ads\REST\Shortfalls_Controller(
+				$c->get( \Aggressive\Ads\Admin\Shortfall_Data::class ),
+				$c->get( \Aggressive\Ads\Workflow\Shortfalls::class )
+			)
+		);
+
+		$container->register(
 			Campaign_Bulk_Actions::class,
 			static fn ( Service_Container $c ): Campaign_Bulk_Actions => new Campaign_Bulk_Actions(
 				$c->get( Campaign_State_Machine::class ),

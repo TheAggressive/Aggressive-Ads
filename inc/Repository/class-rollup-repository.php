@@ -633,6 +633,48 @@ final class Rollup_Repository {
 	}
 
 	/**
+	 * Lifetime impressions and clicks per line item, for shortfall detection.
+	 *
+	 * A line item with no rows is absent; it delivered nothing.
+	 *
+	 * @param array<int, int> $line_item_ids Line-item ids.
+	 * @return array<int, array{impressions: int, clicks: int}> Keyed by line-item id.
+	 */
+	public function goal_totals_for_line_items( array $line_item_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $line_item_ids ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholders are a fixed %d list matching the spread $ids.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT line_item_id, SUM(impressions) AS impressions, SUM(clicks) AS clicks FROM %i WHERE line_item_id IN ({$placeholders}) GROUP BY line_item_id",
+				$this->table_name(),
+				...$ids
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		$totals = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$totals[ (int) $row['line_item_id'] ] = array(
+				'impressions' => max( 0, (int) $row['impressions'] ),
+				'clicks'      => max( 0, (int) $row['clicks'] ),
+			);
+		}
+
+		return $totals;
+	}
+
+	/**
 	 * Lifetime impressions, clicks and conversions per campaign.
 	 *
 	 * `conversions` is nullable for the reason the column is: a campaign that

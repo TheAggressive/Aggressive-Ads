@@ -493,6 +493,7 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( Renewal_Repository::FAILED, $row['state'] );
 		$this->assertSame( (string) $result->get_error_code(), $row['last_error_code'] );
 		$this->assertContains( 'renewal.failed', $this->events( $source ) );
+		$this->assertSame( 'recommended', Plugin::instance()->container()->get( \Aggressive\Ads\Install\Publisher_Health::class )->renewals_test()['status'] );
 
 		$this->assertTrue( $this->rows->claim_acceptance( $source, $this->advertiser, time() ) );
 	}

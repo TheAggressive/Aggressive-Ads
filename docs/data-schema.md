@@ -869,3 +869,25 @@ change is one conditional `UPDATE` naming the states it may leave. Key
 source deletes its row; deleting the renewal campaign returns the row to
 `failed` with `aggr_renewal_deleted`. Nothing on the delivery path reads it.
 See [P20](platform-p20-publisher-workflow.md#renewal--aggr_renewals).
+
+## Delivery shortfalls — schema 49 (P20)
+
+### `aggr_delivery_shortfalls`
+
+Installed by migration 49 and on every repair install; per site; dropped on
+uninstall and site deletion. One row per line item with an impressions or
+clicks goal that was measured: `line_item_id` (unique, so a flight is
+measured once), `campaign_id`, `org_id`, `metric`, `goal`, `delivered`,
+`threshold_pct` (the setting when it was measured), `state` (`at_risk`,
+`underdelivered`, `met`, `made_good`, `credited`, `waived`), `detected_at`,
+`resolved_at`, `resolved_by`, `resolution_reason`, `make_good_campaign_id`
+and `credit_movement_id`. `at_risk` is a projection of a running flight and
+is deleted when it recovers; every other state is a fact and is never
+deleted or rewritten. Resolving is one conditional `UPDATE` from
+`underdelivered`. Keys: `state_detected (state, detected_at, id)` for the
+staff list and Site Health, `campaign (campaign_id)`.
+
+The option `aggr_shortfalls_since` records when the table was installed:
+flights that ended earlier are never measured. `aggr_shortfalls_cursor` is
+where the hourly at-risk sweep resumes. Nothing on the delivery path reads
+either. See [P20](platform-p20-publisher-workflow.md#shortfall--aggr_delivery_shortfalls).

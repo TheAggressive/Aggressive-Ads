@@ -86,7 +86,7 @@ type Doc = {
 	modules: Toggle[];
 	liveEdits: Toggle[];
 	brand: Brand;
-	delivery: { fillTtl: string; housePolicy: string };
+	delivery: { fillTtl: string; housePolicy: string; shortfallPct: string };
 	tracking: { retentionDays: string };
 	creative: { retentionDays: string };
 	audit: { retentionDays: string };
@@ -99,6 +99,7 @@ type Bootstrap = {
 	delivery: {
 		fillTtl: number;
 		housePolicy: string;
+		shortfallPct: number;
 		houseOptions: { value: string; label: string }[];
 	};
 	tracking: { retentionDays: number };
@@ -127,7 +128,12 @@ const EMPTY: Bootstrap = {
 		logoUrl: '',
 		colours: [],
 	},
-	delivery: { fillTtl: 30, housePolicy: '', houseOptions: [] },
+	delivery: {
+		fillTtl: 30,
+		housePolicy: '',
+		shortfallPct: 90,
+		houseOptions: [],
+	},
 	tracking: { retentionDays: 90 },
 	creative: { retentionDays: 30 },
 	audit: { retentionDays: 0, choices: [] },
@@ -162,6 +168,7 @@ function payload( doc: Doc ): Record< string, unknown > {
 		delivery: {
 			fill_ttl: doc.delivery.fillTtl,
 			house_policy: doc.delivery.housePolicy,
+			shortfall_threshold_pct: doc.delivery.shortfallPct,
 		},
 		tracking: { retention_days: doc.tracking.retentionDays },
 		creative: { retention_days: doc.creative.retentionDays },
@@ -438,6 +445,20 @@ function Delivery( {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
+			<TextControl
+				label={ t( 'shortfallPct' ) }
+				help={ t( 'shortfallPctHelp' ) }
+				type="number"
+				min={ 50 }
+				max={ 100 }
+				step={ 1 }
+				value={ delivery.shortfallPct }
+				onChange={ ( shortfallPct: string ) =>
+					onDelivery( { shortfallPct }, AFTER_TYPING )
+				}
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
 		</VStack>
 	);
 }
@@ -665,6 +686,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		delivery: {
 			fillTtl: String( data.delivery.fillTtl ),
 			housePolicy: data.delivery.housePolicy,
+			shortfallPct: String( data.delivery.shortfallPct ),
 		},
 		tracking: { retentionDays: String( data.tracking.retentionDays ) },
 		creative: { retentionDays: String( data.creative.retentionDays ) },

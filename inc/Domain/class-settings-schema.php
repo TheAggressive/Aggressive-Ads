@@ -155,7 +155,7 @@ final class Settings_Schema {
 	 * an approval is not a default anybody chose — it is one they inherited on
 	 * upgrade.
 	 *
-	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}
+	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int, shortfall_threshold_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}
 	 */
 	public static function defaults(): array {
 		return array(
@@ -177,10 +177,11 @@ final class Settings_Schema {
 				'text'          => '#111214',
 			),
 			'delivery'   => array(
-				'fill_ttl'          => 30,
-				'house_policy'      => self::HOUSE_WHEN_EMPTY,
-				'viewable_ratio'    => Viewability_Rules::DEFAULT_RATIO_PERCENT,
-				'viewable_dwell_ms' => Viewability_Rules::DEFAULT_DWELL_MS,
+				'fill_ttl'                => 30,
+				'house_policy'            => self::HOUSE_WHEN_EMPTY,
+				'viewable_ratio'          => Viewability_Rules::DEFAULT_RATIO_PERCENT,
+				'viewable_dwell_ms'       => Viewability_Rules::DEFAULT_DWELL_MS,
+				'shortfall_threshold_pct' => Shortfall_Rules::DEFAULT_THRESHOLD_PCT,
 			),
 			'tracking'   => array(
 				'retention_days' => 90,
@@ -205,7 +206,7 @@ final class Settings_Schema {
 	 * Merge stored values onto defaults. Unknown keys are dropped.
 	 *
 	 * @param mixed $stored Raw option value.
-	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}
+	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int, shortfall_threshold_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}
 	 */
 	public static function merge( mixed $stored ): array {
 		$defaults = self::defaults();
@@ -273,6 +274,10 @@ final class Settings_Schema {
 			$defaults['delivery']['viewable_dwell_ms'] = Viewability_Rules::dwell_ms( $delivery['viewable_dwell_ms'] );
 		}
 
+		if ( isset( $delivery['shortfall_threshold_pct'] ) ) {
+			$defaults['delivery']['shortfall_threshold_pct'] = Shortfall_Rules::threshold_pct( $delivery['shortfall_threshold_pct'] );
+		}
+
 		if ( isset( $delivery['house_policy'] ) && is_string( $delivery['house_policy'] ) ) {
 			$defaults['delivery']['house_policy'] = $delivery['house_policy'];
 		}
@@ -296,7 +301,7 @@ final class Settings_Schema {
 	 * Validate and normalise a submitted document.
 	 *
 	 * @param array<string, mixed> $input Raw modules/brand/delivery/tracking/live_edits fields.
-	 * @return array{ok: true, value: array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}}|array{ok: false, errors: list<string>}
+	 * @return array{ok: true, value: array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, viewable_ratio: int, viewable_dwell_ms: int, shortfall_threshold_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}, live_edits: array<string, bool>}}|array{ok: false, errors: list<string>}
 	 */
 	public static function validate( array $input ): array {
 		$defaults   = self::defaults();
@@ -420,6 +425,10 @@ final class Settings_Schema {
 			$delivery['viewable_dwell_ms'] ?? $defaults['delivery']['viewable_dwell_ms']
 		);
 
+		$shortfall_threshold_pct = Shortfall_Rules::threshold_pct(
+			$delivery['shortfall_threshold_pct'] ?? $defaults['delivery']['shortfall_threshold_pct']
+		);
+
 		if ( $fill_ttl < self::MIN_FILL_TTL || $fill_ttl > self::MAX_FILL_TTL ) {
 			$errors[] = 'fill_ttl';
 		}
@@ -485,10 +494,11 @@ final class Settings_Schema {
 					'text'          => $colours['text'],
 				),
 				'delivery'   => array(
-					'fill_ttl'          => $fill_ttl,
-					'house_policy'      => $house_policy,
-					'viewable_ratio'    => $viewable_ratio,
-					'viewable_dwell_ms' => $viewable_dwell_ms,
+					'fill_ttl'                => $fill_ttl,
+					'house_policy'            => $house_policy,
+					'viewable_ratio'          => $viewable_ratio,
+					'viewable_dwell_ms'       => $viewable_dwell_ms,
+					'shortfall_threshold_pct' => $shortfall_threshold_pct,
 				),
 				'tracking'   => array(
 					'retention_days' => $retention,

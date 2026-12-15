@@ -12,8 +12,10 @@
 
 This is the phase contract. Built so far: the campaign message log (schema
 47), replacing the two notes fields; the account owner and the review queue's
-safe bulk actions; renewal offers and one-click acceptance (schema 48); and
-approval without review for an unchanged renewal. It extends the
+safe bulk actions; renewal offers and one-click acceptance (schema 48);
+approval without review for an unchanged renewal; and under-delivery
+detection with the waive decision (schema 49). Make-good flights, credits and
+the staff screen are still to come. It extends the
 campaign lifecycle ([campaign workflow](campaign-workflow.md)) and the P19
 commercial model ([P19](platform-p19-billing-domain.md)); it may coordinate
 both but never rewrites a ledger entry, an invoice, a delivery event or an
@@ -216,12 +218,33 @@ lasting the package's duration.
 | `campaign_id`, `line_item_id`, `org_id` | unique on `line_item_id` |
 | `metric` | `impressions` or `clicks` |
 | `goal`, `delivered`, `threshold_pct` | as measured when the flight ended |
-| `state` | `at_risk`, `underdelivered`, `made_good`, `credited`, `waived` |
+| `state` | `at_risk`, `underdelivered`, `met`, `made_good`, `credited`, `waived` |
 | `detected_at`, `resolved_at`, `resolved_by`, `resolution_reason` | |
 | `make_good_campaign_id`, `credit_movement_id` | what resolved it |
 
 `at_risk` rows are a projection and may be deleted when pacing recovers;
-`underdelivered` and every resolved row are facts and are never deleted.
+`underdelivered`, `met` and every resolved row are facts and are never deleted.
+
+*Built (2026-12-14), with refinements:*
+- **`met` is recorded too.** A finished flight at or above the threshold gets
+  a `met` row, so the catch-up sweep can tell a measured flight from one it
+  missed without rescanning every finished flight.
+- **Measured once its delivery is final.** A finished flight is measured
+  after the rollup reconciler has rebuilt its last UTC day
+  (`aggr_rollups_reconciled_through`), not at the moment it completes, so an
+  event recorded late still counts. The same hourly sweep is the catch-up.
+- **Only flights that end after measuring starts.** `aggr_shortfalls_since`
+  is set when the table is installed; earlier flights are never measured, so
+  a site's history is not turned into a backlog. With no marker nothing is
+  measured.
+- **The threshold is stored with the row**, so changing the setting later
+  does not reinterpret past decisions. The setting is Settings → Delivery,
+  50–100%, clamped like the viewability threshold.
+- **At-risk sweep.** Running goal flights are read 100 at a time from a
+  cursor that wraps, so every flight is revisited however many there are.
+- **Waive** needs `aggr_publish` and a reason (at most 500 characters),
+  audited `shortfall.waived`. `GET /delivery/shortfalls` needs
+  `aggr_review_campaigns`.
 
 ### Make-good flight
 
@@ -301,9 +324,10 @@ campaign's owner is this route with one campaign: there is no second path.
 
 **Detection.** A new hourly sweep, `aggr_detect_shortfalls`, marks a running line item `at_risk`
 when `Report_Goal` says `behind` after half its flight; a recovered one is
-cleared. On `aggr_complete` (and by the sweep, for any it missed) a line item
-with an impressions or clicks goal is recorded `underdelivered` when delivered
-is below the threshold, otherwise any `at_risk` row is cleared.
+cleared. Once a finished flight's last day is final (see the refinements
+above), a line item with an impressions or clicks goal is recorded
+`underdelivered` when delivered is below the threshold, otherwise `met`; an
+`at_risk` row becomes that fact.
 
 **Make-good credit amount.** `floor(paid × shortfall ÷ goal)` in the invoice's
 currency, capped at what is still creditable on the original invoice. Issued
@@ -352,7 +376,7 @@ reconciliation apply unchanged.
 ## Observability and operations
 
 - Site Health: shortfalls left `underdelivered` for more than 14 days, and
-  renewals in `failed`.
+  renewals in `failed` (built: `Install\Publisher_Health`).
 - Audit entries: `campaign.owner_changed`, `message.redacted`,
   `renewal.offered|accepted|declined|failed` (an accepted renewal that
   approved itself carries `auto_approved: true`; refined 2026-12-14),

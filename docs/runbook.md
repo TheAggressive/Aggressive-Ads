@@ -664,6 +664,27 @@ renewed again.
 organization is inactive, or it was already renewed. The advertiser can still
 use *Duplicate campaign* and choose new dates.
 
+## Under-delivery
+
+Only flights with an impressions or clicks goal are measured. A running one
+that is behind pace after half its flight is listed as *at risk* and drops off
+the list if it catches up. A finished one is measured once, after the nightly
+rollup repair has rebuilt its last day, so a flight is usually measured a day
+or two after it ends. If it delivered less than the threshold (Settings →
+Delivery → *Under-delivery threshold*, 90% by default) it is recorded as
+under-delivered and the audit log shows `shortfall.recorded`. Flights that
+ended before this version was installed are never measured.
+
+**Deciding.** Each under-delivered flight needs a decision: a make-good
+flight, a credit, or a waiver with a reason (`POST
+/delivery/shortfalls/{id}/waive`). Site Health warns when one has waited more
+than 14 days.
+
+**Nothing is being measured.** Check that the rollup repair has run
+(`aggr_rollups_reconciled_through` should be yesterday or the day before) and
+that `aggr_detect_shortfalls` is scheduled. A flight is measured once its
+last day is repaired, including after cron was down.
+
 ## Rollback
 
 Responsive image sets require their complete reviewed publication receipt.

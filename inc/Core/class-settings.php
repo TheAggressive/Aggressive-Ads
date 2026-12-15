@@ -22,7 +22,7 @@ final class Settings {
 	/**
 	 * Merged settings document.
 	 *
-	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}}
+	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, shortfall_threshold_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}}
 	 */
 	public function get(): array {
 		return Settings_Schema::merge( get_option( self::OPTION, null ) );
@@ -104,6 +104,13 @@ final class Settings {
 	 */
 	public function house_policy(): string {
 		return $this->get()['delivery']['house_policy'];
+	}
+
+	/**
+	 * Percent of its goal below which a finished flight is under-delivered.
+	 */
+	public function shortfall_threshold_pct(): int {
+		return $this->get()['delivery']['shortfall_threshold_pct'];
 	}
 
 	/**
