@@ -23,8 +23,9 @@ use WP_Error;
  * A renewal approves itself only when a reviewer would be asked to approve
  * exactly what they already approved: it was made by an accepted renewal, at
  * the price accepted, on a package still offered, from a campaign still in a
- * renewable status, with the same placements, links and byte-identical ads,
- * and no reviewer has ever sent it back. Anything else goes to review.
+ * renewable status, running the flight renewing gives it on the source's
+ * budget, with the same placements, links and byte-identical ads, and no
+ * reviewer has ever sent it back. Anything else goes to review.
  *
  * Reads repositories only. Campaign_Renewals depends on the state machine,
  * which depends on its guards, so the guard cannot depend on it.
@@ -85,7 +86,24 @@ final class Renewal_Approval_Guard {
 			return false;
 		}
 
-		return Renewal_Match::unchanged( $this->facts( $source_id ), $this->facts( $campaign_id ) );
+		$package_days = $this->packages->has_custom_duration( $package_id ) ? 0 : $this->packages->duration_days( $package_id );
+
+		return Renewal_Match::same_flight( $this->flight( $source_id ), $this->flight( $campaign_id ), $package_days, wp_timezone()->getName() )
+			&& Renewal_Match::unchanged( $this->facts( $source_id ), $this->facts( $campaign_id ) );
+	}
+
+	/**
+	 * A campaign's dates and budget.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return array{start: int, end: int, budget: int}
+	 */
+	private function flight( int $campaign_id ): array {
+		return array(
+			'start'  => $this->campaigns->start_ts( $campaign_id ),
+			'end'    => $this->campaigns->end_ts( $campaign_id ),
+			'budget' => $this->campaigns->budget_cents( $campaign_id ),
+		);
 	}
 
 	/**

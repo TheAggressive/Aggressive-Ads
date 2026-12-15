@@ -195,8 +195,13 @@ final class ShortfallsTest extends WP_UnitTestCase {
 		$this->detector->watch_running( $now );
 		$this->assertSame( Shortfall_Repository::AT_RISK, $this->rows->for_line_item( $flight['id'] )['state'] ?? '' );
 
+		// Still behind, with more delivered: the row shows the new count.
+		$this->deliver( $flight, 200, 0 );
+		$this->detector->watch_running( $now );
+		$this->assertSame( 300, (int) ( $this->rows->for_line_item( $flight['id'] )['delivered'] ?? 0 ) );
+
 		// Catches up: the projection is removed.
-		$this->deliver( $flight, 600, 0 );
+		$this->deliver( $flight, 400, 0 );
 		$this->detector->watch_running( $now );
 		$this->assertNull( $this->rows->for_line_item( $flight['id'] ) );
 
@@ -208,6 +213,31 @@ final class ShortfallsTest extends WP_UnitTestCase {
 		$this->finish( $young['campaign_id'] );
 		$this->assertSame( 1, $this->detector->measure_finished( time() ) );
 		$this->assertSame( Shortfall_Repository::UNDERDELIVERED, $this->rows->for_line_item( $young['id'] )['state'] ?? '' );
+	}
+
+	public function test_a_sweep_with_nothing_changed_writes_nothing(): void {
+		$now = time();
+		$this->flight( Post_Statuses::LIVE, 'impressions', 1000, 100, 0, $now - ( 20 * DAY_IN_SECONDS ), $now + ( 10 * DAY_IN_SECONDS ) );
+		$this->flight( Post_Statuses::LIVE, 'impressions', 1000, 700, 0, $now - ( 20 * DAY_IN_SECONDS ), $now + ( 10 * DAY_IN_SECONDS ) );
+
+		$this->detector->watch_running( $now );
+		delete_option( Shortfall_Detector::OPTION_CURSOR );
+
+		$table  = $this->rows->table_name();
+		$writes = 0;
+		$count  = static function ( string $query ) use ( $table, &$writes ): string {
+			if ( str_contains( $query, $table ) && 1 === preg_match( '/^\s*(INSERT|UPDATE|DELETE)/i', $query ) ) {
+				++$writes;
+			}
+
+			return $query;
+		};
+
+		add_filter( 'query', $count );
+		$this->detector->watch_running( $now );
+		remove_filter( 'query', $count );
+
+		$this->assertSame( 0, $writes, 'One flagged and one on-pace flight, both unchanged: no writes.' );
 	}
 
 	public function test_a_running_flight_before_half_way_is_not_at_risk(): void {
@@ -278,6 +308,23 @@ final class ShortfallsTest extends WP_UnitTestCase {
 		$waive->set_param( 'reason', 'Make-good not wanted.' );
 		$this->assertSame( 200, rest_do_request( $waive )->get_status() );
 		$this->assertSame( 0, rest_do_request( new WP_REST_Request( 'GET', '/aggr/v1/delivery/shortfalls' ) )->get_data()['total'] );
+	}
+
+	public function test_the_list_costs_the_same_however_many_rows(): void {
+		$data = Plugin::instance()->container()->get( \Aggressive\Ads\Admin\Shortfall_Data::class );
+
+		$this->flight( Post_Statuses::COMPLETE, 'impressions', 100, 10 );
+		$this->detector->measure_finished( time() );
+		$one = $this->queries( static fn () => $data->view( '', 1 ) );
+
+		for ( $i = 0; $i < 5; $i++ ) {
+			$this->flight( Post_Statuses::COMPLETE, 'impressions', 100, 10 );
+		}
+		$this->detector->measure_finished( time() );
+		$six = $this->queries( static fn () => $data->view( '', 1 ) );
+
+		$this->assertSame( 6, count( $data->view( '', 1 )['rows'] ) );
+		$this->assertSame( $one, $six, 'No query per row.' );
 	}
 
 	public function test_site_health_flags_a_shortfall_left_undecided_for_two_weeks(): void {
@@ -399,6 +446,22 @@ final class ShortfallsTest extends WP_UnitTestCase {
 		$stored                                        = Plugin::instance()->container()->get( Settings::class )->get();
 		$stored['delivery']['shortfall_threshold_pct'] = $pct;
 		update_option( Settings::OPTION, $stored );
+	}
+
+	/**
+	 * Queries a call makes, with the object cache cleared first.
+	 *
+	 * @param callable $call The call.
+	 * @return int
+	 */
+	private function queries( callable $call ): int {
+		global $wpdb;
+
+		wp_cache_flush();
+		$before = $wpdb->num_queries;
+		$call();
+
+		return $wpdb->num_queries - $before;
 	}
 
 	/**

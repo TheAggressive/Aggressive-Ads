@@ -48,6 +48,10 @@ final class Shortfall_Data {
 		$found = $this->shortfalls->page( $state, $page, self::PER_PAGE );
 		$rows  = array();
 
+		// Every campaign and organization on the page in one load, so each row
+		// reads from cache rather than querying.
+		$this->campaigns->prime( array_merge( array_column( $found['rows'], 'campaign_id' ), array_column( $found['rows'], 'org_id' ) ) );
+
 		foreach ( $found['rows'] as $row ) {
 			$exists = $this->campaigns->exists( $row['campaign_id'] );
 

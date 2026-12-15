@@ -643,7 +643,8 @@ the day after the old one ends, on the same package, ads and links. Its
 summary says *Renewal of* and the old campaign's name.
 
 **Approved without review.** A renewal identical to what was approved before
-(same package at the accepted price, same placements, links and ad files, and
+(same package at the accepted price, same placements, links and ad files, a
+flight of the same length and budget starting after the old one ends, and
 never sent back) is approved at once and runs on its dates; a prepay one still
 waits for payment. The audit log's `renewal.accepted` entry says
 `auto_approved: true`. Anything that differs goes to the review queue as usual,

@@ -177,6 +177,7 @@ final class Shortfall_Detector implements Service {
 		$flights   = $this->shortfalls->running_flights( $after, self::BATCH );
 		$totals    = $this->rollups->goal_totals_for_line_items( array_column( $flights, 'id' ) );
 		$threshold = $this->settings->shortfall_threshold_pct();
+		$flagged   = $this->shortfalls->at_risk_among( array_column( $flights, 'id' ) );
 
 		foreach ( $flights as $flight ) {
 			$measured = self::measurement( $flight, $totals, $threshold );
@@ -191,9 +192,13 @@ final class Shortfall_Detector implements Service {
 				$now
 			);
 
-			if ( Shortfall_Rules::at_risk( $goal['state'], $goal['elapsed'] ) ) {
+			// Writes only what changed: most running flights are on pace and
+			// unflagged, and stay that way.
+			$at_risk = Shortfall_Rules::at_risk( $goal['state'], $goal['elapsed'] );
+
+			if ( $at_risk && ( $flagged[ $flight['id'] ] ?? -1 ) !== $measured['delivered'] ) {
 				$this->shortfalls->mark_at_risk( $measured, $now );
-			} else {
+			} elseif ( ! $at_risk && isset( $flagged[ $flight['id'] ] ) ) {
 				$this->shortfalls->clear_at_risk( $flight['id'] );
 			}
 		}

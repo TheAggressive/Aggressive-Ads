@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-15T04:27:09+00:00\n"
+"POT-Creation-Date: 2026-12-15T05:44:09+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2019,8 +2019,8 @@ msgstr "Aucune raison n'a été enregistrée"
 #: inc/Workflow/class-campaign-messages.php:147
 #: inc/Workflow/class-campaign-messages.php:249
 #: inc/Workflow/class-campaign-owners.php:61
-#: inc/Workflow/class-campaign-renewals.php:120
-#: inc/Workflow/class-campaign-renewals.php:300
+#: inc/Workflow/class-campaign-renewals.php:121
+#: inc/Workflow/class-campaign-renewals.php:301
 #: inc/Workflow/class-campaign-state-machine.php:367
 #: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
@@ -4132,7 +4132,7 @@ msgstr ""
 msgid "Advertising settings need JavaScript enabled."
 msgstr "Les paramètres publicitaires nécessitent JavaScript activé."
 
-#: inc/Admin/class-shortfall-data.php:57
+#: inc/Admin/class-shortfall-data.php:61
 #, fuzzy
 msgid "(deleted campaign)"
 msgstr "Supprimer la campagne"
@@ -6169,7 +6169,7 @@ msgid "The message could not be sent. Please try again."
 msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:850
-#: inc/Workflow/class-campaign-renewals.php:184
+#: inc/Workflow/class-campaign-renewals.php:185
 #, fuzzy
 msgid ""
 "The price has changed since this page was opened. Check the new price and "
@@ -6179,39 +6179,39 @@ msgstr ""
 "Demandez à l'annonceur de les demander à nouveau."
 
 #: inc/Portal/class-campaign-actions.php:851
-#: inc/Workflow/class-campaign-renewals.php:195
-#: inc/Workflow/class-campaign-renewals.php:204
-#: inc/Workflow/class-campaign-renewals.php:334
+#: inc/Workflow/class-campaign-renewals.php:196
+#: inc/Workflow/class-campaign-renewals.php:205
+#: inc/Workflow/class-campaign-renewals.php:335
 #, fuzzy
 msgid "This campaign has already been renewed."
 msgstr "Cet identifiant a déjà été utilisé."
 
 #: inc/Portal/class-campaign-actions.php:852
-#: inc/Workflow/class-campaign-renewals.php:318
+#: inc/Workflow/class-campaign-renewals.php:319
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:853
-#: inc/Workflow/class-campaign-renewals.php:324
+#: inc/Workflow/class-campaign-renewals.php:325
 msgid ""
 "This campaign’s package is no longer offered, so it cannot be renewed as it "
 "is. Create a new campaign instead."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:854
-#: inc/Workflow/class-campaign-renewals.php:328
+#: inc/Workflow/class-campaign-renewals.php:329
 #, fuzzy
 msgid "This organization is not active."
 msgstr "Le nom de l'organisation n'est pas valide."
 
 #: inc/Portal/class-campaign-actions.php:855
-#: inc/Workflow/class-campaign-renewals.php:249
+#: inc/Workflow/class-campaign-renewals.php:250
 #, fuzzy
 msgid "There is no renewal offer to decline."
 msgstr "Aucune organisation à signaler."
 
 #: inc/Portal/class-campaign-actions.php:856
-#: inc/Workflow/class-campaign-renewals.php:354
+#: inc/Workflow/class-campaign-renewals.php:355
 #, fuzzy
 msgid "The renewal could not be made. Please try again."
 msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
@@ -8170,9 +8170,9 @@ msgstr ""
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
-#: inc/Workflow/class-campaign-renewals.php:116
-#: inc/Workflow/class-campaign-renewals.php:296
-#: inc/Workflow/class-campaign-renewals.php:314
+#: inc/Workflow/class-campaign-renewals.php:117
+#: inc/Workflow/class-campaign-renewals.php:297
+#: inc/Workflow/class-campaign-renewals.php:315
 #: inc/Workflow/class-campaign-state-machine.php:265
 #: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
@@ -9320,7 +9320,7 @@ msgstr "Mettre en pause la rotation des annonces"
 msgid "Resume ad rotation"
 msgstr "Reprendre la rotation des annonces"
 
-#: inc/Workflow/class-renewal-approval-guard.php:59
+#: inc/Workflow/class-renewal-approval-guard.php:60
 #, fuzzy
 msgid "This campaign needs a reviewer’s approval."
 msgstr "Cette campagne n'a aucune demande en attente."

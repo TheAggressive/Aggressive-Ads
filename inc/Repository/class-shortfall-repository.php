@@ -217,6 +217,46 @@ final class Shortfall_Repository {
 	}
 
 	/**
+	 * Which of these line items are flagged at risk now, with what delivery.
+	 *
+	 * One query for a batch, so the sweep writes only what changed.
+	 *
+	 * @param array<int, int> $line_item_ids Line items.
+	 * @return array<int, int> Delivered so far, keyed by line-item id.
+	 */
+	public function at_risk_among( array $line_item_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $line_item_ids ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		if ( array() === $ids ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$slots = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list is built from %d placeholders only, matching the spread ids.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Unique-key lookups for one sweep batch.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT line_item_id, delivered FROM %i WHERE line_item_id IN ( {$slots} ) AND state = %s",
+				$this->table_name(),
+				...array_merge( $ids, array( self::AT_RISK ) )
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		$flagged = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$flagged[ (int) $row['line_item_id'] ] = (int) $row['delivered'];
+		}
+
+		return $flagged;
+	}
+
+	/**
 	 * Removes a recovered flight's at-risk mark.
 	 *
 	 * @param int $line_item_id Line item.

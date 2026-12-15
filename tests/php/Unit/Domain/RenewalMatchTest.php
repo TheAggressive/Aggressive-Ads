@@ -135,4 +135,61 @@ final class RenewalMatchTest extends TestCase {
 
 		$this->assertFalse( Renewal_Match::unchanged( $campaign, $campaign ) );
 	}
+
+	public function test_a_renewal_flight_starts_after_the_source_and_runs_its_length(): void {
+		$zone   = 'UTC';
+		$source = array(
+			'start'  => strtotime( '2026-11-01 00:00:00 UTC' ),
+			'end'    => strtotime( '2026-11-30 23:59:59 UTC' ),
+			'budget' => 45000,
+		);
+		$start  = strtotime( '2026-12-01 00:00:00 UTC' );
+
+		$this->assertSame( $start, Renewal_Match::first_start( $source['end'], $zone ) );
+		// An end stored mid-day still renews from the next midnight.
+		$this->assertSame( $start, Renewal_Match::first_start( strtotime( '2026-11-30 12:00:00 UTC' ), $zone ) );
+
+		$renewal = array(
+			'start'  => $start,
+			'end'    => strtotime( '2026-12-30 23:59:59 UTC' ),
+			'budget' => 45000,
+		);
+
+		$this->assertTrue( Renewal_Match::same_flight( $source, $renewal, 30, $zone ) );
+		$this->assertFalse( Renewal_Match::same_flight( $source, array( 'end' => $renewal['end'] + 86400 ) + $renewal, 30, $zone ), 'longer' );
+		$this->assertFalse( Renewal_Match::same_flight( $source, array( 'budget' => 45001 ) + $renewal, 30, $zone ), 'larger budget' );
+		$this->assertFalse(
+			Renewal_Match::same_flight(
+				$source,
+				array(
+					'start'  => $start - 86400,
+					'end'    => $renewal['end'] - 86400,
+					'budget' => 45000,
+				),
+				30,
+				$zone
+			),
+			'overlapping'
+		);
+
+		// A later start (renewed after the gap) is fine at the same length.
+		$this->assertTrue(
+			Renewal_Match::same_flight(
+				$source,
+				array(
+					'start'  => $start + ( 5 * 86400 ),
+					'end'    => $renewal['end'] + ( 5 * 86400 ),
+					'budget' => 45000,
+				),
+				30,
+				$zone
+			)
+		);
+	}
+
+	public function test_a_chosen_length_package_renews_for_the_source_length(): void {
+		$this->assertSame( 30, Renewal_Match::days( 0, strtotime( '2026-11-01 00:00:00 UTC' ), strtotime( '2026-11-30 23:59:59 UTC' ) ) );
+		$this->assertSame( 14, Renewal_Match::days( 14, strtotime( '2026-11-01 00:00:00 UTC' ), strtotime( '2026-11-30 23:59:59 UTC' ) ) );
+		$this->assertSame( 1, Renewal_Match::days( 0, 100, 100 ) );
+	}
 }

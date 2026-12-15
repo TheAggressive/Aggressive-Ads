@@ -14,6 +14,7 @@ use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Campaign_Rules;
+use Aggressive\Ads\Domain\Renewal_Match;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
@@ -398,6 +399,16 @@ final class Campaign_Renewals implements Service {
 	}
 
 	/**
+	 * A package's length in days, or 0 when the advertiser chooses it.
+	 *
+	 * @param int $package_id Package.
+	 * @return int
+	 */
+	private function package_days( int $package_id ): int {
+		return $this->packages->has_custom_duration( $package_id ) ? 0 : $this->packages->duration_days( $package_id );
+	}
+
+	/**
 	 * The renewal's dates: from the day after the source ends, or today if it
 	 * already has, for the package's duration — or, for a package whose length
 	 * the advertiser chooses, the source's own length.
@@ -410,18 +421,14 @@ final class Campaign_Renewals implements Service {
 		$zone       = wp_timezone()->getName();
 		$source_end = $this->campaigns->end_ts( $source_id );
 
-		// The midnight after the source's last day, whatever time of day its
-		// end was stored at, so the two flights never share a day.
-		$after_end = Campaign_Rules::fixed_end_ts( Campaign_Rules::day_start_ts( $source_end, $zone ), 1, $zone ) + 1;
-		$start     = max( $after_end, Campaign_Rules::day_start_ts( time(), $zone ) );
-
-		$days = $this->packages->has_custom_duration( $package_id )
-			? (int) round( ( $source_end + 1 - $this->campaigns->start_ts( $source_id ) ) / DAY_IN_SECONDS )
-			: $this->packages->duration_days( $package_id );
+		// The two flights never share a day, and a renewal never starts in
+		// the past.
+		$start = max( Renewal_Match::first_start( $source_end, $zone ), Campaign_Rules::day_start_ts( time(), $zone ) );
+		$days  = Renewal_Match::days( $this->package_days( $package_id ), $this->campaigns->start_ts( $source_id ), $source_end );
 
 		return array(
 			'start_ts' => $start,
-			'end_ts'   => Campaign_Rules::fixed_end_ts( $start, max( 1, $days ), $zone ),
+			'end_ts'   => Campaign_Rules::fixed_end_ts( $start, $days, $zone ),
 		);
 	}
 

@@ -195,7 +195,10 @@ lasting the package's duration.
   campaign; the source still exists in a renewable status; the same package,
   still offered, at the price and currency accepted; the same placements,
   default link and click tracker; the same ads, compared by placement, size,
-  kind, stored file checksum, link and alt text; and no reviewer has ever
+  kind, stored file checksum, link and alt text; the same flight, meaning it
+  starts no earlier than the day after the source ends, lasts the package's
+  length (or the source's, for a custom-length package) and has the source's
+  budget; and no reviewer has ever
   sent this campaign back (redacted feedback still counts). A source ad
   with no stored checksum cannot vouch for its copy. Anything else goes to
   review.
@@ -272,7 +275,8 @@ nothing is sold. A priced campaign without a recorded sale stays held as
   revision check as a single action; a bulk request is never a separate path.
 - Renewal auto-approval happens only when every condition holds: same package,
   package still active, its current price equals the price accepted, no
-  placement, link or ad differs from the source, the source is still in a
+  placement, link or ad differs from the source, the flight starts after the
+  source ends with the same length and budget, the source is still in a
   renewable status, and no reviewer has sent the renewal back. Otherwise the
   renewal is submitted for review.
 
