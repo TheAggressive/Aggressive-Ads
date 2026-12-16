@@ -43,6 +43,32 @@ for ( const javaScriptEnabled of [ true, false ] ) {
 							name: 'Browse advertising',
 						} )
 					).toBeVisible();
+					// A host theme's select rule, as LAAO ships it: a fixed
+					// height padded as tall as a text field, which leaves the
+					// text 12px and clips it unless the portal releases it.
+					// Injecting a stylesheet needs JavaScript; the CSS under
+					// test is the same in both runs.
+					if ( javaScriptEnabled ) {
+						await page.addStyleTag( {
+							content:
+								'select { height: 2.75rem; padding: 1rem 0.5rem; }',
+						} );
+						const textRoom = await page
+							.getByLabel( 'Package', { exact: true } )
+							.evaluate( ( select ) => {
+								const style = getComputedStyle( select );
+								return {
+									content:
+										select.clientHeight -
+										parseFloat( style.paddingTop ) -
+										parseFloat( style.paddingBottom ),
+									line: parseFloat( style.fontSize ) * 1.2,
+								};
+							} );
+						expect( textRoom.content ).toBeGreaterThanOrEqual(
+							textRoom.line
+						);
+					}
 					await page
 						.getByLabel( 'Package', { exact: true } )
 						.selectOption( String( fixture.package ) );
