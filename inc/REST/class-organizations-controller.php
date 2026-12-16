@@ -69,7 +69,7 @@ final class Organizations_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\d+)/state',
 			array(
 				'methods'             => 'POST',
@@ -104,7 +104,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations',
 			array(
 				'methods'             => 'GET',
@@ -114,7 +114,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations',
 			array(
 				'methods'             => 'POST',
@@ -145,7 +145,7 @@ final class Organizations_Controller implements Service {
 			),
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)/terms',
 			array(
 				array(
@@ -180,7 +180,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)/detail',
 			array(
 				'methods'             => 'GET',
@@ -190,7 +190,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)',
 			array(
 				'methods'             => 'PATCH',
@@ -205,7 +205,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)/owner',
 			array(
 				'methods'             => 'POST',
@@ -221,7 +221,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)/members',
 			array(
 				'methods'             => 'POST',
@@ -237,7 +237,7 @@ final class Organizations_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/organizations/(?P<id>\\d+)/members/(?P<user_id>\\d+)',
 			array(
 				'methods'             => 'DELETE',

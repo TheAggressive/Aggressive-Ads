@@ -33,8 +33,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aggressive\Ads\Assets\Assets;
-use Aggressive\Ads\Domain\Click_Macros;
-use Aggressive\Ads\Domain\Link_Check_Rules;
 use Aggressive\Ads\Portal\Campaign_Actions;
 use Aggressive\Ads\Portal\Campaign_Nonces;
 use Aggressive\Ads\REST\Api;

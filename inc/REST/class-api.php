@@ -12,11 +12,10 @@ namespace Aggressive\Ads\REST;
 /**
  * Where every route this plugin registers lives.
  *
- * The namespace used to be a constant on `Creative_File_Controller`, which is
- * where it happened to be needed first. Thirteen files then depended on that
- * controller for a fact that has nothing to do with creative files — screens,
- * the fill service, the slot renderer, the portal. Moving the controller, or
- * splitting it, would have touched all of them.
+ * The namespace, and the helper every controller registers its routes
+ * through, used to live on `Creative_File_Controller`, where they were first
+ * needed. Every other controller then depended on that one for something that
+ * has nothing to do with creative files.
  */
 final class Api {
 
@@ -28,4 +27,18 @@ final class Api {
 	 * how a future v2 can exist beside v1 rather than replacing it.
 	 */
 	public const NAMESPACE = 'aggr/v1';
+
+	/**
+	 * Registers a route on the plugin namespace.
+	 *
+	 * Every controller registers through here, so no route can land outside
+	 * `aggr/v1` by a typo in a namespace string.
+	 *
+	 * @param non-falsy-string         $route Route pattern.
+	 * @param array<int|string, mixed> $args  register_rest_route() arguments.
+	 * @return void
+	 */
+	public static function register_route( string $route, array $args ): void {
+		register_rest_route( self::NAMESPACE, $route, $args );
+	}
 }

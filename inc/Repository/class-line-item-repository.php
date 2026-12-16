@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Repository;
 
-use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Line_Item_Rules;
 use Aggressive\Ads\Install\Schema;
 

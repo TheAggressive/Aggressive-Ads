@@ -66,7 +66,7 @@ final class Placements_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/placements',
 			array(
 				'methods'             => 'GET',
@@ -82,7 +82,7 @@ final class Placements_Controller implements Service {
 		 * callback deciding two different questions the first time somebody
 		 * adds a method to it.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/placements/catalogue',
 			array(
 				'methods'             => 'POST',
@@ -92,7 +92,7 @@ final class Placements_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/placements/(?P<id>\d+)',
 			array(
 				'methods'             => 'PATCH',

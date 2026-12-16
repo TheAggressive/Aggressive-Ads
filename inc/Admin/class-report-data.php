@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use DateTimeZone;
-use Aggressive\Ads\Domain\Decision_Outcome;
 use Aggressive\Ads\Domain\Fill_Figures;
 use Aggressive\Ads\Domain\No_Fill_Reason;
 use Aggressive\Ads\Domain\Opportunity;

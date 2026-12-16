@@ -39,7 +39,7 @@ final class Credit_Notes_Controller implements Service {
 
 	/** The route. */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/billing/invoices/(?P<id>\d+)/credit-notes',
 			array(
 				'methods'             => 'POST',

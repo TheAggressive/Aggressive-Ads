@@ -48,7 +48,7 @@ final class Campaign_Bulk_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/bulk',
 			array(
 				'methods'             => 'POST',

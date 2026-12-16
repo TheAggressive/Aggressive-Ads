@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\REST;
 
-use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Creative_Change_Manager;
@@ -58,7 +57,7 @@ final class Creative_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<id>\d+)/creatives',
 			array(
 				'methods'             => 'POST',
@@ -91,7 +90,7 @@ final class Creative_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/creatives/(?P<id>\d+)',
 			array(
 				'methods'             => 'DELETE',
@@ -108,7 +107,7 @@ final class Creative_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/creatives/(?P<id>\d+)/replacement',
 			array(
 				'methods'             => 'POST',
@@ -130,7 +129,7 @@ final class Creative_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/creative-replacements/(?P<id>\d+)',
 			array(
 				'methods'             => 'DELETE',
@@ -140,7 +139,7 @@ final class Creative_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/creative-replacements/(?P<id>\d+)/decision',
 			array(
 				'methods'             => 'POST',

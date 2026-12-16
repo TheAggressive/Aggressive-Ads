@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\REST;
 
-use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -96,7 +95,7 @@ final class Campaigns_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns',
 			array(
 				array(
@@ -128,7 +127,7 @@ final class Campaigns_Controller implements Service {
 		 * Beginning an acting-as session. Staff-gated, and a write because it
 		 * changes what every later portal request is scoped to.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/acting-as',
 			array(
 				array(
@@ -150,7 +149,7 @@ final class Campaigns_Controller implements Service {
 		 * naming an advertiser is the entire point of the route, and the
 		 * permission callback says so.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/for-advertiser',
 			array(
 				array(
@@ -165,7 +164,7 @@ final class Campaigns_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<id>\d+)',
 			array(
 				array(
@@ -221,7 +220,7 @@ final class Campaigns_Controller implements Service {
 		 * what is stored on it. See Workflow\Link_Checker and the SSRF section
 		 * of docs/threat-model.md before changing anything here.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<id>\d+)/link-check',
 			array(
 				'methods'             => 'POST',
@@ -247,7 +246,7 @@ final class Campaigns_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<id>\d+)/copy',
 			array(
 				'methods'             => 'POST',

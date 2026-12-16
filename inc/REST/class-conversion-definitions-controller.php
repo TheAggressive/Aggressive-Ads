@@ -46,7 +46,7 @@ final class Conversion_Definitions_Controller implements Service {
 	 * Registers the routes.
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-definitions',
 			array(
 				'methods'             => 'GET',
@@ -56,7 +56,7 @@ final class Conversion_Definitions_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-definitions',
 			array(
 				'methods'             => 'POST',
@@ -66,7 +66,7 @@ final class Conversion_Definitions_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-definitions/(?P<id>\d+)',
 			array(
 				'methods'             => 'PATCH',

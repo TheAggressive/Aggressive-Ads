@@ -58,7 +58,7 @@ final class Packages_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/packages',
 			array(
 				'methods'             => 'GET',
@@ -68,7 +68,7 @@ final class Packages_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/packages/catalogue',
 			array(
 				'methods'             => 'POST',
@@ -78,7 +78,7 @@ final class Packages_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/packages/(?P<id>\d+)',
 			array(
 				'methods'             => 'PATCH',

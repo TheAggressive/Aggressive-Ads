@@ -64,7 +64,7 @@ final class Transitions_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<id>\d+)/transitions',
 			array(
 				'methods'             => 'POST',

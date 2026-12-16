@@ -15,7 +15,6 @@ use Aggressive\Ads\Portal\Account_Actions;
 use Aggressive\Ads\Portal\Acting_Actions;
 use Aggressive\Ads\Portal\Acting_As;
 use Aggressive\Ads\Portal\Campaign_Actions;
-use Aggressive\Ads\Portal\Catalogue_View_Data;
 use Aggressive\Ads\Portal\Creative_Actions;
 use Aggressive\Ads\Portal\Creative_View_Data;
 use Aggressive\Ads\Portal\Delivery_View_Data;

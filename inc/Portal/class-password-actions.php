@@ -17,7 +17,6 @@ use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Password_Reset;
-use WP_Error;
 
 /**
  * Owns the public forms while delegating key and password handling to core.
