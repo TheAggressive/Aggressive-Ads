@@ -246,5 +246,29 @@ final class Publisher_Service_Registrar {
 				$c->get( Campaign_Bulk_Actions::class )
 			)
 		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Proposal_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Proposal_Repository => new \Aggressive\Ads\Repository\Proposal_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Proposals::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Proposals => new \Aggressive\Ads\Workflow\Proposals(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Proposals_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Proposals_Controller => new \Aggressive\Ads\REST\Proposals_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Proposals::class ),
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )
+			)
+		);
 	}
 }

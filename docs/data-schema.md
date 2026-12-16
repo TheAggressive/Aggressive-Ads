@@ -891,3 +891,26 @@ The option `aggr_shortfalls_since` records when the table was installed:
 flights that ended earlier are never measured. `aggr_shortfalls_cursor` is
 where the hourly at-risk sweep resumes. Nothing on the delivery path reads
 either. See [P20](platform-p20-publisher-workflow.md#shortfall--aggr_delivery_shortfalls).
+
+## Proposals — schema 50 (#282)
+
+Three tables installed by migration 50 and on every repair install; per site;
+dropped on uninstall and site deletion. Nothing on the delivery path or in
+billing reads them. See [proposals](platform-proposals.md).
+
+- `aggr_proposals`: one row per deal: `org_id`, `owner_id`, `state`,
+  `current_version`, `amends_id`, `created_at_ts`, `updated_at_ts`. Keys:
+  `org_state (org_id, state, id)`, `state_updated (state, updated_at_ts)`.
+- `aggr_proposal_versions`: `proposal_id` and `version` (unique together),
+  `currency`, `total_minor`, `terms_hash`, `lines_json` (the version's lines),
+  `note`, the discount approval (`discount_approved_by`, `discount_approved_at`,
+  `discount_reason`, and `discount_hash`, the terms it approved), `expires_at_ts`,
+  `sent_by`, `sent_at_ts`, and the organization's decision. A draft is saved
+  with one `UPDATE` conditioned on `sent_at_ts = 0` and the terms hash the
+  editor read; sending sets `sent_at_ts` under the same condition, after which
+  the row's terms never change. Key: `sent_expires (sent_at_ts, expires_at_ts)`.
+- `aggr_proposal_lines`: a sent version's lines, written from `lines_json` by
+  one multi-row `INSERT IGNORE` (unique `version_line (version_id, line_no)`,
+  so a retry adds nothing): `package_id`, `list_price_minor`, `price_minor`,
+  `start_ts`, `end_ts`, `goal_type`, `goal_amount`, and `campaign_id` (unique,
+  so a line converts to one campaign).

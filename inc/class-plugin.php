@@ -442,6 +442,8 @@ final class Plugin {
 			\Aggressive\Ads\Portal\Renewal_Actions::class,
 			\Aggressive\Ads\Workflow\Shortfall_Detector::class,
 			\Aggressive\Ads\REST\Shortfalls_Controller::class,
+			\Aggressive\Ads\Workflow\Proposals::class,
+			\Aggressive\Ads\REST\Proposals_Controller::class,
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			Menu::class,
 			Review_Screen::class,
