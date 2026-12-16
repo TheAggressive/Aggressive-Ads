@@ -228,7 +228,27 @@ availability requires staff confirmation; it is not a reservation or a capacity
 quote. SQL check failures are displayed separately. A failed draft save retains
 the created campaign for recovery through its editor. Restoring older code does
 not require dropping tables or lowering a schema marker; this flow adds no
-schema migration or automatic reservation writer.
+schema migration and makes no reservation — staff hold inventory separately, as
+below.
+
+### Staff bookings
+
+Staff hold a campaign's inventory from its review screen (*Inventory* panel,
+`aggr_manage_placements` only). A hold covers the campaign's dates as they were
+when it was made. Approval confirms it; a rejection, withdrawal or cancellation
+releases it; a hold nobody confirmed expires once its dates pass, through the
+daily forecast job. Every change is in the audit log as `reservation.*`.
+
+- **A campaign's dates changed after the hold.** The panel marks the old hold
+  and offers a new one. Release the old one by hand: it still counts against
+  its original dates until it is released or expires.
+- **A placement shows held inventory nobody recognises.** *Advertising →
+  Outlook*, the placement's **Bookings** action lists every hold overlapping
+  the window, with its campaign, and releases it.
+- **The Outlook's Booked column does not include a campaign's hold.** It counts
+  holds for exactly the Outlook's own window. A campaign hold covers the
+  campaign's dates, so it shows in the Bookings list and on the campaign, not in
+  that column.
 
 ### Scheduled report recovery
 

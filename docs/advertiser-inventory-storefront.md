@@ -17,8 +17,9 @@ Later package changes do not rewrite an existing campaign snapshot.
 
 The publisher's current policy is **staff-managed reservations**. Browsing,
 checking availability and preparing a draft create no hold, reservation,
-payment or delivery commitment. Staff retain the P16 booking and audited
-oversell workflow. The storefront does not add a second inventory model or
+payment or delivery commitment. Staff hold inventory from the campaign's
+review screen once it is submitted, through the P16 booking and audited
+oversell workflow ([slice 8](platform-p16-forecasting-reservations.md#slice-8--staff-booking-built)). The storefront does not add a second inventory model or
 implicitly turn a campaign goal into reserved inventory.
 
 ## Availability semantics

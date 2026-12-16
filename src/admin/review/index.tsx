@@ -41,6 +41,7 @@ const EMPTY: Bootstrap = {
 	advertisers: [],
 	owners: [],
 	canCreateAdvertiser: false,
+	canBook: false,
 	organizationsPath: '',
 	portalBase: '',
 	preview: { widths: {}, sandbox: '' },
@@ -539,6 +540,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{ campaign ? (
 				<CampaignView
 					campaign={ campaign }
+					canBook={ data.canBook }
 					preview={ data.preview }
 					busy={ busy }
 					onBack={ () =>

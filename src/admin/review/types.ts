@@ -265,6 +265,7 @@ export type Bootstrap = {
 	owners: Owner[];
 	/** Whether this user may create an advertiser (`aggr_manage_orgs`). */
 	canCreateAdvertiser: boolean;
+	canBook: boolean;
 	/** `POST` here creates an advertiser. */
 	organizationsPath: string;
 	portalBase: string;

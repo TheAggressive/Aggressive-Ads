@@ -1,0 +1,47 @@
+/*
+ * The review screen's inventory panel: one block per placement, its three
+ * figures in a row, then its bookings and the hold form.
+ */
+.aggr-inventory-rows {
+	display: grid;
+	gap: var(--aggr-space-lg);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.aggr-inventory-rows h3 {
+	margin: 0 0 var(--aggr-space-sm);
+	font-size: inherit;
+}
+
+.aggr-inventory-figures {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0 var(--aggr-space-md);
+	margin: 0 0 var(--aggr-space-sm);
+}
+
+.aggr-inventory-figures dt {
+	grid-row: 1;
+	color: var(--aggr-color-text-muted);
+	font-size: 0.875em;
+}
+
+.aggr-inventory-figures dd {
+	grid-row: 2;
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.aggr-inventory-booking {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--aggr-space-sm);
+	margin: 0 0 var(--aggr-space-sm);
+}
+
+.aggr-inventory-hold input[type="number"] {
+	max-width: 12rem;
+}

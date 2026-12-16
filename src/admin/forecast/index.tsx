@@ -10,6 +10,7 @@
 import type { ReactElement } from 'react';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import { createRoot, useMemo, useState } from '@wordpress/element';
+import { BookingsModal } from './bookings';
 
 import './style.css';
 import { State, type Tone } from '../shared/state';
@@ -17,6 +18,7 @@ import { Icon, type IconName } from '../shared/icon';
 import { sameOriginUrl } from '../shared/navigate';
 
 import type {
+	Action,
 	Field as DataField,
 	View as DataView,
 } from '@wordpress/dataviews';
@@ -101,6 +103,25 @@ const Outlook = ( {
 		],
 		titleField: 'name',
 	} );
+	const [ opened, setOpened ] = useState< ForecastRow | null >( null );
+
+	/*
+	 * A callback that opens a modal this component owns, not a RenderModal:
+	 * DataViews freezes an action's modal when it opens, and this one reloads
+	 * after every confirm or release.
+	 */
+	const actions = useMemo< Action< ForecastRow >[] >(
+		() => [
+			{
+				id: 'bookings',
+				label: t( 'bookings' ),
+				supportsBulk: false,
+				callback: ( items: ForecastRow[] ) =>
+					setOpened( items[ 0 ] ?? null ),
+			},
+		],
+		[]
+	);
 
 	const fields = useMemo< DataField< ForecastRow >[] >(
 		() => [
@@ -286,12 +307,22 @@ const Outlook = ( {
 					fields={ fields }
 					view={ view }
 					onChangeView={ setView }
+					actions={ actions }
 					paginationInfo={ paginationInfo }
 					defaultLayouts={ { table: {} } }
 					getItemId={ ( item ) => String( item.id ) }
 					search={ false }
 				/>
 			</div>
+			{ null === opened ? null : (
+				<BookingsModal
+					placement={ opened.id }
+					name={ opened.name }
+					window={ range }
+					t={ t }
+					onClose={ () => setOpened( null ) }
+				/>
+			) }
 		</>
 	);
 };

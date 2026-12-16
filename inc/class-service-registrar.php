@@ -346,6 +346,28 @@ final class Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Campaign_Bookings::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Campaign_Bookings => new \Aggressive\Ads\Workflow\Campaign_Bookings(
+				$c->get( Booking_Service::class ),
+				$c->get( Reservation_Repository::class ),
+				$c->get( Forecast_Repository::class ),
+				$c->get( Forecast_Recorder::class ),
+				$c->get( Supply_History::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( Placement_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Bookings_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Bookings_Controller => new \Aggressive\Ads\REST\Bookings_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Bookings::class )
+			)
+		);
+
+		$container->register(
 			Forecast_Recorder::class,
 			static fn ( Service_Container $c ): Forecast_Recorder => new Forecast_Recorder(
 				$c->get( Supply_History::class ),

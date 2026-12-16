@@ -421,6 +421,7 @@ final class Plugin {
 			\Aggressive\Ads\Workflow\Invoices::class,
 			\Aggressive\Ads\Workflow\Stripe_Events::class,
 			\Aggressive\Ads\Workflow\Package_Change_Billing::class,
+			\Aggressive\Ads\Workflow\Campaign_Bookings::class,
 
 			// After the state machine, whose listener must be attached before
 			// the clock drives a single transition through it.
@@ -498,6 +499,7 @@ final class Plugin {
 			\Aggressive\Ads\REST\Billing_Invoices_Controller::class,
 			Review_Controller::class,
 			\Aggressive\Ads\REST\Campaign_Bulk_Controller::class,
+			\Aggressive\Ads\REST\Bookings_Controller::class,
 			Campaigns_Controller::class,
 			Line_Items_Controller::class,
 			Placements_Controller::class,

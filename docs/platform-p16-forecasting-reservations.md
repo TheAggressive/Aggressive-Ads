@@ -313,9 +313,10 @@ same capability `Booking_Service` requires, so anyone who can see the outlook
 could act on it.
 
 Until this existed, `Forecast_Recorder` and `Booking_Service` were reachable
-only from tests. It closed that gap for the *reading* half only: the screen has
-no booking action, so `Booking_Service::book()` and the forecast-accuracy reads
-are still reachable only from tests. See [open work](open-work.md#staff-cannot-create-a-reservation-yet).
+only from tests. It closed that gap for the *reading* half only; staff gained
+the writing half in [slice 8](#slice-8--staff-booking-built). The
+forecast-accuracy reads are still unrendered: see
+[open work](open-work.md#forecast-accuracy-is-computed-but-not-shown).
 
 **Two queries for the catalogue.** The forecast and the committed total are
 each read in batch, because the screen lists every active placement and the
@@ -337,6 +338,58 @@ colouring a zero green would make an ordinary state look like an achievement.
 Twelve tests; eight mutants, all killed. One survived first: every test asked
 for the page view, so forcing the kind changed nothing — a refresh-view case
 fixed that.
+
+## Slice 8 — staff booking *(built)*
+
+Added 2026-12-15, after the phase closed, because `Booking_Service::book()` had
+no production caller: every reservation came from a test, and the storefront's
+"reservations are arranged by staff" described a path staff did not have.
+
+Decided before any code:
+
+| Question | Decision |
+|---|---|
+| Where staff book | On the campaign: an *Inventory* panel on its review screen, one row per placement in its package, for the campaign's dates |
+| What a booking belongs to | That campaign and its organization |
+| What happens next | It follows the campaign: approval confirms it; a rejection, withdrawal (back to draft) or cancellation releases it, held or confirmed; completion leaves a confirmed booking as delivered history; an unconfirmed hold expires as before. Staff can still confirm or release by hand |
+| How much it holds by default | An impressions goal split evenly across the placements, the remainder to the first; with no goal, what is left of the placement's forecast — the whole slot, as a sponsorship buys it. Staff edit the number |
+| Where bookings are managed | The Outlook's per-placement **Bookings** action |
+
+`Workflow\Campaign_Bookings` owns all of it and checks `MANAGE_PLACEMENTS`
+itself; `REST\Bookings_Controller` checks it again at the route. Holding
+goes through `Booking_Service::book()`, so the ledger lock, the oversell refusal
+and the audited override are the ones slice 6 built, not copies.
+
+**The campaign's window gets its own forecast first.** `committed()` and the
+oversell check read the forecast stored for the *exact* window, and the daily
+job only forecasts the Outlook's. So a hold records a snapshot for the
+campaign's dates when none exists or the stored one is over a day old; without
+it every hold would have been checked against "unknown" and passed.
+
+**One hold per placement and window.** A second is refused rather than added:
+a hold is changed by releasing it and holding again, so the audit trail says
+what happened instead of two rows that sum to the intent. The ledger enforces it
+inside the same lock as capacity, for claims marked `exclusive` — a check made
+before the lock let two clicks on Hold both pass, which the security review
+caught. It is opt-in because the ledger itself allows a campaign several claims;
+it is staff booking that promises one. A campaign whose dates
+moved shows its old hold as stale and may hold the new dates; the old one keeps
+counting until someone releases it, which is the honest reading of a claim
+nobody withdrew.
+
+**The Outlook lists by overlap.** Its *Booked* column is still the exact-window
+total the domain sells against, so a campaign hold appears in the placement's
+**Bookings** list rather than in that column. Listing only exact matches would
+have hidden nearly every booking staff make.
+
+**Only Confirm and Release are offered.** The ledger also allows held →
+expired, which belongs to the scheduler; offering it as a button was caught by
+a test of the list's next moves.
+
+Twenty-seven tests (thirty-nine cases) in `CampaignBookingsTest`, the four
+routes in `AuthorizationSurfaceTest`, and `staff-booking.spec.ts` in the browser
+(hold on the review screen, list and release on the Outlook, both scanned with
+axe). Twenty-five safeguards broken one at a time; all caught.
 
 ## Closeout — what was finished last
 
@@ -419,6 +472,7 @@ three seconds later, as a refusal nobody can reproduce.
 | Tenant isolation | `ReservationTest::test_reservations_are_listed_by_organization`, `test_another_placement_is_not_this_ones_inventory` |
 | Migration | `ReservationTest::test_a_migration_exists_to_create_the_table`, `PlanningSchemaTest` (indexes asserted on the live table, including that the version key is genuinely unique) |
 | Performance | `Forecast_Data::view()` reads the forecast and the committed total in two batched queries for the whole catalogue, not per placement |
+| Staff can book, and a booking follows its campaign | `CampaignBookingsTest::test_a_hold_is_recorded_for_the_campaigns_window_and_audited`, `test_approval_confirms_the_campaigns_holds`, `test_a_campaign_that_will_not_run_releases_its_bookings`, `test_only_placement_managers_can_see_or_hold_inventory` |
 | No number reaches an advertiser | `AvailabilityTest::test_an_advertiser_is_told_yes_or_no_and_nothing_else` |
 
 ### What this phase deliberately did not do
