@@ -428,9 +428,45 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 		foreach ( array( '123456789', 'forecast_version', 'confidence', 'shortfall', 'committed', 'optimistic' ) as $private ) {
 			$this->assertStringNotContainsString( $private, $html );
 		}
-		$this->assertStringContainsString( '728x90', $html );
+		$this->assertStringContainsString( '728 × 90 px', $html );
+		$this->assertStringContainsString( 'style="width: 280px; aspect-ratio: 728 / 90"', $html );
 		$this->assertStringContainsString( 'Prepare campaign request', $html );
 		$this->assertSame( $before, $this->counts() );
+	}
+
+	/** Each placement's outline keeps its proportions, shrinks to fit and never grows. */
+	public function test_placement_outlines_keep_their_proportions_and_never_grow(): void {
+		$placements = new Placement_Repository();
+		$cases      = array(
+			'728x90'  => array( 728, 90, 280, '728 × 90 px' ),
+			'300x250' => array( 300, 250, 115, '300 × 250 px' ),
+			'160x600' => array( 160, 600, 26, '160 × 600 px' ),
+			'88x31'   => array( 88, 31, 88, '88 × 31 px' ),
+		);
+		foreach ( $cases as $size => [ $width, $height, $box, $label ] ) {
+			$placements->save(
+				$this->placement,
+				array(
+					'name'       => 'Storefront banner',
+					'slug'       => 'storefront-banner',
+					'size'       => $size,
+					'is_active'  => true,
+					'sort_order' => 0,
+				)
+			);
+			$model = $this->view->view( $this->input() );
+			$this->assertIsArray( $model );
+			$this->assertSame(
+				array(
+					'width'     => $width,
+					'height'    => $height,
+					'label'     => $label,
+					'box_width' => $box,
+				),
+				$model['placements'][0]['frame'],
+				$size
+			);
+		}
 	}
 
 	/** A staff-selected attachment is still checked before it becomes an advertiser example. */

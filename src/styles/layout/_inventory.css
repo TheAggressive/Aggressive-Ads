@@ -10,10 +10,74 @@
 	overflow-wrap: anywhere;
 }
 
-.aggr-inventory-example {
+/*
+ * A placement: what the slot looks like on the page, then what to upload.
+ *
+ * The stage draws the publisher's example, or the slot's outline at its own
+ * proportions (scaled down only, so a small unit still reads as small), so a
+ * leaderboard and a rectangle are told apart before any number is read.
+ */
+.aggr-placement-card {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+}
+
+.aggr-placement-card__stage {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 8rem;
+	padding: var(--aggr-space-md);
+	background: var(--aggr-color-surface-inset);
+	border-block-end: 1px solid var(--aggr-border-color);
+}
+
+.aggr-placement-card__frame {
 	display: block;
 	max-width: 100%;
+	background: var(--aggr-color-surface);
+	border: 2px dashed var(--aggr-color-accent);
+	border-radius: var(--aggr-radius-small);
+}
+
+.aggr-placement-card__example {
+	display: block;
+	max-width: 100%;
+	max-height: 12rem;
 	height: auto;
+	border-radius: var(--aggr-radius-small);
+}
+
+.aggr-placement-card__body {
+	padding: var(--aggr-space-md) var(--aggr-space-lg) var(--aggr-space-lg);
+}
+
+.aggr-placement-card__body h3 {
+	margin: 0 0 var(--aggr-space-sm);
+}
+
+.aggr-placement-card__specs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	gap: var(--aggr-space-sm);
+	margin: 0;
+}
+
+.aggr-placement-card__specs dt {
+	color: var(--aggr-color-text-muted);
+	font-size: 13px;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+.aggr-placement-card__specs dd {
+	margin: var(--aggr-space-2xs) 0 0;
+	color: var(--aggr-color-text);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 
 .aggr-inventory-result {

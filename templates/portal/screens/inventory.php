@@ -95,19 +95,31 @@ $aggr_inventory = Plugin::instance()->container()->get( Inventory_View_Data::cla
 		<section aria-labelledby="aggr-inventory-placements">
 			<h2 id="aggr-inventory-placements"><?php esc_html_e( 'Placement examples and requirements', 'aggressive-ads' ); ?></h2>
 			<p class="aggr-hint"><?php printf( /* translators: %s: supported image formats. */ esc_html__( 'Supported image formats: %s.', 'aggressive-ads' ), esc_html( $aggr_inventory['formats'] ) ); ?></p>
-			<div class="aggr-package__sizes" aria-hidden="true">
-				<?php foreach ( $aggr_inventory['selected']['sizes'] as $aggr_size ) : ?>
-					<span class="aggr-package__size"><span class="aggr-package__shape" style="width: <?php echo esc_attr( (string) $aggr_size['width'] ); ?>px; height: <?php echo esc_attr( (string) $aggr_size['height'] ); ?>px"></span><?php echo esc_html( $aggr_size['label'] ); ?></span>
-				<?php endforeach; ?>
-			</div>
 			<div class="aggr-inventory-grid">
 				<?php foreach ( $aggr_inventory['placements'] as $aggr_place ) : ?>
-					<article class="aggr-panel aggr-panel--padded">
-						<h3><?php echo esc_html( $aggr_place['name'] ); ?></h3>
-						<p><?php echo esc_html( $aggr_place['size'] . ' px · ' . $aggr_place['max_size'] ); ?></p>
+					<article class="aggr-panel aggr-placement-card">
 						<?php if ( '' !== $aggr_place['image'] ) : ?>
-							<img class="aggr-inventory-example" src="<?php echo esc_url( $aggr_place['image'] ); ?>" alt="<?php esc_attr_e( 'Publisher example', 'aggressive-ads' ); ?>" loading="lazy">
+							<div class="aggr-placement-card__stage">
+								<img class="aggr-placement-card__example" src="<?php echo esc_url( $aggr_place['image'] ); ?>" alt="<?php esc_attr_e( 'Publisher example', 'aggressive-ads' ); ?>" loading="lazy">
+							</div>
+						<?php elseif ( null !== $aggr_place['frame'] ) : ?>
+							<div class="aggr-placement-card__stage" aria-hidden="true">
+								<span class="aggr-placement-card__frame" style="width: <?php echo esc_attr( (string) $aggr_place['frame']['box_width'] ); ?>px; aspect-ratio: <?php echo esc_attr( $aggr_place['frame']['width'] . ' / ' . $aggr_place['frame']['height'] ); ?>"></span>
+							</div>
 						<?php endif; ?>
+						<div class="aggr-placement-card__body">
+							<h3><?php echo esc_html( $aggr_place['name'] ); ?></h3>
+							<dl class="aggr-placement-card__specs">
+								<div>
+									<dt><?php esc_html_e( 'Ad size', 'aggressive-ads' ); ?></dt>
+									<dd><?php echo esc_html( null !== $aggr_place['frame'] ? $aggr_place['frame']['label'] : $aggr_place['size'] ); ?></dd>
+								</div>
+								<div>
+									<dt><?php esc_html_e( 'Largest file', 'aggressive-ads' ); ?></dt>
+									<dd><?php echo esc_html( $aggr_place['max_size'] ); ?></dd>
+								</div>
+							</dl>
+						</div>
 					</article>
 				<?php endforeach; ?>
 			</div>

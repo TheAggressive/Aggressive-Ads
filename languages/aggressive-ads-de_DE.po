@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-16T00:18:25+00:00\n"
+"POT-Creation-Date: 2026-12-16T00:38:48+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1355,7 +1355,7 @@ msgstr "Für den Organisationsbildschirm muss JavaScript aktiviert sein."
 #: inc/Admin/class-package-screen.php:93 inc/Admin/class-package-screen.php:94
 #: inc/Admin/class-package-screen.php:126
 #: inc/Admin/class-package-screen.php:220 inc/Core/class-post-types.php:200
-#: templates/portal/screens/inventory.php:117
+#: templates/portal/screens/inventory.php:129
 msgid "Packages"
 msgstr "Pakete"
 
@@ -2016,7 +2016,7 @@ msgstr "Kein Grund wurde erfasst"
 #: inc/Portal/class-creative-actions.php:707
 #: inc/Portal/class-email-change-actions.php:177
 #: inc/Portal/class-inventory-actions.php:42
-#: inc/Portal/class-inventory-view-data.php:51
+#: inc/Portal/class-inventory-view-data.php:58
 #: inc/Portal/class-message-actions.php:79
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-proposal-actions.php:163
@@ -4351,6 +4351,7 @@ msgid "Term"
 msgstr "Begriff"
 
 #: inc/Admin/class-targeting-copy.php:37
+#: templates/portal/screens/inventory.php:114
 msgid "Ad size"
 msgstr "Anzeigengröße"
 
@@ -6293,7 +6294,7 @@ msgstr "Wählen Sie ein Paket."
 
 #: inc/Portal/class-campaign-actions.php:828
 #: inc/Portal/class-campaign-change-form.php:133
-#: inc/Portal/class-inventory-view-data.php:95
+#: inc/Portal/class-inventory-view-data.php:102
 msgid "That package is no longer available. Choose another package."
 msgstr "Dieses Paket ist nicht mehr verfügbar. Wählen Sie ein anderes Paket."
 
@@ -7424,17 +7425,23 @@ msgstr "Diese E-Mail-Adresse ist nicht mehr verfügbar."
 msgid "Your email address could not be updated."
 msgstr "Ihre E-Mail-Adresse konnte nicht aktualisiert werden."
 
-#: inc/Portal/class-inventory-view-data.php:122
+#: inc/Portal/class-inventory-view-data.php:131
 msgid "Available to request"
 msgstr "Für eine Anfrage verfügbar"
 
-#: inc/Portal/class-inventory-view-data.php:123
+#: inc/Portal/class-inventory-view-data.php:132
 msgid "Unavailable for these dates"
 msgstr "Für diese Termine nicht verfügbar"
 
-#: inc/Portal/class-inventory-view-data.php:124
+#: inc/Portal/class-inventory-view-data.php:133
 msgid "Limited — confirm with the publisher"
 msgstr "Eingeschränkt — beim Herausgeber bestätigen lassen"
+
+#. translators: 1: width in pixels, 2: height in pixels.
+#: inc/Portal/class-inventory-view-data.php:160
+#, fuzzy, php-format
+msgid "%1$s × %2$s px"
+msgstr "%1$s %2$s"
 
 #: inc/Portal/class-login-actions.php:197
 msgid "Too many sign-in attempts. Please wait a few minutes and try again."
@@ -12839,6 +12846,7 @@ msgid "Artwork requirements table"
 msgstr "Werbemittel-Anforderungstabelle"
 
 #: templates/portal/screens/help.php:117
+#: templates/portal/screens/inventory.php:118
 msgid "Largest file"
 msgstr "Größte Datei"
 
@@ -12945,12 +12953,12 @@ msgstr "Beispiele und Anforderungen für Werbeplätze"
 msgid "Supported image formats: %s."
 msgstr "Unterstützte Bildformate: %s."
 
-#: templates/portal/screens/inventory.php:109
+#: templates/portal/screens/inventory.php:103
 msgid "Publisher example"
 msgstr "Beispiel des Herausgebers"
 
 #. translators: %s: package name.
-#: templates/portal/screens/inventory.php:138
+#: templates/portal/screens/inventory.php:150
 #, php-format
 msgid "Choose %s"
 msgstr "%s wählen"

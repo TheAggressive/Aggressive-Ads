@@ -93,7 +93,7 @@ for ( const javaScriptEnabled of [ true, false ] ) {
 						page.getByLabel( 'End date', { exact: true } )
 					).toHaveValue( fixture.to );
 					await expect(
-						page.getByText( '728x90 px', { exact: false } ).first()
+						page.getByText( '728 × 90 px', { exact: true } ).first()
 					).toBeVisible();
 					for ( const privateValue of [
 						'123456789',
