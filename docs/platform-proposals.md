@@ -6,8 +6,9 @@
   (competitive roadmap parent #258).
 - Roadmap state: `[ ]` — in progress. Built: slice 1 (schema 50, the staff
   workflow and REST), slice 2 (the portal's Proposals screens, answers,
-  *Ask for a quote* and the emails) and slice 3 (conversion into locked
-  drafts and the lock on every writer).
+  *Ask for a quote* and the emails), slice 3 (conversion into locked
+  drafts and the lock on every writer) and slice 4 (the staff Proposals
+  screen, *Retry conversion* and the printable insertion order).
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Builds on: P19 billing ([P19](platform-p19-billing-domain.md)), the
@@ -225,6 +226,19 @@ total. It is available to staff and to members of the organization, is
 escaped like any other template, and carries no staff-only data (list prices,
 discount reasons, internal notes). Printing to PDF is the browser's job; no
 PDF library is added.
+
+Both surfaces render the same partial, `templates/partials/insertion-order.php`,
+from `Proposal_Responses::insertion_order()`, which reads the *sent* version
+and answers not-found unless the proposal and that version's decision are both
+accepted, and to anyone who could not read the proposal:
+
+- Portal: `/advertiser/proposals/{id}/?view=order`, linked from an accepted
+  offer.
+- Staff: `admin.php?page=aggr-proposals&insertion_order={id}`, linked from the
+  proposal's editor.
+
+The print stylesheet hides the portal's and wp-admin's navigation, notices and
+page header, so the printed page is the document alone.
 
 ## Invariants
 

@@ -453,6 +453,7 @@ final class Plugin {
 			Menu::class,
 			Review_Screen::class,
 			\Aggressive\Ads\Admin\Shortfall_Screen::class,
+			\Aggressive\Ads\Admin\Proposal_Screen::class,
 			Action_Notice::class,
 			Placement_Screen::class,
 			Forecast_Screen::class,

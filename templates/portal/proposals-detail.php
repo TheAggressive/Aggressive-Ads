@@ -22,11 +22,18 @@ $aggr_request = Plugin::instance()->container()->get( Router::class )->request()
 
 // Another organization's proposal is the same null as one that does not
 // exist, so ids cannot be probed for.
-$aggr_offer = null === $aggr_request
-	? null
-	: Plugin::instance()->container()->get( Proposals_View_Data::class )->offer( $aggr_request->object_id );
+$aggr_view_data = Plugin::instance()->container()->get( Proposals_View_Data::class );
 
-if ( null === $aggr_offer ) {
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only choice of view.
+$aggr_wants_order = isset( $_GET['view'] ) && 'order' === sanitize_key( wp_unslash( $_GET['view'] ) );
+$aggr_order       = null !== $aggr_request && $aggr_wants_order ? $aggr_view_data->insertion_order( $aggr_request->object_id ) : null;
+$aggr_offer       = null === $aggr_request || $aggr_wants_order ? null : $aggr_view_data->offer( $aggr_request->object_id );
+
+if ( null !== $aggr_order ) {
+	$aggr_screen = AGGR_PLUGIN_DIR . 'templates/portal/screens/insertion-order.php';
+	/* translators: %d: proposal number. */
+	$aggr_title = sprintf( __( 'Insertion order #%d', 'aggressive-ads' ), (int) $aggr_order['number'] );
+} elseif ( null === $aggr_offer ) {
 	status_header( 404 );
 	nocache_headers();
 

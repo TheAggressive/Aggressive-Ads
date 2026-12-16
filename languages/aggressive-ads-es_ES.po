@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-16T03:23:17+00:00\n"
+"POT-Creation-Date: 2026-12-16T04:01:38+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,11 @@ msgstr "Facturación"
 
 #: inc/Admin/class-billing-screen.php:111
 #: inc/Admin/class-conversions-screen.php:146
-#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:350
+#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:351
 #: inc/Admin/class-organization-screen.php:116
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
+#: inc/Admin/class-proposal-screen.php:114
 #: inc/Admin/class-reports-screen.php:144 inc/Admin/class-review-screen.php:183
 #: inc/Admin/class-settings-screen.php:159
 #: inc/Admin/class-shortfall-screen.php:111
@@ -207,7 +208,9 @@ msgstr "La pantalla de emplazamientos requiere JavaScript habilitado."
 msgid "Invoice"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:162 inc/Admin/class-review-screen.php:336
+#: inc/Admin/class-billing-screen.php:162
+#: inc/Admin/class-proposal-screen.php:234
+#: inc/Admin/class-review-screen.php:336
 #: inc/Admin/class-shortfall-screen.php:169 inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15 templates/portal/partials/rail.php:38
 #: templates/portal/screens/account.php:143
@@ -217,7 +220,9 @@ msgstr ""
 msgid "Organization"
 msgstr "Organización"
 
-#: inc/Admin/class-billing-screen.php:163 inc/Admin/class-review-screen.php:303
+#: inc/Admin/class-billing-screen.php:163
+#: inc/Admin/class-proposal-screen.php:296
+#: inc/Admin/class-review-screen.php:303
 #: inc/Admin/class-shortfall-screen.php:168 inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
@@ -682,7 +687,7 @@ msgstr ""
 
 #: inc/Admin/class-conversions-screen.php:236
 #: inc/Admin/class-review-screen.php:304 inc/Admin/class-review-screen.php:315
-#: templates/portal/base.php:114
+#: templates/partials/insertion-order.php:34 templates/portal/base.php:114
 msgid "Advertiser"
 msgstr "Anunciante"
 
@@ -1301,6 +1306,7 @@ msgid "That organization could not be updated."
 msgstr "Esa organización no se pudo actualizar."
 
 #: inc/Admin/class-organization-screen.php:193
+#: inc/Admin/class-proposal-screen.php:239
 #: inc/Admin/class-review-screen.php:497
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:131
@@ -1438,8 +1444,10 @@ msgid "Duration (days)"
 msgstr "Duración (días)"
 
 #: inc/Admin/class-package-screen.php:176
+#: inc/Admin/class-proposal-screen.php:295
+#: templates/partials/insertion-order.php:58
 #: templates/portal/partials/campaign-renewal.php:67
-#: templates/portal/screens/proposal.php:96
+#: templates/portal/screens/proposal.php:99
 msgid "Price"
 msgstr "Precio"
 
@@ -1484,6 +1492,7 @@ msgstr "Guardando…"
 
 #: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:225
+#: inc/Admin/class-proposal-screen.php:292
 #: inc/Admin/class-settings-screen.php:326
 #: inc/Admin/class-settings-screen.php:404 inc/Assets/class-assets.php:435
 msgid "Saved."
@@ -1575,6 +1584,7 @@ msgstr ""
 "progreso y el ritmo de entrega en relación con este objetivo."
 
 #: inc/Admin/class-package-screen.php:204
+#: inc/Admin/class-proposal-screen.php:284
 msgid "Goal amount"
 msgstr "Cantidad objetivo"
 
@@ -1948,6 +1958,440 @@ msgstr ""
 msgid "The placements screen needs JavaScript enabled."
 msgstr "La pantalla de emplazamientos requiere JavaScript habilitado."
 
+#: inc/Admin/class-proposal-screen.php:69
+#: inc/Admin/class-proposal-screen.php:70
+#: inc/Admin/class-proposal-screen.php:131
+#: inc/Admin/class-proposal-screen.php:140
+#: templates/portal/partials/rail.php:39 templates/portal/proposals.php:15
+#: templates/portal/screens/proposal.php:57
+#: templates/portal/screens/proposals.php:26
+#: templates/portal/screens/proposals.php:39
+#: templates/portal/screens/proposals.php:53
+#, fuzzy
+msgid "Proposals"
+msgstr "Texto alternativo propuesto"
+
+#: inc/Admin/class-proposal-screen.php:132
+#, fuzzy
+msgid "The proposals screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+"La pantalla de paquetes no se ha construido. Ejecute “pnpm build” y recargue."
+
+#: inc/Admin/class-proposal-screen.php:141
+msgid ""
+"Offers to advertisers: draft the lines, send them, and see what each "
+"accepted one became."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:145
+#, fuzzy
+msgid "The proposals screen needs JavaScript enabled."
+msgstr "La pantalla de paquetes necesita JavaScript habilitado."
+
+#: inc/Admin/class-proposal-screen.php:168
+#, fuzzy
+msgid "There is no insertion order for that proposal."
+msgstr "No hay ninguna organización sobre la que informar."
+
+#. translators: %d: proposal number.
+#: inc/Admin/class-proposal-screen.php:175
+#: templates/partials/insertion-order.php:27
+#: templates/portal/proposals-detail.php:35
+#, php-format
+msgid "Insertion order #%d"
+msgstr ""
+
+#. translators: %d: proposal number.
+#: inc/Admin/class-proposal-screen.php:181
+#: templates/portal/screens/insertion-order.php:23
+#, fuzzy, php-format
+msgid "Back to proposal #%d"
+msgstr "Volver a los anuncios"
+
+#: inc/Admin/class-proposal-screen.php:185
+#: templates/portal/screens/insertion-order.php:27
+msgid "Print this page, or save it as a PDF, from your browser’s print menu."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:235
+#, fuzzy
+msgctxt "proposals list column heading"
+msgid "Proposal"
+msgstr "Texto alternativo propuesto"
+
+#. translators: 1: proposal number, 2: version number.
+#: inc/Admin/class-proposal-screen.php:237
+#, fuzzy, php-format
+msgid "#%1$d, version %2$d"
+msgstr "%1$d veces desde %2$s"
+
+#: inc/Admin/class-proposal-screen.php:238
+#: templates/partials/insertion-order.php:73
+#: templates/portal/partials/campaign-order-summary.php:215
+#: templates/portal/partials/campaign-status.php:323
+#: templates/portal/screens/proposal.php:119
+#: templates/portal/screens/proposals.php:60
+msgid "Total"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:240
+#: inc/Admin/class-review-screen.php:498
+#, fuzzy
+msgid "No owner"
+msgstr "Sin propietario"
+
+#: inc/Admin/class-proposal-screen.php:241
+#, fuzzy
+msgid "Updated"
+msgstr "Actualizar"
+
+#: inc/Admin/class-proposal-screen.php:243
+#, fuzzy
+msgctxt "proposal status column heading"
+msgid "State"
+msgstr "Estado"
+
+#: inc/Admin/class-proposal-screen.php:244
+#, fuzzy
+msgid "Quote requested"
+msgstr "Acción solicitada"
+
+#: inc/Admin/class-proposal-screen.php:245
+#, fuzzy
+msgctxt "proposal state"
+msgid "Draft"
+msgstr "Borrador"
+
+#: inc/Admin/class-proposal-screen.php:246
+msgctxt "proposal state"
+msgid "Sent"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:247
+#: inc/Notification/class-notification-service.php:543
+#: inc/Notification/class-request-mailer.php:322
+#: inc/Portal/class-campaign-history-view-data.php:178
+msgid "Changes requested"
+msgstr "Cambios solicitados"
+
+#: inc/Admin/class-proposal-screen.php:248
+#: templates/portal/partials/proposal-states.php:22
+msgctxt "proposal state"
+msgid "Accepted"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:249
+#: templates/portal/partials/proposal-states.php:23
+#, fuzzy
+msgctxt "proposal state"
+msgid "Declined"
+msgstr "Rechazar solicitud"
+
+#: inc/Admin/class-proposal-screen.php:250
+#: templates/portal/partials/proposal-states.php:24
+#, fuzzy
+msgctxt "proposal state"
+msgid "Expired"
+msgstr "Vence"
+
+#: inc/Admin/class-proposal-screen.php:251
+#: templates/portal/partials/proposal-states.php:25
+#, fuzzy
+msgctxt "proposal state"
+msgid "Withdrawn"
+msgstr "Retirar actualización"
+
+#: inc/Admin/class-proposal-screen.php:252
+msgid "Open"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:253
+msgid ""
+"No proposals yet. Start one for an organization above, or wait for an "
+"advertiser to ask for a quote."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:254
+#, fuzzy
+msgid "The proposal could not be loaded."
+msgstr "No se pudo cargar esa lista."
+
+#: inc/Admin/class-proposal-screen.php:256
+#, fuzzy
+msgid "New proposal"
+msgstr "Aún no hay creatividades"
+
+#: inc/Admin/class-proposal-screen.php:257
+#, fuzzy
+msgid "Choose an organization"
+msgstr "Buscar organizaciones"
+
+#: inc/Admin/class-proposal-screen.php:258
+#, fuzzy
+msgid "Start proposal"
+msgstr "Volver a los anuncios"
+
+#: inc/Admin/class-proposal-screen.php:260
+#, fuzzy
+msgid "← All proposals"
+msgstr "Volver a los anuncios"
+
+#. translators: 1: proposal number, 2: organization name.
+#: inc/Admin/class-proposal-screen.php:262
+#, fuzzy, php-format
+msgid "Proposal #%1$d for %2$s"
+msgstr "Página no encontrada"
+
+#. translators: %d: version number.
+#: inc/Admin/class-proposal-screen.php:264
+#, fuzzy, php-format
+msgid "Version %d"
+msgstr "Revisión: %s"
+
+#: inc/Admin/class-proposal-screen.php:265
+#: templates/portal/screens/proposal.php:67
+#, fuzzy
+msgid "Insertion order"
+msgstr "Orden de clasificación"
+
+#: inc/Admin/class-proposal-screen.php:266
+#, fuzzy
+msgid "The advertiser asked for:"
+msgstr "El anunciante ha solicitado algo"
+
+#: inc/Admin/class-proposal-screen.php:267
+msgid ""
+"This offer has been sent. Saving a change makes a new version, which has to "
+"be sent again; the advertiser keeps seeing the sent one until then."
+msgstr ""
+
+#. translators: %d: line number.
+#: inc/Admin/class-proposal-screen.php:269
+#, fuzzy, php-format
+msgid "Line %d"
+msgstr "%1$s %2$s"
+
+#: inc/Admin/class-proposal-screen.php:270 inc/Core/class-post-types.php:200
+#: inc/Workflow/class-campaign-change-summary.php:88
+#: templates/partials/insertion-order.php:55
+#: templates/portal/partials/campaign-order-summary.php:134
+#: templates/portal/partials/campaign-renewal.php:48
+#: templates/portal/partials/campaign-review-step.php:108
+#: templates/portal/partials/campaign-status.php:247
+#: templates/portal/screens/inventory.php:48
+#: templates/portal/screens/proposal.php:96
+msgid "Package"
+msgstr "Paquete"
+
+#. translators: %s: the card's number, e.g. 01.
+#: inc/Admin/class-proposal-screen.php:271
+#: templates/portal/partials/campaign-changes.php:176
+#: templates/portal/partials/campaign-plan-step.php:86
+msgid "Choose a package"
+msgstr "Elija un paquete"
+
+#: inc/Admin/class-proposal-screen.php:272
+#, fuzzy
+msgid "Starts"
+msgstr "Comienza hoy"
+
+#: inc/Admin/class-proposal-screen.php:273
+msgid "Ends"
+msgstr ""
+
+#. translators: %d: number of days.
+#: inc/Admin/class-proposal-screen.php:275
+#, fuzzy, php-format
+msgid "Runs %d days"
+msgstr "%d días"
+
+#. translators: %s: currency code.
+#: inc/Admin/class-proposal-screen.php:277
+#, fuzzy, php-format
+msgid "Price (%s)"
+msgstr "Precio"
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-proposal-screen.php:279
+#, php-format
+msgid "List price %s"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:280
+#: inc/Admin/class-review-screen.php:334
+#: templates/partials/insertion-order.php:57
+#: templates/portal/screens/proposal.php:98
+msgid "Goal"
+msgstr "Objetivo"
+
+#: inc/Admin/class-proposal-screen.php:281
+#, fuzzy
+msgid "As the package runs"
+msgstr "Nuevo paquete"
+
+#: inc/Admin/class-proposal-screen.php:282
+#: inc/Admin/class-shortfall-screen.php:180
+#, fuzzy
+msgid "impressions"
+msgstr "Impresiones"
+
+#: inc/Admin/class-proposal-screen.php:283
+#: inc/Admin/class-shortfall-screen.php:181
+#, fuzzy
+msgid "clicks"
+msgstr "Clics"
+
+#: inc/Admin/class-proposal-screen.php:285
+msgid "Below list price"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:286
+#, fuzzy
+msgid "Choose a package and a start date, and enter a price."
+msgstr ""
+"Elige un paquete y las fechas y prepara una solicitud de campaña para su "
+"revisión."
+
+#: inc/Admin/class-proposal-screen.php:287
+#, fuzzy
+msgid "Remove line"
+msgstr "Eliminar imagen"
+
+#: inc/Admin/class-proposal-screen.php:288
+#, fuzzy
+msgid "Add line"
+msgstr "Añadir archivo"
+
+#: inc/Admin/class-proposal-screen.php:289
+#, fuzzy
+msgid "Note to the advertiser"
+msgstr "Notas del anunciante"
+
+#: inc/Admin/class-proposal-screen.php:290
+msgid "Shown with the offer. Optional."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:291
+#: inc/Admin/class-settings-screen.php:399
+#: templates/portal/partials/campaign-variant-share.php:106
+msgid "Save"
+msgstr "Guardar"
+
+#: inc/Admin/class-proposal-screen.php:294
+#: templates/partials/insertion-order.php:56
+#: templates/portal/partials/campaign-renewal.php:52
+#: templates/portal/screens/proposal.php:97
+msgid "Runs"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:297
+#: templates/portal/partials/campaign-reports.php:65
+msgid "Open campaign"
+msgstr "Abrir campaña"
+
+#: inc/Admin/class-proposal-screen.php:298
+#, fuzzy
+msgid "Campaign deleted"
+msgstr "Campaña creada"
+
+#: inc/Admin/class-proposal-screen.php:299
+#, fuzzy
+msgid "No campaign yet"
+msgstr "Aún no hay campañas"
+
+#. translators: %s: an error code.
+#: inc/Admin/class-proposal-screen.php:301
+#, fuzzy, php-format
+msgid "No campaign yet (%s)"
+msgstr "Aún no hay campañas"
+
+#: inc/Admin/class-proposal-screen.php:302
+msgid ""
+"Some accepted lines have no campaign yet. The hourly job tries again; you "
+"can also try now."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:303
+#, fuzzy
+msgid "Retry conversion"
+msgstr "Por conversión"
+
+#: inc/Admin/class-proposal-screen.php:304
+msgid "Tried again. Any line still without a campaign shows why."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:306
+#, fuzzy
+msgid "Discount approval"
+msgstr "Antes de la aprobación"
+
+#: inc/Admin/class-proposal-screen.php:307
+msgid ""
+"A line is priced below its package’s list price. Someone who manages billing "
+"has to approve it before it can be sent."
+msgstr ""
+
+#. translators: %s: the reason given.
+#: inc/Admin/class-proposal-screen.php:309
+#, fuzzy, php-format
+msgid "Approved: %s"
+msgstr "Aprobado"
+
+#: inc/Admin/class-proposal-screen.php:310
+msgid "Reason for the discount"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:311
+#, fuzzy
+msgid "Approve discount"
+msgstr "Aprobado"
+
+#: inc/Admin/class-proposal-screen.php:312
+#, fuzzy
+msgid "Discount approved."
+msgstr "No aprobada"
+
+#: inc/Admin/class-proposal-screen.php:314
+#, fuzzy
+msgid "Send to the advertiser"
+msgstr "Un anunciante"
+
+#: inc/Admin/class-proposal-screen.php:315
+#, fuzzy
+msgid "Save your changes before sending."
+msgstr "Añada al menos una creatividad antes de enviar."
+
+#: inc/Admin/class-proposal-screen.php:316
+msgid "The discount needs approval before this can be sent."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:317
+msgid "Open for (days)"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:318
+msgid "Send offer"
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:319
+#, fuzzy
+msgid "Sent. The advertiser has been emailed."
+msgstr "El portal del anunciante no está accesible."
+
+#: inc/Admin/class-proposal-screen.php:320
+#, fuzzy
+msgid "Withdraw"
+msgstr "Retirar actualización"
+
+#: inc/Admin/class-proposal-screen.php:321
+msgid "Withdraw this proposal? The advertiser can no longer accept it."
+msgstr ""
+
+#: inc/Admin/class-proposal-screen.php:322
+#, fuzzy
+msgid "Withdrawn."
+msgstr "Retirar actualización"
+
 #. translators: %s: a date, e.g. 30 August 2026.
 #: inc/Admin/class-report-data.php:334
 #: inc/Portal/class-delivery-view-data.php:248
@@ -2025,8 +2469,8 @@ msgstr "No se registró ningún motivo"
 #: inc/Workflow/class-creative-manager.php:755
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-proposal-responses.php:77
-#: inc/Workflow/class-proposal-responses.php:164
-#: inc/Workflow/class-proposal-responses.php:243
+#: inc/Workflow/class-proposal-responses.php:212
+#: inc/Workflow/class-proposal-responses.php:292
 msgid "You do not have permission to do that."
 msgstr "No tiene permiso para hacer eso."
 
@@ -2640,11 +3084,6 @@ msgstr "Elemento de línea"
 #: templates/portal/partials/campaign-status.php:312
 msgid "Pricing"
 msgstr "Precios"
-
-#: inc/Admin/class-review-screen.php:334
-#: templates/portal/screens/proposal.php:95
-msgid "Goal"
-msgstr "Objetivo"
 
 #: inc/Admin/class-review-screen.php:340
 msgid "Submission"
@@ -3276,11 +3715,6 @@ msgstr "Regla personalizada"
 #: inc/Admin/class-review-screen.php:496
 msgid "Campaign updated."
 msgstr "Campaña actualizada."
-
-#: inc/Admin/class-review-screen.php:498
-#, fuzzy
-msgid "No owner"
-msgstr "Sin propietario"
 
 #: inc/Admin/class-review-screen.php:499
 #, fuzzy
@@ -3986,11 +4420,6 @@ msgstr "Añadir"
 msgid "Replace"
 msgstr "Reemplazar"
 
-#: inc/Admin/class-settings-screen.php:399
-#: templates/portal/partials/campaign-variant-share.php:106
-msgid "Save"
-msgstr "Guardar"
-
 #: inc/Admin/class-settings-screen.php:400
 #, fuzzy
 msgid ""
@@ -4196,16 +4625,6 @@ msgstr ""
 #: inc/Admin/class-shortfall-screen.php:179
 msgid "Waived"
 msgstr ""
-
-#: inc/Admin/class-shortfall-screen.php:180
-#, fuzzy
-msgid "impressions"
-msgstr "Impresiones"
-
-#: inc/Admin/class-shortfall-screen.php:181
-#, fuzzy
-msgid "clicks"
-msgstr "Clics"
 
 #. translators: 1: delivered count, 2: goal, 3: metric such as "impressions".
 #: inc/Admin/class-shortfall-screen.php:183
@@ -4845,17 +5264,6 @@ msgid "Cancelled <span class=\"count\">(%s)</span>"
 msgid_plural "Cancelled <span class=\"count\">(%s)</span>"
 msgstr[0] "Canceladas <span class=\"count\">(%s)</span>"
 msgstr[1] "Canceladas <span class=\"count\">(%s)</span>"
-
-#: inc/Core/class-post-types.php:200
-#: inc/Workflow/class-campaign-change-summary.php:88
-#: templates/portal/partials/campaign-order-summary.php:134
-#: templates/portal/partials/campaign-renewal.php:48
-#: templates/portal/partials/campaign-review-step.php:108
-#: templates/portal/partials/campaign-status.php:247
-#: templates/portal/screens/inventory.php:48
-#: templates/portal/screens/proposal.php:93
-msgid "Package"
-msgstr "Paquete"
 
 #: inc/Core/class-post-types.php:202
 msgid "Creative"
@@ -5673,12 +6081,6 @@ msgstr "Abra su campaña:"
 #, fuzzy, php-format
 msgid "[%1$s] New message: %2$s"
 msgstr "[%1$s] Nueva campaña enviada: %2$s"
-
-#: inc/Notification/class-notification-service.php:543
-#: inc/Notification/class-request-mailer.php:322
-#: inc/Portal/class-campaign-history-view-data.php:178
-msgid "Changes requested"
-msgstr "Cambios solicitados"
 
 #: inc/Notification/class-notification-service.php:544
 msgid "Campaign not approved"
@@ -7438,7 +7840,7 @@ msgstr ""
 "contraseña de un solo uso."
 
 #: inc/Portal/class-proposal-actions.php:92
-#: inc/Workflow/class-proposal-responses.php:261
+#: inc/Workflow/class-proposal-responses.php:310
 msgid "This offer has expired. Ask the publisher to send it again."
 msgstr ""
 
@@ -7455,7 +7857,7 @@ msgstr ""
 "nuevo."
 
 #: inc/Portal/class-proposal-actions.php:95
-#: inc/Workflow/class-proposal-responses.php:145
+#: inc/Workflow/class-proposal-responses.php:193
 msgid "Say what you would like changed."
 msgstr ""
 
@@ -7472,7 +7874,7 @@ msgid "That could not be done. Please try again."
 msgstr "La solicitud no se pudo guardar. Inténtelo de nuevo."
 
 #. translators: %s: number of clicks.
-#: inc/Portal/class-proposals-view-data.php:132
+#: inc/Portal/class-proposals-view-data.php:174
 #, fuzzy, php-format
 msgid "%s click"
 msgid_plural "%s clicks"
@@ -7480,7 +7882,7 @@ msgstr[0] "Clics"
 msgstr[1] "Clics"
 
 #. translators: %s: number of impressions.
-#: inc/Portal/class-proposals-view-data.php:134
+#: inc/Portal/class-proposals-view-data.php:176
 #, fuzzy, php-format
 msgid "%s impression"
 msgid_plural "%s impressions"
@@ -7776,6 +8178,7 @@ msgstr "No se encontró a ese anunciante."
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:71
 #: inc/Workflow/class-line-item-editor.php:80
+#: inc/Workflow/class-proposal-conversion.php:148
 msgid "Not found."
 msgstr "No encontrado."
 
@@ -9635,21 +10038,33 @@ msgstr "Pausar la rotación de anuncios"
 msgid "Resume ad rotation"
 msgstr "Reanudar rotación de anuncios"
 
-#: inc/Workflow/class-proposal-responses.php:171
+#: inc/Workflow/class-proposal-conversion.php:142
+#: inc/Workflow/class-proposals.php:79 inc/Workflow/class-proposals.php:113
+#: inc/Workflow/class-proposals.php:131 inc/Workflow/class-proposals.php:163
+#: inc/Workflow/class-proposals.php:287 inc/Workflow/class-proposals.php:367
+#, fuzzy
+msgid "You are not allowed to manage proposals."
+msgstr "No se le permite reinstalar las reglas de reescritura en este sitio."
+
+#: inc/Workflow/class-proposal-conversion.php:152
+msgid "Only an accepted proposal becomes campaigns."
+msgstr ""
+
+#: inc/Workflow/class-proposal-responses.php:219
 #, fuzzy
 msgid "Your account is not linked to an advertising organization yet."
 msgstr "Su cuenta no está conectada a una organización."
 
-#: inc/Workflow/class-proposal-responses.php:198
+#: inc/Workflow/class-proposal-responses.php:246
 #, fuzzy
 msgid "Your request could not be sent. Please try again."
 msgstr "La solicitud no se pudo guardar. Inténtelo de nuevo."
 
-#: inc/Workflow/class-proposal-responses.php:257
+#: inc/Workflow/class-proposal-responses.php:306
 msgid "This offer is no longer open. Reload the page to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:438
+#: inc/Workflow/class-proposal-responses.php:487
 #, fuzzy
 msgid ""
 "This offer changed since you opened it. Reload the page and check it again."
@@ -9657,8 +10072,8 @@ msgstr ""
 "Esas acciones no se pudieron guardar. Recargue la página e inténtelo de "
 "nuevo."
 
-#: inc/Workflow/class-proposal-responses.php:443
-#: inc/Workflow/class-proposals.php:614
+#: inc/Workflow/class-proposal-responses.php:492
+#: inc/Workflow/class-proposals.php:615
 #, fuzzy
 msgid "Proposal not found."
 msgstr "Página no encontrada"
@@ -9668,13 +10083,6 @@ msgid ""
 "This campaign no longer matches the proposal it was accepted from, so it "
 "cannot be approved. Send a new proposal for different terms."
 msgstr ""
-
-#: inc/Workflow/class-proposals.php:79 inc/Workflow/class-proposals.php:113
-#: inc/Workflow/class-proposals.php:131 inc/Workflow/class-proposals.php:163
-#: inc/Workflow/class-proposals.php:287 inc/Workflow/class-proposals.php:367
-#, fuzzy
-msgid "You are not allowed to manage proposals."
-msgstr "No se le permite reinstalar las reglas de reescritura en este sitio."
 
 #: inc/Workflow/class-proposals.php:83
 #, fuzzy
@@ -9774,12 +10182,12 @@ msgstr ""
 "anunciante que los solicite de nuevo."
 
 #. translators: 1: line number, 2: what is wrong with it.
-#: inc/Workflow/class-proposals.php:599
+#: inc/Workflow/class-proposals.php:600
 #, fuzzy, php-format
 msgid "Line %1$d: %2$s"
 msgstr "%1$s %2$s"
 
-#: inc/Workflow/class-proposals.php:609
+#: inc/Workflow/class-proposals.php:610
 #, fuzzy
 msgid "This proposal changed since you opened it. Reload it and try again."
 msgstr ""
@@ -9946,6 +10354,43 @@ msgstr ""
 
 #: inc/Workflow/class-write-offs.php:77
 msgid "Only an issued invoice that is still unpaid can be written off."
+msgstr ""
+
+#: templates/partials/insertion-order.php:38
+#, fuzzy
+msgid "Proposal version"
+msgstr "Texto alternativo propuesto"
+
+#: templates/partials/insertion-order.php:42
+msgid "Accepted by"
+msgstr ""
+
+#: templates/partials/insertion-order.php:43
+#, fuzzy
+msgid "(deleted user)"
+msgstr "Eliminar campaña"
+
+#: templates/partials/insertion-order.php:46
+#, fuzzy
+msgid "Accepted on"
+msgstr "Solicitud de acceso para %s"
+
+#: templates/partials/insertion-order.php:52
+msgid "What was bought"
+msgstr ""
+
+#: templates/partials/insertion-order.php:66
+#: templates/portal/screens/proposal.php:112
+#, fuzzy
+msgid "As the package"
+msgstr "Nuevo paquete"
+
+#. translators: %s: the publisher's site name.
+#: templates/partials/insertion-order.php:82
+#, php-format
+msgid ""
+"Accepted online through %s. Each line is billed when its campaign is "
+"approved, at the price above."
 msgstr ""
 
 #: templates/portal/403.php:19
@@ -10231,12 +10676,6 @@ msgstr "%s · Paquete"
 
 #. translators: %s: the card's number, e.g. 01.
 #: templates/portal/partials/campaign-changes.php:176
-#: templates/portal/partials/campaign-plan-step.php:86
-msgid "Choose a package"
-msgstr "Elija un paquete"
-
-#. translators: %s: the card's number, e.g. 01.
-#: templates/portal/partials/campaign-changes.php:176
 #: templates/portal/partials/campaign-changes.php:186
 #: templates/portal/partials/campaign-package-grid.php:40
 msgid "Your package"
@@ -10373,7 +10812,7 @@ msgstr "Volver a la campaña"
 #: templates/portal/partials/campaign-editor-modules.php:43
 #: templates/portal/screens/campaign.php:541
 #: templates/portal/screens/help.php:29
-#: templates/portal/screens/proposal.php:105
+#: templates/portal/screens/proposal.php:108
 msgid "Add your ads"
 msgstr "Añada sus anuncios"
 
@@ -10694,13 +11133,6 @@ msgstr "Compartido por todos los anuncios"
 msgid "%1$d of %2$d ready"
 msgstr "%1$d de %2$d listos"
 
-#: templates/portal/partials/campaign-order-summary.php:215
-#: templates/portal/partials/campaign-status.php:323
-#: templates/portal/screens/proposal.php:116
-#: templates/portal/screens/proposals.php:60
-msgid "Total"
-msgstr ""
-
 #. translators: %s: placement name.
 #: templates/portal/partials/campaign-overlays.php:163
 #, php-format
@@ -10894,14 +11326,9 @@ msgid ""
 "review team like any new campaign."
 msgstr ""
 
-#: templates/portal/partials/campaign-renewal.php:52
-#: templates/portal/screens/proposal.php:94
-msgid "Runs"
-msgstr ""
-
 #. translators: %s: date the offer closes.
 #: templates/portal/partials/campaign-renewal.php:77
-#: templates/portal/screens/proposal.php:127
+#: templates/portal/screens/proposal.php:130
 #, fuzzy, php-format
 msgid "This offer is open until %s."
 msgstr "Este archivo es de %s."
@@ -10919,10 +11346,6 @@ msgstr ""
 #: templates/portal/partials/campaign-reports.php:39
 msgid "How these figures are calculated"
 msgstr "Cómo se calculan estas cifras"
-
-#: templates/portal/partials/campaign-reports.php:65
-msgid "Open campaign"
-msgstr "Abrir campaña"
 
 #: templates/portal/partials/campaign-reports.php:70
 msgid "Older delivery plans"
@@ -11762,38 +12185,6 @@ msgctxt "proposal state"
 msgid "Changes requested"
 msgstr "Cambios solicitados"
 
-#: templates/portal/partials/proposal-states.php:22
-msgctxt "proposal state"
-msgid "Accepted"
-msgstr ""
-
-#: templates/portal/partials/proposal-states.php:23
-#, fuzzy
-msgctxt "proposal state"
-msgid "Declined"
-msgstr "Rechazar solicitud"
-
-#: templates/portal/partials/proposal-states.php:24
-#, fuzzy
-msgctxt "proposal state"
-msgid "Expired"
-msgstr "Vence"
-
-#: templates/portal/partials/proposal-states.php:25
-#, fuzzy
-msgctxt "proposal state"
-msgid "Withdrawn"
-msgstr "Retirar actualización"
-
-#: templates/portal/partials/rail.php:39 templates/portal/proposals.php:15
-#: templates/portal/screens/proposal.php:57
-#: templates/portal/screens/proposals.php:26
-#: templates/portal/screens/proposals.php:39
-#: templates/portal/screens/proposals.php:53
-#, fuzzy
-msgid "Proposals"
-msgstr "Texto alternativo propuesto"
-
 #: templates/portal/partials/rail.php:57
 msgid "Advertising portal"
 msgstr "Portal de publicidad"
@@ -11931,14 +12322,14 @@ msgstr "Descargar %d días (CSV)"
 msgid "Coming soon"
 msgstr "Próximamente"
 
-#: templates/portal/proposals-detail.php:34
+#: templates/portal/proposals-detail.php:41
 #: templates/portal/screens/proposal-not-found.php:20
 #, fuzzy
 msgid "Proposal not found"
 msgstr "Página no encontrada"
 
 #. translators: %d: proposal number.
-#: templates/portal/proposals-detail.php:38
+#: templates/portal/proposals-detail.php:45
 #: templates/portal/screens/proposal.php:61
 #: templates/portal/screens/proposals.php:72
 #, fuzzy, php-format
@@ -13026,48 +13417,43 @@ msgstr ""
 msgid "Request sent. The publisher will price it and send you a proposal."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:70
+#: templates/portal/screens/proposal.php:73
 #, fuzzy
 msgid "What you asked for"
 msgstr "Lo que su creatividad necesita"
 
-#: templates/portal/screens/proposal.php:76
+#: templates/portal/screens/proposal.php:79
 msgid ""
 "The publisher is preparing a quote. You will get an email when it is ready."
 msgstr ""
 
-#: templates/portal/screens/proposal.php:83
+#: templates/portal/screens/proposal.php:86
 msgid "The offer"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:89
+#: templates/portal/screens/proposal.php:92
 msgid "Lines of the offer"
 msgstr ""
 
-#: templates/portal/screens/proposal.php:109
-#, fuzzy
-msgid "As the package"
-msgstr "Nuevo paquete"
-
 #. translators: %s: date of the answer.
-#: templates/portal/screens/proposal.php:136
+#: templates/portal/screens/proposal.php:139
 #, fuzzy, php-format
 msgid "Your message on %s:"
 msgstr "Sus campañas"
 
-#: templates/portal/screens/proposal.php:145
+#: templates/portal/screens/proposal.php:148
 #, fuzzy
 msgid "Your answer"
 msgstr "Sin respuesta"
 
-#: templates/portal/screens/proposal.php:146
+#: templates/portal/screens/proposal.php:149
 msgid ""
 "Accepting agrees these prices and dates. You then add your ads, and each "
 "campaign goes to review as usual."
 msgstr ""
 
 #. translators: %s: proposal total.
-#: templates/portal/screens/proposal.php:157
+#: templates/portal/screens/proposal.php:160
 #, fuzzy, php-format
 msgid "Accept for %s"
 msgstr "Solicitud de acceso para %s"

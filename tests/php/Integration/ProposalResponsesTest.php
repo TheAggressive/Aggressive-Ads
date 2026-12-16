@@ -10,9 +10,13 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Integration;
 
+use Aggressive\Ads\Admin\Menu;
+use Aggressive\Ads\Admin\Proposal_Data;
+use Aggressive\Ads\Admin\Proposal_Screen;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Proposal_Rules;
 use Aggressive\Ads\Install\Installer;
+use Aggressive\Ads\Notification\Proposal_Mailer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Portal\Proposals_View_Data;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -434,6 +438,257 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$this->assertIsInt( $this->responses->request_quote( $this->package_id, $start, 0, 'Spring' ) );
 		$this->assertCount( 1, $this->mail_to( $this->reviewer ), 'A quote request reaches the reviewers.' );
 		$this->assertStringNotContainsString( 'Spring', (string) $this->mail_to( $this->reviewer )[0]['message'] );
+	}
+
+	public function test_the_insertion_order_exists_only_once_accepted_and_only_for_its_parties(): void {
+		$id    = $this->sent_offer( 45000 );
+		$offer = $this->member_offer( $id );
+
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ), 'An open offer has no insertion order.' );
+
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+
+		$order = $this->responses->insertion_order( $id );
+		$this->assertIsArray( $order );
+		$this->assertSame( 45000, $order['total_minor'] );
+		$this->assertSame( $this->advertiser, $order['decided_by'] );
+		$this->assertSame( array( 'package_id', 'price_minor', 'start_ts', 'end_ts', 'goal_type', 'goal_amount' ), array_keys( $order['lines'][0] ) );
+
+		$json = (string) wp_json_encode( $order );
+		$this->assertStringNotContainsString( 'Launch rate', $json, 'The discount reason stays with staff.' );
+		$this->assertStringNotContainsString( '50000', $json, 'The list price stays with staff.' );
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertIsArray( $this->responses->insertion_order( $id ), 'Staff read it too.' );
+
+		wp_set_current_user( $this->outsider );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ), 'Another organization sees nothing.' );
+		$this->assertNull( Plugin::instance()->container()->get( Proposals_View_Data::class )->insertion_order( $id ) );
+
+		wp_set_current_user( $this->advertiser );
+		$view = Plugin::instance()->container()->get( Proposals_View_Data::class )->insertion_order( $id );
+		$this->assertIsArray( $view );
+		$this->assertSame( $id, $view['number'] );
+		$this->assertSame( 'Proposal Org', $view['organization'] );
+		$this->assertSame( (string) get_userdata( $this->advertiser )->display_name, $view['accepted_by'] );
+		$this->assertSame( 'Leaderboard month', $view['lines'][0]['package'] );
+		$this->assertStringContainsString( '450.00', $view['total'] );
+	}
+
+	public function test_an_answer_cut_off_before_its_decision_has_no_insertion_order(): void {
+		global $wpdb;
+
+		$id    = $this->sent_offer();
+		$offer = $this->member_offer( $id );
+
+		// The state is claimed; the write recording who accepted it fails.
+		$versions = $this->rows->versions_table();
+		$fail     = static fn ( string $query ): string => str_starts_with( ltrim( $query ), "UPDATE `{$versions}` SET decided_by" ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$suppress = $wpdb->suppress_errors( true );
+		$this->responses->accept( $id, $offer['version'], $offer['terms_hash'] );
+		$wpdb->suppress_errors( $suppress );
+		remove_filter( 'query', $fail );
+
+		$this->assertSame( Proposal_Rules::ACCEPTED, $this->rows->find( $id )['state'] ?? '' );
+		$this->assertSame( '', $this->rows->version( $id, 1 )['decision'] ?? 'missing' );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ), 'No record of who accepted it: nothing to print.' );
+	}
+
+	public function test_a_declined_offer_has_no_insertion_order(): void {
+		$id    = $this->sent_offer();
+		$offer = $this->member_offer( $id );
+
+		$this->assertTrue( $this->responses->decline( $id, $offer['version'], $offer['terms_hash'], '' ) );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ) );
+	}
+
+	public function test_the_staff_list_shows_each_proposal_at_its_current_version(): void {
+		$sent  = $this->sent_offer();
+		$draft = $this->staff_draft();
+
+		wp_set_current_user( $this->reviewer );
+		$data = Plugin::instance()->container()->get( Proposal_Data::class );
+		$view = $data->view( '', 1 );
+		$this->assertIsArray( $view );
+		$this->assertSame( 2, $view['total'] );
+		$this->assertSame( Proposal_Data::PER_PAGE, $view['perPage'] );
+
+		$rows = array_column( $view['rows'], null, 'id' );
+		$this->assertSame( 'Proposal Org', $rows[ $sent ]['organization'] );
+		$this->assertSame( Proposal_Rules::SENT, $rows[ $sent ]['state'] );
+		$this->assertStringContainsString( '500.00', $rows[ $sent ]['total'] );
+		$this->assertSame( 1, $rows[ $sent ]['lines'] );
+		$this->assertSame( (string) get_userdata( $this->reviewer )->display_name, $rows[ $sent ]['owner'] );
+		$this->assertSame( Proposal_Rules::DRAFT, $rows[ $draft ]['state'] );
+		$this->assertSame( '', $rows[ $draft ]['total'], 'A draft with no lines has no total yet.' );
+
+		$filtered = $data->view( Proposal_Rules::DRAFT, 1 );
+		$this->assertIsArray( $filtered );
+		$this->assertSame( array( $draft ), array_column( $filtered['rows'], 'id' ) );
+
+		$this->assertContains( 'Proposal Org', array_column( $data->organizations(), 'name' ) );
+		$this->assertSame(
+			array(
+				'id'         => $this->package_id,
+				'name'       => 'Leaderboard month',
+				'priceMinor' => 50000,
+				'currency'   => 'USD',
+				'days'       => 30,
+			),
+			$data->packages()[0]
+		);
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertSame( 'aggr_forbidden', $this->code( $data->view( '', 1 ) ), 'Advertisers never see the staff list.' );
+	}
+
+	public function test_the_staff_screen_costs_the_same_queries_however_many_organizations(): void {
+		global $wpdb;
+
+		$this->sent_offer();
+		wp_set_current_user( $this->reviewer );
+		$data = Plugin::instance()->container()->get( Proposal_Data::class );
+
+		// Each measured from a cold cache, apart: what a page load pays, and
+		// so the list's loading cannot hide the option lists' own reads.
+		$cold    = static function ( callable $read ) use ( $wpdb ): int {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$read();
+
+			return $wpdb->num_queries - $before;
+		};
+		$list    = fn (): int => $cold( fn () => $this->assertIsArray( $data->view( '', 1 ) ) );
+		$options = fn (): int => $cold(
+			static function () use ( $data ): void {
+				$data->organizations();
+				$data->packages();
+			}
+		);
+
+		$list_few    = $list();
+		$options_few = $options();
+
+		foreach ( range( 1, 5 ) as $n ) {
+			$org = $this->org( "Bulk Org {$n}", self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) ) );
+			$this->assertIsInt( $this->staff->create( $org ) );
+			$this->org( "Quiet Org {$n}", self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) ) );
+			$this->package( "Extra package {$n}" );
+		}
+
+		$this->assertCount( 6, (array) ( $data->view( '', 1 )['rows'] ?? array() ) );
+		$this->assertCount( 12, $data->organizations() );
+		$this->assertCount( 6, $data->packages() );
+		$this->assertSame( $list_few, $list(), 'Each row must not cost its own query.' );
+		$this->assertSame( $options_few, $options(), 'Each organization or package must not cost its own query.' );
+	}
+
+	public function test_the_rest_list_and_detail_carry_what_the_screen_draws(): void {
+		$id = $this->sent_offer();
+		wp_set_current_user( $this->reviewer );
+
+		$list = rest_do_request( new \WP_REST_Request( 'GET', '/aggr/v1/proposals' ) );
+		$this->assertSame( 200, $list->get_status() );
+		$this->assertSame( array( 'rows', 'total', 'page', 'perPage' ), array_keys( $list->get_data() ) );
+		$this->assertSame( $id, $list->get_data()['rows'][0]['id'] );
+
+		$detail = rest_do_request( new \WP_REST_Request( 'GET', "/aggr/v1/proposals/{$id}" ) );
+		$this->assertSame( 200, $detail->get_status() );
+		$line = $detail->get_data()['version']['lines'][0];
+		$this->assertSame( '', $line['campaign_url'], 'Not accepted, so no campaign.' );
+		$this->assertSame( '', $line['conversion_error'] );
+
+		$retry = rest_do_request( new \WP_REST_Request( 'POST', "/aggr/v1/proposals/{$id}/convert" ) );
+		$this->assertSame( 409, $retry->get_status(), 'Only an accepted offer converts.' );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertSame( 403, rest_do_request( new \WP_REST_Request( 'GET', '/aggr/v1/proposals' ) )->get_status() );
+		$this->assertSame( 403, rest_do_request( new \WP_REST_Request( 'POST', "/aggr/v1/proposals/{$id}/convert" ) )->get_status() );
+	}
+
+	public function test_staff_print_the_insertion_order_only_for_an_accepted_offer(): void {
+		$id     = $this->sent_offer( 45000 );
+		$screen = Plugin::instance()->container()->get( Proposal_Screen::class );
+
+		wp_set_current_user( $this->reviewer );
+		$_GET['insertion_order'] = (string) $id;
+
+		try {
+			$screen->render();
+			$this->fail( 'An open offer has no insertion order to print.' );
+		} catch ( \WPDieException $e ) {
+			$this->assertStringContainsString( 'no insertion order', $e->getMessage() );
+		}
+
+		$offer = $this->member_offer( $id );
+		wp_set_current_user( $this->advertiser );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+
+		wp_set_current_user( $this->reviewer );
+		ob_start();
+		$screen->render();
+		$html = (string) ob_get_clean();
+		unset( $_GET['insertion_order'] );
+
+		$this->assertStringContainsString( sprintf( 'Insertion order #%d', $id ), $html );
+		$this->assertStringContainsString( 'Leaderboard month', $html );
+		$this->assertStringContainsString( '450.00', $html );
+		$this->assertStringNotContainsString( 'Launch rate', $html, 'The discount reason is not on the order.' );
+		$this->assertStringContainsString( 'page=aggr-proposals&#038;proposal=' . $id, $html, 'It links back to the proposal.' );
+	}
+
+	public function test_the_proposals_screen_is_listed_for_reviewers_only(): void {
+		$listed = static function (): bool {
+			global $submenu;
+
+			$submenu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- A fresh sidebar per check.
+			Plugin::instance()->container()->get( Proposal_Screen::class )->register_menu();
+
+			return in_array( Proposal_Screen::MENU_SLUG, array_column( (array) ( $submenu[ Menu::PARENT_SLUG ] ?? array() ), 2 ), true );
+		};
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertTrue( $listed() );
+		$this->assertSame( Proposal_Mailer::STAFF_PAGE, Proposal_Screen::MENU_SLUG, 'The staff emails link here.' );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertFalse( $listed() );
+	}
+
+	/**
+	 * Another active 30-day USD package.
+	 *
+	 * @param string $title Name.
+	 * @return int
+	 */
+	private function package( string $title ): int {
+		$id = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PACKAGE,
+				'post_status' => 'publish',
+				'post_title'  => $title,
+			)
+		);
+		update_post_meta( $id, Package_Repository::META_DURATION_DAYS, 30 );
+		update_post_meta( $id, Package_Repository::META_PRICE_CENTS, 10000 );
+		update_post_meta( $id, Package_Repository::META_CURRENCY, 'USD' );
+		update_post_meta( $id, Package_Repository::META_IS_ACTIVE, 1 );
+
+		return $id;
+	}
+
+	/**
+	 * A proposal the reviewer started and has not filled in.
+	 *
+	 * @return int
+	 */
+	private function staff_draft(): int {
+		wp_set_current_user( $this->reviewer );
+		$id = $this->staff->create( $this->org_id );
+		$this->assertIsInt( $id );
+
+		return $id;
 	}
 
 	/**

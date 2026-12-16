@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Portal;
 
 use Aggressive\Ads\Core\Money;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Workflow\Proposal_Responses;
 
@@ -32,12 +33,14 @@ final class Proposals_View_Data {
 	 * @param Proposal_Responses  $responses The advertiser's proposal workflow.
 	 * @param Package_Repository  $packages  Package names.
 	 * @param Campaign_Repository $campaigns Whether a line's campaign still exists.
+	 * @param Org_Repository      $orgs      The buying organization's name.
 	 */
 	public function __construct(
 		private readonly View_Data $view,
 		private readonly Proposal_Responses $responses,
 		private readonly Package_Repository $packages,
-		private readonly Campaign_Repository $campaigns
+		private readonly Campaign_Repository $campaigns,
+		private readonly Org_Repository $orgs
 	) {
 	}
 
@@ -112,6 +115,45 @@ final class Proposals_View_Data {
 			'decided'       => self::date( $offer['decided_at_ts'] ),
 			'can_answer'    => $offer['can_answer'],
 			'lines'         => $lines,
+		);
+	}
+
+	/**
+	 * An accepted proposal as a printable insertion order, or null when the
+	 * caller may not see it or it was never accepted.
+	 *
+	 * @param int $id Proposal.
+	 * @return array{number: int, site: string, organization: string, version: int, accepted_by: string, accepted: string, total: string, lines: list<array{package: string, dates: string, goal: string, price: string}>}|null
+	 */
+	public function insertion_order( int $id ): ?array {
+		$order = $this->responses->insertion_order( $id );
+
+		if ( is_wp_error( $order ) ) {
+			return null;
+		}
+
+		$lines = array();
+
+		foreach ( $order['lines'] as $line ) {
+			$lines[] = array(
+				'package' => $this->packages->name( $line['package_id'] ),
+				'dates'   => self::date( $line['start_ts'] ) . ' – ' . self::date( $line['end_ts'] ),
+				'goal'    => self::goal( $line['goal_type'], $line['goal_amount'] ),
+				'price'   => Money::format( $line['price_minor'], $order['currency'] ),
+			);
+		}
+
+		$accepted_by = get_userdata( $order['decided_by'] );
+
+		return array(
+			'number'       => $order['id'],
+			'site'         => (string) get_bloginfo( 'name' ),
+			'organization' => $this->orgs->name( $order['org_id'] ),
+			'version'      => $order['version'],
+			'accepted_by'  => $accepted_by instanceof \WP_User ? $accepted_by->display_name : '',
+			'accepted'     => self::date( $order['decided_at_ts'] ),
+			'total'        => Money::format( $order['total_minor'], $order['currency'] ),
+			'lines'        => $lines,
 		);
 	}
 

@@ -558,6 +558,7 @@ final class Proposals implements Service {
 			'goal_amount'      => $int( 'goal_amount' ),
 			'campaign_id'      => 0,
 			'converted_at_ts'  => 0,
+			'conversion_error' => '',
 		);
 	}
 

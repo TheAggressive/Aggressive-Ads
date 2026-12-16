@@ -63,6 +63,9 @@ if ( 'error' === $aggr_notice ) {
 		</h1>
 		<p><span class="aggr-pill aggr-pill--<?php echo esc_attr( $aggr_state[0] ); ?>"><?php echo esc_html( $aggr_state[1] ); ?></span></p>
 	</div>
+	<?php if ( Proposal_Rules::ACCEPTED === $aggr_offer['state'] ) : ?>
+		<a class="aggr-button aggr-button--secondary" href="<?php echo esc_url( add_query_arg( 'view', 'order', Routes::url( Request::ROUTE_PROPOSALS, $aggr_id ) ) ); ?>"><?php esc_html_e( 'Insertion order', 'aggressive-ads' ); ?></a>
+	<?php endif; ?>
 </div>
 
 <?php if ( '' !== (string) $aggr_offer['request_note'] ) : ?>
