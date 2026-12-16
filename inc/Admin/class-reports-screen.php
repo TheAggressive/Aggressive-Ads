@@ -13,7 +13,6 @@ use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\No_Fill_Reason;
 use Aggressive\Ads\Domain\Report_Period;
 use Aggressive\Ads\Security\Capabilities;
-use Aggressive\Ads\Workflow\Reporting_Read;
 
 /**
  * The first reader P13's decision counters have ever had.

@@ -54,7 +54,7 @@ final class Conversion_Credentials_Controller implements Service {
 	 * Registers the routes.
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-credentials',
 			array(
 				'methods'             => 'GET',
@@ -64,7 +64,7 @@ final class Conversion_Credentials_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-credentials',
 			array(
 				'methods'             => 'POST',
@@ -88,7 +88,7 @@ final class Conversion_Credentials_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/conversion-credentials/(?P<id>\d+)',
 			array(
 				'methods'             => 'DELETE',

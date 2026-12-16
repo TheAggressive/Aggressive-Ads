@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T05:47:52+00:00\n"
+"POT-Creation-Date: 2026-12-16T06:16:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -118,7 +118,7 @@ msgstr ""
 #: inc/Admin/class-placement-screen.php:116
 #: inc/Admin/class-placement-screen.php:148
 #: inc/Admin/class-placement-screen.php:233
-#: inc/Admin/class-reports-screen.php:629
+#: inc/Admin/class-reports-screen.php:628
 #: inc/Admin/class-review-screen.php:337
 #: inc/Core/class-post-types.php:199
 #: inc/Workflow/class-campaign-change-summary.php:86
@@ -170,7 +170,7 @@ msgstr ""
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
 #: inc/Admin/class-proposal-screen.php:114
-#: inc/Admin/class-reports-screen.php:144
+#: inc/Admin/class-reports-screen.php:143
 #: inc/Admin/class-review-screen.php:183
 #: inc/Admin/class-settings-screen.php:159
 #: inc/Admin/class-shortfall-screen.php:111
@@ -336,7 +336,7 @@ msgid "Enter an amount above zero and no more than %s."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:193
-#: inc/Admin/class-reports-screen.php:553
+#: inc/Admin/class-reports-screen.php:552
 #: inc/Admin/class-review-screen.php:377
 #: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
@@ -625,7 +625,7 @@ msgstr ""
 #: inc/Admin/class-review-screen.php:304
 #: inc/Admin/class-review-screen.php:315
 #: templates/partials/insertion-order.php:34
-#: templates/portal/base.php:114
+#: templates/portal/base.php:113
 msgid "Advertiser"
 msgstr ""
 
@@ -731,7 +731,7 @@ msgstr[1] ""
 #. translators: 1: screen name. 2: site name.
 #: inc/Admin/class-currency-options.php:77
 #: templates/portal/base-bare.php:33
-#: templates/portal/base.php:45
+#: templates/portal/base.php:44
 #, php-format
 msgid "%1$s — %2$s"
 msgstr ""
@@ -865,8 +865,8 @@ msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:160
 #: inc/Admin/class-report-export.php:150
-#: inc/Admin/class-reports-screen.php:303
-#: inc/Admin/class-reports-screen.php:623
+#: inc/Admin/class-reports-screen.php:302
+#: inc/Admin/class-reports-screen.php:622
 #: inc/Admin/class-review-screen.php:305
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
@@ -1630,8 +1630,8 @@ msgid "Inactive placements are hidden from advertisers and stop being filled."
 msgstr ""
 
 #: inc/Admin/class-placement-screen.php:193
-#: inc/Admin/class-report-data.php:351
-#: inc/Admin/class-reports-screen.php:373
+#: inc/Admin/class-report-data.php:350
+#: inc/Admin/class-reports-screen.php:372
 msgid "Refresh"
 msgstr ""
 
@@ -1660,7 +1660,7 @@ msgid "A responsive placement needs a row starting at 0, or it serves its single
 msgstr ""
 
 #: inc/Admin/class-placement-screen.php:201
-#: inc/Admin/class-reports-screen.php:624
+#: inc/Admin/class-reports-screen.php:623
 msgid "Groups"
 msgstr ""
 
@@ -2145,54 +2145,54 @@ msgid "Withdrawn."
 msgstr ""
 
 #. translators: %s: a date, e.g. 30 August 2026.
-#: inc/Admin/class-report-data.php:334
+#: inc/Admin/class-report-data.php:333
 #: inc/Portal/class-delivery-view-data.php:248
 #, php-format
 msgid "Figures from %s onward are still being counted."
 msgstr ""
 
-#: inc/Admin/class-report-data.php:350
-#: inc/Admin/class-reports-screen.php:365
+#: inc/Admin/class-report-data.php:349
+#: inc/Admin/class-reports-screen.php:364
 msgid "Page"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:370
+#: inc/Admin/class-report-data.php:369
 msgid "No advertisement was assigned to this slot"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:371
+#: inc/Admin/class-report-data.php:370
 msgid "Every assigned advertisement was ineligible"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:372
+#: inc/Admin/class-report-data.php:371
 msgid "No advertisement was the size this screen asked for"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:373
+#: inc/Admin/class-report-data.php:372
 msgid "Outside every assigned campaign’s schedule"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:374
+#: inc/Admin/class-report-data.php:373
 msgid "The visitor did not match the targeting rules"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:375
+#: inc/Admin/class-report-data.php:374
 msgid "The visitor had already seen it enough times"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:376
+#: inc/Admin/class-report-data.php:375
 msgid "Held back to spread delivery across the day"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:377
+#: inc/Admin/class-report-data.php:376
 msgid "Excluded by a competing advertisement on the page"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:378
+#: inc/Admin/class-report-data.php:377
 msgid "The decision failed and no advertisement was served"
 msgstr ""
 
-#: inc/Admin/class-report-data.php:379
+#: inc/Admin/class-report-data.php:378
 msgid "No reason was recorded"
 msgstr ""
 
@@ -2219,7 +2219,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-state-machine.php:367
 #: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
-#: inc/Workflow/class-creative-manager.php:755
+#: inc/Workflow/class-creative-manager.php:754
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-proposal-responses.php:77
 #: inc/Workflow/class-proposal-responses.php:212
@@ -2268,179 +2268,179 @@ msgid "Requested"
 msgstr ""
 
 #: inc/Admin/class-report-export.php:199
-#: inc/Admin/class-reports-screen.php:626
+#: inc/Admin/class-reports-screen.php:625
 msgid "Filled"
 msgstr ""
 
+#: inc/Admin/class-reports-screen.php:64
 #: inc/Admin/class-reports-screen.php:65
-#: inc/Admin/class-reports-screen.php:66
 msgid "Reports"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:151
+#: inc/Admin/class-reports-screen.php:150
 msgid "Advertising reports"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:152
+#: inc/Admin/class-reports-screen.php:151
 msgid "How often each slot filled when it was asked for, and why it stayed empty when it did not."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:159
+#: inc/Admin/class-reports-screen.php:158
 msgid "Reporting is switched off for this site. Turn it on under Advertising → Settings → Modules to see delivery figures here."
 msgstr ""
 
 #. translators: %d: number of days the download will cover.
-#: inc/Admin/class-reports-screen.php:225
+#: inc/Admin/class-reports-screen.php:224
 #, php-format
 msgid "Download %d day (CSV)"
 msgid_plural "Download %d days (CSV)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Admin/class-reports-screen.php:280
+#: inc/Admin/class-reports-screen.php:279
 msgid "Reporting window"
 msgstr ""
 
 #. translators: %d: number of days.
-#: inc/Admin/class-reports-screen.php:292
+#: inc/Admin/class-reports-screen.php:291
 #, php-format
 msgid "Last %d day (UTC)"
 msgid_plural "Last %d days (UTC)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Admin/class-reports-screen.php:309
+#: inc/Admin/class-reports-screen.php:308
 msgid "Every placement"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:322
+#: inc/Admin/class-reports-screen.php:321
 #: templates/portal/partials/delivery-card.php:172
 msgid "Show"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:338
+#: inc/Admin/class-reports-screen.php:337
 msgid "(UTC)"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:367
+#: inc/Admin/class-reports-screen.php:366
 msgid "of page requests filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:368
+#: inc/Admin/class-reports-screen.php:367
 msgid "No page requests in this window."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:375
+#: inc/Admin/class-reports-screen.php:374
 msgid "of refresh requests filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:376
+#: inc/Admin/class-reports-screen.php:375
 msgid "No refreshes in this window."
 msgstr ""
 
 #. translators: %s: a count of advertisement requests.
-#: inc/Admin/class-reports-screen.php:447
+#: inc/Admin/class-reports-screen.php:446
 #, php-format
 msgid "%s requests"
 msgstr ""
 
 #. translators: %s: a count of filled requests.
-#: inc/Admin/class-reports-screen.php:454
+#: inc/Admin/class-reports-screen.php:453
 #, php-format
 msgid "%s filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:480
+#: inc/Admin/class-reports-screen.php:479
 msgid "No advertisement was requested in this window, so there is nothing to explain yet."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:491
+#: inc/Admin/class-reports-screen.php:490
 msgid "Why page requests were not filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:492
+#: inc/Admin/class-reports-screen.php:491
 msgid "Reasons a page request was not filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:493
+#: inc/Admin/class-reports-screen.php:492
 msgid "Every page request was filled."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:498
+#: inc/Admin/class-reports-screen.php:497
 msgid "Why refresh requests were not filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:499
+#: inc/Admin/class-reports-screen.php:498
 msgid "Reasons a refresh request was not filled"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:500
+#: inc/Admin/class-reports-screen.php:499
 msgid "Every refresh request was filled."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:554
+#: inc/Admin/class-reports-screen.php:553
 msgid "Requests"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:555
+#: inc/Admin/class-reports-screen.php:554
 msgid "Share"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:573
+#: inc/Admin/class-reports-screen.php:572
 msgid "Working as intended"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:573
+#: inc/Admin/class-reports-screen.php:572
 msgid "Worth a look"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:605
+#: inc/Admin/class-reports-screen.php:604
 msgid "Utilisation by placement"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:609
+#: inc/Admin/class-reports-screen.php:608
 msgid "Page opportunities only. A refresh fills the same slot again on a timer, so it is delivery rather than new inventory and is deliberately not counted here."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:615
+#: inc/Admin/class-reports-screen.php:614
 msgid "No placements are configured yet."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:625
+#: inc/Admin/class-reports-screen.php:624
 msgid "Page requests"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:627
+#: inc/Admin/class-reports-screen.php:626
 msgid "Utilisation"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:628
+#: inc/Admin/class-reports-screen.php:627
 msgid "Group"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:630
+#: inc/Admin/class-reports-screen.php:629
 msgid "Utilisation by group"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:631
+#: inc/Admin/class-reports-screen.php:630
 msgid "Utilisation detail"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:632
+#: inc/Admin/class-reports-screen.php:631
 msgid "Group totals"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:638
+#: inc/Admin/class-reports-screen.php:637
 msgid "The utilisation tables need JavaScript enabled. Every other figure on this page is above."
 msgstr ""
 
 #. translators: %s: a count of page requests recorded against deleted placements.
-#: inc/Admin/class-reports-screen.php:674
+#: inc/Admin/class-reports-screen.php:673
 #, php-format
 msgid "%s page requests belong to placements that no longer exist, so they are counted in the totals above but cannot appear in any row. This is normal after a placement is deleted."
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:688
+#: inc/Admin/class-reports-screen.php:687
 #: inc/Portal/class-campaign-report-view-data.php:97
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:563
@@ -2455,7 +2455,7 @@ msgstr ""
 #. translators: %s: percent of the configured goal recorded, possibly above 100.
 #. translators: %s: click-through rate as a percentage, e.g. 1.2.
 #. translators: %s: share of impressions that were viewable, e.g. 62.5.
-#: inc/Admin/class-reports-screen.php:693
+#: inc/Admin/class-reports-screen.php:692
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:631
 #: inc/Portal/class-delivery-view-data.php:648
@@ -2466,7 +2466,7 @@ msgid "%s%%"
 msgstr ""
 
 #. translators: %s: a count of requests with no recorded outcome.
-#: inc/Admin/class-reports-screen.php:717
+#: inc/Admin/class-reports-screen.php:716
 #, php-format
 msgid "%s requests have no recorded outcome. This is a defect worth reporting: every request should be either a fill or a reason."
 msgstr ""
@@ -2483,7 +2483,7 @@ msgstr ""
 #: inc/Admin/class-review-data.php:373
 #: inc/Portal/class-campaign-list-view-data.php:319
 #: inc/Portal/class-inventory-view-data.php:129
-#: inc/Workflow/class-campaign-editor.php:773
+#: inc/Workflow/class-campaign-editor.php:772
 #, php-format
 msgid "%1$s – %2$s"
 msgstr ""
@@ -2611,7 +2611,7 @@ msgid "Resume campaign"
 msgstr ""
 
 #: inc/Admin/class-review-data.php:899
-#: inc/Portal/class-view-data.php:404
+#: inc/Portal/class-view-data.php:397
 msgid "Cancel campaign"
 msgstr ""
 
@@ -5663,7 +5663,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:525
 #: inc/Workflow/class-campaign-copier.php:87
-#: inc/Workflow/class-campaign-editor.php:97
+#: inc/Workflow/class-campaign-editor.php:96
 #: inc/Workflow/class-storefront-request.php:37
 msgid "You do not have permission to create a campaign."
 msgstr ""
@@ -5672,7 +5672,7 @@ msgstr ""
 #: inc/Portal/class-campaign-actions.php:580
 #: inc/Portal/class-campaign-actions.php:632
 #: inc/Portal/class-campaign-actions.php:648
-#: inc/Workflow/class-campaign-editor.php:385
+#: inc/Workflow/class-campaign-editor.php:384
 msgid "You do not have permission to edit that campaign."
 msgstr ""
 
@@ -5692,13 +5692,13 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:816
 #: inc/Portal/class-campaign-change-form.php:122
-#: inc/Workflow/class-campaign-editor.php:409
+#: inc/Workflow/class-campaign-editor.php:408
 msgid "Enter a campaign name."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:817
-#: inc/Workflow/class-campaign-editor.php:155
-#: inc/Workflow/class-campaign-editor.php:413
+#: inc/Workflow/class-campaign-editor.php:154
+#: inc/Workflow/class-campaign-editor.php:412
 msgid "Use 160 characters or fewer for the campaign name."
 msgstr ""
 
@@ -5710,7 +5710,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:819
 #: inc/Portal/class-campaign-change-form.php:127
-#: inc/Workflow/class-campaign-editor.php:490
+#: inc/Workflow/class-campaign-editor.php:489
 #: inc/Workflow/class-campaign-validator.php:245
 msgid "The end date must be after the start date."
 msgstr ""
@@ -5762,8 +5762,8 @@ msgid "That package is not configured completely. Choose another package or get 
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:830
-#: inc/Workflow/class-campaign-editor.php:609
-#: inc/Workflow/class-campaign-editor.php:614
+#: inc/Workflow/class-campaign-editor.php:608
+#: inc/Workflow/class-campaign-editor.php:613
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
 
@@ -5777,12 +5777,12 @@ msgid "This campaign changed in another window. Review the current values and sa
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:833
-#: inc/Workflow/class-campaign-editor.php:104
+#: inc/Workflow/class-campaign-editor.php:103
 msgid "Your account is not connected to an organization."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:834
-#: inc/Workflow/class-campaign-editor.php:149
+#: inc/Workflow/class-campaign-editor.php:148
 msgid "This organization cannot create campaigns. Please get in touch."
 msgstr ""
 
@@ -5895,7 +5895,7 @@ msgid "The renewal could not be made. Please try again."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:858
-#: inc/Workflow/class-campaign-editor.php:280
+#: inc/Workflow/class-campaign-editor.php:279
 msgid "The campaign could not be saved. Please try again."
 msgstr ""
 
@@ -5928,7 +5928,7 @@ msgid "The campaign would end on a day that has already passed. Choose a later e
 msgstr ""
 
 #: inc/Portal/class-campaign-change-form.php:130
-#: inc/Workflow/class-campaign-editor.php:512
+#: inc/Workflow/class-campaign-editor.php:511
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr ""
 
@@ -6017,7 +6017,7 @@ msgid "The review team"
 msgstr ""
 
 #: inc/Portal/class-campaign-history-view-data.php:222
-#: inc/Portal/class-view-data.php:745
+#: inc/Portal/class-view-data.php:738
 msgid "Your team"
 msgstr ""
 
@@ -6315,16 +6315,16 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:265
 #: inc/Workflow/class-creative-change-manager.php:162
 #: inc/Workflow/class-creative-change-manager.php:495
-#: inc/Workflow/class-creative-manager.php:145
-#: inc/Workflow/class-creative-manager.php:590
+#: inc/Workflow/class-creative-manager.php:144
+#: inc/Workflow/class-creative-manager.php:589
 msgid "Enter the destination URL for this creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:266
 #: inc/Workflow/class-creative-change-manager.php:166
 #: inc/Workflow/class-creative-change-manager.php:499
-#: inc/Workflow/class-creative-manager.php:149
-#: inc/Workflow/class-creative-manager.php:594
+#: inc/Workflow/class-creative-manager.php:148
+#: inc/Workflow/class-creative-manager.php:593
 msgid "Enter a valid http or https destination URL without embedded credentials."
 msgstr ""
 
@@ -6335,7 +6335,7 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:268
 #: inc/Workflow/class-creative-change-manager.php:173
 #: inc/Workflow/class-creative-change-manager.php:506
-#: inc/Workflow/class-creative-manager.php:156
+#: inc/Workflow/class-creative-manager.php:155
 msgid "Use 500 characters or fewer for the ad creative description."
 msgstr ""
 
@@ -6348,28 +6348,28 @@ msgstr ""
 #: inc/Portal/class-creative-feedback.php:316
 #: inc/Portal/class-creative-feedback.php:340
 #: inc/Portal/class-creative-feedback.php:349
-#: inc/Workflow/class-creative-manager.php:436
-#: inc/Workflow/class-creative-manager.php:442
-#: inc/Workflow/class-creative-manager.php:563
-#: inc/Workflow/class-creative-manager.php:569
+#: inc/Workflow/class-creative-manager.php:435
+#: inc/Workflow/class-creative-manager.php:441
+#: inc/Workflow/class-creative-manager.php:562
+#: inc/Workflow/class-creative-manager.php:568
 #: inc/Workflow/class-share-editor.php:69
 #: inc/Workflow/class-share-editor.php:75
 msgid "You do not have permission to change that creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:272
-#: inc/Workflow/class-creative-manager.php:455
+#: inc/Workflow/class-creative-manager.php:454
 msgid "This ad has already been approved, so new artwork is submitted as an update for review rather than swapped in here."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:273
-#: inc/Workflow/class-creative-manager.php:500
-#: inc/Workflow/class-creative-manager.php:607
+#: inc/Workflow/class-creative-manager.php:499
+#: inc/Workflow/class-creative-manager.php:606
 msgid "The new artwork could not be saved. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:274
-#: inc/Workflow/class-creative-manager.php:581
+#: inc/Workflow/class-creative-manager.php:580
 msgid "This ad has already been approved, so its destination is changed by requesting an update rather than edited here."
 msgstr ""
 
@@ -6446,11 +6446,11 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
-#: inc/Workflow/class-campaign-editor.php:389
-#: inc/Workflow/class-creative-manager.php:449
-#: inc/Workflow/class-creative-manager.php:575
-#: inc/Workflow/class-creative-manager.php:654
-#: inc/Workflow/class-creative-manager.php:759
+#: inc/Workflow/class-campaign-editor.php:388
+#: inc/Workflow/class-creative-manager.php:448
+#: inc/Workflow/class-creative-manager.php:574
+#: inc/Workflow/class-creative-manager.php:653
+#: inc/Workflow/class-creative-manager.php:758
 #: inc/Workflow/class-line-item-editor.php:75
 #: inc/Workflow/class-share-editor.php:81
 msgid "This campaign cannot be changed right now."
@@ -6465,31 +6465,31 @@ msgid "You do not have permission to upload creative for this campaign."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:315
-#: inc/Workflow/class-creative-manager.php:642
-#: inc/Workflow/class-creative-manager.php:648
+#: inc/Workflow/class-creative-manager.php:641
+#: inc/Workflow/class-creative-manager.php:647
 msgid "You do not have permission to remove that creative."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:317
-#: inc/Workflow/class-creative-manager.php:658
+#: inc/Workflow/class-creative-manager.php:657
 msgid "A published creative cannot be removed from this draft workflow."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:318
-#: inc/Workflow/class-creative-manager.php:668
-#: inc/Workflow/class-creative-manager.php:677
+#: inc/Workflow/class-creative-manager.php:667
+#: inc/Workflow/class-creative-manager.php:676
 msgid "The creative could not be removed. Please try again."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:319
-#: inc/Workflow/class-creative-manager.php:674
+#: inc/Workflow/class-creative-manager.php:673
 msgid "The creative record and file could not be reconciled. Please contact an administrator."
 msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:320
 #: inc/Portal/class-creative-feedback.php:361
-#: inc/Workflow/class-creative-manager.php:209
-#: inc/Workflow/class-creative-manager.php:254
+#: inc/Workflow/class-creative-manager.php:208
+#: inc/Workflow/class-creative-manager.php:253
 #: inc/Workflow/class-image-handler.php:129
 msgid "The creative could not be saved. Please try again."
 msgstr ""
@@ -6764,11 +6764,11 @@ msgstr ""
 msgid "The organization change could not be completed."
 msgstr ""
 
-#: inc/Portal/class-password-actions.php:213
+#: inc/Portal/class-password-actions.php:212
 msgid "Too many password requests. Please wait before trying again."
 msgstr ""
 
-#: inc/Portal/class-password-actions.php:214
+#: inc/Portal/class-password-actions.php:213
 msgid "If a portal account uses that address, a one-time password link has been sent."
 msgstr ""
 
@@ -6939,15 +6939,15 @@ msgstr ""
 msgid "We could not create the account. Please try again later."
 msgstr ""
 
-#: inc/Portal/class-view-data.php:356
+#: inc/Portal/class-view-data.php:349
 msgid "Duplicate campaign"
 msgstr ""
 
-#: inc/Portal/class-view-data.php:403
+#: inc/Portal/class-view-data.php:396
 msgid "Delete campaign"
 msgstr ""
 
-#: inc/Portal/class-view-data.php:744
+#: inc/Portal/class-view-data.php:737
 msgid "Review team"
 msgstr ""
 
@@ -7052,13 +7052,13 @@ msgstr ""
 msgid "That token has already been used."
 msgstr ""
 
-#: inc/REST/class-campaigns-controller.php:346
-#: inc/Workflow/class-campaign-editor.php:131
+#: inc/REST/class-campaigns-controller.php:345
+#: inc/Workflow/class-campaign-editor.php:130
 msgid "That advertiser could not be found."
 msgstr ""
 
-#: inc/REST/class-campaigns-controller.php:502
-#: inc/REST/class-creative-file-controller.php:463
+#: inc/REST/class-campaigns-controller.php:501
+#: inc/REST/class-creative-file-controller.php:451
 #: inc/REST/class-line-items-controller.php:366
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:71
@@ -7086,24 +7086,24 @@ msgstr ""
 msgid "That conversion could not be recorded."
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:219
+#: inc/REST/class-creative-file-controller.php:207
 msgid "Static HTML5 creative"
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:221
+#: inc/REST/class-creative-file-controller.php:209
 #: templates/portal/partials/campaign-rich-fallback.php:23
 msgid "Raster fallback"
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:237
+#: inc/REST/class-creative-file-controller.php:225
 msgid "Native video creative"
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:323
+#: inc/REST/class-creative-file-controller.php:311
 msgid "Preview unavailable"
 msgstr ""
 
-#: inc/REST/class-creative-file-controller.php:341
+#: inc/REST/class-creative-file-controller.php:329
 msgid "Advertisement preview"
 msgstr ""
 
@@ -7734,51 +7734,51 @@ msgid "(make-good)"
 msgstr ""
 
 #: inc/Workflow/class-campaign-copier.php:315
-#: inc/Workflow/class-campaign-editor.php:165
+#: inc/Workflow/class-campaign-editor.php:164
 msgid "Untitled campaign"
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:124
+#: inc/Workflow/class-campaign-editor.php:123
 msgid "You do not have permission to create a campaign for an advertiser."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:178
+#: inc/Workflow/class-campaign-editor.php:177
 msgid "The campaign could not be created. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:184
+#: inc/Workflow/class-campaign-editor.php:183
 msgid "The campaign delivery strategy could not be created. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:237
-#: inc/Workflow/class-campaign-editor.php:257
+#: inc/Workflow/class-campaign-editor.php:236
+#: inc/Workflow/class-campaign-editor.php:256
 msgid "This campaign changed in another window. Reload it before saving again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:306
+#: inc/Workflow/class-campaign-editor.php:305
 msgid "The campaign was saved, but its delivery settings could not be updated. Reload it and save the package again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:424
+#: inc/Workflow/class-campaign-editor.php:423
 msgid "One of the selected placements is not available."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:537
+#: inc/Workflow/class-campaign-editor.php:536
 msgid "That campaign step is not valid."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:706
-#: inc/Workflow/class-campaign-editor.php:724
+#: inc/Workflow/class-campaign-editor.php:705
+#: inc/Workflow/class-campaign-editor.php:723
 #: inc/Workflow/class-proposals.php:462
 msgid "That package is not available."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:735
+#: inc/Workflow/class-campaign-editor.php:734
 #: inc/Workflow/class-package-terms.php:107
 msgid "That package is not configured completely. Please choose another package or get in touch."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:740
+#: inc/Workflow/class-campaign-editor.php:739
 msgid "That package includes a placement that is not available. Please choose another package or get in touch."
 msgstr ""
 
@@ -8101,38 +8101,38 @@ msgstr ""
 msgid "The uploaded dimensions do not match this placement."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:96
+#: inc/Workflow/class-creative-manager.php:95
 msgid "You do not have permission to upload creative."
 msgstr ""
 
 #. translators: %d: maximum creatives allowed on one placement.
-#: inc/Workflow/class-creative-manager.php:134
+#: inc/Workflow/class-creative-manager.php:133
 #, php-format
 msgid "This placement already has the maximum of %d creatives. Remove one before uploading another."
 msgstr ""
 
 #. translators: 1: uploaded dimensions. 2: required dimensions.
-#: inc/Workflow/class-creative-manager.php:368
+#: inc/Workflow/class-creative-manager.php:367
 #, php-format
 msgid "Uploaded: %1$s. Required: %2$s. Resize the ad creative and try again."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:403
+#: inc/Workflow/class-creative-manager.php:402
 #: inc/Workflow/class-placement-slot.php:351
 msgid "Advertisement"
 msgstr ""
 
 #. translators: %s: destination website hostname.
-#: inc/Workflow/class-creative-manager.php:406
+#: inc/Workflow/class-creative-manager.php:405
 #, php-format
 msgid "Advertisement linking to %s"
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:763
+#: inc/Workflow/class-creative-manager.php:762
 msgid "That placement is not available."
 msgstr ""
 
-#: inc/Workflow/class-creative-manager.php:767
+#: inc/Workflow/class-creative-manager.php:766
 msgid "That placement is not part of this campaign."
 msgstr ""
 
@@ -8906,16 +8906,16 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: templates/portal/base.php:104
+#: templates/portal/base.php:103
 msgid "Skip to main content"
 msgstr ""
 
-#: templates/portal/base.php:119
+#: templates/portal/base.php:118
 msgid "Sign out"
 msgstr ""
 
 #. translators: %s: site name.
-#: templates/portal/base.php:138
+#: templates/portal/base.php:137
 #, php-format
 msgid "Advertising with %s"
 msgstr ""
@@ -9355,35 +9355,35 @@ msgid_plural "%d sizes still need a file."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/portal/partials/campaign-destination-card.php:61
+#: templates/portal/partials/campaign-destination-card.php:59
 msgid "01 · Destination"
 msgstr ""
 
-#: templates/portal/partials/campaign-destination-card.php:62
+#: templates/portal/partials/campaign-destination-card.php:60
 msgid "Where should people go when they click?"
 msgstr ""
 
-#: templates/portal/partials/campaign-destination-card.php:66
+#: templates/portal/partials/campaign-destination-card.php:64
 msgid "One link for every ad. Changing it moves every ad that uses it once the review team accepts it; an ad with its own link keeps it."
 msgstr ""
 
-#: templates/portal/partials/campaign-destination-card.php:67
+#: templates/portal/partials/campaign-destination-card.php:65
 msgid "One link for every ad. Any single size can still have its own."
 msgstr ""
 
-#: templates/portal/partials/campaign-destination-card.php:106
+#: templates/portal/partials/campaign-destination-card.php:104
 msgid "Destination link for every ad"
 msgstr ""
 
 #. translators: 1: sizes whose ad goes to this link. 2: sizes in the package.
-#: templates/portal/partials/campaign-destination-card.php:111
+#: templates/portal/partials/campaign-destination-card.php:109
 #, php-format
 msgid "Used by %1$d of %2$d ad"
 msgid_plural "Used by %1$d of %2$d ads"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/portal/partials/campaign-destination-card.php:115
+#: templates/portal/partials/campaign-destination-card.php:113
 msgid "Save link"
 msgstr ""
 

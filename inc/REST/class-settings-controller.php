@@ -72,7 +72,7 @@ final class Settings_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings',
 			array(
 				'methods'             => 'POST',
@@ -82,7 +82,7 @@ final class Settings_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings/reviewers',
 			array(
 				'methods'             => 'POST',
@@ -103,7 +103,7 @@ final class Settings_Controller implements Service {
 		 * decides whether approved campaigns wait for payment, so it changes
 		 * on one deliberate request from someone who may change it.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings/billing',
 			array(
 				'methods'             => 'POST',
@@ -122,7 +122,7 @@ final class Settings_Controller implements Service {
 		 * The Stripe keys. Write-only: no route returns a key, only whether
 		 * one is set, its mode and its last four characters.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings/billing/stripe',
 			array(
 				array(
@@ -161,7 +161,7 @@ final class Settings_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings/billing/stripe/events/retry',
 			array(
 				'methods'             => 'POST',
@@ -171,7 +171,7 @@ final class Settings_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/settings/reviewers/(?P<id>\d+)',
 			array(
 				'methods'             => 'DELETE',

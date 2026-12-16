@@ -53,7 +53,7 @@ final class Line_Items_Controller implements Service {
 	public function register_routes(): void {
 		$this->register_assignment_routes();
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<campaign_id>\d+)/line-items',
 			array(
 				'methods'             => 'GET',
@@ -63,7 +63,7 @@ final class Line_Items_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<campaign_id>\d+)/line-items/(?P<id>\d+)',
 			array(
 				'methods'             => 'PATCH',
@@ -105,7 +105,7 @@ final class Line_Items_Controller implements Service {
 	 * copy of the rule that rejects `"1.5"` before `absint()` sees it.
 	 */
 	private function register_assignment_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<campaign_id>\d+)/creative-assignments',
 			array(
 				'methods'             => 'GET',
@@ -115,7 +115,7 @@ final class Line_Items_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<campaign_id>\d+)/creative-assignments/(?P<id>\d+)',
 			array(
 				'methods'             => 'PATCH',
@@ -133,7 +133,7 @@ final class Line_Items_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/campaigns/(?P<campaign_id>\d+)/creative-assignments/(?P<id>\d+)/assignment',
 			array(
 				'methods'             => 'DELETE',

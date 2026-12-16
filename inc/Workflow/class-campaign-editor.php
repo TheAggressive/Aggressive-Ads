@@ -11,7 +11,6 @@ namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Core\Post_Statuses;
-use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Ad_Sizes;
 use Aggressive\Ads\Domain\Campaign_Rules;
 use Aggressive\Ads\Repository\Audit_Repository;

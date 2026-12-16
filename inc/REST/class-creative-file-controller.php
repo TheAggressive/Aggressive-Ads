@@ -45,18 +45,6 @@ use WP_REST_Response;
  */
 final class Creative_File_Controller implements Service {
 
-
-	/**
-	 * Registers a route on the plugin namespace.
-	 *
-	 * @param non-falsy-string         $route Route pattern.
-	 * @param array<int|string, mixed> $args  register_rest_route() arguments.
-	 * @return void
-	 */
-	public static function register_route( string $route, array $args ): void {
-		register_rest_route( Api::NAMESPACE, $route, $args );
-	}
-
 	/**
 	 * Stored relative path to serve once the response has been approved.
 	 *
@@ -137,7 +125,7 @@ final class Creative_File_Controller implements Service {
 			'default'           => '',
 			'validate_callback' => static fn ( $value ): bool => is_string( $value ) && ( '' === $value || \Aggressive\Ads\Domain\Ad_Sizes::is_valid( $value ) ),
 		);
-		self::register_route(
+		Api::register_route(
 			'/creatives/(?P<id>\d+)/preview',
 			array(
 				'methods'             => 'GET',
@@ -155,7 +143,7 @@ final class Creative_File_Controller implements Service {
 			)
 		);
 
-		self::register_route(
+		Api::register_route(
 			'/creatives/(?P<id>\d+)/file',
 			array(
 				'methods'             => 'GET',

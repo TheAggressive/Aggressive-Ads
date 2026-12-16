@@ -76,7 +76,7 @@ final class Proposals_Controller implements Service {
 			),
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals',
 			array(
 				array(
@@ -112,7 +112,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)',
 			array(
 				'methods'             => 'GET',
@@ -122,7 +122,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)/draft',
 			array(
 				'methods'             => 'PUT',
@@ -179,7 +179,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)/discount-approval',
 			array(
 				'methods'             => 'POST',
@@ -196,7 +196,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)/send',
 			array(
 				'methods'             => 'POST',
@@ -214,7 +214,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)/withdraw',
 			array(
 				'methods'             => 'POST',
@@ -224,7 +224,7 @@ final class Proposals_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/proposals/(?P<id>\d+)/convert',
 			array(
 				'methods'             => 'POST',

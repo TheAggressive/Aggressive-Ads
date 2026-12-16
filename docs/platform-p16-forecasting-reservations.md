@@ -313,7 +313,9 @@ same capability `Booking_Service` requires, so anyone who can see the outlook
 could act on it.
 
 Until this existed, `Forecast_Recorder` and `Booking_Service` were reachable
-only from tests. That is the gap it closes.
+only from tests. It closed that gap for the *reading* half only: the screen has
+no booking action, so `Booking_Service::book()` and the forecast-accuracy reads
+are still reachable only from tests. See [open work](open-work.md#staff-cannot-create-a-reservation-yet).
 
 **Two queries for the catalogue.** The forecast and the committed total are
 each read in batch, because the screen lists every active placement and the

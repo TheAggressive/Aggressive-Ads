@@ -101,7 +101,6 @@ use Aggressive\Ads\Workflow\Creative_Approval;
 use Aggressive\Ads\Workflow\Creative_Source;
 use Aggressive\Ads\Workflow\Creative_Promoter;
 use Aggressive\Ads\Workflow\Creative_Retention;
-use Aggressive\Ads\Workflow\Decision_Engine;
 use Aggressive\Ads\Workflow\Edit_Window;
 use Aggressive\Ads\Workflow\Email_Change;
 use Aggressive\Ads\Workflow\Ending_Soon_Notifier;

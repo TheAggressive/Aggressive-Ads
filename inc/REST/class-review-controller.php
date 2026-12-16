@@ -82,7 +82,7 @@ final class Review_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/queue',
 			array(
 				'methods'             => 'GET',
@@ -109,7 +109,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/(?P<id>\d+)',
 			array(
 				'methods'             => 'GET',
@@ -119,7 +119,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/(?P<id>\d+)/messages',
 			array(
 				array(
@@ -158,7 +158,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/(?P<id>\d+)/messages/(?P<message>\d+)/redact',
 			array(
 				'methods'             => 'POST',
@@ -179,7 +179,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/(?P<id>\d+)/changes',
 			array(
 				'methods'             => 'POST',
@@ -195,7 +195,7 @@ final class Review_Controller implements Service {
 		 * and whether that campaign is running, are re-derived server-side —
 		 * the client knows an id and is trusted with nothing else.
 		 */
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/creatives/(?P<id>\d+)/publish',
 			array(
 				'methods'             => 'POST',
@@ -205,7 +205,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/creatives/(?P<id>\d+)/reject',
 			array(
 				'methods'             => 'POST',
@@ -215,7 +215,7 @@ final class Review_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/review/campaigns/(?P<id>\d+)/request',
 			array(
 				'methods'             => 'POST',

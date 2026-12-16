@@ -40,7 +40,7 @@ final class Fill_Controller implements Service {
 	 * Registers the route.
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/fill/(?P<slot>[a-z0-9-]+)',
 			array(
 				'methods'             => 'GET',

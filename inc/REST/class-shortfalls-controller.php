@@ -62,7 +62,7 @@ final class Shortfalls_Controller implements Service {
 	 * @return void
 	 */
 	public function register_routes(): void {
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/delivery/shortfalls',
 			array(
 				'methods'             => 'GET',
@@ -83,7 +83,7 @@ final class Shortfalls_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/delivery/shortfalls/(?P<id>\d+)/waive',
 			array(
 				'methods'             => 'POST',
@@ -104,7 +104,7 @@ final class Shortfalls_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/delivery/shortfalls/(?P<id>\d+)/make-good',
 			array(
 				'methods'             => 'POST',
@@ -125,7 +125,7 @@ final class Shortfalls_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/delivery/shortfalls/(?P<id>\d+)/credit',
 			array(
 				'methods'             => 'GET',
@@ -141,7 +141,7 @@ final class Shortfalls_Controller implements Service {
 			)
 		);
 
-		Creative_File_Controller::register_route(
+		Api::register_route(
 			'/delivery/shortfalls/(?P<id>\d+)/credit',
 			array(
 				'methods'             => 'POST',

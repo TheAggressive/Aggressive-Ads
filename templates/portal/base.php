@@ -25,7 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aggressive\Ads\Plugin;
-use Aggressive\Ads\Portal\Portal_Notice;
 use Aggressive\Ads\Portal\View_Data;
 
 $aggr_screen = isset( $aggr_screen ) && is_string( $aggr_screen ) ? $aggr_screen : '';

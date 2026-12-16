@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Repository;
 
 use Aggressive\Ads\Core\Post_Types;
-use WP_Post;
 
 /**
  * Who superseded whom, and what a revision is allowed to differ by.

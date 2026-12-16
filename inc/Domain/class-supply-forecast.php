@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Domain;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
