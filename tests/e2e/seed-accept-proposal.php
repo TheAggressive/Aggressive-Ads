@@ -50,7 +50,7 @@ if ( is_wp_error( $aggr_offer ) ) {
 	WP_CLI::error( $aggr_offer->get_error_message() );
 }
 
-$aggr_accepted = $aggr_responses->accept( $aggr_id, $aggr_offer['version'], $aggr_offer['terms_hash'] );
+$aggr_accepted = $aggr_responses->accept( $aggr_id, $aggr_offer['version'], $aggr_offer['terms_token'] );
 
 if ( true !== $aggr_accepted ) {
 	WP_CLI::error( is_wp_error( $aggr_accepted ) ? $aggr_accepted->get_error_message() : 'The E2E proposal could not be accepted.' );

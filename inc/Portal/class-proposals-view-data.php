@@ -81,7 +81,7 @@ final class Proposals_View_Data {
 	 * One proposal, or null when the caller may not see it.
 	 *
 	 * @param int $id Proposal.
-	 * @return array{id: int, state: string, version: int, terms_hash: string, note: string, request_note: string, decision_note: string, total: string, expires: string, decided: string, can_answer: bool, lines: list<array{package: string, dates: string, goal: string, price: string, url: string}>}|null
+	 * @return array{id: int, state: string, version: int, terms_token: string, note: string, request_note: string, decision_note: string, total: string, expires: string, decided: string, can_answer: bool, lines: list<array{package: string, dates: string, goal: string, price: string, url: string}>}|null
 	 */
 	public function offer( int $id ): ?array {
 		$offer = $this->responses->offer( $id );
@@ -106,7 +106,7 @@ final class Proposals_View_Data {
 			'id'            => $offer['id'],
 			'state'         => $offer['state'],
 			'version'       => $offer['version'],
-			'terms_hash'    => $offer['terms_hash'],
+			'terms_token'   => $offer['terms_token'],
 			'note'          => $offer['note'],
 			'request_note'  => $offer['request_note'],
 			'decision_note' => $offer['decision_note'],

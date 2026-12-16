@@ -126,7 +126,8 @@ requested ─▶ draft ─▶ sent ─▶ accepted ─▶ (lines converted)
   `terms_hash`; the expiry in range.
 - **Accept** requires: the caller is a current member of the organization who
   may create campaigns; the version is the proposal's current sent version;
-  it has not expired; and the `terms_hash` the advertiser was shown matches.
+  it has not expired; and the terms token the advertiser was shown matches
+  that version's `terms_hash`.
   The state change is conditional on `state = 'sent'`, so two accepts, or an
   accept racing a withdrawal, produce one outcome.
 - **Ask for changes** records the advertiser's message as the answered
@@ -146,8 +147,11 @@ cannot answer it. Staff acting for an organization can read its proposals but
 never answer them. An offer past its expiry shows as expired before the sweep
 records it.
 
-Accept, decline and ask for changes post the version and `terms_hash` the page
-showed; `Workflow\Proposal_Responses` checks them and the repository records
+Accept, decline and ask for changes post the version and the terms token the
+page showed. The token is an HMAC of the proposal, version and `terms_hash`,
+keyed with a site secret: the unkeyed hash covers list prices, which members are
+never shown, so handing it out would let a member test guessed prices offline.
+`Workflow\Proposal_Responses` checks them and the repository records
 the answer behind one conditional state change. *Ask for a quote* on Inventory posts
 the checked package and dates and an optional message; the request starts at
 list price for the caller's own organization, with no owner, and is charged to
@@ -280,7 +284,10 @@ are unaffected by the lock.
   surface (REST, portal, insertion order).
 - The accepted price is never taken from the request; acceptance reads the
   stored version.
-- List price, discount reason and the approver are staff-only fields.
+- List price, discount reason and the approver are staff-only fields. Members
+  receive a keyed terms token, never the `terms_hash`, which covers list prices
+  and could otherwise be matched offline against guessed prices
+  (`ProposalResponsesTest::members_never_receive_the_terms_hash`).
 - *Ask for a quote* cannot set a price, an organization or an owner.
 - Notification emails carry links, not terms.
 - Bulk-free: every action is per proposal.

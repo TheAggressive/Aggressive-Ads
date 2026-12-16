@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T05:46:38+00:00\n"
+"POT-Creation-Date: 2026-12-16T05:47:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -8629,11 +8629,11 @@ msgstr ""
 msgid "This offer is no longer open. Reload the page to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:487
+#: inc/Workflow/class-proposal-responses.php:505
 msgid "This offer changed since you opened it. Reload the page and check it again."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:492
+#: inc/Workflow/class-proposal-responses.php:510
 #: inc/Workflow/class-proposals.php:615
 msgid "Proposal not found."
 msgstr ""

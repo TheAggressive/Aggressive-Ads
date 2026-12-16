@@ -102,21 +102,21 @@ final class Proposal_Actions implements Service {
 	public function handle_accept(): void {
 		$id = $this->verified( self::ACCEPT_ACTION );
 
-		$this->finish( $id, $this->responses->accept( $id, self::posted_version(), self::posted_hash() ), 'proposal_accepted' );
+		$this->finish( $id, $this->responses->accept( $id, self::posted_version(), self::posted_token() ), 'proposal_accepted' );
 	}
 
 	/** Decline the offer shown. */
 	public function handle_decline(): void {
 		$id = $this->verified( self::DECLINE_ACTION );
 
-		$this->finish( $id, $this->responses->decline( $id, self::posted_version(), self::posted_hash(), self::posted_note() ), 'proposal_declined' );
+		$this->finish( $id, $this->responses->decline( $id, self::posted_version(), self::posted_token(), self::posted_note() ), 'proposal_declined' );
 	}
 
 	/** Return the offer to the publisher with what should change. */
 	public function handle_changes(): void {
 		$id = $this->verified( self::CHANGES_ACTION );
 
-		$this->finish( $id, $this->responses->request_changes( $id, self::posted_version(), self::posted_hash(), self::posted_note() ), 'proposal_changes_requested' );
+		$this->finish( $id, $this->responses->request_changes( $id, self::posted_version(), self::posted_token(), self::posted_note() ), 'proposal_changes_requested' );
 	}
 
 	/** Ask for a quote on the package and dates checked on Inventory. */
@@ -223,11 +223,11 @@ final class Proposal_Actions implements Service {
 		return isset( $_POST['version'] ) ? absint( $_POST['version'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in verified().
 	}
 
-	/** The terms hash the member was shown; anything but 64 hex characters matches nothing. */
-	private static function posted_hash(): string {
-		$hash = isset( $_POST['terms_hash'] ) && is_string( $_POST['terms_hash'] ) ? sanitize_text_field( wp_unslash( $_POST['terms_hash'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in verified().
+	/** The terms token the member was shown; anything but 64 hex characters matches nothing. */
+	private static function posted_token(): string {
+		$token = isset( $_POST['terms_token'] ) && is_string( $_POST['terms_token'] ) ? sanitize_text_field( wp_unslash( $_POST['terms_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in verified().
 
-		return 1 === preg_match( '/^[a-f0-9]{64}$/', $hash ) ? $hash : '';
+		return 1 === preg_match( '/^[a-f0-9]{64}$/', $token ) ? $token : '';
 	}
 
 	/** The member's message, as entered. */
