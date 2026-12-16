@@ -11,9 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aggressive\Ads\Domain\Proposal_Rules;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Portal\Inventory_Actions;
 use Aggressive\Ads\Portal\Inventory_View_Data;
+use Aggressive\Ads\Portal\Proposal_Actions;
 use Aggressive\Ads\Portal\Request;
 use Aggressive\Ads\Portal\Routes;
 
@@ -73,6 +75,18 @@ $aggr_inventory = Plugin::instance()->container()->get( Inventory_View_Data::cla
 					<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
 					<?php wp_nonce_field( Inventory_Actions::CREATE_ACTION ); ?>
 					<button class="aggr-button" type="submit"><?php esc_html_e( 'Prepare campaign request', 'aggressive-ads' ); ?></button>
+				</form>
+				<form class="aggr-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="<?php echo esc_attr( Proposal_Actions::QUOTE_ACTION ); ?>">
+					<input type="hidden" name="package_id" value="<?php echo esc_attr( (string) $aggr_inventory['plan']['package_id'] ); ?>">
+					<input type="hidden" name="start_date" value="<?php echo esc_attr( $aggr_inventory['start_date'] ); ?>">
+					<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
+					<?php wp_nonce_field( Proposal_Actions::QUOTE_ACTION ); ?>
+					<div class="aggr-field">
+						<label for="aggr-quote-note"><?php esc_html_e( 'Want a price for more than one flight, or something else? Tell the publisher (optional)', 'aggressive-ads' ); ?></label>
+						<textarea id="aggr-quote-note" name="note" rows="3" maxlength="<?php echo esc_attr( (string) Proposal_Rules::MAX_NOTE ); ?>"></textarea>
+					</div>
+					<button class="aggr-button aggr-button--secondary" type="submit"><?php esc_html_e( 'Ask for a quote', 'aggressive-ads' ); ?></button>
 				</form>
 			</div>
 		<?php endif; ?>

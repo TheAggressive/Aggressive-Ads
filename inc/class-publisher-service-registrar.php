@@ -246,5 +246,67 @@ final class Publisher_Service_Registrar {
 				$c->get( Campaign_Bulk_Actions::class )
 			)
 		);
+
+		$container->register(
+			\Aggressive\Ads\Repository\Proposal_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Proposal_Repository => new \Aggressive\Ads\Repository\Proposal_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Proposals::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Proposals => new \Aggressive\Ads\Workflow\Proposals(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Proposals_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Proposals_Controller => new \Aggressive\Ads\REST\Proposals_Controller(
+				$c->get( \Aggressive\Ads\Workflow\Proposals::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Proposal_Responses::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Proposal_Responses => new \Aggressive\Ads\Workflow\Proposal_Responses(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Storefront_Request::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( Rate_Limiter::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Proposal_Actions::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Proposal_Actions => new \Aggressive\Ads\Portal\Proposal_Actions(
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Proposals_View_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Proposals_View_Data => new \Aggressive\Ads\Portal\Proposals_View_Data(
+				$c->get( \Aggressive\Ads\Portal\View_Data::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class ),
+				$c->get( Package_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Notification\Proposal_Mailer::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Notification\Proposal_Mailer => new \Aggressive\Ads\Notification\Proposal_Mailer(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( User_Repository::class ),
+				$c->get( Notification_Delivery::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
 	}
 }

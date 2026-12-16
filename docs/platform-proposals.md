@@ -4,7 +4,9 @@
 
 - Feature: **proposal, quote and insertion-order workflow**; tracking: #282
   (competitive roadmap parent #258).
-- Roadmap state: `[ ]` — contract written; nothing built.
+- Roadmap state: `[ ]` — in progress. Built: slice 1 (schema 50, the staff
+  workflow and REST) and slice 2 (the portal's Proposals screens, answers,
+  *Ask for a quote* and the emails).
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Builds on: P19 billing ([P19](platform-p19-billing-domain.md)), the
@@ -70,7 +72,8 @@ One row per deal, owned by one organization.
 | `owner_id` | Staff user responsible for it; the campaign account owner of every converted line. |
 | `state` | `requested`, `draft`, `sent`, `changes_requested`, `accepted`, `declined`, `expired`, `withdrawn`. |
 | `current_version` | The version staff are editing or the one last sent. |
-| `amends_id` | A correction to an accepted proposal is a new proposal pointing at it. |
+| `sent_version` | The version members see: set when a version is sent, so a draft staff are revising is never shown. 0 until the first send. |
+| `requested_by`, `request_note` | The member who asked for a quote and what they asked for; 0 and empty when staff started the proposal. |
 | `created_at_ts`, `updated_at_ts` | |
 
 ### Version — `aggr_proposal_versions`
@@ -83,11 +86,12 @@ draft; sending freezes it, and every later change starts a new version.
 | `proposal_id`, `version` | Unique together. |
 | `currency` | One currency per version; a line whose package is priced in another currency is refused. |
 | `total_minor` | Sum of line prices, in the currency's minor unit. |
-| `terms_hash` | SHA-256 of the canonical terms (lines, prices, dates, goals, currency, expiry). |
-| `discount_approved_by`, `discount_approved_at`, `discount_reason` | Set only by a billing manager, and bound to `terms_hash`: any edit clears it. |
+| `terms_hash` | SHA-256 of the canonical terms: each line's package, list price, agreed price, dates and goal, plus the currency and note. Expiry is checked separately and is not part of it. |
+| `lines_json` | The version's lines. Saving a draft is one conditional `UPDATE` of this row; the lines table is written from it when the version is sent. |
+| `discount_approved_by`, `discount_approved_at`, `discount_reason`, `discount_hash` | Set only by a billing manager. `discount_hash` is the `terms_hash` approved, so any later change, including a list-price rise, needs approving again. |
 | `expires_at_ts` | Chosen when sending, 1–90 days ahead. |
 | `sent_by`, `sent_at_ts` | |
-| `decided_by`, `decided_at_ts`, `decision` | Accept, decline or change request, by an organization member. |
+| `decided_by`, `decided_at_ts`, `decision`, `decision_note` | Accept, decline or change request, by an organization member, with their message (required when asking for changes). |
 | `note` | Text shown to the advertiser with this version. Plain text, escaped on output. |
 
 ### Line — `aggr_proposal_lines`
@@ -122,10 +126,38 @@ requested ─▶ draft ─▶ sent ─▶ accepted ─▶ (lines converted)
   it has not expired; and the `terms_hash` the advertiser was shown matches.
   The state change is conditional on `state = 'sent'`, so two accepts, or an
   accept racing a withdrawal, produce one outcome.
-- **Ask for changes** records the advertiser's message in the proposal's
-  history and returns it to staff; the sent version is never edited.
-- **Expiry** is evaluated when a proposal is read and by an hourly sweep;
-  an expired proposal can be re-sent only as a new version.
+- **Ask for changes** records the advertiser's message as the answered
+  version's `decision_note` and returns the proposal to staff; the sent
+  version is never edited. A decline may carry a message too.
+- **Expiry** is enforced when accepting and recorded by the hourly campaign
+  clock (`aggr_reconcile_campaigns`); an expired proposal can be re-sent only
+  as a new version.
+
+### In the portal
+
+*Proposals* (`/advertiser/proposals/`) lists the organization's proposals that
+were sent at least once or that a member asked for; a staff draft is not shown
+until it is sent. A proposal shows its `sent_version`, so while staff revise an
+offer the member sees the version they were sent, marked *Being revised*, and
+cannot answer it. Staff acting for an organization can read its proposals but
+never answer them. An offer past its expiry shows as expired before the sweep
+records it.
+
+Accept, decline and ask for changes post the version and `terms_hash` the page
+showed; `Workflow\Proposal_Responses` checks them and the repository records
+the answer behind one conditional state change. *Ask for a quote* on Inventory posts
+the checked package and dates and an optional message; the request starts at
+list price for the caller's own organization, with no owner, and is charged to
+the same 20-per-hour budget as preparing a campaign request. The first staff
+member to save it turns it into a draft and becomes its owner, so the answer
+to the offer they send comes back to them.
+
+Emails (`Notification\Proposal_Mailer`) carry a link, never the terms: a sent
+offer goes to the organization's members who can submit campaigns; an answer
+goes to the proposal's owner, or every reviewer when it has none who still
+reviews; a quote request goes to every reviewer. Each email follows a
+conditional state change, so it is sent once; a failure is audited as
+`proposal.notification_failed` and never changes the proposal.
 
 ## Conversion and locked terms
 
@@ -160,8 +192,9 @@ A duplicate or renewal of a proposal campaign is a new sale and is priced at
 the package's current list price, never at the agreed price, so a discount
 cannot be copied into another campaign.
 
-A correction to accepted terms is a new proposal with `amends_id` set; the
-accepted version and the campaigns it created are not rewritten.
+Accepted terms are never rewritten. A correction is a new proposal; linking it
+to the one it corrects is left until a slice needs it, so no column is stored
+for it now.
 
 ## Insertion order
 
