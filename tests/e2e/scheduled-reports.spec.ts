@@ -15,6 +15,23 @@ test( 'a member controls personal report frequency and can stop delivery', async
 		name: 'Save report preferences',
 	} );
 	await expect( frequency ).toHaveValue( 'off' );
+	// A host theme's select rule, as LAAO ships it: a fixed height padded as
+	// tall as a text field, which leaves the text 12px and clips it unless the
+	// portal releases it.
+	await page.addStyleTag( {
+		content: 'select { height: 2.75rem; padding: 1rem 0.5rem; }',
+	} );
+	const textRoom = await frequency.evaluate( ( select ) => {
+		const style = getComputedStyle( select );
+		return {
+			content:
+				select.clientHeight -
+				parseFloat( style.paddingTop ) -
+				parseFloat( style.paddingBottom ),
+			line: parseFloat( style.fontSize ) * 1.2,
+		};
+	} );
+	expect( textRoom.content ).toBeGreaterThanOrEqual( textRoom.line );
 	try {
 		for ( const cadence of [ 'weekly', 'monthly' ] ) {
 			await frequency.selectOption( cadence );

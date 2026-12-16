@@ -471,8 +471,9 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'style="width: 280px; aspect-ratio: 728 / 90"', $html );
 		$this->assertStringContainsString( 'aggr-pill aggr-pill--live', $html );
 		$this->assertStringContainsString( 'Another package', $html );
-		$this->assertSame( 1, substr_count( $html, 'aggr-offer--selected' ) );
-		$this->assertMatchesRegularExpression( '/aggr-offer--selected" aria-labelledby="aggr-offer-' . $this->package . '"/', $html );
+		$this->assertStringNotContainsString( '<select', $html, 'Packages are chosen from their cards.' );
+		$this->assertSame( 1, preg_match_all( '/name="package_id"\s+value="\d+"[^>]*checked/', $html ) );
+		$this->assertMatchesRegularExpression( '/name="package_id"\s+value="' . $this->package . '"[^>]*checked/', $html );
 		$this->assertStringContainsString( 'Prepare campaign request', $html );
 		$this->assertSame( $before, $this->counts() );
 	}

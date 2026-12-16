@@ -12,6 +12,22 @@ type Fixture = {
 	timezone: string;
 };
 
+const day = /^\d{4}-\d{2}-\d{2}$/;
+
+function diagnose( fixture: Fixture ): string {
+	if ( ! day.test( fixture.from ) || ! day.test( fixture.to ) ) {
+		return 'fixture dates are malformed';
+	}
+	return wp(
+		'eval',
+		`$aggr_diag_placement = ${ Math.trunc(
+			fixture.placement
+		) }; $aggr_diag_from = '${ fixture.from }'; $aggr_diag_to = '${
+			fixture.to
+		}'; require WP_PLUGIN_DIR . "/aggressive-ads/tests/e2e/diagnose-inventory.php";`
+	);
+}
+
 for ( const javaScriptEnabled of [ true, false ] ) {
 	test.describe(
 		javaScriptEnabled ? 'inventory' : 'inventory without JavaScript',
@@ -43,35 +59,19 @@ for ( const javaScriptEnabled of [ true, false ] ) {
 							name: 'Browse advertising',
 						} )
 					).toBeVisible();
-					// A host theme's select rule, as LAAO ships it: a fixed
-					// height padded as tall as a text field, which leaves the
-					// text 12px and clips it unless the portal releases it.
-					// Injecting a stylesheet needs JavaScript; the CSS under
-					// test is the same in both runs.
-					if ( javaScriptEnabled ) {
-						await page.addStyleTag( {
-							content:
-								'select { height: 2.75rem; padding: 1rem 0.5rem; }',
-						} );
-						const textRoom = await page
-							.getByLabel( 'Package', { exact: true } )
-							.evaluate( ( select ) => {
-								const style = getComputedStyle( select );
-								return {
-									content:
-										select.clientHeight -
-										parseFloat( style.paddingTop ) -
-										parseFloat( style.paddingBottom ),
-									line: parseFloat( style.fontSize ) * 1.2,
-								};
-							} );
-						expect( textRoom.content ).toBeGreaterThanOrEqual(
-							textRoom.line
-						);
-					}
-					await page
-						.getByLabel( 'Package', { exact: true } )
-						.selectOption( String( fixture.package ) );
+					// The package is chosen from its card; there is no dropdown.
+					const packages = page.getByRole( 'group', {
+						name: 'Package',
+						exact: true,
+					} );
+					await expect(
+						packages.getByRole( 'combobox' )
+					).toHaveCount( 0 );
+					const choice = packages.getByRole( 'radio', {
+						name: /E2E inventory package/,
+					} );
+					await choice.check();
+					await expect( choice ).toBeChecked();
 					await page
 						.getByLabel( 'Start date', { exact: true } )
 						.fill( fixture.from );
@@ -84,11 +84,22 @@ for ( const javaScriptEnabled of [ true, false ] ) {
 							exact: true,
 						} )
 						.click();
-					await expect(
-						page
-							.getByRole( 'status' )
-							.filter( { hasText: 'Available to request' } )
-					).toBeVisible();
+					try {
+						await expect(
+							page
+								.getByRole( 'status' )
+								.filter( { hasText: 'Available to request' } )
+						).toBeVisible();
+					} catch ( error ) {
+						// Intermittently "Limited" locally, cause not yet
+						// found: record what the server saw before cleanup
+						// deletes it.
+						await testInfo.attach( 'server-availability', {
+							body: diagnose( fixture ),
+							contentType: 'application/json',
+						} );
+						throw error;
+					}
 					await expect(
 						page.getByLabel( 'End date', { exact: true } )
 					).toHaveValue( fixture.to );

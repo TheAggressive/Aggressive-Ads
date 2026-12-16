@@ -263,7 +263,7 @@ cleanup() {
 	# Running afterwards only if it was running before: the suite's site is
 	# up only while the suite is, and a site somebody had open stays open.
 	if [[ "${site_state}" == "running" ]]; then
-		studio site start --path "${site_path}" >/dev/null || cleanup_failed=1
+		studio site start --skip-browser --path "${site_path}" >/dev/null || cleanup_failed=1
 	else
 		studio site stop --path "${site_path}" >/dev/null || cleanup_failed=1
 	fi
@@ -328,8 +328,9 @@ fi
 
 # stdout is dropped, stderr is not. `studio site start` prints the site's admin
 # username and password on success, and this script's output ends up in qa:local
-# logs that get pasted into issues.
-studio site start --path "${site_path}" >/dev/null
+# logs that get pasted into issues. --skip-browser: Playwright drives its own
+# headless browser, and Studio would otherwise open the site in a desktop tab.
+studio site start --skip-browser --path "${site_path}" >/dev/null
 
 mail_fixture="${repo_root}/tests/fixtures/mu-plugins/dev-mail-sender.php"
 mail_link="${site_path}/wp-content/mu-plugins/aggr-e2e-mail-capture.php"
