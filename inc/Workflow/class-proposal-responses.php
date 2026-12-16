@@ -33,7 +33,7 @@ use WP_Error;
  * @phpstan-import-type Version from Proposal_Repository
  *
  * @phpstan-type Offer_Line array{line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int}
- * @phpstan-type Offer array{id: int, state: string, created_at_ts: int, request_note: string, version: int, currency: string, total_minor: int, terms_hash: string, note: string, expires_at_ts: int, decided_at_ts: int, decision_note: string, lines: list<Offer_Line>, can_answer: bool}
+ * @phpstan-type Offer array{id: int, state: string, created_at_ts: int, request_note: string, version: int, currency: string, total_minor: int, terms_token: string, note: string, expires_at_ts: int, decided_at_ts: int, decision_note: string, lines: list<Offer_Line>, can_answer: bool}
  */
 final class Proposal_Responses {
 
@@ -159,11 +159,11 @@ final class Proposal_Responses {
 	 *
 	 * @param int    $id      Proposal.
 	 * @param int    $version Version shown.
-	 * @param string $hash    Terms hash shown.
+	 * @param string $token   Terms token shown.
 	 * @return true|WP_Error
 	 */
-	public function accept( int $id, int $version, string $hash ): bool|WP_Error {
-		return $this->answer( $id, $version, $hash, Proposal_Rules::ACCEPTED, '' );
+	public function accept( int $id, int $version, string $token ): bool|WP_Error {
+		return $this->answer( $id, $version, $token, Proposal_Rules::ACCEPTED, '' );
 	}
 
 	/**
@@ -171,12 +171,12 @@ final class Proposal_Responses {
 	 *
 	 * @param int    $id      Proposal.
 	 * @param int    $version Version shown.
-	 * @param string $hash    Terms hash shown.
+	 * @param string $token   Terms token shown.
 	 * @param string $note    Why, or ''.
 	 * @return true|WP_Error
 	 */
-	public function decline( int $id, int $version, string $hash, string $note ): bool|WP_Error {
-		return $this->answer( $id, $version, $hash, Proposal_Rules::DECLINED, $note );
+	public function decline( int $id, int $version, string $token, string $note ): bool|WP_Error {
+		return $this->answer( $id, $version, $token, Proposal_Rules::DECLINED, $note );
 	}
 
 	/**
@@ -184,16 +184,16 @@ final class Proposal_Responses {
 	 *
 	 * @param int    $id      Proposal.
 	 * @param int    $version Version shown.
-	 * @param string $hash    Terms hash shown.
+	 * @param string $token   Terms token shown.
 	 * @param string $note    What to change.
 	 * @return true|WP_Error
 	 */
-	public function request_changes( int $id, int $version, string $hash, string $note ): bool|WP_Error {
+	public function request_changes( int $id, int $version, string $token, string $note ): bool|WP_Error {
 		if ( '' === self::clean_note( $note ) ) {
 			return self::error( 'aggr_proposal_message_required', __( 'Say what you would like changed.', 'aggressive-ads' ), 400 );
 		}
 
-		return $this->answer( $id, $version, $hash, Proposal_Rules::CHANGES_REQUESTED, $note );
+		return $this->answer( $id, $version, $token, Proposal_Rules::CHANGES_REQUESTED, $note );
 	}
 
 	/**
@@ -282,12 +282,12 @@ final class Proposal_Responses {
 	 *
 	 * @param int    $id      Proposal.
 	 * @param int    $version Version shown.
-	 * @param string $hash    Terms hash shown.
+	 * @param string $token   Terms token shown.
 	 * @param string $state   The answer.
 	 * @param string $note    Message with it.
 	 * @return true|WP_Error
 	 */
-	private function answer( int $id, int $version, string $hash, string $state, string $note ): bool|WP_Error {
+	private function answer( int $id, int $version, string $token, string $state, string $note ): bool|WP_Error {
 		if ( ! current_user_can( Capabilities::SUBMIT_CAMPAIGN ) || ! current_user_can( 'create_aggr_campaigns' ) ) {
 			return self::error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), 403 );
 		}
@@ -310,13 +310,13 @@ final class Proposal_Responses {
 			return self::error( 'aggr_proposal_expired', __( 'This offer has expired. Ask the publisher to send it again.', 'aggressive-ads' ), 409 );
 		}
 
-		if ( $version !== $sent['version'] || ! hash_equals( $sent['terms_hash'], $hash ) ) {
+		if ( $version !== $sent['version'] || ! hash_equals( self::terms_token( $id, $sent['version'], $sent['terms_hash'] ), $token ) ) {
 			return self::stale();
 		}
 
 		$note = self::clean_note( $note );
 
-		if ( ! $this->proposals->decide( $id, $version, $hash, $state, get_current_user_id(), $note, time() ) ) {
+		if ( ! $this->proposals->decide( $id, $version, $sent['terms_hash'], $state, get_current_user_id(), $note, time() ) ) {
 			return self::stale();
 		}
 
@@ -407,7 +407,7 @@ final class Proposal_Responses {
 			'version'       => null === $sent ? 0 : $sent['version'],
 			'currency'      => null === $sent ? '' : $sent['currency'],
 			'total_minor'   => null === $sent ? 0 : $sent['total_minor'],
-			'terms_hash'    => null === $sent ? '' : $sent['terms_hash'],
+			'terms_token'   => null === $sent ? '' : self::terms_token( $proposal['id'], $sent['version'], $sent['terms_hash'] ),
 			'note'          => null === $sent ? '' : $sent['note'],
 			'expires_at_ts' => null === $sent ? 0 : $sent['expires_at_ts'],
 			'decided_at_ts' => null === $sent ? 0 : $sent['decided_at_ts'],
@@ -480,6 +480,24 @@ final class Proposal_Responses {
 				actor_user_id: get_current_user_id()
 			)
 		);
+	}
+
+	/**
+	 * What a member is shown, and must send back, to prove which terms they
+	 * answered.
+	 *
+	 * The terms hash itself is unsalted and covers each line's list price,
+	 * which members are never shown: handed out, it could be matched offline
+	 * against guessed prices. A keyed hash of it binds the answer to the same
+	 * terms without revealing anything about them.
+	 *
+	 * @param int    $id      Proposal.
+	 * @param int    $version Version.
+	 * @param string $hash    That version's terms hash.
+	 * @return string 64 hex characters.
+	 */
+	private static function terms_token( int $id, int $version, string $hash ): string {
+		return hash_hmac( 'sha256', implode( '|', array( 'proposal-terms', get_current_blog_id(), $id, $version, $hash ) ), wp_salt( 'aggr_proposal' ) );
 	}
 
 	/** The offer changed since it was shown. */

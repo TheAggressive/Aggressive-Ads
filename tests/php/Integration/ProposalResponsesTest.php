@@ -191,8 +191,8 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$id    = $this->sent_offer();
 		$offer = $this->member_offer( $id );
 
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
-		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) ), 'A second accept is refused.' );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
+		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) ), 'A second accept is refused.' );
 
 		$proposal = $this->rows->find( $id );
 		$version  = $this->rows->version( $id, 1 );
@@ -205,16 +205,15 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_database_records_only_one_answer_under_a_race(): void {
-		$id    = $this->sent_offer();
-		$offer = $this->member_offer( $id );
-		$now   = time();
+		$id  = $this->sent_offer();
+		$now = time();
 
-		$this->assertTrue( $this->rows->decide( $id, 1, $offer['terms_hash'], Proposal_Rules::ACCEPTED, $this->advertiser, '', $now ) );
-		$this->assertFalse( $this->rows->decide( $id, 1, $offer['terms_hash'], Proposal_Rules::DECLINED, $this->advertiser, 'no', $now ), 'The losing answer changes nothing.' );
+		$this->assertTrue( $this->rows->decide( $id, 1, $this->hash( $id, 1 ), Proposal_Rules::ACCEPTED, $this->advertiser, '', $now ) );
+		$this->assertFalse( $this->rows->decide( $id, 1, $this->hash( $id, 1 ), Proposal_Rules::DECLINED, $this->advertiser, 'no', $now ), 'The losing answer changes nothing.' );
 		$this->assertSame( Proposal_Rules::ACCEPTED, $this->rows->find( $id )['state'] ?? '' );
 
 		$other = $this->sent_offer();
-		$hash  = $this->member_offer( $other )['terms_hash'];
+		$hash  = $this->hash( $other, 1 );
 		$this->assertFalse( $this->rows->decide( $other, 1, $hash, Proposal_Rules::ACCEPTED, $this->advertiser, '', $now + 15 * DAY_IN_SECONDS ), 'A lapsed offer cannot be accepted, even before the sweep.' );
 		$this->assertFalse( $this->rows->decide( $other, 1, str_repeat( 'a', 64 ), Proposal_Rules::ACCEPTED, $this->advertiser, '', $now ), 'Only the terms shown can be accepted.' );
 
@@ -229,19 +228,20 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$offer = $this->member_offer( $id );
 
 		$this->assertSame( 'aggr_proposal_stale', $this->code( $this->responses->accept( $id, $offer['version'], str_repeat( 'b', 64 ) ) ) );
-		$this->assertSame( 'aggr_proposal_stale', $this->code( $this->responses->accept( $id, 2, $offer['terms_hash'] ) ) );
+		$this->assertSame( 'aggr_proposal_stale', $this->code( $this->responses->accept( $id, 2, $offer['terms_token'] ) ) );
+		$this->assertSame( 'aggr_proposal_stale', $this->code( $this->responses->accept( $id, $offer['version'], $this->hash( $id, 1 ) ) ), 'The unkeyed terms hash is never an answer.' );
 
 		// Another organization's member, and staff looking on, are told it does not exist.
 		wp_set_current_user( $this->outsider );
-		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) ) );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) ) );
 		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->offer( $id ) ) );
 		wp_set_current_user( $this->reviewer );
-		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) ), 'Staff read an offer but never answer it.' );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) ), 'Staff read an offer but never answer it.' );
 
 		// Lapsed but not yet swept.
 		$this->expire_now( $id );
 		wp_set_current_user( $this->advertiser );
-		$this->assertSame( 'aggr_proposal_expired', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) ) );
+		$this->assertSame( 'aggr_proposal_expired', $this->code( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) ) );
 		$this->assertSame( Proposal_Rules::EXPIRED, $this->member_offer( $id )['state'] );
 
 		// Withdrawn.
@@ -250,8 +250,38 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->reviewer );
 		$this->assertTrue( $this->staff->withdraw( $withdrawn ) );
 		wp_set_current_user( $this->advertiser );
-		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $withdrawn, $shown['version'], $shown['terms_hash'] ) ) );
+		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $withdrawn, $shown['version'], $shown['terms_token'] ) ) );
 		$this->assertSame( 0, $this->audits( 'proposal.accepted', $withdrawn ) );
+	}
+
+	public function test_members_never_receive_the_terms_hash(): void {
+		$id    = $this->sent_offer();
+		$other = $this->sent_offer();
+		$offer = $this->member_offer( $id );
+		$hash  = $this->hash( $id, 1 );
+
+		$this->assertArrayNotHasKey( 'terms_hash', $offer );
+		$this->assertMatchesRegularExpression( '/^[a-f0-9]{64}$/', $offer['terms_token'] );
+		$this->assertNotSame( $hash, $offer['terms_token'] );
+
+		wp_set_current_user( $this->advertiser );
+		$listed = $this->responses->for_org( $this->org_id );
+		$this->assertIsArray( $listed );
+		foreach ( $listed as $row ) {
+			$this->assertArrayNotHasKey( 'terms_hash', $row );
+			$this->assertStringNotContainsString( $hash, (string) wp_json_encode( $row ) );
+		}
+
+		// A token answers only the proposal it was issued for.
+		$this->assertSame( 'aggr_proposal_stale', $this->code( $this->responses->accept( $other, 1, $offer['terms_token'] ) ) );
+		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $other )['state'] ?? '' );
+
+		// It is keyed with a site secret, so it cannot be computed from the terms.
+		$rotate  = static fn ( string $salt, string $scheme ): string => 'aggr_proposal' === $scheme ? 'rotated' : $salt;
+		add_filter( 'salt', $rotate, 10, 2 );
+		$rekeyed = $this->member_offer( $id )['terms_token'];
+		remove_filter( 'salt', $rotate, 10 );
+		$this->assertNotSame( $offer['terms_token'], $rekeyed );
 	}
 
 	public function test_a_revision_in_progress_closes_the_offer_shown(): void {
@@ -266,7 +296,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $offer['version'], 'Members keep seeing the version they were sent, never the draft.' );
 		$this->assertFalse( $offer['can_answer'] );
 		wp_set_current_user( $this->advertiser );
-		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $id, $shown['version'], $shown['terms_hash'] ) ) );
+		$this->assertSame( 'aggr_proposal_closed', $this->code( $this->responses->accept( $id, $shown['version'], $shown['terms_token'] ) ) );
 
 		$listed = $this->responses->for_org( $this->org_id );
 		$this->assertIsArray( $listed );
@@ -278,8 +308,8 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$id    = $this->sent_offer();
 		$offer = $this->member_offer( $id );
 
-		$this->assertSame( 'aggr_proposal_message_required', $this->code( $this->responses->request_changes( $id, $offer['version'], $offer['terms_hash'], "  \n" ) ) );
-		$this->assertTrue( $this->responses->request_changes( $id, $offer['version'], $offer['terms_hash'], 'Can line 1 start a week later? <b>Thanks</b>' ) );
+		$this->assertSame( 'aggr_proposal_message_required', $this->code( $this->responses->request_changes( $id, $offer['version'], $offer['terms_token'], "  \n" ) ) );
+		$this->assertTrue( $this->responses->request_changes( $id, $offer['version'], $offer['terms_token'], 'Can line 1 start a week later? <b>Thanks</b>' ) );
 
 		$after = $this->member_offer( $id );
 		$this->assertSame( Proposal_Rules::CHANGES_REQUESTED, $after['state'] );
@@ -294,7 +324,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$second = $this->member_offer( $id );
 		$this->assertSame( 2, $second['version'] );
 		wp_set_current_user( $this->advertiser );
-		$this->assertTrue( $this->responses->decline( $id, 2, $second['terms_hash'], 'Budget moved.' ) );
+		$this->assertTrue( $this->responses->decline( $id, 2, $second['terms_token'], 'Budget moved.' ) );
 		$this->assertSame( Proposal_Rules::DECLINED, $this->rows->find( $id )['state'] ?? '' );
 		$this->assertSame( 'Budget moved.', $this->rows->version( $id, 2 )['decision_note'] ?? '' );
 	}
@@ -426,7 +456,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 
 		$this->mail = array();
 		$offer      = $this->member_offer( $id );
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
 
 		$to_owner = $this->mail_to( $this->reviewer );
 		$this->assertCount( 1, $to_owner, 'The answer goes to the proposal owner.' );
@@ -449,7 +479,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$offer = $this->member_offer( $id );
 		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] ?? '', 'Sending held back by its email.' );
 
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
 		$this->assertSame( Proposal_Rules::ACCEPTED, $this->rows->find( $id )['state'] ?? '' );
 		$this->assertNotEmpty( $this->mail, 'The emails were attempted.' );
 
@@ -462,7 +492,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ), 'An open offer has no insertion order.' );
 
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
 
 		$order = $this->responses->insertion_order( $id );
 		$this->assertIsArray( $order );
@@ -502,7 +532,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$fail     = static fn ( string $query ): string => str_starts_with( ltrim( $query ), "UPDATE `{$versions}` SET decided_by" ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
 		add_filter( 'query', $fail );
 		$suppress = $wpdb->suppress_errors( true );
-		$this->responses->accept( $id, $offer['version'], $offer['terms_hash'] );
+		$this->responses->accept( $id, $offer['version'], $offer['terms_token'] );
 		$wpdb->suppress_errors( $suppress );
 		remove_filter( 'query', $fail );
 
@@ -515,7 +545,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$id    = $this->sent_offer();
 		$offer = $this->member_offer( $id );
 
-		$this->assertTrue( $this->responses->decline( $id, $offer['version'], $offer['terms_hash'], '' ) );
+		$this->assertTrue( $this->responses->decline( $id, $offer['version'], $offer['terms_token'], '' ) );
 		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ) );
 	}
 
@@ -639,7 +669,7 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 
 		$offer = $this->member_offer( $id );
 		wp_set_current_user( $this->advertiser );
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
 
 		wp_set_current_user( $this->reviewer );
 		ob_start();

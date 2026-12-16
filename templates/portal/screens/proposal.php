@@ -152,7 +152,7 @@ endif;
 			<input type="hidden" name="action" value="<?php echo esc_attr( Proposal_Actions::ACCEPT_ACTION ); ?>">
 			<input type="hidden" name="proposal_id" value="<?php echo esc_attr( (string) $aggr_id ); ?>">
 			<input type="hidden" name="version" value="<?php echo esc_attr( (string) (int) $aggr_offer['version'] ); ?>">
-			<input type="hidden" name="terms_hash" value="<?php echo esc_attr( (string) $aggr_offer['terms_hash'] ); ?>">
+			<input type="hidden" name="terms_token" value="<?php echo esc_attr( (string) $aggr_offer['terms_token'] ); ?>">
 			<?php wp_nonce_field( Proposal_Actions::nonce_action( Proposal_Actions::ACCEPT_ACTION, $aggr_id ) ); ?>
 			<button class="aggr-button" type="submit">
 				<?php
@@ -167,7 +167,7 @@ endif;
 				<input type="hidden" name="action" value="<?php echo esc_attr( $aggr_action ); ?>">
 				<input type="hidden" name="proposal_id" value="<?php echo esc_attr( (string) $aggr_id ); ?>">
 				<input type="hidden" name="version" value="<?php echo esc_attr( (string) (int) $aggr_offer['version'] ); ?>">
-				<input type="hidden" name="terms_hash" value="<?php echo esc_attr( (string) $aggr_offer['terms_hash'] ); ?>">
+				<input type="hidden" name="terms_token" value="<?php echo esc_attr( (string) $aggr_offer['terms_token'] ); ?>">
 				<?php wp_nonce_field( Proposal_Actions::nonce_action( $aggr_action, $aggr_id ) ); ?>
 				<div class="aggr-field">
 					<label for="<?php echo esc_attr( $aggr_answer['field'] ); ?>"><?php echo esc_html( $aggr_answer['label'] ); ?></label>

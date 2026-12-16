@@ -551,7 +551,7 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->advertiser );
 		$offer = $this->responses->offer( $id );
 		$this->assertIsArray( $offer );
-		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
 
 		if ( ! $convert ) {
 			add_action( 'aggr_proposal_answered', array( $this->conversion, 'on_answer' ), 10, 2 );
