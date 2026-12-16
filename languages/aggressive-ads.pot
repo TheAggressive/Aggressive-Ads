@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T03:16:02+00:00\n"
+"POT-Creation-Date: 2026-12-16T03:23:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -6446,7 +6446,7 @@ msgid "That could not be done. Please try again."
 msgstr ""
 
 #. translators: %s: number of clicks.
-#: inc/Portal/class-proposals-view-data.php:130
+#: inc/Portal/class-proposals-view-data.php:132
 #, php-format
 msgid "%s click"
 msgid_plural "%s clicks"
@@ -6454,7 +6454,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of impressions.
-#: inc/Portal/class-proposals-view-data.php:132
+#: inc/Portal/class-proposals-view-data.php:134
 #, php-format
 msgid "%s impression"
 msgid_plural "%s impressions"
