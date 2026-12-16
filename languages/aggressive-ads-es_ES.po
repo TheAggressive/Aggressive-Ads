@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-16T00:38:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T01:34:46+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1353,7 +1353,7 @@ msgstr "La pantalla de organizaciones necesita JavaScript habilitado."
 #: inc/Admin/class-package-screen.php:93 inc/Admin/class-package-screen.php:94
 #: inc/Admin/class-package-screen.php:126
 #: inc/Admin/class-package-screen.php:220 inc/Core/class-post-types.php:200
-#: templates/portal/screens/inventory.php:129
+#: templates/portal/screens/inventory.php:141
 msgid "Packages"
 msgstr "Paquetes"
 
@@ -2309,9 +2309,11 @@ msgid "Not scheduled"
 msgstr "Sin programar"
 
 #. translators: 1: campaign start date. 2: campaign end date.
+#. translators: 1: first day, 2: last day, in the site's date format.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
 #: inc/Admin/class-review-data.php:373
 #: inc/Portal/class-campaign-list-view-data.php:319
+#: inc/Portal/class-inventory-view-data.php:129
 #: inc/Workflow/class-campaign-editor.php:740
 #, php-format
 msgid "%1$s – %2$s"
@@ -4327,7 +4329,7 @@ msgid "Term"
 msgstr "Término"
 
 #: inc/Admin/class-targeting-copy.php:37
-#: templates/portal/screens/inventory.php:114
+#: templates/portal/screens/inventory.php:126
 msgid "Ad size"
 msgstr "Tamaño del anuncio"
 
@@ -6237,7 +6239,7 @@ msgstr "Elija un paquete."
 
 #: inc/Portal/class-campaign-actions.php:828
 #: inc/Portal/class-campaign-change-form.php:133
-#: inc/Portal/class-inventory-view-data.php:102
+#: inc/Portal/class-inventory-view-data.php:104
 msgid "That package is no longer available. Choose another package."
 msgstr "Ese paquete ya no está disponible. Elija otro paquete."
 
@@ -7333,20 +7335,20 @@ msgstr "Esa dirección de correo electrónico ya no está disponible."
 msgid "Your email address could not be updated."
 msgstr "No se pudo actualizar su dirección de correo electrónico."
 
-#: inc/Portal/class-inventory-view-data.php:131
+#: inc/Portal/class-inventory-view-data.php:139
 msgid "Available to request"
 msgstr "Disponible para solicitar"
 
-#: inc/Portal/class-inventory-view-data.php:132
+#: inc/Portal/class-inventory-view-data.php:140
 msgid "Unavailable for these dates"
 msgstr "No disponible para estas fechas"
 
-#: inc/Portal/class-inventory-view-data.php:133
+#: inc/Portal/class-inventory-view-data.php:141
 msgid "Limited — confirm with the publisher"
 msgstr "Limitada — confirmar con el editor"
 
 #. translators: 1: width in pixels, 2: height in pixels.
-#: inc/Portal/class-inventory-view-data.php:160
+#: inc/Portal/class-inventory-view-data.php:174
 #, fuzzy, php-format
 msgid "%1$s × %2$s px"
 msgstr "%1$s %2$s"
@@ -12654,7 +12656,7 @@ msgid "Artwork requirements table"
 msgstr "Tabla de requisitos de creatividad"
 
 #: templates/portal/screens/help.php:117
-#: templates/portal/screens/inventory.php:118
+#: templates/portal/screens/inventory.php:130
 msgid "Largest file"
 msgstr "Archivo más grande"
 
@@ -12718,7 +12720,7 @@ msgstr ""
 msgid "Check availability"
 msgstr "Comprobar disponibilidad"
 
-#: templates/portal/screens/inventory.php:69
+#: templates/portal/screens/inventory.php:72
 msgid ""
 "Availability is advisory and can change. Limited means the publisher needs "
 "to confirm these dates. A request does not hold inventory; reservations are "
@@ -12728,7 +12730,12 @@ msgstr ""
 "editor debe confirmar estas fechas. Una solicitud no retiene inventario; el "
 "equipo gestiona las reservas."
 
-#: templates/portal/screens/inventory.php:70
+#: templates/portal/screens/inventory.php:75
+#, fuzzy
+msgid "Book this package"
+msgstr "Nuevo paquete"
+
+#: templates/portal/screens/inventory.php:76
 msgid ""
 "You can ask the publisher to review a request even when availability needs "
 "confirmation. No impression volume or reach is promised here."
@@ -12737,36 +12744,45 @@ msgstr ""
 "necesite confirmación. Aquí no se promete ningún volumen de impresiones ni "
 "alcance."
 
-#: templates/portal/screens/inventory.php:77
+#: templates/portal/screens/inventory.php:83
 msgid "Prepare campaign request"
 msgstr "Preparar solicitud de campaña"
 
-#: templates/portal/screens/inventory.php:86
-msgid ""
-"Want a price for more than one flight, or something else? Tell the publisher "
-"(optional)"
+#: templates/portal/screens/inventory.php:87
+msgid "Need something different?"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:89
-msgid "Ask for a quote"
+#: templates/portal/screens/inventory.php:88
+msgid ""
+"Ask for a quote for several flights, other dates or a different price. The "
+"publisher replies with a proposal."
 msgstr ""
 
 #: templates/portal/screens/inventory.php:96
+#, fuzzy
+msgid "Note to the publisher (optional)"
+msgstr "Correo electrónico de contacto (opcional)"
+
+#: templates/portal/screens/inventory.php:99
+msgid "Ask for a quote"
+msgstr ""
+
+#: templates/portal/screens/inventory.php:108
 msgid "Placement examples and requirements"
 msgstr "Ejemplos y requisitos de ubicaciones"
 
 #. translators: %s: supported image formats.
-#: templates/portal/screens/inventory.php:97
+#: templates/portal/screens/inventory.php:109
 #, php-format
 msgid "Supported image formats: %s."
 msgstr "Formatos de imagen admitidos: %s."
 
-#: templates/portal/screens/inventory.php:103
+#: templates/portal/screens/inventory.php:115
 msgid "Publisher example"
 msgstr "Ejemplo del editor"
 
 #. translators: %s: package name.
-#: templates/portal/screens/inventory.php:150
+#: templates/portal/screens/inventory.php:162
 #, php-format
 msgid "Choose %s"
 msgstr "Elegir %s"

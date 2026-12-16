@@ -88,7 +88,9 @@ final class Inventory_View_Data {
 			'formats'      => Upload_Rules::type_list(),
 			'error'        => '',
 			'plan'         => null,
+			'dates'        => '',
 			'availability' => '',
+			'tone'         => '',
 		);
 		if ( array() === $packages ) {
 			return $model;
@@ -122,8 +124,14 @@ final class Inventory_View_Data {
 		}
 		$model['plan']     = $plan;
 		$model['end_date'] = wp_date( 'Y-m-d', $plan['end_ts'], wp_timezone() );
-		$allowed           = $this->limiter->attempt( Rate_Limiter::ACTION_INVENTORY, get_current_user_id() );
-		$state             = is_wp_error( $allowed ) ? $allowed : $this->availability->assess( $snapshot['placement_ids'], $plan['start_ts'], $plan['end_ts'], time() );
+		$model['dates']    = sprintf(
+			/* translators: 1: first day, 2: last day, in the site's date format. */
+			__( '%1$s – %2$s', 'aggressive-ads' ),
+			wp_date( (string) get_option( 'date_format' ), $plan['start_ts'], wp_timezone() ),
+			wp_date( (string) get_option( 'date_format' ), $plan['end_ts'], wp_timezone() )
+		);
+		$allowed = $this->limiter->attempt( Rate_Limiter::ACTION_INVENTORY, get_current_user_id() );
+		$state   = is_wp_error( $allowed ) ? $allowed : $this->availability->assess( $snapshot['placement_ids'], $plan['start_ts'], $plan['end_ts'], time() );
 		if ( is_wp_error( $state ) ) {
 			$model['error'] = $state->get_error_message();
 		} else {
@@ -131,6 +139,12 @@ final class Inventory_View_Data {
 				Inventory_Availability::AVAILABLE => __( 'Available to request', 'aggressive-ads' ),
 				Inventory_Availability::UNAVAILABLE => __( 'Unavailable for these dates', 'aggressive-ads' ),
 				default => __( 'Limited — confirm with the publisher', 'aggressive-ads' ),
+			};
+			// The pill colour is emphasis only; the words above carry the state.
+			$model['tone'] = match ( $state ) {
+				Inventory_Availability::AVAILABLE => 'live',
+				Inventory_Availability::UNAVAILABLE => 'danger',
+				default => 'pending',
 			};
 		}
 		return $model;

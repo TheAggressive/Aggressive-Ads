@@ -79,7 +79,7 @@ test( 'an advertiser accepts an offer and asks for a quote', async ( {
 		.click();
 
 	await page
-		.getByLabel( /Tell the publisher/ )
+		.getByLabel( 'Note to the publisher (optional)', { exact: true } )
 		.fill( 'Could we add a second flight in June?' );
 	await page
 		.getByRole( 'button', { name: 'Ask for a quote', exact: true } )
