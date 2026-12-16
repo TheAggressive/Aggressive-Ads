@@ -77,6 +77,27 @@ final class Campaign_Owners {
 	}
 
 	/**
+	 * Gives a campaign a workflow created the staff member responsible for
+	 * it, such as the owner of the proposal a line was converted from. Not a
+	 * person's action, so nobody's permission is asked; someone who can no
+	 * longer own campaigns is skipped and the queue's fallback applies.
+	 *
+	 * @param int                  $campaign_id Campaign.
+	 * @param int                  $owner_id    Staff user.
+	 * @param array<string, mixed> $context     Why, for the audit entry.
+	 * @return void
+	 */
+	public function adopt( int $campaign_id, int $owner_id, array $context ): void {
+		$previous = $this->campaigns->account_owner( $campaign_id );
+
+		if ( $owner_id <= 0 || $previous === $owner_id || ! self::can_own( $owner_id ) ) {
+			return;
+		}
+
+		$this->write( $campaign_id, $previous, $owner_id, $context );
+	}
+
+	/**
 	 * Carries a campaign's owner to the campaign made from it.
 	 *
 	 * Called by the workflow that made the new campaign, which has already

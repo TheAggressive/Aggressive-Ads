@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Portal;
 
 use Aggressive\Ads\Core\Money;
+use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Workflow\Proposal_Responses;
 
@@ -75,7 +76,7 @@ final class Proposals_View_Data {
 	 * One proposal, or null when the caller may not see it.
 	 *
 	 * @param int $id Proposal.
-	 * @return array{id: int, state: string, version: int, terms_hash: string, note: string, request_note: string, decision_note: string, total: string, expires: string, decided: string, can_answer: bool, lines: list<array{package: string, dates: string, goal: string, price: string}>}|null
+	 * @return array{id: int, state: string, version: int, terms_hash: string, note: string, request_note: string, decision_note: string, total: string, expires: string, decided: string, can_answer: bool, lines: list<array{package: string, dates: string, goal: string, price: string, url: string}>}|null
 	 */
 	public function offer( int $id ): ?array {
 		$offer = $this->responses->offer( $id );
@@ -92,6 +93,7 @@ final class Proposals_View_Data {
 				'dates'   => self::date( $line['start_ts'] ) . ' – ' . self::date( $line['end_ts'] ),
 				'goal'    => self::goal( $line['goal_type'], $line['goal_amount'] ),
 				'price'   => Money::format( $line['price_minor'], $offer['currency'] ),
+				'url'     => self::campaign_url( $line['campaign_id'] ),
 			);
 		}
 
@@ -128,6 +130,19 @@ final class Proposals_View_Data {
 			? sprintf( _n( '%s click', '%s clicks', $amount, 'aggressive-ads' ), number_format_i18n( $amount ) )
 			/* translators: %s: number of impressions. */
 			: sprintf( _n( '%s impression', '%s impressions', $amount, 'aggressive-ads' ), number_format_i18n( $amount ) );
+	}
+
+	/**
+	 * The portal page of the campaign a line became, or '' before it exists
+	 * or once it is deleted. The page itself decides who may open it.
+	 *
+	 * @param int $campaign_id Campaign, or 0.
+	 * @return string
+	 */
+	private static function campaign_url( int $campaign_id ): string {
+		return $campaign_id > 0 && Post_Types::CAMPAIGN === get_post_type( $campaign_id )
+			? Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id )
+			: '';
 	}
 
 	/**

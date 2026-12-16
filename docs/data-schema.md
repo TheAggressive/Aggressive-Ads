@@ -895,6 +895,8 @@ either. See [P20](platform-p20-publisher-workflow.md#shortfall--aggr_delivery_sh
 ## Proposals — schema 50 (#282)
 
 Three tables installed by migration 50 and on every repair install; per site;
+migration 51 runs the same install again to add conversion's columns to a site
+installed before them;
 dropped on uninstall and site deletion. Nothing on the delivery path or in
 billing reads them. See [proposals](platform-proposals.md).
 
@@ -922,5 +924,8 @@ billing reads them. See [proposals](platform-proposals.md).
 - `aggr_proposal_lines`: a sent version's lines, written from `lines_json` by
   one multi-row `INSERT IGNORE` (unique `version_line (version_id, line_no)`,
   so a retry adds nothing): `package_id`, `list_price_minor`, `price_minor`,
-  `start_ts`, `end_ts`, `goal_type`, `goal_amount`, and `campaign_id` (unique,
-  so a line converts to one campaign).
+  `start_ts`, `end_ts`, `goal_type`, `goal_amount`, `campaign_id` (unique,
+  so a line converts to one campaign), `converted_at_ts`, set once the
+  campaign carries every accepted term (until then the hourly sweep finishes
+  it), and `conversion_error`, the last reason the line could not convert, so
+  a failure is audited when it first happens or changes, not every hour.

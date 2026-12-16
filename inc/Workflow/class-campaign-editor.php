@@ -68,6 +68,7 @@ final class Campaign_Editor {
 	 * @param Rate_Limiter              $limiter    Shared draft creation budget.
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
 	 * @param Package_Terms|null        $terms      Delivery terms a package presets.
+	 * @param Proposal_Terms|null       $accepted   Terms fixed by an accepted proposal.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -80,7 +81,8 @@ final class Campaign_Editor {
 		private readonly Fill_Cache $cache,
 		private readonly Rate_Limiter $limiter,
 		private readonly ?Line_Item_Repository $line_items = null,
-		private readonly ?Package_Terms $terms = null
+		private readonly ?Package_Terms $terms = null,
+		private readonly ?Proposal_Terms $accepted = null
 	) {
 	}
 
@@ -212,6 +214,19 @@ final class Campaign_Editor {
 
 		if ( is_wp_error( $authorized ) ) {
 			return $authorized;
+		}
+
+		// Terms an accepted proposal fixed: posted unchanged they are dropped,
+		// so a re-saved form cannot re-price the draft at list; changed, the
+		// save is refused before anything is claimed.
+		if ( null !== $this->accepted ) {
+			$screened = $this->accepted->screen( $campaign_id, $fields );
+
+			if ( is_wp_error( $screened ) ) {
+				return $screened;
+			}
+
+			$fields = $screened;
 		}
 
 		$current_rev = $this->campaigns->autosave_revision( $campaign_id );
@@ -687,7 +702,25 @@ final class Campaign_Editor {
 			);
 		}
 
-		if ( ! $this->packages->is_active( $package_id ) || ! current_user_can( 'read_aggr_package', $package_id ) ) {
+		if ( ! current_user_can( 'read_aggr_package', $package_id ) ) {
+			return $this->error( 'aggr_package_unavailable', __( 'That package is not available.', 'aggressive-ads' ), 422, 'package_id' );
+		}
+
+		return $this->validated_package( $package_id );
+	}
+
+	/**
+	 * A package's snapshot, checked for sale and complete configuration
+	 * without asking who is buying it.
+	 *
+	 * For a workflow that has already authorized the sale, such as converting
+	 * an accepted proposal from the hourly sweep, where nobody is logged in.
+	 *
+	 * @param int $package_id Package post id.
+	 * @return array{package_id: int, placement_ids: array<int, int>, budget_cents: int, currency: string}|WP_Error
+	 */
+	public function validated_package( int $package_id ): array|WP_Error {
+		if ( $package_id <= 0 || ! $this->packages->is_active( $package_id ) ) {
 			return $this->error( 'aggr_package_unavailable', __( 'That package is not available.', 'aggressive-ads' ), 422, 'package_id' );
 		}
 

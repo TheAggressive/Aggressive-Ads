@@ -66,6 +66,13 @@ test( 'an advertiser accepts an offer and asks for a quote', async ( {
 		page.getByRole( 'region', { name: 'Your answer' } )
 	).toHaveCount( 0 );
 
+	// Accepting made the line a campaign draft on the agreed terms.
+	await page.getByRole( 'link', { name: 'Add your ads' } ).click();
+	await expect( page ).toHaveURL( /\/advertiser\/campaigns\/\d+\/$/ );
+	await expect(
+		page.getByRole( 'heading', { level: 1, name: 'E2E Proposal package' } )
+	).toBeVisible();
+
 	// Ask for a quote from Inventory.
 	await page.goto( '/advertiser/inventory/' );
 	await page

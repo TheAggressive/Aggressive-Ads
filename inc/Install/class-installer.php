@@ -77,6 +77,7 @@ final class Installer {
 			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILED_OPTION,
 			\Aggressive\Ads\Repository\Shortfall_Repository::OPTION_SINCE,
 			\Aggressive\Ads\Workflow\Shortfall_Detector::OPTION_CURSOR,
+			\Aggressive\Ads\Workflow\Proposal_Conversion::OPTION_CURSOR,
 			// Removed last, and only on a data-deleting uninstall: the private
 			// files it decrypts are deleted in the same run, so leaving it
 			// behind would keep a secret for bytes that no longer exist.

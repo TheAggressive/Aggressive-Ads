@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Admin;
 
+use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Repository\Creative_Repository;
 use WP_Query;
 
@@ -25,7 +26,7 @@ use WP_Query;
  * how it is served. A creative attachment stays a normal attachment: it renders
  * in the review screen, in the portal, and in a live ad exactly as before.
  */
-final class Media_Library {
+final class Media_Library implements Service {
 
 	/**
 	 * Registers the hooks.

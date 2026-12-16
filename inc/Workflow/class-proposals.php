@@ -557,6 +557,7 @@ final class Proposals implements Service {
 			'goal_type'        => is_string( $raw['goal_type'] ?? null ) ? sanitize_key( $raw['goal_type'] ) : '',
 			'goal_amount'      => $int( 'goal_amount' ),
 			'campaign_id'      => 0,
+			'converted_at_ts'  => 0,
 		);
 	}
 

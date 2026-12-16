@@ -45,11 +45,13 @@ final class Live_Package_Change {
 	 * @param Campaign_Repository $campaigns Campaign persistence.
 	 * @param Package_Repository  $packages  The catalogue.
 	 * @param Campaign_Editor     $editor    Owns what buying a package writes.
+	 * @param Proposal_Terms|null $accepted  Terms fixed by an accepted proposal.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Package_Repository $packages,
-		private readonly Campaign_Editor $editor
+		private readonly Campaign_Editor $editor,
+		private readonly ?Proposal_Terms $accepted = null
 	) {
 	}
 
@@ -136,7 +138,15 @@ final class Live_Package_Change {
 	 * @return Validation_Result
 	 */
 	public function validate( array $current, int $campaign_id, array $edits ): Validation_Result {
-		return Live_Edit_Rules::validate( $this->implied( $campaign_id, $edits ), $this->judged( $current, $campaign_id, $edits ), time() );
+		$implied = $this->implied( $campaign_id, $edits );
+		$result  = Live_Edit_Rules::validate( $implied, $this->judged( $current, $campaign_id, $edits ), time() );
+		$locked  = null === $this->accepted ? '' : $this->accepted->touched( $campaign_id, $implied );
+
+		if ( '' !== $locked ) {
+			$result->add( 'live_edit_terms_locked', $locked );
+		}
+
+		return $result;
 	}
 
 	/**

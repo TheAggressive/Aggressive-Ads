@@ -57,6 +57,11 @@ final class Migration_Map {
 			50 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )->install_table();
 			},
+			// Proposal lines gain conversion's columns (#282). dbDelta adds the
+			// columns a site installed at 50 before they existed.
+			51 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )->install_table();
+			},
 		);
 	}
 }

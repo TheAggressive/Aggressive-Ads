@@ -834,6 +834,7 @@ final class Campaign_Actions implements Service {
 			'aggr_organization_inactive'   => __( 'This organization cannot create campaigns. Please get in touch.', 'aggressive-ads' ),
 			'aggr_campaign_invalid'        => __( 'The campaign changed and is no longer ready to submit. Resolve every review item and try again.', 'aggressive-ads' ),
 			'aggr_illegal_transition'      => __( 'This campaign has already been submitted or cannot be submitted right now.', 'aggressive-ads' ),
+			'aggr_campaign_terms_locked'   => __( 'These terms were agreed in a proposal and cannot be changed. Ask the publisher for a new proposal.', 'aggressive-ads' ),
 			'aggr_campaign_not_copied'     => __( 'The campaign could not be copied. Please try again.', 'aggressive-ads' ),
 			'aggr_rate_limited'            => __( 'There have been too many attempts. Wait a moment and try again.', 'aggressive-ads' ),
 			'aggr_forbidden'               => __( 'You do not have permission to submit that campaign.', 'aggressive-ads' ),

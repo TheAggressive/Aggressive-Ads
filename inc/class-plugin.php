@@ -445,6 +445,9 @@ final class Plugin {
 			\Aggressive\Ads\Workflow\Proposals::class,
 			\Aggressive\Ads\REST\Proposals_Controller::class,
 			\Aggressive\Ads\Portal\Proposal_Actions::class,
+			// Before the mailer, so the staff email about an acceptance goes
+			// out after its drafts exist.
+			\Aggressive\Ads\Workflow\Proposal_Conversion::class,
 			\Aggressive\Ads\Notification\Proposal_Mailer::class,
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			Menu::class,
