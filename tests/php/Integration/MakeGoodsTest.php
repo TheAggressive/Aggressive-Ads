@@ -218,6 +218,9 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 	public function test_a_make_good_owes_the_shortfall_from_tomorrow_and_waits_for_review(): void {
 		$shortfall = $this->shortfall( 1000, 400 );
 
+		// The list price has moved since the original was sold.
+		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, self::PRICE + 5000 );
+
 		wp_set_current_user( $this->reviewer );
 		$made = $this->make_goods()->create( $shortfall['id'], 'Agreed on the phone.' );
 
@@ -229,6 +232,8 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 		$this->assertStringEndsWith( '(make-good)', $campaigns->title( $made ) );
 		$this->assertSame( $this->org_id, $campaigns->org_id( $made ) );
 		$this->assertCount( 1, Plugin::instance()->container()->get( Creative_Repository::class )->for_campaign( $made ), 'The ads come with it.' );
+		$this->assertSame( $campaigns->budget_cents( $shortfall['campaign_id'] ), $campaigns->budget_cents( $made ), 'Owed on the original sale, so it carries its figure.' );
+		$this->assertSame( self::PRICE, $campaigns->budget_cents( $made ) );
 
 		$line_item = Plugin::instance()->container()->get( Line_Item_Repository::class )->default_for_campaign( $made );
 		$this->assertSame( 'impressions', $line_item['goal_type'] ?? '' );

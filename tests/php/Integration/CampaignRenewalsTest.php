@@ -492,8 +492,13 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( 409, $result->get_error_data()['status'] );
 		$this->assertSame( 0, $this->count_renewal_drafts() );
 
-		// The price now shown is accepted.
-		$this->assertIsInt( $this->renewals->accept( $source, 50000 ) );
+		// The price now shown is accepted, and it is the renewal's price: the
+		// one billing invoices at approval, not the source's older one.
+		$renewal = $this->renewals->accept( $source, 50000 );
+		$this->assertIsInt( $renewal );
+		$this->assertSame( 50000, $this->campaigns->budget_cents( $renewal ) );
+		$this->assertSame( 'USD', $this->campaigns->currency( $renewal ) );
+		$this->assertNotSame( Post_Statuses::SUBMITTED, $this->campaigns->status( $renewal ), 'Repricing to the accepted price is not a change a reviewer must see.' );
 	}
 
 	public function test_a_withdrawn_package_cannot_be_renewed(): void {

@@ -253,6 +253,29 @@ final class CampaignCopyTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A copy is a new sale at the package's price today, never the source's.
+	 *
+	 * @return void
+	 */
+	public function test_a_copy_is_priced_at_the_packages_current_price(): void {
+		wp_set_current_user( $this->advertiser );
+
+		$source_id = $this->completed_campaign();
+
+		// Sold for less than list (an agreed discount), and the list price has
+		// moved since.
+		update_post_meta( $source_id, Campaign_Repository::META_BUDGET_CENTS, 30000 );
+		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, 52000 );
+
+		$result = $this->copier->copy( $source_id );
+
+		$this->assertIsInt( $result );
+		$this->assertSame( 52000, $this->campaigns->budget_cents( $result ) );
+		$this->assertSame( 'USD', $this->campaigns->currency( $result ) );
+		$this->assertSame( 30000, $this->campaigns->budget_cents( $source_id ), 'The source keeps what it was sold for.' );
+	}
+
+	/**
 	 * Duplicating a draft uses the copy suffix and does not require editability of a terminal row.
 	 *
 	 * @return void

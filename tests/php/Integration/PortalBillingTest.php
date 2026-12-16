@@ -167,6 +167,33 @@ final class PortalBillingTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'number', 'campaign', 'amount', 'paid', 'due', 'state', 'overdue', 'pay_url' ), array_keys( $open ), 'Nothing Stripe-internal reaches the page.' );
 	}
 
+	public function test_the_page_costs_the_same_queries_however_many_invoices_it_lists(): void {
+		global $wpdb;
+
+		$this->invoice( $this->org_id, Invoice_Repository::OPEN, 0, 'INV-1' );
+		$this->invoice( $this->org_id, Invoice_Repository::OPEN, 0, 'INV-2' );
+
+		wp_set_current_user( $this->member );
+		$data  = Plugin::instance()->container()->get( Billing_View_Data::class );
+		$count = static function () use ( $wpdb, $data ): int {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$data->page();
+
+			return $wpdb->num_queries - $before;
+		};
+
+		$count();
+		$two = $count();
+
+		foreach ( array( 'INV-3', 'INV-4', 'INV-5', 'INV-6' ) as $number ) {
+			$this->invoice( $this->org_id, Invoice_Repository::OPEN, 0, $number );
+		}
+
+		$this->assertCount( 6, $data->page()['rows'] ?? array() );
+		$this->assertSame( $two, $count(), 'Each row must not look up its campaign on its own.' );
+	}
+
 	public function test_an_overdue_invoice_says_so_and_a_page_off_stripe_is_not_linked(): void {
 		$this->invoice( $this->org_id, Invoice_Repository::OPEN, time() - DAY_IN_SECONDS, 'LATE-1', 'https://evil.example/pay' );
 

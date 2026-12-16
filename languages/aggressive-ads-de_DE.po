@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-15T23:27:44+00:00\n"
+"POT-Creation-Date: 2026-12-16T00:18:25+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6200,7 +6200,7 @@ msgid "You do not have permission to end that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu beenden."
 
 #: inc/Portal/class-campaign-actions.php:525
-#: inc/Workflow/class-campaign-copier.php:84
+#: inc/Workflow/class-campaign-copier.php:87
 #: inc/Workflow/class-campaign-editor.php:95
 #: inc/Workflow/class-storefront-request.php:37
 msgid "You do not have permission to create a campaign."
@@ -6215,7 +6215,7 @@ msgid "You do not have permission to edit that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu bearbeiten."
 
 #: inc/Portal/class-campaign-actions.php:558
-#: inc/Workflow/class-campaign-copier.php:88
+#: inc/Workflow/class-campaign-copier.php:91
 msgid "You do not have permission to copy that campaign."
 msgstr "Sie haben keine Berechtigung, diese Kampagne zu kopieren."
 
@@ -6359,7 +6359,7 @@ msgstr ""
 "werden."
 
 #: inc/Portal/class-campaign-actions.php:837
-#: inc/Workflow/class-campaign-copier.php:369
+#: inc/Workflow/class-campaign-copier.php:385
 msgid "The campaign could not be copied. Please try again."
 msgstr ""
 "Die Kampagne konnte nicht kopiert werden. Bitte versuchen Sie es erneut."
@@ -8698,16 +8698,16 @@ msgstr "Enddatum"
 msgid "Open-ended"
 msgstr "Offen"
 
-#: inc/Workflow/class-campaign-copier.php:94
+#: inc/Workflow/class-campaign-copier.php:97
 #, fuzzy
 msgid "A make-good campaign cannot be copied or renewed."
 msgstr "Diese Kampagne kann derzeit nicht geändert werden."
 
-#: inc/Workflow/class-campaign-copier.php:294
+#: inc/Workflow/class-campaign-copier.php:310
 msgid "(make-good)"
 msgstr ""
 
-#: inc/Workflow/class-campaign-copier.php:299
+#: inc/Workflow/class-campaign-copier.php:315
 #: inc/Workflow/class-campaign-editor.php:163
 msgid "Untitled campaign"
 msgstr "Unbenannte Kampagne"

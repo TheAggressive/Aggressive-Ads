@@ -336,6 +336,33 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$this->assertFalse( $listed() );
 	}
 
+	public function test_a_page_costs_the_same_queries_however_many_invoices_it_lists(): void {
+		global $wpdb;
+
+		$data = Plugin::instance()->container()->get( Billing_Data::class );
+
+		$this->invoiced( 'First' );
+		$this->invoiced( 'Second' );
+
+		$count = static function () use ( $wpdb, $data ): int {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$data->view();
+
+			return $wpdb->num_queries - $before;
+		};
+
+		$count();
+		$two = $count();
+
+		foreach ( array( 'Third', 'Fourth', 'Fifth', 'Sixth' ) as $title ) {
+			$this->invoiced( $title );
+		}
+
+		$this->assertSame( 6, $data->view()['total'] );
+		$this->assertSame( $two, $count(), 'Each row must not look up its organization and campaign on its own.' );
+	}
+
 	public function test_the_first_page_arrives_with_the_screen(): void {
 		$this->invoiced( 'Spring sale' );
 

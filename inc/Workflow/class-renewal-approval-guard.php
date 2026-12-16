@@ -88,7 +88,11 @@ final class Renewal_Approval_Guard {
 
 		$package_days = $this->packages->has_custom_duration( $package_id ) ? 0 : $this->packages->duration_days( $package_id );
 
-		return Renewal_Match::same_flight( $this->flight( $source_id ), $this->flight( $campaign_id ), $package_days, wp_timezone()->getName() )
+		// The renewal is sold at the price accepted, not the source's: the
+		// budget it may carry is that price.
+		$source = array( 'budget' => $renewal['price_minor'] ) + $this->flight( $source_id );
+
+		return Renewal_Match::same_flight( $source, $this->flight( $campaign_id ), $package_days, wp_timezone()->getName() )
 			&& Renewal_Match::unchanged( $this->facts( $source_id ), $this->facts( $campaign_id ) );
 	}
 

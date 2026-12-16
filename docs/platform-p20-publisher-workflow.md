@@ -170,7 +170,8 @@ lasting the package's duration.
   whose length the advertiser chooses, the source's own length.
 - **Price.** The price the page showed is posted with the click and compared
   with the package's current price; a difference is refused (409) and the page
-  shows the new price. The accepted price is recorded on the row.
+  shows the new price. The accepted price is recorded on the row and is the
+  renewal campaign's price snapshot, which billing invoices at approval.
 - **One renewal, even under two clicks.** Acceptance is claimed with a
   conditional update, then the campaign is made and recorded. A claim whose
   request died is free again after 10 minutes. If any step fails, the copy is
@@ -198,8 +199,8 @@ lasting the package's duration.
   default link and click tracker; the same ads, compared by placement, size,
   kind, stored file checksum, link and alt text; the same flight, meaning it
   starts no earlier than the day after the source ends, lasts the package's
-  length (or the source's, for a custom-length package) and has the source's
-  budget; and no reviewer has ever
+  length (or the source's, for a custom-length package) and has the accepted
+  price as its budget; and no reviewer has ever
   sent this campaign back (redacted feedback still counts). A source ad
   with no stored checksum cannot vouch for its copy. Anything else goes to
   review.

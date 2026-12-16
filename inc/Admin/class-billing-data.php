@@ -85,6 +85,10 @@ final class Billing_Data {
 		$taken = $this->movements->settled_for( array_column( $found['rows'], 'id' ) );
 		$rows  = array();
 
+		// Every organization and campaign on the page in one load, so each row
+		// reads its name from cache rather than querying.
+		$this->campaigns->prime( array_merge( array_column( $found['rows'], 'org_id' ), array_column( $found['rows'], 'campaign_id' ) ) );
+
 		foreach ( $found['rows'] as $invoice ) {
 			$settled = $taken[ $invoice['id'] ] ?? array(
 				'credited' => 0,
