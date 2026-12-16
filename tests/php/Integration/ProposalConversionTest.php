@@ -12,11 +12,16 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Transition_Table;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Invoice_Repository;
+use Aggressive\Ads\Repository\Ledger_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
+use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -423,6 +428,43 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		$this->assertIsInt( $copy );
 		$this->assertSame( self::LIST_PRICE, $this->campaigns->budget_cents( $copy ), 'A discount does not travel with a copy.' );
 		$this->assertNull( $this->terms()->of( $copy ) );
+	}
+
+	public function test_billing_records_the_agreed_price_at_approval_and_no_proposal_action_writes_money(): void {
+		$settings = Settings_Schema::merge( get_option( Settings::OPTION, null ) );
+
+		$settings['modules'][ Settings_Schema::MODULE_BILLING ] = true;
+		update_option( Settings::OPTION, $settings );
+
+		$money = function (): array {
+			global $wpdb;
+
+			$container = Plugin::instance()->container();
+			$count     = static fn ( string $table ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test assertion.
+
+			return array(
+				'orders'   => $count( $container->get( Order_Repository::class )->table_name() ),
+				'invoices' => $count( $container->get( Invoice_Repository::class )->table_name() ),
+				'ledger'   => $count( $container->get( Ledger_Repository::class )->transactions_table() ),
+			);
+		};
+
+		$before = $money();
+
+		// Drafted, discount-approved, sent, accepted and converted.
+		$campaign = $this->converted();
+		$this->assertSame( $before, $money(), 'A proposal action wrote an order, invoice or ledger row.' );
+
+		$this->assertTrue( $this->campaigns->update_status( $campaign, Post_Statuses::REVIEW ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( $this->machine()->apply( $campaign, Post_Statuses::APPROVED ) );
+
+		$order = Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $campaign );
+		$this->assertIsArray( $order, 'Approval recorded no sale.' );
+		$this->assertSame( self::AGREED, $order['amount_minor'], 'Billed at the agreed price, not the list price.' );
+		$this->assertSame( 'USD', $order['currency'] );
+
+		delete_option( Settings::OPTION );
 	}
 
 	public function test_staff_can_retry_an_accepted_offer_that_did_not_convert(): void {

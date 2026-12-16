@@ -312,12 +312,17 @@ Nothing calls `get_option( 'aggr_settings' )` outside `inc/Core/class-settings.p
 `Schema::BASELINE` (44) is the oldest stored schema this code adopts. The
 upgrade history before it was retired: `Installer::install()` builds the whole
 schema at once, so a fresh install needs no migration, and `Migration_Map`
-holds only the changes since. `Schema::DB_VERSION` is 46:
+holds only the changes since. `Schema::DB_VERSION` is 51:
 
 | Step | Change |
 |---|---|
 | 45 | `aggr_invoices` gains key `org (org_id, id)`, by re-running its `dbDelta` |
 | 46 | Deletes `aggr_report_buckets_backfill_next` and `_until`, the retired report-bucket backfill's cursor |
+| 47 | Installs `aggr_campaign_messages` (P20) |
+| 48 | Installs `aggr_renewals` (P20) |
+| 49 | Installs `aggr_delivery_shortfalls` (P20) |
+| 50 | Installs `aggr_proposals`, `aggr_proposal_versions` and `aggr_proposal_lines` (#282) |
+| 51 | Re-runs the proposal install so a site installed at 50 gains `converted_at_ts` and `conversion_error` on its lines (#282) |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin

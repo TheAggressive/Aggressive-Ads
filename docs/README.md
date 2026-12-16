@@ -27,9 +27,12 @@ Then, as needed:
 | [threat-model.md](threat-model.md) | Attack surfaces, mitigations, and the test proving each |
 | [authorization-failure-review.md](authorization-failure-review.md) | Phase 11 authorization and failure-state audit, findings and executable evidence |
 | [load-and-soak-testing.md](load-and-soak-testing.md) | Phase 11 HTTP capacity criteria, environment contract and durability evidence |
+| [delivery-performance.md](delivery-performance.md) | The 1,000-campaign serving target, query budgets and the operations that keep fills fast |
 | [testing-strategy.md](testing-strategy.md) | Five suites, two PHPUnit configs, and why |
 | [build-and-release.md](build-and-release.md) | CI lanes, packaging policy, semantic-release |
+| [pull-request-automation.md](pull-request-automation.md) | Which pull requests handle themselves and which say they need a person |
 | [release-readiness.md](release-readiness.md) | Stabilization findings, candidate evidence and outstanding deployment qualification |
+| [accessibility-release-checklist.md](accessibility-release-checklist.md) | The per-release manual screen-reader record that automated axe runs do not replace |
 | [accessibility.md](accessibility.md) | WCAG target, dialog contract, creative alt text |
 | [i18n.md](i18n.md) | Text domain, POT drift gate, the plugin-vs-theme `.mo` naming trap |
 | [known-issues.md](known-issues.md) | Live list of things that are true and annoying |
@@ -38,6 +41,7 @@ Then, as needed:
 | [admin-ui.md](admin-ui.md) | Staff screens: inventory, the design contract every screen follows, and the modernization slices |
 | [runbook.md](runbook.md) | Deploying to production, verifying each step, and rolling back |
 | [roadmap.md](roadmap.md) | Phases 1–11 (what already shipped vs remaining product) |
+| [work-tracking.md](work-tracking.md) | Issue hierarchy, dependencies and execution order |
 | [platform-implementation-progress.md](platform-implementation-progress.md) | The platform sequence beyond the roadmap, and what exists today |
 | [platform-phase-definition-template.md](platform-phase-definition-template.md) | Required structure for implementation-ready phase definitions and exit evidence |
 | [platform-p0-baseline.md](platform-p0-baseline.md) | Platform regression matrix, executed quality baseline and P0 exit evidence |
@@ -56,7 +60,15 @@ Then, as needed:
 | [platform-p13-event-analytics-schema.md](platform-p13-event-analytics-schema.md) | Event storage versioning, request and fill recording, bounded projections |
 | [platform-p14-reporting.md](platform-p14-reporting.md) | Report periods, ranged queries, fill reasons and freshness awareness |
 | [platform-p15-inventory-management.md](platform-p15-inventory-management.md) | Inventory grain, page and refresh tracking, placement groups and categories |
+| [platform-p16-forecasting-reservations.md](platform-p16-forecasting-reservations.md) | Forecasts, oversold placements and staff-managed reservations |
 | [platform-p17-creative-experience.md](platform-p17-creative-experience.md) | Variant management, review history, per-creative measurement and preview |
+| [platform-p18-rich-creative-types.md](platform-p18-rich-creative-types.md) | Creative formats beyond images: HTML5, video, publication evidence and preview isolation |
+| [platform-p19-billing-domain.md](platform-p19-billing-domain.md) | Billing terms, orders, the append-only ledger, Stripe invoices, payments, credits and refunds |
+| [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md) | Campaign messages, account owners, bulk actions, renewals, under-delivery and make-goods |
+| [platform-proposals.md](platform-proposals.md) | Proposals, quotes and insertion orders (#282): versions, discount approval, locked conversion |
+| [advertiser-inventory-storefront.md](advertiser-inventory-storefront.md) | The portal's Inventory screen: availability, campaign requests and *Ask for a quote* |
+| [scheduled-advertiser-reports.md](scheduled-advertiser-reports.md) | Weekly and monthly report emails members opt into |
+| [campaign-report-summaries.md](campaign-report-summaries.md) | Campaign goals in the dashboard and report emails |
 | [platform-serving-contract.md](platform-serving-contract.md) | Shared decisioning, privacy, performance and exit contract for P3–P9 |
 | [platform-measurement-contract.md](platform-measurement-contract.md) | Shared event, attribution, analytics and reporting contract for P10–P14 |
 | [platform-inventory-commerce-contract.md](platform-inventory-commerce-contract.md) | Shared inventory, forecasting, creative-format, billing and workflow contract for P15–P20 |

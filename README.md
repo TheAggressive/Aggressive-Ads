@@ -23,10 +23,12 @@ theme dependency. Display name and logo are settings; the code prefix is
 block. Sign-in, signup, password setup and recovery are portal-owned;
 `wp-login.php` is untouched and is how staff reach wp-admin. Advertisers never
 enter wp-admin (`Admin_Guard`). Screens: dashboard, campaigns, five-step wizard,
+inventory (availability, requests and *Ask for a quote*), proposals, billing,
 organization, account, help.
 
-**Staff admin** under one Advertising menu: Review, Organizations, Placements,
-Packages, Settings. Distinct capabilities; `aggr_access_staff` is derived, never
+**Staff admin** under one Advertising menu: Review, Under-delivery, Proposals,
+Placements, Outlook, Packages, Organizations, Billing, Reports, Conversions,
+Settings. Distinct capabilities; `aggr_access_staff` is derived, never
 granted on a role. Placements is the slot catalogue (common IAB sizes or
 custom W×H). Packages are staff-written; campaigns keep snapshots.
 
@@ -55,7 +57,8 @@ impressions chart, campaign list/detail columns, CSV exports and REST metrics.
 Portal ranges follow the site's local calendar days using fifteen-minute UTC
 buckets; the UTC option and lifetime figures retain the daily rollups. Reports
 disclose incomplete historical coverage. House and other orgs are excluded in
-SQL. Spend stays absent until billing has a source.
+SQL. Reports count delivery, not money: what an organization was billed, paid
+and credited is on the Billing pages.
 
 **White-label** is Brand settings: product name, logo, tagline, contrast-gated
 `--aggr-*` tokens. A host theme may override tokens; the portal is fully
@@ -63,16 +66,21 @@ functional without that.
 
 ## Status
 
-Built: campaign domain (eleven statuses, 22 legal edges), org-scoped ownership,
+Built: campaign domain (eleven statuses, 25 legal edges), org-scoped ownership,
 private creative storage, portal and staff UI, notifications, campaign clock
 (approved → scheduled → live → complete), assignment-based native fill, the
 decision engine with targeting, frequency, pacing and priority stages plus
 staff-only traces, the request-to-conversion measurement model, CSV reporting
 export, i18n tooling and four locale catalogs, site-scoped tenancy, GitHub
-updater with SHA-256 verification, Playwright + axe.
+updater with SHA-256 verification, Playwright + axe. Billing (P19): prepay
+and invoice terms, an append-only ledger, Stripe invoices, payments, credits
+and refunds, and campaigns held until paid. The publisher workflow (P20):
+campaign messages, account owners, bulk actions, one-click renewals and
+under-delivery with make-goods and credits. Proposals, quotes and insertion
+orders (#282).
 
-Not built, even where `docs/` describes the design: spend/billing. If a doc
-describes something you cannot find, it has not been built.
+If a doc describes something you cannot find, it has not been built; the
+[roadmap](docs/roadmap.md) says what is planned.
 
 ## Requirements
 
