@@ -33,8 +33,8 @@ final class Proposal_Schema {
 	 */
 	public static function columns(): array {
 		return array(
-			self::PROPOSALS_TABLE => array( 'id', 'org_id', 'owner_id', 'state', 'current_version', 'amends_id', 'created_at_ts', 'updated_at_ts' ),
-			self::VERSIONS_TABLE  => array( 'id', 'proposal_id', 'version', 'currency', 'total_minor', 'terms_hash', 'lines_json', 'note', 'discount_approved_by', 'discount_approved_at', 'discount_reason', 'discount_hash', 'expires_at_ts', 'sent_by', 'sent_at_ts', 'decided_by', 'decided_at_ts', 'decision' ),
+			self::PROPOSALS_TABLE => array( 'id', 'org_id', 'owner_id', 'state', 'current_version', 'sent_version', 'requested_by', 'request_note', 'created_at_ts', 'updated_at_ts' ),
+			self::VERSIONS_TABLE  => array( 'id', 'proposal_id', 'version', 'currency', 'total_minor', 'terms_hash', 'lines_json', 'note', 'discount_approved_by', 'discount_approved_at', 'discount_reason', 'discount_hash', 'expires_at_ts', 'sent_by', 'sent_at_ts', 'decided_by', 'decided_at_ts', 'decision', 'decision_note' ),
 			self::LINES_TABLE     => array( 'id', 'version_id', 'line_no', 'package_id', 'list_price_minor', 'price_minor', 'start_ts', 'end_ts', 'goal_type', 'goal_amount', 'campaign_id' ),
 		);
 	}
@@ -47,7 +47,7 @@ final class Proposal_Schema {
 	public static function index_names(): array {
 		return array(
 			self::PROPOSALS_TABLE => array( 'PRIMARY', 'org_state', 'state_updated' ),
-			self::VERSIONS_TABLE  => array( 'PRIMARY', 'proposal_version', 'sent_expires' ),
+			self::VERSIONS_TABLE  => array( 'PRIMARY', 'proposal_version' ),
 			self::LINES_TABLE     => array( 'PRIMARY', 'version_line', 'campaign' ),
 		);
 	}
@@ -71,7 +71,9 @@ final class Proposal_Schema {
 	owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
 	state varchar(20) NOT NULL,
 	current_version int(10) unsigned NOT NULL DEFAULT 1,
-	amends_id bigint(20) unsigned NOT NULL DEFAULT 0,
+	sent_version int(10) unsigned NOT NULL DEFAULT 0,
+	requested_by bigint(20) unsigned NOT NULL DEFAULT 0,
+	request_note varchar(2000) NOT NULL DEFAULT '',
 	created_at_ts bigint(20) unsigned NOT NULL,
 	updated_at_ts bigint(20) unsigned NOT NULL,
 	PRIMARY KEY  (id),
@@ -97,9 +99,9 @@ final class Proposal_Schema {
 	decided_by bigint(20) unsigned NOT NULL DEFAULT 0,
 	decided_at_ts bigint(20) unsigned NOT NULL DEFAULT 0,
 	decision varchar(20) NOT NULL DEFAULT '',
+	decision_note varchar(2000) NOT NULL DEFAULT '',
 	PRIMARY KEY  (id),
-	UNIQUE KEY proposal_version (proposal_id,version),
-	KEY sent_expires (sent_at_ts,expires_at_ts)
+	UNIQUE KEY proposal_version (proposal_id,version)
 ) {$charset_collate};",
 			self::LINES_TABLE     => "CREATE TABLE {$lines} (
 	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

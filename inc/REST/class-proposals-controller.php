@@ -39,13 +39,9 @@ final class Proposals_Controller implements Service {
 	/**
 	 * Wires the routes to the workflow.
 	 *
-	 * @param Proposals           $proposals Workflow.
-	 * @param Proposal_Repository $rows      Proposal rows, for the list.
+	 * @param Proposals $proposals Workflow.
 	 */
-	public function __construct(
-		private readonly Proposals $proposals,
-		private readonly Proposal_Repository $rows
-	) {
+	public function __construct( private readonly Proposals $proposals ) {
 	}
 
 	/** Registers the routes when the REST server starts. */
@@ -236,10 +232,14 @@ final class Proposals_Controller implements Service {
 	 * One page of proposals.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function list( WP_REST_Request $request ): WP_REST_Response {
-		$page = $this->rows->page( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ), self::PER_PAGE );
+	public function list( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$page = $this->proposals->page( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ), self::PER_PAGE );
+
+		if ( is_wp_error( $page ) ) {
+			return $page;
+		}
 
 		return new WP_REST_Response(
 			array(

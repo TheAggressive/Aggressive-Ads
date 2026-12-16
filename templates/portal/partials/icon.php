@@ -59,6 +59,14 @@ $aggr_icon = isset( $aggr_icon ) && is_string( $aggr_icon ) ? $aggr_icon : '';
 			<?php
 			break;
 
+		case 'proposals':
+			?>
+			<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+			<path d="M14 3v5h5" />
+			<path d="M9 13l2 2 4-4" />
+			<?php
+			break;
+
 		case 'account':
 			?>
 			<circle cx="12" cy="8" r="3.5" />
