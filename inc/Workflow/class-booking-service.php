@@ -101,8 +101,8 @@ final class Booking_Service {
 	 * let me" into "somebody decided", and it is the only part of the audit row
 	 * a person has to supply.
 	 *
-	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int} $claim  What to book.
-	 * @param string                                                                                                       $reason Why an oversell is acceptable, when it is one.
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, exclusive?: bool} $claim  What to book. `exclusive` refuses a second live claim for the same campaign and window.
+	 * @param string                                                                                                                         $reason Why an oversell is acceptable, when it is one.
 	 * @return array{id: int, verdict: string, shortfall: int}|WP_Error
 	 */
 	public function book( array $claim, string $reason = '' ) {
@@ -158,8 +158,17 @@ final class Booking_Service {
 
 				'capacity'         => Availability::ceiling( (int) $available['committed'], (int) $claim['quantity'] ),
 				'forecast_version' => $available['forecast_version'],
+				'exclusive'        => ! empty( $claim['exclusive'] ),
 			)
 		);
+
+		if ( 'duplicate' === $result['refused'] ) {
+			return new WP_Error(
+				'aggr_booking_exists',
+				__( 'This placement is already held for these dates. Release that booking to change it.', 'aggressive-ads' ),
+				array( 'status' => 409 )
+			);
+		}
 
 		if ( 0 === $result['id'] ) {
 			return new WP_Error(

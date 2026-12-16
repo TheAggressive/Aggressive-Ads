@@ -22,6 +22,7 @@ import { Readiness } from './readiness';
 import { PaymentHold } from './payment';
 import { Messages } from './messages';
 import { OwnerPanel } from './owner';
+import { InventoryPanel } from './inventory';
 import { scheduleProgress } from './schedule';
 import { t } from '../shared/save';
 import { Named } from '../shared/initials';
@@ -92,8 +93,10 @@ export function CampaignView( {
 	onDeliveryPolicy,
 	onRelease,
 	preview,
+	canBook,
 }: {
 	campaign: Campaign;
+	canBook: boolean;
 	busy: boolean;
 	preview: Bootstrap[ 'preview' ];
 	onBack: () => void;
@@ -534,6 +537,14 @@ export function CampaignView( {
 							busy={ busy }
 							onSave={ onOwner }
 						/>
+						{ canBook ? (
+							<InventoryPanel
+								// Reloaded when the status changes: approval
+								// confirms holds, and a rejection releases them.
+								key={ `${ campaign.id }-${ campaign.status }` }
+								campaignId={ campaign.id }
+							/>
+						) : null }
 						<ClickTracker value={ campaign.click_tracker } />
 						<AdvertiserNotes value={ campaign.advertiser_notes } />
 

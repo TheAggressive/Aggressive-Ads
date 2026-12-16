@@ -176,7 +176,7 @@ final class Reservation_Repository {
 	 * an oversell warning — the override is recorded by naming the forecast
 	 * version this claim was checked against.
 	 *
-	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, capacity: int, forecast_version: int} $claim What to book.
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, capacity: int, forecast_version: int, exclusive?: bool} $claim What to book.
 	 * @return array{id: int, refused: string} Row id, or 0 with a reason.
 	 */
 	public function claim( array $claim ): array {
@@ -201,6 +201,20 @@ final class Reservation_Repository {
 		}
 
 		try {
+			/*
+			 * An exclusive claim is the campaign's only live one for this
+			 * placement and window, checked under the same lock as capacity: a
+			 * check made before it would let two clicks on Hold both pass and
+			 * both insert. Opt-in, because the ledger itself allows a campaign
+			 * several claims; it is staff booking that promises one.
+			 */
+			if ( ! empty( $claim['exclusive'] ) && $claim['campaign'] > 0 && $this->campaign_holds( $claim ) ) {
+				return array(
+					'id'      => 0,
+					'refused' => 'duplicate',
+				);
+			}
+
 			$taken = $this->committed( $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] );
 
 			if ( $taken + $claim['quantity'] > $claim['capacity'] ) {
@@ -238,6 +252,24 @@ final class Reservation_Repository {
 		} finally {
 			$this->release( $lock );
 		}
+	}
+
+	/**
+	 * Whether the claim's campaign already holds this placement and window.
+	 *
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int} $claim The claim.
+	 * @return bool
+	 */
+	private function campaign_holds( array $claim ): bool {
+		global $wpdb;
+
+		$consuming = Reservation_Rules::consuming();
+		$marks     = implode( ', ', array_fill( 0, count( $consuming ), '%s' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The status placeholders are generated from `Reservation_Rules::consuming()`; read inside the claim lock, so never cached.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE campaign_id = %d AND placement_id = %d AND opportunity = %s AND window_start = %s AND window_end = %s AND status IN ({$marks}) LIMIT 1", array_merge( array( $this->table_name(), $claim['campaign'], $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] ), $consuming ) ) );
+
+		return null !== $found;
 	}
 
 	/**
@@ -335,15 +367,60 @@ final class Reservation_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Prefix-derived table; every value is a placeholder.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE org_id = %d ORDER BY window_end DESC, id DESC LIMIT %d", $org_id, min( self::MAX_ROWS, $limit ) ), ARRAY_A );
 
-		$out = array();
+		return self::shape_all( $rows );
+	}
 
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			if ( is_array( $row ) ) {
-				$out[] = self::shape( $row );
-			}
+	/**
+	 * Every reservation a campaign holds or held, newest window first.
+	 *
+	 * Read through the `campaign` key. Released and expired rows are included,
+	 * because the campaign's booking panel shows what happened, not only what
+	 * is still claimed.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return list<array<string, mixed>>
+	 */
+	public function for_campaign( int $campaign_id ): array {
+		global $wpdb;
+
+		if ( $campaign_id <= 0 ) {
+			return array();
 		}
 
-		return $out;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; every value is a placeholder.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE campaign_id = %d ORDER BY window_end DESC, id DESC LIMIT %d', $this->table_name(), $campaign_id, self::MAX_ROWS ), ARRAY_A );
+
+		return self::shape_all( $rows );
+	}
+
+	/**
+	 * Reservations on a placement whose window overlaps the one given.
+	 *
+	 * The Outlook's booked figure counts only claims on its exact window, the
+	 * way availability is checked; this answers the question a person asks of
+	 * it instead: who has this placement during these days. Only statuses that
+	 * still consume capacity are listed.
+	 *
+	 * @param int    $placement   Placement post id.
+	 * @param string $opportunity `Domain\Opportunity` kind.
+	 * @param string $from_utc    First day, `Y-m-d`.
+	 * @param string $to_utc      Last day, `Y-m-d`.
+	 * @return list<array<string, mixed>>
+	 */
+	public function overlapping( int $placement, string $opportunity, string $from_utc, string $to_utc ): array {
+		global $wpdb;
+
+		if ( $placement <= 0 || ! Opportunity::is_valid( $opportunity ) || ! Utc_Day::is_window( $from_utc, $to_utc ) ) {
+			return array();
+		}
+
+		$consuming    = Reservation_Rules::consuming();
+		$placeholders = implode( ',', array_fill( 0, count( $consuming ), '%s' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Status placeholders are generated from the closed `Reservation_Rules::consuming()` vocabulary; every value is bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE placement_id = %d AND opportunity = %s AND window_start <= %s AND window_end >= %s AND status IN ({$placeholders}) ORDER BY window_start, id LIMIT %d", array_merge( array( $this->table_name(), $placement, $opportunity, $to_utc, $from_utc ), $consuming, array( self::MAX_ROWS ) ) ), ARRAY_A );
+
+		return self::shape_all( $rows );
 	}
 
 	/**
@@ -414,6 +491,24 @@ final class Reservation_Repository {
 		$wpdb->get_var(
 			$wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Releases the exact prepared advisory lock.
 		);
+	}
+
+	/**
+	 * Rows as typed values.
+	 *
+	 * @param mixed $rows What `get_results()` returned.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function shape_all( mixed $rows ): array {
+		$out = array();
+
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( is_array( $row ) ) {
+				$out[] = self::shape( $row );
+			}
+		}
+
+		return $out;
 	}
 
 	/**

@@ -38,23 +38,16 @@ rests on:
 Two of the three entries this rule was written from were already correct. The
 one that was not is the one that stated a verdict instead of a condition.
 
-## Staff cannot create a reservation yet
+## Forecast accuracy is computed but not shown
 
-`Workflow\Booking_Service::book()` (P16 slice 6) is built and tested: the
-oversell check, the audited override, the ledger's locked claim. Nothing in
-production calls it. The Outlook screen (slice 7) shows forecast and committed
-totals but has no booking action, and there is no REST route or job that books.
-So every reservation today comes from tests, and the storefront's line
-"reservations are arranged by staff" describes a path staff do not have.
+`Forecast_Recorder::accuracy()` and `history_for()` (P16 slice 4) are built and
+tested: how far each matured forecast was from what the window supplied.
+Nothing renders them. Staff booking ([P16 slice 8](platform-p16-forecasting-reservations.md#slice-8--staff-booking-built))
+closed the other half of what this entry used to track.
 
-`Forecast_Recorder::accuracy()` and `history_for()` are in the same state: the
-forecast-accuracy read exists for a report nobody renders.
-
-Picking it up needs a product decision before code: where staff book (an action
-on the Outlook row, or from a campaign under review), and whether a booking is
-tied to a campaign. Revisit when a publisher asks to hold inventory for a deal,
-or when proposals (#282) need a line's window held on acceptance, which was
-offered as an option and not chosen.
+Picking it up needs a decision on where accuracy is read (a column on the
+Outlook, or a report). Revisit when staff ask how far to trust a forecast before
+overselling it.
 
 ## Completed entries
 

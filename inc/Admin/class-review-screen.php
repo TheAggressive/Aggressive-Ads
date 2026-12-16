@@ -234,6 +234,9 @@ final class Review_Screen implements Service {
 			// Creating an advertiser is organization administration, which a
 			// reviewer does not hold. The route checks it again regardless.
 			'canCreateAdvertiser' => current_user_can( Capabilities::MANAGE_ORGS ),
+
+			// Holding inventory is placement management. The routes check it again.
+			'canBook'             => current_user_can( Capabilities::MANAGE_PLACEMENTS ),
 			'organizationsPath'   => '/' . Api::NAMESPACE . '/organizations',
 			'portalBase'          => Routes::url( 'campaigns' ),
 
@@ -517,6 +520,27 @@ final class Review_Screen implements Service {
 			'messageRemoved'           => __( 'Message removed.', 'aggressive-ads' ),
 			'messages'                 => __( 'Messages', 'aggressive-ads' ),
 			'messagesNone'             => __( 'No messages yet.', 'aggressive-ads' ),
+			'inventory'                => __( 'Inventory', 'aggressive-ads' ),
+			'inventoryLoading'         => __( 'Loading inventory…', 'aggressive-ads' ),
+			/* translators: 1: first day of the campaign, 2: last day of the campaign. */
+			'inventoryWindow'          => __( 'Forecast and holds for %1$s to %2$s (UTC).', 'aggressive-ads' ),
+			'inventoryNoPlacements'    => __( 'This campaign has no placements to hold.', 'aggressive-ads' ),
+			'inventoryForecast'        => __( 'Forecast', 'aggressive-ads' ),
+			'inventoryCommitted'       => __( 'Already held', 'aggressive-ads' ),
+			'inventoryRemaining'       => __( 'Remaining', 'aggressive-ads' ),
+			/* translators: 1: number of impressions held, 2: booking status such as Held or Confirmed. */
+			'inventoryBooking'         => __( '%1$s impressions — %2$s.', 'aggressive-ads' ),
+			'inventoryStale'           => __( 'The campaign’s dates have changed; release this and hold again.', 'aggressive-ads' ),
+			'holdQuantity'             => __( 'Impressions to hold', 'aggressive-ads' ),
+			'holdReason'               => __( 'This is more than the forecast supports. Why hold it anyway?', 'aggressive-ads' ),
+			'hold'                     => __( 'Hold', 'aggressive-ads' ),
+			'holdAnyway'               => __( 'Hold anyway', 'aggressive-ads' ),
+			'confirmBooking'           => __( 'Confirm', 'aggressive-ads' ),
+			'releaseBooking'           => __( 'Release', 'aggressive-ads' ),
+			'booking_held'             => __( 'Held', 'aggressive-ads' ),
+			'booking_confirmed'        => __( 'Confirmed', 'aggressive-ads' ),
+			'booking_released'         => __( 'Released', 'aggressive-ads' ),
+			'booking_expired'          => __( 'Expired', 'aggressive-ads' ),
 			'messagesOlder'            => __( 'Show earlier messages', 'aggressive-ads' ),
 			'messageStaffOnly'         => __( 'Staff only', 'aggressive-ads' ),
 			'messageShared'            => __( 'Seen by advertiser', 'aggressive-ads' ),
