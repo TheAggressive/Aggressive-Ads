@@ -307,7 +307,7 @@ final class TransitionTableTest extends TestCase {
 
 		$this->assertNotNull( $renewal );
 		$this->assertSame( array( Transition_Table::ACTOR_SYSTEM ), $renewal->actors );
-		$this->assertSame( array( Transition_Table::GUARD_UNCHANGED_RENEWAL, Transition_Table::GUARD_APPROVABLE ), $renewal->guards );
+		$this->assertSame( array( Transition_Table::GUARD_UNCHANGED_RENEWAL, Transition_Table::GUARD_APPROVABLE, Transition_Table::GUARD_PROPOSAL_TERMS ), $renewal->guards );
 		$this->assertSame( $approval->effects, $renewal->effects );
 	}
 
@@ -329,6 +329,7 @@ final class TransitionTableTest extends TestCase {
 		// campaign sat in review is not a defect, and the advertiser cannot fix
 		// it because the campaign is no longer theirs to edit.
 		$this->assertTrue( $approval->has_guard( Transition_Table::GUARD_APPROVABLE ) );
+		$this->assertTrue( $approval->has_guard( Transition_Table::GUARD_PROPOSAL_TERMS ) );
 		$this->assertFalse( $approval->has_guard( Transition_Table::GUARD_VALIDATOR ) );
 		$this->assertFalse( $approval->has_guard( 'mappings_resolve' ) );
 		$this->assertTrue( $approval->has_effect( Transition_Table::EFFECT_PUBLISH ) );

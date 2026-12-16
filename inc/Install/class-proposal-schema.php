@@ -35,7 +35,7 @@ final class Proposal_Schema {
 		return array(
 			self::PROPOSALS_TABLE => array( 'id', 'org_id', 'owner_id', 'state', 'current_version', 'sent_version', 'requested_by', 'request_note', 'created_at_ts', 'updated_at_ts' ),
 			self::VERSIONS_TABLE  => array( 'id', 'proposal_id', 'version', 'currency', 'total_minor', 'terms_hash', 'lines_json', 'note', 'discount_approved_by', 'discount_approved_at', 'discount_reason', 'discount_hash', 'expires_at_ts', 'sent_by', 'sent_at_ts', 'decided_by', 'decided_at_ts', 'decision', 'decision_note' ),
-			self::LINES_TABLE     => array( 'id', 'version_id', 'line_no', 'package_id', 'list_price_minor', 'price_minor', 'start_ts', 'end_ts', 'goal_type', 'goal_amount', 'campaign_id' ),
+			self::LINES_TABLE     => array( 'id', 'version_id', 'line_no', 'package_id', 'list_price_minor', 'price_minor', 'start_ts', 'end_ts', 'goal_type', 'goal_amount', 'campaign_id', 'converted_at_ts', 'conversion_error' ),
 		);
 	}
 
@@ -115,6 +115,8 @@ final class Proposal_Schema {
 	goal_type varchar(20) NOT NULL DEFAULT '',
 	goal_amount bigint(20) unsigned NOT NULL DEFAULT 0,
 	campaign_id bigint(20) unsigned DEFAULT NULL,
+	converted_at_ts bigint(20) unsigned NOT NULL DEFAULT 0,
+	conversion_error varchar(60) NOT NULL DEFAULT '',
 	PRIMARY KEY  (id),
 	UNIQUE KEY version_line (version_id,line_no),
 	UNIQUE KEY campaign (campaign_id)

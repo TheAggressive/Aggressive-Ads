@@ -117,6 +117,7 @@ final class Campaign_Change_Form {
 	 */
 	public static function problem_message( string $code ): string {
 		return match ( $code ) {
+			'live_edit_terms_locked'          => __( 'The package and dates were agreed in a proposal and cannot be changed here. Ask the publisher for a new proposal.', 'aggressive-ads' ),
 			'live_edit_nothing_changed'       => __( 'Nothing has changed yet. Change something before you submit.', 'aggressive-ads' ),
 			'live_edit_title_empty'           => __( 'Enter a campaign name.', 'aggressive-ads' ),
 			'live_edit_title_too_long'        => __( 'Use 200 characters or fewer for the campaign name.', 'aggressive-ads' ),

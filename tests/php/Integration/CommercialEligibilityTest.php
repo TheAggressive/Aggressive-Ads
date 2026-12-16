@@ -157,7 +157,8 @@ final class CommercialEligibilityTest extends WP_UnitTestCase {
 			new Transition_Guards(
 				$this->campaigns,
 				array(
-					Transition_Table::GUARD_APPROVABLE => static fn (): bool => true,
+					Transition_Table::GUARD_APPROVABLE     => static fn (): bool => true,
+					Transition_Table::GUARD_PROPOSAL_TERMS => \Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )->as_guard(),
 					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->eligibility->as_guard(),
 				)
 			),

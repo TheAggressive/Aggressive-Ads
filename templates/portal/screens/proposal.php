@@ -99,7 +99,12 @@ endif;
 			<tbody>
 				<?php foreach ( $aggr_offer['lines'] as $aggr_line ) : ?>
 					<tr>
-						<td class="aggr-table__primary"><?php echo esc_html( (string) $aggr_line['package'] ); ?></td>
+						<td class="aggr-table__primary">
+							<?php echo esc_html( (string) $aggr_line['package'] ); ?>
+							<?php if ( '' !== (string) $aggr_line['url'] ) : ?>
+								<br><a href="<?php echo esc_url( (string) $aggr_line['url'] ); ?>"><?php esc_html_e( 'Add your ads', 'aggressive-ads' ); ?></a>
+							<?php endif; ?>
+						</td>
 						<td class="aggr-table__mono"><?php echo esc_html( (string) $aggr_line['dates'] ); ?></td>
 						<td><?php echo esc_html( '' === (string) $aggr_line['goal'] ? __( 'As the package', 'aggressive-ads' ) : (string) $aggr_line['goal'] ); ?></td>
 						<td class="aggr-table__mono"><?php echo esc_html( (string) $aggr_line['price'] ); ?></td>

@@ -36,8 +36,8 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 | `aggr_review` | `aggr_submitted` | staff | `aggr_review_campaigns` | Unclaim; clears `_aggr_reviewed_by` |
 | `aggr_review` | `aggr_changes` | staff | `aggr_review_campaigns` | Non-empty review notes |
 | `aggr_review` | `aggr_rejected` | staff | `aggr_review_campaigns` | Non-empty review notes |
-| `aggr_review` | `aggr_approved` | staff | `aggr_review_campaigns` + `aggr_publish` | Validator passes again |
-| `aggr_submitted` | `aggr_approved` | **system** | — | Unchanged renewal (P20) and validator passes again; same publish effect as a reviewer's approval |
+| `aggr_review` | `aggr_approved` | staff | `aggr_review_campaigns` + `aggr_publish` | Validator passes again; a proposal campaign still carries its accepted terms (#282) |
+| `aggr_submitted` | `aggr_approved` | **system** | — | Unchanged renewal (P20), validator passes again and accepted proposal terms unchanged; same publish effect as a reviewer's approval |
 | `aggr_changes` | `aggr_submitted` | advertiser | `aggr_submit_campaign` | Validator passes; increments `_aggr_revision` |
 | `aggr_changes` | `aggr_cancelled` | advertiser | `delete_aggr_campaign` | — |
 | `aggr_rejected` | `aggr_draft` | staff | `aggr_review_campaigns` | Reopen |

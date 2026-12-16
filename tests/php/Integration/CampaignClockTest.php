@@ -422,7 +422,8 @@ final class CampaignClockTest extends WP_UnitTestCase {
 			new Transition_Guards(
 				$this->campaigns,
 				array(
-					Transition_Table::GUARD_APPROVABLE => $done,
+					Transition_Table::GUARD_APPROVABLE     => $done,
+					Transition_Table::GUARD_PROPOSAL_TERMS => \Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )->as_guard(),
 					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => Plugin::instance()->container()->get( Commercial_Eligibility::class )->as_guard(),
 				)
 			),

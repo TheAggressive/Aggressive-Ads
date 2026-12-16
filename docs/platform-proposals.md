@@ -5,8 +5,9 @@
 - Feature: **proposal, quote and insertion-order workflow**; tracking: #282
   (competitive roadmap parent #258).
 - Roadmap state: `[ ]` — in progress. Built: slice 1 (schema 50, the staff
-  workflow and REST) and slice 2 (the portal's Proposals screens, answers,
-  *Ask for a quote* and the emails).
+  workflow and REST), slice 2 (the portal's Proposals screens, answers,
+  *Ask for a quote* and the emails) and slice 3 (conversion into locked
+  drafts and the lock on every writer).
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Builds on: P19 billing ([P19](platform-p19-billing-domain.md)), the
@@ -172,21 +173,40 @@ Acceptance converts each line into a campaign draft owned by the organization:
 - the proposal's owner as the campaign's account owner; and
 - a link from the line to the campaign.
 
-Each line converts independently and at most once. A line that fails (for
-example, its package was deleted after acceptance) is left unconverted and
-reported to staff, and the hourly sweep retries it; the other lines are not
-rolled back. Conversion is a workflow action, not an advertiser draft request,
-so it does not consume the advertiser's 20-drafts-per-hour budget; it is
-bounded by the 20-line limit instead.
+Each line converts independently and at most once. Linking the line to its
+new draft is a single conditional write on `campaign_id IS NULL`; a converter
+that loses that race deletes its own empty draft. Writing the terms comes after
+the link and is safe to repeat, so a line is finished only when
+`converted_at_ts` is set. The draft opens on the wizard's creative step, is
+authored by the member who accepted and is in the buying organization, which
+must still be active.
+
+A line that fails (for example, its package was withdrawn, or is now sold in
+another currency) is left unconverted with its reason in `conversion_error`
+and audited as `proposal.line_not_converted` when the reason first appears or
+changes, not on every retry. The hourly sweep retries it, ten proposals a run
+from a cursor (`aggr_proposal_conversion_cursor`) that wraps, so one stuck
+proposal never holds back the rest; the other lines are not rolled back. A
+linked campaign the advertiser deleted, or one already past draft, is never
+recreated or rewritten. Conversion is a workflow action, not an advertiser
+draft request, so it does not consume the advertiser's 20-drafts-per-hour
+budget; it is bounded by the 20-line limit instead.
 
 On a converted campaign the **commercial terms are locked for everyone**:
 package, placements, dates, price snapshot, currency and goal. Creative, links
-and messages stay editable by the advertiser. The lock is enforced:
+and messages stay editable by the advertiser. `Workflow\Proposal_Terms` owns the
+lock, and it is enforced:
 
-1. in `Campaign_Editor`, which refuses a change to a locked field;
-2. by a transition guard on approval, which refuses a campaign whose terms no
-   longer match its accepted line; and
-3. by the live package change workflow, which refuses a proposal campaign.
+1. in `Campaign_Editor`, which refuses a change to a locked field and drops one
+   posted unchanged, so re-saving the agreed package never re-prices it at list;
+2. in `Line_Item_Editor`, which refuses any change to the goal or budget,
+   adding a goal included: a goal nobody sold would otherwise count as
+   under-delivered and earn a make-good;
+3. in the live package change workflow, which refuses a change request that
+   moves the package or dates (`live_edit_terms_locked`); and
+4. by `GUARD_PROPOSAL_TERMS` on both edges into approved, which refuses a
+   campaign whose stored terms no longer match its accepted line, however they
+   changed (`aggr_proposal_terms_changed`).
 
 A duplicate or renewal of a proposal campaign is a new sale and is priced at
 the package's current list price, never at the agreed price, so a discount
@@ -233,7 +253,9 @@ PDF library is added.
 ## Migration and compatibility
 
 Schema 50 adds the three tables on install, repair and every site of a
-network; uninstall and site deletion drop them. Nothing existing is migrated.
+network; uninstall and site deletion drop them. Schema 51 re-runs the same
+install so a site that installed 50 before conversion's columns existed gains
+them. Nothing existing is migrated.
 Older code ignores the tables. Existing campaigns have no proposal link and
 are unaffected by the lock.
 

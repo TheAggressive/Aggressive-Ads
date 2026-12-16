@@ -102,6 +102,14 @@ final class Transition_Table {
 	 */
 	public const GUARD_UNCHANGED_RENEWAL = 'unchanged_renewal';
 
+	/**
+	 * A campaign converted from an accepted proposal still carries the terms
+	 * accepted: package, dates, price, currency and goal (#282). Every other
+	 * campaign passes. On both edges into approved, so no approval, by a
+	 * reviewer or the plugin, bills terms nobody agreed.
+	 */
+	public const GUARD_PROPOSAL_TERMS = 'proposal_terms';
+
 	public const EFFECT_STAMP_SUBMITTED    = 'stamp_submitted';
 	public const EFFECT_CLAIM_REVIEWER     = 'claim_reviewer';
 	public const EFFECT_RELEASE_REVIEWER   = 'release_reviewer';
@@ -237,7 +245,7 @@ final class Transition_Table {
 				Post_Statuses::APPROVED,
 				array( self::ACTOR_STAFF ),
 				array( Capabilities::REVIEW_CAMPAIGNS, Capabilities::PUBLISH ),
-				array( self::GUARD_APPROVABLE ),
+				array( self::GUARD_APPROVABLE, self::GUARD_PROPOSAL_TERMS ),
 				array( self::EFFECT_PUBLISH )
 			),
 
@@ -256,7 +264,7 @@ final class Transition_Table {
 				Post_Statuses::APPROVED,
 				array( self::ACTOR_SYSTEM ),
 				array(),
-				array( self::GUARD_UNCHANGED_RENEWAL, self::GUARD_APPROVABLE ),
+				array( self::GUARD_UNCHANGED_RENEWAL, self::GUARD_APPROVABLE, self::GUARD_PROPOSAL_TERMS ),
 				array( self::EFFECT_PUBLISH )
 			),
 
@@ -538,6 +546,7 @@ final class Transition_Table {
 			self::GUARD_ENDED,
 			self::GUARD_COMMERCIALLY_ELIGIBLE,
 			self::GUARD_UNCHANGED_RENEWAL,
+			self::GUARD_PROPOSAL_TERMS,
 		);
 	}
 

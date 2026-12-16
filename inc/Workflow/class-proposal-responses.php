@@ -32,7 +32,7 @@ use WP_Error;
  * @phpstan-import-type Proposal from Proposal_Repository
  * @phpstan-import-type Version from Proposal_Repository
  *
- * @phpstan-type Offer_Line array{line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}
+ * @phpstan-type Offer_Line array{line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int}
  * @phpstan-type Offer array{id: int, state: string, created_at_ts: int, request_note: string, version: int, currency: string, total_minor: int, terms_hash: string, note: string, expires_at_ts: int, decided_at_ts: int, decision_note: string, lines: list<Offer_Line>, can_answer: bool}
  */
 final class Proposal_Responses {
@@ -209,6 +209,7 @@ final class Proposal_Responses {
 				'goal_type'        => '',
 				'goal_amount'      => 0,
 				'campaign_id'      => 0,
+				'converted_at_ts'  => 0,
 			),
 		);
 
@@ -345,6 +346,7 @@ final class Proposal_Responses {
 				'end_ts'      => $line['end_ts'],
 				'goal_type'   => $line['goal_type'],
 				'goal_amount' => $line['goal_amount'],
+				'campaign_id' => $line['campaign_id'],
 			);
 		}
 

@@ -21,7 +21,8 @@ use Aggressive\Ads\Install\Proposal_Schema;
  * is told, never silently overwritten.
  *
  * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
- * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int}
+ * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int, converted_at_ts: int}
+ * @phpstan-type Terms array{proposal_id: int, org_id: int, owner_id: int, version_id: int, decided_by: int, currency: string, line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}
  * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string, decision_note: string}
  */
 final class Proposal_Repository {
@@ -637,6 +638,118 @@ final class Proposal_Repository {
 	}
 
 	/**
+	 * The accepted terms a campaign was converted from, or null when it was
+	 * not converted from a proposal line. One read on the unique campaign key.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return Terms|null
+	 */
+	public function terms_for_campaign( int $campaign_id ): ?array {
+		global $wpdb;
+
+		if ( $campaign_id <= 0 ) {
+			return null;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Unique-key read; a cached answer could unlock a campaign.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT l.version_id, l.line_no, l.package_id, l.price_minor, l.start_ts, l.end_ts, l.goal_type, l.goal_amount, v.currency, v.decided_by, p.id AS proposal_id, p.org_id, p.owner_id FROM %i l JOIN %i v ON v.id = l.version_id JOIN %i p ON p.id = v.proposal_id WHERE l.campaign_id = %d', $this->lines_table(), $this->versions_table(), $this->proposals_table(), $campaign_id ), ARRAY_A );
+
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+
+		return array(
+			'proposal_id' => (int) $row['proposal_id'],
+			'org_id'      => (int) $row['org_id'],
+			'owner_id'    => (int) $row['owner_id'],
+			'version_id'  => (int) $row['version_id'],
+			'decided_by'  => (int) $row['decided_by'],
+			'currency'    => (string) $row['currency'],
+			'line_no'     => (int) $row['line_no'],
+			'package_id'  => (int) $row['package_id'],
+			'price_minor' => (int) $row['price_minor'],
+			'start_ts'    => (int) $row['start_ts'],
+			'end_ts'      => (int) $row['end_ts'],
+			'goal_type'   => (string) $row['goal_type'],
+			'goal_amount' => (int) $row['goal_amount'],
+		);
+	}
+
+	/**
+	 * Links a sent line to the campaign converted from it, if no campaign is
+	 * linked yet. The unique campaign key and this condition together make a
+	 * line convert at most once, however many converters race.
+	 *
+	 * @param int $version_id  Version row.
+	 * @param int $line_no     Line number.
+	 * @param int $campaign_id The new campaign.
+	 * @return bool False when another conversion linked it first.
+	 */
+	public function link_line( int $version_id, int $line_no, int $campaign_id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional single-table write; the commit point of a conversion.
+		$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET campaign_id = %d WHERE version_id = %d AND line_no = %d AND campaign_id IS NULL', $this->lines_table(), $campaign_id, $version_id, $line_no ) );
+
+		return 1 === $updated;
+	}
+
+	/**
+	 * Records that a line's campaign carries every accepted term.
+	 *
+	 * @param int $version_id Version row.
+	 * @param int $line_no    Line number.
+	 * @param int $now        Unix time.
+	 * @return bool
+	 */
+	public function mark_converted( int $version_id, int $line_no, int $now ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Single-table write on the unique version_line key.
+		$updated = $wpdb->query( $wpdb->prepare( "UPDATE %i SET converted_at_ts = %d, conversion_error = '' WHERE version_id = %d AND line_no = %d AND campaign_id IS NOT NULL", $this->lines_table(), $now, $version_id, $line_no ) );
+
+		return 1 === $updated;
+	}
+
+	/**
+	 * Records why a line could not convert.
+	 *
+	 * @param int    $version_id Version row.
+	 * @param int    $line_no    Line number.
+	 * @param string $code       Error code.
+	 * @return bool True only when the reason changed, so a line failing the
+	 *              same way every hour is reported once.
+	 */
+	public function note_conversion_error( int $version_id, int $line_no, string $code ): bool {
+		global $wpdb;
+
+		$code = substr( $code, 0, 60 );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional single-table write on the unique version_line key.
+		$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET conversion_error = %s WHERE version_id = %d AND line_no = %d AND converted_at_ts = 0 AND conversion_error <> %s', $this->lines_table(), $code, $version_id, $line_no, $code ) );
+
+		return 1 === $updated;
+	}
+
+	/**
+	 * Accepted proposals with a line not yet finished converting, after a
+	 * cursor and oldest first: unlinked, or linked to a campaign whose terms
+	 * were not all written.
+	 *
+	 * @param int $after Proposal id the last sweep stopped at.
+	 * @param int $limit Most to return.
+	 * @return list<int>
+	 */
+	public function unconverted( int $after, int $limit ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded sweep read; accepted proposals only.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT p.id FROM %i p JOIN %i v ON v.proposal_id = p.id AND v.version = p.sent_version JOIN %i l ON l.version_id = v.id WHERE p.id > %d AND p.state = %s AND l.converted_at_ts = 0 ORDER BY p.id ASC LIMIT %d', $this->proposals_table(), $this->versions_table(), $this->lines_table(), max( 0, $after ), Proposal_Rules::ACCEPTED, max( 1, $limit ) ) );
+
+		return array_values( array_map( 'intval', is_array( $ids ) ? $ids : array() ) );
+	}
+
+	/**
 	 * Fills each sent version's lines with the campaign converted from it,
 	 * which lives in the lines table, in one read for all of them.
 	 *
@@ -664,13 +777,13 @@ final class Proposal_Repository {
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders for the version ids.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- At most MAX_LINES rows per version on the unique version_line key.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT version_id, line_no, campaign_id FROM %i WHERE version_id IN ({$slots})", $this->lines_table(), ...$sent ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT version_id, line_no, campaign_id, converted_at_ts FROM %i WHERE version_id IN ({$slots})", $this->lines_table(), ...$sent ), ARRAY_A );
 		// phpcs:enable
 
 		$campaigns = array();
 
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$campaigns[ (int) $row['version_id'] ][ (int) $row['line_no'] ] = (int) ( $row['campaign_id'] ?? 0 );
+			$campaigns[ (int) $row['version_id'] ][ (int) $row['line_no'] ] = array( (int) ( $row['campaign_id'] ?? 0 ), (int) $row['converted_at_ts'] );
 		}
 
 		$filled = array();
@@ -679,8 +792,8 @@ final class Proposal_Repository {
 			$lines = array();
 
 			foreach ( $version['lines'] as $line ) {
-				$line['campaign_id'] = $campaigns[ $version['id'] ][ $line['line_no'] ] ?? 0;
-				$lines[]             = $line;
+				[ $line['campaign_id'], $line['converted_at_ts'] ] = $campaigns[ $version['id'] ][ $line['line_no'] ] ?? array( 0, 0 );
+				$lines[] = $line;
 			}
 
 			$version['lines'] = $lines;
@@ -720,6 +833,7 @@ final class Proposal_Repository {
 				'goal_type'        => (string) ( $line['goal_type'] ?? '' ),
 				'goal_amount'      => (int) ( $line['goal_amount'] ?? 0 ),
 				'campaign_id'      => 0,
+				'converted_at_ts'  => 0,
 			);
 		}
 

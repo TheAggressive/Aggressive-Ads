@@ -27,13 +27,15 @@ final class Line_Item_Editor {
 	 * @param Line_Item_Validator  $validator  Input validation.
 	 * @param Audit_Repository     $audit      Audit persistence.
 	 * @param Edit_Window          $window     Campaign edit policy.
+	 * @param Proposal_Terms|null  $accepted   Terms fixed by an accepted proposal.
 	 */
 	public function __construct(
 		private readonly Line_Item_Repository $line_items,
 		private readonly Campaign_Repository $campaigns,
 		private readonly Line_Item_Validator $validator,
 		private readonly Audit_Repository $audit,
-		private readonly Edit_Window $window
+		private readonly Edit_Window $window,
+		private readonly ?Proposal_Terms $accepted = null
 	) {
 	}
 
@@ -94,6 +96,11 @@ final class Line_Item_Editor {
 			return $clean;
 		}
 
+		$locked = $this->locked_change( $campaign_id, $clean, $row );
+		if ( '' !== $locked ) {
+			return Proposal_Terms::locked( $locked );
+		}
+
 		$revision = $this->line_items->update( $line_item_id, $campaign_id, $clean, $expected_revision );
 		if ( false === $revision ) {
 			$current = $this->line_items->default_for_campaign( $campaign_id );
@@ -124,5 +131,37 @@ final class Line_Item_Editor {
 		);
 
 		return $revision;
+	}
+
+	/**
+	 * The first commercial field a save would change on a campaign whose
+	 * terms an accepted proposal fixed, or ''. Any change, adding a goal
+	 * included: a goal the advertiser set themselves would otherwise count
+	 * as under-delivered and earn a make-good nobody sold.
+	 *
+	 * @param int                  $campaign_id Campaign id.
+	 * @param array<string, mixed> $clean       Validated changes.
+	 * @param array<string, mixed> $row         The line item as stored.
+	 * @return string
+	 */
+	private function locked_change( int $campaign_id, array $clean, array $row ): string {
+		if ( null === $this->accepted || null === $this->accepted->of( $campaign_id ) ) {
+			return '';
+		}
+
+		foreach ( array( 'goal_type', 'goal_amount', 'budget_cents' ) as $field ) {
+			if ( ! array_key_exists( $field, $clean ) ) {
+				continue;
+			}
+
+			$wanted = (string) $clean[ $field ];
+			$stored = (string) ( $row[ $field ] ?? '' );
+
+			if ( $stored !== $wanted ) {
+				return $field;
+			}
+		}
+
+		return '';
 	}
 }

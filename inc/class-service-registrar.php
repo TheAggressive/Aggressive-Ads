@@ -515,7 +515,8 @@ final class Service_Registrar {
 				$c->get( Fill_Cache::class ),
 				$c->get( Rate_Limiter::class ),
 				$c->get( Line_Item_Repository::class ),
-				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class )
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )
 			)
 		);
 
@@ -528,7 +529,8 @@ final class Service_Registrar {
 				$c->get( Campaign_Repository::class ),
 				$c->get( Line_Item_Validator::class ),
 				$c->get( Audit_Repository::class ),
-				$c->get( Edit_Window::class )
+				$c->get( Edit_Window::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )
 			)
 		);
 
@@ -590,7 +592,8 @@ final class Service_Registrar {
 			static fn ( Service_Container $c ): Live_Package_Change => new Live_Package_Change(
 				$c->get( Campaign_Repository::class ),
 				$c->get( Package_Repository::class ),
-				$c->get( Campaign_Editor::class )
+				$c->get( Campaign_Editor::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )
 			)
 		);
 
@@ -748,6 +751,7 @@ final class Service_Registrar {
 						Transition_Table::GUARD_APPROVABLE => $c->get( Campaign_Validator::class )->as_approval_guard(),
 						Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->as_guard(),
 						Transition_Table::GUARD_UNCHANGED_RENEWAL => $c->get( \Aggressive\Ads\Workflow\Renewal_Approval_Guard::class )->as_guard(),
+						Transition_Table::GUARD_PROPOSAL_TERMS => $c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )->as_guard(),
 					)
 				);
 			}

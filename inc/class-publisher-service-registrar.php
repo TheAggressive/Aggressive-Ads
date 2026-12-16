@@ -15,6 +15,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Message_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Creative_Repository;
+use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Renewal_Repository;
@@ -264,6 +265,30 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Proposal_Terms::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Proposal_Terms => new \Aggressive\Ads\Workflow\Proposal_Terms(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Line_Item_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Proposal_Conversion::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Proposal_Conversion => new \Aggressive\Ads\Workflow\Proposal_Conversion(
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Campaign_Editor::class ),
+				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( Campaign_Owners::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\REST\Proposals_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Proposals_Controller => new \Aggressive\Ads\REST\Proposals_Controller(
 				$c->get( \Aggressive\Ads\Workflow\Proposals::class )
@@ -294,7 +319,8 @@ final class Publisher_Service_Registrar {
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Proposals_View_Data => new \Aggressive\Ads\Portal\Proposals_View_Data(
 				$c->get( \Aggressive\Ads\Portal\View_Data::class ),
 				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class ),
-				$c->get( Package_Repository::class )
+				$c->get( Package_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Repository::class )
 			)
 		);
 
