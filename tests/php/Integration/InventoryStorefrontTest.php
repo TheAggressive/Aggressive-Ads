@@ -368,6 +368,29 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 		$this->assertIsArray( $model );
 		$this->assertIsArray( $model['plan'] );
 		$this->assertSame( 'Limited — confirm with the publisher', $model['availability'] );
+		$this->assertSame( 'pending', $model['tone'] );
+	}
+
+	/** Each answer gets its own badge colour, and the dates read in the site's own format. */
+	public function test_the_answer_carries_its_tone_and_readable_dates(): void {
+		update_option( 'date_format', 'j M Y' );
+		$this->forecast( 10 );
+		$input          = $this->input();
+		$input['check'] = '1';
+		$model          = $this->view->view( $input );
+		$this->assertIsArray( $model );
+		$this->assertIsArray( $model['plan'] );
+		$this->assertSame( 'live', $model['tone'] );
+		$this->assertSame(
+			wp_date( 'j M Y', $model['plan']['start_ts'], wp_timezone() ) . ' – ' . wp_date( 'j M Y', $model['plan']['end_ts'], wp_timezone() ),
+			$model['dates']
+		);
+		$this->assertNotSame( $model['plan']['start_ts'], $model['plan']['end_ts'] );
+		$this->reserve( 10 );
+		$model = $this->view->view( $input );
+		$this->assertIsArray( $model );
+		$this->assertSame( 'Unavailable for these dates', $model['availability'] );
+		$this->assertSame( 'danger', $model['tone'] );
 	}
 
 	/** Missing, stale and future-dated assessments cannot become measured availability. */
@@ -430,6 +453,7 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 		}
 		$this->assertStringContainsString( '728 × 90 px', $html );
 		$this->assertStringContainsString( 'style="width: 280px; aspect-ratio: 728 / 90"', $html );
+		$this->assertStringContainsString( 'aggr-pill aggr-pill--live', $html );
 		$this->assertStringContainsString( 'Prepare campaign request', $html );
 		$this->assertSame( $before, $this->counts() );
 	}

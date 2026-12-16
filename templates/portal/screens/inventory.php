@@ -59,36 +59,48 @@ $aggr_inventory = Plugin::instance()->container()->get( Inventory_View_Data::cla
 			<button class="aggr-button aggr-button--secondary" type="submit"><?php esc_html_e( 'Check availability', 'aggressive-ads' ); ?></button>
 		</form>
 		<?php if ( null !== $aggr_inventory['plan'] ) : ?>
-			<div class="aggr-inventory-result">
-				<h3><?php echo esc_html( $aggr_inventory['selected']['name'] ); ?></h3>
-				<p><?php echo esc_html( $aggr_inventory['start_date'] . ' — ' . $aggr_inventory['end_date'] . ' (' . $aggr_inventory['timezone'] . ')' ); ?></p>
-				<?php
-				if ( '' !== $aggr_inventory['availability'] ) :
-					?>
-					<p role="status"><strong><?php echo esc_html( $aggr_inventory['availability'] ); ?></strong></p><?php endif; ?>
-				<p class="aggr-hint"><?php esc_html_e( 'Availability is advisory and can change. Limited means the publisher needs to confirm these dates. A request does not hold inventory; reservations are arranged by staff.', 'aggressive-ads' ); ?></p>
-				<p class="aggr-hint"><?php esc_html_e( 'You can ask the publisher to review a request even when availability needs confirmation. No impression volume or reach is promised here.', 'aggressive-ads' ); ?></p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="<?php echo esc_attr( Inventory_Actions::CREATE_ACTION ); ?>">
-					<input type="hidden" name="package_id" value="<?php echo esc_attr( (string) $aggr_inventory['plan']['package_id'] ); ?>">
-					<input type="hidden" name="start_date" value="<?php echo esc_attr( $aggr_inventory['start_date'] ); ?>">
-					<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
-					<?php wp_nonce_field( Inventory_Actions::CREATE_ACTION ); ?>
-					<button class="aggr-button" type="submit"><?php esc_html_e( 'Prepare campaign request', 'aggressive-ads' ); ?></button>
-				</form>
-				<form class="aggr-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="<?php echo esc_attr( Proposal_Actions::QUOTE_ACTION ); ?>">
-					<input type="hidden" name="package_id" value="<?php echo esc_attr( (string) $aggr_inventory['plan']['package_id'] ); ?>">
-					<input type="hidden" name="start_date" value="<?php echo esc_attr( $aggr_inventory['start_date'] ); ?>">
-					<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
-					<?php wp_nonce_field( Proposal_Actions::QUOTE_ACTION ); ?>
-					<div class="aggr-field">
-						<label for="aggr-quote-note"><?php esc_html_e( 'Want a price for more than one flight, or something else? Tell the publisher (optional)', 'aggressive-ads' ); ?></label>
-						<textarea id="aggr-quote-note" name="note" rows="3" maxlength="<?php echo esc_attr( (string) Proposal_Rules::MAX_NOTE ); ?>"></textarea>
+			<section class="aggr-panel aggr-inventory-result" aria-labelledby="aggr-inventory-result-title">
+				<div class="aggr-inventory-result__head">
+					<div>
+						<h3 id="aggr-inventory-result-title"><?php echo esc_html( $aggr_inventory['selected']['name'] ); ?></h3>
+						<p class="aggr-inventory-result__dates"><?php echo esc_html( $aggr_inventory['dates'] ); ?> <span class="aggr-inventory-result__zone"><?php echo esc_html( $aggr_inventory['timezone'] ); ?></span></p>
 					</div>
-					<button class="aggr-button aggr-button--secondary" type="submit"><?php esc_html_e( 'Ask for a quote', 'aggressive-ads' ); ?></button>
-				</form>
-			</div>
+					<?php if ( '' !== $aggr_inventory['availability'] ) : ?>
+						<p class="aggr-inventory-result__status" role="status"><span class="aggr-pill aggr-pill--<?php echo esc_attr( $aggr_inventory['tone'] ); ?>"><?php echo esc_html( $aggr_inventory['availability'] ); ?></span></p>
+					<?php endif; ?>
+				</div>
+				<p class="aggr-hint"><?php esc_html_e( 'Availability is advisory and can change. Limited means the publisher needs to confirm these dates. A request does not hold inventory; reservations are arranged by staff.', 'aggressive-ads' ); ?></p>
+				<div class="aggr-inventory-result__paths">
+					<section class="aggr-inventory-path" aria-labelledby="aggr-inventory-book">
+						<h4 id="aggr-inventory-book"><?php esc_html_e( 'Book this package', 'aggressive-ads' ); ?></h4>
+						<p class="aggr-hint"><?php esc_html_e( 'You can ask the publisher to review a request even when availability needs confirmation. No impression volume or reach is promised here.', 'aggressive-ads' ); ?></p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="<?php echo esc_attr( Inventory_Actions::CREATE_ACTION ); ?>">
+							<input type="hidden" name="package_id" value="<?php echo esc_attr( (string) $aggr_inventory['plan']['package_id'] ); ?>">
+							<input type="hidden" name="start_date" value="<?php echo esc_attr( $aggr_inventory['start_date'] ); ?>">
+							<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
+							<?php wp_nonce_field( Inventory_Actions::CREATE_ACTION ); ?>
+							<button class="aggr-button" type="submit"><?php esc_html_e( 'Prepare campaign request', 'aggressive-ads' ); ?></button>
+						</form>
+					</section>
+					<section class="aggr-inventory-path" aria-labelledby="aggr-inventory-quote">
+						<h4 id="aggr-inventory-quote"><?php esc_html_e( 'Need something different?', 'aggressive-ads' ); ?></h4>
+						<p class="aggr-hint" id="aggr-quote-hint"><?php esc_html_e( 'Ask for a quote for several flights, other dates or a different price. The publisher replies with a proposal.', 'aggressive-ads' ); ?></p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="<?php echo esc_attr( Proposal_Actions::QUOTE_ACTION ); ?>">
+							<input type="hidden" name="package_id" value="<?php echo esc_attr( (string) $aggr_inventory['plan']['package_id'] ); ?>">
+							<input type="hidden" name="start_date" value="<?php echo esc_attr( $aggr_inventory['start_date'] ); ?>">
+							<input type="hidden" name="end_date" value="<?php echo esc_attr( $aggr_inventory['end_date'] ); ?>">
+							<?php wp_nonce_field( Proposal_Actions::QUOTE_ACTION ); ?>
+							<div class="aggr-field">
+								<label for="aggr-quote-note"><?php esc_html_e( 'Note to the publisher (optional)', 'aggressive-ads' ); ?></label>
+								<textarea id="aggr-quote-note" name="note" rows="3" aria-describedby="aggr-quote-hint" maxlength="<?php echo esc_attr( (string) Proposal_Rules::MAX_NOTE ); ?>"></textarea>
+							</div>
+							<button class="aggr-button aggr-button--secondary" type="submit"><?php esc_html_e( 'Ask for a quote', 'aggressive-ads' ); ?></button>
+						</form>
+					</section>
+				</div>
+			</section>
 		<?php endif; ?>
 	</section>
 	<?php if ( array() !== $aggr_inventory['placements'] ) : ?>

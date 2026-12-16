@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T00:38:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T01:34:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -1254,7 +1254,7 @@ msgstr ""
 #: inc/Admin/class-package-screen.php:126
 #: inc/Admin/class-package-screen.php:220
 #: inc/Core/class-post-types.php:200
-#: templates/portal/screens/inventory.php:129
+#: templates/portal/screens/inventory.php:141
 msgid "Packages"
 msgstr ""
 
@@ -2086,9 +2086,11 @@ msgid "Not scheduled"
 msgstr ""
 
 #. translators: 1: campaign start date. 2: campaign end date.
+#. translators: 1: first day, 2: last day, in the site's date format.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
 #: inc/Admin/class-review-data.php:373
 #: inc/Portal/class-campaign-list-view-data.php:319
+#: inc/Portal/class-inventory-view-data.php:129
 #: inc/Workflow/class-campaign-editor.php:740
 #, php-format
 msgid "%1$s – %2$s"
@@ -3835,7 +3837,7 @@ msgid "Term"
 msgstr ""
 
 #: inc/Admin/class-targeting-copy.php:37
-#: templates/portal/screens/inventory.php:114
+#: templates/portal/screens/inventory.php:126
 msgid "Ad size"
 msgstr ""
 
@@ -5398,7 +5400,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:828
 #: inc/Portal/class-campaign-change-form.php:133
-#: inc/Portal/class-inventory-view-data.php:102
+#: inc/Portal/class-inventory-view-data.php:104
 msgid "That package is no longer available. Choose another package."
 msgstr ""
 
@@ -6333,20 +6335,20 @@ msgstr ""
 msgid "Your email address could not be updated."
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:131
+#: inc/Portal/class-inventory-view-data.php:139
 msgid "Available to request"
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:132
+#: inc/Portal/class-inventory-view-data.php:140
 msgid "Unavailable for these dates"
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:133
+#: inc/Portal/class-inventory-view-data.php:141
 msgid "Limited — confirm with the publisher"
 msgstr ""
 
 #. translators: 1: width in pixels, 2: height in pixels.
-#: inc/Portal/class-inventory-view-data.php:160
+#: inc/Portal/class-inventory-view-data.php:174
 #, php-format
 msgid "%1$s × %2$s px"
 msgstr ""
@@ -10882,7 +10884,7 @@ msgid "Artwork requirements table"
 msgstr ""
 
 #: templates/portal/screens/help.php:117
-#: templates/portal/screens/inventory.php:118
+#: templates/portal/screens/inventory.php:130
 msgid "Largest file"
 msgstr ""
 
@@ -10937,42 +10939,54 @@ msgstr ""
 msgid "Check availability"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:69
+#: templates/portal/screens/inventory.php:72
 msgid "Availability is advisory and can change. Limited means the publisher needs to confirm these dates. A request does not hold inventory; reservations are arranged by staff."
 msgstr ""
 
-#: templates/portal/screens/inventory.php:70
+#: templates/portal/screens/inventory.php:75
+msgid "Book this package"
+msgstr ""
+
+#: templates/portal/screens/inventory.php:76
 msgid "You can ask the publisher to review a request even when availability needs confirmation. No impression volume or reach is promised here."
 msgstr ""
 
-#: templates/portal/screens/inventory.php:77
+#: templates/portal/screens/inventory.php:83
 msgid "Prepare campaign request"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:86
-msgid "Want a price for more than one flight, or something else? Tell the publisher (optional)"
+#: templates/portal/screens/inventory.php:87
+msgid "Need something different?"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:89
-msgid "Ask for a quote"
+#: templates/portal/screens/inventory.php:88
+msgid "Ask for a quote for several flights, other dates or a different price. The publisher replies with a proposal."
 msgstr ""
 
 #: templates/portal/screens/inventory.php:96
+msgid "Note to the publisher (optional)"
+msgstr ""
+
+#: templates/portal/screens/inventory.php:99
+msgid "Ask for a quote"
+msgstr ""
+
+#: templates/portal/screens/inventory.php:108
 msgid "Placement examples and requirements"
 msgstr ""
 
 #. translators: %s: supported image formats.
-#: templates/portal/screens/inventory.php:97
+#: templates/portal/screens/inventory.php:109
 #, php-format
 msgid "Supported image formats: %s."
 msgstr ""
 
-#: templates/portal/screens/inventory.php:103
+#: templates/portal/screens/inventory.php:115
 msgid "Publisher example"
 msgstr ""
 
 #. translators: %s: package name.
-#: templates/portal/screens/inventory.php:150
+#: templates/portal/screens/inventory.php:162
 #, php-format
 msgid "Choose %s"
 msgstr ""

@@ -80,8 +80,84 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/*
+ * The answer to "Check availability": what was checked and how it looks, then
+ * the two ways forward side by side. Booking at the listed price is the
+ * primary action; a quote is the way out for anything the package does not
+ * cover.
+ */
 .aggr-inventory-result {
 	margin-block-start: var(--aggr-space-lg);
-	border-block-start: 1px solid var(--aggr-border-color);
-	padding-block-start: var(--aggr-space-md);
+}
+
+.aggr-inventory-result__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aggr-space-sm) var(--aggr-space-lg);
+	align-items: flex-start;
+	justify-content: space-between;
+	margin-block-end: var(--aggr-space-sm);
+}
+
+.aggr-inventory-result__head h3 {
+	margin: 0;
+}
+
+.aggr-inventory-result__dates {
+	margin: var(--aggr-space-2xs) 0 0;
+	color: var(--aggr-color-text-body);
+	font-variant-numeric: tabular-nums;
+}
+
+.aggr-inventory-result__zone {
+	color: var(--aggr-color-text-muted);
+	font-size: 13px;
+}
+
+.aggr-inventory-result__status {
+	margin: 0;
+}
+
+.aggr-inventory-result__paths {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: var(--aggr-space-md);
+	margin-block-start: var(--aggr-space-md);
+}
+
+.aggr-inventory-path {
+	display: flex;
+	flex-direction: column;
+	padding: var(--aggr-space-md) var(--aggr-space-lg) var(--aggr-space-lg);
+	background: var(--aggr-color-surface-raised);
+	border: 1px solid var(--aggr-border-color);
+	border-radius: var(--aggr-radius-control);
+}
+
+.aggr-inventory-path h4 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.aggr-inventory-path .aggr-hint {
+	margin-block-end: var(--aggr-space-md);
+}
+
+/* Both actions sit at the foot of their boxes, level with each other. */
+.aggr-inventory-path form {
+	margin: auto 0 0;
+}
+
+.aggr-inventory-path .aggr-field {
+	margin: 0;
+}
+
+.aggr-inventory-path .aggr-field textarea {
+	max-width: none;
+	min-height: 5.5rem;
+}
+
+.aggr-inventory-path .aggr-button {
+	align-self: flex-start;
+	margin-block-start: var(--aggr-space-sm);
 }
