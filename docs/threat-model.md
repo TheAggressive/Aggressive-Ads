@@ -499,10 +499,22 @@ discount without a billing manager.
   price is the list price and there is no owner; none of them is read from the
   request. Requests share the 20-per-hour campaign request budget.
 - **Email.** Messages carry a link, never terms, to individually authorized
-  recipients.
+  recipients. A failed send is audited and changes nothing.
+- **Locked terms.** Once accepted, a line's campaign keeps the agreed package,
+  price, dates and goal: the campaign editor, the line-item editor and a live
+  change request refuse to move them, and approval re-checks them, so a
+  change that reached the campaign some other way cannot be approved.
+- **Insertion order.** Built from the sent version and only once its decision
+  is recorded, so an answer interrupted between its two writes prints nothing.
+  It uses the same visibility rule as the offer (staff, or members of that
+  organization; *not found* otherwise) and carries no list price, discount
+  reason or note.
+- **Staff screen.** Every action re-checks in the workflow; the page payload,
+  which carries every organization's name and every package's list price, is
+  built only after the screen's capability check.
 
-`ProposalsTest` and `ProposalResponsesTest` cover these boundaries. See
-[proposals](platform-proposals.md).
+`ProposalsTest`, `ProposalResponsesTest` and `ProposalConversionTest` cover
+these boundaries. See [proposals](platform-proposals.md).
 
 ### Native VAST video
 

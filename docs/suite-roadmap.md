@@ -81,7 +81,7 @@ The competitive expansion is tracked under #258. The main product issues are:
 - #279 scheduled white-label advertiser reports;
 - #280 advertiser inventory storefront and booking;
 - #281 reusable campaign templates / sales-product presets (complete);
-- #282 proposal, quote and insertion-order workflow;
+- #282 proposal, quote and insertion-order workflow (complete; see [proposals](platform-proposals.md));
 - #283 publisher sales and revenue dashboard;
 - #284 deterministic renewal and sales intelligence;
 - #285 CRM integration boundary;

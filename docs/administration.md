@@ -22,7 +22,7 @@ the portal.
 
 ## The Advertising menu
 
-Eight submenus, each gated by its own capability. A person sees only what their
+Eleven submenus, each gated by its own capability. A person sees only what their
 capability grants — there is no "advertising manager" role that unlocks the
 whole menu. How the screens are built, and the design contract they follow, is
 in [admin-ui.md](admin-ui.md).
@@ -30,13 +30,16 @@ in [admin-ui.md](admin-ui.md).
 | Screen | Capability | What it is for |
 |---|---|---|
 | Review | `aggr_review_campaigns` | The queue. Approve, reject, pause, resume, cancel; the advertiser's submission notes; the campaign's messages (staff-only notes and messages to the advertiser); its account owner; bulk start or release review, pause, resume and assign owner from the queue; audit history |
-| Organizations | `aggr_manage_orgs` | Tenants, membership, suspension |
+| Under-delivery | `aggr_review_campaigns` | Campaigns behind on, or short of, their delivery goal; make good, credit or waive each (P20) |
+| Proposals | `aggr_review_campaigns` | Offers to advertisers: draft, price, send, withdraw; an accepted one's campaigns, *Retry conversion* and its insertion order. A price below list needs `aggr_manage_billing` to approve (#282) |
 | Placements | `aggr_manage_placements` | The catalogue of slots a campaign can be bought into |
 | Outlook | `aggr_manage_placements` | Forecast, booked and remaining impressions per placement, and which are oversold |
 | Packages | `aggr_manage_packages` | What advertisers may buy, and at what price |
-| Conversions | `aggr_manage_settings` | What counts as a conversion, and the credentials advertisers report them with |
+| Organizations | `aggr_manage_orgs` | Tenants, membership, suspension; billing terms for `aggr_manage_billing` |
+| Billing | `aggr_manage_billing` | Every organization's invoices: credit, refund or write one off. Listed while billing is on or invoices remain (P19) |
 | Reports | `aggr_view_reports` | Fill rate, and why a slot stayed empty |
-| Settings | `aggr_manage_settings` | Modules, brand, delivery, tracking |
+| Conversions | `aggr_manage_settings` | What counts as a conversion, and the credentials advertisers report them with |
+| Settings | `aggr_manage_settings` | Modules, brand, live edits, delivery, tracking, retention, reviewer access; billing and Stripe for `aggr_manage_billing` |
 
 `aggr_access_staff` is **derived**, never granted on a role. It is what the menu
 itself tests, and it becomes true when a user holds any of the capabilities
@@ -103,7 +106,7 @@ determined user can navigate around.
 |---|---|
 | Reporting | No impression, click or CTR figures anywhere: no tiles, no daily chart on the dashboard or a campaign's page, no table column, no REST fields, no CSV export. Delivery keeps counting; you are choosing not to show the numbers |
 | Public signup | `/advertiser/signup/` returns 404 unless the URL carries a valid invitation token |
-| Billing | Currency fields still exist on stored campaigns; no checkout is implied anywhere |
+| Billing | No sale is recorded and nothing waits for payment: every campaign is eligible to go live. Orders, invoices and the ledger stay as they are, and turning billing on again restores each campaign's stored hold. See [P19](platform-p19-billing-domain.md) |
 
 **Native delivery is always on and is not a checkbox.** It is how ads are
 served, not a feature.
@@ -178,14 +181,19 @@ down.
 
 ## What runs on a schedule
 
-Eight recurring events. If
+Thirteen recurring events. If
 none of them are firing, the symptom is that campaigns stop changing status by
 themselves — which looks like a bug in approval, not a cron problem.
 
 | Hook | Runs | Does |
 |---|---|---|
-| `aggr_reconcile_campaigns` | hourly | scheduled → live → complete as dates arrive. Approval already settles a campaign whose start date has arrived. **Without this, a scheduled campaign never goes live** |
-| `aggr_notify_ending_soon` | hourly | One reminder per end date, seven days out |
+| `aggr_reconcile_campaigns` | hourly | scheduled → live → complete as dates arrive. Approval already settles a campaign whose start date has arrived. **Without this, a scheduled campaign never goes live.** The same run approves unchanged renewals, lapses proposals past their expiry and retries accepted proposal lines that have not become campaigns |
+| `aggr_notify_ending_soon` | hourly | One reminder per end date, seven days out, which also offers the renewal |
+| `aggr_detect_shortfalls` | hourly | Flags running flights behind pace and measures finished ones against their goal once their last day is repaired (P20) |
+| `aggr_issue_invoices` | hourly, and at once on approval | Creates each recorded sale's invoice in Stripe; retries one Stripe refused (P19) |
+| `aggr_process_stripe_events` | hourly, and at once on receipt | Applies the Stripe events the webhook stored, oldest first, with backoff (P19) |
+| `aggr_reconcile_stripe` | daily | Checks every open or uncollectible invoice against Stripe and corrects any drift (P19) |
+| `aggr_settle_package_credits` | hourly | Gives a package downgrade's Stripe credit once its invoice can take it (P19) |
 | `aggr_reconcile_fill_rollups` | hourly | Rebuilds closed UTC days exactly from the event ledger |
 | `aggr_purge_fill_events` | hourly | Bounded deletion past the delivery log retention, never beyond the last reconciled day: raw events, conversions, the quarter-hour report buckets and the per-day decision counters. Daily rollups are kept |
 | `aggr_purge_private_creatives` | daily | Deletes private creative bytes for terminal campaigns older than ninety days. Records, checksums and Media Library attachments remain |
@@ -199,7 +207,7 @@ site with `DISABLE_WP_CRON` and no real cron they never fire at all. See
 
 ## Site Health
 
-Seven checks under **Tools → Site Health**. Each states a fact about this
+Twelve checks under **Tools → Site Health**. Each states a fact about this
 installation rather than a recommendation.
 
 **Unapproved advertising creative is protected.** Creates a harmless random
@@ -260,6 +268,28 @@ worth investigating.
 **Advertising serving path.** Whether the creative assignment table that native
 fill reads from exists. If it is missing, that is critical and the repair is to
 deactivate and reactivate the plugin, which reinstalls the schema.
+
+**Static HTML5 runtime** and **Native video import.** Whether this server can
+take those creative formats (PHP's ZIP and HTML5 parser; the XML parser and
+media files). Image delivery is unaffected either way. See
+[P18](platform-p18-rich-creative-types.md).
+
+**Advertising billing is connected to Stripe.** Good while billing is off.
+With it on: critical when the ledger does not balance, when the saved Stripe
+keys can no longer be read (the site's security keys changed: enter them
+again), or when Stripe events were given up on after every retry;
+recommended when a key or the webhook secret is missing, invoices are waiting
+to be created, a downgrade credit has waited over a day, or reconciliation
+has not run in two days. It lists when Stripe last sent an event and when
+reconciliation last ran.
+
+**Under-delivered advertising has been dealt with.** Warns when a campaign
+that finished short of its goal has waited more than 14 days for a make-good,
+a credit or a waiver.
+
+**Campaign renewals are completing.** Warns when a renewal an advertiser
+accepted failed to make its campaign; the audit log's `renewal.failed` names
+the reason.
 
 **Advertising conversions are being recorded.** The check that answers "why is
 this integration recording nothing", which is otherwise a question nobody can

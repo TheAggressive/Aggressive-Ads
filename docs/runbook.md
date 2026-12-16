@@ -717,6 +717,41 @@ changed nothing.
 that `aggr_detect_shortfalls` is scheduled. A flight is measured once its
 last day is repaired, including after cron was down.
 
+## Proposals
+
+Staff work on *Advertising → Proposals*; the staff emails link straight to a
+proposal there. A proposal is drafted, priced, sent with an expiry (1–90
+days) and answered by the organization in the portal. A line priced below
+its package's list price is sent only after an administrator approves the
+discount with a reason (`proposal.discount_approved`); changing the line or
+the package's list price afterwards needs approving again.
+
+**Expiry.** The hourly campaign job (`aggr_reconcile_campaigns`) lapses
+offers past their date (`proposal.expired`). An expired proposal can be
+revised and sent again.
+
+**Accepted, but a line has no campaign.** Accepting turns each line into a
+campaign draft with the agreed terms locked. A line that cannot convert (a
+suspended organization, a package now sold in another currency, a retired
+package) shows *No campaign yet* with the reason on the proposal, and the
+audit log has `proposal.line_not_converted` with the code, once per new
+reason. The hourly job retries ten proposals a run; fix the cause, then use
+**Retry conversion** on the proposal to finish it now
+(`POST /proposals/{id}/convert`). A line converts at most once
+(`proposal.line_converted`).
+
+**Agreed terms.** A proposal campaign's package, price, dates and goal cannot
+be edited by anyone; a correction is a new proposal. It is billed at the
+agreed price when approved, like any campaign.
+
+**Insertion order.** An accepted proposal's printable record: **Insertion
+order** on the proposal in wp-admin, or on the offer in the portal. Print it,
+or save it as PDF, from the browser.
+
+**Emails.** A proposal sent, answered or requested emails the people involved.
+If sending fails the audit log shows `proposal.notification_failed`; the
+proposal itself is unaffected.
+
 ## Rollback
 
 Responsive image sets require their complete reviewed publication receipt.

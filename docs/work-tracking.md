@@ -96,8 +96,8 @@ publisher platform without duplicating P17–P34:
 - #281 reusable campaign templates / sales-product presets (complete; package
   presets, versioned delivery terms, goal and targeting — see the
   [domain model](domain-model.md));
-- #282 proposal, quote and insertion-order workflow (contract written; see
-  [proposals](platform-proposals.md));
+- #282 proposal, quote and insertion-order workflow (complete; see
+  [proposals](platform-proposals.md#exit-evidence));
 - #283 publisher sales and revenue dashboard;
 - #284 deterministic renewal and sales intelligence;
 - #285 CRM integration boundary;
@@ -107,24 +107,24 @@ publisher platform without duplicating P17–P34:
 
 ## Recommended execution order
 
-The near-term competitive work (#279, #280 and #281) is complete. Issue numbers are
-identifiers, not priority. The remaining dependency order is:
+The near-term competitive work (#279, #280 and #281) and the commercial product
+layer (#282) are complete. Issue numbers are identifiers, not priority. The
+remaining dependency order is:
 
 1. P18 rich creatives: #262.
-2. Commercial product layer: #282 ([contract](platform-proposals.md); #281 is complete).
-3. Sales operations: #283 and #284.
-4. P21 RBAC: #265.
-5. P22 API/service accounts: #266.
-6. P23 webhooks: #267.
-7. CRM boundary: #285.
-8. P27 privacy/consent: #271 before new identifier-dependent provider work.
-9. Cross-channel model: #286.
-10. Newsletter and sponsored-content channels: #287 and #288.
-11. Provider/programmatic/supply chain: #268 → #269 → #270.
-12. Traffic quality: #272.
-13. Scale/ingestion/observability/performance: #273 → #274 → #275 → #276.
-14. P33 accessibility (#277) remains an active gate throughout all UI work.
-16. P34 intelligence (#278) begins only after the data/privacy/audit model is
+2. Sales operations: #283 and #284.
+3. P21 RBAC: #265.
+4. P22 API/service accounts: #266.
+5. P23 webhooks: #267.
+6. CRM boundary: #285.
+7. P27 privacy/consent: #271 before new identifier-dependent provider work.
+8. Cross-channel model: #286.
+9. Newsletter and sponsored-content channels: #287 and #288.
+10. Provider/programmatic/supply chain: #268 → #269 → #270.
+11. Traffic quality: #272.
+12. Scale/ingestion/observability/performance: #273 → #274 → #275 → #276.
+13. P33 accessibility (#277) remains an active gate throughout all UI work.
+14. P34 intelligence (#278) begins only after the data/privacy/audit model is
     mature enough to constrain and evaluate suggestions.
 
 Independent work may run in parallel when it does not share an unresolved

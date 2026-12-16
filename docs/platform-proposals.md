@@ -4,11 +4,12 @@
 
 - Feature: **proposal, quote and insertion-order workflow**; tracking: #282
   (competitive roadmap parent #258).
-- Roadmap state: `[ ]` — in progress. Built: slice 1 (schema 50, the staff
-  workflow and REST), slice 2 (the portal's Proposals screens, answers,
-  *Ask for a quote* and the emails), slice 3 (conversion into locked
-  drafts and the lock on every writer) and slice 4 (the staff Proposals
-  screen, *Retry conversion* and the printable insertion order).
+- Roadmap state: `[x]` — complete; decided by the maintainer on 2026-12-15,
+  on the exit evidence recorded [below](#exit-evidence). Built: slice 1 (schema 50, the staff workflow and REST), slice 2 (the
+  portal's Proposals screens, answers, *Ask for a quote* and the emails),
+  slice 3 (conversion into locked drafts and the lock on every writer),
+  slice 4 (the staff Proposals screen, *Retry conversion* and the printable
+  insertion order) and slice 5 (this evidence).
 - Owner: plugin maintainers.
 - Last audited: 2026-12-15.
 - Builds on: P19 billing ([P19](platform-p19-billing-domain.md)), the
@@ -335,3 +336,53 @@ are unaffected by the lock.
 5. The insertion order shows the accepted terms and no staff-only data.
 6. Every failure above has its stated behaviour, proven.
 7. The P0 baseline, packaging and installed-artifact acceptance are green.
+
+## Exit evidence
+
+Recorded 2026-12-15 against master `5c7febfe` (#458). Every test named here
+runs in CI; the integration tests run against MySQL.
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | Multi-line send; a discount sendable only once a billing manager approves those exact terms; accepted once | `ProposalsTest`: `staff_draft_and_send_at_list_price`, `a_discount_needs_a_billing_manager_for_exactly_those_terms`, `an_approval_does_not_survive_a_list_price_rise`, `a_sent_version_is_revised_never_edited`. `ProposalResponsesTest`: `accepting_records_the_answer_once`, `the_database_records_only_one_answer_under_a_race`. `ProposalRulesTest` for the terms hash and discount detection |
+| 2 | One locked draft per line at the agreed price; P19 bills that price at approval | `ProposalConversionTest`: `accepting_turns_each_line_into_a_draft_on_the_agreed_terms`, `a_converter_that_loses_the_link_race_deletes_its_own_draft`, `billing_records_the_agreed_price_at_approval_and_no_proposal_action_writes_money` (the order is the agreed 450.00, not the 500.00 list price; a one-cent change to the billed amount fails it) |
+| 3 | Accepted terms cannot change on any surface | `ProposalConversionTest`: `the_editor_keeps_the_agreed_terms`, `the_goal_and_budget_cannot_be_changed_or_added`, `a_change_request_cannot_move_the_terms`, `approval_is_refused_once_the_terms_have_changed`, `a_linked_campaign_past_draft_is_never_rewritten`, `a_copy_is_charged_the_list_price_and_carries_no_lock` |
+| 4 | Ask for a quote; ask for changes | `ProposalResponsesTest`: `a_quote_request_starts_at_list_price_for_the_callers_own_organization`, `a_quote_request_is_refused_without_a_membership_or_a_valid_plan`, `quote_requests_share_the_campaign_request_budget`, `asking_for_changes_needs_a_message_and_returns_the_offer_to_staff`; browser: `portal-proposals.spec.ts` |
+| 5 | The insertion order shows the accepted terms and no staff-only data | `ProposalResponsesTest`: `the_insertion_order_exists_only_once_accepted_and_only_for_its_parties`, `a_declined_offer_has_no_insertion_order`, `an_answer_cut_off_before_its_decision_has_no_insertion_order`, `staff_print_the_insertion_order_only_for_an_accepted_offer`; browser: `staff-proposals.spec.ts` |
+| 6 | Every failure has its stated behaviour | Refused answers (stale hash or version, another organization, staff, expired, withdrawn): `an_answer_is_refused_for_anything_but_the_open_offer_shown`, `a_revision_in_progress_closes_the_offer_shown`. Partial conversion and retry: `a_line_that_cannot_convert_is_audited_once_and_retried_by_the_sweep`, `the_sweep_moves_past_a_stuck_proposal_and_wraps_around`, `staff_can_retry_an_accepted_offer_that_did_not_convert`, `retry_is_refused_for_an_offer_that_was_not_accepted`. Interrupted send: `an_interrupted_send_is_finished_by_sending_again`. Email failure never changes state: `a_failed_email_never_changes_a_proposal`. Expiry once: `lapsed_offers_expire_once` |
+| 7 | Baseline, packaging and installed-artifact acceptance green | CI on #458 (run 49716371377): every lane, including *Package* and *Artifact Acceptance*, passed on the code now on master |
+
+The rest of [required executable evidence](#required-executable-evidence):
+
+- **Privacy across surfaces.** REST: `only_staff_manage_proposals`,
+  `the_rest_list_and_detail_carry_what_the_screen_draws`, and
+  `AuthorizationSurfaceTest` for every route. Portal HTML:
+  `a_member_reads_the_sent_offer_without_staff_only_terms`,
+  `a_member_sees_only_their_organizations_sent_or_requested_proposals`.
+  Email: `emails_carry_links_and_reach_the_right_people`.
+- **Money untouched.** No order, invoice or ledger row is written by drafting,
+  approving a discount, sending, accepting or converting
+  (`billing_records_the_agreed_price_at_approval_and_no_proposal_action_writes_money`).
+- **Multisite.** `SiteScopedTenancyTest` creates and drops the three tables
+  per site.
+- **Schema.** `the_tables_have_the_declared_shape`;
+  `schema_51_adds_the_conversion_columns_to_a_site_installed_before_them`.
+- **Cost.** `the_list_reads_the_same_number_of_queries_however_many_offers`
+  (portal) and `the_staff_screen_costs_the_same_queries_however_many_organizations`
+  (staff), each from a cold cache.
+- **Browser and axe.** `portal-proposals.spec.ts` (offer, accept, *Add your
+  ads*, *Ask for a quote*), `staff-proposals.spec.ts` (list, opening by the
+  email link, the accepted offer's campaign, the insertion order, drafting,
+  saving and sending) and the staff-screen sweep, which now visits all eleven
+  screens.
+- **Mutation tests.** Each slice's PR records its safeguards broken one at a
+  time. Slice 4: 14 safeguards, 13 caught; the survivor is the menu's own
+  capability check, which `add_submenu_page()` repeats.
+
+Not covered:
+
+- A real Stripe run of an invoice issued for a proposal campaign. Billing
+  reads only the campaign's price snapshot, which the test above proves, and
+  the P19 sandbox run covers invoicing from there.
+- Screen readers (NVDA, VoiceOver), which #388 tracks for the release.
+- Translations of the proposal text, until the next translation run.

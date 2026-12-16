@@ -440,6 +440,22 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Spring', (string) $this->mail_to( $this->reviewer )[0]['message'] );
 	}
 
+	public function test_a_failed_email_never_changes_a_proposal(): void {
+		// Every message fails to send, after capture_mail has seen it.
+		$fail = static fn (): bool => false;
+		add_filter( 'pre_wp_mail', $fail, 20 );
+
+		$id    = $this->sent_offer();
+		$offer = $this->member_offer( $id );
+		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] ?? '', 'Sending held back by its email.' );
+
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_hash'] ) );
+		$this->assertSame( Proposal_Rules::ACCEPTED, $this->rows->find( $id )['state'] ?? '' );
+		$this->assertNotEmpty( $this->mail, 'The emails were attempted.' );
+
+		remove_filter( 'pre_wp_mail', $fail, 20 );
+	}
+
 	public function test_the_insertion_order_exists_only_once_accepted_and_only_for_its_parties(): void {
 		$id    = $this->sent_offer( 45000 );
 		$offer = $this->member_offer( $id );
