@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Portal;
 
 use Aggressive\Ads\Core\Money;
-use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Workflow\Proposal_Responses;
 
@@ -28,14 +28,16 @@ final class Proposals_View_Data {
 	/**
 	 * Constructor.
 	 *
-	 * @param View_Data          $view      Which organization the screen is about.
-	 * @param Proposal_Responses $responses The advertiser's proposal workflow.
-	 * @param Package_Repository $packages  Package names.
+	 * @param View_Data           $view      Which organization the screen is about.
+	 * @param Proposal_Responses  $responses The advertiser's proposal workflow.
+	 * @param Package_Repository  $packages  Package names.
+	 * @param Campaign_Repository $campaigns Whether a line's campaign still exists.
 	 */
 	public function __construct(
 		private readonly View_Data $view,
 		private readonly Proposal_Responses $responses,
-		private readonly Package_Repository $packages
+		private readonly Package_Repository $packages,
+		private readonly Campaign_Repository $campaigns
 	) {
 	}
 
@@ -93,7 +95,7 @@ final class Proposals_View_Data {
 				'dates'   => self::date( $line['start_ts'] ) . ' – ' . self::date( $line['end_ts'] ),
 				'goal'    => self::goal( $line['goal_type'], $line['goal_amount'] ),
 				'price'   => Money::format( $line['price_minor'], $offer['currency'] ),
-				'url'     => self::campaign_url( $line['campaign_id'] ),
+				'url'     => $this->campaign_url( $line['campaign_id'] ),
 			);
 		}
 
@@ -139,8 +141,8 @@ final class Proposals_View_Data {
 	 * @param int $campaign_id Campaign, or 0.
 	 * @return string
 	 */
-	private static function campaign_url( int $campaign_id ): string {
-		return $campaign_id > 0 && Post_Types::CAMPAIGN === get_post_type( $campaign_id )
+	private function campaign_url( int $campaign_id ): string {
+		return $campaign_id > 0 && $this->campaigns->exists( $campaign_id )
 			? Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id )
 			: '';
 	}

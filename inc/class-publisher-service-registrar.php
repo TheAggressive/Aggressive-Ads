@@ -319,7 +319,8 @@ final class Publisher_Service_Registrar {
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Proposals_View_Data => new \Aggressive\Ads\Portal\Proposals_View_Data(
 				$c->get( \Aggressive\Ads\Portal\View_Data::class ),
 				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class ),
-				$c->get( Package_Repository::class )
+				$c->get( Package_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Repository::class )
 			)
 		);
 
