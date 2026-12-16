@@ -478,6 +478,32 @@ hold. No advertiser reservation write or oversell override is added.
 `InventoryStorefrontTest`, `InventoryReadScaleTest` and the multisite reader test
 cover these boundaries. See [storefront limits and recovery](advertiser-inventory-storefront.md).
 
+## Proposals
+
+A proposal carries a negotiated price, so the risks are reading another
+organization's terms, accepting terms other than the ones shown, and moving a
+discount without a billing manager.
+
+- **Reads.** Every portal read is scoped to the organization in the query, and
+  another organization's proposal, or a staff draft never sent, answers *not
+  found* — the same as an id that does not exist. What leaves
+  `Proposal_Responses` is an allowlist: list prices, discount approvals and
+  reasons, the owner and the sender never reach portal HTML.
+- **Answers.** Accept, decline and ask for changes need the submit and create
+  capabilities, current membership and a per-proposal nonce. The posted
+  version and terms hash must match the open offer, and the repository records
+  the answer behind one conditional state change, so a replay, a second click or a
+  race with a withdrawal, revision or expiry records nothing. Staff acting for
+  an organization never answer for it.
+- **Quote requests.** The organization is the caller's own membership, the
+  price is the list price and there is no owner; none of them is read from the
+  request. Requests share the 20-per-hour campaign request budget.
+- **Email.** Messages carry a link, never terms, to individually authorized
+  recipients.
+
+`ProposalsTest` and `ProposalResponsesTest` cover these boundaries. See
+[proposals](platform-proposals.md).
+
 ### Native VAST video
 
 The closed [native profile](platform-p18-rich-creative-types.md) rejects XML

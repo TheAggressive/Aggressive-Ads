@@ -8,8 +8,8 @@ Declared once in `inc/Security/class-capabilities.php`, which is the source of t
 |---|---|
 | `aggr_access_portal` | Reach the front-end portal at all |
 | `aggr_upload_creative` | Upload a creative file |
-| `aggr_submit_campaign` | Move a campaign into review |
-| `aggr_review_campaigns` | See the queue; claim, request changes, reject; write staff-only and advertiser-visible campaign messages and remove one; assign a campaign's account owner, and be one; the queue's bulk actions, each still checked per campaign; see *Advertising → Under-delivery* (P20) |
+| `aggr_submit_campaign` | Move a campaign into review; with `create_aggr_campaigns` and current membership, accept, decline or ask for changes to the organization's proposals and ask for a quote (#282) |
+| `aggr_review_campaigns` | See the queue; claim, request changes, reject; write staff-only and advertiser-visible campaign messages and remove one; assign a campaign's account owner, and be one; the queue's bulk actions, each still checked per campaign; see *Advertising → Under-delivery* (P20); draft, send and withdraw proposals, and own one (#282) |
 | `aggr_publish` | Approve, which publishes; with `aggr_review_campaigns`, waive under-delivery or make it good with a free flight (P20) |
 | `aggr_manage_placements` | Reach the Ad delivery screen and change placement-to-ad-group mappings |
 | `aggr_manage_packages` | Reach the Packages screen and create or edit the catalogue |
@@ -17,7 +17,7 @@ Declared once in `inc/Security/class-capabilities.php`, which is the source of t
 | `aggr_view_audit_log` | Read the audit log |
 | `aggr_manage_settings` | Change plugin settings (Settings screen under Advertising) |
 | `aggr_view_reports` | Read the Reports screen: fill rate, and why a slot stayed empty |
-| `aggr_manage_billing` | Turn billing on or off; change an organization's billing terms; connect Stripe; see every organization's invoices on *Advertising → Billing* and credit or refund a paid one (P19); see and give the credit for under-delivery (P20). Administrators only: reviewers approve ads, they do not move money |
+| `aggr_manage_billing` | Turn billing on or off; change an organization's billing terms; connect Stripe; see every organization's invoices on *Advertising → Billing* and credit or refund a paid one (P19); see and give the credit for under-delivery (P20); approve a proposal priced below list (#282). Administrators only: reviewers approve ads, they do not move money |
 | `aggr_override_commercial_hold` | Release a campaign awaiting payment until a date at most 30 days ahead, with a reason; audited and expires by itself (P19). Administrators only, and separate from `aggr_manage_billing` so a site can let someone vouch for an advertiser without letting them change terms or refund money |
 
 `aggr_access_staff` is **not** a primitive. It is derived at `user_has_cap` when the user holds any Advertising submenu capability, so the parent menu appears without a second install-time grant. It is never stored on a role.

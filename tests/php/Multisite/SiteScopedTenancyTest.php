@@ -657,6 +657,9 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 					'campaign_messages'      => ( new \Aggressive\Ads\Repository\Campaign_Message_Repository() )->table_name(),
 					'renewals'               => ( new \Aggressive\Ads\Repository\Renewal_Repository() )->table_name(),
 					'delivery_shortfalls'    => ( new \Aggressive\Ads\Repository\Shortfall_Repository() )->table_name(),
+					'proposals'              => ( new \Aggressive\Ads\Repository\Proposal_Repository() )->proposals_table(),
+					'proposal_versions'      => ( new \Aggressive\Ads\Repository\Proposal_Repository() )->versions_table(),
+					'proposal_lines'         => ( new \Aggressive\Ads\Repository\Proposal_Repository() )->lines_table(),
 				);
 
 				$suppress = $wpdb->suppress_errors();
@@ -698,6 +701,9 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 			'campaign_messages'      => $expected,
 			'renewals'               => $expected,
 			'delivery_shortfalls'    => $expected,
+			'proposals'              => $expected,
+			'proposal_versions'      => $expected,
+			'proposal_lines'         => $expected,
 		);
 	}
 

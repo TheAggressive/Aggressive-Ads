@@ -10,8 +10,8 @@ Base segment comes from settings, default `advertiser`.
 /advertiser/{route}/{object}/       → a screen scoped to one object
 ```
 
-Authenticated routes include `campaigns`, `inventory`, `organization`, `account`
-and `help`; `Request::public_routes()` names the public account-entry screens.
+Authenticated routes include `campaigns`, `inventory`, `organization`,
+`billing`, `proposals`, `account` and `help`; `Request::public_routes()` names the public account-entry screens.
 So `/advertiser/campaigns/123/` is the campaign detail screen. Public routes never
 accept an object segment.
 

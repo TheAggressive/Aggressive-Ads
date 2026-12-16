@@ -30,6 +30,7 @@ final class Request {
 	public const ROUTE_INVENTORY    = 'inventory';
 	public const ROUTE_ORGANIZATION = 'organization';
 	public const ROUTE_BILLING      = 'billing';
+	public const ROUTE_PROPOSALS    = 'proposals';
 	public const ROUTE_ACCOUNT      = 'account';
 	public const ROUTE_HELP         = 'help';
 	/**
@@ -74,6 +75,7 @@ final class Request {
 			self::ROUTE_INVENTORY,
 			self::ROUTE_ORGANIZATION,
 			self::ROUTE_BILLING,
+			self::ROUTE_PROPOSALS,
 			self::ROUTE_ACCOUNT,
 			self::ROUTE_HELP,
 			self::ROUTE_LOGIN,
