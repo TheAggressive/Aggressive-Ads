@@ -1,0 +1,129 @@
+/*
+ * Insertion order: the printable record of an accepted proposal.
+ *
+ * Shared by the portal and the staff screen, so every value falls back to a
+ * plain one where the portal's tokens are not loaded (wp-admin).
+ */
+
+.aggr-io {
+	max-width: 52rem;
+	padding: var(--aggr-space-xl, 32px);
+	border: 1px solid var(--aggr-border-color, #dcdcde);
+	border-radius: var(--aggr-radius-panel, 8px);
+	background: var(--aggr-color-surface, #fff);
+	color: var(--aggr-color-text, #1e1e1e);
+}
+
+.aggr-io__head {
+	margin-bottom: var(--aggr-space-lg, 24px);
+	padding-bottom: var(--aggr-space-md, 16px);
+	border-bottom: 2px solid var(--aggr-color-text, #1e1e1e);
+}
+
+.aggr-io__site {
+	margin: 0;
+	color: var(--aggr-color-text-muted, #50575e);
+	font-size: 0.875rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.aggr-io__title {
+	margin: var(--aggr-space-2xs, 4px) 0 0;
+	font-size: 1.75rem;
+	line-height: 1.2;
+}
+
+.aggr-io__facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: var(--aggr-space-md, 16px);
+	margin: 0 0 var(--aggr-space-lg, 24px);
+}
+
+.aggr-io__facts dt {
+	color: var(--aggr-color-text-muted, #50575e);
+	font-size: 0.8125rem;
+}
+
+.aggr-io__facts dd {
+	margin: var(--aggr-space-2xs, 4px) 0 0;
+	font-weight: 600;
+}
+
+.aggr-io__caption {
+	margin-bottom: var(--aggr-space-xs, 8px);
+	color: var(--aggr-color-text-muted, #50575e);
+	font-size: 0.8125rem;
+	text-align: start;
+}
+
+.aggr-io__lines {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.aggr-io__lines th,
+.aggr-io__lines td {
+	padding: var(--aggr-space-sm, 12px) var(--aggr-space-xs, 8px);
+	border-bottom: 1px solid var(--aggr-border-color, #dcdcde);
+	text-align: start;
+	vertical-align: top;
+}
+
+.aggr-io__lines thead th {
+	color: var(--aggr-color-text-muted, #50575e);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.aggr-io__lines tfoot th,
+.aggr-io__lines tfoot td {
+	border-bottom: 0;
+	font-weight: 700;
+}
+
+.aggr-io__lines .aggr-io__money {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
+
+.aggr-io__foot {
+	margin: var(--aggr-space-lg, 24px) 0 0;
+	color: var(--aggr-color-text-muted, #50575e);
+	font-size: 0.875rem;
+}
+
+@media print {
+	/*
+	 * Only the document: no navigation, notices or chrome, in either surface.
+	 * wp-admin's page header repeats the order's own title, so it goes too.
+	 */
+	.aggr-rail,
+	.aggr-topbar,
+	.aggr-colophon,
+	.aggr-skip,
+	.aggr-no-print,
+	.aggr-admin-head,
+	#adminmenumain,
+	#wpadminbar,
+	#wpfooter,
+	#screen-meta-links,
+	.notice {
+		display: none !important;
+	}
+
+	#wpcontent,
+	.aggr-body,
+	.aggr-main {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	.aggr-io {
+		max-width: none;
+		padding: 0;
+		border: 0;
+	}
+}

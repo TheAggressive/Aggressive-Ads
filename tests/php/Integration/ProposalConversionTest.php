@@ -425,6 +425,45 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		$this->assertNull( $this->terms()->of( $copy ) );
 	}
 
+	public function test_staff_can_retry_an_accepted_offer_that_did_not_convert(): void {
+		$id = $this->accepted( array( $this->line( self::LIST_PRICE ) ), false );
+		$this->assertSame( 0, $this->lines( $id )[0]['campaign_id'], 'Not converted yet.' );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertSame( 'aggr_forbidden', $this->code( $this->conversion->retry( $id ) ), 'Only staff can retry.' );
+		$this->assertSame( 0, $this->lines( $id )[0]['campaign_id'] );
+
+		wp_set_current_user( $this->reviewer );
+		$this->assertSame(
+			array(
+				'converted' => array( 1 ),
+				'failed'    => array(),
+			),
+			$this->conversion->retry( $id )
+		);
+		$this->assertGreaterThan( 0, $this->lines( $id )[0]['campaign_id'] );
+
+		$this->assertSame(
+			array(
+				'converted' => array(),
+				'failed'    => array(),
+			),
+			$this->conversion->retry( $id ),
+			'Retrying a converted offer changes nothing.'
+		);
+		$this->assertSame( 1, $this->drafts() );
+	}
+
+	public function test_retry_is_refused_for_an_offer_that_was_not_accepted(): void {
+		wp_set_current_user( $this->reviewer );
+		$id = $this->staff->create( $this->org_id );
+		$this->assertIsInt( $id );
+
+		$this->assertSame( 'aggr_proposal_not_accepted', $this->code( $this->conversion->retry( $id ) ) );
+		$this->assertSame( 'aggr_not_found', $this->code( $this->conversion->retry( $id + 1000 ) ) );
+		$this->assertSame( 0, $this->drafts() );
+	}
+
 	public function test_schema_51_adds_the_conversion_columns_to_a_site_installed_before_them(): void {
 		global $wpdb;
 		$table = $this->rows->lines_table();

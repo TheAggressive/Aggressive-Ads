@@ -107,6 +107,54 @@ final class Proposal_Responses {
 	}
 
 	/**
+	 * The accepted terms as an insertion order: what both sides agreed, who
+	 * accepted it and when. Members of the organization and staff only, and
+	 * never a list price, discount reason or note meant for staff.
+	 *
+	 * @param int $id Proposal.
+	 * @return array{id: int, org_id: int, version: int, currency: string, total_minor: int, decided_by: int, decided_at_ts: int, lines: list<array{package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}>}|WP_Error
+	 */
+	public function insertion_order( int $id ): array|WP_Error {
+		$proposal = $this->visible( $id );
+
+		if ( is_wp_error( $proposal ) ) {
+			return $proposal;
+		}
+
+		// Only an accepted offer has an order; anything else is not found,
+		// like an id that does not exist. The sent version's decision is what
+		// decides: accepting claims the proposal's state first and records the
+		// decision second, so an answer cut off between the two has no record
+		// of who accepted it yet, and no order to print.
+		$accepted = $this->proposals->version( $proposal['id'], $proposal['sent_version'] );
+
+		if ( null === $accepted || Proposal_Rules::ACCEPTED !== $accepted['decision'] ) {
+			return self::not_found();
+		}
+
+		return array(
+			'id'            => $proposal['id'],
+			'org_id'        => $proposal['org_id'],
+			'version'       => $accepted['version'],
+			'currency'      => $accepted['currency'],
+			'total_minor'   => $accepted['total_minor'],
+			'decided_by'    => $accepted['decided_by'],
+			'decided_at_ts' => $accepted['decided_at_ts'],
+			'lines'         => array_map(
+				static fn ( array $line ): array => array(
+					'package_id'  => $line['package_id'],
+					'price_minor' => $line['price_minor'],
+					'start_ts'    => $line['start_ts'],
+					'end_ts'      => $line['end_ts'],
+					'goal_type'   => $line['goal_type'],
+					'goal_amount' => $line['goal_amount'],
+				),
+				$accepted['lines']
+			),
+		);
+	}
+
+	/**
 	 * Accepts the offer the member was shown.
 	 *
 	 * @param int    $id      Proposal.
@@ -210,6 +258,7 @@ final class Proposal_Responses {
 				'goal_amount'      => 0,
 				'campaign_id'      => 0,
 				'converted_at_ts'  => 0,
+				'conversion_error' => '',
 			),
 		);
 

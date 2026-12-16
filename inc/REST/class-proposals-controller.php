@@ -9,11 +9,14 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\REST;
 
+use Aggressive\Ads\Admin\Proposal_Data;
+use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Proposal_Rules;
 use Aggressive\Ads\Portal\Date_Input;
 use Aggressive\Ads\Repository\Proposal_Repository;
 use Aggressive\Ads\Security\Capabilities;
+use Aggressive\Ads\Workflow\Proposal_Conversion;
 use Aggressive\Ads\Workflow\Proposals;
 use WP_Error;
 use WP_REST_Request;
@@ -33,15 +36,19 @@ use WP_REST_Response;
  */
 final class Proposals_Controller implements Service {
 
-	/** Rows per list page. */
-	private const PER_PAGE = 25;
 
 	/**
 	 * Wires the routes to the workflow.
 	 *
-	 * @param Proposals $proposals Workflow.
+	 * @param Proposals           $proposals  Workflow.
+	 * @param Proposal_Conversion $conversion Turns accepted lines into campaigns.
+	 * @param Proposal_Data       $data       The list as the staff screen shows it.
 	 */
-	public function __construct( private readonly Proposals $proposals ) {
+	public function __construct(
+		private readonly Proposals $proposals,
+		private readonly Proposal_Conversion $conversion,
+		private readonly Proposal_Data $data
+	) {
 	}
 
 	/** Registers the routes when the REST server starts. */
@@ -216,6 +223,16 @@ final class Proposals_Controller implements Service {
 				'args'                => array( 'id' => $id ),
 			)
 		);
+
+		Creative_File_Controller::register_route(
+			'/proposals/(?P<id>\d+)/convert',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'convert' ),
+				'permission_callback' => array( $this, 'permission' ),
+				'args'                => array( 'id' => $id ),
+			)
+		);
 	}
 
 	/** Staff who review campaigns manage proposals. */
@@ -235,20 +252,9 @@ final class Proposals_Controller implements Service {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function list( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$page = $this->proposals->page( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ), self::PER_PAGE );
+		$view = $this->data->view( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ) );
 
-		if ( is_wp_error( $page ) ) {
-			return $page;
-		}
-
-		return new WP_REST_Response(
-			array(
-				'rows'    => $page['rows'],
-				'total'   => $page['total'],
-				'page'    => (int) $request->get_param( 'page' ),
-				'perPage' => self::PER_PAGE,
-			)
-		);
+		return is_wp_error( $view ) ? $view : new WP_REST_Response( $view );
 	}
 
 	/**
@@ -350,6 +356,19 @@ final class Proposals_Controller implements Service {
 	}
 
 	/**
+	 * Retries the lines of an accepted proposal that did not convert.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function convert( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$id     = (int) $request->get_param( 'id' );
+		$result = $this->conversion->retry( $id );
+
+		return is_wp_error( $result ) ? $result : $this->respond( $id );
+	}
+
+	/**
 	 * The proposal as staff see it.
 	 *
 	 * @param int $id     Proposal.
@@ -367,8 +386,9 @@ final class Proposals_Controller implements Service {
 		$version  = $view['version'];
 		$lines    = array_map(
 			static fn ( array $line ): array => $line + array(
-				'start_date' => wp_date( 'Y-m-d', $line['start_ts'], $timezone ),
-				'end_date'   => wp_date( 'Y-m-d', $line['end_ts'], $timezone ),
+				'start_date'   => wp_date( 'Y-m-d', $line['start_ts'], $timezone ),
+				'end_date'     => wp_date( 'Y-m-d', $line['end_ts'], $timezone ),
+				'campaign_url' => $line['campaign_id'] > 0 ? Review_Screen::campaign_url( $line['campaign_id'] ) : '',
 			),
 			$version['lines']
 		);

@@ -291,7 +291,27 @@ final class Publisher_Service_Registrar {
 		$container->register(
 			\Aggressive\Ads\REST\Proposals_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Proposals_Controller => new \Aggressive\Ads\REST\Proposals_Controller(
-				$c->get( \Aggressive\Ads\Workflow\Proposals::class )
+				$c->get( \Aggressive\Ads\Workflow\Proposals::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Conversion::class ),
+				$c->get( \Aggressive\Ads\Admin\Proposal_Data::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Proposal_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Proposal_Data => new \Aggressive\Ads\Admin\Proposal_Data(
+				$c->get( \Aggressive\Ads\Workflow\Proposals::class ),
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Org_Repository::class ),
+				$c->get( Package_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Proposal_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Proposal_Screen => new \Aggressive\Ads\Admin\Proposal_Screen(
+				$c->get( \Aggressive\Ads\Admin\Proposal_Data::class ),
+				$c->get( \Aggressive\Ads\Portal\Proposals_View_Data::class )
 			)
 		);
 
@@ -320,7 +340,8 @@ final class Publisher_Service_Registrar {
 				$c->get( \Aggressive\Ads\Portal\View_Data::class ),
 				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class ),
 				$c->get( Package_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Campaign_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Campaign_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Org_Repository::class )
 			)
 		);
 

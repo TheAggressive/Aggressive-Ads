@@ -22,7 +22,7 @@ the same palette.
 
 ## The screens
 
-Eight submenus, in the order they appear in the sidebar. Every one is gated by
+Eleven submenus, in the order they appear in the sidebar. Every one is gated by
 its own capability. The order is `Menu::SCREENS`, grouped by the work as each
 header's eyebrow names it: the campaigns waiting on a decision, the inventory
 that is sold, who buys it, how it performed, then setup. The sidebar is sorted
@@ -33,10 +33,13 @@ same list; `MenuOrderTest` holds both. The umbrella issue tracks the work (see
 | Menu | Slug | Capability | Primary job | Rendered by | Change needed |
 |---|---|---|---|---|---|
 | Review | `aggr-review` | `aggr_review_campaigns` | Clear the queue: approve, reject, pause, resume and cancel campaigns, decide on advertiser requests, and see or release a campaign awaiting payment | `Review_Screen` → `src/admin/review/` (React, portal design system via `admin.css`) | Structural |
+| Under-delivery | `aggr-shortfalls` | `aggr_review_campaigns` | Resolve campaigns behind on, or short of, their delivery goal: make good, credit or waive | `Shortfall_Screen` → `src/admin/shortfalls/` (DataViews + modals) | — |
+| Proposals | `aggr-proposals` | `aggr_review_campaigns` | Draft, price and send offers; see what each accepted one became and print its insertion order. Discount approval for `aggr_manage_billing` | `Proposal_Screen` → `src/admin/proposals/` (DataViews + one-proposal editor); the insertion order is PHP | — |
 | Placements | `aggr-placement-mapping` | `aggr_manage_placements` | Keep the catalogue of sellable slots correct | `Placement_Screen` → `src/admin/inventory/` (DataViews + modal) | Minor polish |
 | Outlook | `aggr-forecast` | `aggr_manage_placements` | See which placements are oversold and which have room | `Forecast_Screen` → `src/admin/forecast/` (summary figures + DataViews) | Minor polish, then a link with Placements |
 | Packages | `aggr-packages` | `aggr_manage_packages` | Decide what advertisers can buy and at what price | `Package_Screen` → `src/admin/packages/` (product cards + one modal editor) | Structural |
 | Organizations | `aggr-organizations` | `aggr_manage_orgs` | Suspend, reactivate and manage members of advertiser accounts; billing terms for `aggr_manage_billing` | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
+| Billing | `aggr-billing` | `aggr_manage_billing` | Invoices, payments, credits and refunds; listed while billing is on or invoices remain | `Billing_Screen` → `src/admin/billing/` (server-paged DataViews + modals) | — |
 | Reports | `aggr-reports` | `aggr_view_reports` | Explain fill: how often slots filled, and why they did not | `Reports_Screen` (PHP postboxes and tables) + `src/admin/reports/` (utilisation DataViews) | Structural |
 | Conversions | `aggr-conversions` | `aggr_manage_settings` | Define conversions and issue server-to-server credentials | `Conversions_Screen` → `src/admin/conversions/` (two DataViews + modals) | Minor polish |
 | Settings | `aggr-settings` | `aggr_manage_settings` | Modules, brand, live edits, delivery, retention, billing (shown only with `aggr_manage_billing`), reviewer access | `Settings_Screen` → `src/admin/settings/` (cards of autosaving controls) | Minor polish |

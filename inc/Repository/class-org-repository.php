@@ -757,6 +757,21 @@ final class Org_Repository {
 	}
 
 	/**
+	 * Loads several organizations and their meta in two queries, ahead of
+	 * reading them, so a list of names and states is not a query per row.
+	 *
+	 * @param array<int, int> $ids Organization post ids.
+	 * @return void
+	 */
+	public function prime( array $ids ): void {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+
+		if ( array() !== $ids ) {
+			_prime_post_caches( $ids, false, true );
+		}
+	}
+
+	/**
 	 * Bounded catalogue of organization ids for staff administration.
 	 *
 	 * @return array<int, int>

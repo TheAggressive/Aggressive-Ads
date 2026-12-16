@@ -21,7 +21,7 @@ use Aggressive\Ads\Install\Proposal_Schema;
  * is told, never silently overwritten.
  *
  * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
- * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int, converted_at_ts: int}
+ * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int, converted_at_ts: int, conversion_error: string}
  * @phpstan-type Terms array{proposal_id: int, org_id: int, owner_id: int, version_id: int, decided_by: int, currency: string, line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}
  * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string, decision_note: string}
  */
@@ -160,6 +160,32 @@ final class Proposal_Repository {
 	 * @phpstan-param list<int> $ids
 	 */
 	public function sent_versions( array $ids ): array {
+		return $this->versions_at( $ids, 'sent_version' );
+	}
+
+	/**
+	 * The version each proposal is on now, sent or not, keyed by proposal.
+	 *
+	 * @param int[] $ids Proposals.
+	 * @return array<int, Version>
+	 *
+	 * @phpstan-param list<int> $ids
+	 */
+	public function current_versions( array $ids ): array {
+		return $this->versions_at( $ids, 'current_version' );
+	}
+
+	/**
+	 * One version per proposal, named by a proposal column, in one read.
+	 *
+	 * @param int[]  $ids    Proposals.
+	 * @param string $column sent_version or current_version.
+	 * @return array<int, Version>
+	 *
+	 * @phpstan-param list<int> $ids
+	 * @phpstan-param 'sent_version'|'current_version' $column
+	 */
+	private function versions_at( array $ids, string $column ): array {
 		global $wpdb;
 
 		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ), static fn ( int $id ): bool => $id > 0 ) ) );
@@ -172,7 +198,7 @@ final class Proposal_Repository {
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders for the ids.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One bounded read on the proposal_version key instead of one per row.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT v.* FROM %i v JOIN %i p ON p.id = v.proposal_id AND v.version = p.sent_version WHERE p.id IN ({$slots})", $this->versions_table(), $this->proposals_table(), ...$ids ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT v.* FROM %i v JOIN %i p ON p.id = v.proposal_id AND v.version = p.%i WHERE p.id IN ({$slots})", $this->versions_table(), $this->proposals_table(), $column, ...$ids ), ARRAY_A );
 		// phpcs:enable
 
 		$out = array();
@@ -777,13 +803,13 @@ final class Proposal_Repository {
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders for the version ids.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- At most MAX_LINES rows per version on the unique version_line key.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT version_id, line_no, campaign_id, converted_at_ts FROM %i WHERE version_id IN ({$slots})", $this->lines_table(), ...$sent ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT version_id, line_no, campaign_id, converted_at_ts, conversion_error FROM %i WHERE version_id IN ({$slots})", $this->lines_table(), ...$sent ), ARRAY_A );
 		// phpcs:enable
 
 		$campaigns = array();
 
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$campaigns[ (int) $row['version_id'] ][ (int) $row['line_no'] ] = array( (int) ( $row['campaign_id'] ?? 0 ), (int) $row['converted_at_ts'] );
+			$campaigns[ (int) $row['version_id'] ][ (int) $row['line_no'] ] = array( (int) ( $row['campaign_id'] ?? 0 ), (int) $row['converted_at_ts'], (string) $row['conversion_error'] );
 		}
 
 		$filled = array();
@@ -792,7 +818,7 @@ final class Proposal_Repository {
 			$lines = array();
 
 			foreach ( $version['lines'] as $line ) {
-				[ $line['campaign_id'], $line['converted_at_ts'] ] = $campaigns[ $version['id'] ][ $line['line_no'] ] ?? array( 0, 0 );
+				[ $line['campaign_id'], $line['converted_at_ts'], $line['conversion_error'] ] = $campaigns[ $version['id'] ][ $line['line_no'] ] ?? array( 0, 0, '' );
 				$lines[] = $line;
 			}
 
@@ -834,6 +860,7 @@ final class Proposal_Repository {
 				'goal_amount'      => (int) ( $line['goal_amount'] ?? 0 ),
 				'campaign_id'      => 0,
 				'converted_at_ts'  => 0,
+				'conversion_error' => '',
 			);
 		}
 

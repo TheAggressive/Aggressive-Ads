@@ -14,6 +14,7 @@ use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Domain\Proposal_Rules;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
@@ -127,6 +128,31 @@ final class Proposal_Conversion implements Service {
 		update_option( self::OPTION_CURSOR, count( $ids ) < self::SWEEP_BATCH ? 0 : (int) end( $ids ), false );
 
 		return $finished;
+	}
+
+	/**
+	 * A staff retry of an accepted proposal's unconverted lines, for when the
+	 * reason a line failed has been fixed and the hourly sweep is too slow.
+	 *
+	 * @param int $id Proposal.
+	 * @return array{converted: list<int>, failed: list<int>}|WP_Error
+	 */
+	public function retry( int $id ): array|WP_Error {
+		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ) {
+			return new WP_Error( 'aggr_forbidden', __( 'You are not allowed to manage proposals.', 'aggressive-ads' ), array( 'status' => 403 ) );
+		}
+
+		$proposal = $this->proposals->find( $id );
+
+		if ( null === $proposal ) {
+			return new WP_Error( 'aggr_not_found', __( 'Not found.', 'aggressive-ads' ), array( 'status' => 404 ) );
+		}
+
+		if ( Proposal_Rules::ACCEPTED !== $proposal['state'] ) {
+			return new WP_Error( 'aggr_proposal_not_accepted', __( 'Only an accepted proposal becomes campaigns.', 'aggressive-ads' ), array( 'status' => 409 ) );
+		}
+
+		return $this->convert( $id );
 	}
 
 	/**

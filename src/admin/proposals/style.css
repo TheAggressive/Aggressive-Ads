@@ -1,0 +1,43 @@
+/*
+ * The staff Proposals screen.
+ *
+ * The page header and the table's surface are shared with every Advertising
+ * screen and live in `src/styles/admin-native.css`. The insertion order is the
+ * same document the portal prints, so its styles and print rules are shared.
+ */
+@import "../../styles/components/_insertion-order.css";
+
+/* One line of an offer: its fields wrap into as many columns as fit. */
+.aggr-proposal-line {
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--aggr-color-border, #dcdcde);
+	border-radius: 4px;
+}
+
+.aggr-proposal-line legend {
+	padding: 0 4px;
+	font-weight: 600;
+}
+
+.aggr-proposal-line__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	gap: 12px 16px;
+	align-items: start;
+	margin-bottom: 8px;
+}
+
+/* A fixed-length package has no end date to choose: say how long it runs. */
+.aggr-proposal-line__runs {
+	align-self: center;
+}
+
+.aggr-proposal-table td,
+.aggr-proposal-table th {
+	vertical-align: middle;
+}
+
+.aggr-proposal-table tfoot th {
+	text-align: end;
+}
