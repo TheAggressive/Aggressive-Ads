@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-16T01:34:46+00:00\n"
+"POT-Creation-Date: 2026-12-16T02:01:21+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -10296,6 +10296,7 @@ msgstr ""
 "Down wechseln Sie den Monat."
 
 #: templates/portal/partials/campaign-calendar.php:186
+#: templates/portal/screens/inventory.php:148
 msgid "Selected"
 msgstr "Ausgewählt"
 
@@ -10961,12 +10962,14 @@ msgid "Exactly %1$s. %2$s. Leave this empty to change only the destination."
 msgstr "Exakt %1$s. %2$s. Lassen Sie dies leer, um nur das Ziel zu ändern."
 
 #: templates/portal/partials/campaign-package-grid.php:42
+#: templates/portal/screens/inventory.php:150
 msgid "Recommended"
 msgstr "Empfohlen"
 
 #. translators: 1: duration, e.g. 30 days. 2: number of ad sizes.
 #: templates/portal/partials/campaign-package-grid.php:49
 #: templates/portal/screens/dashboard.php:203
+#: templates/portal/screens/inventory.php:157
 #, php-format
 msgid "%1$s · %2$d size"
 msgid_plural "%1$s · %2$d sizes"
@@ -12974,7 +12977,7 @@ msgid "Publisher example"
 msgstr "Beispiel des Herausgebers"
 
 #. translators: %s: package name.
-#: templates/portal/screens/inventory.php:162
+#: templates/portal/screens/inventory.php:184
 #, php-format
 msgid "Choose %s"
 msgstr "%s wählen"

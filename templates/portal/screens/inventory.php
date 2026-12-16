@@ -141,25 +141,47 @@ $aggr_inventory = Plugin::instance()->container()->get( Inventory_View_Data::cla
 		<h2 id="aggr-inventory-packages"><?php esc_html_e( 'Packages', 'aggressive-ads' ); ?></h2>
 		<div class="aggr-inventory-grid">
 			<?php foreach ( $aggr_inventory['packages'] as $aggr_offer ) : ?>
-				<article class="aggr-panel aggr-panel--padded">
-					<h3><?php echo esc_html( $aggr_offer['name'] ); ?></h3>
+				<?php $aggr_offer_selected = (int) ( $aggr_inventory['selected']['id'] ?? 0 ) === (int) $aggr_offer['id']; ?>
+				<article class="aggr-panel aggr-offer<?php echo $aggr_offer_selected ? ' aggr-offer--selected' : ''; ?>" aria-labelledby="aggr-offer-<?php echo esc_attr( (string) $aggr_offer['id'] ); ?>">
+					<h3 class="aggr-package__name" id="aggr-offer-<?php echo esc_attr( (string) $aggr_offer['id'] ); ?>"><?php echo esc_html( $aggr_offer['name'] ); ?></h3>
+					<?php if ( $aggr_offer_selected ) : ?>
+						<span class="aggr-package__badge"><?php esc_html_e( 'Selected', 'aggressive-ads' ); ?></span>
+					<?php elseif ( (bool) $aggr_offer['is_default'] ) : ?>
+						<span class="aggr-package__badge"><?php esc_html_e( 'Recommended', 'aggressive-ads' ); ?></span>
+					<?php endif; ?>
 					<p class="aggr-package__price"><?php echo esc_html( $aggr_offer['price'] ); ?></p>
-					<p><?php echo esc_html( $aggr_offer['duration'] ); ?></p>
-					<p><?php echo esc_html( implode( ', ', $aggr_offer['placements'] ) ); ?></p>
-					<a class="aggr-button aggr-button--secondary" href="
+					<p class="aggr-package__meta">
+						<?php
+						printf(
+							/* translators: 1: duration, e.g. 30 days. 2: number of ad sizes. */
+							esc_html( _n( '%1$s · %2$d size', '%1$s · %2$d sizes', count( $aggr_offer['sizes'] ), 'aggressive-ads' ) ),
+							esc_html( (string) $aggr_offer['duration'] ),
+							(int) count( $aggr_offer['sizes'] )
+						);
+						?>
+					</p>
+					<?php if ( array() !== $aggr_offer['sizes'] ) : ?>
+						<span class="aggr-package__sizes" aria-hidden="true">
+							<?php foreach ( $aggr_offer['sizes'] as $aggr_offer_size ) : ?>
+								<span class="aggr-package__size">
+									<span class="aggr-package__shape" style="width: <?php echo esc_attr( (string) (int) $aggr_offer_size['width'] ); ?>px; height: <?php echo esc_attr( (string) (int) $aggr_offer_size['height'] ); ?>px"></span>
+									<?php echo esc_html( (string) $aggr_offer_size['label'] ); ?>
+								</span>
+							<?php endforeach; ?>
+						</span>
+					<?php endif; ?>
+					<p class="aggr-package__places"><?php echo esc_html( implode( ', ', $aggr_offer['placements'] ) ); ?></p>
 					<?php
-					echo esc_url(
-						add_query_arg(
-							array(
-								'package_id' => $aggr_offer['id'],
-								'start_date' => $aggr_inventory['start_date'],
-								'end_date'   => $aggr_inventory['end_date'],
-							),
-							Routes::url( Request::ROUTE_INVENTORY )
-						) . '#aggr-inventory-request'
-					);
+					$aggr_offer_url = add_query_arg(
+						array(
+							'package_id' => $aggr_offer['id'],
+							'start_date' => $aggr_inventory['start_date'],
+							'end_date'   => $aggr_inventory['end_date'],
+						),
+						Routes::url( Request::ROUTE_INVENTORY )
+					) . '#aggr-inventory-request';
 					?>
-																		"><?php printf( /* translators: %s: package name. */ esc_html__( 'Choose %s', 'aggressive-ads' ), esc_html( $aggr_offer['name'] ) ); ?></a>
+					<a class="aggr-button aggr-button--secondary aggr-offer__choose" href="<?php echo esc_url( $aggr_offer_url ); ?>"><?php printf( /* translators: %s: package name. */ esc_html__( 'Choose %s', 'aggressive-ads' ), esc_html( $aggr_offer['name'] ) ); ?></a>
 				</article>
 			<?php endforeach; ?>
 		</div>

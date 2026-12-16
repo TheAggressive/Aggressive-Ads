@@ -433,6 +433,22 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 	/** Actual HTML escapes translations, omits internal figures and never mutates inventory. */
 	public function test_template_escapes_output_and_omits_staff_planning_facts(): void {
 		$this->forecast( 123456789 );
+		$advertiser = get_current_user_id();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$other = Plugin::instance()->container()->get( Package_Manager::class )->create(
+			array(
+				'name'            => 'Another package',
+				'placement_ids'   => array( $this->placement ),
+				'duration_days'   => 7,
+				'custom_duration' => false,
+				'price_cents'     => 30000,
+				'currency'        => 'USD',
+				'is_active'       => true,
+				'is_default'      => false,
+			)
+		);
+		$this->assertIsInt( $other );
+		wp_set_current_user( $advertiser );
 		$before        = $this->counts();
 		$_GET          = $this->input();
 		$_GET['check'] = '1';
@@ -454,6 +470,9 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '728 × 90 px', $html );
 		$this->assertStringContainsString( 'style="width: 280px; aspect-ratio: 728 / 90"', $html );
 		$this->assertStringContainsString( 'aggr-pill aggr-pill--live', $html );
+		$this->assertStringContainsString( 'Another package', $html );
+		$this->assertSame( 1, substr_count( $html, 'aggr-offer--selected' ) );
+		$this->assertMatchesRegularExpression( '/aggr-offer--selected" aria-labelledby="aggr-offer-' . $this->package . '"/', $html );
 		$this->assertStringContainsString( 'Prepare campaign request', $html );
 		$this->assertSame( $before, $this->counts() );
 	}
