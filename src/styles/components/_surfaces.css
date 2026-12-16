@@ -277,6 +277,7 @@
 .aggr-field input[type="url"],
 .aggr-field input[type="date"],
 .aggr-field input[type="number"],
+.aggr-field select,
 .aggr-field textarea {
 	display: block;
 	width: 100%;
@@ -323,6 +324,16 @@
 .aggr-field textarea {
 	min-height: 7rem;
 	resize: vertical;
+}
+
+/*
+ * Selects share the field rule above so a theme's own padding never reaches
+ * them: LAAO's `components/_forms.css` pads every select 1rem top and bottom
+ * inside a fixed `height: 2.75rem`, which left 10px for the text and clipped
+ * it. Releasing the fixed height keeps the text whole at larger text sizes.
+ */
+.aggr-field select {
+	height: auto;
 }
 
 .aggr-field input[aria-invalid="true"],
