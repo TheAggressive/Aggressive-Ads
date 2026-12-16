@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Portal;
 
+use Aggressive\Ads\Domain\Campaign_Rules;
 use Aggressive\Ads\Domain\Inventory_Availability;
 use Aggressive\Ads\Domain\Upload_Rules;
 use Aggressive\Ads\Repository\Inventory_Availability_Repository;
@@ -20,6 +21,12 @@ use Aggressive\Ads\Workflow\Storefront_Request;
 
 /** No forecast or reservation row is part of the advertiser view model. */
 final class Inventory_View_Data {
+
+	/**
+	 * The largest outline a placement card draws, in CSS pixels.
+	 */
+	private const FRAME_WIDTH  = 280;
+	private const FRAME_HEIGHT = 96;
 
 	/**
 	 * Compose catalogue presentation, shared plan validation and private assessments.
@@ -96,11 +103,13 @@ final class Inventory_View_Data {
 			return $model;
 		}
 		foreach ( $snapshot['placement_ids'] as $id ) {
+			$size                  = $this->placements->size( $id );
 			$model['placements'][] = array(
 				'name'     => $this->placements->name( $id ),
-				'size'     => $this->placements->size( $id ),
+				'size'     => $size,
 				'max_size' => size_format( $this->placements->max_bytes( $id ) ),
 				'image'    => $this->placements->public_house_image_url( $id ),
+				'frame'    => self::frame( $size ),
 			);
 		}
 		if ( '1' !== ( $input['check'] ?? '' ) ) {
@@ -125,5 +134,31 @@ final class Inventory_View_Data {
 			};
 		}
 		return $model;
+	}
+
+	/**
+	 * The placement's outline, scaled to fit the card's preview area.
+	 *
+	 * Never drawn larger than the ad itself, so a small unit reads as small.
+	 * The package check has already refused a placement whose size is not
+	 * `{width}x{height}`; null only keeps the type honest.
+	 *
+	 * @param string $size Stored size, e.g. `728x90`.
+	 * @return array{width: int, height: int, label: string, box_width: int}|null
+	 */
+	private static function frame( string $size ): ?array {
+		$parsed = Campaign_Rules::parse_size( $size );
+		if ( null === $parsed ) {
+			return null;
+		}
+		[ $width, $height ] = $parsed;
+		$scale              = min( 1, self::FRAME_WIDTH / $width, self::FRAME_HEIGHT / $height );
+		return array(
+			'width'     => $width,
+			'height'    => $height,
+			/* translators: 1: width in pixels, 2: height in pixels. */
+			'label'     => sprintf( __( '%1$s × %2$s px', 'aggressive-ads' ), number_format_i18n( $width ), number_format_i18n( $height ) ),
+			'box_width' => max( 1, (int) round( $width * $scale ) ),
+		);
 	}
 }

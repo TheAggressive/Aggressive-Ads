@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T00:18:25+00:00\n"
+"POT-Creation-Date: 2026-12-16T00:38:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -1254,7 +1254,7 @@ msgstr ""
 #: inc/Admin/class-package-screen.php:126
 #: inc/Admin/class-package-screen.php:220
 #: inc/Core/class-post-types.php:200
-#: templates/portal/screens/inventory.php:117
+#: templates/portal/screens/inventory.php:129
 msgid "Packages"
 msgstr ""
 
@@ -1810,7 +1810,7 @@ msgstr ""
 #: inc/Portal/class-creative-actions.php:707
 #: inc/Portal/class-email-change-actions.php:177
 #: inc/Portal/class-inventory-actions.php:42
-#: inc/Portal/class-inventory-view-data.php:51
+#: inc/Portal/class-inventory-view-data.php:58
 #: inc/Portal/class-message-actions.php:79
 #: inc/Portal/class-organization-actions.php:222
 #: inc/Portal/class-proposal-actions.php:163
@@ -3835,6 +3835,7 @@ msgid "Term"
 msgstr ""
 
 #: inc/Admin/class-targeting-copy.php:37
+#: templates/portal/screens/inventory.php:114
 msgid "Ad size"
 msgstr ""
 
@@ -5397,7 +5398,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:828
 #: inc/Portal/class-campaign-change-form.php:133
-#: inc/Portal/class-inventory-view-data.php:95
+#: inc/Portal/class-inventory-view-data.php:102
 msgid "That package is no longer available. Choose another package."
 msgstr ""
 
@@ -6332,16 +6333,22 @@ msgstr ""
 msgid "Your email address could not be updated."
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:122
+#: inc/Portal/class-inventory-view-data.php:131
 msgid "Available to request"
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:123
+#: inc/Portal/class-inventory-view-data.php:132
 msgid "Unavailable for these dates"
 msgstr ""
 
-#: inc/Portal/class-inventory-view-data.php:124
+#: inc/Portal/class-inventory-view-data.php:133
 msgid "Limited — confirm with the publisher"
+msgstr ""
+
+#. translators: 1: width in pixels, 2: height in pixels.
+#: inc/Portal/class-inventory-view-data.php:160
+#, php-format
+msgid "%1$s × %2$s px"
 msgstr ""
 
 #: inc/Portal/class-login-actions.php:197
@@ -10875,6 +10882,7 @@ msgid "Artwork requirements table"
 msgstr ""
 
 #: templates/portal/screens/help.php:117
+#: templates/portal/screens/inventory.php:118
 msgid "Largest file"
 msgstr ""
 
@@ -10959,12 +10967,12 @@ msgstr ""
 msgid "Supported image formats: %s."
 msgstr ""
 
-#: templates/portal/screens/inventory.php:109
+#: templates/portal/screens/inventory.php:103
 msgid "Publisher example"
 msgstr ""
 
 #. translators: %s: package name.
-#: templates/portal/screens/inventory.php:138
+#: templates/portal/screens/inventory.php:150
 #, php-format
 msgid "Choose %s"
 msgstr ""
