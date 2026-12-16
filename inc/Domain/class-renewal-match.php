@@ -54,10 +54,10 @@ final class Renewal_Match {
 	}
 
 	/**
-	 * Whether a renewal's flight is the one renewing gives it, with the same
-	 * budget: no earlier, no longer, no larger.
+	 * Whether a renewal's flight is the one renewing gives it, at the price it
+	 * was accepted at: no earlier, no longer, no larger.
 	 *
-	 * @param array{start: int, end: int, budget: int} $source       The approved campaign.
+	 * @param array{start: int, end: int, budget: int} $source       The approved campaign, with the accepted price as its budget.
 	 * @param array{start: int, end: int, budget: int} $renewal      The renewal.
 	 * @param int                                      $package_days Package length, or 0 when the advertiser chooses it.
 	 * @param string                                   $zone         Site timezone.

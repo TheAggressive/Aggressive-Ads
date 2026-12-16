@@ -58,11 +58,16 @@ final class Billing_View_Data {
 			return null;
 		}
 
-		$rows = array();
-		$open = 0;
-		$now  = time();
+		$rows     = array();
+		$open     = 0;
+		$now      = time();
+		$invoices = $this->may_see( $org_id ) ? $this->invoices->for_org( $org_id, self::LIMIT ) : array();
 
-		foreach ( $this->may_see( $org_id ) ? $this->invoices->for_org( $org_id, self::LIMIT ) : array() as $invoice ) {
+		// Every campaign on the page in one load, so each row reads its title
+		// from cache rather than querying.
+		$this->campaigns->prime( array_column( $invoices, 'campaign_id' ) );
+
+		foreach ( $invoices as $invoice ) {
 			$is_open = Invoice_Repository::OPEN === $invoice['state'];
 			$overdue = $is_open && $invoice['due_at'] > 0 && $invoice['due_at'] < $now;
 
