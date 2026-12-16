@@ -76,8 +76,9 @@ test( 'an advertiser accepts an offer and asks for a quote', async ( {
 	// Ask for a quote from Inventory.
 	await page.goto( '/advertiser/inventory/' );
 	await page
-		.getByLabel( 'Package', { exact: true } )
-		.selectOption( String( fixture.package ) );
+		.getByRole( 'group', { name: 'Package', exact: true } )
+		.getByRole( 'radio', { name: /E2E Proposal package/ } )
+		.check();
 	await page
 		.getByLabel( 'Start date', { exact: true } )
 		.fill( fixture.start );

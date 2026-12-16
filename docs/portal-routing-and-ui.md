@@ -346,7 +346,9 @@ things are left, until every submission check passes.
 
 Package cards lead with the price, then the length and number of sizes in the
 monospace face, then each size drawn to scale — `Catalogue_View_Data` supplies
-the shapes, clamped so a skyscraper and a leaderboard both fit a card.
+the shapes, clamped so a skyscraper and a leaderboard both fit a card. The
+Inventory screen's date check picks its package from the same cards
+(`partials/campaign-package-grid.php`), not a dropdown.
 
 All three steps work without JavaScript.
 

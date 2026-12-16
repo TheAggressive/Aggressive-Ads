@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-16T04:01:38+00:00\n"
+"POT-Creation-Date: 2026-12-16T05:46:38+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1359,7 +1359,6 @@ msgstr "La schermata delle organizzazioni richiede JavaScript abilitato."
 #: inc/Admin/class-package-screen.php:93 inc/Admin/class-package-screen.php:94
 #: inc/Admin/class-package-screen.php:126
 #: inc/Admin/class-package-screen.php:220 inc/Core/class-post-types.php:200
-#: templates/portal/screens/inventory.php:141
 msgid "Packages"
 msgstr "Pacchetti"
 
@@ -2183,7 +2182,7 @@ msgstr "%1$s %2$s"
 #: templates/portal/partials/campaign-renewal.php:48
 #: templates/portal/partials/campaign-review-step.php:108
 #: templates/portal/partials/campaign-status.php:247
-#: templates/portal/screens/inventory.php:48
+#: templates/portal/screens/inventory.php:49
 #: templates/portal/screens/proposal.php:96
 msgid "Package"
 msgstr "Pacchetto"
@@ -4757,7 +4756,7 @@ msgid "Term"
 msgstr "Termine"
 
 #: inc/Admin/class-targeting-copy.php:37
-#: templates/portal/screens/inventory.php:126
+#: templates/portal/screens/inventory.php:132
 msgid "Ad size"
 msgstr "Dimensione annuncio"
 
@@ -9001,13 +9000,13 @@ msgstr "Non ci sono modifiche richieste da ritirare."
 #. translators: %s: site timezone.
 #: inc/Workflow/class-campaign-change-summary.php:77
 #: templates/portal/partials/campaign-schedule-fields.php:37
-#: templates/portal/screens/inventory.php:55
+#: templates/portal/screens/inventory.php:61
 msgid "Start date"
 msgstr "Data di inizio"
 
 #: inc/Workflow/class-campaign-change-summary.php:79
 #: templates/portal/partials/campaign-schedule-fields.php:69
-#: templates/portal/screens/inventory.php:57
+#: templates/portal/screens/inventory.php:63
 msgid "End date"
 msgstr "Data di fine"
 
@@ -10620,7 +10619,6 @@ msgstr ""
 "cambiano il mese."
 
 #: templates/portal/partials/campaign-calendar.php:186
-#: templates/portal/screens/inventory.php:148
 msgid "Selected"
 msgstr "Selezionato"
 
@@ -11279,14 +11277,12 @@ msgstr ""
 "destinazione."
 
 #: templates/portal/partials/campaign-package-grid.php:42
-#: templates/portal/screens/inventory.php:150
 msgid "Recommended"
 msgstr "Consigliato"
 
 #. translators: 1: duration, e.g. 30 days. 2: number of ad sizes.
 #: templates/portal/partials/campaign-package-grid.php:49
 #: templates/portal/screens/dashboard.php:203
-#: templates/portal/screens/inventory.php:157
 #, php-format
 msgid "%1$s · %2$d size"
 msgid_plural "%1$s · %2$d sizes"
@@ -13119,7 +13115,7 @@ msgid "Artwork requirements table"
 msgstr "Tabella dei requisiti per le creatività"
 
 #: templates/portal/screens/help.php:117
-#: templates/portal/screens/inventory.php:130
+#: templates/portal/screens/inventory.php:136
 msgid "Largest file"
 msgstr "File più grande"
 
@@ -13169,8 +13165,13 @@ msgstr ""
 "Impossibile avviare la richiesta. Verifica il pacchetto e le date oppure "
 "riprova più tardi."
 
+#: templates/portal/screens/inventory.php:50
+#, fuzzy
+msgid "Choose a package, then the dates you want."
+msgstr "Sceglia un pacchetto e le date"
+
 #. translators: %s: site timezone.
-#: templates/portal/screens/inventory.php:54
+#: templates/portal/screens/inventory.php:60
 #, php-format
 msgid ""
 "Dates use %s. Fixed packages calculate their own end date; custom packages "
@@ -13179,11 +13180,11 @@ msgstr ""
 "Le date usano %s. I pacchetti a durata fissa calcolano la data di fine; "
 "quelli personalizzati richiedono una data di fine."
 
-#: templates/portal/screens/inventory.php:59
+#: templates/portal/screens/inventory.php:65
 msgid "Check availability"
 msgstr "Verifica disponibilità"
 
-#: templates/portal/screens/inventory.php:72
+#: templates/portal/screens/inventory.php:78
 msgid ""
 "Availability is advisory and can change. Limited means the publisher needs "
 "to confirm these dates. A request does not hold inventory; reservations are "
@@ -13193,12 +13194,12 @@ msgstr ""
 "l’editore deve confermare queste date. Una richiesta non blocca "
 "l’inventario; le prenotazioni sono gestite dal personale."
 
-#: templates/portal/screens/inventory.php:75
+#: templates/portal/screens/inventory.php:81
 #, fuzzy
 msgid "Book this package"
 msgstr "Nuovo pacchetto"
 
-#: templates/portal/screens/inventory.php:76
+#: templates/portal/screens/inventory.php:82
 msgid ""
 "You can ask the publisher to review a request even when availability needs "
 "confirmation. No impression volume or reach is promised here."
@@ -13207,48 +13208,42 @@ msgstr ""
 "disponibilità richiede conferma. Qui non viene promesso alcun volume di "
 "impressioni o copertura."
 
-#: templates/portal/screens/inventory.php:83
+#: templates/portal/screens/inventory.php:89
 msgid "Prepare campaign request"
 msgstr "Prepara richiesta di campagna"
 
-#: templates/portal/screens/inventory.php:87
+#: templates/portal/screens/inventory.php:93
 msgid "Need something different?"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:88
+#: templates/portal/screens/inventory.php:94
 msgid ""
 "Ask for a quote for several flights, other dates or a different price. The "
 "publisher replies with a proposal."
 msgstr ""
 
-#: templates/portal/screens/inventory.php:96
+#: templates/portal/screens/inventory.php:102
 #, fuzzy
 msgid "Note to the publisher (optional)"
 msgstr "Email di contatto (facoltativa)"
 
-#: templates/portal/screens/inventory.php:99
+#: templates/portal/screens/inventory.php:105
 msgid "Ask for a quote"
 msgstr ""
 
-#: templates/portal/screens/inventory.php:108
+#: templates/portal/screens/inventory.php:114
 msgid "Placement examples and requirements"
 msgstr "Esempi e requisiti dei posizionamenti"
 
 #. translators: %s: supported image formats.
-#: templates/portal/screens/inventory.php:109
+#: templates/portal/screens/inventory.php:115
 #, php-format
 msgid "Supported image formats: %s."
 msgstr "Formati immagine supportati: %s."
 
-#: templates/portal/screens/inventory.php:115
+#: templates/portal/screens/inventory.php:121
 msgid "Publisher example"
 msgstr "Esempio dell’editore"
-
-#. translators: %s: package name.
-#: templates/portal/screens/inventory.php:184
-#, php-format
-msgid "Choose %s"
-msgstr "Scegli %s"
 
 #: templates/portal/screens/login.php:62
 msgid "Keep me signed in"
@@ -13794,6 +13789,10 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#, php-format
+#~ msgid "Choose %s"
+#~ msgstr "Scegli %s"
 
 #~ msgid "Renew campaign"
 #~ msgstr "Rinnovi campagna"

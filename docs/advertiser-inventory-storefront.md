@@ -6,7 +6,9 @@ come from the existing catalogue. Size illustrations describe dimensions; public
 publisher house images appear when configured. Advertiser creative attachments,
 private media, private placement groups and staff planning records are excluded.
 
-The buyer chooses a package and local calendar dates. Fixed packages derive their
+The buyer chooses a package from its card (the same card partial the campaign
+wizard uses, as radio buttons inside the date form, so it works without
+JavaScript) and local calendar dates. Fixed packages derive their
 end date on the server using the existing campaign rule, including timezone/DST
 changes. Custom packages require an end date. A signed POST prepares a campaign
 draft with that package/window and its current price snapshot. The advertiser
