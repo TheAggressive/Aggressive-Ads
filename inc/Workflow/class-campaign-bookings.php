@@ -58,6 +58,9 @@ final class Campaign_Bookings implements Service {
 	);
 
 	/** Transitions that give a campaign's inventory back. */
+	private const CONFIRMING = array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED, Post_Statuses::COMPLETE );
+
+	/** Transitions that release inventory. */
 	private const RELEASING = array( Post_Statuses::REJECTED, Post_Statuses::CANCELLED, Post_Statuses::DRAFT );
 
 	/** Longest oversell reason kept. */
@@ -97,6 +100,7 @@ final class Campaign_Bookings implements Service {
 	/** Keeps bookings in step with their campaign. */
 	public function init(): void {
 		add_action( 'aggr_campaign_transitioned', array( $this, 'on_transition' ), 30, 3 );
+		add_action( Campaign_Clock::HOOK, array( $this, 'reconcile' ) );
 	}
 
 	/**
@@ -154,6 +158,34 @@ final class Campaign_Bookings implements Service {
 	 * @return array<string, mixed>|WP_Error The panel after the hold.
 	 */
 	public function hold( int $campaign_id, int $placement, int $quantity, string $reason = '' ): array|WP_Error {
+		if ( ! current_user_can( Capabilities::MANAGE_PLACEMENTS ) ) {
+			return self::forbidden();
+		}
+
+		$lock = $this->campaigns->claim_transition_lock( $campaign_id );
+
+		if ( '' === $lock ) {
+			return self::busy();
+		}
+
+		try {
+			return $this->hold_locked( $campaign_id, $placement, $quantity, $reason );
+		} finally {
+			$this->campaigns->release_transition_lock( $campaign_id, $lock );
+		}
+	}
+
+	/**
+	 * Validates the current campaign while owning its lifecycle lock, then
+	 * acquires the placement's capacity lock through Booking_Service.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param int    $placement Placement.
+	 * @param int    $quantity Quantity.
+	 * @param string $reason Oversell reason.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function hold_locked( int $campaign_id, int $placement, int $quantity, string $reason ): array|WP_Error {
 		$campaign = $this->campaign( $campaign_id );
 
 		if ( is_wp_error( $campaign ) ) {
@@ -168,6 +200,12 @@ final class Campaign_Bookings implements Service {
 			return self::error( 'aggr_booking_quantity', __( 'Enter how many impressions to hold.', 'aggressive-ads' ), 400 );
 		}
 
+		if ( $this->campaigns->end_ts( $campaign_id ) <= time() ) {
+			return self::error( 'aggr_booking_campaign_state', __( 'Inventory can only be held for a campaign that has been submitted and has not ended.', 'aggressive-ads' ), 409 );
+		}
+
+		$confirmed = in_array( $this->campaigns->status( $campaign_id ), self::CONFIRMING, true );
+
 		// One hold per placement and window is the ledger's rule, checked under its lock: see `exclusive`.
 		$this->ensure_forecast( $placement, $campaign['window'] );
 
@@ -181,6 +219,7 @@ final class Campaign_Bookings implements Service {
 				'org'         => $campaign['org'],
 				'quantity'    => $quantity,
 				'exclusive'   => true,
+				'confirmed'   => $confirmed,
 			),
 			mb_substr( sanitize_textarea_field( $reason ), 0, self::REASON_MAX )
 		);
@@ -190,7 +229,7 @@ final class Campaign_Bookings implements Service {
 		}
 
 		$this->record(
-			'reservation.held',
+			$confirmed ? 'reservation.confirmed' : 'reservation.held',
 			$booked['id'],
 			$campaign['org'],
 			'Inventory held for a campaign.',
@@ -279,22 +318,119 @@ final class Campaign_Bookings implements Service {
 	 * @param string $cause       What did it, for the audit trail.
 	 */
 	private function move_all( int $campaign_id, string $from, string $to, string $cause ): void {
-		foreach ( $this->reservations->for_campaign( $campaign_id ) as $row ) {
-			if ( $from !== $row['status'] || ! $this->reservations->move( $row['id'], $from, $to ) ) {
+		$after = 0;
+
+		do {
+			$rows = $this->reservations->active_page( $after, $campaign_id );
+
+			if ( null === $rows ) {
+				$this->record_failure( $campaign_id );
+
+				return;
+			}
+
+			foreach ( $rows as $row ) {
+				$after = $row['id'];
+
+				if ( $from === $row['status'] ) {
+					$this->move_for_campaign( $row, $to, $cause );
+				}
+			}
+		} while ( array() !== $rows );
+	}
+
+	/**
+	 * Retries interrupted lifecycle effects over a bounded, rotating page.
+	 */
+	public function reconcile(): void {
+		$cursor = (int) get_option( 'aggr_reservation_reconcile_cursor', 0 );
+		$rows   = $this->reservations->active_page( $cursor );
+
+		if ( null === $rows ) {
+			return;
+		}
+
+		foreach ( $rows as $row ) {
+			$id   = $row['campaign_id'];
+			$lock = $this->campaigns->claim_transition_lock( $id );
+
+			if ( '' === $lock ) {
 				continue;
 			}
 
-			$this->record(
-				'reservation.' . $to,
-				$row['id'],
-				$row['org_id'],
-				'A campaign booking followed its campaign.',
-				array(
-					'campaign_id' => $campaign_id,
-					'cause'       => $cause,
-				)
-			);
+			try {
+				$current = $this->reservations->find( $row['id'] );
+				$status  = $this->campaigns->status( $id );
+
+				if ( null === $current || ! Reservation_Rules::consumes( $current['status'] ) ) {
+					continue;
+				}
+
+				if ( '' === $status || in_array( $status, self::RELEASING, true ) || ( in_array( $status, self::BOOKABLE, true ) && ! $this->matches_campaign( $current ) ) ) {
+					$this->move_for_campaign( $current, Reservation_Rules::RELEASED, 'campaign.reconciled' );
+				} elseif ( Reservation_Rules::HELD === $current['status'] && in_array( $status, self::CONFIRMING, true ) ) {
+					$this->move_for_campaign( $current, Reservation_Rules::CONFIRMED, 'campaign.reconciled' );
+				}
+			} finally {
+				$this->campaigns->release_transition_lock( $id, $lock );
+			}
 		}
+
+		update_option( 'aggr_reservation_reconcile_cursor', array() === $rows ? 0 : (int) end( $rows )['id'], false );
+	}
+
+	/**
+	 * Applies a campaign lifecycle effect and audits its actual outcome.
+	 *
+	 * @param array<string, mixed> $row Reservation.
+	 * @param string               $to Target status.
+	 * @param string               $cause Transition.
+	 */
+	private function move_for_campaign( array $row, string $to, string $cause ): void {
+		if ( Reservation_Rules::CONFIRMED === $to && ! $this->matches_campaign( $row ) ) {
+			$to = Reservation_Rules::RELEASED;
+		}
+
+		if ( ! $this->reservations->move( $row['id'], $row['status'], $to ) ) {
+			$this->record_failure( $row['campaign_id'] );
+
+			return;
+		}
+
+		$this->record(
+			'reservation.' . $to,
+			$row['id'],
+			$row['org_id'],
+			'A campaign booking followed its campaign.',
+			array(
+				'campaign_id' => $row['campaign_id'],
+				'cause'       => $cause,
+			)
+		);
+	}
+
+	/**
+	 * Checks that a reservation still covers its campaign's current terms.
+	 *
+	 * @param array<string, mixed> $row Reservation.
+	 */
+	private function matches_campaign( array $row ): bool {
+		$id = (int) $row['campaign_id'];
+
+		return $this->campaigns->org_id( $id ) === $row['org_id']
+			&& in_array( $row['placement_id'], $this->campaigns->placement_ids( $id ), true )
+			&& gmdate( 'Y-m-d', $this->campaigns->start_ts( $id ) ) === $row['window_start']
+			&& gmdate( 'Y-m-d', $this->campaigns->end_ts( $id ) ) === $row['window_end']
+			&& $row['window_end'] >= gmdate( 'Y-m-d' );
+	}
+
+	/**
+	 * Records an incomplete reservation lifecycle effect for investigation.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	private function record_failure( int $campaign_id ): void {
+		$this->audit->insert( new Audit_Event( event: 'reservation.lifecycle_failed', outcome: Audit_Event::OUTCOME_FAILED, object_type: 'campaign', object_id: $campaign_id, org_id: $this->campaigns->org_id( $campaign_id ), message: 'A reservation lifecycle update failed and will be retried.' ) );
 	}
 
 	/**
@@ -313,6 +449,44 @@ final class Campaign_Bookings implements Service {
 
 		if ( null === $row ) {
 			return self::error( 'aggr_not_found', __( 'Booking not found.', 'aggressive-ads' ), 404 );
+		}
+
+		$campaign_id = $row['campaign_id'];
+		$lock        = $this->campaigns->claim_transition_lock( $campaign_id );
+
+		if ( '' === $lock ) {
+			return self::busy();
+		}
+
+		try {
+			return $this->move_by_hand_locked( $id, $to );
+		} finally {
+			$this->campaigns->release_transition_lock( $campaign_id, $lock );
+		}
+	}
+
+	/**
+	 * Applies a manual move under the campaign lock.
+	 *
+	 * @param int    $id Reservation.
+	 * @param string $to Target state.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function move_by_hand_locked( int $id, string $to ): array|WP_Error {
+		$row = $this->reservations->find( $id );
+
+		if ( null === $row || ! current_user_can( Capabilities::MANAGE_PLACEMENTS ) ) {
+			return self::forbidden();
+		}
+
+		if ( Reservation_Rules::CONFIRMED === $to ) {
+			if ( ! in_array( $this->campaigns->status( $row['campaign_id'] ), self::BOOKABLE, true ) || ! $this->matches_campaign( $row ) ) {
+				return self::error( 'aggr_booking_state', __( 'This booking cannot change that way. Reload to see where it stands.', 'aggressive-ads' ), 409 );
+			}
+
+			if ( $to === $row['status'] ) {
+				return $this->shape( $row, null );
+			}
 		}
 
 		if ( ! $this->reservations->move( $id, $row['status'], $to ) ) {
@@ -492,6 +666,11 @@ final class Campaign_Bookings implements Service {
 				actor_user_id: get_current_user_id()
 			)
 		);
+	}
+
+	/** The campaign is being changed by another request. */
+	private static function busy(): WP_Error {
+		return self::error( 'aggr_transition_busy', __( 'Another request is already updating this campaign. Please try again.', 'aggressive-ads' ), 409 );
 	}
 
 	/** The caller may not manage inventory. */

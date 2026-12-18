@@ -480,6 +480,28 @@ final class CampaignRenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->count_renewal_drafts() );
 	}
 
+	public function test_a_busy_source_is_retryable_rather_than_reported_renewed(): void {
+		$source = $this->campaign( Post_Statuses::COMPLETE );
+		$lock   = 'aggr_transition_' . get_current_blog_id() . '_' . $source;
+		$other  = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( 1, (int) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) );
+
+		wp_set_current_user( $this->advertiser );
+
+		try {
+			$busy = $this->renewals->accept( $source, 45000 );
+			$this->assertWPError( $busy );
+			$this->assertSame( 'aggr_renewal_failed', $busy->get_error_code() );
+			$this->assertSame( 0, $this->count_renewal_drafts() );
+		} finally {
+			$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			$other->close();
+		}
+
+		$this->assertIsInt( $this->renewals->accept( $source, 45000 ) );
+		$this->assertSame( 1, $this->count_renewal_drafts() );
+	}
+
 	public function test_a_changed_price_is_refused_and_nothing_is_made(): void {
 		$source = $this->campaign( Post_Statuses::COMPLETE );
 		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, 50000 );

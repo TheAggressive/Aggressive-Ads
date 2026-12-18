@@ -317,6 +317,52 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 		$this->assertFalse( $plan['rows'][0]['bookings'][0]['stale'] );
 	}
 
+	public function test_booking_refuses_a_campaign_locked_by_an_independent_connection(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ) );
+		$lock      = 'aggr_transition_' . get_current_blog_id() . '_' . $campaign;
+		$other     = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( 1, (int) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) );
+
+		try {
+			$result = $this->bookings->hold( $campaign, $placement, 100 );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggr_transition_busy', $result->get_error_code() );
+			$this->assertSame( array(), $this->reservations->for_campaign( $campaign ) );
+		} finally {
+			$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			$other->close();
+		}
+
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+	}
+
+	public function test_cancelled_campaign_reservations_are_repaired_after_a_failed_move(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ), Post_Statuses::SCHEDULED );
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+		$table = $this->reservations->table_name();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'UPDATE' ) && str_contains( $query, $table ) && str_contains( $query, 'released' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old   = $wpdb->suppress_errors( true );
+
+		try {
+			$machine = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_State_Machine::class );
+			$this->assertTrue( $machine->apply( $campaign, Post_Statuses::CANCELLED ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( Reservation_Rules::CONFIRMED, $this->only_booking( $campaign )['status'] );
+		$this->bookings->reconcile();
+		$this->assertSame( Reservation_Rules::RELEASED, $this->only_booking( $campaign )['status'] );
+	}
+
 	public function test_a_forecast_is_stored_for_the_exact_window_before_booking(): void {
 		$placement = $this->placement();
 		$campaign  = $this->campaign( array( $placement ) );

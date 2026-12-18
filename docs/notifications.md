@@ -70,8 +70,13 @@ After WordPress accepts a message, the campaign records a protected repeated
 submission revision, and recipient user ID. Replaying the hook skips that
 recipient. A new revision produces a new receipt and a new email.
 
-A receipt is reserved before calling the transport. If `wp_mail()` returns
-false or throws, that recipient's receipt is released. A retry therefore sends
+A pending receipt is reserved under a site-scoped recipient lock before
+calling the transport. A successful transport response completes that receipt.
+When the transport reports failure, the pending receipt is released. If a
+request stops before completing its receipt, the pending value is ambiguous
+and automatic retries refuse to send again. Receipt persistence failures are
+counted as failed delivery attempts, so the bounded retry and exhaustion audit
+remain visible. Investigate the transport before clearing an ambiguous receipt. A retry therefore sends
 only failed recipients; people whose messages were already accepted are not
 emailed twice.
 

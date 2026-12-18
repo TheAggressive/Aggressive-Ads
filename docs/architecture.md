@@ -83,18 +83,18 @@ This is not an aspiration maintained by discipline. `tests/e2e/campaign-wizard.s
 
 ## Serialising a critical section
 
-Four repositories take a MySQL advisory lock — `Campaign_Repository` around a
+Repositories take MySQL advisory locks — `Campaign_Repository` around a
 lifecycle transition, `Creative_Revision_Repository` around a revision write,
 `Rate_Limit_Repository` when no persistent object cache offers an atomic
-increment, and `Reservation_Repository` around a capacity check and the booking
-that follows it. It is the plugin's cross-request serialisation primitive, and
-the rule for reaching for it is narrower than "I need this to be atomic".
+increment, `Reservation_Repository` around capacity, `Invoice_Repository` around
+provider reads and financial projections, and `Proposal_Repository` around
+conversion. The campaign lock also serializes reservations and edits. This is
+the plugin's cross-request serialisation primitive.
 
-**Use it when a check and the write it authorises must not be separated, and
-the operation is driven by a person.** A booking, a transition, a revision:
-these happen at human rates, so serialising per entity costs nothing
-measurable, and the alternative is a race whose only symptom is a wrong number
-appearing later with no trace of how.
+Use it to keep a business check and the write it authorizes together.
+Locks are per site and entity, taken in a consistent order. Financial workers
+hold the invoice lock across the provider read and local projection, with no
+database transaction enclosing a network request.
 
 **Never on the fill path.** Delivery runs at hundreds of requests per second
 against the same handful of placements, and a lock there would convert

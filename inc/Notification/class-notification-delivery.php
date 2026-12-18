@@ -47,17 +47,48 @@ final class Notification_Delivery {
 	 * @return string One of the RESULT_* constants.
 	 */
 	public function deliver( int $campaign_id, string $receipt, callable $send ): string {
-		if ( ! $this->campaigns->reserve_notification_receipt( $campaign_id, $receipt ) ) {
+		$claimed = $this->campaigns->reserve_notification_receipt( $campaign_id, $receipt );
+
+		if ( false === $claimed ) {
 			return self::RESULT_SKIPPED;
 		}
 
-		if ( ! $send() ) {
-			$this->campaigns->release_notification_receipt( $campaign_id, $receipt );
+		if ( null === $claimed ) {
+			return self::RESULT_FAILED;
+		}
+
+		try {
+			$sent = $send();
+		} catch ( Throwable ) {
+			$this->receipt_failure( $campaign_id );
+
+			return self::RESULT_FAILED;
+		}
+
+		if ( ! $sent ) {
+			if ( ! $this->campaigns->release_notification_receipt( $campaign_id, $receipt ) ) {
+				$this->receipt_failure( $campaign_id );
+			}
+
+			return self::RESULT_FAILED;
+		}
+
+		if ( ! $this->campaigns->complete_notification_receipt( $campaign_id, $receipt ) ) {
+			$this->receipt_failure( $campaign_id );
 
 			return self::RESULT_FAILED;
 		}
 
 		return self::RESULT_QUEUED;
+	}
+
+	/**
+	 * Records that the transport outcome or receipt is unresolved.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	private function receipt_failure( int $campaign_id ): void {
+		$this->audit->insert( new Audit_Event( event: 'campaign.notification_receipt_incomplete', outcome: Audit_Event::OUTCOME_FAILED, object_type: 'campaign', object_id: $campaign_id, org_id: $this->campaigns->org_id( $campaign_id ), message: 'A notification receipt is incomplete. Verify the transport outcome before retrying.' ) );
 	}
 
 	/**
