@@ -1,6 +1,24 @@
-# Release candidate qualification — 2026-12-04
+# Release candidate qualification
 
-The proposed stable version is **1.6.0**. The installed Conventional Commits
+The proposed stable version is **2.0.0**. The starting review commit is
+`7fd6434ddcfd7cf76d53fbcf70aa099e6756bcfc`. The accepted schema baseline is
+44 and the current schema is 51. Source version declarations and the latest
+published release remain v1.5.0. The accepted baseline deliberately retired
+historical migrations. Qualify fresh installation, forward migration from
+schema 44, and current-candidate reinstall using the existing artifact lane.
+
+[Issue #388](https://github.com/TheAggressive/Aggressive-Ads/issues/388)
+tracks the current release evidence. Full CI and installed-artifact acceptance
+must pass at the reviewed candidate commit. Manual assistive-technology,
+target-host runtime, private storage and egress denial, cron, persistent cache,
+authorized real mail, Stripe sandbox financial workflows, controlled publisher
+workflow, and backup/restore qualification remain required. Actual production
+hosting or live Stripe evidence is unavailable for this review. Preserve the
+executable HTML5, live external tag, and STUN isolation gates.
+
+## Historical 1.6.0 development evidence (2026-12-04)
+
+The previous proposed stable version was **1.6.0**. The installed Conventional Commits
 analyzer classified the 192 commits after v1.5.0 at `ccd88ff` as a minor
 release. Packaging stamps the candidate; source version declarations remain
 under the existing release/version-sync contract. No tag, release, merge or
@@ -49,7 +67,7 @@ revision integrity, denied authorization, cache/token validity, measurement and
 failure compensation. They do not certify unrestricted executable creatives or
 prove every possible whole-program reachability property.
 
-## Production release blockers
+## Production release blockers (applicable to 2.0.0)
 
 This is a candidate qualification record, not authorization to deploy LAArtsOnline.
 The actionable release-evidence checklist is [issue #388](https://github.com/TheAggressive/Aggressive-Ads/issues/388).
@@ -70,9 +88,8 @@ No representative production soak or hosting-security assessment was performed.
 Existing query/payload/load fixtures remain evidence for their documented bounds,
 not a capacity guarantee for the publisher's host.
 
-After stabilization, the next independently unblocked P18 implementation is the
-bounded native VAST profile (#377), now under qualification on
-`feat/native-vast-video`. Its feature evidence does not satisfy the deployment
-blockers above. External execution still depends on P27 and
-browser qualification; P19 commercial definition follows the documented
-[dependency order](work-tracking.md).
+Native VAST and billing have since been implemented. Their prior feature
+evidence does not satisfy current deployment qualification. External execution
+continues to depend on P27, browser isolation and privacy qualification.
+Follow the current [dependency order](work-tracking.md) after the security
+and integrity review.

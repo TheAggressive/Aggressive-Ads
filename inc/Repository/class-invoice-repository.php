@@ -128,9 +128,9 @@ final class Invoice_Repository {
 	 * The invoice Stripe knows by an id.
 	 *
 	 * @param string $provider_invoice Stripe invoice id.
-	 * @return int The local invoice id, or 0 when this site has none.
+	 * @return int|null Invoice id, zero when absent, null on read failure.
 	 */
-	public function id_for_provider( string $provider_invoice ): int {
+	public function id_for_provider( string $provider_invoice ): ?int {
 		global $wpdb;
 
 		if ( '' === $provider_invoice ) {
@@ -138,7 +138,33 @@ final class Invoice_Repository {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read by the unique provider key.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE provider_invoice = %s', $this->table_name(), $provider_invoice ) );
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE provider_invoice = %s', $this->table_name(), $provider_invoice ) );
+
+		return '' === $wpdb->last_error ? (int) $id : null;
+	}
+
+	/**
+	 * Serializes provider reads and local projections for an invoice.
+	 *
+	 * @param int $id Invoice.
+	 */
+	public function claim_projection_lock( int $id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site-scoped advisory lock for financial workers.
+		return 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', 'aggr_invoice_' . get_current_blog_id() . '_' . $id ) );
+	}
+
+	/**
+	 * Releases the invoice projection lock.
+	 *
+	 * @param int $id Invoice.
+	 */
+	public function release_projection_lock( int $id ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releases this connection's invoice lock.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', 'aggr_invoice_' . get_current_blog_id() . '_' . $id ) );
 	}
 
 	/**
@@ -158,6 +184,21 @@ final class Invoice_Repository {
 	}
 
 	/**
+	 * Orders with durable amounts and terms whose invoice enqueue was interrupted.
+	 *
+	 * @param int $limit Most orders to return.
+	 * @return list<int>|null Null on read failure.
+	 */
+	public function missing_orders( int $limit ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-scoped order scan and unique invoice order key.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT o.id FROM %i o LEFT JOIN %i i ON i.order_id = o.id WHERE o.state = %s AND o.kind IN (%s, %s) AND i.id IS NULL ORDER BY o.id LIMIT %d', ( new Order_Repository() )->table_name(), $this->table_name(), Order_Repository::OPEN, Order_Repository::KIND_SALE, Order_Repository::KIND_CHARGE, max( 1, $limit ) ) );
+
+		return '' === $wpdb->last_error ? array_values( array_map( 'intval', $ids ) ) : null;
+	}
+
+	/**
 	 * Invoices waiting to be issued whose next attempt is due, soonest first.
 	 *
 	 * @param int $limit Most to return.
@@ -173,19 +214,19 @@ final class Invoice_Repository {
 	}
 
 	/**
-	 * Issued invoices still awaiting payment, by id after a cursor.
+	 * Issued invoices, including terminal projections that may need repair.
 	 *
 	 * @param int $after Last id already seen.
 	 * @param int $limit Most to return.
-	 * @return list<int>
+	 * @return list<int>|null
 	 */
-	public function awaiting_payment( int $after, int $limit ): array {
+	public function awaiting_payment( int $after, int $limit ): ?array {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reconciliation's keyset page.
-		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE state IN (%s, %s) AND id > %d ORDER BY id LIMIT %d', $this->table_name(), self::OPEN, self::UNCOLLECTIBLE, $after, max( 1, $limit ) ) );
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE state IN (%s, %s, %s, %s) AND id > %d ORDER BY id LIMIT %d', $this->table_name(), self::OPEN, self::UNCOLLECTIBLE, self::PAID, self::VOID, $after, max( 1, $limit ) ) );
 
-		return array_values( array_map( 'intval', $ids ) );
+		return '' === $wpdb->last_error ? array_values( array_map( 'intval', $ids ) ) : null;
 	}
 
 	/**

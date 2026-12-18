@@ -196,6 +196,32 @@ final class LedgerTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->rows->unbalanced() );
 	}
 
+	public function test_a_post_whose_entries_were_only_partly_written_is_refused_then_completed(): void {
+		global $wpdb;
+
+		$payment = Ledger_Postings::payment( 7, 'USD', 45000, 'ch_partial' );
+		$table   = $this->rows->entries_table();
+
+		// Only the first row of the multi-row insert reaches the table.
+		$partial = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) ? (string) preg_replace( '/\),\s*\(.*$/s', ')', $query ) : $query;
+		add_filter( 'query', $partial );
+
+		try {
+			$refused = $this->ledger->post( $payment );
+		} finally {
+			remove_filter( 'query', $partial );
+		}
+
+		$this->assertWPError( $refused );
+		$this->assertSame( 'aggr_ledger_write_failed', $refused->get_error_code() );
+
+		$id = $this->ledger->post( $payment );
+
+		$this->assertIsInt( $id );
+		$this->assertSame( $payment->entries, $this->rows->entries( $id ) );
+		$this->assertSame( array(), $this->rows->unbalanced() );
+	}
+
 	public function test_a_correction_reverses_within_its_organization_only(): void {
 		$payment = Ledger_Postings::payment( 7, 'USD', 45000, 'ch_1' );
 		$id      = $this->ledger->post( $payment );
@@ -243,6 +269,6 @@ final class LedgerTest extends WP_UnitTestCase {
 			$this->assertDoesNotMatchRegularExpression( '/update|delete|remove|edit|set_/i', $method, "{$method} could change a ledger row." );
 		}
 
-		$this->assertSame( array(), array_values( array_diff( array_map( 'get_class_methods', array( Ledger::class ) )[0], array( '__construct', 'post' ) ) ) );
+		$this->assertSame( array(), array_values( array_diff( array_map( 'get_class_methods', array( Ledger::class ) )[0], array( '__construct', 'post', 'posting_exists', 'reverse_existing' ) ) ) );
 	}
 }

@@ -52,7 +52,7 @@ Named so their absence is deliberate rather than overlooked:
   WordPress core plus site infrastructure, not this plugin's layer.
 - Cross-network tenancy. Standard site-scoped multisite is supported and tested;
   organizations, campaigns, caches, and lifecycle tables remain isolated per site.
-- Payment data — none is stored; there is no payment feature.
+- Cardholder and bank-account data are handled by Stripe. Provider identifiers, financial records, credentials and commercial eligibility are within the plugin security scope.
 - Open redirect via a creative's destination URL. That URL is by design a
   third-party destination rendered as an `href` on a public page and cannot be
   restricted to an allowlist without breaking the product. The control is human

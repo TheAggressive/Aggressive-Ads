@@ -116,7 +116,8 @@ type Screen = {
 		invoice: Invoice,
 		kind: 'credit' | 'refund',
 		amount: number,
-		reason: string
+		reason: string,
+		operationId: string
 	) => Promise< boolean >;
 	writeOff: ( invoice: Invoice, reason: string ) => Promise< boolean >;
 };
@@ -171,6 +172,12 @@ function CreditModal( {
 	const [ kind, setKind ] = useState< 'credit' | 'refund' >( 'credit' );
 	const [ typed, setTyped ] = useState( '' );
 	const [ reason, setReason ] = useState( '' );
+	const [ operationId ] = useState( () =>
+		Array.from(
+			window.crypto.getRandomValues( new Uint8Array( 16 ) ),
+			( byte ) => byte.toString( 16 ).padStart( 2, '0' )
+		).join( '' )
+	);
 
 	if ( ! invoice ) {
 		return <></>;
@@ -240,13 +247,17 @@ function CreditModal( {
 							return;
 						}
 
-						void give( invoice, kind, amount, reason.trim() ).then(
-							( done ) => {
-								if ( done ) {
-									closeModal?.();
-								}
+						void give(
+							invoice,
+							kind,
+							amount,
+							reason.trim(),
+							operationId
+						).then( ( done ) => {
+							if ( done ) {
+								closeModal?.();
 							}
-						);
+						} );
 					} }
 				>
 					{ ( 'refund' === kind
@@ -389,7 +400,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			invoice: Invoice,
 			kind: 'credit' | 'refund',
 			amount: number,
-			reason: string
+			reason: string,
+			operationId: string
 		): Promise< boolean > => {
 			setDone( '' );
 			clearError();
@@ -398,7 +410,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				apiFetch( {
 					path: `${ data.restPath }/${ invoice.id }/credit-notes`,
 					method: 'POST',
-					data: { kind, amount, reason },
+					data: { kind, amount, reason, operation_id: operationId },
 				} )
 			);
 

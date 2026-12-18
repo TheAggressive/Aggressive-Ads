@@ -131,11 +131,16 @@ final class Invoices implements Service {
 	public function queue( int $order_id ): void {
 		$order = $this->orders->find( $order_id );
 
-		if ( null === $order ) {
+		if ( null === $order || Order_Repository::OPEN !== $order['state'] ) {
 			return;
 		}
 
-		$this->invoices->queue( $order_id, $order['org_id'], $order['campaign_id'], $order['currency'], $order['amount_minor'] );
+		$queued = $this->invoices->queue( $order_id, $order['org_id'], $order['campaign_id'], $order['currency'], $order['amount_minor'] );
+
+		if ( ! $queued && null === $this->invoices->for_order( $order_id ) ) {
+			$this->audit->insert( new Audit_Event( event: 'invoice.queue_failed', outcome: Audit_Event::OUTCOME_FAILED, object_type: 'order', object_id: $order_id, org_id: $order['org_id'], message: 'The invoice could not be queued and will be retried.' ) );
+		}
+
 		wp_schedule_single_event( time(), self::HOOK );
 	}
 
@@ -143,6 +148,12 @@ final class Invoices implements Service {
 	public function run(): void {
 		if ( ! $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ) ) {
 			return;
+		}
+
+		$missing = $this->invoices->missing_orders( self::BATCH );
+
+		foreach ( $missing ?? array() as $order_id ) {
+			$this->queue( $order_id );
 		}
 
 		foreach ( $this->invoices->due( self::BATCH ) as $id ) {
@@ -157,6 +168,23 @@ final class Invoices implements Service {
 	 * @return bool Whether it was issued by this call.
 	 */
 	public function issue( int $id ): bool {
+		if ( ! $this->invoices->claim_projection_lock( $id ) ) {
+			return false;
+		}
+
+		try {
+			return $this->issue_locked( $id );
+		} finally {
+			$this->invoices->release_projection_lock( $id );
+		}
+	}
+
+	/**
+	 * Issues an invoice while serializing other provider reads and mutations.
+	 *
+	 * @param int $id Local invoice.
+	 */
+	private function issue_locked( int $id ): bool {
 		$invoice = $this->invoices->find( $id );
 
 		if ( null === $invoice || Invoice_Repository::PENDING !== $invoice['state'] ) {
@@ -193,6 +221,13 @@ final class Invoices implements Service {
 			return $this->fail( $invoice, $final );
 		}
 
+		$total  = (int) ( $final['total'] ?? $invoice['total_minor'] );
+		$posted = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $order['org_id'], (string) $invoice['currency'], $total, $draft ) );
+
+		if ( is_wp_error( $posted ) ) {
+			return $this->fail( $invoice, $posted );
+		}
+
 		$recorded = $this->invoices->record_issued(
 			$id,
 			array(
@@ -214,9 +249,9 @@ final class Invoices implements Service {
 			return false;
 		}
 
-		$this->issued( $invoice, $order, $draft, (int) ( $final['total'] ?? $invoice['total_minor'] ), 'paid' !== ( $final['status'] ?? '' ) );
+		$payable = 'paid' !== ( $final['status'] ?? '' );
 
-		return true;
+		return $this->issued( $invoice, $order, $draft, $payable );
 	}
 
 	/**
@@ -233,12 +268,24 @@ final class Invoices implements Service {
 			return true;
 		}
 
-		return match ( $invoice['state'] ) {
-			Invoice_Repository::PENDING                           => $this->cancel( $invoice ),
-			Invoice_Repository::CANCELLED, Invoice_Repository::VOID => true,
-			Invoice_Repository::OPEN                              => $this->void_issued( $invoice ),
-			default                                               => false,
-		};
+		$locked_id = $invoice['id'];
+
+		if ( ! $this->invoices->claim_projection_lock( $locked_id ) ) {
+			return false;
+		}
+
+		try {
+			$invoice = $this->invoices->find( $invoice['id'] );
+
+			return match ( $invoice['state'] ?? '' ) {
+				Invoice_Repository::PENDING   => $this->cancel( $invoice ),
+				Invoice_Repository::CANCELLED => true,
+				Invoice_Repository::OPEN, Invoice_Repository::VOID => $this->void_issued( $invoice ),
+				default => false,
+			};
+		} finally {
+			$this->invoices->release_projection_lock( $locked_id );
+		}
 	}
 
 	/**
@@ -445,34 +492,31 @@ final class Invoices implements Service {
 	 * @param array<string, mixed> $invoice    The local invoice.
 	 * @param array<string, mixed> $order      Its order.
 	 * @param string               $draft      Stripe invoice id.
-	 * @param int                  $total      What was invoiced, before any
-	 *                                         account credit Stripe applied.
 	 * @param bool                 $payable    Whether anything is left to pay:
 	 *                                         not when credit covered it all.
 	 */
-	private function issued( array $invoice, array $order, string $draft, int $total, bool $payable ): void {
-		// Posted before anything else, so every issued invoice has the posting
-		// a later void reverses. The total: credit applied to it is settled by
-		// the credit already posted, and the payment covers the rest.
-		$posted = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $order['org_id'], (string) $invoice['currency'], $total, $draft ) );
-
+	private function issued( array $invoice, array $order, string $draft, bool $payable ): bool {
 		if ( ! $this->orders->transition( (int) $order['id'], Order_Repository::OPEN, Order_Repository::INVOICED ) ) {
 			$now = $this->orders->find( (int) $order['id'] )['state'] ?? '';
 
 			// Voided while Stripe was finalising: nothing is owed after all.
 			// Paid first (a payment event can land before this): carry on.
-			if ( Order_Repository::PAID !== $now ) {
-				$this->void_issued( $this->invoices->find( (int) $invoice['id'] ) ?? $invoice );
+			if ( Order_Repository::VOID === $now ) {
+				return $this->void_issued( $this->invoices->find( (int) $invoice['id'] ) ?? $invoice );
+			}
 
-				return;
+			if ( ! in_array( $now, array( Order_Repository::PAID, Order_Repository::INVOICED ), true ) ) {
+				$this->record( 'invoice.order_projection_failed', 'The issued invoice is awaiting local order reconciliation.', $invoice, array(), Audit_Event::OUTCOME_FAILED );
+
+				return false;
 			}
 		}
 
-		$this->record( 'invoice.issued', 'An invoice was issued in Stripe.', $invoice, array( 'provider_invoice' => $draft ) + ( is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() ) );
+		$this->record( 'invoice.issued', 'An invoice was issued in Stripe.', $invoice, array( 'provider_invoice' => $draft ) );
 
 		if ( ! $payable ) {
 			// Account credit paid it in full; Stripe's paid event releases it.
-			return;
+			return true;
 		}
 
 		$sent = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/send', array(), self::key( $invoice, 'send' ) );
@@ -480,10 +524,12 @@ final class Invoices implements Service {
 		if ( is_wp_error( $sent ) ) {
 			$this->record( 'invoice.not_emailed', 'Stripe did not email the invoice; its link is on the campaign.', $invoice, array( 'code' => $sent->get_error_code() ), Audit_Event::OUTCOME_FAILED );
 
-			return;
+			return true;
 		}
 
 		$this->invoices->record_emailed( (int) $invoice['id'] );
+
+		return true;
 	}
 
 	/**
@@ -492,8 +538,14 @@ final class Invoices implements Service {
 	 * @param array<string, mixed> $invoice The local invoice, open.
 	 */
 	private function void_issued( array $invoice ): bool {
-		$draft  = (string) $invoice['provider_invoice'];
-		$voided = $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( $invoice, 'void' ) );
+		$draft   = (string) $invoice['provider_invoice'];
+		$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( $draft ) );
+
+		if ( is_wp_error( $current ) || ( $current['metadata']['aggr_site'] ?? '' ) !== self::site_key() ) {
+			return false;
+		}
+
+		$voided = 'void' === ( $current['status'] ?? '' ) ? $current : $this->stripe->request( 'POST', 'invoices/' . rawurlencode( $draft ) . '/void', array(), self::key( $invoice, 'void' ) );
 
 		if ( is_wp_error( $voided ) ) {
 			$this->record( 'invoice.void_failed', 'An invoice that is no longer owed could not be voided in Stripe.', $invoice, array( 'code' => $voided->get_error_code() ), Audit_Event::OUTCOME_FAILED );
@@ -501,10 +553,32 @@ final class Invoices implements Service {
 			return false;
 		}
 
-		if ( $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::VOID ) ) {
-			$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'] - $this->movements->credited( (int) $invoice['id'] ), $draft ) );
-			$this->record( 'invoice.voided', 'An invoice that is no longer owed was voided in Stripe.', $invoice, array( 'provider_invoice' => $draft ) );
+		if ( 'void' !== ( $voided['status'] ?? '' ) || ( $voided['id'] ?? '' ) !== $draft ) {
+			return false;
 		}
+
+		$finalised = $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], $draft ) );
+		$credited  = $this->movements->credited( (int) $invoice['id'] );
+
+		if ( is_wp_error( $finalised ) || null === $credited || (int) ( $voided['pre_payment_credit_notes_amount'] ?? 0 ) !== $credited ) {
+			return false;
+		}
+
+		$amount = (int) $invoice['total_minor'] - $credited;
+
+		if ( $amount < 0 || ( $amount > 0 && is_wp_error( $this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, $draft ) ) ) ) ) {
+			return false;
+		}
+
+		if ( Invoice_Repository::VOID === $invoice['state'] ) {
+			return true;
+		}
+
+		if ( ! $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::VOID ) ) {
+			return false;
+		}
+
+		$this->record( 'invoice.voided', 'An invoice that is no longer owed was voided in Stripe.', $invoice, array( 'provider_invoice' => $draft ) );
 
 		return true;
 	}

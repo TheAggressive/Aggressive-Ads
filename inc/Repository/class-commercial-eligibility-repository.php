@@ -113,11 +113,11 @@ final class Commercial_Eligibility_Repository {
 	 *
 	 * @param int $campaign_id Campaign.
 	 */
-	public function forget( int $campaign_id ): void {
+	public function forget( int $campaign_id ): bool {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A projection row, recomputable from orders; a grandfathered row has nothing to recompute it from and is kept.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE campaign_id = %d AND basis <> %s', $this->table_name(), $campaign_id, Commercial_Standing::BASIS_GRANDFATHERED ) );
+		return false !== $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE campaign_id = %d AND basis <> %s', $this->table_name(), $campaign_id, Commercial_Standing::BASIS_GRANDFATHERED ) );
 	}
 
 	/**

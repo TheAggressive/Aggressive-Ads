@@ -46,23 +46,28 @@ final class Credit_Notes_Controller implements Service {
 				'callback'            => array( $this, 'issue' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => array(
-					'id'     => array(
+					'id'           => array(
 						'type'              => 'integer',
 						'required'          => true,
 						'sanitize_callback' => 'absint',
 						'validate_callback' => static fn ( $value ): bool => is_numeric( $value ) && (int) $value > 0,
 					),
-					'kind'   => array(
+					'kind'         => array(
 						'type'     => 'string',
 						'enum'     => array( Credit_Notes::CREDIT, Credit_Notes::REFUND ),
 						'required' => true,
 					),
-					'amount' => array(
+					'amount'       => array(
 						'type'     => 'integer',
 						'minimum'  => 1,
 						'required' => true,
 					),
-					'reason' => array(
+					'operation_id' => array(
+						'type'     => 'string',
+						'pattern'  => '^[a-f0-9-]{32,36}$',
+						'required' => true,
+					),
+					'reason'       => array(
 						'type'      => 'string',
 						'minLength' => 1,
 						'maxLength' => Credit_Notes::REASON_MAX,
@@ -91,7 +96,8 @@ final class Credit_Notes_Controller implements Service {
 			(int) $request->get_param( 'id' ),
 			(string) $request->get_param( 'kind' ),
 			(int) $request->get_param( 'amount' ),
-			sanitize_textarea_field( (string) $request->get_param( 'reason' ) )
+			sanitize_textarea_field( (string) $request->get_param( 'reason' ) ),
+			(string) $request->get_param( 'operation_id' )
 		);
 
 		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 201 );

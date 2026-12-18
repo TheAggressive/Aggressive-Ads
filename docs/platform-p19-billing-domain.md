@@ -469,12 +469,12 @@ already soft-deleted in this plugin).
   first and posts what it answers, or in Stripe's dashboard, which the plugin
   follows.
 - **Reconciliation** runs daily (`aggr_reconcile_stripe`, built): every issued
-  invoice still `open` or `uncollectible` is retrieved (up to 1,000 a run,
+  invoice in `open`, `uncollectible`, `paid` or `void` is retrieved (up to 1,000 a run,
   carrying on from where the last run stopped and wrapping round, so a
   backlog larger than that is still covered within days and the newest are
   not starved) and projected through the same code as an event; a correction is audited
   (`billing.reconciled`, from and to). Its outcome (when, checked, corrected,
-  failed) is kept for the health check.
+  failed) is kept for the health check. Terminal invoices are revisited to repair missing order, eligibility, movement, ledger and credit-note effects.
 
 ## Workflows and API
 
@@ -612,16 +612,35 @@ page, linked.
 | Dependency fails | Behaviour |
 |---|---|
 | Stripe unreachable at approval | Approval succeeds; order `open`; invoice creation retried with backoff (5 min, 30 min, 2 h, then daily); staff see *Invoice not created yet*. Prepay campaigns stay held. |
-| Stripe unreachable for a staff credit or refund | Explicit error; nothing posted; the action can be retried. |
+| Stripe unreachable for a staff credit or refund | Explicit error. Retry the same operation identity. Review the provider credit note before authorizing a new compensation. |
 | Stripe unreachable for a downgrade's credit | The approval succeeds; the `credit` order stays `open` and the hourly run gives it, once. |
-| Webhook not delivered | Daily reconciliation retrieves open invoices and projects them. |
+| Webhook not delivered or a projection was interrupted | Daily reconciliation revisits issued invoices, including terminal states, and projects provider facts again. |
 | Event processing throws | Event `failed` with an error code; retried with backoff; after the last attempt it stays `failed` and is shown in the health panel with a *Retry* action. |
-| Ledger post would not balance | The transaction is refused, the event marked `failed`, an alarm raised; nothing partial is written. |
+| Ledger post fails or its expected entries cannot be read back | The event remains retryable and is marked failed only after exhausting its attempts. An interrupted header is completed under its original key. |
 | Fill during any outage | Unaffected: fill reads neither Stripe nor billing tables. |
 
-Ordering is durable-first: the event is stored before it is acknowledged; the
-projection and its ledger posting commit in one database transaction per
-event; eligibility is recomputed after commit.
+The event is stored before receipt is acknowledged. Invoice projection uses
+a site-scoped invoice advisory lock acquired before reading Stripe. Payment,
+void and write-off postings are replayed using their stable ledger keys.
+Payment movement and ledger entries must exist before updating paid commercial
+standing. Order transition and standing failures keep the event retryable.
+Reconciliation repeats the required effects even for terminal invoices.
+
+Credit and refund states are re-read under the same lock. A successful
+movement must have its ledger posting, and a failed or voided movement that
+previously posted must have the matching correction. Staff requests carry a
+stable operation id, bound to site and invoice. Computed compensation uses
+the decision's stable key. Provider credit-note metadata preserves that
+identity across the provider's API idempotency-key retention period. Recovery
+reads the notes before determining a new available amount. Ambiguous
+shortfall credit outcomes retain the original resolution claim and only
+that credit can be retried. See [Stripe idempotent requests](https://docs.stripe.com/api/idempotent_requests)
+and [event ordering](https://docs.stripe.com/webhooks#event-ordering).
+
+Commit points are the verified local accounting and commercial effects.
+Provider calls run outside database transactions. Audits describe verified
+provider facts and completed local projections independently. A failed
+projection remains actionable in billing health.
 
 ## Performance and scale contract
 
@@ -631,7 +650,7 @@ event; eligibility is recomputed after commit.
 - Go-live transition: one indexed read of `aggr_commercial_eligibility`.
 - Webhook route: signature check plus one insert; p95 under 100 ms on CI
   hardware.
-- Worker: at most 50 events per run, one Stripe retrieve each, under the
+- Worker: at most 50 events per run, bounded provider reads per event, under the
   existing cron budget.
 - Indexes: `aggr_ledger_entries (org_id, currency, account)`,
   `(transaction_id)`, unique `(idempotency_key)`; `aggr_provider_events` unique

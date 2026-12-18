@@ -387,6 +387,36 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->sent_to( 'POST', 'credit_notes' ) );
 	}
 
+	public function test_shortfall_credit_recovers_without_a_second_compensation(): void {
+		global $wpdb;
+
+		$this->billing();
+		$sale      = $this->sold_and_paid();
+		$shortfall = $this->shortfall( 1000, 400, $sale['campaign'] );
+		wp_set_current_user( $this->admin );
+		$table = Plugin::instance()->container()->get( Ledger_Repository::class )->entries_table();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) && str_contains( $query, 'credits_issued' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old   = $wpdb->suppress_errors( true );
+
+		try {
+			$this->assertWPError( $this->credits()->credit( $shortfall['id'] ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( Shortfall_Repository::CREDITED, $this->rows()->find( $shortfall['id'] )['state'] );
+		$this->assertWPError( $this->make_goods()->create( $shortfall['id'] ) );
+		$wpdb->update( $this->rows()->table_name(), array( 'resolved_at' => time() - Shortfall_Repository::CLAIM_TIMEOUT - 1 ), array( 'id' => $shortfall['id'] ) );
+
+		$credited = $this->credits()->credit( $shortfall['id'] );
+		$this->assertIsArray( $credited );
+		$this->assertSame( 27000, $credited['amount'] );
+		$this->assertCount( 1, $this->sent_to( 'POST', 'credit_notes' ) );
+		$this->assertGreaterThan( 0, $this->rows()->find( $shortfall['id'] )['credit_movement_id'] );
+	}
+
 	public function test_resolving_never_changes_an_earlier_commercial_or_delivery_record(): void {
 		$this->billing();
 		$sale      = $this->sold_and_paid();
@@ -429,7 +459,7 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 		$sale      = $this->sold_and_paid();
 		$shortfall = $this->shortfall( 1000, 400, $sale['campaign'] );
 
-		$this->failing['credit_notes'] = 0;
+		$this->failing['credit_notes'] = 400;
 
 		wp_set_current_user( $this->admin );
 		$this->assertWPError( $this->credits()->credit( $shortfall['id'] ) );

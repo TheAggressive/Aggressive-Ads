@@ -72,6 +72,12 @@ final class Publisher_Health implements Service {
 	 * @return array<string, mixed>
 	 */
 	public function shortfalls_test(): array {
+		$incomplete = $this->shortfalls->incomplete_before( time() - Shortfall_Repository::CLAIM_TIMEOUT );
+
+		if ( null === $incomplete || $incomplete > 0 ) {
+			return self::result( 'aggr_shortfalls', 'critical', __( 'Under-delivery compensation needs reconciliation', 'aggressive-ads' ), __( 'Check incomplete shortfall resolutions against their campaigns or Stripe credit notes before issuing additional compensation.', 'aggressive-ads' ) );
+		}
+
 		$waiting = $this->shortfalls->undecided_before( time() - self::UNDECIDED_AFTER );
 
 		if ( 0 === $waiting ) {

@@ -53,6 +53,26 @@ Use the parent site's WordPress Studio instructions for site operations.
 - Show missing, partial, and stale data accurately in both UI and exports.
   Define recovery and rollback behavior in the existing runbook.
 
+## Preserve business-operation integrity
+
+- For a critical operation, document its authoritative inputs and authorization,
+  invariants, required durable writes, commit point, concurrency boundary,
+  idempotency contract, interruption and failure behavior, retry and recovery,
+  audit semantics, and observable completion. Keep the depth proportional to
+  the operation.
+- Check persistence results, including failed reads. Distinguish a failed
+  write, conflicting state, verified unchanged state, and completed mutation.
+  Idempotency must cover every required effect. A terminal state alone cannot
+  prove completion.
+- Serialize dependent state checks and writes in a consistent order. Use the
+  provider's stable operation identity and verified current facts for monetary
+  operations. Reconcile incomplete local effects and preserve compensation
+  claims until provider and local outcomes are known. Keep network requests
+  outside database transactions.
+- Acknowledge and audit only the effects that have actually completed. Keep
+  sensitive facts in their authorized scope and expose actionable recovery
+  through existing operational checks.
+
 ## Prove the change
 
 - Use regression tests that exercise real writers and readers. Cover failure,
