@@ -219,6 +219,97 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		$this->assertSame( 2, $this->drafts(), 'One campaign per line, however often it runs.' );
 	}
 
+	public function test_acceptance_without_agreement_evidence_never_creates_drafts(): void {
+		global $wpdb;
+
+		$id = $this->accepted( array( $this->line( self::AGREED ) ), false );
+
+		// Model a proposal accepted by the previously split state/evidence write.
+		$wpdb->update(
+			$this->rows->versions_table(),
+			array(
+				'decided_by'    => 0,
+				'decided_at_ts' => 0,
+				'decision'      => '',
+			),
+			array( 'proposal_id' => $id )
+		);
+
+		$this->conversion->convert( $id );
+		$this->assertSame( 0, $this->drafts() );
+		$this->assertSame( 'critical', Plugin::instance()->container()->get( \Aggressive\Ads\Install\Publisher_Health::class )->proposals_test()['status'] );
+	}
+
+	public function test_each_piece_of_agreement_evidence_is_required_before_drafts(): void {
+		global $wpdb;
+
+		$partial = array(
+			'no accepting member'  => array( 'decided_by' => 0 ),
+			'a different decision' => array( 'decision' => 'declined' ),
+		);
+
+		foreach ( $partial as $label => $fields ) {
+			$id = $this->accepted( array( $this->line( self::AGREED ) ), false );
+			$wpdb->update( $this->rows->versions_table(), $fields, array( 'proposal_id' => $id ) );
+
+			$this->conversion->convert( $id );
+			$this->assertSame( 0, $this->drafts(), $label );
+		}
+	}
+
+	public function test_a_conversion_in_progress_elsewhere_is_left_to_finish(): void {
+		$id    = $this->accepted( array( $this->line( self::AGREED ) ), false );
+		$lock  = 'aggr_proposal_' . get_current_blog_id() . '_' . $id;
+		$other = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( 1, (int) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) );
+
+		try {
+			$this->assertSame(
+				array(
+					'converted' => array(),
+					'failed'    => array(),
+				),
+				$this->conversion->convert( $id )
+			);
+			$this->assertSame( 0, $this->drafts() );
+		} finally {
+			$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			$other->close();
+		}
+
+		$this->assertCount( 1, $this->conversion->convert( $id )['converted'] );
+		$this->assertSame( 1, $this->drafts() );
+	}
+
+	public function test_an_interrupted_proposal_link_reuses_its_unowned_draft(): void {
+		global $wpdb;
+
+		$id    = $this->accepted( array( $this->line( self::AGREED ) ), false );
+		$table = $this->rows->lines_table();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'UPDATE' ) && str_contains( $query, $table ) && str_contains( $query, 'SET campaign_id' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old   = $wpdb->suppress_errors( true );
+
+		try {
+			$result = $this->conversion->convert( $id );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( array( 1 ), $result['failed'] );
+		$slug  = 'aggr-proposal-' . $this->version_id( $id ) . '-1';
+		$draft = $this->rows->conversion_draft( $slug, $this->advertiser );
+		$this->assertIsInt( $draft );
+		$this->assertGreaterThan( 0, $draft );
+		$this->assertSame( 0, $this->campaigns->org_id( $draft ) );
+
+		$this->assertSame( array( 1 ), $this->conversion->convert( $id )['converted'] );
+		$this->assertSame( $draft, $this->lines( $id )[0]['campaign_id'] );
+		$this->assertSame( $this->org_id, $this->campaigns->org_id( $draft ) );
+		$this->assertSame( 1, $this->drafts() );
+	}
+
 	public function test_a_converter_that_loses_the_link_race_deletes_its_own_draft(): void {
 		$id      = $this->accepted( array( $this->line( self::AGREED ) ), false );
 		$version = $this->version_id( $id );

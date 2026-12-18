@@ -12,6 +12,7 @@ namespace Aggressive\Ads\Install;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Repository\Renewal_Repository;
 use Aggressive\Ads\Repository\Shortfall_Repository;
+use Aggressive\Ads\Repository\Proposal_Repository;
 
 /**
  * P20's two follow-ups that can be forgotten: under-delivery nobody has
@@ -27,10 +28,12 @@ final class Publisher_Health implements Service {
 	 *
 	 * @param Shortfall_Repository $shortfalls Shortfall rows.
 	 * @param Renewal_Repository   $renewals   Renewal rows.
+	 * @param Proposal_Repository  $proposals  Agreement records.
 	 */
 	public function __construct(
 		private readonly Shortfall_Repository $shortfalls,
-		private readonly Renewal_Repository $renewals
+		private readonly Renewal_Repository $renewals,
+		private readonly Proposal_Repository $proposals
 	) {
 	}
 
@@ -63,7 +66,25 @@ final class Publisher_Health implements Service {
 			'test'  => array( $this, 'renewals_test' ),
 		);
 
+		$tests['direct']['aggr_proposals'] = array(
+			'label' => __( 'Accepted advertising proposals are complete', 'aggressive-ads' ),
+			'test'  => array( $this, 'proposals_test' ),
+		);
+
 		return $tests;
+	}
+
+	/**
+	 * Checks agreement evidence and conversion recovery after the hourly sweep.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function proposals_test(): array {
+		if ( $this->proposals->has_incomplete_agreements( time() - 2 * HOUR_IN_SECONDS ) ) {
+			return self::result( 'aggr_proposals', 'critical', __( 'An accepted proposal needs reconciliation', 'aggressive-ads' ), __( 'Check the acceptance evidence and outstanding campaign conversion errors. Retry conversion only after verifying the agreement.', 'aggressive-ads' ) );
+		}
+
+		return self::result( 'aggr_proposals', 'good', __( 'Accepted advertising proposals are complete', 'aggressive-ads' ), __( 'No missing agreement record or overdue conversion was found.', 'aggressive-ads' ) );
 	}
 
 	/**

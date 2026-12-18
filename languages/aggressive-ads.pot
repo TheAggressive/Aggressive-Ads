@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T00:17:27+00:00\n"
+"POT-Creation-Date: 2026-12-19T00:17:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -2291,8 +2291,8 @@ msgstr ""
 #: inc/Workflow/class-creative-manager.php:754
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-proposal-responses.php:77
-#: inc/Workflow/class-proposal-responses.php:212
-#: inc/Workflow/class-proposal-responses.php:292
+#: inc/Workflow/class-proposal-responses.php:207
+#: inc/Workflow/class-proposal-responses.php:287
 msgid "You do not have permission to do that."
 msgstr ""
 
@@ -4930,7 +4930,7 @@ msgstr ""
 #: inc/Install/class-billing-health.php:219
 #: inc/Install/class-conversion-health.php:285
 #: inc/Install/class-decision-health.php:88
-#: inc/Install/class-publisher-health.php:147
+#: inc/Install/class-publisher-health.php:168
 #: inc/Install/class-rewrite-health.php:281
 #: inc/Install/class-viewability-health.php:125
 msgid "Advertising"
@@ -5189,59 +5189,76 @@ msgstr ""
 msgid "The serving table is missing. Deactivate and reactivate the plugin to repair the schema."
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:58
+#: inc/Install/class-publisher-health.php:61
 msgid "Under-delivered advertising has been dealt with"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:62
+#: inc/Install/class-publisher-health.php:65
 msgid "Campaign renewals are completing"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:78
-msgid "Under-delivery compensation needs reconciliation"
+#: inc/Install/class-publisher-health.php:70
+#: inc/Install/class-publisher-health.php:87
+msgid "Accepted advertising proposals are complete"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:78
-msgid "Check incomplete shortfall resolutions against their campaigns or Stripe credit notes before issuing additional compensation."
+#: inc/Install/class-publisher-health.php:84
+msgid "An accepted proposal needs reconciliation"
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:84
+msgid "Check the acceptance evidence and outstanding campaign conversion errors. Retry conversion only after verifying the agreement."
 msgstr ""
 
 #: inc/Install/class-publisher-health.php:87
+msgid "No missing agreement record or overdue conversion was found."
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:99
+msgid "Under-delivery compensation needs reconciliation"
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:99
+msgid "Check incomplete shortfall resolutions against their campaigns or Stripe credit notes before issuing additional compensation."
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:108
 msgid "No under-delivered campaign has been waiting long for a decision"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:88
+#: inc/Install/class-publisher-health.php:109
 msgid "Campaigns that finished short of their goal are being given a make-good, a credit or a recorded waiver."
 msgstr ""
 
 #. translators: %d: number of under-delivered campaigns.
-#: inc/Install/class-publisher-health.php:97
+#: inc/Install/class-publisher-health.php:118
 #, php-format
 msgid "%d under-delivered campaign has waited more than 14 days for a decision"
 msgid_plural "%d under-delivered campaigns have waited more than 14 days for a decision"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Install/class-publisher-health.php:100
+#: inc/Install/class-publisher-health.php:121
 msgid "Each campaign that finished short of its goal needs a make-good flight, a credit or a waiver with a reason. Until then the advertiser has not been compensated."
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:116
+#: inc/Install/class-publisher-health.php:137
 msgid "No campaign renewal has failed"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:117
+#: inc/Install/class-publisher-health.php:138
 msgid "Every renewal an advertiser accepted made its campaign."
 msgstr ""
 
 #. translators: %d: number of failed renewals.
-#: inc/Install/class-publisher-health.php:126
+#: inc/Install/class-publisher-health.php:147
 #, php-format
 msgid "%d campaign renewal failed"
 msgid_plural "%d campaign renewals failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Install/class-publisher-health.php:129
+#: inc/Install/class-publisher-health.php:150
 msgid "The advertiser was told and can renew again, but a renewal usually fails for a reason staff must fix first, such as a placement that was switched off. The audit log shows renewal.failed with the reason."
 msgstr ""
 
@@ -5935,7 +5952,7 @@ msgid "This campaign has already been submitted or cannot be submitted right now
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:837
-#: inc/Workflow/class-proposal-terms.php:172
+#: inc/Workflow/class-proposal-terms.php:193
 msgid "These terms were agreed in a proposal and cannot be changed. Ask the publisher for a new proposal."
 msgstr ""
 
@@ -6906,7 +6923,7 @@ msgid "If a portal account uses that address, a one-time password link has been 
 msgstr ""
 
 #: inc/Portal/class-proposal-actions.php:92
-#: inc/Workflow/class-proposal-responses.php:310
+#: inc/Workflow/class-proposal-responses.php:305
 msgid "This offer has expired. Ask the publisher to send it again."
 msgstr ""
 
@@ -6919,7 +6936,7 @@ msgid "This offer changed since you opened it. Check it again below."
 msgstr ""
 
 #: inc/Portal/class-proposal-actions.php:95
-#: inc/Workflow/class-proposal-responses.php:193
+#: inc/Workflow/class-proposal-responses.php:188
 msgid "Say what you would like changed."
 msgstr ""
 
@@ -7142,6 +7159,10 @@ msgstr ""
 msgid "The organization could not be renamed."
 msgstr ""
 
+#: inc/Repository/class-proposal-repository.php:686
+msgid "The proposal terms could not be read. Please try again."
+msgstr ""
+
 #: inc/Repository/class-rollup-report-repository.php:411
 msgid "The report could not be loaded. Please try again."
 msgstr ""
@@ -7196,7 +7217,7 @@ msgstr ""
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:71
 #: inc/Workflow/class-line-item-editor.php:80
-#: inc/Workflow/class-proposal-conversion.php:148
+#: inc/Workflow/class-proposal-conversion.php:152
 msgid "Not found."
 msgstr ""
 
@@ -8785,7 +8806,7 @@ msgstr ""
 msgid "Resume ad rotation"
 msgstr ""
 
-#: inc/Workflow/class-proposal-conversion.php:142
+#: inc/Workflow/class-proposal-conversion.php:146
 #: inc/Workflow/class-proposals.php:79
 #: inc/Workflow/class-proposals.php:113
 #: inc/Workflow/class-proposals.php:131
@@ -8795,32 +8816,40 @@ msgstr ""
 msgid "You are not allowed to manage proposals."
 msgstr ""
 
-#: inc/Workflow/class-proposal-conversion.php:152
+#: inc/Workflow/class-proposal-conversion.php:156
 msgid "Only an accepted proposal becomes campaigns."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:219
+#: inc/Workflow/class-proposal-conversion.php:160
+msgid "The accepted proposal is missing agreement evidence."
+msgstr ""
+
+#: inc/Workflow/class-proposal-conversion.php:164
+msgid "Another request is already converting this proposal."
+msgstr ""
+
+#: inc/Workflow/class-proposal-responses.php:214
 msgid "Your account is not linked to an advertising organization yet."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:246
+#: inc/Workflow/class-proposal-responses.php:241
 msgid "Your request could not be sent. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:306
+#: inc/Workflow/class-proposal-responses.php:301
 msgid "This offer is no longer open. Reload the page to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:505
+#: inc/Workflow/class-proposal-responses.php:500
 msgid "This offer changed since you opened it. Reload the page and check it again."
 msgstr ""
 
-#: inc/Workflow/class-proposal-responses.php:510
+#: inc/Workflow/class-proposal-responses.php:505
 #: inc/Workflow/class-proposals.php:615
 msgid "Proposal not found."
 msgstr ""
 
-#: inc/Workflow/class-proposal-terms.php:158
+#: inc/Workflow/class-proposal-terms.php:179
 msgid "This campaign no longer matches the proposal it was accepted from, so it cannot be approved. Send a new proposal for different terms."
 msgstr ""
 

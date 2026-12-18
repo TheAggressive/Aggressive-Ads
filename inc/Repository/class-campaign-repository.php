@@ -100,9 +100,10 @@ final class Campaign_Repository {
 	 * @param int    $org_id  Owning organization, derived server-side.
 	 * @param int    $user_id Authoring user.
 	 * @param string $title   Campaign title.
+	 * @param string $slug    Stable internal creation reference, when provided.
 	 * @return int|\WP_Error
 	 */
-	public function create_draft( int $org_id, int $user_id, string $title ) {
+	public function create_draft( int $org_id, int $user_id, string $title, string $slug = '' ) {
 		// Slashed because `wp_insert_post()` unslashes: a title created with a
 		// backslash in it — by staff for a client, or by the copier — lost it.
 		$campaign_id = wp_insert_post(
@@ -112,6 +113,7 @@ final class Campaign_Repository {
 					'post_status' => Post_Statuses::DRAFT,
 					'post_author' => $user_id,
 					'post_title'  => $title,
+					'post_name'   => $slug,
 				)
 			),
 			true
@@ -128,6 +130,22 @@ final class Campaign_Repository {
 		update_post_meta( $campaign_id, self::META_WIZARD_STEP, 'details' );
 
 		return $campaign_id;
+	}
+
+	/**
+	 * Assigns the owner organization after a proposal line is linked.
+	 *
+	 * @param int $campaign_id Conversion draft.
+	 * @param int $org_id Organization.
+	 */
+	public function assign_conversion_org( int $campaign_id, int $org_id ): bool {
+		if ( $org_id <= 0 || ! in_array( $this->org_id( $campaign_id ), array( 0, $org_id ), true ) ) {
+			return false;
+		}
+
+		update_post_meta( $campaign_id, self::META_ORG_ID, $org_id );
+
+		return $this->org_id( $campaign_id ) === $org_id;
 	}
 
 	/**
@@ -227,6 +245,7 @@ final class Campaign_Repository {
 		}
 
 		self::$transition_locks[ $lock_name ] = true;
+		clean_post_cache( $campaign_id );
 
 		return $lock_name;
 	}

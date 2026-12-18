@@ -521,24 +521,79 @@ final class ProposalResponsesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '450.00', $view['total'] );
 	}
 
-	public function test_an_answer_cut_off_before_its_decision_has_no_insertion_order(): void {
+	public function test_an_answer_with_failed_evidence_write_can_be_retried(): void {
 		global $wpdb;
 
 		$id    = $this->sent_offer();
 		$offer = $this->member_offer( $id );
 
-		// The state is claimed; the write recording who accepted it fails.
 		$versions = $this->rows->versions_table();
-		$fail     = static fn ( string $query ): string => str_starts_with( ltrim( $query ), "UPDATE `{$versions}` SET decided_by" ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		$fail     = static fn ( string $query ): string => str_contains( $query, $versions ) && str_contains( $query, 'SET' ) && str_contains( $query, 'decided_by =' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
 		add_filter( 'query', $fail );
 		$suppress = $wpdb->suppress_errors( true );
-		$this->responses->accept( $id, $offer['version'], $offer['terms_token'] );
-		$wpdb->suppress_errors( $suppress );
-		remove_filter( 'query', $fail );
 
-		$this->assertSame( Proposal_Rules::ACCEPTED, $this->rows->find( $id )['state'] ?? '' );
+		try {
+			$this->assertWPError( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
+		} finally {
+			$wpdb->suppress_errors( $suppress );
+			remove_filter( 'query', $fail );
+		}
+
+		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] ?? '' );
 		$this->assertSame( '', $this->rows->version( $id, 1 )['decision'] ?? 'missing' );
-		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ), 'No record of who accepted it: nothing to print.' );
+		$this->assertSame( 'aggr_proposal_not_found', $this->code( $this->responses->insertion_order( $id ) ) );
+		$this->assertTrue( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
+		$this->assertIsArray( $this->responses->insertion_order( $id ) );
+	}
+
+	public function test_suspended_organization_cannot_accept_an_offer(): void {
+		$id    = $this->sent_offer();
+		$offer = $this->member_offer( $id );
+		$this->assertTrue( ( new Org_Repository() )->set_state( $this->org_id, Org_Repository::STATE_SUSPENDED ) );
+		$this->assertWPError( $this->responses->accept( $id, $offer['version'], $offer['terms_token'] ) );
+		$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'] );
+	}
+
+	public function test_access_withdrawn_just_before_the_decision_is_written_refuses_it(): void {
+		$withdraw = array(
+			'organization suspended' => fn (): bool => ( new Org_Repository() )->set_state( $this->org_id, Org_Repository::STATE_SUSPENDED ),
+			'membership revoked'     => fn (): bool => delete_post_meta( $this->org_id, Org_Repository::META_OWNER_USER ),
+		);
+
+		foreach ( $withdraw as $label => $change ) {
+			$id    = $this->sent_offer();
+			$offer = $this->member_offer( $id );
+			$fired = false;
+			$table = $this->rows->proposals_table();
+
+			// Another request withdraws access after every read-time check and before the guarded write.
+			$race = static function ( string $query ) use ( &$fired, $change, $table ): string {
+				if ( ! $fired && str_starts_with( ltrim( $query ), 'UPDATE' ) && str_contains( $query, $table ) && str_contains( $query, 'EXISTS' ) ) {
+					$fired = true;
+					$change();
+				}
+
+				return $query;
+			};
+
+			wp_set_current_user( $this->advertiser );
+			add_filter( 'query', $race );
+
+			try {
+				$result = $this->responses->accept( $id, $offer['version'], $offer['terms_token'] );
+			} finally {
+				remove_filter( 'query', $race );
+			}
+
+			$this->assertTrue( $fired, $label . ': the decision was never written.' );
+			$this->assertWPError( $result, $label );
+			$this->assertSame( Proposal_Rules::SENT, $this->rows->find( $id )['state'], $label );
+			$this->assertSame( 0, $this->rows->version( $id, $offer['version'] )['decided_at_ts'], $label );
+
+			( new Org_Repository() )->set_state( $this->org_id, Org_Repository::STATE_ACTIVE );
+			update_post_meta( $this->org_id, Org_Repository::META_OWNER_USER, $this->advertiser );
+			Plugin::instance()->container()->get( Ownership::class )->flush_cache();
+		}
 	}
 
 	public function test_a_declined_offer_has_no_insertion_order(): void {
