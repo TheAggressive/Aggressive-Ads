@@ -222,6 +222,35 @@ final class UpgraderTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	public function test_a_version_that_cannot_be_recorded_stops_the_walk(): void {
+		$this->pretend_site_is_behind();
+
+		$refuse = static fn ( mixed $value, mixed $old ): mixed => Schema::BASELINE + 2 === (int) $value ? $old : $value;
+		add_filter( 'pre_update_option_' . Installer::OPTION_DB_VERSION, $refuse, 10, 2 );
+
+		$upgrader = new Upgrader(
+			$this->installer,
+			$this->audit,
+			array(
+				Schema::BASELINE + 1 => $this->recording_step( Schema::BASELINE + 1 ),
+				Schema::BASELINE + 2 => $this->recording_step( Schema::BASELINE + 2 ),
+				Schema::BASELINE + 3 => $this->recording_step( Schema::BASELINE + 3 ),
+			)
+		);
+
+		try {
+			$upgrader->maybe_upgrade();
+		} finally {
+			remove_filter( 'pre_update_option_' . Installer::OPTION_DB_VERSION, $refuse, 10 );
+		}
+
+		$this->assertSame( array( Schema::BASELINE + 1, Schema::BASELINE + 2 ), $this->ran, 'A step ran after its predecessor was not recorded.' );
+		$this->assertSame( Schema::BASELINE + 1, Installer::stored_db_version() );
+
+		$upgrader->maybe_upgrade();
+		$this->assertSame( Schema::BASELINE + 3, Installer::stored_db_version() );
+	}
+
 	public function test_a_failing_step_writes_a_failed_audit_row(): void {
 		global $wpdb;
 
@@ -242,7 +271,40 @@ final class UpgraderTest extends WP_UnitTestCase {
 
 		$this->assertNotNull( $row );
 		$this->assertSame( 'failed', $row['outcome'] );
-		$this->assertSame( 'ALTER failed', $row['message'] );
+		$this->assertSame( 'Database upgrade did not complete.', $row['message'] );
+	}
+
+	public function test_failed_forward_ddl_does_not_stamp_the_migration_complete(): void {
+		global $wpdb;
+
+		$this->pretend_site_is_behind( 50 );
+		$proposals = new \Aggressive\Ads\Repository\Proposal_Repository();
+		$table     = $proposals->lines_table();
+
+		// The schema-50 fixture lacks the conversion columns.
+		$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN converted_at_ts, DROP COLUMN conversion_error', $table ) );
+
+		$fail = static fn ( string $query ): string => str_contains( strtoupper( $query ), 'ALTER TABLE' ) && str_contains( $query, $table ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old  = $wpdb->suppress_errors( true );
+
+		$upgrader = new Upgrader(
+			$this->installer,
+			$this->audit,
+			\Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() )
+		);
+
+		try {
+			$upgrader->maybe_upgrade();
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 50, Installer::stored_db_version() );
+		$this->assertFalse( get_option( Installer::OPTION_UPGRADE_LOCK ) );
+		$upgrader->maybe_upgrade();
+		$this->assertSame( 51, Installer::stored_db_version() );
 	}
 
 	/**
