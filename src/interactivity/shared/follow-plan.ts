@@ -33,6 +33,53 @@ function lastDay( start: string, days: number ): Date | null {
 }
 
 /**
+ * Keeps the folded package line true to the card chosen inside it.
+ *
+ * The line is the server's, so it says the saved package until a card is
+ * picked; after that it copies the card's own words, which the server already
+ * wrote. The fold is never closed here: arrow keys move through the cards one
+ * `change` at a time, and closing on the first would end the comparison.
+ *
+ * @param form   The form holding the package radios.
+ * @param radios Those radios.
+ */
+function followFold( form: HTMLFormElement, radios: HTMLInputElement[] ): void {
+	const fold = form.querySelector< HTMLDetailsElement >(
+		'details[data-aggr-package-fold]'
+	);
+
+	if ( null === fold ) {
+		return;
+	}
+
+	// The review step's "Change" links here, to see the cards.
+	if ( '#aggr-packages' === window.location.hash ) {
+		fold.open = true;
+	}
+
+	radios.forEach( ( radio ) =>
+		radio.addEventListener( 'change', () => {
+			const card = radio.closest( '.aggr-choice' );
+
+			if ( ! radio.checked || null === card ) {
+				return;
+			}
+
+			fold.querySelectorAll< HTMLElement >(
+				'[data-aggr-chosen]'
+			).forEach( ( part ) => {
+				part.textContent =
+					card
+						.querySelector(
+							`.aggr-package__${ part.dataset.aggrChosen }`
+						)
+						?.textContent?.trim() ?? '';
+			} );
+		} )
+	);
+}
+
+/**
  * Keeps the schedule true to the package chosen above it.
  *
  * A fixed package decides its own end date, so its end field is hidden and
@@ -113,6 +160,7 @@ export function followPlan( form: HTMLFormElement ): void {
 	};
 
 	radios.forEach( ( radio ) => radio.addEventListener( 'change', sync ) );
+	followFold( form, radios );
 	start.addEventListener( 'input', sync );
 	start.addEventListener( 'change', sync );
 }

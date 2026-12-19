@@ -118,6 +118,22 @@ starting the campaign are one click: the draft opens on details with that
 package applied. A package that cannot be applied leaves the draft in place
 and reports why on it.
 
+**With nothing running, the next campaign leads the dashboard.** The cards in
+`partials/dashboard-next.php` — what needs attention, the packages, and **Run a
+past campaign again** — sit above the counts and reports. Once a campaign is
+live or paused the figures lead, and the same cards move beside the campaign
+list. **Run a past campaign again** lists the newest three finished campaigns
+and posts the ordinary copy action, so the copy is priced at today's price and
+asks only for dates. Make-goods are left out, because the copier refuses them.
+
+**A package already chosen is not asked for again.** The package step folds it
+to one line, with its cards behind **Change package**, so the dates are the
+first thing asked. The line carries no price: a discount code or a price change
+can make the catalogue's figure differ from the campaign's, and the order total
+already states that one. The cards stay open when there is no package yet, when
+the saved one is no longer sold, when the server refused it, and for the review
+step's **Change** link.
+
 The detail screen is also the resumable wizard surface. It has three steps.
 There were five: the destination step only read back addresses the creative
 step had already collected, its dates belonged beside the package that prices
@@ -460,9 +476,10 @@ Quarter-hour buckets are stored in UTC and grouped at read time, so a Tuesday in
 `America/Los_Angeles` is Tuesday local. The UTC option still says "Each day
 starts at 5:00 PM your time" through `@aggr/local-time`; site-day view names
 the timezone instead. Below sit the five most
-recent campaigns with **View all**, the first campaign waiting on the
-advertiser with the review team's reason, and **Start a campaign** as a compact
-package list. **New campaign** is also at the foot of the rail on every screen.
+recent campaigns with **View all**. The campaigns waiting on the advertiser,
+**Start a campaign** as a compact package list, and **Run a past campaign
+again** sit beside them, or above the counts while nothing is running (see
+[Campaign creation](#campaign-creation)). **New campaign** is also at the foot of the rail on every screen.
 
 A campaign that could have delivered — approved, scheduled, live, paused,
 complete or cancelled — opens on the same delivery card, through the shared

@@ -212,6 +212,15 @@ final class View_Data {
 	}
 
 	/**
+	 * The caller's newest finished campaigns that can be run again.
+	 *
+	 * @return list<array{id: int, title: string, package: string, schedule: string}>
+	 */
+	public function finished(): array {
+		return $this->campaign_list->finished( $this->org_id() );
+	}
+
+	/**
 	 * A search term as the list query takes it.
 	 *
 	 * @param string $search Raw words.

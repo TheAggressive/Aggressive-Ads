@@ -238,8 +238,8 @@ test( 'the first link given is the link every other size starts from', async ( {
 		} )
 	).toBeFocused();
 	await expect(
-		page.getByRole( 'radio', { name: /Launch bundle/ } )
-	).toBeChecked();
+		page.locator( 'input[name="package_id"]:checked' )
+	).toBeHidden(); // Chosen already, so folded: see quicker-start.spec.ts.
 	await expect(
 		page.locator( 'form[data-aggr-autosave][data-aggr-autosave-ready]' )
 	).toBeAttached();

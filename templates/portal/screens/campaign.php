@@ -403,7 +403,9 @@ endif;
 if ( in_array( $aggr_notice, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'message_sent', 'renewal_submitted', 'renewal_approved', 'renewal_declined', 'code_applied', 'code_removed' ), true ) ) {
 	Portal_Notice::add(
 		match ( $aggr_notice ) {
-			'created'           => __( 'Campaign created. Choose a package and when it should run.', 'aggressive-ads' ),
+			'created'           => $aggr_package_id > 0
+				? __( 'Campaign created. Now choose when it should run.', 'aggressive-ads' )
+				: __( 'Campaign created. Choose a package and when it should run.', 'aggressive-ads' ),
 			'copied'            => __( 'Campaign copied. Choose new dates to continue.', 'aggressive-ads' ),
 			'reviewing'         => __( 'Your ads are in. Check everything below, then submit.', 'aggressive-ads' ),
 			'renamed'           => __( 'Campaign renamed.', 'aggressive-ads' ),

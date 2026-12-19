@@ -846,6 +846,41 @@
 }
 
 /*
+ * The package already chosen, on one line, with the cards folded behind it.
+ * Bordered like the cards it stands for, so it reads as the choice rather than
+ * as a heading above an empty space.
+ */
+.aggr-package-fold {
+	margin-top: var(--aggr-space-sm);
+}
+
+.aggr-package-fold > summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aggr-space-2xs) var(--aggr-space-sm);
+	align-items: center;
+	min-height: var(--aggr-control-min);
+	padding: var(--aggr-space-sm) var(--aggr-space-md);
+	border: 1px solid var(--aggr-color-accent);
+	border-radius: var(--aggr-radius-control);
+	cursor: pointer;
+}
+
+.aggr-package-fold[open] > summary {
+	margin-bottom: var(--aggr-space-md);
+}
+
+.aggr-package-fold__change {
+	margin-inline-start: auto;
+	color: var(--aggr-color-text-muted);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+/*
  * "Run again" beneath a finished campaign's name. Quiet, because it sits in
  * every such row, and still a real button with a 24px target.
  */

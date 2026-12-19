@@ -39,6 +39,7 @@ use Aggressive\Ads\Portal\Date_Input;
  */
 $aggr_selected_package_id = $aggr_package_id;
 $aggr_selected_days       = 0;
+$aggr_saved_package       = null;
 
 foreach ( $aggr_packages as $aggr_package ) {
 	if ( 0 === $aggr_selected_package_id && (bool) $aggr_package['is_default'] ) {
@@ -50,7 +51,21 @@ foreach ( $aggr_packages as $aggr_package ) {
 	if ( (int) $aggr_package['id'] === $aggr_selected_package_id ) {
 		$aggr_selected_days = (int) $aggr_package['duration_days'];
 	}
+
+	if ( $aggr_package_id > 0 && (int) $aggr_package['id'] === $aggr_package_id ) {
+		$aggr_saved_package = $aggr_package;
+	}
 }
+
+/*
+ * **A package already chosen is not asked for again.** Most campaigns arrive
+ * here with one — picked on the dashboard, in the inventory, or kept by a
+ * copy — and drawing every card again put the one open question, the dates,
+ * beneath all of them. The cards are still here, folded behind "Change". They
+ * stay open when the package is what is wrong, and when the saved one is no
+ * longer sold, which leaves the choice to be made again.
+ */
+$aggr_fold_packages = null !== $aggr_saved_package && 'aggr-packages' !== $aggr_error_for;
 
 $aggr_fixed_run   = $aggr_selected_days > 0;
 $aggr_start_ts    = Date_Input::parse( (string) $aggr_campaign['start_date'], false );
@@ -83,8 +98,33 @@ $aggr_date_errors = in_array( $aggr_error_for, array( 'aggr-start-date', 'aggr-e
 	<fieldset id="aggr-packages" class="aggr-fieldset" <?php echo 'aggr-packages' === $aggr_error_for ? 'aria-invalid="true"' : ''; ?>>
 		<legend>
 			<span class="aggr-eyebrow" aria-hidden="true"><?php esc_html_e( '01 · Package', 'aggressive-ads' ); ?></span>
-			<span class="aggr-step-card__title"><?php esc_html_e( 'Choose a package', 'aggressive-ads' ); ?></span>
+			<span class="aggr-step-card__title"><?php echo esc_html( $aggr_fold_packages ? __( 'Your package', 'aggressive-ads' ) : __( 'Choose a package', 'aggressive-ads' ) ); ?></span>
 		</legend>
+		<?php if ( $aggr_fold_packages ) : ?>
+		<details class="aggr-package-fold" data-aggr-package-fold>
+			<summary>
+				<?php
+				/*
+				 * No price: a discount code or a price change since the last
+				 * save makes the catalogue's figure differ from this
+				 * campaign's, and the order total already states that one.
+				 * `follow-plan.ts` keeps both parts true to the card chosen.
+				 */
+				?>
+				<span class="aggr-package__name" data-aggr-chosen="name"><?php echo esc_html( (string) $aggr_saved_package['name'] ); ?></span>
+				<span class="aggr-package__meta" data-aggr-chosen="meta">
+					<?php
+					printf(
+						/* translators: 1: duration, e.g. 30 days. 2: number of ad sizes. */
+						esc_html( _n( '%1$s · %2$d size', '%1$s · %2$d sizes', count( $aggr_saved_package['sizes'] ), 'aggressive-ads' ) ),
+						esc_html( (string) $aggr_saved_package['duration'] ),
+						(int) count( $aggr_saved_package['sizes'] )
+					);
+					?>
+				</span>
+				<span class="aggr-package-fold__change"><?php esc_html_e( 'Change package', 'aggressive-ads' ); ?></span>
+			</summary>
+		<?php endif; ?>
 		<p id="aggr-packages-hint" class="aggr-hint"><?php esc_html_e( 'Its price and ad sizes are locked into this campaign when you choose it.', 'aggressive-ads' ); ?></p>
 
 		<?php if ( array() === $aggr_packages ) : ?>
@@ -101,6 +141,9 @@ $aggr_date_errors = in_array( $aggr_error_for, array( 'aggr-start-date', 'aggr-e
 
 			require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-package-grid.php';
 			?>
+		<?php endif; ?>
+		<?php if ( $aggr_fold_packages ) : ?>
+		</details>
 		<?php endif; ?>
 	</fieldset>
 	</div>
