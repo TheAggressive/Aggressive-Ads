@@ -86,7 +86,13 @@ type Doc = {
 	modules: Toggle[];
 	liveEdits: Toggle[];
 	brand: Brand;
-	delivery: { fillTtl: string; housePolicy: string; shortfallPct: string };
+	delivery: {
+		fillTtl: string;
+		housePolicy: string;
+		shortfallPct: string;
+		clickRateFall: string;
+		clickRateMin: string;
+	};
 	tracking: { retentionDays: string };
 	creative: { retentionDays: string };
 	audit: { retentionDays: string };
@@ -100,6 +106,8 @@ type Bootstrap = {
 		fillTtl: number;
 		housePolicy: string;
 		shortfallPct: number;
+		clickRateFall: number;
+		clickRateMin: number;
 		houseOptions: { value: string; label: string }[];
 	};
 	tracking: { retentionDays: number };
@@ -132,6 +140,8 @@ const EMPTY: Bootstrap = {
 		fillTtl: 30,
 		housePolicy: '',
 		shortfallPct: 90,
+		clickRateFall: 30,
+		clickRateMin: 1000,
 		houseOptions: [],
 	},
 	tracking: { retentionDays: 90 },
@@ -169,6 +179,8 @@ function payload( doc: Doc ): Record< string, unknown > {
 			fill_ttl: doc.delivery.fillTtl,
 			house_policy: doc.delivery.housePolicy,
 			shortfall_threshold_pct: doc.delivery.shortfallPct,
+			click_rate_fall_pct: doc.delivery.clickRateFall,
+			click_rate_min_impressions: doc.delivery.clickRateMin,
 		},
 		tracking: { retention_days: doc.tracking.retentionDays },
 		creative: { retention_days: doc.creative.retentionDays },
@@ -459,6 +471,34 @@ function Delivery( {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
+			<TextControl
+				label={ t( 'clickRateFall' ) }
+				help={ t( 'clickRateFallHelp' ) }
+				type="number"
+				min={ 10 }
+				max={ 90 }
+				step={ 1 }
+				value={ delivery.clickRateFall }
+				onChange={ ( clickRateFall: string ) =>
+					onDelivery( { clickRateFall }, AFTER_TYPING )
+				}
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			<TextControl
+				label={ t( 'clickRateMin' ) }
+				help={ t( 'clickRateMinHelp' ) }
+				type="number"
+				min={ 100 }
+				max={ 1000000 }
+				step={ 1 }
+				value={ delivery.clickRateMin }
+				onChange={ ( clickRateMin: string ) =>
+					onDelivery( { clickRateMin }, AFTER_TYPING )
+				}
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
 		</VStack>
 	);
 }
@@ -687,6 +727,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			fillTtl: String( data.delivery.fillTtl ),
 			housePolicy: data.delivery.housePolicy,
 			shortfallPct: String( data.delivery.shortfallPct ),
+			clickRateFall: String( data.delivery.clickRateFall ),
+			clickRateMin: String( data.delivery.clickRateMin ),
 		},
 		tracking: { retentionDays: String( data.tracking.retentionDays ) },
 		creative: { retentionDays: String( data.creative.retentionDays ) },

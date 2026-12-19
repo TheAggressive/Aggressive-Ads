@@ -10,6 +10,9 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Click_Rate_Rules;
+use Aggressive\Ads\Domain\Sales_Opportunity_Basis;
 use Aggressive\Ads\Domain\Sales_Opportunity_Rules;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Sales_Opportunity_Repository;
@@ -30,11 +33,25 @@ final class Sales_Opportunities {
 	 *
 	 * @param Sales_Opportunity_Repository $opportunities What stands, and what was set aside.
 	 * @param Audit_Repository             $audit         Audit log.
+	 * @param Settings                     $settings      The staff's own limits.
+	 * @param Rollup_Reconciler            $reconciler    Which days are final.
 	 */
 	public function __construct(
 		private readonly Sales_Opportunity_Repository $opportunities,
-		private readonly Audit_Repository $audit
+		private readonly Audit_Repository $audit,
+		private readonly Settings $settings,
+		private readonly Rollup_Reconciler $reconciler
 	) {
+	}
+
+	/** What a reading taken now is measured against. */
+	public function basis(): Sales_Opportunity_Basis {
+		return new Sales_Opportunity_Basis(
+			time(),
+			Click_Rate_Rules::weeks( $this->reconciler->reconciled_through() ),
+			$this->settings->click_rate_min_impressions(),
+			$this->settings->click_rate_fall_pct()
+		);
 	}
 
 	/**
@@ -57,8 +74,8 @@ final class Sales_Opportunities {
 			return self::error( 'aggr_opportunity_reason_required', __( 'Give a reason of up to 500 characters.', 'aggressive-ads' ), 422 );
 		}
 
-		$now      = time();
-		$standing = Sales_Opportunity_Rules::is_kind( $kind ) ? $this->opportunities->standing( $kind, $subject_id, $fact, $now ) : null;
+		$basis    = $this->basis();
+		$standing = Sales_Opportunity_Rules::is_kind( $kind ) ? $this->opportunities->standing( $kind, $subject_id, $fact, $basis ) : null;
 
 		if ( null === $standing ) {
 			return self::error( 'aggr_opportunity_changed', __( 'This suggestion has changed or is already closed. Reload the list.', 'aggressive-ads' ), 409 );
@@ -66,11 +83,11 @@ final class Sales_Opportunities {
 
 		$user = get_current_user_id();
 
-		if ( ! $this->opportunities->dismiss( $kind, $standing, $user, $reason, $now ) ) {
+		if ( ! $this->opportunities->dismiss( $kind, $standing, $user, $reason, $basis->now ) ) {
 			return self::error( 'aggr_opportunity_not_saved', __( 'The suggestion could not be dismissed. Please try again.', 'aggressive-ads' ), 500 );
 		}
 
-		$about_org = Sales_Opportunity_Rules::LAPSED === $kind;
+		$about_org = in_array( $kind, Sales_Opportunity_Rules::ABOUT_ORGANIZATION, true );
 
 		$this->audit->insert(
 			new Audit_Event(

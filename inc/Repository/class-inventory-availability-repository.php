@@ -90,6 +90,59 @@ final class Inventory_Availability_Repository {
 	}
 
 	/**
+	 * Page impressions left to sell on each placement, for staff.
+	 *
+	 * The forecast for exactly this window, less every booking that shares a
+	 * day with it. A booking's whole quantity is taken off even when only part
+	 * of it falls inside: too little is a missed suggestion, too much is
+	 * inventory offered twice. A placement with no forecast is absent.
+	 *
+	 * @param array<int, int> $placements Placements.
+	 * @param string          $from       First UTC day.
+	 * @param string          $to         Last UTC day.
+	 * @return array<int, int>|\WP_Error
+	 */
+	public function remaining( array $placements, string $from, string $to ): array|\WP_Error {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $placements ), static fn ( int $id ): bool => $id > 0 ) ) );
+
+		if ( array() === $ids || ! Utc_Day::is_window( $from, $to ) ) {
+			return array();
+		}
+
+		$forecasts = ( new Forecast_Repository() )->latest_by_placement( $ids, 'page', $from, $to );
+
+		if ( '' !== $wpdb->last_error ) {
+			return $this->error();
+		}
+
+		$slots    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$statuses = implode( ',', array_fill( 0, count( Reservation_Rules::consuming() ), '%s' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated id and status placeholders only; every value is bound.
+		$booked = $this->read(
+			$wpdb->prepare(
+				"SELECT placement_id, SUM(quantity) AS quantity FROM %i
+				WHERE placement_id IN ({$slots}) AND opportunity='page' AND window_start<=%s AND window_end>=%s AND status IN ({$statuses})
+				GROUP BY placement_id",
+				...array_merge( array( $wpdb->prefix . Schema::RESERVATIONS_TABLE ), $ids, array( $to, $from ), Reservation_Rules::consuming() )
+			)
+		);
+		// phpcs:enable
+
+		if ( is_wp_error( $booked ) ) {
+			return $booked;
+		}
+
+		$booked = array_column( $booked, 'quantity', 'placement_id' );
+
+		return array_map(
+			static fn ( array $forecast ): int => max( 0, (int) $forecast['estimate'] - (int) ( $booked[ (int) $forecast['placement_id'] ] ?? 0 ) ),
+			$forecasts
+		);
+	}
+
+	/**
 	 * Keep the existing constant-window seek and distinguish failed SQL from absent history.
 	 *
 	 * @param Forecast_Repository $source Native snapshot reader.

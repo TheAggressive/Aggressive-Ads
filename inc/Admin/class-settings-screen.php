@@ -256,10 +256,12 @@ final class Settings_Screen implements Service {
 				),
 			),
 			'delivery'  => array(
-				'fillTtl'      => (int) $settings['delivery']['fill_ttl'],
-				'shortfallPct' => (int) $settings['delivery']['shortfall_threshold_pct'],
-				'housePolicy'  => (string) $settings['delivery']['house_policy'],
-				'houseOptions' => array(
+				'fillTtl'       => (int) $settings['delivery']['fill_ttl'],
+				'shortfallPct'  => (int) $settings['delivery']['shortfall_threshold_pct'],
+				'clickRateMin'  => (int) $settings['delivery']['click_rate_min_impressions'],
+				'clickRateFall' => (int) $settings['delivery']['click_rate_fall_pct'],
+				'housePolicy'   => (string) $settings['delivery']['house_policy'],
+				'houseOptions'  => array(
 					array(
 						'value' => Settings_Schema::HOUSE_WHEN_EMPTY,
 						'label' => __( 'When no paid creative is live', 'aggressive-ads' ),
@@ -348,6 +350,20 @@ final class Settings_Screen implements Service {
 					__( 'A finished flight with an impressions or clicks goal that delivered less than this is listed for a make-good or credit. Between %1$d and %2$d.', 'aggressive-ads' ),
 					\Aggressive\Ads\Domain\Shortfall_Rules::MIN_THRESHOLD_PCT,
 					\Aggressive\Ads\Domain\Shortfall_Rules::MAX_THRESHOLD_PCT
+				),
+				'clickRateFall'              => __( 'Click-rate warning: fall (%)', 'aggressive-ads' ),
+				'clickRateFallHelp'          => sprintf(
+					/* translators: 1: lowest allowed percent, 2: highest allowed percent. */
+					__( 'An ad in a running campaign is listed under Opportunities when its click rate falls this much from one week to the next, and by more than chance would explain. Between %1$d and %2$d.', 'aggressive-ads' ),
+					\Aggressive\Ads\Domain\Click_Rate_Rules::LOWEST_FALL_PCT,
+					\Aggressive\Ads\Domain\Click_Rate_Rules::HIGHEST_FALL_PCT
+				),
+				'clickRateMin'               => __( 'Click-rate warning: impressions needed each week', 'aggressive-ads' ),
+				'clickRateMinHelp'           => sprintf(
+					/* translators: 1: lowest allowed number, 2: highest allowed number. */
+					__( 'An ad shown less than this in either week is not judged. Between %1$s and %2$s.', 'aggressive-ads' ),
+					number_format_i18n( \Aggressive\Ads\Domain\Click_Rate_Rules::LOWEST_MIN_IMPRESSIONS ),
+					number_format_i18n( \Aggressive\Ads\Domain\Click_Rate_Rules::HIGHEST_MIN_IMPRESSIONS )
 				),
 				'houseAds'                   => __( 'House ads', 'aggressive-ads' ),
 				'retention'                  => __( 'Retention', 'aggressive-ads' ),

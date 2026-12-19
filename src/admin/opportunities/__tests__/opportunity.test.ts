@@ -11,6 +11,8 @@ describe( 'the kinds', () => {
 			'attention',
 			'attention',
 			'neutral',
+			'neutral',
+			'neutral',
 		] );
 		expect( toneOf( 'something new' ) ).toBe( 'neutral' );
 	} );

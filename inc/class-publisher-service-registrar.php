@@ -239,7 +239,19 @@ final class Publisher_Service_Registrar {
 			\Aggressive\Ads\Workflow\Sales_Opportunities::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Sales_Opportunities => new \Aggressive\Ads\Workflow\Sales_Opportunities(
 				$c->get( \Aggressive\Ads\Repository\Sales_Opportunity_Repository::class ),
-				$c->get( Audit_Repository::class )
+				$c->get( Audit_Repository::class ),
+				$c->get( \Aggressive\Ads\Core\Settings::class ),
+				$c->get( \Aggressive\Ads\Workflow\Rollup_Reconciler::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Package_Upgrades::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Package_Upgrades => new \Aggressive\Ads\Workflow\Package_Upgrades(
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Inventory_Availability_Repository::class ),
+				$c->get( \Aggressive\Ads\Admin\Forecast_Data::class )
 			)
 		);
 
@@ -253,7 +265,11 @@ final class Publisher_Service_Registrar {
 				$c->get( \Aggressive\Ads\Repository\Inventory_Availability_Repository::class ),
 				$c->get( Campaign_Repository::class ),
 				$c->get( Package_Repository::class ),
-				$c->get( Org_Repository::class )
+				$c->get( Org_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Creative_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Placement_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Package_Upgrades::class ),
+				$c->get( \Aggressive\Ads\Workflow\Sales_Opportunities::class )
 			)
 		);
 
