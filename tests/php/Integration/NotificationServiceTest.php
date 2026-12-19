@@ -325,6 +325,50 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_notification_receipt_failures_are_visible_and_do_not_duplicate_delivery(): void {
+		global $wpdb;
+
+		$campaign = $this->campaign();
+		$delivery = Plugin::instance()->container()->get( \Aggressive\Ads\Notification\Notification_Delivery::class );
+		$receipt  = 'test:receipt';
+		$sent     = 0;
+		$send     = static function () use ( &$sent ): bool {
+			++$sent;
+			return true;
+		};
+
+		$fail = static fn ( string $query ): string => str_contains( $query, 'INSERT INTO' ) && str_contains( $query, Campaign_Repository::META_NOTIFICATION_RECEIPT ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old  = $wpdb->suppress_errors( true );
+
+		try {
+			$this->assertSame( 'failed', $delivery->deliver( $campaign, $receipt, $send ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 0, $sent );
+
+		$fail = static fn ( string $query ): string => str_contains( $query, 'UPDATE' ) && str_contains( $query, Campaign_Repository::META_NOTIFICATION_RECEIPT ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old  = $wpdb->suppress_errors( true );
+
+		try {
+			$this->assertSame( 'failed', $delivery->deliver( $campaign, $receipt, $send ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 1, $sent );
+		$this->assertSame( 'failed', $delivery->deliver( $campaign, $receipt, $send ) );
+		$this->assertSame( 1, $sent, 'An ambiguous receipt must not send the same mail again.' );
+		$this->assertSame( 'queued', $delivery->deliver( $campaign, 'test:other', $send ) );
+		$this->assertSame( 'skipped', $delivery->deliver( $campaign, 'test:other', $send ) );
+		$this->assertSame( 2, $sent );
+	}
+
 	/**
 	 * Successful recipients stay suppressed while failed recipients can retry.
 	 *

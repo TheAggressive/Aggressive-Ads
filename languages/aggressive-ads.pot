@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T00:17:40+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:24:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -2284,7 +2284,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-messages.php:249
 #: inc/Workflow/class-campaign-owners.php:61
 #: inc/Workflow/class-campaign-renewals.php:124
-#: inc/Workflow/class-campaign-renewals.php:304
+#: inc/Workflow/class-campaign-renewals.php:325
 #: inc/Workflow/class-campaign-state-machine.php:367
 #: inc/Workflow/class-campaign-state-machine.php:385
 #: inc/Workflow/class-creative-copies.php:83
@@ -2552,7 +2552,7 @@ msgstr ""
 #: inc/Admin/class-review-data.php:373
 #: inc/Portal/class-campaign-list-view-data.php:319
 #: inc/Portal/class-inventory-view-data.php:129
-#: inc/Workflow/class-campaign-editor.php:772
+#: inc/Workflow/class-campaign-editor.php:793
 #, php-format
 msgid "%1$s – %2$s"
 msgstr ""
@@ -5829,7 +5829,7 @@ msgstr ""
 #: inc/Portal/class-campaign-actions.php:580
 #: inc/Portal/class-campaign-actions.php:632
 #: inc/Portal/class-campaign-actions.php:648
-#: inc/Workflow/class-campaign-editor.php:384
+#: inc/Workflow/class-campaign-editor.php:405
 msgid "You do not have permission to edit that campaign."
 msgstr ""
 
@@ -5849,13 +5849,13 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:816
 #: inc/Portal/class-campaign-change-form.php:122
-#: inc/Workflow/class-campaign-editor.php:408
+#: inc/Workflow/class-campaign-editor.php:429
 msgid "Enter a campaign name."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:817
 #: inc/Workflow/class-campaign-editor.php:154
-#: inc/Workflow/class-campaign-editor.php:412
+#: inc/Workflow/class-campaign-editor.php:433
 msgid "Use 160 characters or fewer for the campaign name."
 msgstr ""
 
@@ -5867,7 +5867,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:819
 #: inc/Portal/class-campaign-change-form.php:127
-#: inc/Workflow/class-campaign-editor.php:489
+#: inc/Workflow/class-campaign-editor.php:510
 #: inc/Workflow/class-campaign-validator.php:245
 msgid "The end date must be after the start date."
 msgstr ""
@@ -5919,8 +5919,8 @@ msgid "That package is not configured completely. Choose another package or get 
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:830
-#: inc/Workflow/class-campaign-editor.php:608
-#: inc/Workflow/class-campaign-editor.php:613
+#: inc/Workflow/class-campaign-editor.php:629
+#: inc/Workflow/class-campaign-editor.php:634
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
 
@@ -5986,7 +5986,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:845
 #: inc/Workflow/class-campaign-action-requests.php:165
-#: inc/Workflow/class-campaign-change-manager.php:500
+#: inc/Workflow/class-campaign-change-manager.php:519
 msgid "That explanation is too long."
 msgstr ""
 
@@ -6015,44 +6015,45 @@ msgid "The message could not be sent. Please try again."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:851
-#: inc/Workflow/class-campaign-renewals.php:188
+#: inc/Workflow/class-campaign-renewals.php:209
 msgid "The price has changed since this page was opened. Check the new price and renew again."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:852
-#: inc/Workflow/class-campaign-renewals.php:199
-#: inc/Workflow/class-campaign-renewals.php:208
-#: inc/Workflow/class-campaign-renewals.php:345
+#: inc/Workflow/class-campaign-renewals.php:220
+#: inc/Workflow/class-campaign-renewals.php:229
+#: inc/Workflow/class-campaign-renewals.php:366
 msgid "This campaign has already been renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:853
-#: inc/Workflow/class-campaign-renewals.php:329
+#: inc/Workflow/class-campaign-renewals.php:350
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:854
-#: inc/Workflow/class-campaign-renewals.php:335
+#: inc/Workflow/class-campaign-renewals.php:356
 msgid "This campaign’s package is no longer offered, so it cannot be renewed as it is. Create a new campaign instead."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:855
-#: inc/Workflow/class-campaign-renewals.php:339
+#: inc/Workflow/class-campaign-renewals.php:360
 msgid "This organization is not active."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:856
-#: inc/Workflow/class-campaign-renewals.php:253
+#: inc/Workflow/class-campaign-renewals.php:274
 msgid "There is no renewal offer to decline."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:857
-#: inc/Workflow/class-campaign-renewals.php:365
+#: inc/Workflow/class-campaign-renewals.php:175
+#: inc/Workflow/class-campaign-renewals.php:386
 msgid "The renewal could not be made. Please try again."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:858
-#: inc/Workflow/class-campaign-editor.php:279
+#: inc/Workflow/class-campaign-editor.php:300
 msgid "The campaign could not be saved. Please try again."
 msgstr ""
 
@@ -6085,7 +6086,7 @@ msgid "The campaign would end on a day that has already passed. Choose a later e
 msgstr ""
 
 #: inc/Portal/class-campaign-change-form.php:130
-#: inc/Workflow/class-campaign-editor.php:511
+#: inc/Workflow/class-campaign-editor.php:532
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr ""
 
@@ -6603,7 +6604,7 @@ msgstr ""
 
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
-#: inc/Workflow/class-campaign-editor.php:388
+#: inc/Workflow/class-campaign-editor.php:409
 #: inc/Workflow/class-creative-manager.php:448
 #: inc/Workflow/class-creative-manager.php:574
 #: inc/Workflow/class-creative-manager.php:653
@@ -7684,7 +7685,7 @@ msgid "Billing was not turned on: the campaigns already approved could not all b
 msgstr ""
 
 #: inc/Workflow/class-booking-service.php:114
-#: inc/Workflow/class-campaign-bookings.php:499
+#: inc/Workflow/class-campaign-bookings.php:691
 msgid "You do not have permission to book inventory."
 msgstr ""
 
@@ -7696,11 +7697,11 @@ msgstr ""
 msgid "This booking is larger than the forecast supports. Give a reason to book it anyway."
 msgstr ""
 
-#: inc/Workflow/class-booking-service.php:168
+#: inc/Workflow/class-booking-service.php:169
 msgid "This placement is already held for these dates. Release that booking to change it."
 msgstr ""
 
-#: inc/Workflow/class-booking-service.php:176
+#: inc/Workflow/class-booking-service.php:177
 msgid "The booking could not be recorded."
 msgstr ""
 
@@ -7737,55 +7738,64 @@ msgid "End this campaign now"
 msgstr ""
 
 #: inc/Workflow/class-campaign-action-requests.php:314
-#: inc/Workflow/class-campaign-change-manager.php:713
+#: inc/Workflow/class-campaign-change-manager.php:732
 msgid "You do not have permission to change that campaign."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:164
+#: inc/Workflow/class-campaign-bookings.php:196
 #: inc/Workflow/class-creative-manager.php:766
 msgid "That placement is not part of this campaign."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:168
+#: inc/Workflow/class-campaign-bookings.php:200
 msgid "Enter how many impressions to hold."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:241
+#: inc/Workflow/class-campaign-bookings.php:204
+#: inc/Workflow/class-campaign-bookings.php:543
+msgid "Inventory can only be held for a campaign that has been submitted and has not ended."
+msgstr ""
+
+#: inc/Workflow/class-campaign-bookings.php:280
 msgid "Placement not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:245
+#: inc/Workflow/class-campaign-bookings.php:284
 msgid "Choose a valid date range."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:315
-#: inc/Workflow/class-campaign-bookings.php:335
+#: inc/Workflow/class-campaign-bookings.php:464
+#: inc/Workflow/class-campaign-bookings.php:522
 msgid "Booking not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:319
+#: inc/Workflow/class-campaign-bookings.php:497
+#: inc/Workflow/class-campaign-bookings.php:506
 msgid "This booking cannot change that way. Reload to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:352
+#: inc/Workflow/class-campaign-bookings.php:539
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
 #: inc/Workflow/class-campaign-renewals.php:120
-#: inc/Workflow/class-campaign-renewals.php:300
-#: inc/Workflow/class-campaign-renewals.php:318
+#: inc/Workflow/class-campaign-renewals.php:321
+#: inc/Workflow/class-campaign-renewals.php:339
 #: inc/Workflow/class-campaign-state-machine.php:265
 #: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
 msgid "Campaign not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:356
-msgid "Inventory can only be held for a campaign that has been submitted and has not ended."
+#: inc/Workflow/class-campaign-bookings.php:550
+msgid "This campaign has no dates to hold inventory for."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:363
-msgid "This campaign has no dates to hold inventory for."
+#: inc/Workflow/class-campaign-bookings.php:686
+#: inc/Workflow/class-campaign-change-manager.php:400
+#: inc/Workflow/class-campaign-state-machine.php:280
+#: inc/Workflow/class-credit-notes.php:90
+msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 
 #: inc/Workflow/class-campaign-bulk-actions.php:118
@@ -7869,36 +7879,36 @@ msgstr ""
 msgid "The changes could not be submitted. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:398
+#: inc/Workflow/class-campaign-change-manager.php:417
 msgid "You do not have permission to approve campaign changes."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:404
-#: inc/Workflow/class-campaign-change-manager.php:506
+#: inc/Workflow/class-campaign-change-manager.php:423
+#: inc/Workflow/class-campaign-change-manager.php:525
 msgid "This campaign has no changes waiting for review."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:418
+#: inc/Workflow/class-campaign-change-manager.php:437
 msgid "This campaign is no longer running, so its changes cannot be approved."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:431
+#: inc/Workflow/class-campaign-change-manager.php:450
 msgid "These changes are no longer valid and cannot be approved. Ask the advertiser to request them again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:453
+#: inc/Workflow/class-campaign-change-manager.php:472
 msgid "The package price has changed since this was submitted, so it cannot be approved. Ask the advertiser to request it again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:490
+#: inc/Workflow/class-campaign-change-manager.php:509
 msgid "You do not have permission to decide campaign changes."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:496
+#: inc/Workflow/class-campaign-change-manager.php:515
 msgid "Tell the advertiser why the changes were not accepted."
 msgstr ""
 
-#: inc/Workflow/class-campaign-change-manager.php:533
+#: inc/Workflow/class-campaign-change-manager.php:552
 msgid "There are no requested changes to withdraw."
 msgstr ""
 
@@ -7944,35 +7954,36 @@ msgstr ""
 msgid "The campaign delivery strategy could not be created. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:236
-#: inc/Workflow/class-campaign-editor.php:256
+#: inc/Workflow/class-campaign-editor.php:215
+#: inc/Workflow/class-campaign-editor.php:257
+#: inc/Workflow/class-campaign-editor.php:277
 msgid "This campaign changed in another window. Reload it before saving again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:305
+#: inc/Workflow/class-campaign-editor.php:326
 msgid "The campaign was saved, but its delivery settings could not be updated. Reload it and save the package again."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:423
+#: inc/Workflow/class-campaign-editor.php:444
 msgid "One of the selected placements is not available."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:536
+#: inc/Workflow/class-campaign-editor.php:557
 msgid "That campaign step is not valid."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:705
-#: inc/Workflow/class-campaign-editor.php:723
+#: inc/Workflow/class-campaign-editor.php:726
+#: inc/Workflow/class-campaign-editor.php:744
 #: inc/Workflow/class-proposals.php:462
 msgid "That package is not available."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:734
+#: inc/Workflow/class-campaign-editor.php:755
 #: inc/Workflow/class-package-terms.php:107
 msgid "That package is not configured completely. Please choose another package or get in touch."
 msgstr ""
 
-#: inc/Workflow/class-campaign-editor.php:739
+#: inc/Workflow/class-campaign-editor.php:760
 msgid "That package includes a placement that is not available. Please choose another package or get in touch."
 msgstr ""
 
@@ -8004,13 +8015,8 @@ msgstr ""
 msgid "Choose someone who reviews campaigns."
 msgstr ""
 
-#: inc/Workflow/class-campaign-renewals.php:325
+#: inc/Workflow/class-campaign-renewals.php:346
 msgid "A make-good campaign cannot be renewed."
-msgstr ""
-
-#: inc/Workflow/class-campaign-state-machine.php:280
-#: inc/Workflow/class-credit-notes.php:90
-msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:319

@@ -26,6 +26,7 @@ use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Booking_Service;
 use Aggressive\Ads\Workflow\Campaign_Bookings;
+use Aggressive\Ads\Workflow\Campaign_Clock;
 use Aggressive\Ads\Workflow\Rollup_Reconciler;
 use Aggressive\Ads\Workflow\Supply_History;
 use WP_Error;
@@ -315,6 +316,124 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 		$this->assertFalse( $plan['rows'][0]['can_hold'] );
 		$this->assertSame( Reservation_Rules::HELD, $plan['rows'][0]['bookings'][0]['status'] );
 		$this->assertFalse( $plan['rows'][0]['bookings'][0]['stale'] );
+	}
+
+	public function test_booking_refuses_a_campaign_locked_by_an_independent_connection(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ) );
+		$lock      = 'aggr_transition_' . get_current_blog_id() . '_' . $campaign;
+		$other     = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( 1, (int) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) );
+
+		try {
+			$result = $this->bookings->hold( $campaign, $placement, 100 );
+			$this->assertWPError( $result );
+			$this->assertSame( 'aggr_transition_busy', $result->get_error_code() );
+			$this->assertSame( array(), $this->reservations->for_campaign( $campaign ) );
+		} finally {
+			$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			$other->close();
+		}
+
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+	}
+
+	public function test_cancelled_campaign_reservations_are_repaired_after_a_failed_move(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ), Post_Statuses::SCHEDULED );
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+		$table = $this->reservations->table_name();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'UPDATE' ) && str_contains( $query, $table ) && str_contains( $query, 'released' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old   = $wpdb->suppress_errors( true );
+
+		try {
+			$machine = Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_State_Machine::class );
+			$this->assertTrue( $machine->apply( $campaign, Post_Statuses::CANCELLED ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( Reservation_Rules::CONFIRMED, $this->only_booking( $campaign )['status'] );
+		$this->bookings->reconcile();
+		$this->assertSame( Reservation_Rules::RELEASED, $this->only_booking( $campaign )['status'] );
+	}
+
+	/**
+	 * The last day has passed and the clock has not completed the campaign yet,
+	 * which is every campaign's first hourly run after it ends. What it booked
+	 * was delivered, so the run that completes it must leave the booking alone.
+	 */
+	public function test_the_hourly_run_that_completes_a_campaign_keeps_its_confirmed_booking(): void {
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ), Post_Statuses::LIVE );
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+		$this->move_window_into_the_past( $campaign );
+
+		do_action( Campaign_Clock::HOOK );
+
+		$this->assertSame( Post_Statuses::COMPLETE, get_post_status( $campaign ) );
+		$this->assertSame( Reservation_Rules::CONFIRMED, $this->only_booking( $campaign )['status'] );
+	}
+
+	/** A booking whose campaign moved to other dates covers nothing any more. */
+	public function test_the_hourly_run_releases_a_booking_its_campaign_no_longer_matches(): void {
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ), Post_Statuses::SCHEDULED );
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+		update_post_meta( $campaign, Campaign_Repository::META_END_TS, (int) get_post_meta( $campaign, Campaign_Repository::META_END_TS, true ) + 5 * DAY_IN_SECONDS );
+
+		$this->bookings->reconcile();
+
+		$this->assertSame( Reservation_Rules::RELEASED, $this->only_booking( $campaign )['status'] );
+	}
+
+	/** An unconfirmed hold whose dates have passed is not promoted after the fact. */
+	public function test_the_hourly_run_does_not_confirm_a_hold_after_its_last_day(): void {
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ) );
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 100 ) );
+		$this->move_window_into_the_past( $campaign );
+		wp_update_post(
+			array(
+				'ID'          => $campaign,
+				'post_status' => Post_Statuses::LIVE,
+			)
+		);
+
+		$this->bookings->reconcile();
+
+		$this->assertSame( Reservation_Rules::RELEASED, $this->only_booking( $campaign )['status'] );
+	}
+
+	/**
+	 * Ends the campaign yesterday, booking and all, as if the days had passed.
+	 *
+	 * @param int $campaign Campaign post id.
+	 */
+	private function move_window_into_the_past( int $campaign ): void {
+		global $wpdb;
+
+		$end   = strtotime( gmdate( 'Y-m-d' ) . ' 00:00:00 UTC' ) - 1;
+		$start = $end + 1 - 10 * DAY_IN_SECONDS;
+
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, $start );
+		update_post_meta( $campaign, Campaign_Repository::META_END_TS, $end );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Time travel in a fixture.
+		$moved = $wpdb->update(
+			$this->reservations->table_name(),
+			array(
+				'window_start' => gmdate( 'Y-m-d', $start ),
+				'window_end'   => gmdate( 'Y-m-d', $end ),
+			),
+			array( 'campaign_id' => $campaign )
+		);
+		$this->assertSame( 1, $moved );
 	}
 
 	public function test_a_forecast_is_stored_for_the_exact_window_before_booking(): void {

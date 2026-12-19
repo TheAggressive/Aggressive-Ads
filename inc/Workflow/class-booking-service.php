@@ -159,6 +159,7 @@ final class Booking_Service {
 				'capacity'         => Availability::ceiling( (int) $available['committed'], (int) $claim['quantity'] ),
 				'forecast_version' => $available['forecast_version'],
 				'exclusive'        => ! empty( $claim['exclusive'] ),
+				'confirmed'        => ! empty( $claim['confirmed'] ),
 			)
 		);
 

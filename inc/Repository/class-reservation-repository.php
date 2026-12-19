@@ -96,6 +96,18 @@ final class Reservation_Repository {
 	 * @return int
 	 */
 	public function committed( int $placement, string $opportunity, string $from_utc, string $to_utc ): int {
+		return $this->committed_checked( $placement, $opportunity, $from_utc, $to_utc ) ?? 0;
+	}
+
+	/**
+	 * Reads the sum for capacity decisions, distinguishing unavailable storage.
+	 *
+	 * @param int    $placement Placement.
+	 * @param string $opportunity Opportunity kind.
+	 * @param string $from_utc Start day.
+	 * @param string $to_utc End day.
+	 */
+	private function committed_checked( int $placement, string $opportunity, string $from_utc, string $to_utc ): ?int {
 		global $wpdb;
 
 		if ( $placement <= 0 || ! Opportunity::is_valid( $opportunity ) ) {
@@ -113,7 +125,7 @@ final class Reservation_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Prefix-derived table. The status placeholders are generated from `Reservation_Rules::consuming()`, a closed domain vocabulary, so their count is not a literal the sniff can read; `wpdb::prepare()` accepts the single array form and every value in it is bound.
 		$total = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(quantity), 0) FROM {$table} WHERE placement_id = %d AND opportunity = %s AND window_start = %s AND window_end = %s AND status IN ({$placeholders})", array_merge( array( $placement, $opportunity, $from_utc, $to_utc ), $consuming ) ) );
 
-		return (int) $total;
+		return null === $total ? null : (int) $total;
 	}
 
 	/**
@@ -176,7 +188,7 @@ final class Reservation_Repository {
 	 * an oversell warning — the override is recorded by naming the forecast
 	 * version this claim was checked against.
 	 *
-	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, capacity: int, forecast_version: int, exclusive?: bool} $claim What to book.
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, capacity: int, forecast_version: int, exclusive?: bool, confirmed?: bool} $claim What to book.
 	 * @return array{id: int, refused: string} Row id, or 0 with a reason.
 	 */
 	public function claim( array $claim ): array {
@@ -208,14 +220,25 @@ final class Reservation_Repository {
 			 * both insert. Opt-in, because the ledger itself allows a campaign
 			 * several claims; it is staff booking that promises one.
 			 */
-			if ( ! empty( $claim['exclusive'] ) && $claim['campaign'] > 0 && $this->campaign_holds( $claim ) ) {
-				return array(
-					'id'      => 0,
-					'refused' => 'duplicate',
-				);
+			if ( ! empty( $claim['exclusive'] ) && $claim['campaign'] > 0 ) {
+				$held = $this->campaign_holds( $claim );
+
+				if ( null === $held || $held ) {
+					return array(
+						'id'      => 0,
+						'refused' => $held ? 'duplicate' : 'read',
+					);
+				}
 			}
 
-			$taken = $this->committed( $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] );
+			$taken = $this->committed_checked( $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] );
+
+			if ( null === $taken ) {
+				return array(
+					'id'      => 0,
+					'refused' => 'read',
+				);
+			}
 
 			if ( $taken + $claim['quantity'] > $claim['capacity'] ) {
 				return array(
@@ -237,7 +260,7 @@ final class Reservation_Repository {
 					'campaign_id'      => $claim['campaign'],
 					'org_id'           => $claim['org'],
 					'quantity'         => $claim['quantity'],
-					'status'           => Reservation_Rules::HELD,
+					'status'           => ! empty( $claim['confirmed'] ) ? Reservation_Rules::CONFIRMED : Reservation_Rules::HELD,
 					'forecast_version' => max( 0, $claim['forecast_version'] ),
 					'created_at'       => $now,
 					'updated_at'       => $now,
@@ -258,9 +281,9 @@ final class Reservation_Repository {
 	 * Whether the claim's campaign already holds this placement and window.
 	 *
 	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int} $claim The claim.
-	 * @return bool
+	 * @return bool|null
 	 */
-	private function campaign_holds( array $claim ): bool {
+	private function campaign_holds( array $claim ): ?bool {
 		global $wpdb;
 
 		$consuming = Reservation_Rules::consuming();
@@ -269,7 +292,7 @@ final class Reservation_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The status placeholders are generated from `Reservation_Rules::consuming()`; read inside the claim lock, so never cached.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE campaign_id = %d AND placement_id = %d AND opportunity = %s AND window_start = %s AND window_end = %s AND status IN ({$marks}) LIMIT 1", array_merge( array( $this->table_name(), $claim['campaign'], $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] ), $consuming ) ) );
 
-		return null !== $found;
+		return '' === $wpdb->last_error ? null !== $found : null;
 	}
 
 	/**
@@ -391,6 +414,22 @@ final class Reservation_Repository {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE campaign_id = %d ORDER BY window_end DESC, id DESC LIMIT %d', $this->table_name(), $campaign_id, self::MAX_ROWS ), ARRAY_A );
 
 		return self::shape_all( $rows );
+	}
+
+	/**
+	 * Active reservations by primary-key cursor, independent of the UI limit.
+	 *
+	 * @param int $after Last reservation id.
+	 * @param int $campaign_id Campaign, or zero for the maintenance sweep.
+	 * @return list<array<string, mixed>>|null Null when the read failed.
+	 */
+	public function active_page( int $after, int $campaign_id = 0 ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lifecycle page; a failed read must leave the cursor unchanged.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id > %d AND campaign_id > 0 AND ( %d = 0 OR campaign_id = %d ) AND status IN (%s, %s) ORDER BY id LIMIT %d', $this->table_name(), $after, $campaign_id, $campaign_id, Reservation_Rules::HELD, Reservation_Rules::CONFIRMED, self::MAX_ROWS ), ARRAY_A );
+
+		return '' === $wpdb->last_error ? self::shape_all( $rows ) : null;
 	}
 
 	/**

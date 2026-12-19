@@ -366,6 +366,15 @@ job only forecasts the Outlook's. So a hold records a snapshot for the
 campaign's dates when none exists or the stored one is over a day old; without
 it every hold would have been checked against "unknown" and passed.
 
+The shared campaign lifecycle lock is acquired before reading campaign dates,
+placements, organization or status, and before the placement/window capacity
+lock. Date and package change approvals and wizard saves use the same
+campaign lock. Bookings created after approval start confirmed. A lifecycle
+transition walks active reservations by keyset pages, including claims omitted
+from the panel's history. Failed moves are audited, and the hourly campaign
+clock sweeps active reservations to retry them. Confirming an obsolete claim
+is refused or releases the stale hold during approval.
+
 **One hold per placement and window.** A second is refused rather than added:
 a hold is changed by releasing it and holding again, so the audit trail says
 what happened instead of two rows that sum to the intent. The ledger enforces it
@@ -373,9 +382,10 @@ inside the same lock as capacity, for claims marked `exclusive` — a check made
 before the lock let two clicks on Hold both pass, which the security review
 caught. It is opt-in because the ledger itself allows a campaign several claims;
 it is staff booking that promises one. A campaign whose dates
-moved shows its old hold as stale and may hold the new dates; the old one keeps
-counting until someone releases it, which is the honest reading of a claim
-nobody withdrew.
+moved shows its old hold as stale and may hold the new dates. The hourly
+reconciliation releases obsolete claims. An old hold consumes capacity until
+it is released. A window that has merely ended is not obsolete: the same hourly
+run completes the campaign, and a confirmed booking stays as delivered history.
 
 **The Outlook lists by overlap.** Its *Booked* column is still the exact-window
 total the domain sells against, so a campaign hold appears in the placement's
