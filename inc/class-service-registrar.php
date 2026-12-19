@@ -537,7 +537,8 @@ final class Service_Registrar {
 				$c->get( Rate_Limiter::class ),
 				$c->get( Line_Item_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Package_Terms::class ),
-				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
 			)
 		);
 
@@ -614,7 +615,8 @@ final class Service_Registrar {
 				$c->get( Campaign_Repository::class ),
 				$c->get( Package_Repository::class ),
 				$c->get( Campaign_Editor::class ),
-				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
 			)
 		);
 

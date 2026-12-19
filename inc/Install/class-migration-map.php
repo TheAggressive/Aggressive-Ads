@@ -67,6 +67,10 @@ final class Migration_Map {
 				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )->install_table();
 				$c->get( \Aggressive\Ads\Repository\Sales_Opportunity_Repository::class )->install_table();
 			},
+			// Discount codes and their uses.
+			53 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )->install_table();
+			},
 		);
 	}
 }

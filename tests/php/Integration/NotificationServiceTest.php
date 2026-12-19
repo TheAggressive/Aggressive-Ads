@@ -432,7 +432,8 @@ final class NotificationServiceTest extends WP_UnitTestCase {
 				$this->campaigns,
 				array( Transition_Table::GUARD_VALIDATOR => static fn (): bool => true )
 			),
-			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class )
+			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
+			array( Transition_Table::EFFECT_TAKE_CODE => static fn (): bool => true )
 		);
 
 		$this->assertTrue( $machine->apply( $campaign, Post_Statuses::SUBMITTED ) );

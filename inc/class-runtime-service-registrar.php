@@ -109,7 +109,9 @@ final class Runtime_Service_Registrar {
 				$c->get( Audit_Repository::class ),
 				$c->get( Transition_Guards::class ),
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
-				$c->get( Ad_Provider_Interface::class )->transition_effects()
+				$c->get( Ad_Provider_Interface::class )->transition_effects() + array(
+					\Aggressive\Ads\Domain\Transition_Table::EFFECT_TAKE_CODE => static fn ( int $id ): bool|\WP_Error => $c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )->take( $id ),
+				)
 			)
 		);
 
@@ -150,7 +152,8 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Owners::class ),
 				$c->get( \Aggressive\Ads\Repository\User_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
 			)
 		);
 

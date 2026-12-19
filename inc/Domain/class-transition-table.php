@@ -120,6 +120,14 @@ final class Transition_Table {
 	public const EFFECT_RESUME             = 'resume';
 
 	/**
+	 * Counts the campaign's discount code against the code's limits, and
+	 * refuses the submission when none is left. A campaign without a code
+	 * passes. On every edge a campaign is submitted by, so none is sold at a
+	 * discount nobody counted.
+	 */
+	public const EFFECT_TAKE_CODE = 'take_code';
+
+	/**
 	 * Records when a campaign first went live; later edges into live keep it.
 	 *
 	 * Durable where the audit log is not (it is pruned), because billing asks
@@ -178,7 +186,7 @@ final class Transition_Table {
 				array( self::ACTOR_ADVERTISER, self::ACTOR_STAFF ),
 				array( Capabilities::SUBMIT_CAMPAIGN, $edit ),
 				array( self::GUARD_VALIDATOR ),
-				array( self::EFFECT_STAMP_SUBMITTED )
+				array( self::EFFECT_TAKE_CODE, self::EFFECT_STAMP_SUBMITTED )
 			),
 			new Campaign_Transition(
 				Post_Statuses::DRAFT,
@@ -289,7 +297,7 @@ final class Transition_Table {
 				array( self::ACTOR_ADVERTISER, self::ACTOR_STAFF ),
 				array( Capabilities::SUBMIT_CAMPAIGN, $edit ),
 				array( self::GUARD_VALIDATOR ),
-				array( self::EFFECT_STAMP_SUBMITTED, self::EFFECT_INCREMENT_REVISION )
+				array( self::EFFECT_TAKE_CODE, self::EFFECT_STAMP_SUBMITTED, self::EFFECT_INCREMENT_REVISION )
 			),
 			new Campaign_Transition(
 				Post_Statuses::CHANGES,
@@ -566,6 +574,7 @@ final class Transition_Table {
 			self::EFFECT_SUPPRESS,
 			self::EFFECT_RESUME,
 			self::EFFECT_STAMP_FIRST_LIVE,
+			self::EFFECT_TAKE_CODE,
 		);
 	}
 

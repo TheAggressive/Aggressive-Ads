@@ -771,7 +771,7 @@ final class Campaign_Actions implements Service {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post/redirect/get display state; never authorizes or mutates anything.
 		$value = isset( $_GET['aggr_notice'] ) ? sanitize_key( wp_unslash( $_GET['aggr_notice'] ) ) : '';
 
-		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'message_sent', 'renewal_submitted', 'renewal_approved', 'renewal_declined', 'error' ), true ) ? $value : '';
+		return in_array( $value, array( 'created', 'copied', 'saved', 'reviewing', 'renamed', 'submitted', 'withdrawn', 'changes_requested', 'changes_cancelled', 'changes_saved', 'cancelled', 'action_requested', 'action_withdrawn', 'message_sent', 'renewal_submitted', 'renewal_approved', 'renewal_declined', 'code_applied', 'code_removed', 'error' ), true ) ? $value : '';
 	}
 
 	/**
@@ -854,6 +854,13 @@ final class Campaign_Actions implements Service {
 			'aggr_renewal_package_unavailable' => __( 'This campaign’s package is no longer offered, so it cannot be renewed as it is. Create a new campaign instead.', 'aggressive-ads' ),
 			'aggr_renewal_org_inactive'    => __( 'This organization is not active.', 'aggressive-ads' ),
 			'aggr_renewal_not_open'        => __( 'There is no renewal offer to decline.', 'aggressive-ads' ),
+			'aggr_code_refused'            => __( 'That code cannot be used for this campaign. Check the spelling, or ask us which packages it covers.', 'aggressive-ads' ),
+			'aggr_code_gone'               => __( 'Your code can no longer be used. Remove it to submit at the package’s price, or ask us about it.', 'aggressive-ads' ),
+			'aggr_code_price_changed'      => __( 'The price changed after your code was entered. Remove the code and enter it again.', 'aggressive-ads' ),
+			'aggr_code_already'            => __( 'This campaign already has a code. Remove it before entering another.', 'aggressive-ads' ),
+			'aggr_code_not_here'           => __( 'This campaign’s price is already agreed, so a code cannot be used on it.', 'aggressive-ads' ),
+			'aggr_code_not_saved'          => __( 'The code could not be saved. Please try again.', 'aggressive-ads' ),
+			'aggr_code_unavailable'        => __( 'The code could not be checked. Please try again.', 'aggressive-ads' ),
 			'aggr_renewal_failed'          => __( 'The renewal could not be made. Please try again.', 'aggressive-ads' ),
 			default                            => __( 'The campaign could not be saved. Please try again.', 'aggressive-ads' ),
 		};
@@ -888,6 +895,7 @@ final class Campaign_Actions implements Service {
 			Click_Tracker_Validation::ERROR_CODE => 'aggr-campaign-tracker',
 			'live_edit_click_tracker_invalid' => 'aggr-campaign-tracker',
 			'aggr_campaign_invalid'        => 'aggr-readiness-heading',
+			'aggr_code_refused'            => Code_Actions::FIELD,
 			default                            => '',
 		};
 	}

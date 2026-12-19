@@ -223,7 +223,7 @@ the original sale and is never invoiced.
 2. verify the actor holds the required capability
 3. verify ownership (org-scoped, via map_meta_cap)
 4. run the guard
-5. run side effects that can fail   ← native fill cache bust happens HERE
+5. run side effects that can fail   ← native fill cache bust, and taking a discount code, happen HERE
 6. write post_status
 7. write the transition's meta (timestamps, reviewer, revision)
 8. write the audit row
@@ -233,7 +233,7 @@ the original sale and is never invoiced.
 
 Three properties this ordering buys:
 
-**It never partially applies.** The native publisher's cache bust runs at step 5, *before* the status write at step 6. If a failable effect returns an error, the campaign is still `aggr_review` and the reviewer sees it — not a campaign marked approved with stale fill.
+**It never partially applies.** The native publisher's cache bust runs at step 5, *before* the status write at step 6. If a failable effect returns an error, the campaign is still `aggr_review` and the reviewer sees it — not a campaign marked approved with stale fill. A campaign is submitted only once its [discount code](platform-codes.md) has been counted, on both edges it is submitted by.
 
 **It never throws for a merely illegal transition.** An advertiser POSTing `aggr_approved` is an expected event, not an exceptional one. `apply()` returns a `WP_Error`, writes an `outcome=denied` audit row, and the REST layer turns it into a 403. Exceptions are reserved for genuine faults.
 

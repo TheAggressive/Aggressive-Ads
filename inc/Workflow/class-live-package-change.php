@@ -46,12 +46,14 @@ final class Live_Package_Change {
 	 * @param Package_Repository  $packages  The catalogue.
 	 * @param Campaign_Editor     $editor    Owns what buying a package writes.
 	 * @param Proposal_Terms|null $accepted  Terms fixed by an accepted proposal.
+	 * @param Campaign_Codes|null $codes     The discount code the change would end.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Package_Repository $packages,
 		private readonly Campaign_Editor $editor,
-		private readonly ?Proposal_Terms $accepted = null
+		private readonly ?Proposal_Terms $accepted = null,
+		private readonly ?Campaign_Codes $codes = null
 	) {
 	}
 
@@ -314,10 +316,37 @@ final class Live_Package_Change {
 	 * @return string
 	 */
 	public function price_note( int $campaign_id, array $edits ): string {
-		if ( ! array_key_exists( 'package_id', $edits ) ) {
-			return '';
-		}
+		return array_key_exists( 'package_id', $edits )
+			? trim( $this->price_change( $campaign_id, $edits ) . ' ' . $this->code_note( $campaign_id ) )
+			: '';
+	}
 
+	/**
+	 * That moving to another package ends the campaign's discount code, or
+	 * empty when it has none. Shown to the advertiser proposing the change and
+	 * the reviewer approving it.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return string
+	 */
+	public function code_note( int $campaign_id ): string {
+		$code = $this->codes?->summary( $campaign_id );
+
+		return null === $code || $code['dropped'] ? '' : sprintf(
+			/* translators: %s: discount code. */
+			__( 'The code %s ends with this change: the new package is charged at its full price.', 'aggressive-ads' ),
+			$code['code']
+		);
+	}
+
+	/**
+	 * The price change itself, in a sentence.
+	 *
+	 * @param int                  $campaign_id Campaign post id.
+	 * @param array<string, mixed> $edits       A change set naming a package.
+	 * @return string
+	 */
+	private function price_change( int $campaign_id, array $edits ): string {
 		$prices = $this->prices( $campaign_id, (int) $edits['package_id'] );
 		$from   = Money::format( $prices['from_cents'], $prices['from_currency'] );
 		$to     = Money::format( $prices['to_cents'], $prices['to_currency'] );

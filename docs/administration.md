@@ -38,6 +38,7 @@ in [admin-ui.md](admin-ui.md).
 | Packages | `aggr_manage_packages` | What advertisers may buy, and at what price |
 | Organizations | `aggr_manage_orgs` | Tenants, membership, suspension; billing terms for `aggr_manage_billing` |
 | Billing | `aggr_manage_billing` | Every organization's invoices: credit, refund or write one off. Listed while billing is on or invoices remain (P19) |
+| Codes | `aggr_manage_billing` | Discount codes advertisers can enter before submitting: add one with its dates and limits, see how often it was used, end it |
 | Reports | `aggr_view_reports` | Fill rate, and why a slot stayed empty |
 | Conversions | `aggr_manage_settings` | What counts as a conversion, and the credentials advertisers report them with |
 | Settings | `aggr_manage_settings` | Modules, brand, live edits, delivery, tracking, retention, reviewer access; billing and Stripe for `aggr_manage_billing` |

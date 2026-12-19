@@ -801,6 +801,20 @@ reconciled days (`aggr_rollups_reconciled_through`). *Larger package* needs that
 measuring and a forecast no older than yesterday for every placement in the
 package (`aggr_forecast_inventory`).
 
+## Discount codes
+
+An advertiser who says a code does not work always sees the same message,
+whatever the reason. Find the code on *Advertising → Codes* and check its
+status, dates, packages, uses and limit per advertiser. A campaign's own history shows `campaign.code_entered`, `code_used`,
+`code_returned`, `code_dropped` and `code_removed`, with the prices and the
+code's id.
+
+A use is counted at submission and returned when the campaign is withdrawn,
+rejected or cancelled before it runs. One left behind by a failed submission is
+returned by itself, the next time the code looks full. Never edit
+`aggr_code_uses` to change a price: submission refuses a campaign whose price
+and row differ. See [discount codes](platform-codes.md#failure-and-recovery).
+
 ## Proposals
 
 Staff work on *Advertising → Proposals*; the staff emails link straight to a

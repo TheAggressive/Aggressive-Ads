@@ -85,6 +85,7 @@ final class View_Data {
 	 * @param \Aggressive\Ads\Workflow\Invoices $invoices    The campaign's invoice.
 	 * @param Campaign_Message_Repository       $messages The campaign's feedback.
 	 * @param Renewal_View_Data                 $renewal  The renewal panel.
+	 * @param Code_View_Data                    $codes    The discount code panel.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -112,7 +113,8 @@ final class View_Data {
 		private readonly Commercial_Eligibility $billing,
 		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
 		private readonly Campaign_Message_Repository $messages,
-		private readonly Renewal_View_Data $renewal
+		private readonly Renewal_View_Data $renewal,
+		private readonly Code_View_Data $codes
 	) {
 	}
 
@@ -325,6 +327,7 @@ final class View_Data {
 		$row['budget_cents']     = $this->campaigns->budget_cents( $campaign_id );
 		$row['currency']         = $this->campaigns->currency( $campaign_id );
 		$row['package_price']    = '' === $row['currency'] ? '' : $this->format_money( $row['budget_cents'], $row['currency'] );
+		$row['code']             = $this->codes->for_campaign( $campaign_id );
 		$row['wizard_step']      = $this->campaigns->wizard_step( $campaign_id );
 		$row['start_date']       = $this->date_input_value( $this->campaigns->start_ts( $campaign_id ) );
 		$row['end_date']         = $this->date_input_value( $this->campaigns->end_ts( $campaign_id ) );

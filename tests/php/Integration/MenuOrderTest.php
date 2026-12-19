@@ -20,6 +20,7 @@ use Aggressive\Ads\Admin\Reports_Screen;
 use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Admin\Settings_Screen;
 use Aggressive\Ads\Admin\Proposal_Screen;
+use Aggressive\Ads\Admin\Campaign_Code_Screen;
 use Aggressive\Ads\Admin\Sales_Opportunity_Screen;
 use Aggressive\Ads\Admin\Shortfall_Screen;
 use Aggressive\Ads\Core\Settings;
@@ -90,6 +91,7 @@ final class MenuOrderTest extends WP_UnitTestCase {
 			Billing_Screen::class,
 			Shortfall_Screen::class,
 			Sales_Opportunity_Screen::class,
+			Campaign_Code_Screen::class,
 			Proposal_Screen::class,
 			Placement_Screen::class,
 		);

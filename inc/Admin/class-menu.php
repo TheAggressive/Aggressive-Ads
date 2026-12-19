@@ -56,6 +56,7 @@ final class Menu implements Service {
 		Package_Screen::MENU_SLUG           => Capabilities::MANAGE_PACKAGES,
 		Organization_Screen::MENU_SLUG      => Capabilities::MANAGE_ORGS,
 		Billing_Screen::MENU_SLUG           => Capabilities::MANAGE_BILLING,
+		Campaign_Code_Screen::MENU_SLUG     => Capabilities::MANAGE_BILLING,
 		Reports_Screen::MENU_SLUG           => Capabilities::VIEW_REPORTS,
 		Conversions_Screen::MENU_SLUG       => Capabilities::MANAGE_SETTINGS,
 		Settings_Screen::MENU_SLUG          => Capabilities::MANAGE_SETTINGS,

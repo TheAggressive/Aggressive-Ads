@@ -178,6 +178,9 @@ $aggr_edit_card     = 0;
 
 							<?php if ( $aggr_can_package && array() !== $aggr_on_sale ) : ?>
 								<p id="aggr-packages-hint" class="aggr-hint"><?php esc_html_e( 'Upgrade or change your package here. Your campaign keeps running on its current package, at its current price, until the review team accepts the change.', 'aggressive-ads' ); ?></p>
+								<?php if ( '' !== (string) ( $aggr_campaign['code_note'] ?? '' ) ) : ?>
+									<p class="aggr-hint"><?php echo esc_html( (string) $aggr_campaign['code_note'] ); ?></p>
+								<?php endif; ?>
 
 								<?php if ( ! $aggr_package_found && '' !== (string) ( $aggr_campaign['package_name'] ?? '' ) ) : ?>
 									<?php // Retired since it was bought: still what is running, so still named. ?>

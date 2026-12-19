@@ -68,6 +68,7 @@ final class Campaign_Editor {
 	 * @param Line_Item_Repository|null $line_items Line-item compatibility persistence.
 	 * @param Package_Terms|null        $terms      Delivery terms a package presets.
 	 * @param Proposal_Terms|null       $accepted   Terms fixed by an accepted proposal.
+	 * @param Campaign_Codes|null       $codes      The discount code a package is priced with.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -81,7 +82,8 @@ final class Campaign_Editor {
 		private readonly Rate_Limiter $limiter,
 		private readonly ?Line_Item_Repository $line_items = null,
 		private readonly ?Package_Terms $terms = null,
-		private readonly ?Proposal_Terms $accepted = null
+		private readonly ?Proposal_Terms $accepted = null,
+		private readonly ?Campaign_Codes $codes = null
 	) {
 	}
 
@@ -269,6 +271,14 @@ final class Campaign_Editor {
 			return $clean;
 		}
 
+		// Saving a package writes its list price, and the review step saves it
+		// again unchanged: the campaign's code is priced in here, once.
+		$list = isset( $clean['package_id'] ) && null !== $this->codes ? (int) $clean['budget_cents'] : null;
+
+		if ( null !== $list ) {
+			$clean['budget_cents'] = $this->codes->price( $campaign_id, (int) $clean['package_id'], $list, (string) $clean['currency'] );
+		}
+
 		$revision = $this->campaigns->claim_autosave_revision( $campaign_id, $expected_rev );
 
 		if ( false === $revision ) {
@@ -298,6 +308,10 @@ final class Campaign_Editor {
 			$this->campaigns->release_autosave_revision( $campaign_id, $revision, $expected_rev );
 
 			return $this->error( 'aggr_campaign_not_saved', __( 'The campaign could not be saved. Please try again.', 'aggressive-ads' ), 500 );
+		}
+
+		if ( null !== $list ) {
+			$this->codes->priced( $campaign_id, (int) $clean['package_id'], $list, (int) $clean['budget_cents'], (string) $clean['currency'] );
 		}
 
 		// A posted title is one the advertiser chose: validate_fields() has

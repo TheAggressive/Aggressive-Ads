@@ -342,6 +342,35 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$this->assertNotSame( array(), array_filter( $ran, static fn ( string $query ): bool => str_contains( $query, 'SHOW INDEX' ) && str_contains( $query, $dismissals ) ) );
 	}
 
+	public function test_a_site_at_52_gains_the_code_tables(): void {
+		$this->pretend_site_is_behind( 52 );
+
+		$ran      = array();
+		$watch    = static function ( string $query ) use ( &$ran ): string {
+			$ran[] = $query;
+
+			return $query;
+		};
+		$upgrader = new Upgrader(
+			$this->installer,
+			$this->audit,
+			\Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() )
+		);
+
+		add_filter( 'query', $watch );
+		$upgrader->maybe_upgrade();
+		remove_filter( 'query', $watch );
+
+		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
+
+		// The step read both tables back, so a missing one would have thrown.
+		$codes = new \Aggressive\Ads\Repository\Campaign_Code_Repository();
+
+		foreach ( array( $codes->codes_table(), $codes->uses_table() ) as $table ) {
+			$this->assertNotSame( array(), array_filter( $ran, static fn ( string $query ): bool => str_contains( $query, 'SHOW INDEX' ) && str_contains( $query, $table ) ), $table );
+		}
+	}
+
 	/**
 	 * The lock is released even when a step throws.
 	 *
