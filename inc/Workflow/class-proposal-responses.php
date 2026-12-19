@@ -121,14 +121,9 @@ final class Proposal_Responses {
 			return $proposal;
 		}
 
-		// Only an accepted offer has an order; anything else is not found,
-		// like an id that does not exist. The sent version's decision is what
-		// decides: accepting claims the proposal's state first and records the
-		// decision second, so an answer cut off between the two has no record
-		// of who accepted it yet, and no order to print.
-		$accepted = $this->proposals->version( $proposal['id'], $proposal['sent_version'] );
+		$accepted = $this->proposals->accepted_version( $proposal );
 
-		if ( null === $accepted || Proposal_Rules::ACCEPTED !== $accepted['decision'] ) {
+		if ( null === $accepted ) {
 			return self::not_found();
 		}
 
@@ -296,7 +291,7 @@ final class Proposal_Responses {
 
 		// Only a member answers, never staff looking on: anything else is
 		// indistinguishable from a proposal that does not exist.
-		if ( null === $proposal || 0 === $proposal['sent_version'] || ! $this->is_member( $proposal['org_id'] ) ) {
+		if ( null === $proposal || 0 === $proposal['sent_version'] || ! $this->is_member( $proposal['org_id'] ) || ! $this->orgs->is_active( $proposal['org_id'] ) ) {
 			return self::not_found();
 		}
 
@@ -435,7 +430,7 @@ final class Proposal_Responses {
 	 * @return bool
 	 */
 	private function may_answer( int $org_id ): bool {
-		return current_user_can( Capabilities::SUBMIT_CAMPAIGN ) && current_user_can( 'create_aggr_campaigns' ) && $this->is_member( $org_id );
+		return current_user_can( Capabilities::SUBMIT_CAMPAIGN ) && current_user_can( 'create_aggr_campaigns' ) && $this->is_member( $org_id ) && $this->orgs->is_active( $org_id );
 	}
 
 	/**
