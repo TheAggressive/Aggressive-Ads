@@ -57,7 +57,7 @@ final class Campaign_Bookings implements Service {
 		Post_Statuses::PAUSED,
 	);
 
-	/** Transitions that give a campaign's inventory back. */
+	/** Statuses in which a campaign's bookings are confirmed. */
 	private const CONFIRMING = array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED, Post_Statuses::COMPLETE );
 
 	/** Transitions that release inventory. */
@@ -387,7 +387,7 @@ final class Campaign_Bookings implements Service {
 	 * @param string               $cause Transition.
 	 */
 	private function move_for_campaign( array $row, string $to, string $cause ): void {
-		if ( Reservation_Rules::CONFIRMED === $to && ! $this->matches_campaign( $row ) ) {
+		if ( Reservation_Rules::CONFIRMED === $to && ! $this->may_confirm( $row ) ) {
 			$to = Reservation_Rules::RELEASED;
 		}
 
@@ -412,6 +412,10 @@ final class Campaign_Bookings implements Service {
 	/**
 	 * Checks that a reservation still covers its campaign's current terms.
 	 *
+	 * Says nothing about whether the window has passed. A campaign stays live
+	 * until the hourly clock completes it, and what it booked was delivered:
+	 * treating an ended window as a mismatch released that record.
+	 *
 	 * @param array<string, mixed> $row Reservation.
 	 */
 	private function matches_campaign( array $row ): bool {
@@ -420,8 +424,17 @@ final class Campaign_Bookings implements Service {
 		return $this->campaigns->org_id( $id ) === $row['org_id']
 			&& in_array( $row['placement_id'], $this->campaigns->placement_ids( $id ), true )
 			&& gmdate( 'Y-m-d', $this->campaigns->start_ts( $id ) ) === $row['window_start']
-			&& gmdate( 'Y-m-d', $this->campaigns->end_ts( $id ) ) === $row['window_end']
-			&& $row['window_end'] >= gmdate( 'Y-m-d' );
+			&& gmdate( 'Y-m-d', $this->campaigns->end_ts( $id ) ) === $row['window_end'];
+	}
+
+	/**
+	 * Whether a hold can still become a promise: it covers the campaign's terms
+	 * and its last day has not passed.
+	 *
+	 * @param array<string, mixed> $row Reservation.
+	 */
+	private function may_confirm( array $row ): bool {
+		return $this->matches_campaign( $row ) && $row['window_end'] >= gmdate( 'Y-m-d' );
 	}
 
 	/**
@@ -480,7 +493,7 @@ final class Campaign_Bookings implements Service {
 		}
 
 		if ( Reservation_Rules::CONFIRMED === $to ) {
-			if ( ! in_array( $this->campaigns->status( $row['campaign_id'] ), self::BOOKABLE, true ) || ! $this->matches_campaign( $row ) ) {
+			if ( ! in_array( $this->campaigns->status( $row['campaign_id'] ), self::BOOKABLE, true ) || ! $this->may_confirm( $row ) ) {
 				return self::error( 'aggr_booking_state', __( 'This booking cannot change that way. Reload to see where it stands.', 'aggressive-ads' ), 409 );
 			}
 
