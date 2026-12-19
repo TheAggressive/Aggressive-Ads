@@ -30,6 +30,11 @@ jest.mock( '../../admin/shared/navigate', () => ( {
 } ) );
 
 import { wireBulkUpload } from '../shared/bulk-upload';
+import { reportPendingSaves } from '../shared/pending-saves';
+
+let saving: Promise< unknown > | null = null;
+
+reportPendingSaves( () => saving );
 
 const uploads = {
 	'1': {
@@ -125,6 +130,13 @@ async function drop( zone: HTMLElement, names: string[] ): Promise< void > {
 	}
 }
 
+/** Lets the round check for a save on its way before it leaves the page. */
+async function moved(): Promise< void > {
+	for ( let i = 0; i < 5; i++ ) {
+		await Promise.resolve();
+	}
+}
+
 function status( zone: HTMLElement ): string {
 	return zone.querySelector( '[data-aggr-bulk-status]' )?.textContent ?? '';
 }
@@ -146,6 +158,7 @@ describe( 'the drop zone round', () => {
 		expect( mockSent ).toHaveLength( 2 );
 		mockSent[ 1 ]!.on.done( '', '<html>not json</html>' );
 
+		await moved();
 		expect( mockNavigate ).toHaveBeenCalledTimes( 1 );
 		expect( status( zone ) ).not.toContain( 'did not reach' );
 	} );
@@ -159,7 +172,32 @@ describe( 'the drop zone round', () => {
 			JSON.stringify( { ok: true, redirect: '/campaigns/7/?done=1' } )
 		);
 
+		await moved();
 		expect( mockNavigate ).toHaveBeenCalledWith( '/campaigns/7/?done=1' );
+	} );
+
+	it( 'leaves only once the link those files waited for is saved', async () => {
+		let land = (): void => undefined;
+
+		saving = new Promise< void >( ( resolve ) => {
+			land = resolve;
+		} );
+
+		const zone = page( 'https://example.com' );
+
+		await drop( zone, [ 'header.png' ] );
+		mockSent[ 0 ]!.on.done(
+			'',
+			JSON.stringify( { ok: true, redirect: '/campaigns/7/?done=1' } )
+		);
+		await moved();
+		expect( mockNavigate ).not.toHaveBeenCalled();
+
+		land();
+		saving = null;
+		await moved();
+		await moved();
+		expect( mockNavigate ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'stays, and says so, only when nothing reached the server', async () => {
@@ -168,6 +206,7 @@ describe( 'the drop zone round', () => {
 		await drop( zone, [ 'header.png' ] );
 		mockSent[ 0 ]!.on.fail( 'error' );
 
+		await moved();
 		expect( mockNavigate ).not.toHaveBeenCalled();
 		expect( status( zone ) ).toBe(
 			'These files did not reach the server.'
@@ -184,6 +223,7 @@ describe( 'the drop zone round', () => {
 			JSON.stringify( { ok: true, redirect: '/c/7/' } )
 		);
 
+		await moved();
 		expect( mockNavigate ).toHaveBeenCalledWith( '/c/7/' );
 		expect(
 			window.sessionStorage.getItem( 'aggr-bulk-notes:/c/7/' )
@@ -231,6 +271,7 @@ describe( 'the drop zone round', () => {
 		);
 
 		expect( mockSent ).toHaveLength( 2 );
+		await moved();
 		expect( mockNavigate ).toHaveBeenCalledTimes( 1 );
 	} );
 
@@ -264,6 +305,7 @@ describe( 'the drop zone round', () => {
 			JSON.stringify( { ok: true, redirect: '/c/7/' } )
 		);
 
+		await moved();
 		expect( mockNavigate ).toHaveBeenCalledWith( '/c/7/' );
 		expect(
 			window.sessionStorage.getItem( 'aggr-bulk-notes:/c/7/' )

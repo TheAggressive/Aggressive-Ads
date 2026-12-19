@@ -26,6 +26,7 @@ import {
 import { actionOf, sendBody } from './upload-send';
 import { navigateSameOrigin } from '../../admin/shared/navigate';
 import { carryNotes, type Note } from './bulk-notes';
+import { savesSettled } from './pending-saves';
 
 /** What the zone needs from the upload store's hydrated state. */
 export interface BulkUploadState {
@@ -654,12 +655,16 @@ export function wireBulkUpload( zone: HTMLElement, deps: BulkDeps ): void {
 			say( format( t( 'bulkDone' ), String( round.sent ) ) );
 		}
 
-		carryNotes( target, notes );
+		// The link committed for these files may still be saving.
+		round.busy = true;
+		void savesSettled().then( () => {
+			carryNotes( target, notes );
 
-		// No address to follow means this page, loaded again: it is stale.
-		if ( ! navigateSameOrigin( target || window.location.href ) ) {
-			window.location.reload();
-		}
+			// No address to follow means this page, loaded again: it is stale.
+			if ( ! navigateSameOrigin( target || window.location.href ) ) {
+				window.location.reload();
+			}
+		} );
 	};
 
 	/**

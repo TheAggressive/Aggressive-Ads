@@ -12,6 +12,7 @@
 
 import { store, getContext } from '@wordpress/interactivity';
 import { debounce, normaliseLink } from '@aggr/logic';
+import { reportPendingSaves } from './shared/pending-saves';
 import { enableRename } from './shared/rename-heading';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
@@ -154,16 +155,26 @@ function syncRevision( revision: number ): void {
  * sent together carry the same revision, the server accepts the first and
  * refuses the second as a conflict — so each waits for the one before it and
  * sends the revision that one left behind.
+ *
+ * An entry is here only while something is on its way, whoever started it, so
+ * anything that needs the campaign's real revision can wait for it.
  */
 const queues = new Map< string, Promise< unknown > >();
 
 function serialise< T >( id: string, task: () => Promise< T > ): Promise< T > {
 	const next = ( queues.get( id ) ?? Promise.resolve() ).then( task, task );
 
-	queues.set(
-		id,
-		next.catch( () => undefined )
-	);
+	const settled = next
+		.catch( () => undefined )
+		.then( () => {
+			// Cleared before anyone waiting runs, so a form sent again by its
+			// own submit handler finds nothing left to wait for.
+			if ( queues.get( id ) === settled ) {
+				queues.delete( id );
+			}
+		} );
+
+	queues.set( id, settled );
 
 	return next;
 }
@@ -346,23 +357,18 @@ const { state } = store( 'aggr/autosave', {
 			}
 
 			/*
-			 * The save currently on the wire, so anything that has to know the
-			 * campaign's real revision can wait for it. A cancelled debounce
-			 * says nothing about a request that has already left.
+			 * The save currently on the wire, the heading's rename included: a
+			 * cancelled debounce says nothing about a request that has already
+			 * left.
 			 */
 			let submitting = false;
-			let inFlight: Promise< void > | null = null;
+			const inFlight = (): Promise< unknown > | null =>
+				queues.get( autosaveId ) ?? null;
+
+			reportPendingSaves( inFlight );
 
 			const saveNow = () => {
-				const started = serialise( autosaveId, () =>
-					patch( autosaveId, root )
-				).finally( () => {
-					if ( inFlight === started ) {
-						inFlight = null;
-					}
-				} );
-
-				inFlight = started;
+				void serialise( autosaveId, () => patch( autosaveId, root ) );
 			};
 			const run = debounce( saveNow, 600 );
 			pending.set( autosaveId, run );
@@ -441,12 +447,13 @@ const { state } = store( 'aggr/autosave', {
 			 */
 			document.addEventListener( 'submit', ( event ) => {
 				const other = event.target;
+				const waiting = inFlight();
 
 				if (
 					! ( other instanceof HTMLFormElement ) ||
 					other === root ||
 					! other.querySelector( 'input[name="autosave_rev"]' ) ||
-					null === inFlight
+					null === waiting
 				) {
 					return;
 				}
@@ -456,7 +463,7 @@ const { state } = store( 'aggr/autosave', {
 				const submitter =
 					event instanceof SubmitEvent ? event.submitter : null;
 
-				void inFlight.finally( () => {
+				void waiting.finally( () => {
 					other.requestSubmit(
 						submitter instanceof HTMLElement ? submitter : undefined
 					);
@@ -483,15 +490,14 @@ const { state } = store( 'aggr/autosave', {
 			 * arrives here, and only here is early enough to stop the
 			 * browser reading the inputs.
 			 *
-			 * The re-submit cannot loop: `inFlight` is cleared by the
-			 * handler registered when the save started, which runs before
-			 * this one, so the second pass finds nothing to wait for.
+			 * The re-submit cannot loop: `serialise()` clears the queue before
+			 * this handler runs, so the second pass finds nothing to wait for.
 			 */
 			root.addEventListener( 'submit', ( event ) => {
 				submitting = true;
 				run.cancel();
 
-				const waiting = inFlight;
+				const waiting = inFlight();
 
 				if ( null === waiting ) {
 					return;
