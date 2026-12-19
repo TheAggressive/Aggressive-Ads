@@ -10,6 +10,7 @@
 
 import { store, getContext } from '@wordpress/interactivity';
 import { checkCreativeFile, parsePixelSize, sizeRefusal } from '@aggr/logic';
+import { savesSettled } from './shared/pending-saves';
 import { sendWithProgress } from './shared/upload-send';
 import { wireBulkUpload } from './shared/bulk-upload';
 import { navigateSameOrigin } from '../admin/shared/navigate';
@@ -214,9 +215,11 @@ function send( id: string, form: HTMLFormElement, file?: File ): void {
 			 * anything else is not somewhere this should follow. Refusing it
 			 * falls back to reloading, which shows the server's answer too.
 			 */
-			if ( ! navigateSameOrigin( landedAt ) ) {
-				window.location.reload();
-			}
+			void savesSettled().then( () => {
+				if ( ! navigateSameOrigin( landedAt ) ) {
+					window.location.reload();
+				}
+			} );
 		},
 		fail: ( reason ) => {
 			settle();

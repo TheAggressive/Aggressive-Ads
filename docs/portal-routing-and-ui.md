@@ -251,6 +251,12 @@ from a chosen one. Files go one at a time; the page moves on once, after the
 last, to the server's refusal if there was one and otherwise to its success
 page. A file that never reached the server keeps the list on screen instead.
 
+**Nothing leaves the page while a save is on its way.** The link, the heading's
+rename and the forms share one revision, so a page drawn, or a form posted,
+before a save lands is refused as changed in another window. Every submit and
+every upload's reload waits for the autosave first
+(`shared/pending-saves.ts`; at most ten seconds).
+
 An empty size with the same dimensions as another placement that already has an
 ad also offers **Same file as …** (a plain form post, `aggr_copy_creative`, also
 on a running campaign's edit flow). It makes a copy, not a shared reference —
