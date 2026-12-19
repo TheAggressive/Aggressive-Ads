@@ -168,6 +168,27 @@ final class Campaign_Renewals implements Service {
 	 * @return int|WP_Error The renewal campaign.
 	 */
 	public function accept( int $source_id, int $price_shown ): int|WP_Error {
+		$lock = $this->campaigns->claim_transition_lock( $source_id );
+
+		// Busy is not proof of a renewal: another request may only be editing or transitioning the source.
+		if ( '' === $lock ) {
+			return self::error( 'aggr_renewal_failed', __( 'The renewal could not be made. Please try again.', 'aggressive-ads' ), 409 );
+		}
+
+		try {
+			return $this->accept_locked( $source_id, $price_shown );
+		} finally {
+			$this->campaigns->release_transition_lock( $source_id, $lock );
+		}
+	}
+
+	/**
+	 * Accepts a renewal with the source lifecycle serialized.
+	 *
+	 * @param int $source_id Campaign.
+	 * @param int $price_shown Agreed minor units.
+	 */
+	private function accept_locked( int $source_id, int $price_shown ): int|WP_Error {
 		$allowed = $this->may_answer( $source_id );
 
 		if ( is_wp_error( $allowed ) ) {

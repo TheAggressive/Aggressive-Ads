@@ -394,6 +394,25 @@ final class Campaign_Change_Manager implements Service {
 	 * @return true|WP_Error
 	 */
 	public function approve( int $campaign_id ): bool|WP_Error {
+		$lock = $this->campaigns->claim_transition_lock( $campaign_id );
+
+		if ( '' === $lock ) {
+			return $this->error( 'aggr_transition_busy', __( 'Another request is already updating this campaign. Please try again.', 'aggressive-ads' ), 409 );
+		}
+
+		try {
+			return $this->approve_locked( $campaign_id );
+		} finally {
+			$this->campaigns->release_transition_lock( $campaign_id, $lock );
+		}
+	}
+
+	/**
+	 * Applies pending changes with the same lock as lifecycle and inventory.
+	 *
+	 * @param int $campaign_id Campaign.
+	 */
+	private function approve_locked( int $campaign_id ): true|WP_Error {
 		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) || ! current_user_can( Capabilities::PUBLISH ) ) {
 			return $this->error( 'aggr_forbidden', __( 'You do not have permission to approve campaign changes.', 'aggressive-ads' ), 403 );
 		}

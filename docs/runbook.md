@@ -67,6 +67,36 @@ The destination link checker also needs host egress rules that deny private and
 special-use networks. URL/DNS checks do not pin the HTTP connection address;
 see the accepted DNS-rebinding risk in the threat model.
 
+#### Outbound policy qualification
+
+Use the same network namespace and egress policy as the PHP web worker. Set
+`AGGR_PUBLIC_CANARY` to an authorized reachable HTTPS test endpoint and
+`AGGR_BLOCKED_CANARIES` to whitespace-separated HTTP(S) URLs for controlled
+listeners on the private or special-use destinations the deployment must
+deny (IPv4 and IPv6 as applicable). First verify from an authorized network
+that each listener is running. Run this on the target worker environment.
+
+```bash
+test -n "$AGGR_PUBLIC_CANARY" && test -n "$AGGR_BLOCKED_CANARIES" || exit 1
+curl --noproxy '*' --fail --silent --output /dev/null --max-time 5 "$AGGR_PUBLIC_CANARY" || exit 1
+for target in $AGGR_BLOCKED_CANARIES; do
+    result=0
+    curl --noproxy '*' --silent --output /dev/null --connect-timeout 3 --max-time 5 "$target" || result=$?
+    case "$result" in
+        7|28) printf 'Connection denied: %s\n' "$target" ;;
+        *) printf 'Egress verification failed: %s (curl %s)\n' "$target" "$result"; exit 1 ;;
+    esac
+done
+```
+
+Record firewall policy, denial counters and the canary evidence. Cover loopback,
+private, link-local, cloud metadata, IPv4-mapped IPv6 and other special-use
+networks appropriate to the host using controlled test listeners and policy
+inspection. DNS validation by WordPress does not pin the address used by the
+HTTP transport. A pre-connection DNS check alone cannot establish the egress
+property. See [WordPress safe HTTP requests](https://developer.wordpress.org/reference/functions/wp_safe_remote_request/).
+
+
 ## 1. Verify the artifact before it reaches the server
 
 The archive is the product; the repository is not. Verify the bytes you are
@@ -609,6 +639,25 @@ touching data. An unbalanced ledger is critical and means the database was edite
 directly: restore the ledger tables from a backup. An invoice marked
 uncollectible in Stripe is written off in the ledger; if it is paid later, the
 write-off is reversed by itself.
+
+**Interrupted financial effects.** Restore database and Stripe availability,
+then retry failed events from Billing settings and run
+`wp cron event run aggr_reconcile_stripe` on the affected site. Check the
+invoice, its order, its movement rows and expected ledger postings. A credit
+or refund request interrupted after the provider acted must be retried with
+the same operation id. Confirm the existing Stripe note before authorizing
+a separate payment or compensation. A stale shortfall credit claim may be
+retried as the same credit after its claim timeout. A make-good link failure
+requires inspection of the existing campaign and shortfall before any new
+flight is created.
+
+**Reservation and proposal recovery.** The campaign clock retries reservation
+lifecycle effects and proposal conversion. Investigate failed lifecycle moves,
+then run `wp cron event run aggr_reconcile_campaigns` and check both the
+campaign and its bookings. The proposal's Retry conversion action reuses
+unlinked drafts and finishes linked drafts. A legacy accepted state missing
+decision evidence requires a new verified agreement with the customer before
+conversion. Do not manufacture a member or acceptance timestamp.
 
 **What advertisers see.** *Billing* in the portal (`/advertiser/billing/`, in
 the menu while billing is on) lists their organization's issued invoices with

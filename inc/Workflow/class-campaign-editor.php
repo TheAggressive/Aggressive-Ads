@@ -209,6 +209,27 @@ final class Campaign_Editor {
 	 * @return int|WP_Error New autosave revision on success.
 	 */
 	public function save( int $campaign_id, array $fields, int $expected_rev ): int|WP_Error {
+		$lock = $this->campaigns->claim_transition_lock( $campaign_id );
+
+		if ( '' === $lock ) {
+			return $this->error( 'aggr_edit_conflict', __( 'This campaign changed in another window. Reload it before saving again.', 'aggressive-ads' ), 409 );
+		}
+
+		try {
+			return $this->save_locked( $campaign_id, $fields, $expected_rev );
+		} finally {
+			$this->campaigns->release_transition_lock( $campaign_id, $lock );
+		}
+	}
+
+	/**
+	 * Saves authorized campaign details under the lifecycle lock.
+	 *
+	 * @param int                  $campaign_id Campaign.
+	 * @param array<string, mixed> $fields Fields.
+	 * @param int                  $expected_rev Revision.
+	 */
+	private function save_locked( int $campaign_id, array $fields, int $expected_rev ): int|WP_Error {
 		$authorized = $this->authorize_edit( $campaign_id );
 
 		if ( is_wp_error( $authorized ) ) {

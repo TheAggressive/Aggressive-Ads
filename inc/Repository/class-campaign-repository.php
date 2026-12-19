@@ -610,40 +610,38 @@ final class Campaign_Repository {
 	}
 
 	/**
-	 * Reserves one recipient delivery for an idempotent notification fan-out.
-	 *
-	 * Repeated protected meta keeps the receipt with the campaign and out of
-	 * generic APIs. The value comparison matters: add_post_meta()'s `$unique`
-	 * flag makes the entire meta key unique, not one key/value pair, which would
-	 * allow only the first reviewer to receive any notification.
+	 * Claims one recipient delivery, preserving an ambiguous pending claim.
 	 *
 	 * @param int    $campaign_id Campaign post id.
-	 * @param string $receipt     Stable notification/revision/recipient key.
-	 * @return bool Whether this call acquired the receipt.
+	 * @param string $receipt Stable delivery key.
+	 * @return bool|null True when claimed, false when already delivered, null when unavailable or uncertain.
 	 */
-	public function reserve_notification_receipt( int $campaign_id, string $receipt ): bool {
+	public function reserve_notification_receipt( int $campaign_id, string $receipt ): ?bool {
 		if ( ! $this->exists( $campaign_id ) || '' === $receipt ) {
-			return false;
+			return null;
 		}
 
-		$receipts = get_post_meta( $campaign_id, self::META_NOTIFICATION_RECEIPT, false );
-
-		if ( is_array( $receipts ) && in_array( $receipt, $receipts, true ) ) {
-			return false;
-		}
-
-		return false !== add_post_meta( $campaign_id, self::META_NOTIFICATION_RECEIPT, $receipt );
+		return ( new Notification_Receipt_Repository() )->reserve( $campaign_id, $receipt );
 	}
 
 	/**
-	 * Releases a reservation after a delivery failure, allowing a safe retry.
+	 * Records a successful transport response.
 	 *
-	 * @param int    $campaign_id Campaign post id.
-	 * @param string $receipt     Exact receipt reserved before delivery.
-	 * @return void
+	 * @param int    $campaign_id Campaign.
+	 * @param string $receipt Delivery key.
 	 */
-	public function release_notification_receipt( int $campaign_id, string $receipt ): void {
-		delete_post_meta( $campaign_id, self::META_NOTIFICATION_RECEIPT, $receipt );
+	public function complete_notification_receipt( int $campaign_id, string $receipt ): bool {
+		return ( new Notification_Receipt_Repository() )->complete( $campaign_id, $receipt );
+	}
+
+	/**
+	 * Releases a receipt after a known transport failure.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param string $receipt Delivery key.
+	 */
+	public function release_notification_receipt( int $campaign_id, string $receipt ): bool {
+		return ( new Notification_Receipt_Repository() )->release( $campaign_id, $receipt );
 	}
 
 	/**

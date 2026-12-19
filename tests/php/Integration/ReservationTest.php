@@ -176,6 +176,27 @@ final class ReservationTest extends WP_UnitTestCase {
 		$this->assertNull( $holder, 'The claim finished still holding its lock.' );
 	}
 
+	public function test_failed_capacity_read_refuses_the_claim(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$claim     = $this->claim( $placement, 10, 1000 );
+		$table     = $this->reservations->table_name();
+		$fail      = static fn ( string $query ): string => str_contains( $query, 'SELECT COALESCE(SUM(quantity)' ) && str_contains( $query, $table ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old       = $wpdb->suppress_errors( true );
+
+		try {
+			$this->assertSame( 'read', $this->reservations->claim( $claim )['refused'] );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 0, $this->reservations->committed( $placement, Opportunity::PAGE, $claim['from'], $claim['to'] ) );
+		$this->assertGreaterThan( 0, $this->reservations->claim( $claim )['id'] );
+	}
+
 	public function test_a_booking_within_capacity_is_held(): void {
 		$placement = $this->placement();
 
