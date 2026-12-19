@@ -153,6 +153,57 @@ final class CampaignListTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A new campaign is offered the page its organization last sent people to,
+	 * without the old campaign's tags — and never its own link, an older one,
+	 * or another organization's.
+	 *
+	 * @return void
+	 */
+	public function test_an_empty_link_is_offered_the_last_one_used(): void {
+		$older  = $this->make_campaign( $this->org_a, Post_Statuses::COMPLETE, 'Older', '2026-01-01 10:00:00' );
+		$newer  = $this->make_campaign( $this->org_a, Post_Statuses::COMPLETE, 'Newer', '2026-02-01 10:00:00' );
+		$theirs = $this->make_campaign( $this->org_b, Post_Statuses::COMPLETE, 'Theirs', '2026-03-01 10:00:00' );
+
+		$this->make_campaign( $this->org_a, Post_Statuses::DRAFT, 'No link yet', '2026-04-01 10:00:00' );
+
+		$draft = $this->make_campaign( $this->org_a, Post_Statuses::DRAFT, 'New', '2026-05-01 10:00:00' );
+
+		$this->assertSame( '', $this->view->campaign( $draft )['last_link'] );
+
+		update_post_meta( $older, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.com/older' );
+		update_post_meta( $newer, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.com/newer?utm_campaign=newer&id=7' );
+		update_post_meta( $theirs, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.org/theirs' );
+
+		$this->assertSame( 'https://example.com/newer?id=7', $this->view->campaign( $draft )['last_link'] );
+
+		update_post_meta( $draft, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.com/own' );
+
+		$this->assertSame( '', $this->view->campaign( $draft )['last_link'], 'Offered beside a link already given.' );
+
+		$list = Plugin::instance()->container()->get( \Aggressive\Ads\Portal\Campaign_List_View_Data::class );
+
+		$this->assertSame( 'https://example.com/newer?id=7', $list->last_link( $this->org_a, $draft ), 'A campaign was offered its own link.' );
+		$this->assertSame( '', $list->last_link( 0, $draft ) );
+	}
+
+	/**
+	 * Staff opening a client's draft are offered that client's link.
+	 *
+	 * @return void
+	 */
+	public function test_staff_are_offered_the_clients_own_last_link(): void {
+		$ours   = $this->make_campaign( $this->org_a, Post_Statuses::COMPLETE, 'Ours', '2026-03-01 10:00:00' );
+		$theirs = $this->make_campaign( $this->org_b, Post_Statuses::COMPLETE, 'Theirs', '2026-01-01 10:00:00' );
+		$draft  = $this->make_campaign( $this->org_b, Post_Statuses::DRAFT, 'Client draft', '2026-04-01 10:00:00' );
+
+		update_post_meta( $ours, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.com/ours' );
+		update_post_meta( $theirs, Campaign_Repository::META_DEFAULT_CLICK_URL, 'https://example.org/theirs' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
+
+		$this->assertSame( 'https://example.org/theirs', $this->view->campaign( $draft )['last_link'] );
+	}
+
+	/**
 	 * Search finds names, is scoped to the organization, and narrows a slice.
 	 *
 	 * @return void
@@ -246,15 +297,16 @@ final class CampaignListTest extends WP_UnitTestCase {
 	 * @param int    $org_id Owning organization.
 	 * @param string $status Campaign status.
 	 * @param string $title  Campaign title.
+	 * @param string $date   Post date, or '' for now.
 	 * @return int
 	 */
-	private function make_campaign( int $org_id, string $status, string $title ): int {
+	private function make_campaign( int $org_id, string $status, string $title, string $date = '' ): int {
 		$campaign_id = (int) self::factory()->post->create(
 			array(
 				'post_type'   => Post_Types::CAMPAIGN,
 				'post_status' => $status,
 				'post_title'  => $title,
-			)
+			) + ( '' === $date ? array() : array( 'post_date' => $date ) )
 		);
 
 		update_post_meta( $campaign_id, Campaign_Repository::META_ORG_ID, $org_id );

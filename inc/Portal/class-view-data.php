@@ -301,6 +301,12 @@ final class View_Data {
 			}
 		}
 
+		// Offered beside an empty link field. The campaign's organization, not
+		// the viewer's, so staff are never shown another client's address.
+		$row['last_link'] = '' === $row['default_click_url']
+			? $this->campaign_list->last_link( $this->campaigns->org_id( $campaign_id ), $campaign_id )
+			: '';
+
 		// Null until it is checked, and null again the moment the link changes.
 		$row['link_check'] = $this->links->last( $campaign_id );
 		$row['history']    = $this->history->history( $campaign_id, $this->org_id() );

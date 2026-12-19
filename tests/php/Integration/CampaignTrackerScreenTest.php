@@ -120,6 +120,21 @@ final class CampaignTrackerScreenTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->render( '', 'aggr-campaign-tracker' )->query( '//details[@open]' )->length, 'A refused save must open the fold it refused.' );
 	}
 
+	/**
+	 * Both ways of tracking are behind the one fold, and the tags are for the
+	 * campaign's link. Their fields are outside the tracker's form, so a save of
+	 * one cannot carry the other.
+	 */
+	public function test_tags_and_tracker_share_one_fold(): void {
+		$xpath = $this->render( '' );
+
+		$this->assertSame( 1, $xpath->query( '/html/body/details' )->length );
+		$this->assertSame( 1, $xpath->query( '/html/body/details//*[@data-aggr-tags][@data-aggr-for="aggr-campaign-link"]' )->length );
+		$this->assertSame( 1, $xpath->query( '/html/body/details//input[@name="click_tracker"]' )->length );
+		$this->assertSame( 0, $xpath->query( '//form//*[@data-aggr-tags]' )->length );
+		$this->assertSame( 0, $xpath->query( '//input[@data-aggr-tag][@name]' )->length );
+	}
+
 	public function test_the_card_shows_the_stored_tracker_and_marks_a_refused_one(): void {
 		$xpath = $this->render( self::TRACKER, 'aggr-campaign-tracker' );
 		$input = $xpath->query( '//input[@name="click_tracker"]' );

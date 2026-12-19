@@ -194,7 +194,24 @@ final class CampaignChangesScreenTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $xpath->query( $form . '//input[@name="autosave_rev"]' )->length );
 
 		$this->assertSame( 1, $xpath->query( $form . '//button[@data-aggr-link-check-button]' )->length, 'The check is missing.' );
-		$this->assertSame( 1, $xpath->query( $form . '//*[@data-aggr-tags]' )->length, 'The tracking tags are missing.' );
+		// Beside the tracker, in one fold outside the form; they reach the link by its id.
+		$this->assertSame( 1, $xpath->query( '//details[contains(@class,"aggr-tracker")]//*[@data-aggr-tags][@data-aggr-for="aggr-campaign-link"]' )->length, 'The tracking tags are missing.' );
+		$this->assertSame( 1, $xpath->query( '//section[@aria-labelledby="aggr-ads-link-heading"]//*[@data-aggr-tags]' )->length, 'The tags were drawn twice.' );
+
+		// Even with no link, a running campaign is not offered another's.
+		$bare = $this->render(
+			'campaign-changes.php',
+			'destination',
+			$this->campaign(
+				array(
+					'edit_link' => '',
+					'last_link' => 'https://example.com/another-campaign',
+				)
+			)
+		);
+
+		$this->assertSame( '', $this->fields( $bare, $form )['default_click_url'] ?? null );
+		$this->assertSame( 0, $bare->query( '//*[@data-aggr-last-link]' )->length );
 		$this->assertStringContainsString( 'Used by 1 of 2 ads', (string) $xpath->evaluate( 'string(' . $form . ')' ) );
 	}
 

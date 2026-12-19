@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Portal;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Domain\Campaign_Filter;
+use Aggressive\Ads\Domain\Reusable_Link;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -44,6 +45,11 @@ final class Campaign_List_View_Data {
 	 * Finished campaigns looked at to find them, since some cannot be copied.
 	 */
 	private const FINISHED_READ = 10;
+
+	/**
+	 * Recent campaigns looked through for the link last used.
+	 */
+	private const LINK_READ = 10;
 
 	/**
 	 * Constructor.
@@ -234,6 +240,27 @@ final class Campaign_List_View_Data {
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * The page an organization's most recent other campaign sent people to.
+	 *
+	 * @param int $org_id      The organization whose campaigns these are.
+	 * @param int $campaign_id The campaign asking, which is never its own answer.
+	 * @return string Empty when no recent campaign has a link.
+	 */
+	public function last_link( int $org_id, int $campaign_id ): string {
+		$result = $this->campaigns->for_org( $org_id, 1, array(), '', self::LINK_READ );
+
+		foreach ( $result['ids'] as $earlier_id ) {
+			$link = $earlier_id === $campaign_id ? '' : $this->campaigns->default_click_url( $earlier_id );
+
+			if ( '' !== $link ) {
+				return Reusable_Link::without_tags( $link );
+			}
+		}
+
+		return '';
 	}
 
 	/**

@@ -618,7 +618,45 @@ export function initTrackingTags( root: HTMLElement ): void {
 	draw();
 }
 
+/**
+ * Wires the offer of the link an earlier campaign used.
+ *
+ * It is there only while the field is empty, so it can never replace a link
+ * somebody typed, and comes back if they clear it.
+ *
+ * @param root The element carrying `data-aggr-last-link`.
+ */
+export function initLastLink( root: HTMLElement ): void {
+	const link = document.getElementById( root.dataset.aggrLastLink ?? '' );
+	const offer = root.querySelector( 'button' );
+
+	if ( ! ( link instanceof HTMLInputElement ) || ! offer ) {
+		return;
+	}
+
+	const draw = (): void => {
+		root.hidden = '' !== link.value.trim();
+	};
+
+	link.addEventListener( 'input', draw );
+	offer.addEventListener( 'click', () => {
+		link.value = offer.value;
+
+		// Before the offer goes, so focus is never left on a hidden button.
+		link.focus();
+
+		// The same events typing raises, so autosave stores it as a typed edit.
+		link.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		link.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	} );
+
+	draw();
+}
+
 if ( typeof document !== 'undefined' ) {
+	document
+		.querySelectorAll< HTMLElement >( '[data-aggr-last-link]' )
+		.forEach( initLastLink );
 	document
 		.querySelectorAll< HTMLElement >( '[data-aggr-link-check]' )
 		.forEach( ( root ) => {

@@ -112,8 +112,15 @@ if ( $aggr_dest_editing ) {
 		);
 		$aggr_dest_field_save      = $aggr_dest_editing ? '' : __( 'Save link', 'aggressive-ads' );
 		$aggr_dest_field_check_url = $aggr_dest_check_url;
+		$aggr_dest_field_last      = $aggr_dest_editing ? '' : (string) ( $aggr_campaign['last_link'] ?? '' );
+		$aggr_dest_field_tags      = false; // In the Tracking fold below instead.
 
 		require AGGR_PLUGIN_DIR . 'templates/portal/partials/destination-field.php';
+
+		// An ad's own dialog draws the same field later, with its tags and no suggestion.
+		unset( $aggr_dest_field_last, $aggr_dest_field_tags );
 		?>
 	</form>
+
+	<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-tracker-card.php'; ?>
 </section>
