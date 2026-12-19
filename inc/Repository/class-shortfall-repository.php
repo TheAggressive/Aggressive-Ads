@@ -79,6 +79,7 @@ final class Shortfall_Repository {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( Publisher_Schema::shortfalls_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
+		Schema_Integrity_Repository::require_shape( $this->table_name(), Publisher_Schema::shortfalls_columns(), Publisher_Schema::shortfalls_index_names() );
 
 		add_option( self::OPTION_SINCE, time(), '', false );
 	}

@@ -1,5 +1,12 @@
 # Build and release
 
+Forward schema migrations from the accepted baseline verify the required
+invoice, message, renewal, shortfall and proposal table columns and indexes
+after `dbDelta()`. The upgrader stamps a version only after the step and
+version read-back succeed. An unavailable schema check leaves the prior
+version retryable and audits a safe upgrade failure code.
+
+
 ## CI parity
 
 **Green locally means green in CI.** The `ci:*` scripts in `package.json` are the source of truth; each maps 1:1 onto a GitHub Actions job. A CI-only command chain is how "it passed on my machine" becomes a permanent state of affairs.

@@ -58,6 +58,7 @@ final class Invoice_Repository {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( Billing_Schema::invoices_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
+		Schema_Integrity_Repository::require_shape( $this->table_name(), Billing_Schema::invoices_columns(), Billing_Schema::invoices_index_names() );
 	}
 
 	/** Drops the table. Uninstall only. */
