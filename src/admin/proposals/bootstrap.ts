@@ -27,6 +27,7 @@ export type Bootstrap = {
 	defaultExpiry: number;
 	currencyExponents: Record< string, number >;
 	initialId: number;
+	initialOrg: number;
 	i18n: Record< string, string >;
 };
 
@@ -45,6 +46,7 @@ export const EMPTY: Bootstrap = {
 	defaultExpiry: 14,
 	currencyExponents: {},
 	initialId: 0,
+	initialOrg: 0,
 	i18n: {},
 };
 

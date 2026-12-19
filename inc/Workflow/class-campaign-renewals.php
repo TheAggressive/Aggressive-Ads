@@ -144,7 +144,7 @@ final class Campaign_Renewals implements Service {
 	 * @return array{start_ts: int, end_ts: int, price_minor: int, currency: string, package: string}|null Null when it cannot be renewed.
 	 */
 	public function terms( int $source_id ): ?array {
-		if ( true !== $this->renewable( $source_id ) ) {
+		if ( true !== $this->can_renew( $source_id ) ) {
 			return null;
 		}
 
@@ -195,7 +195,7 @@ final class Campaign_Renewals implements Service {
 			return $allowed;
 		}
 
-		$renewable = $this->renewable( $source_id );
+		$renewable = $this->can_renew( $source_id );
 
 		if ( is_wp_error( $renewable ) ) {
 			return $renewable;
@@ -296,7 +296,7 @@ final class Campaign_Renewals implements Service {
 	 * @return true|WP_Error
 	 */
 	private function record_offer( int $source_id, int $actor ): bool|WP_Error {
-		$renewable = $this->renewable( $source_id );
+		$renewable = $this->can_renew( $source_id );
 
 		if ( is_wp_error( $renewable ) ) {
 			return $renewable;
@@ -331,10 +331,12 @@ final class Campaign_Renewals implements Service {
 	/**
 	 * Whether the campaign can be renewed at all, and if not, why.
 	 *
+	 * Reads only, and says nothing of who may renew it.
+	 *
 	 * @param int $source_id Source campaign.
 	 * @return true|WP_Error
 	 */
-	private function renewable( int $source_id ): bool|WP_Error {
+	public function can_renew( int $source_id ): bool|WP_Error {
 		if ( ! $this->campaigns->exists( $source_id ) ) {
 			return self::error( 'aggr_campaign_not_found', __( 'Campaign not found.', 'aggressive-ads' ), 404 );
 		}

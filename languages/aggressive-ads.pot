@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T18:30:50+00:00\n"
+"POT-Creation-Date: 2026-12-19T19:26:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -165,13 +165,14 @@ msgstr ""
 #: inc/Admin/class-billing-screen.php:111
 #: inc/Admin/class-conversions-screen.php:146
 #: inc/Admin/class-forecast-screen.php:116
-#: inc/Admin/class-menu.php:351
+#: inc/Admin/class-menu.php:352
 #: inc/Admin/class-organization-screen.php:116
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
 #: inc/Admin/class-proposal-screen.php:114
 #: inc/Admin/class-reports-screen.php:143
 #: inc/Admin/class-review-screen.php:183
+#: inc/Admin/class-sales-opportunity-screen.php:99
 #: inc/Admin/class-settings-screen.php:159
 #: inc/Admin/class-shortfall-screen.php:111
 msgid "You do not have permission to view this page."
@@ -195,8 +196,9 @@ msgid "Invoice"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:162
-#: inc/Admin/class-proposal-screen.php:234
+#: inc/Admin/class-proposal-screen.php:246
 #: inc/Admin/class-review-screen.php:339
+#: inc/Admin/class-sales-opportunity-screen.php:151
 #: inc/Admin/class-shortfall-screen.php:169
 #: inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15
@@ -210,8 +212,9 @@ msgstr ""
 
 #: inc/Admin/class-billing-screen.php:163
 #: inc/Admin/class-forecast-screen.php:189
-#: inc/Admin/class-proposal-screen.php:296
+#: inc/Admin/class-proposal-screen.php:308
 #: inc/Admin/class-review-screen.php:306
+#: inc/Admin/class-sales-opportunity-screen.php:150
 #: inc/Admin/class-shortfall-screen.php:168
 #: inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
@@ -339,11 +342,13 @@ msgstr ""
 #: inc/Admin/class-billing-screen.php:193
 #: inc/Admin/class-reports-screen.php:552
 #: inc/Admin/class-review-screen.php:380
+#: inc/Admin/class-sales-opportunity-screen.php:162
 #: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:194
+#: inc/Admin/class-sales-opportunity-screen.php:163
 #: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr ""
@@ -398,6 +403,7 @@ msgstr ""
 #: inc/Admin/class-organization-screen.php:207
 #: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:408
+#: inc/Admin/class-sales-opportunity-screen.php:164
 #: inc/Admin/class-settings-screen.php:377
 #: inc/Admin/class-shortfall-screen.php:208
 #: templates/portal/partials/campaign-overlays.php:304
@@ -411,6 +417,7 @@ msgid "The invoices could not be loaded."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:210
+#: inc/Admin/class-sales-opportunity-screen.php:166
 #: inc/Admin/class-shortfall-screen.php:210
 msgid "That could not be done."
 msgstr ""
@@ -925,6 +932,7 @@ msgid "Not forecast"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:175
+#: inc/Admin/class-sales-opportunity-data.php:332
 msgid "Available"
 msgstr ""
 
@@ -1276,7 +1284,7 @@ msgid "That organization could not be updated."
 msgstr ""
 
 #: inc/Admin/class-organization-screen.php:193
-#: inc/Admin/class-proposal-screen.php:239
+#: inc/Admin/class-proposal-screen.php:251
 #: inc/Admin/class-review-screen.php:500
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:131
@@ -1407,7 +1415,7 @@ msgid "Duration (days)"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:176
-#: inc/Admin/class-proposal-screen.php:295
+#: inc/Admin/class-proposal-screen.php:307
 #: templates/partials/insertion-order.php:58
 #: templates/portal/partials/campaign-renewal.php:67
 #: templates/portal/screens/proposal.php:99
@@ -1449,7 +1457,7 @@ msgstr ""
 
 #: inc/Admin/class-package-screen.php:186
 #: inc/Admin/class-placement-screen.php:225
-#: inc/Admin/class-proposal-screen.php:292
+#: inc/Admin/class-proposal-screen.php:304
 #: inc/Admin/class-settings-screen.php:326
 #: inc/Admin/class-settings-screen.php:404
 #: inc/Assets/class-assets.php:435
@@ -1534,7 +1542,7 @@ msgid "What the campaign is sold to deliver. Its reports show progress and pacin
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:204
-#: inc/Admin/class-proposal-screen.php:284
+#: inc/Admin/class-proposal-screen.php:296
 msgid "Goal amount"
 msgstr ""
 
@@ -1854,12 +1862,12 @@ msgstr ""
 msgid "The proposals screen needs JavaScript enabled."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:168
+#: inc/Admin/class-proposal-screen.php:177
 msgid "There is no insertion order for that proposal."
 msgstr ""
 
 #. translators: %d: proposal number.
-#: inc/Admin/class-proposal-screen.php:175
+#: inc/Admin/class-proposal-screen.php:184
 #: templates/partials/insertion-order.php:27
 #: templates/portal/proposals-detail.php:35
 #, php-format
@@ -1867,29 +1875,29 @@ msgid "Insertion order #%d"
 msgstr ""
 
 #. translators: %d: proposal number.
-#: inc/Admin/class-proposal-screen.php:181
+#: inc/Admin/class-proposal-screen.php:190
 #: templates/portal/screens/insertion-order.php:23
 #, php-format
 msgid "Back to proposal #%d"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:185
+#: inc/Admin/class-proposal-screen.php:194
 #: templates/portal/screens/insertion-order.php:27
 msgid "Print this page, or save it as a PDF, from your browser’s print menu."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:235
+#: inc/Admin/class-proposal-screen.php:247
 msgctxt "proposals list column heading"
 msgid "Proposal"
 msgstr ""
 
 #. translators: 1: proposal number, 2: version number.
-#: inc/Admin/class-proposal-screen.php:237
+#: inc/Admin/class-proposal-screen.php:249
 #, php-format
 msgid "#%1$d, version %2$d"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:238
+#: inc/Admin/class-proposal-screen.php:250
 #: templates/partials/insertion-order.php:73
 #: templates/portal/partials/campaign-order-summary.php:215
 #: templates/portal/partials/campaign-status.php:323
@@ -1898,125 +1906,127 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:240
+#: inc/Admin/class-proposal-screen.php:252
 #: inc/Admin/class-review-screen.php:501
 msgid "No owner"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:241
+#: inc/Admin/class-proposal-screen.php:253
 msgid "Updated"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:243
+#: inc/Admin/class-proposal-screen.php:255
 msgctxt "proposal status column heading"
 msgid "State"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:244
+#: inc/Admin/class-proposal-screen.php:256
 msgid "Quote requested"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:245
+#: inc/Admin/class-proposal-screen.php:257
 msgctxt "proposal state"
 msgid "Draft"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:246
+#: inc/Admin/class-proposal-screen.php:258
 msgctxt "proposal state"
 msgid "Sent"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:247
+#: inc/Admin/class-proposal-screen.php:259
 #: inc/Notification/class-notification-service.php:543
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:178
 msgid "Changes requested"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:248
+#: inc/Admin/class-proposal-screen.php:260
 #: templates/portal/partials/proposal-states.php:22
 msgctxt "proposal state"
 msgid "Accepted"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:249
+#: inc/Admin/class-proposal-screen.php:261
 #: templates/portal/partials/proposal-states.php:23
 msgctxt "proposal state"
 msgid "Declined"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:250
+#: inc/Admin/class-proposal-screen.php:262
 #: templates/portal/partials/proposal-states.php:24
 msgctxt "proposal state"
 msgid "Expired"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:251
+#: inc/Admin/class-proposal-screen.php:263
 #: templates/portal/partials/proposal-states.php:25
 msgctxt "proposal state"
 msgid "Withdrawn"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:252
+#: inc/Admin/class-proposal-screen.php:264
 msgid "Open"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:253
+#: inc/Admin/class-proposal-screen.php:265
 msgid "No proposals yet. Start one for an organization above, or wait for an advertiser to ask for a quote."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:254
+#: inc/Admin/class-proposal-screen.php:266
 msgid "The proposal could not be loaded."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:256
+#: inc/Admin/class-proposal-screen.php:268
 msgid "New proposal"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:257
+#: inc/Admin/class-proposal-screen.php:269
 msgid "Choose an organization"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:258
+#: inc/Admin/class-proposal-screen.php:270
 msgid "Start proposal"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:260
+#: inc/Admin/class-proposal-screen.php:272
 msgid "← All proposals"
 msgstr ""
 
 #. translators: 1: proposal number, 2: organization name.
-#: inc/Admin/class-proposal-screen.php:262
+#: inc/Admin/class-proposal-screen.php:274
 #, php-format
 msgid "Proposal #%1$d for %2$s"
 msgstr ""
 
 #. translators: %d: version number.
-#: inc/Admin/class-proposal-screen.php:264
+#: inc/Admin/class-proposal-screen.php:276
 #, php-format
 msgid "Version %d"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:265
+#: inc/Admin/class-proposal-screen.php:277
 #: templates/portal/screens/proposal.php:67
 msgid "Insertion order"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:266
+#: inc/Admin/class-proposal-screen.php:278
 msgid "The advertiser asked for:"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:267
+#: inc/Admin/class-proposal-screen.php:279
 msgid "This offer has been sent. Saving a change makes a new version, which has to be sent again; the advertiser keeps seeing the sent one until then."
 msgstr ""
 
 #. translators: %d: line number.
-#: inc/Admin/class-proposal-screen.php:269
+#: inc/Admin/class-proposal-screen.php:281
 #, php-format
 msgid "Line %d"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:270
+#: inc/Admin/class-proposal-screen.php:282
+#: inc/Admin/class-sales-opportunity-data.php:243
+#: inc/Admin/class-sales-opportunity-data.php:298
 #: inc/Core/class-post-types.php:200
 #: inc/Workflow/class-campaign-change-summary.php:88
 #: templates/partials/insertion-order.php:55
@@ -2030,186 +2040,189 @@ msgid "Package"
 msgstr ""
 
 #. translators: %s: the card's number, e.g. 01.
-#: inc/Admin/class-proposal-screen.php:271
+#: inc/Admin/class-proposal-screen.php:283
 #: templates/portal/partials/campaign-changes.php:176
 #: templates/portal/partials/campaign-plan-step.php:86
 msgid "Choose a package"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:272
+#: inc/Admin/class-proposal-screen.php:284
 msgid "Starts"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:273
+#: inc/Admin/class-proposal-screen.php:285
 msgid "Ends"
 msgstr ""
 
 #. translators: %d: number of days.
-#: inc/Admin/class-proposal-screen.php:275
+#: inc/Admin/class-proposal-screen.php:287
 #, php-format
 msgid "Runs %d days"
 msgstr ""
 
 #. translators: %s: currency code.
-#: inc/Admin/class-proposal-screen.php:277
+#: inc/Admin/class-proposal-screen.php:289
 #, php-format
 msgid "Price (%s)"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-proposal-screen.php:279
+#: inc/Admin/class-proposal-screen.php:291
 #, php-format
 msgid "List price %s"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:280
+#: inc/Admin/class-proposal-screen.php:292
 #: inc/Admin/class-review-screen.php:337
 #: templates/partials/insertion-order.php:57
 #: templates/portal/screens/proposal.php:98
 msgid "Goal"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:281
+#: inc/Admin/class-proposal-screen.php:293
 msgid "As the package runs"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:282
+#: inc/Admin/class-proposal-screen.php:294
+#: inc/Admin/class-sales-opportunity-data.php:207
 #: inc/Admin/class-shortfall-screen.php:180
 msgid "impressions"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:283
+#: inc/Admin/class-proposal-screen.php:295
+#: inc/Admin/class-sales-opportunity-data.php:207
 #: inc/Admin/class-shortfall-screen.php:181
 msgid "clicks"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:285
+#: inc/Admin/class-proposal-screen.php:297
 msgid "Below list price"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:286
+#: inc/Admin/class-proposal-screen.php:298
 msgid "Choose a package and a start date, and enter a price."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:287
+#: inc/Admin/class-proposal-screen.php:299
 msgid "Remove line"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:288
+#: inc/Admin/class-proposal-screen.php:300
 msgid "Add line"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:289
+#: inc/Admin/class-proposal-screen.php:301
 msgid "Note to the advertiser"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:290
+#: inc/Admin/class-proposal-screen.php:302
 msgid "Shown with the offer. Optional."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:291
+#: inc/Admin/class-proposal-screen.php:303
 #: inc/Admin/class-settings-screen.php:399
 #: templates/portal/partials/campaign-variant-share.php:106
 msgid "Save"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:294
+#: inc/Admin/class-proposal-screen.php:306
 #: templates/partials/insertion-order.php:56
 #: templates/portal/partials/campaign-renewal.php:52
 #: templates/portal/screens/proposal.php:97
 msgid "Runs"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:297
+#: inc/Admin/class-proposal-screen.php:309
+#: inc/Admin/class-sales-opportunity-data.php:370
 #: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:298
+#: inc/Admin/class-proposal-screen.php:310
 msgid "Campaign deleted"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:299
+#: inc/Admin/class-proposal-screen.php:311
 msgid "No campaign yet"
 msgstr ""
 
 #. translators: %s: an error code.
-#: inc/Admin/class-proposal-screen.php:301
+#: inc/Admin/class-proposal-screen.php:313
 #, php-format
 msgid "No campaign yet (%s)"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:302
+#: inc/Admin/class-proposal-screen.php:314
 msgid "Some accepted lines have no campaign yet. The hourly job tries again; you can also try now."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:303
+#: inc/Admin/class-proposal-screen.php:315
 msgid "Retry conversion"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:304
+#: inc/Admin/class-proposal-screen.php:316
 msgid "Tried again. Any line still without a campaign shows why."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:306
+#: inc/Admin/class-proposal-screen.php:318
 msgid "Discount approval"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:307
+#: inc/Admin/class-proposal-screen.php:319
 msgid "A line is priced below its package’s list price. Someone who manages billing has to approve it before it can be sent."
 msgstr ""
 
 #. translators: %s: the reason given.
-#: inc/Admin/class-proposal-screen.php:309
+#: inc/Admin/class-proposal-screen.php:321
 #, php-format
 msgid "Approved: %s"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:310
+#: inc/Admin/class-proposal-screen.php:322
 msgid "Reason for the discount"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:311
+#: inc/Admin/class-proposal-screen.php:323
 msgid "Approve discount"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:312
+#: inc/Admin/class-proposal-screen.php:324
 msgid "Discount approved."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:314
+#: inc/Admin/class-proposal-screen.php:326
 msgid "Send to the advertiser"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:315
+#: inc/Admin/class-proposal-screen.php:327
 msgid "Save your changes before sending."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:316
+#: inc/Admin/class-proposal-screen.php:328
 msgid "The discount needs approval before this can be sent."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:317
+#: inc/Admin/class-proposal-screen.php:329
 msgid "Open for (days)"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:318
+#: inc/Admin/class-proposal-screen.php:330
 msgid "Send offer"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:319
+#: inc/Admin/class-proposal-screen.php:331
 msgid "Sent. The advertiser has been emailed."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:320
+#: inc/Admin/class-proposal-screen.php:332
 msgid "Withdraw"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:321
+#: inc/Admin/class-proposal-screen.php:333
 msgid "Withdraw this proposal? The advertiser can no longer accept it."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:322
+#: inc/Admin/class-proposal-screen.php:334
 msgid "Withdrawn."
 msgstr ""
 
@@ -2293,6 +2306,7 @@ msgstr ""
 #: inc/Workflow/class-proposal-responses.php:77
 #: inc/Workflow/class-proposal-responses.php:207
 #: inc/Workflow/class-proposal-responses.php:287
+#: inc/Workflow/class-sales-opportunities.php:51
 msgid "You do not have permission to do that."
 msgstr ""
 
@@ -3661,6 +3675,221 @@ msgstr ""
 msgid "That change could not be saved."
 msgstr ""
 
+#: inc/Admin/class-sales-opportunity-data.php:139
+msgid "Earlier renewals"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:148
+#: inc/Admin/class-shortfall-data.php:69
+#: inc/Admin/class-shortfall-screen.php:187
+msgid "(deleted campaign)"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:167
+msgid "Finished short of its delivery goal, and nobody has decided what to do about it."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:168
+msgid "Past half its flight and behind the pace its delivery goal needs."
+msgstr ""
+
+#. translators: %d: number of days.
+#: inc/Admin/class-sales-opportunity-data.php:171
+#, php-format
+msgid "Running, ends within %d day, and has no renewal."
+msgid_plural "Running, ends within %d days, and has no renewal."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days.
+#: inc/Admin/class-sales-opportunity-data.php:176
+#, php-format
+msgid "Last campaign ended at least %d day ago, with nothing booked and no open proposal since."
+msgid_plural "Last campaign ended at least %d days ago, with nothing booked and no open proposal since."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/Admin/class-sales-opportunity-data.php:193
+msgctxt "when under-delivery was found"
+msgid "Found"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:196
+#: inc/Admin/class-sales-opportunity-data.php:201
+#: inc/Admin/class-shortfall-screen.php:170
+msgid "Delivered"
+msgstr ""
+
+#. translators: 1: delivered count, 2: goal, 3: metric such as "impressions".
+#: inc/Admin/class-sales-opportunity-data.php:204
+#: inc/Admin/class-shortfall-screen.php:183
+#, php-format
+msgid "%1$s of %2$s %3$s"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:216
+msgid "Resolve under-delivery"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:220
+#: inc/Admin/class-sales-opportunity-data.php:242
+msgctxt "when a campaign ends"
+msgid "Ends"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:247
+#: inc/Admin/class-sales-opportunity-data.php:256
+msgctxt "whether a campaign can be renewed"
+msgid "Renewal"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:258
+msgid "Next flight"
+msgstr ""
+
+#. translators: 1: first day, 2: last day, 3: price with its currency.
+#: inc/Admin/class-sales-opportunity-data.php:261
+#, php-format
+msgid "%1$s to %2$s, %3$s"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:267
+msgid "Same placements then"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:290
+msgid "Last campaign ended"
+msgstr ""
+
+#. translators: 1: date, 2: number of days.
+#: inc/Admin/class-sales-opportunity-data.php:293
+#, php-format
+msgid "%1$s, %2$s day ago"
+msgid_plural "%1$s, %2$s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/Admin/class-sales-opportunity-data.php:311
+msgid "Offered; the advertiser has not answered"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:312
+msgid "Offered; the offer expired unanswered"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:313
+msgid "Accepted, but the new campaign could not be made"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:314
+msgid "Not offered yet"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:315
+msgid "Being made now"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:333
+msgid "Sold out for those dates"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:334
+msgid "Not certain; check the Outlook"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:351
+msgctxt "earlier renewals"
+msgid "None offered before"
+msgstr ""
+
+#. translators: 1, 2, 3: counts of earlier renewal offers.
+#: inc/Admin/class-sales-opportunity-data.php:356
+#, php-format
+msgid "%1$s accepted, %2$s declined, %3$s unanswered"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:380
+msgid "Write a proposal"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:422
+msgid "Could not be checked"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-data.php:427
+#: inc/Admin/class-sales-opportunity-screen.php:165
+#: inc/Admin/class-shortfall-screen.php:209
+msgid "The list could not be loaded."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:108
+msgid "The opportunities screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:117
+msgid "Campaigns and advertisers worth following up, with the facts behind each. Nothing here is sent, renewed or charged for you."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:121
+msgid "The opportunities screen needs JavaScript enabled."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:128
+msgctxt "sales follow-ups admin screen"
+msgid "Opportunities"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:152
+msgctxt "opportunities column: what kind of follow-up this is"
+msgid "Follow up"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:153
+msgctxt "opportunities column: the facts behind a suggestion"
+msgid "Why"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:154
+#: inc/Admin/class-shortfall-screen.php:175
+msgid "Under-delivered"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:155
+#: inc/Admin/class-shortfall-screen.php:174
+msgid "Behind pace"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:156
+msgctxt "a campaign worth renewing"
+msgid "Ending soon"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:157
+msgctxt "an advertiser with nothing booked since their last campaign"
+msgid "Not rebooked"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:158
+msgctxt "set a suggestion aside"
+msgid "Dismiss"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:159
+msgid "Hides this suggestion for all staff until the facts behind it change. It decides nothing about the campaign, and the advertiser is not told."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:160
+msgid "Dismiss suggestion"
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:161
+msgid "Suggestion dismissed."
+msgstr ""
+
+#: inc/Admin/class-sales-opportunity-screen.php:167
+msgid "Nothing to follow up. Campaigns ending soon, under-delivery and advertisers who have not rebooked appear here."
+msgstr ""
+
 #: inc/Admin/class-screen-shell.php:108
 msgctxt "admin screen group"
 msgid "Campaigns"
@@ -4153,11 +4382,6 @@ msgstr ""
 msgid "Advertising settings need JavaScript enabled."
 msgstr ""
 
-#: inc/Admin/class-shortfall-data.php:69
-#: inc/Admin/class-shortfall-screen.php:187
-msgid "(deleted campaign)"
-msgstr ""
-
 #: inc/Admin/class-shortfall-screen.php:69
 #: inc/Admin/class-shortfall-screen.php:70
 #: inc/Admin/class-shortfall-screen.php:119
@@ -4177,10 +4401,6 @@ msgstr ""
 msgid "The under-delivery screen needs JavaScript enabled."
 msgstr ""
 
-#: inc/Admin/class-shortfall-screen.php:170
-msgid "Delivered"
-msgstr ""
-
 #: inc/Admin/class-shortfall-screen.php:171
 msgid "Found"
 msgstr ""
@@ -4188,14 +4408,6 @@ msgstr ""
 #: inc/Admin/class-shortfall-screen.php:173
 msgctxt "under-delivery status column heading"
 msgid "State"
-msgstr ""
-
-#: inc/Admin/class-shortfall-screen.php:174
-msgid "Behind pace"
-msgstr ""
-
-#: inc/Admin/class-shortfall-screen.php:175
-msgid "Under-delivered"
 msgstr ""
 
 #: inc/Admin/class-shortfall-screen.php:176
@@ -4213,12 +4425,6 @@ msgstr ""
 
 #: inc/Admin/class-shortfall-screen.php:179
 msgid "Waived"
-msgstr ""
-
-#. translators: 1: delivered count, 2: goal, 3: metric such as "impressions".
-#: inc/Admin/class-shortfall-screen.php:183
-#, php-format
-msgid "%1$s of %2$s %3$s"
 msgstr ""
 
 #. translators: 1: count still owed, 2: metric such as "impressions".
@@ -4288,10 +4494,6 @@ msgstr ""
 
 #: inc/Admin/class-shortfall-screen.php:206
 msgid "Kept in the audit log. The advertiser does not see it. Optional."
-msgstr ""
-
-#: inc/Admin/class-shortfall-screen.php:209
-msgid "The list could not be loaded."
 msgstr ""
 
 #: inc/Admin/class-shortfall-screen.php:211
@@ -6022,22 +6224,22 @@ msgstr ""
 #: inc/Portal/class-campaign-actions.php:852
 #: inc/Workflow/class-campaign-renewals.php:220
 #: inc/Workflow/class-campaign-renewals.php:229
-#: inc/Workflow/class-campaign-renewals.php:366
+#: inc/Workflow/class-campaign-renewals.php:368
 msgid "This campaign has already been renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:853
-#: inc/Workflow/class-campaign-renewals.php:350
+#: inc/Workflow/class-campaign-renewals.php:352
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:854
-#: inc/Workflow/class-campaign-renewals.php:356
+#: inc/Workflow/class-campaign-renewals.php:358
 msgid "This campaign’s package is no longer offered, so it cannot be renewed as it is. Create a new campaign instead."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:855
-#: inc/Workflow/class-campaign-renewals.php:360
+#: inc/Workflow/class-campaign-renewals.php:362
 msgid "This organization is not active."
 msgstr ""
 
@@ -6048,7 +6250,7 @@ msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:857
 #: inc/Workflow/class-campaign-renewals.php:175
-#: inc/Workflow/class-campaign-renewals.php:386
+#: inc/Workflow/class-campaign-renewals.php:388
 msgid "The renewal could not be made. Please try again."
 msgstr ""
 
@@ -7780,7 +7982,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-owners.php:57
 #: inc/Workflow/class-campaign-renewals.php:120
 #: inc/Workflow/class-campaign-renewals.php:321
-#: inc/Workflow/class-campaign-renewals.php:339
+#: inc/Workflow/class-campaign-renewals.php:341
 #: inc/Workflow/class-campaign-state-machine.php:265
 #: inc/Workflow/class-campaign-state-machine.php:304
 #: inc/Workflow/class-commercial-overrides.php:77
@@ -8015,7 +8217,7 @@ msgstr ""
 msgid "Choose someone who reviews campaigns."
 msgstr ""
 
-#: inc/Workflow/class-campaign-renewals.php:346
+#: inc/Workflow/class-campaign-renewals.php:348
 msgid "A make-good campaign cannot be renewed."
 msgstr ""
 
@@ -8966,6 +9168,18 @@ msgstr ""
 
 #: inc/Workflow/class-reviewer-access.php:213
 msgid "You do not have permission to change advertising access."
+msgstr ""
+
+#: inc/Workflow/class-sales-opportunities.php:57
+msgid "Give a reason of up to 500 characters."
+msgstr ""
+
+#: inc/Workflow/class-sales-opportunities.php:64
+msgid "This suggestion has changed or is already closed. Reload the list."
+msgstr ""
+
+#: inc/Workflow/class-sales-opportunities.php:70
+msgid "The suggestion could not be dismissed. Please try again."
 msgstr ""
 
 #: inc/Workflow/class-scheduled-reports.php:68

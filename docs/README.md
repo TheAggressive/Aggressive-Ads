@@ -66,6 +66,7 @@ Then, as needed:
 | [platform-p19-billing-domain.md](platform-p19-billing-domain.md) | Billing terms, orders, the append-only ledger, Stripe invoices, payments, credits and refunds |
 | [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md) | Campaign messages, account owners, bulk actions, renewals, under-delivery and make-goods |
 | [platform-proposals.md](platform-proposals.md) | Proposals, quotes and insertion orders (#282): versions, discount approval, locked conversion |
+| [platform-opportunities.md](platform-opportunities.md) | Renewal and sales suggestions for staff (#284): the rules, their facts and dismissal |
 | [advertiser-inventory-storefront.md](advertiser-inventory-storefront.md) | The portal's Inventory screen: availability, campaign requests and *Ask for a quote* |
 | [scheduled-advertiser-reports.md](scheduled-advertiser-reports.md) | Weekly and monthly report emails members opt into |
 | [campaign-report-summaries.md](campaign-report-summaries.md) | Campaign goals in the dashboard and report emails |

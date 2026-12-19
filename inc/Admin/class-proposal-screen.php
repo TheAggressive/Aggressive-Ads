@@ -153,6 +153,15 @@ final class Proposal_Screen implements Service {
 	}
 
 	/**
+	 * The screen with its new-proposal form set to one organization.
+	 *
+	 * @param int $org_id Organization.
+	 */
+	public static function new_url( int $org_id ): string {
+		return add_query_arg( 'organization', $org_id, self::url() );
+	}
+
+	/**
 	 * The printable insertion order, the same document the advertiser sees.
 	 *
 	 * Not found for anything that is not an accepted proposal, so the address
@@ -197,7 +206,9 @@ final class Proposal_Screen implements Service {
 	private function payload(): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which proposal to open; the REST read checks access.
 		$initial = isset( $_GET['proposal'] ) ? absint( wp_unslash( $_GET['proposal'] ) ) : 0;
-		$view    = $this->data->view( '', 1 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which organization the new-proposal form starts on; nothing is written, and creating one checks it again.
+		$org  = isset( $_GET['organization'] ) ? absint( wp_unslash( $_GET['organization'] ) ) : 0;
+		$view = $this->data->view( '', 1 );
 
 		return array(
 			'view'               => is_wp_error( $view ) ? array(
@@ -219,6 +230,7 @@ final class Proposal_Screen implements Service {
 			'defaultExpiry'      => self::DEFAULT_EXPIRY_DAYS,
 			'currencyExponents'  => Currency::exponents( array_keys( Currency_Options::names() ) ),
 			'initialId'          => $initial,
+			'initialOrg'         => $org,
 			'i18n'               => $this->strings(),
 		);
 	}

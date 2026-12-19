@@ -110,7 +110,7 @@ final class Publisher_Schema {
 	 * @return list<string>
 	 */
 	public static function renewals_index_names(): array {
-		return array( 'PRIMARY', 'source', 'renewal', 'state_expires' );
+		return array( 'PRIMARY', 'source', 'renewal', 'state_expires', 'org_state' );
 	}
 
 	/**
@@ -141,7 +141,8 @@ final class Publisher_Schema {
 	PRIMARY KEY  (id),
 	UNIQUE KEY source (source_campaign_id),
 	UNIQUE KEY renewal (renewal_campaign_id),
-	KEY state_expires (state,expires_at)
+	KEY state_expires (state,expires_at),
+	KEY org_state (org_id,state)
 ) {$charset_collate};";
 	}
 
@@ -211,6 +212,50 @@ final class Publisher_Schema {
 	UNIQUE KEY line_item (line_item_id),
 	KEY state_detected (state,detected_at,id),
 	KEY campaign (campaign_id)
+) {$charset_collate};";
+	}
+
+	/**
+	 * The dismissed-suggestions table's columns, for the shape test.
+	 *
+	 * @return list<string>
+	 */
+	public static function sales_dismissals_columns(): array {
+		return array( 'id', 'kind', 'subject_id', 'fact', 'org_id', 'reason', 'dismissed_by', 'dismissed_at' );
+	}
+
+	/**
+	 * The dismissed-suggestions table's index names.
+	 *
+	 * @return list<string>
+	 */
+	public static function sales_dismissals_index_names(): array {
+		return array( 'PRIMARY', 'subject' );
+	}
+
+	/**
+	 * Sales suggestions staff have set aside (#284).
+	 *
+	 * One row per subject, holding the fact it was dismissed on. A suggestion
+	 * whose fact has changed since no longer matches its row, which is how it
+	 * comes back.
+	 *
+	 * @param string $table_name      Prefixed table name.
+	 * @param string $charset_collate Charset clause.
+	 * @return string
+	 */
+	public static function sales_dismissals_table_ddl( string $table_name, string $charset_collate ): string {
+		return "CREATE TABLE {$table_name} (
+	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	kind varchar(32) NOT NULL,
+	subject_id bigint(20) unsigned NOT NULL,
+	fact bigint(20) unsigned NOT NULL,
+	org_id bigint(20) unsigned NOT NULL DEFAULT 0,
+	reason varchar(500) NOT NULL DEFAULT '',
+	dismissed_by bigint(20) unsigned NOT NULL DEFAULT 0,
+	dismissed_at bigint(20) unsigned NOT NULL,
+	PRIMARY KEY  (id),
+	UNIQUE KEY subject (kind,subject_id)
 ) {$charset_collate};";
 	}
 }

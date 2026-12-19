@@ -79,7 +79,7 @@ Out of scope:
 - renewal at a negotiated price (a changed price is a new campaign through
   review, or a staff-issued credit afterwards);
 - recurring subscriptions or automatic renewal without the advertiser's click;
-- sales intelligence and renewal forecasting (#284);
+- sales intelligence and renewal forecasting ([#284](platform-opportunities.md));
 - bulk approve or reject: each needs its own review and advertiser feedback;
 - changing P19's ledger rules, invoice lifecycle or eligibility guard.
 

@@ -231,6 +231,48 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Sales_Opportunity_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Sales_Opportunity_Repository => new \Aggressive\Ads\Repository\Sales_Opportunity_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Sales_Opportunities::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Sales_Opportunities => new \Aggressive\Ads\Workflow\Sales_Opportunities(
+				$c->get( \Aggressive\Ads\Repository\Sales_Opportunity_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Sales_Opportunity_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Sales_Opportunity_Data => new \Aggressive\Ads\Admin\Sales_Opportunity_Data(
+				$c->get( \Aggressive\Ads\Repository\Sales_Opportunity_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
+				$c->get( Renewal_Repository::class ),
+				$c->get( Campaign_Renewals::class ),
+				$c->get( \Aggressive\Ads\Repository\Inventory_Availability_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Org_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Sales_Opportunity_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Sales_Opportunity_Screen => new \Aggressive\Ads\Admin\Sales_Opportunity_Screen(
+				$c->get( \Aggressive\Ads\Admin\Sales_Opportunity_Data::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Sales_Opportunities_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Sales_Opportunities_Controller => new \Aggressive\Ads\REST\Sales_Opportunities_Controller(
+				$c->get( \Aggressive\Ads\Admin\Sales_Opportunity_Data::class ),
+				$c->get( \Aggressive\Ads\Workflow\Sales_Opportunities::class )
+			)
+		);
+
+		$container->register(
 			Campaign_Bulk_Actions::class,
 			static fn ( Service_Container $c ): Campaign_Bulk_Actions => new Campaign_Bulk_Actions(
 				$c->get( Campaign_State_Machine::class ),

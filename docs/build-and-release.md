@@ -1,7 +1,7 @@
 # Build and release
 
 Forward schema migrations from the accepted baseline verify the required
-invoice, message, renewal, shortfall and proposal table columns and indexes
+invoice, message, renewal, shortfall, proposal and dismissal table columns and indexes
 after `dbDelta()`. The upgrader stamps a version only after the step and
 version read-back succeed. An unavailable schema check leaves the prior
 version retryable and audits a safe upgrade failure code.

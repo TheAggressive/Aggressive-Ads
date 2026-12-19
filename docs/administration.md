@@ -31,6 +31,7 @@ in [admin-ui.md](admin-ui.md).
 |---|---|---|
 | Review | `aggr_review_campaigns` | The queue. Approve, reject, pause, resume, cancel; the advertiser's submission notes; the campaign's messages (staff-only notes and messages to the advertiser); its account owner; bulk start or release review, pause, resume and assign owner from the queue; audit history |
 | Under-delivery | `aggr_review_campaigns` | Campaigns behind on, or short of, their delivery goal; make good, credit or waive each (P20) |
+| Opportunities | `aggr_review_campaigns` | Campaigns ending soon, delivery that needs a decision and advertisers who have not rebooked, each with the facts behind it; dismiss one with a reason (#284) |
 | Proposals | `aggr_review_campaigns` | Offers to advertisers: draft, price, send, withdraw; an accepted one's campaigns, *Retry conversion* and its insertion order. A price below list needs `aggr_manage_billing` to approve (#282) |
 | Placements | `aggr_manage_placements` | The catalogue of slots a campaign can be bought into |
 | Outlook | `aggr_manage_placements` | Forecast, booked and remaining impressions per placement, and which are oversold |

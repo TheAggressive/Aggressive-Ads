@@ -47,17 +47,18 @@ final class Menu implements Service {
 	 * @var array<string, string>
 	 */
 	public const SCREENS = array(
-		Review_Screen::MENU_SLUG       => Capabilities::REVIEW_CAMPAIGNS,
-		Shortfall_Screen::MENU_SLUG    => Capabilities::REVIEW_CAMPAIGNS,
-		Proposal_Screen::MENU_SLUG     => Capabilities::REVIEW_CAMPAIGNS,
-		Placement_Screen::MENU_SLUG    => Capabilities::MANAGE_PLACEMENTS,
-		Forecast_Screen::MENU_SLUG     => Capabilities::MANAGE_PLACEMENTS,
-		Package_Screen::MENU_SLUG      => Capabilities::MANAGE_PACKAGES,
-		Organization_Screen::MENU_SLUG => Capabilities::MANAGE_ORGS,
-		Billing_Screen::MENU_SLUG      => Capabilities::MANAGE_BILLING,
-		Reports_Screen::MENU_SLUG      => Capabilities::VIEW_REPORTS,
-		Conversions_Screen::MENU_SLUG  => Capabilities::MANAGE_SETTINGS,
-		Settings_Screen::MENU_SLUG     => Capabilities::MANAGE_SETTINGS,
+		Review_Screen::MENU_SLUG            => Capabilities::REVIEW_CAMPAIGNS,
+		Shortfall_Screen::MENU_SLUG         => Capabilities::REVIEW_CAMPAIGNS,
+		Sales_Opportunity_Screen::MENU_SLUG => Capabilities::REVIEW_CAMPAIGNS,
+		Proposal_Screen::MENU_SLUG          => Capabilities::REVIEW_CAMPAIGNS,
+		Placement_Screen::MENU_SLUG         => Capabilities::MANAGE_PLACEMENTS,
+		Forecast_Screen::MENU_SLUG          => Capabilities::MANAGE_PLACEMENTS,
+		Package_Screen::MENU_SLUG           => Capabilities::MANAGE_PACKAGES,
+		Organization_Screen::MENU_SLUG      => Capabilities::MANAGE_ORGS,
+		Billing_Screen::MENU_SLUG           => Capabilities::MANAGE_BILLING,
+		Reports_Screen::MENU_SLUG           => Capabilities::VIEW_REPORTS,
+		Conversions_Screen::MENU_SLUG       => Capabilities::MANAGE_SETTINGS,
+		Settings_Screen::MENU_SLUG          => Capabilities::MANAGE_SETTINGS,
 	);
 
 	/**
