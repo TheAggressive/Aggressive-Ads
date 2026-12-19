@@ -30,9 +30,10 @@ final class CreativeCardFoldsTest extends WP_UnitTestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $creatives Creatives on the placement.
 	 * @param string                           $error_for Which field owns the current error.
+	 * @param array<int, array<string, mixed>> $slots     Placements to draw instead of the one.
 	 * @return string
 	 */
-	private function render( array $creatives, string $error_for = '' ): string {
+	private function render( array $creatives, string $error_for = '', array $slots = array() ): string {
 		$aggr_campaign = array(
 			'id'           => 7,
 			'start_date'   => '2026-06-01',
@@ -45,7 +46,7 @@ final class CreativeCardFoldsTest extends WP_UnitTestCase {
 		$aggr_wizard_id        = 'campaign-7';
 		$aggr_autosave_context = '';
 
-		$aggr_slots = array(
+		$aggr_slots = array() !== $slots ? $slots : array(
 			array(
 				'id'        => 5,
 				'name'      => '728x90 Header',
@@ -135,6 +136,57 @@ final class CreativeCardFoldsTest extends WP_UnitTestCase {
 		// Not behind a dialog: uploading is the whole point of an empty card.
 		$this->assertStringNotContainsString( 'Add a rotating creative', $html );
 		$this->assertStringContainsString( 'class="aggr-upload-form"', $html );
+	}
+
+	/**
+	 * Sizes still waiting are a checklist above the finished ones, whichever
+	 * order the package lists them in, and an empty one draws no blank stage.
+	 *
+	 * @return void
+	 */
+	public function test_waiting_sizes_are_listed_before_finished_ones(): void {
+		$slot = static fn ( int $id, string $name, array $creatives ): array => array(
+			'id'        => $id,
+			'name'      => $name,
+			'size'      => '728x90',
+			'max_bytes' => 153600,
+			'max_size'  => '150 KB',
+			'active'    => true,
+			'creatives' => $creatives,
+		);
+
+		$html = $this->render(
+			array(),
+			'',
+			array(
+				$slot( 5, 'Finished header', $this->one_creative() ),
+				$slot( 6, 'Waiting sidebar', array() ),
+				$slot( 7, 'Waiting footer', array() ),
+			)
+		);
+
+		$document = new \DOMDocument();
+		$previous = libxml_use_internal_errors( true );
+		$document->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous );
+
+		$xpath = new \DOMXPath( $document );
+		$order = array();
+
+		foreach ( $xpath->query( '//*[@id="aggr-uploads"]/section' ) as $card ) {
+			$order[ trim( $xpath->evaluate( 'string(.//h3)', $card ) ) ] = str_contains( $card->getAttribute( 'class' ), 'aggr-upload-card--waiting' );
+		}
+
+		$this->assertSame(
+			array(
+				'Waiting sidebar' => true,
+				'Waiting footer'  => true,
+				'Finished header' => false,
+			),
+			$order
+		);
+		$this->assertStringNotContainsString( 'aggr-upload-card__stage', $html );
 	}
 
 	/**

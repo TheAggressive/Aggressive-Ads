@@ -54,7 +54,7 @@ test( 'a click tracker saves beside an autosaved destination and a refusal says 
 	const fold = page.locator( 'details.aggr-tracker' );
 
 	await expect( fold ).not.toHaveAttribute( 'open', '' );
-	await fold.getByText( 'Use an ad-server click tracker (optional)' ).click();
+	await fold.getByText( 'Tracking (optional)' ).click();
 
 	const tracker = page.getByLabel( 'Tracking link' );
 

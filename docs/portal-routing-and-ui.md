@@ -193,7 +193,17 @@ route takes no URL — and the chip beside the field becomes "Link works",
 answer"; the chip says "Valid link" until something has answered, and the
 result goes stale the moment the link changes. The check also runs on its own a
 moment after a link is saved, so a broken destination is noticed without
-anyone pressing anything. **Add tracking tags** opens a fold that is already
+anyone pressing anything. While the field is empty and the organization has used
+a link before, **Use your last link** offers it (`View_Data`'s `last_link`, read
+from the campaign's own organization). The old campaign's `utm_` tags are left
+off (`Domain\Reusable_Link`), because `utm_campaign` would file the new
+campaign's visits under the old one's name. It is a plain button, never a
+submit: Enter in the field presses a form's first submit button, which would
+replace the link just typed.
+
+**Tracking (optional)** is one fold in the same card, holding the tags and the
+click tracker. The tag builder (`partials/destination-tags.php`, also in an ad's
+own destination dialog) is already
 filled in from the campaign — the site's name, `display`, and the campaign's
 own name as tags — with the three that matter on show and `utm_content` and
 `utm_term` behind "More options". Values are tidied to what analytics tools
@@ -219,7 +229,7 @@ upload to it; the button is restored if an attempt is refused. Uploading is a
 change of context, so a sentence describing it precedes both controls and is in
 `aria-describedby` on each (WCAG 3.2.2).
 
-Folded under the Destination card is an optional **click tracker**
+In the same Tracking fold is an optional **click tracker**
 (`campaign-tracker-card.php`): an agency's tracking link the visitor goes
 through before the landing page, with `{lpurl}` once where the tracker expects
 it (`Click_Tracker_Rules`; `docs/threat-model.md`). It is **its own form and its
@@ -240,7 +250,10 @@ card and the staff review screen, where staff are the control for it. The link
 checker still checks the landing page only; a tracker is not fetched
 (`threat-model.md`).
 
-Above the cards, while any size still needs a file, a script-only drop zone
+Sizes with no file yet come first, one line each, as a checklist; a size becomes
+a card when its file arrives. Each line still opens that size's own upload form.
+
+Above them, while any size still needs a file, a script-only drop zone
 takes every file at once (`shared/bulk-upload.ts`, bundled into
 `@aggr/upload`; `<noscript>` hides it, and the cards' own forms are the
 no-script path). Each file's dimensions are read in the browser and matched by

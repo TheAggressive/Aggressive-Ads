@@ -4,6 +4,7 @@
 
 import {
 	existingTags,
+	initLastLink,
 	initLinkCheck,
 	initTrackingTags,
 	tidyTag,
@@ -103,6 +104,55 @@ describe( 'tracking tags', () => {
 		expect( withTrackingTags( 'https://example.com/a?b=c', none ) ).toBe(
 			'https://example.com/a?b=c'
 		);
+	} );
+} );
+
+describe( 'the link used last time', () => {
+	function mount( value = '' ): HTMLInputElement {
+		document.body.innerHTML = `
+			<form>
+				<input type="url" id="link" value="${ value }">
+				<p data-aggr-last-link="link">
+					<button type="button" value="https://example.com/spring">Use your last link</button>
+				</p>
+			</form>`;
+		initLastLink(
+			document.querySelector( '[data-aggr-last-link]' ) as HTMLElement
+		);
+
+		return document.getElementById( 'link' ) as HTMLInputElement;
+	}
+
+	const offer = () =>
+		document.querySelector( '[data-aggr-last-link]' ) as HTMLElement;
+
+	it( 'fills the field the way typing would, then goes', () => {
+		const link = mount();
+		const heard: string[] = [];
+
+		[ 'input', 'change' ].forEach( ( type ) =>
+			document.body.addEventListener( type, () => heard.push( type ) )
+		);
+		offer().querySelector( 'button' )?.click();
+
+		expect( link.value ).toBe( 'https://example.com/spring' );
+		expect( heard ).toEqual( [ 'input', 'change' ] );
+		expect( offer().hidden ).toBe( true );
+		expect( document.activeElement ).toBe( link );
+	} );
+
+	it( 'is never offered over a typed link, and returns when it is cleared', () => {
+		const link = mount( 'https://example.com/typed' );
+
+		expect( offer().hidden ).toBe( true );
+
+		link.value = '';
+		link.dispatchEvent( new Event( 'input' ) );
+		expect( offer().hidden ).toBe( false );
+
+		link.value = 'h';
+		link.dispatchEvent( new Event( 'input' ) );
+		expect( offer().hidden ).toBe( true );
 	} );
 } );
 

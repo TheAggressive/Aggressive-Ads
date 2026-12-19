@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectNoHorizontalOverflow, expectPortalA11y } from './accessibility';
 import { signIn } from './sign-in-helper';
 import { wpPluginFile } from './wp-cli';
@@ -92,5 +92,90 @@ test( 'a past campaign runs again from the dashboard, asking only for dates', as
 		page.getByRole( 'group', { name: 'Your package' } ).locator( 'summary' )
 	).toContainText( 'E2E Renewal' );
 	await expect( page.getByLabel( 'Start date' ) ).toHaveValue( '' );
+	await expectNoHorizontalOverflow( page );
+} );
+
+/**
+ * A new draft on its Ads step, with the script that saves it ready.
+ *
+ * @param page The signed-in page.
+ */
+async function openAdsStep( page: Page ): Promise< void > {
+	const ready = page.locator(
+		'form[data-aggr-autosave][data-aggr-autosave-ready]'
+	);
+
+	await page.goto( '/advertiser/' );
+	await page
+		.getByRole( 'region', { name: 'Start a campaign' } )
+		.getByRole( 'button', { name: /Launch bundle/ } )
+		.click();
+	await expect( ready ).toBeAttached();
+	await page
+		.getByLabel( 'Start date' )
+		.fill(
+			new Date( Date.now() + 12 * 24 * 60 * 60 * 1000 )
+				.toISOString()
+				.slice( 0, 10 )
+		);
+	await page
+		.getByRole( 'button', { name: 'Continue to ads', exact: true } )
+		.click();
+	await expect( page ).toHaveURL( /step=creative/ );
+	await expect( ready ).toBeAttached();
+}
+
+test( 'the last link is offered again, and tags go on it from one fold', async ( {
+	page,
+} ) => {
+	const link = page.locator( '#aggr-campaign-link' );
+	const offer = page.getByRole( 'button', { name: /^Use your last link/ } );
+	const saved = () =>
+		page.waitForResponse(
+			( response ) =>
+				'PATCH' === response.request().method() && response.ok()
+		);
+
+	await openAdsStep( page );
+
+	let save = saved();
+
+	await link.fill( 'https://www.example.com/season?utm_campaign=old&show=7' );
+	await link.blur();
+	await save;
+
+	await openAdsStep( page );
+	await expect( link ).toHaveValue( '' );
+	await expect( offer ).toContainText(
+		'https://www.example.com/season?show=7'
+	);
+	await expect( offer ).not.toContainText( 'utm_campaign' );
+	await expectPortalA11y( page );
+
+	save = saved();
+	await offer.click();
+	await expect( link ).toBeFocused();
+	await expect( offer ).toBeHidden();
+	await save;
+
+	const tracking = page.locator( 'details.aggr-tracker' );
+
+	await tracking.locator( '> summary' ).click();
+	await expect( page.getByLabel( 'Tracking link' ) ).toBeVisible();
+	await expectPortalA11y( page );
+
+	save = saved();
+	await page.getByRole( 'button', { name: 'Add tags to link' } ).click();
+	await expect( tracking ).not.toHaveAttribute( 'open' );
+	await expect( link ).toHaveValue(
+		/^https:\/\/www\.example\.com\/season\?show=7&utm_source=/
+	);
+	await save;
+
+	const tagged = await link.inputValue();
+
+	await page.reload();
+	await expect( link ).toHaveValue( tagged );
+	await page.setViewportSize( { width: 320, height: 800 } );
 	await expectNoHorizontalOverflow( page );
 } );

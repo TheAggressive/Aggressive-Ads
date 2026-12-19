@@ -47,6 +47,15 @@ $aggr_link_used = 0;
 $aggr_max_bytes = 0;
 $aggr_missing   = 0;
 
+/*
+ * **Sizes still waiting come first, as a checklist.** An empty size has
+ * nothing to show, and drawing it as a card with a blank stage made the step
+ * longest exactly when there was least on it. One line each until a file
+ * arrives; a finished size is the card it always was.
+ */
+$aggr_waiting_slots = array_filter( $aggr_slots, static fn ( array $aggr_slot ): bool => array() === $aggr_slot['creatives'] );
+$aggr_slots         = array_values( $aggr_waiting_slots + $aggr_slots );
+
 foreach ( $aggr_slots as $aggr_counted_slot ) {
 	if ( $aggr_counted_slot['active'] && array() !== $aggr_counted_slot['creatives'] ) {
 		++$aggr_sizes_ready;
@@ -73,8 +82,6 @@ foreach ( $aggr_slots as $aggr_counted_slot ) {
 				$aggr_dest_check = is_array( $aggr_campaign['link_check'] ?? null ) ? $aggr_campaign['link_check'] : null;
 
 				require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-destination-card.php';
-
-				require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-tracker-card.php';
 				?>
 
 				<?php // Not a named region: the step around it already carries this name, and two landmarks called "Add your ads" is one too many. ?>
@@ -188,7 +195,7 @@ foreach ( $aggr_slots as $aggr_counted_slot ) {
 							// Wide enough that half a row would squash its shape into a line.
 							$aggr_slot_wide = $aggr_slot_h >= 200 && $aggr_slot_w >= 2 * $aggr_slot_h;
 							?>
-							<section class="aggr-upload-card<?php echo $aggr_slot_wide ? ' aggr-upload-card--wide' : ''; ?>" aria-labelledby="aggr-slot-<?php echo esc_attr( (string) $aggr_slot['id'] ); ?>">
+							<section class="aggr-upload-card<?php echo $aggr_slot_empty ? ' aggr-upload-card--waiting' : ''; ?><?php echo $aggr_slot_wide ? ' aggr-upload-card--wide' : ''; ?>" aria-labelledby="aggr-slot-<?php echo esc_attr( (string) $aggr_slot['id'] ); ?>">
 								<div class="aggr-upload-card__head">
 									<div>
 										<h3 id="aggr-slot-<?php echo esc_attr( (string) $aggr_slot['id'] ); ?>"><?php echo esc_html( (string) $aggr_slot['name'] ); ?></h3>
@@ -306,11 +313,6 @@ foreach ( $aggr_slots as $aggr_counted_slot ) {
 										 * dialog would be a click in front of the task.
 										 */
 										?>
-										<?php if ( $aggr_slot_w > 0 ) : ?>
-											<div class="aggr-upload-card__stage" aria-hidden="true">
-												<span class="aggr-upload-card__frame" style="aspect-ratio: <?php echo esc_attr( $aggr_slot_w . ' / ' . $aggr_slot_h ); ?>; --aggr-frame-width: <?php echo esc_attr( (string) min( 20, max( 3, round( $aggr_slot_w / 36, 1 ) ) ) ); ?>rem"><?php echo esc_html( $aggr_slot_w . ' × ' . $aggr_slot_h ); ?></span>
-											</div>
-										<?php endif; ?>
 										<?php
 										$aggr_reuse_slots = $aggr_slots;
 										$aggr_own_keep    = in_array( $aggr_creative_error_for, array( 'aggr-file-' . $aggr_slot['id'], 'aggr-click-' . $aggr_slot['id'] ), true );

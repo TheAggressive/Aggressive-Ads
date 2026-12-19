@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-19T23:28:46+00:00\n"
+"POT-Creation-Date: 2026-12-19T23:42:38+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1745,7 +1745,7 @@ msgstr "Eigentum übertragen."
 #: inc/Admin/class-review-screen.php:554
 #: inc/Admin/class-settings-screen.php:325
 #: inc/Admin/class-settings-screen.php:414
-#: templates/portal/partials/campaign-creative-step.php:273
+#: templates/portal/partials/campaign-creative-step.php:280
 #: templates/portal/screens/organization.php:153
 msgid "Remove"
 msgstr "Entfernen"
@@ -3254,8 +3254,8 @@ msgstr ""
 "einen Grund haben."
 
 #: inc/Admin/class-review-data.php:365
-#: inc/Portal/class-campaign-list-view-data.php:320
-#: inc/Portal/class-campaign-list-view-data.php:352
+#: inc/Portal/class-campaign-list-view-data.php:347
+#: inc/Portal/class-campaign-list-view-data.php:379
 msgid "Not scheduled"
 msgstr "Nicht geplant"
 
@@ -3263,7 +3263,7 @@ msgstr "Nicht geplant"
 #. translators: 1: first day, 2: last day, in the site's date format.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
 #: inc/Admin/class-review-data.php:376
-#: inc/Portal/class-campaign-list-view-data.php:368
+#: inc/Portal/class-campaign-list-view-data.php:395
 #: inc/Portal/class-inventory-view-data.php:129
 #: inc/Workflow/class-campaign-editor.php:807
 #, php-format
@@ -3373,7 +3373,7 @@ msgid "Rejected"
 msgstr "Abgelehnt"
 
 #: inc/Admin/class-review-data.php:900
-#: inc/Portal/class-campaign-list-view-data.php:264
+#: inc/Portal/class-campaign-list-view-data.php:291
 #: inc/Portal/class-creative-view-data.php:355
 msgid "Running"
 msgstr "Läuft"
@@ -3415,7 +3415,7 @@ msgstr "Kampagne pausieren"
 msgid "Resume campaign"
 msgstr "Kampagne fortsetzen"
 
-#: inc/Admin/class-review-data.php:925 inc/Portal/class-view-data.php:409
+#: inc/Admin/class-review-data.php:925 inc/Portal/class-view-data.php:415
 msgid "Cancel campaign"
 msgstr "Kampagne stornieren"
 
@@ -5364,7 +5364,7 @@ msgid "Add"
 msgstr "Hinzufügen"
 
 #: inc/Admin/class-settings-screen.php:413
-#: templates/portal/partials/campaign-creative-step.php:272
+#: templates/portal/partials/campaign-creative-step.php:279
 msgid "Replace"
 msgstr "Ersetzen"
 
@@ -8035,52 +8035,52 @@ msgid "The review team"
 msgstr "Das Prüfteam"
 
 #: inc/Portal/class-campaign-history-view-data.php:222
-#: inc/Portal/class-view-data.php:750
+#: inc/Portal/class-view-data.php:756
 msgid "Your team"
 msgstr "Ihr Team"
 
-#: inc/Portal/class-campaign-list-view-data.php:190
+#: inc/Portal/class-campaign-list-view-data.php:196
 msgid "The review team asked for changes."
 msgstr "Das Prüfungsteam hat Änderungen angefordert."
 
-#: inc/Portal/class-campaign-list-view-data.php:191
+#: inc/Portal/class-campaign-list-view-data.php:197
 msgid "Not submitted yet."
 msgstr "Noch nicht eingereicht."
 
-#: inc/Portal/class-campaign-list-view-data.php:192
+#: inc/Portal/class-campaign-list-view-data.php:198
 #: templates/portal/partials/campaign-table.php:140
 msgid "Make changes"
 msgstr "Änderungen vornehmen"
 
-#: inc/Portal/class-campaign-list-view-data.php:192
+#: inc/Portal/class-campaign-list-view-data.php:198
 #: templates/portal/partials/campaign-table.php:138
 msgid "Continue setup"
 msgstr "Einrichtung fortsetzen"
 
-#: inc/Portal/class-campaign-list-view-data.php:265
+#: inc/Portal/class-campaign-list-view-data.php:292
 #: templates/portal/partials/campaign-status.php:88
 msgid "In review"
 msgstr "In Prüfung"
 
-#: inc/Portal/class-campaign-list-view-data.php:266
+#: inc/Portal/class-campaign-list-view-data.php:293
 #: templates/portal/partials/dashboard-next.php:35
 msgid "Needs your attention"
 msgstr "Benötigt Ihre Aufmerksamkeit"
 
-#: inc/Portal/class-campaign-list-view-data.php:267
+#: inc/Portal/class-campaign-list-view-data.php:294
 #: templates/portal/screens/dashboard.php:136
 msgid "All campaigns"
 msgstr "Alle Kampagnen"
 
 #. translators: %s: campaign start date.
-#: inc/Portal/class-campaign-list-view-data.php:328
-#: inc/Portal/class-campaign-list-view-data.php:361
+#: inc/Portal/class-campaign-list-view-data.php:355
+#: inc/Portal/class-campaign-list-view-data.php:388
 #, php-format
 msgid "From %s"
 msgstr "Ab %s"
 
 #. translators: 1: campaign start date, e.g. Sep 6. 2: campaign end date, e.g. Oct 4.
-#: inc/Portal/class-campaign-list-view-data.php:335
+#: inc/Portal/class-campaign-list-view-data.php:362
 #, php-format
 msgid "%1$s → %2$s"
 msgstr "%1$s → %2$s"
@@ -8230,7 +8230,7 @@ msgid "Goal met"
 msgstr "Ziel erreicht"
 
 #: inc/Portal/class-campaign-report-view-data.php:188
-#: templates/portal/partials/campaign-creative-step.php:225
+#: templates/portal/partials/campaign-creative-step.php:232
 #: templates/portal/partials/campaign-review-step.php:205
 msgid "Ready"
 msgstr "Bereit"
@@ -9131,15 +9131,15 @@ msgid "We could not create the account. Please try again later."
 msgstr ""
 "Das Konto konnte nicht erstellt werden. Bitte versuchen Sie es später erneut."
 
-#: inc/Portal/class-view-data.php:361
+#: inc/Portal/class-view-data.php:367
 msgid "Duplicate campaign"
 msgstr "Kampagne duplizieren"
 
-#: inc/Portal/class-view-data.php:408
+#: inc/Portal/class-view-data.php:414
 msgid "Delete campaign"
 msgstr "Kampagne löschen"
 
-#: inc/Portal/class-view-data.php:749
+#: inc/Portal/class-view-data.php:755
 #, fuzzy
 msgid "Review team"
 msgstr "Das Prüfteam"
@@ -11761,8 +11761,8 @@ msgid "No access"
 msgstr "Kein Zugriff"
 
 #: templates/portal/404.php:22
-#: templates/portal/partials/destination-field.php:50
-#: templates/portal/partials/destination-field.php:82
+#: templates/portal/partials/destination-field.php:53
+#: templates/portal/partials/destination-field.php:85
 #: templates/portal/screens/404.php:19
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
@@ -12092,41 +12092,41 @@ msgid "Notes for the review team"
 msgstr "Hinweise für das Prüfungsteam"
 
 #: templates/portal/partials/campaign-changes.php:287
-#: templates/portal/partials/campaign-changes.php:330
+#: templates/portal/partials/campaign-changes.php:328
 #: templates/portal/partials/campaign-order-summary.php:85
 #: templates/portal/partials/campaign-plan-step.php:190
 msgid "Save and continue"
 msgstr "Speichern und fortfahren"
 
-#: templates/portal/partials/campaign-changes.php:319
-#: templates/portal/partials/campaign-creative-step.php:84
+#: templates/portal/partials/campaign-changes.php:317
+#: templates/portal/partials/campaign-creative-step.php:91
 msgid "02 · Ads"
 msgstr "02 · Anzeigen"
 
-#: templates/portal/partials/campaign-changes.php:319
+#: templates/portal/partials/campaign-changes.php:317
 msgid "01 · Ads"
 msgstr "01 · Anzeigen"
 
-#: templates/portal/partials/campaign-changes.php:326
-#: templates/portal/partials/campaign-creative-step.php:373
+#: templates/portal/partials/campaign-changes.php:324
+#: templates/portal/partials/campaign-creative-step.php:375
 msgid "Back to package & dates"
 msgstr "Zurück zu Paket & Datum"
 
-#: templates/portal/partials/campaign-changes.php:333
-#: templates/portal/partials/campaign-creative-step.php:387
+#: templates/portal/partials/campaign-changes.php:331
+#: templates/portal/partials/campaign-creative-step.php:389
 #: templates/portal/partials/campaign-order-summary.php:95
 msgid "Continue to review"
 msgstr "Weiter zur Prüfung"
 
-#: templates/portal/partials/campaign-changes.php:343
+#: templates/portal/partials/campaign-changes.php:341
 msgid "Your changes"
 msgstr "Ihre Änderungen"
 
-#: templates/portal/partials/campaign-changes.php:344
+#: templates/portal/partials/campaign-changes.php:342
 msgid "Editing"
 msgstr "Bearbeiten"
 
-#: templates/portal/partials/campaign-changes.php:347
+#: templates/portal/partials/campaign-changes.php:345
 msgid ""
 "Your campaign keeps running exactly as approved while you edit. Nothing "
 "changes until you submit these and the review team accepts them."
@@ -12135,37 +12135,37 @@ msgstr ""
 "genehmigt. Es ändert sich nichts, bis Sie diese Änderungen einreichen und "
 "das Prüfungsteam sie akzeptiert."
 
-#: templates/portal/partials/campaign-changes.php:350
+#: templates/portal/partials/campaign-changes.php:348
 msgid "Nothing changed yet."
 msgstr "Noch keine Änderungen."
 
 #. translators: %s: the value before the change.
-#: templates/portal/partials/campaign-changes.php:363
+#: templates/portal/partials/campaign-changes.php:361
 #: templates/portal/screens/campaign.php:268
 #, php-format
 msgid "was %s"
 msgstr "war %s"
 
-#: templates/portal/partials/campaign-changes.php:373
+#: templates/portal/partials/campaign-changes.php:371
 msgid "New artwork"
 msgstr "Neues Werbemittel"
 
-#: templates/portal/partials/campaign-changes.php:376
+#: templates/portal/partials/campaign-changes.php:374
 msgid "with the review team"
 msgstr "mit dem Prüfteam"
 
-#: templates/portal/partials/campaign-changes.php:390
+#: templates/portal/partials/campaign-changes.php:388
 #: templates/portal/partials/campaign-order-summary.php:101
 #: templates/portal/partials/campaign-overlays.php:365
 #: templates/portal/partials/campaign-review-step.php:381
 msgid "Submit for review"
 msgstr "Zur Prüfung einreichen"
 
-#: templates/portal/partials/campaign-changes.php:401
+#: templates/portal/partials/campaign-changes.php:399
 msgid "Discard these edits"
 msgstr "Diese Änderungen verwerfen"
 
-#: templates/portal/partials/campaign-changes.php:407
+#: templates/portal/partials/campaign-changes.php:405
 msgid "Back to the campaign"
 msgstr "Zurück zur Kampagne"
 
@@ -12226,7 +12226,7 @@ msgctxt "use a discount code"
 msgid "Apply"
 msgstr ""
 
-#: templates/portal/partials/campaign-creative-step.php:85
+#: templates/portal/partials/campaign-creative-step.php:92
 #: templates/portal/partials/campaign-editor-modules.php:43
 #: templates/portal/screens/campaign.php:545
 #: templates/portal/screens/help.php:29
@@ -12234,7 +12234,7 @@ msgstr ""
 msgid "Add your ads"
 msgstr "Fügen Sie Ihre Anzeigen hinzu"
 
-#: templates/portal/partials/campaign-creative-step.php:86
+#: templates/portal/partials/campaign-creative-step.php:93
 msgid ""
 "One image for each size. Files stay private until staff approve the campaign."
 msgstr ""
@@ -12242,19 +12242,19 @@ msgstr ""
 "genehmigt."
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-creative-step.php:94
+#: templates/portal/partials/campaign-creative-step.php:101
 #, php-format
 msgid "%1$d of %2$d size ready"
 msgid_plural "%1$d of %2$d sizes ready"
 msgstr[0] "%1$d von %2$d Größen bereit"
 msgstr[1] "%1$d von %2$d Größen bereit"
 
-#: templates/portal/partials/campaign-creative-step.php:123
+#: templates/portal/partials/campaign-creative-step.php:130
 msgid "Drop all your files here"
 msgstr "Ziehen Sie alle Dateien hierher"
 
 #. translators: 1: the accepted image formats, e.g. JPEG, PNG, GIF. 2: the largest file any size in this package accepts, e.g. 150 KB.
-#: templates/portal/partials/campaign-creative-step.php:128
+#: templates/portal/partials/campaign-creative-step.php:135
 #, php-format
 msgid ""
 "Each file goes to the size it matches. %1$s · up to %2$s each · files stay "
@@ -12263,26 +12263,26 @@ msgstr ""
 "Jede Datei wird der passenden Größe zugeordnet. %1$s · bis zu %2$s je Datei "
 "· Dateien bleiben privat, bis sie freigegeben sind"
 
-#: templates/portal/partials/campaign-creative-step.php:135
+#: templates/portal/partials/campaign-creative-step.php:142
 msgid ""
 "Add the link your ads go to above. Files dropped before then wait for it."
 msgstr ""
 "Fügen Sie oben den Link hinzu, zu dem Ihre Anzeigen weiterleiten. Dateien, "
 "die davor abgelegt werden, warten darauf."
 
-#: templates/portal/partials/campaign-creative-step.php:138
+#: templates/portal/partials/campaign-creative-step.php:145
 msgid "Browse files"
 msgstr "Dateien durchsuchen"
 
-#: templates/portal/partials/campaign-creative-step.php:141
+#: templates/portal/partials/campaign-creative-step.php:148
 msgid "Blank templates"
 msgstr "Leervorlagen"
 
-#: templates/portal/partials/campaign-creative-step.php:151
+#: templates/portal/partials/campaign-creative-step.php:158
 msgid "Choose a package first"
 msgstr "Wählen Sie zuerst ein Paket"
 
-#: templates/portal/partials/campaign-creative-step.php:152
+#: templates/portal/partials/campaign-creative-step.php:159
 msgid ""
 "A package supplies the placements and exact ad creative sizes required for "
 "this campaign."
@@ -12290,12 +12290,12 @@ msgstr ""
 "Ein Paket stellt die für diese Kampagne erforderlichen Platzierungen und "
 "exakten Werbemittelgrößen bereit."
 
-#: templates/portal/partials/campaign-creative-step.php:222
+#: templates/portal/partials/campaign-creative-step.php:229
 #: templates/portal/partials/campaign-edit-ads.php:113
 msgid "Needs a file"
 msgstr "Benötigt eine Datei"
 
-#: templates/portal/partials/campaign-creative-step.php:231
+#: templates/portal/partials/campaign-creative-step.php:238
 msgid ""
 "This placement is no longer available. Go back to package and dates and "
 "choose an available package."
@@ -12303,13 +12303,13 @@ msgstr ""
 "Diese Platzierung ist nicht mehr verfügbar. Gehen Sie zu Paket und "
 "Datumsangaben zurück und wählen Sie ein verfügbares Paket aus."
 
-#: templates/portal/partials/campaign-creative-step.php:271
+#: templates/portal/partials/campaign-creative-step.php:278
 #: templates/portal/partials/campaign-edit-ads.php:182
 msgid "Preview"
 msgstr "Vorschau"
 
 #. translators: %d: maximum creatives allowed on one placement.
-#: templates/portal/partials/campaign-creative-step.php:295
+#: templates/portal/partials/campaign-creative-step.php:302
 #, php-format
 msgid ""
 "This placement has the maximum of %d creatives. Remove one to add another."
@@ -12317,16 +12317,16 @@ msgstr ""
 "Diese Platzierung hat die maximale Anzahl von %d Werbemitteln. Entfernen Sie "
 "eines, um ein anderes hinzuzufügen."
 
-#: templates/portal/partials/campaign-creative-step.php:325
+#: templates/portal/partials/campaign-creative-step.php:327
 msgid "Upload this size separately"
 msgstr "Diese Größe separat hochladen"
 
-#: templates/portal/partials/campaign-creative-step.php:351
+#: templates/portal/partials/campaign-creative-step.php:353
 msgid "Add a rotating creative"
 msgstr "Rotierendes Werbemittel hinzufügen"
 
 #. translators: %d: sizes that still need a file.
-#: templates/portal/partials/campaign-creative-step.php:367
+#: templates/portal/partials/campaign-creative-step.php:369
 #: templates/portal/partials/campaign-order-summary.php:110
 #, php-format
 msgid "%d size still needs a file."
@@ -13201,15 +13201,26 @@ msgstr "Nächster Schritt"
 msgid "Run again"
 msgstr "Erneut ausführen"
 
-#: templates/portal/partials/campaign-tracker-card.php:49
-msgid "Use an ad-server click tracker (optional)"
-msgstr "Click-Tracker des Ad-Servers verwenden (optional)"
+#: templates/portal/partials/campaign-tracker-card.php:50
+#, fuzzy
+msgid "Tracking (optional)"
+msgstr "Tracking-Link"
+
+#: templates/portal/partials/campaign-tracker-card.php:52
+#, fuzzy
+msgid "Tags on your link"
+msgstr "Tags zum Link hinzufügen"
 
 #: templates/portal/partials/campaign-tracker-card.php:59
+#, fuzzy
+msgid "Ad-server click tracker"
+msgstr "Click-Tracker des Ad-Servers verwenden (optional)"
+
+#: templates/portal/partials/campaign-tracker-card.php:69
 msgid "Tracking link"
 msgstr "Tracking-Link"
 
-#: templates/portal/partials/campaign-tracker-card.php:63
+#: templates/portal/partials/campaign-tracker-card.php:73
 msgid ""
 "A click goes to this link first, then on to your destination. Put {lpurl} "
 "where your tracker expects the destination — exactly once. The campaign "
@@ -13220,7 +13231,7 @@ msgstr ""
 "Kampagne nutzt weiterhin den aktuellen Tracker, bis das Prüfteam diese "
 "Änderung akzeptiert."
 
-#: templates/portal/partials/campaign-tracker-card.php:64
+#: templates/portal/partials/campaign-tracker-card.php:74
 msgid ""
 "A click goes to this link first, then on to your destination. Put {lpurl} "
 "where your tracker expects the destination — exactly once. The review team "
@@ -13230,7 +13241,7 @@ msgstr ""
 "Ziel. Fügen Sie {lpurl} dort ein, wo Ihr Tracker das Ziel erwartet – genau "
 "einmal. Das Prüfungsteam sieht diesen Link vor der Freigabe."
 
-#: templates/portal/partials/campaign-tracker-card.php:84
+#: templates/portal/partials/campaign-tracker-card.php:94
 msgid "Save tracker"
 msgstr "Tracker speichern"
 
@@ -13506,73 +13517,77 @@ msgstr "Die Zahlen seit %s (Ihre Zeit) werden noch erfasst."
 msgid "Figures from %s (UTC) onward are still coming in."
 msgstr "Zahlen ab %s (UTC) werden noch erfasst."
 
-#: templates/portal/partials/destination-field.php:49
-#: templates/portal/partials/destination-field.php:81
+#: templates/portal/partials/destination-field.php:52
+#: templates/portal/partials/destination-field.php:84
 msgid "Link works"
 msgstr "Link funktioniert"
 
-#: templates/portal/partials/destination-field.php:51
-#: templates/portal/partials/destination-field.php:83
+#: templates/portal/partials/destination-field.php:54
+#: templates/portal/partials/destination-field.php:86
 msgid "Could not be read"
 msgstr "Konnte nicht gelesen werden"
 
-#: templates/portal/partials/destination-field.php:52
-#: templates/portal/partials/destination-field.php:84
+#: templates/portal/partials/destination-field.php:55
+#: templates/portal/partials/destination-field.php:87
 msgid "The site returned an error"
 msgstr "Die Seite hat einen Fehler zurückgegeben."
 
-#: templates/portal/partials/destination-field.php:53
-#: templates/portal/partials/destination-field.php:85
+#: templates/portal/partials/destination-field.php:56
+#: templates/portal/partials/destination-field.php:88
 msgid "No answer"
 msgstr "Keine Antwort"
 
-#: templates/portal/partials/destination-field.php:54
+#: templates/portal/partials/destination-field.php:57
 msgid "Checking…"
 msgstr "Prüfe…"
 
-#: templates/portal/partials/destination-field.php:55
+#: templates/portal/partials/destination-field.php:58
 msgid "Could not check it"
 msgstr "Konnte nicht überprüft werden"
 
-#: templates/portal/partials/destination-field.php:87
+#: templates/portal/partials/destination-field.php:90
 msgid "Valid link"
 msgstr "Gültiger Link"
 
 #: templates/portal/partials/destination-field.php:113
+msgid "Use your last link:"
+msgstr ""
+
+#: templates/portal/partials/destination-field.php:130
 msgid "Check link"
 msgstr "Link prüfen"
 
-#: templates/portal/partials/destination-field.php:141
-msgid "Where it came from"
-msgstr "Herkunft"
-
-#: templates/portal/partials/destination-field.php:142
-msgid "How it was shown"
-msgstr "Wie es angezeigt wurde"
-
-#: templates/portal/partials/destination-field.php:143
-msgid "Which campaign"
-msgstr "Welche Kampagne"
-
-#: templates/portal/partials/destination-field.php:144
-msgid "Which ad, when you run more than one"
-msgstr "Welche Anzeige, wenn Sie mehrere ausliefern"
-
-#: templates/portal/partials/destination-field.php:145
-msgid "Keyword, if your team uses one"
-msgstr "Schlagwort, falls Ihr Team eines verwendet"
-
-#: templates/portal/partials/destination-field.php:168
+#: templates/portal/partials/destination-field.php:133
 msgid "Add tracking tags"
 msgstr "Tracking-Tags hinzufügen"
 
+#: templates/portal/partials/destination-tags.php:49
+msgid "Where it came from"
+msgstr "Herkunft"
+
+#: templates/portal/partials/destination-tags.php:50
+msgid "How it was shown"
+msgstr "Wie es angezeigt wurde"
+
+#: templates/portal/partials/destination-tags.php:51
+msgid "Which campaign"
+msgstr "Welche Kampagne"
+
+#: templates/portal/partials/destination-tags.php:52
+msgid "Which ad, when you run more than one"
+msgstr "Welche Anzeige, wenn Sie mehrere ausliefern"
+
+#: templates/portal/partials/destination-tags.php:53
+msgid "Keyword, if your team uses one"
+msgstr "Schlagwort, falls Ihr Team eines verwendet"
+
 #. translators: %s: comma-separated parameter names, e.g. utm_source, utm_medium.
-#: templates/portal/partials/destination-field.php:173
+#: templates/portal/partials/destination-tags.php:79
 #, php-format
 msgid "Already on your link, so it was left alone: %s"
 msgstr "Bereits in Ihrem Link vorhanden, daher wurden sie nicht geändert: %s"
 
-#: templates/portal/partials/destination-field.php:175
+#: templates/portal/partials/destination-tags.php:81
 msgid ""
 "These tell your analytics where a visit came from. Filled in from this "
 "campaign — change them if your team uses different words."
@@ -13580,35 +13595,35 @@ msgstr ""
 "Diese geben Ihrer Analyse an, woher ein Besuch stammt. Aus dieser Kampagne "
 "übernommen — ändern Sie sie, wenn Ihr Team andere Begriffe verwendet."
 
-#: templates/portal/partials/destination-field.php:184
+#: templates/portal/partials/destination-tags.php:90
 msgid "More options"
 msgstr "Weitere Optionen"
 
-#: templates/portal/partials/destination-field.php:194
+#: templates/portal/partials/destination-tags.php:100
 msgid "Which ad"
 msgstr "Welche Anzeige"
 
-#: templates/portal/partials/destination-field.php:195
+#: templates/portal/partials/destination-tags.php:101
 msgid "Which placement"
 msgstr "Welche Platzierung"
 
-#: templates/portal/partials/destination-field.php:196
+#: templates/portal/partials/destination-tags.php:102
 msgid "Campaign id"
 msgstr "Kampagnen-ID"
 
-#: templates/portal/partials/destination-field.php:197
+#: templates/portal/partials/destination-tags.php:103
 msgid "Time of the click"
 msgstr "Klickzeitpunkt"
 
-#: templates/portal/partials/destination-field.php:198
+#: templates/portal/partials/destination-tags.php:104
 msgid "Cache buster"
 msgstr "Cache-Buster"
 
-#: templates/portal/partials/destination-field.php:199
+#: templates/portal/partials/destination-tags.php:105
 msgid "Click id"
 msgstr "Klick-ID"
 
-#: templates/portal/partials/destination-field.php:202
+#: templates/portal/partials/destination-tags.php:108
 msgid ""
 "Add a value that is filled in when somebody clicks, so your reports name the "
 "ad that earned the visit."
@@ -13616,7 +13631,7 @@ msgstr ""
 "Fügen Sie einen Wert hinzu, der ausgefüllt wird, wenn jemand klickt, damit "
 "Ihre Berichte die Anzeige benennen, die den Besuch eingebracht hat."
 
-#: templates/portal/partials/destination-field.php:221
+#: templates/portal/partials/destination-tags.php:127
 msgid "Add tags to link"
 msgstr "Tags zum Link hinzufügen"
 

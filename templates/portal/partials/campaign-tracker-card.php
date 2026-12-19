@@ -1,10 +1,11 @@
 <?php
 /**
- * The optional click tracker, folded under the destination.
+ * The Tracking fold under the destination: tags on the link, and a click tracker.
  *
- * Most campaigns have none, so it is a folded edit and not a section: drawing a
- * third field on every campaign for the few that need it would be a question
- * every advertiser has to read past. It opens by itself when a tracker is set or
+ * One optional fold for both, because they answer one question — how the
+ * advertiser's own reports learn about the click — and two separate links
+ * asked every advertiser to work out which of them they were. Most campaigns
+ * have neither. It opens by itself when a tracker is set or
  * the last save refused one — a link that lands on a closed fold looks like a
  * link that did nothing.
  *
@@ -46,7 +47,16 @@ $aggr_tracker       = $aggr_dest_editing
 $aggr_tracker_error = 'aggr-campaign-tracker' === ( $aggr_error_for ?? '' );
 ?>
 <details class="aggr-tracker" <?php echo '' !== $aggr_tracker || $aggr_tracker_error ? 'open' : ''; ?>>
-	<summary><?php esc_html_e( 'Use an ad-server click tracker (optional)', 'aggressive-ads' ); ?></summary>
+	<summary><?php esc_html_e( 'Tracking (optional)', 'aggressive-ads' ); ?></summary>
+	<div class="aggr-tags aggr-script-only">
+		<h4><?php esc_html_e( 'Tags on your link', 'aggressive-ads' ); ?></h4>
+		<?php
+		$aggr_dest_field_id = 'aggr-campaign-link';
+
+		require AGGR_PLUGIN_DIR . 'templates/portal/partials/destination-tags.php';
+		?>
+	</div>
+	<h4><?php esc_html_e( 'Ad-server click tracker', 'aggressive-ads' ); ?></h4>
 	<?php if ( ! $aggr_dest_editing ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="<?php echo esc_attr( Campaign_Actions::SAVE_ACTION ); ?>">
