@@ -43,6 +43,17 @@
 		align-items: start;
 	}
 
+	/* Review's total sits between its two halves, and beside both here. */
+	.aggr-wizard__layout--review {
+		grid-template-rows: auto 1fr;
+		row-gap: 0;
+	}
+
+	.aggr-wizard__layout--review > .aggr-summary {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+
 	.aggr-summary {
 		position: sticky;
 		top: var(--aggr-space-lg);

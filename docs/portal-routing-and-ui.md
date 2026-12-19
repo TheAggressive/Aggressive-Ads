@@ -336,13 +336,21 @@ Resume points stored by the five-step wizard are mapped on read: `package` and
 `destination` resume on details, where the questions they were asking now are.
 `?step=submit` falls back to the stored resume point.
 
+The total comes straight after the ready check (`campaign-review-step.php`,
+then the summary, then `campaign-review-rest.php`), so on a phone the price and
+**Have a code?** are read before the preview rather than below everything. A
+wide screen keeps it in the side column. The notes are folded until there is
+one; a folded field still posts.
+
 Beside every step sits an **order summary**: package and its duration, schedule
 and its length in days, the sizes the package asks for (grouped, so two 728×90
 placements read `728×90 ×2`), the link, how many ads are ready (from the Ads step
 on) and the total, with the one action that moves the advertiser on —
 **Continue to ads**, **Continue to review**, **Submit for review**. A locked
 action says why beneath it; when all that is missing is one file, it names the
-size. The action is decided once (`Portal\Wizard_Action`, a pure rule proven in
+size. On review it keeps only the code, the total and the action, because the
+ready check already lists the rest, each with a way to change it. The action is
+decided once (`Portal\Wizard_Action`, a pure rule proven in
 `WizardActionTest`; the summary template only gives it words) and drawn in
 three places, of which exactly one shows at any width: the summary's
 button from 60rem of panel, the step's own button above 40rem of screen, and

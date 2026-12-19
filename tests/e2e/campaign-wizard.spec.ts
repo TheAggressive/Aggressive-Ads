@@ -908,7 +908,7 @@ test( 'advertiser completes and submits the accessible three-step wizard', async
 	 * is exactly the sequence that has to keep it. No wait, no debounce.
 	 */
 	const note = 'Please run this in the evening slot if you can.';
-	// A textbox, not a label lookup: the notes card is also named by that heading.
+	await page.locator( '.aggr-notes > summary' ).click(); // Folded until wanted.
 	await page
 		.getByRole( 'textbox', { name: 'Notes for the review team' } )
 		.fill( note );

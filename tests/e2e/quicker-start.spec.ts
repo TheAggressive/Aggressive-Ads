@@ -179,3 +179,42 @@ test( 'the last link is offered again, and tags go on it from one fold', async (
 	await page.setViewportSize( { width: 320, height: 800 } );
 	await expectNoHorizontalOverflow( page );
 } );
+
+test( 'review gives the total before the preview, and says Rename once', async ( {
+	page,
+} ) => {
+	await openAdsStep( page );
+	await page.goto( page.url().replace( /\?.*$/, '?step=review' ) );
+
+	const total = page.locator( '.aggr-summary__total' );
+	const top = async ( name: string ) =>
+		(
+			await page
+				.getByRole( 'heading', { level: 3, name, exact: true } )
+				.boundingBox()
+		)?.y ?? 0;
+	const totalTop = async () => ( await total.boundingBox() )?.y ?? 0;
+
+	// Beside the check on a wide screen, between the two on a phone.
+	expect( await totalTop() ).toBeLessThan(
+		await top( 'See it on the page' )
+	);
+	await page.setViewportSize( { width: 390, height: 844 } );
+	expect( await totalTop() ).toBeGreaterThan( await top( 'Ready check' ) );
+	expect( await totalTop() ).toBeLessThan(
+		await top( 'See it on the page' )
+	);
+
+	const fold = page.locator( '#aggr-rename' );
+
+	await expect( fold ).toBeHidden();
+	await page.getByRole( 'link', { name: /^Rename/ } ).click();
+	await expect( fold ).toBeVisible();
+	await fold.locator( 'summary' ).click();
+	await page.getByLabel( 'Campaign name' ).fill( 'Named on review' );
+	await fold.getByRole( 'button', { name: 'Save name' } ).click();
+	await expect( page.locator( 'h1' ) ).toContainText( 'Named on review' );
+	await expectPortalA11y( page );
+	await page.setViewportSize( { width: 320, height: 800 } );
+	await expectNoHorizontalOverflow( page );
+} );

@@ -145,6 +145,7 @@ final class CampaignCreationDesignSystemTest extends TestCase {
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-destination-card.php',
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-creative-step.php',
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-review-step.php',
+			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-review-rest.php',
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-upload-form.php',
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-variant-destination.php',
 			AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-variant-artwork.php',

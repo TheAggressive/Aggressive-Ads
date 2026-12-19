@@ -248,6 +248,70 @@ final class QuickerStartScreensTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Review says each thing once: the check lists what was chosen, and the
+	 * total follows it, ahead of the preview. The earlier steps, which have no
+	 * check, keep the full summary.
+	 *
+	 * @return void
+	 */
+	public function test_review_puts_the_total_after_the_check_and_repeats_nothing(): void {
+		$campaign_id = $this->draft( $this->package_id );
+		$review      = $this->plan( $campaign_id, array( 'step' => 'review' ) );
+
+		$this->assertSame( 0, $review->query( '//*[contains(@class,"aggr-summary__rows")]' )->length );
+		$this->assertSame( 1, $review->query( '//*[@class="aggr-summary__total"]' )->length );
+		$this->assertStringContainsString( '450.00', $review->evaluate( 'string(//*[@class="aggr-summary__total"])' ) );
+		$this->assertStringContainsString( 'Launch package', $review->evaluate( 'string(//ul[@class="aggr-check"])' ) );
+		$this->assertSame( 1, $review->query( '//*[@class="aggr-summary__total"]/preceding::ul[@class="aggr-check"]' )->length );
+		$this->assertSame( 1, $review->query( '//*[@class="aggr-summary__total"]/following::*[@id="aggr-review-preview-heading"]' )->length );
+
+		foreach ( array( 'details', 'creative' ) as $step ) {
+			$other = $this->plan( $campaign_id, array( 'step' => $step ) );
+
+			$this->assertSame( 1, $other->query( '//*[contains(@class,"aggr-summary__rows")]' )->length, $step );
+			$this->assertSame( 0, $other->query( '//*[@id="aggr-review-preview-heading"]' )->length, $step );
+		}
+	}
+
+	/**
+	 * Notes are folded until there is one, and are posted by the submit form
+	 * either way.
+	 *
+	 * @return void
+	 */
+	public function test_notes_are_folded_until_there_is_one(): void {
+		$empty   = $this->review_rest( '' );
+		$written = $this->review_rest( 'Evenings, please.' );
+
+		$this->assertSame( 1, $empty->query( '//form[@id="aggr-submit-form"]//details[not(@open)]//textarea[@name="advertiser_notes"]' )->length );
+		$this->assertSame( 1, $written->query( '//form[@id="aggr-submit-form"]//details[@open]//textarea[@name="advertiser_notes"]' )->length );
+		$this->assertSame( 'Evenings, please.', $written->evaluate( 'string(//textarea)' ) );
+	}
+
+	/**
+	 * The end of the review step, for a campaign ready to submit.
+	 *
+	 * @param string $notes Stored notes.
+	 * @return DOMXPath
+	 */
+	private function review_rest( string $notes ): DOMXPath {
+		$aggr_campaign     = array(
+			'id'               => 7,
+			'autosave_rev'     => 1,
+			'advertiser_notes' => $notes,
+		);
+		$aggr_creatives    = array();
+		$aggr_slots        = array();
+		$aggr_review_ready = true;
+		$aggr_campaign_url = 'https://example.test/campaign/7';
+
+		ob_start();
+		require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-review-rest.php';
+
+		return $this->document( (string) ob_get_clean() );
+	}
+
+	/**
 	 * The dashboard, rendered.
 	 *
 	 * @return DOMXPath
@@ -260,7 +324,7 @@ final class QuickerStartScreensTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A campaign's first step, rendered through its route.
+	 * A campaign's setup, rendered through its route: the first step unless told otherwise.
 	 *
 	 * @param int                   $campaign_id Campaign post id.
 	 * @param array<string, string> $args        Display state carried by the redirect.
@@ -272,7 +336,7 @@ final class QuickerStartScreensTest extends WP_UnitTestCase {
 		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Test setup: the rules have to exist before go_to() can resolve one.
 		flush_rewrite_rules( false );
 
-		$this->go_to( add_query_arg( array( 'step' => 'details' ) + $args, Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ) ) );
+		$this->go_to( add_query_arg( $args + array( 'step' => 'details' ), Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id ) ) );
 
 		ob_start();
 		require AGGR_PLUGIN_DIR . 'templates/portal/campaigns-detail.php';
