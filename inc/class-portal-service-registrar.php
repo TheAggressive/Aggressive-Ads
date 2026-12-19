@@ -222,7 +222,8 @@ final class Portal_Service_Registrar {
 				$c->get( Placement_Repository::class ),
 				$c->get( Package_Repository::class ),
 				$c->get( Reporting_Read::class ),
-				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
 			)
 		);
 		$container->register(

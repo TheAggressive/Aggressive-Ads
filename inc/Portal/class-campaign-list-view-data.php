@@ -36,6 +36,16 @@ final class Campaign_List_View_Data {
 	public const ATTENTION_SHOWN = 5;
 
 	/**
+	 * Finished campaigns the dashboard offers to run again.
+	 */
+	public const FINISHED_SHOWN = 3;
+
+	/**
+	 * Finished campaigns looked at to find them, since some cannot be copied.
+	 */
+	private const FINISHED_READ = 10;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Campaign_Repository                                    $campaigns  Campaign persistence.
@@ -43,13 +53,15 @@ final class Campaign_List_View_Data {
 	 * @param Package_Repository                                     $packages   Package names.
 	 * @param Reporting_Read                                         $reporting  All-time metrics for list rows.
 	 * @param \Aggressive\Ads\Repository\Campaign_Message_Repository $messages The feedback a sent-back row shows.
+	 * @param \Aggressive\Ads\Repository\Make_Good_Repository        $make_goods Which campaigns are owed delivery, not sales.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
 		private readonly Placement_Repository $placements,
 		private readonly Package_Repository $packages,
 		private readonly Reporting_Read $reporting,
-		private readonly \Aggressive\Ads\Repository\Campaign_Message_Repository $messages
+		private readonly \Aggressive\Ads\Repository\Campaign_Message_Repository $messages,
+		private readonly \Aggressive\Ads\Repository\Make_Good_Repository $make_goods
 	) {
 	}
 
@@ -185,6 +197,43 @@ final class Campaign_List_View_Data {
 			'rows'  => $rows,
 			'total' => (int) $slice['total'],
 		);
+	}
+
+	/**
+	 * The newest finished campaigns that can be run again.
+	 *
+	 * A make-good is left out because `Campaign_Copier` refuses one: it is
+	 * delivery owed on another sale, and a button that can only fail is worse
+	 * than no button.
+	 *
+	 * @param int $org_id The organization whose campaigns these are.
+	 * @return list<array{id: int, title: string, package: string, schedule: string}>
+	 */
+	public function finished( int $org_id ): array {
+		$result = $this->campaigns->for_org( $org_id, 1, array( Post_Statuses::COMPLETE ), '', self::FINISHED_READ );
+		$rows   = array();
+
+		$this->prime( $result['ids'] );
+
+		foreach ( $result['ids'] as $campaign_id ) {
+			if ( $this->make_goods->is_make_good( $campaign_id ) ) {
+				continue;
+			}
+
+			$package_id = $this->campaigns->package_id( $campaign_id );
+			$rows[]     = array(
+				'id'       => $campaign_id,
+				'title'    => $this->campaigns->title( $campaign_id ),
+				'package'  => $package_id > 0 ? $this->packages->name( $package_id ) : '',
+				'schedule' => $this->short_window( $campaign_id ),
+			);
+
+			if ( self::FINISHED_SHOWN === count( $rows ) ) {
+				break;
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

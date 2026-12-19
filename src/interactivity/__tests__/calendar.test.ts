@@ -552,6 +552,68 @@ describe( 'initCalendar', () => {
 	} );
 } );
 
+describe( 'the folded package follows the card chosen', () => {
+	function mount(): HTMLFormElement {
+		const card = ( id: number, name: string, meta: string ) => `
+			<label class="aggr-choice">
+				<input type="radio" name="package_id" value="${ id }" data-aggr-duration-days="14">
+				<span class="aggr-package__name">${ name }</span>
+				<span class="aggr-package__meta">
+					${ meta }
+				</span>
+			</label>`;
+
+		document.body.innerHTML = `
+			<form>
+				<details data-aggr-package-fold>
+					<summary>
+						<span data-aggr-chosen="name">Launch</span>
+						<span data-aggr-chosen="meta">30 days · 2 sizes</span>
+					</summary>
+					${ card( 1, 'Launch', '30 days · 2 sizes' ) }
+					${ card( 2, 'Skyline', '14 days · 1 size' ) }
+				</details>
+				<input name="start_date" value="2026-10-01">
+			</form>`;
+
+		return document.querySelector( 'form' ) as HTMLFormElement;
+	}
+
+	const fold = () =>
+		document.querySelector( 'details' ) as HTMLDetailsElement;
+	const said = ( part: string ) =>
+		document.querySelector( `[data-aggr-chosen="${ part }"]` )?.textContent;
+
+	afterEach( () => {
+		window.location.hash = '';
+	} );
+
+	it( 'says the new card’s words and stays open for another look', () => {
+		followPlan( mount() );
+		expect( fold().open ).toBe( false );
+		expect( said( 'name' ) ).toBe( 'Launch' );
+
+		fold().open = true;
+
+		const radio = document.querySelector< HTMLInputElement >(
+			'input[value="2"]'
+		) as HTMLInputElement;
+
+		radio.checked = true;
+		radio.dispatchEvent( new Event( 'change' ) );
+
+		expect( said( 'name' ) ).toBe( 'Skyline' );
+		expect( said( 'meta' ) ).toBe( '14 days · 1 size' );
+		expect( fold().open ).toBe( true );
+	} );
+
+	it( 'opens for a link that asks to change the package', () => {
+		window.location.hash = '#aggr-packages';
+		followPlan( mount() );
+		expect( fold().open ).toBe( true );
+	} );
+} );
+
 describe( 'the schedule follows the package', () => {
 	function mount(): HTMLFormElement {
 		document.documentElement.lang = 'en-US';

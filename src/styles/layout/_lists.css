@@ -207,6 +207,28 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* The package is the offer on one card; here the words are, so they say it. */
+.aggr-start__again {
+	flex: none;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+/*
+ * What to do next, above the reports while nothing is running. As many
+ * columns as there are cards to fill them, so one card alone is not squeezed.
+ */
+.aggr-next {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: var(--aggr-space-md);
+	align-items: start;
+	margin-bottom: var(--aggr-space-lg);
+}
+
 .aggr-table__sub {
 	display: block;
 	margin-top: 2px;

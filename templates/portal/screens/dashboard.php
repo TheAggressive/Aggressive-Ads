@@ -50,7 +50,25 @@ $aggr_tile_hints = array(
 );
 
 // Every campaign waiting on the advertiser, the first few named with why.
-$aggr_attention = $aggr_view->attention();
+$aggr_attention      = $aggr_view->attention();
+$aggr_start_packages = $aggr_can_create ? $aggr_view->package_options() : array();
+$aggr_finished       = $aggr_can_create ? $aggr_view->finished() : array();
+$aggr_counts         = $aggr_view->counts();
+
+/*
+ * **With nothing running, the next campaign comes before the reports.** The
+ * cards that start one sat beneath every figure on the page, which is the
+ * wrong way round for an advertiser with no delivery to read about. With a
+ * campaign running the figures are what they came for, and the cards keep
+ * their place beside the list.
+ */
+$aggr_nothing_running = true;
+
+foreach ( $aggr_counts as $aggr_stat ) {
+	if ( Campaign_Filter::RUNNING === $aggr_stat['filter'] && $aggr_stat['value'] > 0 ) {
+		$aggr_nothing_running = false;
+	}
+}
 ?>
 <div class="aggr-pagehead">
 	<div>
@@ -84,6 +102,12 @@ $aggr_attention = $aggr_view->attention();
 	<?php endif; ?>
 </div>
 
+<?php if ( $aggr_nothing_running ) : ?>
+	<div class="aggr-next">
+		<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/dashboard-next.php'; ?>
+	</div>
+<?php endif; ?>
+
 <?php
 /*
  * Where each campaign has got to — deliberately not `aggr-stat`.
@@ -98,7 +122,7 @@ $aggr_attention = $aggr_view->attention();
  */
 ?>
 <ul class="aggr-pipeline">
-	<?php foreach ( $aggr_view->counts() as $aggr_stat ) : ?>
+	<?php foreach ( $aggr_counts as $aggr_stat ) : ?>
 		<li class="aggr-pipeline__item">
 			<a class="aggr-pipeline__link" href="<?php echo esc_url( add_query_arg( 'status', (string) $aggr_stat['filter'], $aggr_list_url ) ); ?>">
 				<span class="aggr-pipeline__label"><?php echo esc_html( (string) $aggr_stat['label'] ); ?></span>
@@ -125,16 +149,7 @@ require AGGR_PLUGIN_DIR . 'templates/portal/partials/delivery-card.php';
 require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-reports.php';
 ?>
 
-<?php
-/*
- * **Choosing what to buy starts the campaign.** Each package posts the create
- * action with its id, and the draft opens on the dates. One form with a submit
- * button per package: the button pressed posts its own `package_id`, and one
- * nonce serves them all.
- */
-$aggr_start_packages = $aggr_can_create ? $aggr_view->package_options() : array();
-?>
-<div class="aggr-columns aggr-dashboard">
+<div class="<?php echo $aggr_nothing_running ? 'aggr-dashboard' : 'aggr-columns aggr-dashboard'; ?>">
 	<section class="aggr-panel aggr-columns__main" aria-labelledby="aggr-campaigns-heading">
 		<div class="aggr-panel__headrow">
 			<h2 id="aggr-campaigns-heading" class="aggr-panel__head">
@@ -152,66 +167,9 @@ $aggr_start_packages = $aggr_can_create ? $aggr_view->package_options() : array(
 		?>
 	</section>
 
+	<?php if ( ! $aggr_nothing_running ) : ?>
 	<aside class="aggr-columns__side">
-		<?php if ( $aggr_attention['total'] > 0 ) : ?>
-			<section class="aggr-summary aggr-attention" aria-labelledby="aggr-attention-heading">
-				<div class="aggr-summary__head">
-					<h2 id="aggr-attention-heading" class="aggr-eyebrow"><?php esc_html_e( 'Needs your attention', 'aggressive-ads' ); ?></h2>
-					<span class="aggr-pill aggr-pill--pending"><?php echo esc_html( number_format_i18n( $aggr_attention['total'] ) ); ?></span>
-				</div>
-				<ul class="aggr-attention__list">
-					<?php foreach ( array_slice( $aggr_attention['rows'], 0, 5 ) as $aggr_waiting ) : ?>
-						<li class="aggr-attention__item">
-							<span class="aggr-attention__name"><?php echo esc_html( $aggr_waiting['title'] ); ?></span>
-							<span class="aggr-hint"><?php echo esc_html( $aggr_waiting['reason'] ); ?></span>
-							<a class="aggr-attention__action" href="<?php echo esc_url( $aggr_waiting['url'] ); ?>"><?php echo esc_html( $aggr_waiting['action'] ); ?><span class="aggr-sr">: <?php echo esc_html( $aggr_waiting['title'] ); ?></span></a>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-				<?php if ( $aggr_attention['total'] > 5 ) : ?>
-					<a class="aggr-panel__link" href="<?php echo esc_url( add_query_arg( 'status', Campaign_Filter::ATTENTION, $aggr_list_url ) ); ?>">
-						<?php
-						printf(
-							/* translators: %s: number of further campaigns needing attention. */
-							esc_html( _n( 'And %s more', 'And %s more', $aggr_attention['total'] - 5, 'aggressive-ads' ) ),
-							esc_html( number_format_i18n( $aggr_attention['total'] - 5 ) )
-						);
-						?>
-					</a>
-				<?php endif; ?>
-			</section>
-		<?php endif; ?>
-
-		<?php if ( array() !== $aggr_start_packages ) : ?>
-			<section class="aggr-summary" aria-labelledby="aggr-start-heading">
-				<div>
-					<h2 id="aggr-start-heading" class="aggr-eyebrow"><?php esc_html_e( 'Start a campaign', 'aggressive-ads' ); ?></h2>
-					<p class="aggr-hint"><?php esc_html_e( 'Pick a package. Dates and ads come next.', 'aggressive-ads' ); ?> <a href="<?php echo esc_url( Routes::url( Request::ROUTE_INVENTORY ) ); ?>"><?php esc_html_e( 'Browse inventory and check dates', 'aggressive-ads' ); ?></a></p>
-				</div>
-
-				<form class="aggr-start" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="<?php echo esc_attr( Campaign_Actions::CREATE_ACTION ); ?>">
-					<?php wp_nonce_field( Campaign_Actions::CREATE_ACTION ); ?>
-					<?php foreach ( $aggr_start_packages as $aggr_start_package ) : ?>
-						<button class="aggr-start__choice" type="submit" name="package_id" value="<?php echo esc_attr( (string) $aggr_start_package['id'] ); ?>">
-							<span class="aggr-start__text">
-								<span class="aggr-start__name"><?php echo esc_html( (string) $aggr_start_package['name'] ); ?></span>
-								<span class="aggr-start__meta">
-									<?php
-									printf(
-										/* translators: 1: duration, e.g. 30 days. 2: number of ad sizes. */
-										esc_html( _n( '%1$s · %2$d size', '%1$s · %2$d sizes', count( $aggr_start_package['sizes'] ), 'aggressive-ads' ) ),
-										esc_html( (string) $aggr_start_package['duration'] ),
-										(int) count( $aggr_start_package['sizes'] )
-									);
-									?>
-								</span>
-							</span>
-							<span class="aggr-start__price"><?php echo esc_html( (string) $aggr_start_package['price'] ); ?></span>
-						</button>
-					<?php endforeach; ?>
-				</form>
-			</section>
-		<?php endif; ?>
+		<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/dashboard-next.php'; ?>
 	</aside>
+	<?php endif; ?>
 </div>
