@@ -101,23 +101,7 @@ final class Proposal_Data {
 	 * @return list<array{id: int, name: string}>
 	 */
 	public function organizations(): array {
-		$out = array();
-		$ids = $this->orgs->all_ids();
-
-		$this->orgs->prime( $ids );
-
-		foreach ( $ids as $org_id ) {
-			if ( $this->orgs->is_active( (int) $org_id ) ) {
-				$out[] = array(
-					'id'   => (int) $org_id,
-					'name' => $this->orgs->name( (int) $org_id ),
-				);
-			}
-		}
-
-		usort( $out, static fn ( array $a, array $b ): int => strcasecmp( $a['name'], $b['name'] ) );
-
-		return $out;
+		return $this->orgs->active_names();
 	}
 
 	/**

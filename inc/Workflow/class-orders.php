@@ -13,6 +13,7 @@ use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Code_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
@@ -37,6 +38,10 @@ use Aggressive\Ads\Repository\Order_Repository;
  * order already invoiced is never replaced here: changing what was billed is a
  * provider action (credit note) and a P20 workflow.
  *
+ * **One already paid for is not sold again.** A campaign submitted with a
+ * prepaid code gets no order and no invoice: the publisher has the money, and
+ * the code is the record of it.
+ *
  * **A campaign that never ran owes nothing.** When one ends or is cancelled
  * without ever having gone live, its unpaid order is voided. A paid one is
  * left for staff to refund and recorded so they can find it.
@@ -46,13 +51,14 @@ final class Orders {
 	/**
 	 * Constructor.
 	 *
-	 * @param Order_Repository     $orders    Order persistence.
-	 * @param Campaign_Repository  $campaigns Campaign persistence.
-	 * @param Commercial_Accounts  $accounts  Billing terms.
-	 * @param Settings             $settings  The billing switch.
-	 * @param Audit_Repository     $audit     Audit persistence.
-	 * @param Invoices             $invoices  Issues each order's invoice.
-	 * @param Make_Good_Repository $make_goods Which campaigns are owed, not sold.
+	 * @param Order_Repository         $orders    Order persistence.
+	 * @param Campaign_Repository      $campaigns Campaign persistence.
+	 * @param Commercial_Accounts      $accounts  Billing terms.
+	 * @param Settings                 $settings  The billing switch.
+	 * @param Audit_Repository         $audit     Audit persistence.
+	 * @param Invoices                 $invoices  Issues each order's invoice.
+	 * @param Make_Good_Repository     $make_goods Which campaigns are owed, not sold.
+	 * @param Campaign_Code_Repository $codes  Which campaigns were paid for already.
 	 */
 	public function __construct(
 		private readonly Order_Repository $orders,
@@ -61,7 +67,8 @@ final class Orders {
 		private readonly Settings $settings,
 		private readonly Audit_Repository $audit,
 		private readonly Invoices $invoices,
-		private readonly Make_Good_Repository $make_goods
+		private readonly Make_Good_Repository $make_goods,
+		private readonly Campaign_Code_Repository $codes
 	) {
 	}
 
@@ -85,7 +92,17 @@ final class Orders {
 			return 0;
 		}
 
-		$sale = $this->sale( $campaign_id );
+		// Not recorded rather than guessed: an order here could invoice
+		// somebody who has paid. The campaign stays held as unrecorded.
+		$prepaid = $this->codes->is_prepaid( $campaign_id );
+
+		if ( is_wp_error( $prepaid ) ) {
+			$this->record( 'order.not_recorded', 'Whether the campaign was already paid for could not be read, so no sale was recorded.', 0, $this->campaigns->org_id( $campaign_id ), $campaign_id, Audit_Event::OUTCOME_FAILED );
+
+			return 0;
+		}
+
+		$sale = $prepaid ? null : $this->sale( $campaign_id );
 
 		if ( null === $sale ) {
 			$this->void_unsold( $campaign_id );
@@ -257,6 +274,12 @@ final class Orders {
 			return null;
 		}
 
+		// Paid outside the plugin. A failed read is not an answer, so it counts
+		// as something to bill and the campaign is held.
+		if ( true === $this->codes->is_prepaid( $campaign_id ) ) {
+			return null;
+		}
+
 		return array(
 			'amount'   => $amount,
 			'currency' => $currency,
@@ -272,13 +295,16 @@ final class Orders {
 	 * @param int    $order_id    Order.
 	 * @param int    $org_id      Organization.
 	 * @param int    $campaign_id Campaign.
+	 * @param string $outcome     Audit outcome.
 	 */
-	private function record( string $event, string $message, int $order_id, int $org_id, int $campaign_id ): void {
+	private function record( string $event, string $message, int $order_id, int $org_id, int $campaign_id, string $outcome = Audit_Event::OUTCOME_OK ): void {
 		$this->audit->insert(
 			new Audit_Event(
 				event: $event,
-				object_type: 'order',
-				object_id: $order_id,
+				outcome: $outcome,
+				// Without an order, the campaign is where staff will look.
+				object_type: $order_id > 0 ? 'order' : 'campaign',
+				object_id: $order_id > 0 ? $order_id : $campaign_id,
 				org_id: $org_id,
 				message: $message,
 				context: array( 'campaign_id' => $campaign_id ),

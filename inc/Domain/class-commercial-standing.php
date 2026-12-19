@@ -59,6 +59,12 @@ final class Commercial_Standing {
 	 */
 	public const BASIS_MAKE_GOOD = 'make_good';
 
+	/**
+	 * Submitted with a prepaid code: the publisher was paid outside the
+	 * plugin. Eligible with no order and no invoice.
+	 */
+	public const BASIS_PREPAID = 'prepaid';
+
 	/** The longest an override may release a held campaign for. */
 	public const MAX_OVERRIDE_DAYS = 30;
 

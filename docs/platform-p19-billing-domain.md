@@ -258,7 +258,9 @@ was grandfathered, or was given an override.
 order) is held, `grandfathered` is eligible for good, and `unrecorded` (a
 priced campaign whose sale failed to record) is held. `make_good` (P20) is
 eligible with no order: a make-good flight is delivery owed, so nothing is
-sold. Anything that depends on
+sold. `prepaid` is eligible with no order too: a
+[prepaid code](platform-codes.md#prepaid-codes) says the publisher already has the
+money. Anything that depends on
 the moment is decided when read (`Domain\Commercial_Standing::effective()`):
 `billing_off` releases everything without a query, an unexpired override
 releases a held row as `override`, and a campaign with no row is `not_billed`

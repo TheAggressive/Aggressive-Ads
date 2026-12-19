@@ -30,3 +30,17 @@
 	padding: 0;
 	border: 0;
 }
+
+/* Selectable in one click, and never clipped: it is shown once. */
+.aggr-code-secret {
+	display: block;
+	padding: 1rem;
+	border: 1px solid var(--aggr-border-color);
+	border-radius: 2px;
+	background: var(--aggr-color-surface-sunken);
+	font-family: Menlo, Consolas, monaco, monospace;
+	font-size: 1.125rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+	user-select: all;
+}

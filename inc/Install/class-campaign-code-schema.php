@@ -1,6 +1,6 @@
 <?php
 /**
- * Discount code tables (schema 53).
+ * Code tables (schema 53; prepaid codes in 54).
  *
  * @package Aggressive\Ads
  */
@@ -27,7 +27,7 @@ final class Campaign_Code_Schema {
 	 */
 	public static function columns(): array {
 		return array(
-			self::CODES_TABLE => array( 'id', 'code', 'percent', 'amount_minor', 'currency', 'package_ids', 'first_only', 'starts_at', 'ends_at', 'max_uses', 'max_per_org', 'note', 'state', 'created_by', 'created_at' ),
+			self::CODES_TABLE => array( 'id', 'code', 'percent', 'amount_minor', 'currency', 'package_ids', 'first_only', 'starts_at', 'ends_at', 'max_uses', 'max_per_org', 'kind', 'secret_hash', 'org_id', 'payment_ref', 'paid_at', 'note', 'state', 'created_by', 'created_at' ),
 			self::USES_TABLE  => array( 'id', 'campaign_id', 'code_id', 'org_id', 'package_id', 'list_price_minor', 'price_minor', 'currency', 'state', 'created_at', 'updated_at' ),
 		);
 	}
@@ -39,7 +39,7 @@ final class Campaign_Code_Schema {
 	 */
 	public static function index_names(): array {
 		return array(
-			self::CODES_TABLE => array( 'PRIMARY', 'code' ),
+			self::CODES_TABLE => array( 'PRIMARY', 'code', 'secret_hash' ),
 			self::USES_TABLE  => array( 'PRIMARY', 'campaign', 'code_state' ),
 		);
 	}
@@ -68,12 +68,18 @@ final class Campaign_Code_Schema {
 	ends_at bigint(20) unsigned NOT NULL,
 	max_uses int(10) unsigned NOT NULL DEFAULT 0,
 	max_per_org int(10) unsigned NOT NULL DEFAULT 0,
+	kind varchar(16) NOT NULL DEFAULT 'discount',
+	secret_hash char(64) DEFAULT NULL,
+	org_id bigint(20) unsigned NOT NULL DEFAULT 0,
+	payment_ref varchar(190) NOT NULL DEFAULT '',
+	paid_at bigint(20) unsigned NOT NULL DEFAULT 0,
 	note varchar(500) NOT NULL DEFAULT '',
 	state varchar(16) NOT NULL,
 	created_by bigint(20) unsigned NOT NULL DEFAULT 0,
 	created_at bigint(20) unsigned NOT NULL,
 	PRIMARY KEY  (id),
-	UNIQUE KEY code (code)
+	UNIQUE KEY code (code),
+	UNIQUE KEY secret_hash (secret_hash)
 ) {$charset_collate};",
 			self::USES_TABLE  => "CREATE TABLE {$uses} (
 	id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

@@ -855,6 +855,7 @@ final class Campaign_Actions implements Service {
 			'aggr_renewal_org_inactive'    => __( 'This organization is not active.', 'aggressive-ads' ),
 			'aggr_renewal_not_open'        => __( 'There is no renewal offer to decline.', 'aggressive-ads' ),
 			'aggr_code_refused'            => __( 'That code cannot be used for this campaign. Check the spelling, or ask us which packages it covers.', 'aggressive-ads' ),
+			'aggr_code_other_package'      => __( 'This code paid for a different package. Choose that package, then enter the code again.', 'aggressive-ads' ),
 			'aggr_code_gone'               => __( 'Your code can no longer be used. Remove it to submit at the package’s price, or ask us about it.', 'aggressive-ads' ),
 			'aggr_code_price_changed'      => __( 'The price changed after your code was entered. Remove the code and enter it again.', 'aggressive-ads' ),
 			'aggr_code_already'            => __( 'This campaign already has a code. Remove it before entering another.', 'aggressive-ads' ),
@@ -895,7 +896,8 @@ final class Campaign_Actions implements Service {
 			Click_Tracker_Validation::ERROR_CODE => 'aggr-campaign-tracker',
 			'live_edit_click_tracker_invalid' => 'aggr-campaign-tracker',
 			'aggr_campaign_invalid'        => 'aggr-readiness-heading',
-			'aggr_code_refused'            => Code_Actions::FIELD,
+			'aggr_code_refused',
+			'aggr_code_other_package'      => Code_Actions::FIELD,
 			default                            => '',
 		};
 	}

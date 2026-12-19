@@ -363,7 +363,7 @@ final class Publisher_Service_Registrar {
 			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Proposal_Data => new \Aggressive\Ads\Admin\Proposal_Data(
 				$c->get( \Aggressive\Ads\Workflow\Proposals::class ),
 				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Org_Repository::class ),
+				$c->get( Org_Repository::class ),
 				$c->get( Package_Repository::class )
 			)
 		);
@@ -402,7 +402,7 @@ final class Publisher_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Proposal_Responses::class ),
 				$c->get( Package_Repository::class ),
 				$c->get( \Aggressive\Ads\Repository\Campaign_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Org_Repository::class )
+				$c->get( Org_Repository::class )
 			)
 		);
 
@@ -446,6 +446,7 @@ final class Publisher_Service_Registrar {
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Campaign_Code_Manager => new \Aggressive\Ads\Workflow\Campaign_Code_Manager(
 				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
 				$c->get( Package_Repository::class ),
+				$c->get( Org_Repository::class ),
 				$c->get( Audit_Repository::class )
 			)
 		);
@@ -454,7 +455,8 @@ final class Publisher_Service_Registrar {
 			\Aggressive\Ads\Admin\Campaign_Code_Data::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Campaign_Code_Data => new \Aggressive\Ads\Admin\Campaign_Code_Data(
 				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
-				$c->get( Package_Repository::class )
+				$c->get( Package_Repository::class ),
+				$c->get( Org_Repository::class )
 			)
 		);
 

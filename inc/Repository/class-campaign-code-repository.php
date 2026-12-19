@@ -1,6 +1,6 @@
 <?php
 /**
- * Discount codes and the campaigns they are used on.
+ * Codes and the campaigns they are used on.
  *
  * @package Aggressive\Ads
  */
@@ -26,6 +26,7 @@ use WP_Error;
  *
  * @phpstan-import-type Code from Campaign_Code_Rules
  * @phpstan-import-type Terms from Campaign_Code_Rules
+ * @phpstan-import-type Payment from Campaign_Code_Rules
  * @phpstan-type Code_Use array{id: int, campaign_id: int, code_id: int, org_id: int, package_id: int, list_price_minor: int, price_minor: int, currency: string, state: string}
  */
 final class Campaign_Code_Repository {
@@ -82,7 +83,7 @@ final class Campaign_Code_Repository {
 	}
 
 	/**
-	 * Stores a new code.
+	 * Stores a new discount code.
 	 *
 	 * @param array<string, mixed> $terms      Validated terms.
 	 * @param int                  $created_by Who made it.
@@ -91,25 +92,90 @@ final class Campaign_Code_Repository {
 	 * @return int Its id, or 0 when the code is taken or the write failed.
 	 */
 	public function create( array $terms, int $created_by, int $now ): int {
+		return $this->insert(
+			array(
+				'kind'        => Campaign_Code_Rules::DISCOUNT,
+				'org_id'      => 0,
+				'payment_ref' => '',
+				'paid_at'     => 0,
+			) + $terms,
+			'',
+			$created_by,
+			$now
+		);
+	}
+
+	/**
+	 * Stores a code that stands for a payment: one use, of one package.
+	 *
+	 * @param array<string, mixed> $payment    Validated payment.
+	 * @param string               $label      What staff see; the code itself is not stored.
+	 * @param string               $hash       The code's hash.
+	 * @param int                  $created_by Who made it.
+	 * @param int                  $now        Now.
+	 * @phpstan-param Payment $payment
+	 * @return int Its id, or 0 when the label or hash is taken or the write failed.
+	 */
+	public function create_prepaid( array $payment, string $label, string $hash, int $created_by, int $now ): int {
+		return $this->insert(
+			array(
+				'kind'         => Campaign_Code_Rules::PREPAID,
+				'code'         => $label,
+				'percent'      => 0,
+				'amount_minor' => $payment['amount_minor'],
+				'currency'     => $payment['currency'],
+				'package_ids'  => array( $payment['package_id'] ),
+				'first_only'   => false,
+				'starts_at'    => 0,
+				'ends_at'      => $payment['ends_at'],
+				'max_uses'     => 1,
+				'max_per_org'  => 0,
+				'org_id'       => $payment['org_id'],
+				'payment_ref'  => $payment['payment_ref'],
+				'paid_at'      => $payment['paid_at'],
+				'note'         => $payment['note'],
+			),
+			$hash,
+			$created_by,
+			$now
+		);
+	}
+
+	/**
+	 * Writes a code's row.
+	 *
+	 * @param array<string, mixed> $row        Its columns.
+	 * @param string               $hash       A prepaid code's hash, or empty.
+	 * @param int                  $created_by Who made it.
+	 * @param int                  $now        Now.
+	 * @phpstan-param array{kind: string, code: string, percent: int, amount_minor: int, currency: string, package_ids: list<int>, first_only: bool, starts_at: int, ends_at: int, max_uses: int, max_per_org: int, org_id: int, payment_ref: string, paid_at: int, note: string} $row
+	 * @return int Its id, or 0.
+	 */
+	private function insert( array $row, string $hash, int $created_by, int $now ): int {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- INSERT IGNORE on the unique code, so two people making one code get one.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- INSERT IGNORE on the unique code and hash, so two people making one code get one.
 		$written = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT IGNORE INTO %i (code, percent, amount_minor, currency, package_ids, first_only, starts_at, ends_at, max_uses, max_per_org, note, state, created_by, created_at)
-				VALUES (%s, %d, %d, %s, %s, %d, %d, %d, %d, %d, %s, %s, %d, %d)',
+				"INSERT IGNORE INTO %i (kind, code, secret_hash, percent, amount_minor, currency, package_ids, first_only, starts_at, ends_at, max_uses, max_per_org, org_id, payment_ref, paid_at, note, state, created_by, created_at)
+				VALUES (%s, %s, NULLIF(%s, ''), %d, %d, %s, %s, %d, %d, %d, %d, %d, %d, %s, %d, %s, %s, %d, %d)",
 				$this->codes_table(),
-				$terms['code'],
-				$terms['percent'],
-				$terms['amount_minor'],
-				$terms['currency'],
-				implode( ',', $terms['package_ids'] ),
-				$terms['first_only'] ? 1 : 0,
-				$terms['starts_at'],
-				$terms['ends_at'],
-				$terms['max_uses'],
-				$terms['max_per_org'],
-				$terms['note'],
+				$row['kind'],
+				$row['code'],
+				$hash,
+				$row['percent'],
+				$row['amount_minor'],
+				$row['currency'],
+				implode( ',', $row['package_ids'] ),
+				$row['first_only'] ? 1 : 0,
+				$row['starts_at'],
+				$row['ends_at'],
+				$row['max_uses'],
+				$row['max_per_org'],
+				$row['org_id'],
+				$row['payment_ref'],
+				$row['paid_at'],
+				$row['note'],
 				Campaign_Code_Rules::ACTIVE,
 				$created_by,
 				$now
@@ -150,6 +216,72 @@ final class Campaign_Code_Repository {
 	 */
 	public function find_by_code( string $code ): array|WP_Error|null {
 		return $this->code_row( 'code = %s', $code );
+	}
+
+	/**
+	 * A prepaid code by its hash.
+	 *
+	 * @param string $hash `Prepaid_Code::hash()` of what was typed.
+	 * @return Code|WP_Error|null
+	 */
+	public function find_by_secret( string $hash ): array|WP_Error|null {
+		return $this->code_row( 'secret_hash = %s', $hash );
+	}
+
+	/**
+	 * Whether a campaign was sold for a payment already made.
+	 *
+	 * Billing asks before it records a sale. Only a counted use answers yes: a
+	 * draft's code has not been taken, and a dropped one is not priced in.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return bool|WP_Error An error is not "no": that would invoice someone who paid.
+	 */
+	public function is_prepaid( int $campaign_id ): bool|WP_Error {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Two keyed reads of this plugin's own tables that decide whether money is asked for.
+		$found = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM %i uses INNER JOIN %i codes ON codes.id = uses.code_id WHERE uses.campaign_id = %d AND uses.state IN (%s, %s) AND codes.kind = %s',
+				$this->uses_table(),
+				$this->codes_table(),
+				$campaign_id,
+				Campaign_Code_Rules::HELD,
+				Campaign_Code_Rules::USED,
+				Campaign_Code_Rules::PREPAID
+			)
+		);
+
+		return null === $found || '' !== $wpdb->last_error ? self::unreadable() : (int) $found > 0;
+	}
+
+	/**
+	 * The campaign each code is counted on.
+	 *
+	 * @param array<int, int> $code_ids Codes used at most once each.
+	 * @return array<int, int> Campaign by code id.
+	 */
+	public function campaigns_for( array $code_ids ): array {
+		global $wpdb;
+
+		if ( array() === $code_ids ) {
+			return array();
+		}
+
+		$in = implode( ', ', array_fill( 0, count( $code_ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list's read of this plugin's own table, at most one page of codes.
+		$rows = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One value is merged in per generated placeholder.
+			$wpdb->prepare(
+				"SELECT code_id, MAX(campaign_id) AS campaign_id FROM %i WHERE code_id IN ({$in}) AND state IN (%s, %s) GROUP BY code_id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The fragment is %d placeholders only.
+				array_merge( array( $this->uses_table() ), $code_ids, Campaign_Code_Rules::COUNTED )
+			),
+			ARRAY_A
+		);
+
+		return is_array( $rows ) ? array_map( 'intval', array_column( $rows, 'campaign_id', 'code_id' ) ) : array();
 	}
 
 	/**
@@ -510,6 +642,7 @@ final class Campaign_Code_Repository {
 	private static function shape_code( array $row ): array {
 		return array(
 			'id'           => (int) $row['id'],
+			'kind'         => (string) $row['kind'],
 			'code'         => (string) $row['code'],
 			'percent'      => (int) $row['percent'],
 			'amount_minor' => (int) $row['amount_minor'],
@@ -520,6 +653,9 @@ final class Campaign_Code_Repository {
 			'ends_at'      => (int) $row['ends_at'],
 			'max_uses'     => (int) $row['max_uses'],
 			'max_per_org'  => (int) $row['max_per_org'],
+			'org_id'       => (int) $row['org_id'],
+			'payment_ref'  => (string) $row['payment_ref'],
+			'paid_at'      => (int) $row['paid_at'],
 			'note'         => (string) $row['note'],
 			'state'        => (string) $row['state'],
 			'created_by'   => (int) $row['created_by'],

@@ -41,7 +41,7 @@ import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
 import { Empty } from '../shared/empty';
-import { sameOriginUrl } from '../shared/navigate';
+import { SiteLink } from '../shared/site-link';
 import {
 	KIND_LABELS,
 	kindFilter,
@@ -109,25 +109,6 @@ function useScreen(): Screen {
 	}
 
 	return screen;
-}
-
-/** A link to this site, or the plain text when there is nowhere to go. */
-function SiteLink( {
-	url,
-	text,
-}: {
-	url: string;
-	text: string;
-} ): ReactElement {
-	// Checked again here, not trusted from the payload: a link on this screen
-	// only ever opens this site.
-	const href = '' === url ? null : sameOriginUrl( url );
-
-	return null === href ? (
-		<span>{ text }</span>
-	) : (
-		<a href={ href }>{ text }</a>
-	);
 }
 
 /** Why this is here: the rule, the facts it read, and the next step. */

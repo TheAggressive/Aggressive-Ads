@@ -78,6 +78,7 @@ final class Campaign_Edit_View_Data {
 		list( $used, $total ) = $this->links->usage( $campaign_id );
 
 		$row['code_note']       = $this->package_change->code_note( $campaign_id );
+		$row['package_locked']  = $this->package_change->paid_already( $campaign_id );
 		$row['edit_link']       = (string) ( $values['default_click_url'] ?? '' );
 		$row['edit_tracker']    = (string) ( $values['click_tracker'] ?? '' );
 		$row['edit_link_used']  = $used;

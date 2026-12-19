@@ -519,13 +519,18 @@ final class Review_Data {
 	}
 
 	/**
-	 * The discount code the campaign was priced with and what it did, or empty.
+	 * The code the campaign was priced with and what it did, or empty.
 	 *
 	 * @param int $campaign_id Campaign id.
 	 * @return string
 	 */
 	private function code_text( int $campaign_id ): string {
 		$code = $this->codes->summary( $campaign_id );
+
+		if ( null !== $code && $code['prepaid'] && ! $code['dropped'] ) {
+			/* translators: %s: amount, e.g. USD 400.00. */
+			return sprintf( __( '%s already paid directly', 'aggressive-ads' ), \Aggressive\Ads\Core\Money::format( $code['price_minor'], $code['currency'] ) );
+		}
 
 		return null === $code || $code['dropped'] ? '' : sprintf(
 			/* translators: 1: discount code. 2: price before it, e.g. USD 450.00. 3: price with it. */

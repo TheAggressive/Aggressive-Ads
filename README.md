@@ -78,7 +78,7 @@ and refunds, and campaigns held until paid. The publisher workflow (P20):
 campaign messages, account owners, bulk actions, one-click renewals and
 under-delivery with make-goods and credits. Proposals, quotes and insertion
 orders (#282). Renewal and sales suggestions for staff (#284).
-Discount codes.
+Discount codes, and prepaid codes for advertisers who paid directly.
 
 If a doc describes something you cannot find, it has not been built; the
 [roadmap](docs/roadmap.md) says what is planned.

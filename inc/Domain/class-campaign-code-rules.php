@@ -1,6 +1,6 @@
 <?php
 /**
- * What a discount code is worth, and when it may be used.
+ * What a code is worth, and when it may be used.
  *
  * @package Aggressive\Ads
  */
@@ -10,14 +10,24 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Domain;
 
 /**
- * The rules of a discount code, with no storage and no clock of their own.
+ * The rules of a code, with no storage and no clock of their own.
+ *
+ * A discount code takes something off a package's price. A prepaid code says
+ * the package was paid for outside the plugin, and sells it for that amount.
  *
  * See [codes](../../docs/platform-codes.md).
  *
- * @phpstan-type Code array{id: int, code: string, percent: int, amount_minor: int, currency: string, package_ids: list<int>, first_only: bool, starts_at: int, ends_at: int, max_uses: int, max_per_org: int, note: string, state: string, created_by: int, created_at: int}
+ * @phpstan-type Code array{id: int, kind: string, code: string, percent: int, amount_minor: int, currency: string, package_ids: list<int>, first_only: bool, starts_at: int, ends_at: int, max_uses: int, max_per_org: int, org_id: int, payment_ref: string, paid_at: int, note: string, state: string, created_by: int, created_at: int}
  * @phpstan-type Terms array{code: string, percent: int, amount_minor: int, currency: string, package_ids: list<int>, first_only: bool, starts_at: int, ends_at: int, max_uses: int, max_per_org: int, note: string}
+ * @phpstan-type Payment array{package_id: int, amount_minor: int, currency: string, org_id: int, payment_ref: string, paid_at: int, ends_at: int, note: string}
  */
 final class Campaign_Code_Rules {
+
+	/** Takes something off the price. */
+	public const DISCOUNT = 'discount';
+
+	/** Stands for a payment already made. */
+	public const PREPAID = 'prepaid';
 
 	/** A code that may be used inside its dates. */
 	public const ACTIVE = 'active';
@@ -52,6 +62,8 @@ final class Campaign_Code_Rules {
 	public const MAX_USES = 100000;
 
 	public const MAX_PACKAGES = 50;
+
+	public const MAX_REFERENCE = 190;
 
 	/**
 	 * A typed code as it is stored, or empty when it cannot be one.
@@ -94,9 +106,31 @@ final class Campaign_Code_Rules {
 	}
 
 	/**
+	 * The first fact about a payment that is wrong, or empty.
+	 *
+	 * @param array<string, mixed> $payment The payment a code will stand for.
+	 * @param int                  $now     Now.
+	 * @phpstan-param Payment $payment
+	 * @return string The field.
+	 */
+	public static function payment_problem( array $payment, int $now ): string {
+		return match ( true ) {
+			$payment['package_id'] <= 0 => 'package_id',
+			$payment['amount_minor'] < 1 || 1 !== preg_match( '/\A[A-Z]{3}\z/', $payment['currency'] ) => 'amount_minor',
+			'' === $payment['payment_ref'] || mb_strlen( $payment['payment_ref'] ) > self::MAX_REFERENCE => 'payment_ref',
+			$payment['paid_at'] <= 0 || $payment['paid_at'] > $now => 'paid_on',
+			$payment['ends_at'] <= $now => 'end_date',
+			mb_strlen( $payment['note'] ) > self::MAX_NOTE => 'note',
+			default => '',
+		};
+	}
+
+	/**
 	 * What a package costs with a code, or null when the code does not cover it.
 	 *
-	 * A percentage rounds down, to the advertiser, by less than one minor unit.
+	 * A prepaid code sells its one package for what was paid, whatever the
+	 * package costs today: nothing is left over and nothing more is owed. A
+	 * percentage rounds down, to the advertiser, by less than one minor unit.
 	 * A code that would leave nothing to pay covers nothing: a campaign priced
 	 * at zero is one billing cannot tell from one that was never priced.
 	 *
@@ -110,6 +144,11 @@ final class Campaign_Code_Rules {
 	public static function price( array $code, int $package_id, int $list_minor, string $currency ): ?int {
 		if ( $list_minor <= 0 || $package_id <= 0 || ( array() !== $code['package_ids'] && ! in_array( $package_id, $code['package_ids'], true ) ) ) {
 			return null;
+		}
+
+		if ( self::PREPAID === $code['kind'] ) {
+			// Its package is always named: a payment is for something.
+			return array() !== $code['package_ids'] && $code['amount_minor'] > 0 && $code['currency'] === $currency ? $code['amount_minor'] : null;
 		}
 
 		if ( $code['percent'] > 0 ) {

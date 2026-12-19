@@ -1,6 +1,6 @@
 <?php
 /**
- * Using a discount code on a campaign.
+ * Using a code on a campaign.
  *
  * @package Aggressive\Ads
  */
@@ -14,6 +14,7 @@ use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Campaign_Code_Rules;
+use Aggressive\Ads\Domain\Prepaid_Code;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Code_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
@@ -30,7 +31,8 @@ use WP_Error;
  *
  * A campaign's price is the copy it carries (`budget_cents`), which orders,
  * invoices and credits all read. A code lowers that copy and nothing else
- * computes a discount. See [codes](../../docs/platform-codes.md).
+ * computes a discount. A prepaid code sets it to what was paid, and billing
+ * then records no sale. See [codes](../../docs/platform-codes.md).
  *
  * The use row records the price the code produced. Submission compares the
  * two and refuses when they differ, so every way a write could be half done
@@ -159,13 +161,22 @@ final class Campaign_Codes implements Service {
 			return;
 		}
 
-		if ( $price_minor === $list_minor ) {
-			$this->drop( $used );
+		$code = $this->codes->find( $used['code_id'] );
 
+		if ( is_wp_error( $code ) ) {
 			return;
 		}
 
-		$this->codes->reprice( $campaign_id, $package_id, $list_minor, $price_minor, $currency );
+		$covered = null === $code ? null : Campaign_Code_Rules::price( $code, $package_id, $list_minor, $currency );
+
+		// Recorded only when it is what the campaign carries. Anything else
+		// was read differently a moment ago; the row then no longer matches,
+		// and submission refuses it.
+		if ( $covered === $price_minor ) {
+			$this->codes->reprice( $campaign_id, $package_id, $list_minor, $price_minor, $currency );
+		} elseif ( null === $covered && $price_minor === $list_minor ) {
+			$this->drop( $used );
+		}
 	}
 
 	/**
@@ -201,7 +212,7 @@ final class Campaign_Codes implements Service {
 			return self::error( 'aggr_code_gone', __( 'Your code can no longer be used. Remove it to submit at the package’s price, or ask us about it.', 'aggressive-ads' ), 409 );
 		}
 
-		$this->record( 'campaign.code_used', 'Discount code used.', $used );
+		$this->record( 'campaign.code_used', 'Code used.', $used );
 
 		return true;
 	}
@@ -210,7 +221,7 @@ final class Campaign_Codes implements Service {
 	 * The campaign's code, for a screen to show.
 	 *
 	 * @param int $campaign_id Campaign.
-	 * @return array{code: string, dropped: bool, list_minor: int, price_minor: int, currency: string}|null
+	 * @return array{code: string, prepaid: bool, dropped: bool, list_minor: int, price_minor: int, currency: string}|null
 	 */
 	public function summary( int $campaign_id ): ?array {
 		$used = $this->codes->use_for( $campaign_id );
@@ -218,6 +229,7 @@ final class Campaign_Codes implements Service {
 
 		return is_array( $used ) && is_array( $code ) ? array(
 			'code'        => $code['code'],
+			'prepaid'     => Campaign_Code_Rules::PREPAID === $code['kind'],
 			'dropped'     => Campaign_Code_Rules::DROPPED === $used['state'],
 			'list_minor'  => $used['list_price_minor'],
 			'price_minor' => $used['price_minor'],
@@ -226,7 +238,17 @@ final class Campaign_Codes implements Service {
 	}
 
 	/**
-	 * Whether a campaign's price can be lowered by a code at all.
+	 * Whether a submitted campaign was paid for outside the plugin.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return bool|WP_Error
+	 */
+	public function prepaid( int $campaign_id ): bool|WP_Error {
+		return $this->codes->is_prepaid( $campaign_id );
+	}
+
+	/**
+	 * Whether a code can set a campaign's price at all.
 	 *
 	 * @param int $campaign_id Campaign.
 	 * @return bool
@@ -261,7 +283,7 @@ final class Campaign_Codes implements Service {
 			$used = $this->codes->use_for( $campaign_id );
 
 			if ( is_array( $used ) ) {
-				$this->record( 'campaign.code_returned', 'Discount code returned: the campaign did not run.', $used );
+				$this->record( 'campaign.code_returned', 'Code returned: the campaign did not run.', $used );
 			}
 		}
 	}
@@ -323,16 +345,20 @@ final class Campaign_Codes implements Service {
 		}
 
 		$org_id = $this->campaigns->org_id( $campaign_id );
-		$typed  = Campaign_Code_Rules::normalize( $typed );
-		$code   = '' === $typed ? null : $this->codes->find_by_code( $typed );
+		$code   = $this->typed( $typed );
 
 		if ( is_wp_error( $code ) ) {
 			return $code;
 		}
 
-		$price = null !== $code && $this->may_use( $code, $campaign_id, $org_id ) && $this->codes->has_room( $code, $org_id )
-			? Campaign_Code_Rules::price( $code, $package_id, $list, $currency )
-			: null;
+		$usable = null !== $code && $this->may_use( $code, $campaign_id, $org_id ) && $this->codes->has_room( $code, $org_id );
+		$price  = $usable ? Campaign_Code_Rules::price( $code, $package_id, $list, $currency ) : null;
+
+		// Nobody guesses a prepaid code, so whoever typed one paid for it and
+		// is told what is wrong.
+		if ( $usable && null === $price && Campaign_Code_Rules::PREPAID === $code['kind'] ) {
+			return self::error( 'aggr_code_other_package', __( 'This code paid for a different package. Choose that package, then enter the code again.', 'aggressive-ads' ), 409 );
+		}
 
 		// One answer for a code that does not exist, is over, is used up, or is
 		// for someone or something else: which it was is what a guesser wants.
@@ -355,7 +381,7 @@ final class Campaign_Codes implements Service {
 		$used = $this->codes->use_for( $campaign_id );
 
 		if ( is_array( $used ) ) {
-			$this->record( 'campaign.code_entered', 'Discount code entered.', $used );
+			$this->record( 'campaign.code_entered', 'Code entered.', $used );
 		}
 
 		return true;
@@ -385,9 +411,28 @@ final class Campaign_Codes implements Service {
 			return self::not_saved();
 		}
 
-		$this->record( 'campaign.code_removed', 'Discount code removed.', $used );
+		$this->record( 'campaign.code_removed', 'Code removed.', $used );
 
 		return true;
+	}
+
+	/**
+	 * The code somebody typed, of either kind.
+	 *
+	 * @param string $typed What was typed.
+	 * @return Code|WP_Error|null
+	 */
+	private function typed( string $typed ): array|WP_Error|null {
+		$discount = Campaign_Code_Rules::normalize( $typed );
+		$found    = '' === $discount ? null : $this->codes->find_by_code( $discount );
+
+		if ( null !== $found ) {
+			return $found;
+		}
+
+		$prepaid = Prepaid_Code::normalize( $typed );
+
+		return '' === $prepaid ? null : $this->codes->find_by_secret( Prepaid_Code::hash( $prepaid ) );
 	}
 
 	/**
@@ -400,7 +445,7 @@ final class Campaign_Codes implements Service {
 	 * @return bool
 	 */
 	private function may_use( array $code, int $campaign_id, int $org_id ): bool {
-		return Campaign_Code_Rules::is_open( $code, time() ) && ( ! $code['first_only'] || ! $this->codes->has_bought( $org_id, $campaign_id ) );
+		return Campaign_Code_Rules::is_open( $code, time() ) && ( 0 === $code['org_id'] || $code['org_id'] === $org_id ) && ( ! $code['first_only'] || ! $this->codes->has_bought( $org_id, $campaign_id ) );
 	}
 
 	/**
@@ -423,7 +468,7 @@ final class Campaign_Codes implements Service {
 	 */
 	private function drop( array $used ): void {
 		if ( $this->codes->move( $used['campaign_id'], Campaign_Code_Rules::PRICED, Campaign_Code_Rules::DROPPED, time() ) ) {
-			$this->record( 'campaign.code_dropped', 'Discount code ended: the package changed.', $used );
+			$this->record( 'campaign.code_dropped', 'Code ended: the package changed.', $used );
 		}
 	}
 

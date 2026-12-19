@@ -9,11 +9,14 @@ import { signIn } from './sign-in-helper';
 import { wpPluginFile } from './wp-cli';
 
 /*
- * A discount code from the staff screen to a submitted campaign.
+ * Codes from the staff screen to a submitted campaign.
  *
- * Staff make it, the advertiser enters it on the review step and sees what it
+ * Staff make a discount code, the advertiser enters it on the review step and sees what it
  * saves, can take it off again, and submits at the lower price. Both sides
  * then show it: the count on the Codes screen and the saving on the campaign.
+ *
+ * A prepaid code is shown to staff once. The advertiser who paid enters it on
+ * its own package and sees that nothing is left to pay.
  */
 
 const CODES = '/wp-admin/admin.php?page=aggr-codes';
@@ -42,7 +45,7 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await expect(
 		page.getByRole( 'heading', { level: 1, name: 'Codes' } )
 	).toBeVisible();
-	await page.getByRole( 'button', { name: 'Add code' } ).click();
+	await page.getByRole( 'button', { name: 'Add discount code' } ).click();
 
 	const dialog = page.getByRole( 'dialog', { name: 'Add a discount code' } );
 	const save = dialog.getByRole( 'button', { name: 'Add code' } );
@@ -80,7 +83,7 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await portal.goto( `/advertiser/campaigns/${ campaign }/?step=review` );
 
 	const summary = portal.locator( '.aggr-summary' );
-	const field = summary.getByLabel( 'Discount code' );
+	const field = summary.getByLabel( 'Discount or prepaid code' );
 	const apply = summary.getByRole( 'button', { name: 'Apply' } );
 
 	await expect( summary ).toContainText( '450' );
@@ -140,4 +143,92 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await ending.getByRole( 'button', { name: 'End code' } ).click();
 	await expect( ending ).toBeHidden();
 	await expect( row ).toContainText( 'Ended' );
+} );
+
+test( 'staff make a code for a payment they already have, and it is used once', async ( {
+	page,
+	browser,
+} ) => {
+	const campaign = Number(
+		wpPluginFile( 'tests/e2e/seed-code-draft.php' ).trim()
+	);
+	const reference = `Check ${ Date.now() }`;
+
+	await signInToAdmin( page );
+	await page.goto( CODES );
+	await page.getByRole( 'button', { name: 'Add prepaid code' } ).click();
+
+	const dialog = page.getByRole( 'dialog', { name: 'Add a prepaid code' } );
+	const save = dialog.getByRole( 'button', { name: 'Add prepaid code' } );
+	const amount = dialog.getByLabel( /^Amount paid/ );
+
+	// The package's price is filled in, to be corrected to what was paid.
+	await expect( save ).toBeDisabled();
+	await dialog
+		.getByLabel( 'Package' )
+		.selectOption( { label: 'E2E Code month' } );
+	await expect( amount ).toHaveValue( '450.00' );
+	await amount.fill( '400' );
+	await dialog.getByLabel( 'How it was paid' ).fill( reference );
+	await dialog.getByLabel( 'Last day' ).fill( day( 30 ) );
+	await expectModalA11y( page );
+	await save.click();
+
+	// Shown once, and not lost to a stray Escape.
+	const shown = page.getByRole( 'dialog', {
+		name: 'Give this code to the advertiser',
+	} );
+	const secret = shown.locator( '.aggr-code-secret' );
+
+	await expect( secret ).toHaveText( /^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/ );
+	await page.keyboard.press( 'Escape' );
+	await expect( secret ).toBeVisible();
+	await expectModalA11y( page );
+
+	const code = ( await secret.textContent() ) ?? '';
+	const ending = code.slice( -4 );
+
+	await shown.getByRole( 'button', { name: 'Done' } ).click();
+	await expect( shown ).toBeHidden();
+
+	const row = page.getByRole( 'row', { name: new RegExp( reference ) } );
+
+	await expect( row ).toContainText( `****-${ ending }` );
+	await expect( row ).toContainText( 'USD 400.00 already paid' );
+	await expect( page.getByText( code ) ).toHaveCount( 0 );
+	await expectAdminA11y( page );
+
+	const context = await browser.newContext();
+	const portal = await context.newPage();
+
+	await portal.goto( '/advertiser/' );
+	await signIn( portal, 'advertiser@example.test', 'advertiser' );
+	await portal.goto( `/advertiser/campaigns/${ campaign }/?step=review` );
+
+	const summary = portal.locator( '.aggr-summary' );
+
+	await summary.getByText( 'Have a code?' ).click();
+	await summary
+		.getByLabel( 'Discount or prepaid code' )
+		.fill( code.toLowerCase().replaceAll( '-', ' ' ) );
+	await summary.getByRole( 'button', { name: 'Apply' } ).click();
+	await expect( summary ).toContainText( 'Already paid' );
+	await expect( summary ).toContainText( `Code ending ${ ending }` );
+	await expect( summary ).toContainText( 'USD 400.00' );
+	await expectPortalA11y( portal );
+
+	await portal.getByRole( 'button', { name: 'Submit for review' } ).click();
+	await expect(
+		portal.getByRole( 'status' ).filter( { hasText: 'Campaign submitted' } )
+	).toBeVisible();
+	await expect( portal.getByText( 'Already paid' ) ).toBeVisible();
+	await context.close();
+
+	// Spent, with a way to the campaign it paid for.
+	await page.goto( CODES );
+	await expect( row ).toContainText( 'Used up' );
+	await row.getByRole( 'link', { name: 'Open campaign' } ).click();
+	await expect(
+		page.getByText( 'USD 400.00 already paid directly' )
+	).toBeVisible();
 } );

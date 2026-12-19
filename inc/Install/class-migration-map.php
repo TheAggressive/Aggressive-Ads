@@ -71,6 +71,10 @@ final class Migration_Map {
 			53 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )->install_table();
 			},
+			// Codes that stand for a payment already made.
+			54 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )->install_table();
+			},
 		);
 	}
 }

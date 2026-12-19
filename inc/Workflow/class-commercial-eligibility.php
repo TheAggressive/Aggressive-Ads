@@ -16,6 +16,7 @@ use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Commercial_Standing;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Code_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Repository\Commercial_Eligibility_Repository;
 use Aggressive\Ads\Repository\Make_Good_Repository;
@@ -84,6 +85,7 @@ final class Commercial_Eligibility implements Service {
 	 * @param Audit_Repository                  $audit      Audit persistence.
 	 * @param Campaign_Repository               $campaigns  Campaign persistence.
 	 * @param Make_Good_Repository              $make_goods Which campaigns are owed, not sold.
+	 * @param Campaign_Code_Repository          $codes      Which campaigns were paid for already.
 	 */
 	public function __construct(
 		private readonly Commercial_Eligibility_Repository $rows,
@@ -92,7 +94,8 @@ final class Commercial_Eligibility implements Service {
 		private readonly Settings $settings,
 		private readonly Audit_Repository $audit,
 		private readonly Campaign_Repository $campaigns,
-		private readonly Make_Good_Repository $make_goods
+		private readonly Make_Good_Repository $make_goods,
+		private readonly Campaign_Code_Repository $codes
 	) {
 	}
 
@@ -158,6 +161,11 @@ final class Commercial_Eligibility implements Service {
 		// reads "make-good" rather than an unexplained absence of a sale.
 		if ( $this->make_goods->is_make_good( $campaign_id ) ) {
 			return $this->store( $campaign_id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_MAKE_GOOD );
+		}
+
+		// A failed read falls through, and the campaign is held as unrecorded.
+		if ( true === $this->codes->is_prepaid( $campaign_id ) ) {
+			return $this->store( $campaign_id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_PREPAID );
 		}
 
 		$order = $this->order_rows->open_for_campaign( $campaign_id );

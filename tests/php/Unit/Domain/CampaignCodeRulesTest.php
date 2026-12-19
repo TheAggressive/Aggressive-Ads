@@ -29,6 +29,7 @@ final class CampaignCodeRulesTest extends TestCase {
 	private static function code( array $over = array() ): array {
 		return $over + array(
 			'id'           => 1,
+			'kind'         => Campaign_Code_Rules::DISCOUNT,
 			'code'         => 'SPRING20',
 			'percent'      => 20,
 			'amount_minor' => 0,
@@ -39,6 +40,9 @@ final class CampaignCodeRulesTest extends TestCase {
 			'ends_at'      => self::NOW + 100,
 			'max_uses'     => 0,
 			'max_per_org'  => 0,
+			'org_id'       => 0,
+			'payment_ref'  => '',
+			'paid_at'      => 0,
 			'note'         => '',
 			'state'        => Campaign_Code_Rules::ACTIVE,
 			'created_by'   => 1,
@@ -82,6 +86,10 @@ final class CampaignCodeRulesTest extends TestCase {
 			'amount_minor' => 2500,
 			'currency'     => 'USD',
 		);
+		$paid   = array(
+			'kind'        => Campaign_Code_Rules::PREPAID,
+			'package_ids' => array( 7 ),
+		) + $amount;
 
 		return array(
 			'a percentage'                 => array( array(), 45000, 'USD', 36000 ),
@@ -98,6 +106,13 @@ final class CampaignCodeRulesTest extends TestCase {
 			'a package it does not cover'  => array( array( 'package_ids' => array( 3 ) ), 45000, 'USD', null ),
 			'a package with no price'      => array( array(), 0, 'USD', null ),
 			'a code worth nothing'         => array( array( 'percent' => 0 ), 45000, 'USD', null ),
+			'paid less than the price'     => array( $paid, 45000, 'USD', 2500 ),
+			'paid exactly the price'       => array( $paid, 2500, 'USD', 2500 ),
+			'paid more than today’s price' => array( $paid, 2400, 'USD', 2500 ),
+			'paid for another package'     => array( array( 'package_ids' => array( 3 ) ) + $paid, 45000, 'USD', null ),
+			'paid for no named package'    => array( array( 'package_ids' => array() ) + $paid, 45000, 'USD', null ),
+			'paid in another currency'     => array( $paid, 45000, 'EUR', null ),
+			'paid nothing'                 => array( array( 'amount_minor' => 0 ) + $paid, 45000, 'USD', null ),
 		);
 	}
 
@@ -207,5 +222,45 @@ final class CampaignCodeRulesTest extends TestCase {
 	#[DataProvider( 'standings' )]
 	public function test_where_a_code_stands( array $over, int $uses, string $standing ): void {
 		$this->assertSame( $standing, Campaign_Code_Rules::standing( self::code( $over ), $uses, self::NOW ) );
+	}
+
+	/**
+	 * Payments, and the first thing wrong with each.
+	 *
+	 * @return array<string, array{array<string, mixed>, string}>
+	 */
+	public static function payments(): array {
+		return array(
+			'right'                => array( array(), '' ),
+			'paid this second'     => array( array( 'paid_at' => self::NOW ), '' ),
+			'longest reference'    => array( array( 'payment_ref' => str_repeat( 'é', 190 ) ), '' ),
+			'longest note'         => array( array( 'note' => str_repeat( 'é', 500 ) ), '' ),
+			'no package'           => array( array( 'package_id' => 0 ), 'package_id' ),
+			'nothing paid'         => array( array( 'amount_minor' => 0 ), 'amount_minor' ),
+			'less than nothing'    => array( array( 'amount_minor' => -1 ), 'amount_minor' ),
+			'a package unpriced'   => array( array( 'currency' => '' ), 'amount_minor' ),
+			'no reference'         => array( array( 'payment_ref' => '' ), 'payment_ref' ),
+			'too long a reference' => array( array( 'payment_ref' => str_repeat( 'é', 191 ) ), 'payment_ref' ),
+			'no day paid'          => array( array( 'paid_at' => 0 ), 'paid_on' ),
+			'paid in the future'   => array( array( 'paid_at' => self::NOW + 1 ), 'paid_on' ),
+			'over already'         => array( array( 'ends_at' => self::NOW ), 'end_date' ),
+			'too long a note'      => array( array( 'note' => str_repeat( 'é', 501 ) ), 'note' ),
+		);
+	}
+
+	#[DataProvider( 'payments' )]
+	public function test_the_first_wrong_fact_about_a_payment_is_named( array $over, string $field ): void {
+		$payment = $over + array(
+			'package_id'   => 7,
+			'amount_minor' => 45000,
+			'currency'     => 'USD',
+			'org_id'       => 0,
+			'payment_ref'  => 'Check 1042',
+			'paid_at'      => self::NOW - 100,
+			'ends_at'      => self::NOW + 100,
+			'note'         => '',
+		);
+
+		$this->assertSame( $field, Campaign_Code_Rules::payment_problem( $payment, self::NOW ) );
 	}
 }

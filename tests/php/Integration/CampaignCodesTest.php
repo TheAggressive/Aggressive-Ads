@@ -226,10 +226,12 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 
 		foreach ( Campaign_Code_Schema::columns() as $table => $columns ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema assertion.
-			$this->assertSame( $columns, $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $wpdb->prefix . $table ) ) );
+			$stored = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $wpdb->prefix . $table ) );
+			// Columns added by an upgrade are last, so the order is not part of the shape.
+			$this->assertEqualsCanonicalizing( $columns, $stored );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema assertion; the unique campaign key is "one code each".
 			$keys = (array) $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $wpdb->prefix . $table ), ARRAY_A );
-			$this->assertSame( Campaign_Code_Schema::index_names()[ $table ], array_values( array_unique( array_column( $keys, 'Key_name' ) ) ) );
+			$this->assertEqualsCanonicalizing( Campaign_Code_Schema::index_names()[ $table ], array_values( array_unique( array_column( $keys, 'Key_name' ) ) ) );
 		}
 	}
 
@@ -248,6 +250,7 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 			array(
 				'accepts' => true,
 				'code'    => 'SPRING20',
+				'prepaid' => false,
 				'dropped' => '',
 				'list'    => 'USD 450.00',
 				'saving'  => 'USD 90.00',

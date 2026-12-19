@@ -625,7 +625,7 @@ function summaryFacts( campaign: Campaign ): Array< [ string, string ] > {
 	}
 
 	if ( '' !== campaign.code ) {
-		facts.push( [ t( 'discountCode' ), campaign.code ] );
+		facts.push( [ t( 'code' ), campaign.code ] );
 	}
 
 	for ( const item of campaign.line_items ) {

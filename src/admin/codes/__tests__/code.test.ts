@@ -1,9 +1,12 @@
 import {
 	blankForm,
+	blankPrepaid,
+	prepaidToWire,
 	STANDING_LABELS,
 	toneOf,
 	toWire,
 	type CodeForm,
+	type PrepaidForm,
 } from '../code';
 
 const form = ( over: Partial< CodeForm > = {} ): CodeForm => ( {
@@ -68,5 +71,39 @@ describe( 'the standings', () => {
 			'neutral',
 			'neutral',
 		] );
+	} );
+} );
+
+describe( 'prepaidToWire', () => {
+	const payment = ( over: Partial< PrepaidForm > = {} ): PrepaidForm => ( {
+		...blankPrepaid( '2026-12-19' ),
+		packageId: 7,
+		amount: '400.00',
+		paymentRef: ' Check 1042 ',
+		endDate: '2027-03-31',
+		...over,
+	} );
+
+	it( 'sends what was paid, for anyone unless an organization is chosen', () => {
+		expect( prepaidToWire( payment(), 2 ) ).toEqual( {
+			package_id: 7,
+			amount_minor: 40000,
+			org_id: 0,
+			payment_ref: 'Check 1042',
+			paid_on: '2026-12-19',
+			end_date: '2027-03-31',
+			note: '',
+		} );
+	} );
+
+	it.each< [ string, Partial< PrepaidForm > ] >( [
+		[ 'no package', { packageId: 0 } ],
+		[ 'no amount', { amount: '' } ],
+		[ 'nothing paid', { amount: '0.00' } ],
+		[ 'no reference', { paymentRef: '  ' } ],
+		[ 'no day paid', { paidOn: '' } ],
+		[ 'no last day', { endDate: '' } ],
+	] )( 'refuses %s', ( _name, over ) => {
+		expect( prepaidToWire( payment( over ), 2 ) ).toBeNull();
 	} );
 } );
