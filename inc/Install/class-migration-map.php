@@ -62,6 +62,11 @@ final class Migration_Map {
 			51 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )->install_table();
 			},
+			// Dismissed sales suggestions, and renewals by organization (#284).
+			52 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Repository\Sales_Opportunity_Repository::class )->install_table();
+			},
 		);
 	}
 }

@@ -77,7 +77,7 @@ and invoice terms, an append-only ledger, Stripe invoices, payments, credits
 and refunds, and campaigns held until paid. The publisher workflow (P20):
 campaign messages, account owners, bulk actions, one-click renewals and
 under-delivery with make-goods and credits. Proposals, quotes and insertion
-orders (#282).
+orders (#282). Renewal and sales suggestions for staff (#284).
 
 If a doc describes something you cannot find, it has not been built; the
 [roadmap](docs/roadmap.md) says what is planned.

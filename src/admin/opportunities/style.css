@@ -1,0 +1,42 @@
+/*
+ * The opportunities screen's facts and its one modal.
+ *
+ * The page header and the table's surface are shared with every Advertising
+ * screen and live in `src/styles/admin-native.css`. Modals render at the end
+ * of `<body>`, outside `.aggr-admin`; the tokens reach them through
+ * `body.aggr-admin-screen`.
+ */
+
+/* Wide enough to read beside the other columns; on a phone, what is left of
+   the window once the actions column has its place. */
+.aggr-opportunity-why {
+	min-width: min(44ch, 54vw);
+	max-width: 60ch;
+	margin-block-start: 0.5rem;
+	font-weight: 400;
+	white-space: normal;
+}
+
+.aggr-opportunity-why p,
+.aggr-opportunity-facts,
+.aggr-opportunity-facts dd {
+	margin: 0;
+}
+
+/* A label and its value are one line of text, and wrap like one. */
+.aggr-opportunity-facts dt,
+.aggr-opportunity-facts dd {
+	display: inline;
+}
+
+.aggr-opportunity-facts dt {
+	margin-inline-end: 0.5ch;
+	font-weight: 600;
+}
+
+/* Sized to what it holds, between a floor and a readable measure. */
+.dataviews-action-modal .components-modal__frame {
+	width: fit-content;
+	min-width: min(90vw, 26rem);
+	max-width: min(90vw, 60ch);
+}

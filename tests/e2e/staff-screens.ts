@@ -41,7 +41,7 @@ export async function staffScreens( page: Page ): Promise< StaffScreen[] > {
 	}
 
 	expect( screens, 'The Advertising submenu did not render.' ).toHaveLength(
-		11
+		12
 	);
 
 	const campaignId = wpPluginFile(

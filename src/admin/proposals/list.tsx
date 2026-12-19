@@ -67,7 +67,12 @@ function NewProposal( {
 	data: Bootstrap;
 	onCreated: ( id: number ) => void;
 } ): ReactElement {
-	const [ orgId, setOrgId ] = useState( 0 );
+	// The organization a link named, if it is one that can be chosen.
+	const [ orgId, setOrgId ] = useState( () =>
+		data.organizations.some( ( org ) => org.id === data.initialOrg )
+			? data.initialOrg
+			: 0
+	);
 	const { error, busy, run, clearError } = useAction< Detail >();
 
 	const create = async (): Promise< void > => {

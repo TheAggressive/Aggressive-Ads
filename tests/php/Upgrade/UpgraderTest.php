@@ -304,7 +304,42 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$this->assertSame( 50, Installer::stored_db_version() );
 		$this->assertFalse( get_option( Installer::OPTION_UPGRADE_LOCK ) );
 		$upgrader->maybe_upgrade();
-		$this->assertSame( 51, Installer::stored_db_version() );
+		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
+	}
+
+	public function test_a_site_at_51_gains_dismissals_and_the_renewal_index(): void {
+		global $wpdb;
+
+		$this->pretend_site_is_behind( 51 );
+		$renewals = ( new \Aggressive\Ads\Repository\Renewal_Repository() )->table_name();
+		$indexes  = static fn (): array => array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $renewals ), ARRAY_A ), 'Key_name' );
+
+		$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP INDEX org_state', $renewals ) );
+		$this->assertNotContains( 'org_state', $indexes() );
+
+		$ran      = array();
+		$watch    = static function ( string $query ) use ( &$ran ): string {
+			$ran[] = $query;
+
+			return $query;
+		};
+		$upgrader = new Upgrader(
+			$this->installer,
+			$this->audit,
+			\Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() )
+		);
+
+		add_filter( 'query', $watch );
+		$upgrader->maybe_upgrade();
+		remove_filter( 'query', $watch );
+
+		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
+		$this->assertContains( 'org_state', $indexes() );
+
+		// The step read the dismissals table back: it would have thrown, and
+		// left the version behind, had the table not been there.
+		$dismissals = ( new \Aggressive\Ads\Repository\Sales_Opportunity_Repository() )->table_name();
+		$this->assertNotSame( array(), array_filter( $ran, static fn ( string $query ): bool => str_contains( $query, 'SHOW INDEX' ) && str_contains( $query, $dismissals ) ) );
 	}
 
 	/**

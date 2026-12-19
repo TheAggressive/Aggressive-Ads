@@ -323,6 +323,7 @@ holds only the changes since. `Schema::DB_VERSION` is 51:
 | 49 | Installs `aggr_delivery_shortfalls` (P20) |
 | 50 | Installs `aggr_proposals`, `aggr_proposal_versions` and `aggr_proposal_lines` (#282) |
 | 51 | Re-runs the proposal install so a site installed at 50 gains `converted_at_ts` and `conversion_error` on its lines (#282) |
+| 52 | Installs `aggr_sales_dismissals`, and re-runs the renewal install for its `org_state` key (#284) |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin
@@ -870,7 +871,8 @@ uninstall and site deletion. One row per flight that was offered or renewed:
 `price_minor` and `currency` (the price accepted), `offered_at`,
 `expires_at`, `decided_at`, `decided_by` and `last_error_code`. Every state
 change is one conditional `UPDATE` naming the states it may leave. Key
-`state_expires (state, expires_at)` serves the expiry sweep. Deleting the
+`state_expires (state, expires_at)` serves the expiry sweep, and `org_state
+(org_id, state)` an organization's earlier answers (#284). Deleting the
 source deletes its row; deleting the renewal campaign returns the row to
 `failed` with `aggr_renewal_deleted`. Nothing on the delivery path reads it.
 See [P20](platform-p20-publisher-workflow.md#renewal--aggr_renewals).
@@ -934,3 +936,15 @@ billing reads them. See [proposals](platform-proposals.md).
   campaign carries every accepted term (until then the hourly sweep finishes
   it), and `conversion_error`, the last reason the line could not convert, so
   a failure is audited when it first happens or changes, not every hour.
+
+## Dismissed sales suggestions — schema 52 (#284)
+
+### `aggr_sales_dismissals`
+
+Installed by migration 52 and on every repair install; per site; dropped on
+uninstall and site deletion. One row per suggestion staff set aside: `kind`
+and `subject_id` (unique together; a campaign, a shortfall or an
+organization), `fact` (the Unix time the suggestion turned on), `org_id`,
+`reason`, `dismissed_by` and `dismissed_at`. A later dismissal of the same
+subject replaces the row; the audit log keeps each one. Suggestions themselves
+are never stored. See [opportunities](platform-opportunities.md).

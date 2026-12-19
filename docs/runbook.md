@@ -786,6 +786,18 @@ changed nothing.
 that `aggr_detect_shortfalls` is scheduled. A flight is measured once its
 last day is repaired, including after cron was down.
 
+## Opportunities
+
+*Advertising → Opportunities* is read live from campaigns, renewals, shortfalls
+and proposals; no job fills it. It sends and changes nothing.
+
+**Something expected is missing.** Check the rule in
+[opportunities](platform-opportunities.md#rules), then the audit log for
+`opportunity.dismissed` on the campaign or organization, which names who set it
+aside and why. It returns when the fact behind it changes; to bring it back
+sooner, delete its row from `aggr_sales_dismissals`. Under-delivery also needs
+the hourly measuring described above.
+
 ## Proposals
 
 Staff work on *Advertising → Proposals*; the staff emails link straight to a

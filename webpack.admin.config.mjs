@@ -74,6 +74,10 @@ export default ( env = {}, argv = {} ) => {
 				process.cwd(),
 				'src/admin/shortfalls/index.tsx'
 			),
+			'admin/opportunities': path.resolve(
+				process.cwd(),
+				'src/admin/opportunities/index.tsx'
+			),
 			'admin/proposals': path.resolve(
 				process.cwd(),
 				'src/admin/proposals/index.tsx'
