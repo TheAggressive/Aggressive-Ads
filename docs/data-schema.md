@@ -324,6 +324,7 @@ holds only the changes since. `Schema::DB_VERSION` is 51:
 | 50 | Installs `aggr_proposals`, `aggr_proposal_versions` and `aggr_proposal_lines` (#282) |
 | 51 | Re-runs the proposal install so a site installed at 50 gains `converted_at_ts` and `conversion_error` on its lines (#282) |
 | 52 | Installs `aggr_sales_dismissals`, and re-runs the renewal install for its `org_state` key (#284) |
+| 53 | Installs `aggr_codes` and `aggr_code_uses` |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin
@@ -948,3 +949,25 @@ organization), `fact` (the Unix time the suggestion turned on), `org_id`,
 `reason`, `dismissed_by` and `dismissed_at`. A later dismissal of the same
 subject replaces the row; the audit log keeps each one. Suggestions themselves
 are never stored. See [opportunities](platform-opportunities.md).
+
+## Discount codes — schema 53
+
+Both tables are installed by migration 53 and on every repair install; per
+site; dropped on uninstall and site deletion. Rules:
+[discount codes](platform-codes.md).
+
+### `aggr_codes`
+
+One row per code: `code` (unique, in capitals; never reused), `percent` or
+`amount_minor` with `currency` (one is zero), `package_ids` (comma-separated,
+empty for every package), `first_only`, `starts_at` and `ends_at` (Unix time),
+`max_uses` and `max_per_org` (0 for no limit), `note` (staff only), `state`
+(`active` or `ended`), `created_by` and `created_at`. Only `state` ever changes.
+
+### `aggr_code_uses`
+
+One row per campaign with a code (unique `campaign`; a deleted campaign takes
+its row): `code_id`, `org_id`, the `package_id`, `list_price_minor`,
+`price_minor` and `currency` the code was applied to, `state` (`entered`,
+`held`, `used` or `dropped`), `created_at` and `updated_at`. Uses are counted on
+`code_state (code_id, state, org_id)`; only `held` and `used` count.

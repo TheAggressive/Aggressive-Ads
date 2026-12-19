@@ -41,7 +41,7 @@ use WP_Error;
 final class Campaign_State_Machine implements Service {
 
 	/**
-	 * Effects that talk to the outside world and can therefore fail.
+	 * Effects that can refuse the transition, so they run before it is written.
 	 *
 	 * @var array<int, string>
 	 */
@@ -50,6 +50,7 @@ final class Campaign_State_Machine implements Service {
 		Transition_Table::EFFECT_UNPUBLISH,
 		Transition_Table::EFFECT_SUPPRESS,
 		Transition_Table::EFFECT_RESUME,
+		Transition_Table::EFFECT_TAKE_CODE,
 	);
 
 	/**

@@ -191,6 +191,7 @@ final class Installer {
 		( new \Aggressive\Ads\Repository\Shortfall_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Proposal_Repository() )->install_table();
 		( new \Aggressive\Ads\Repository\Sales_Opportunity_Repository() )->install_table();
+		( new \Aggressive\Ads\Repository\Campaign_Code_Repository() )->install_table();
 
 		$this->install_roles();
 

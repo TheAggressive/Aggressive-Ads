@@ -288,6 +288,8 @@ final class Publisher_Service_Registrar {
 			)
 		);
 
+		$this->register_codes( $container );
+
 		$container->register(
 			Campaign_Bulk_Actions::class,
 			static fn ( Service_Container $c ): Campaign_Bulk_Actions => new Campaign_Bulk_Actions(
@@ -412,6 +414,76 @@ final class Publisher_Service_Registrar {
 				$c->get( User_Repository::class ),
 				$c->get( Notification_Delivery::class ),
 				$c->get( Audit_Repository::class )
+			)
+		);
+	}
+
+	/**
+	 * Registers discount codes.
+	 *
+	 * @param Service_Container $container The container.
+	 */
+	private function register_codes( Service_Container $container ): void {
+		$container->register( \Aggressive\Ads\Repository\Campaign_Code_Repository::class, static fn (): \Aggressive\Ads\Repository\Campaign_Code_Repository => new \Aggressive\Ads\Repository\Campaign_Code_Repository() );
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Campaign_Codes::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Campaign_Codes => new \Aggressive\Ads\Workflow\Campaign_Codes(
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class ),
+				$c->get( Renewal_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class ),
+				$c->get( Audit_Repository::class ),
+				$c->get( Rate_Limiter::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Campaign_Code_Manager::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Campaign_Code_Manager => new \Aggressive\Ads\Workflow\Campaign_Code_Manager(
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Campaign_Code_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Campaign_Code_Data => new \Aggressive\Ads\Admin\Campaign_Code_Data(
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
+				$c->get( Package_Repository::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Campaign_Code_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Campaign_Code_Screen => new \Aggressive\Ads\Admin\Campaign_Code_Screen(
+				$c->get( \Aggressive\Ads\Admin\Campaign_Code_Data::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\REST\Campaign_Codes_Controller::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Campaign_Codes_Controller => new \Aggressive\Ads\REST\Campaign_Codes_Controller(
+				$c->get( \Aggressive\Ads\Admin\Campaign_Code_Data::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Code_Manager::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Code_Actions::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Code_Actions => new \Aggressive\Ads\Portal\Code_Actions(
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Portal\Code_View_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Code_View_Data => new \Aggressive\Ads\Portal\Code_View_Data(
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
 			)
 		);
 	}

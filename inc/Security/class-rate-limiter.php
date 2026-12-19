@@ -48,6 +48,7 @@ final class Rate_Limiter {
 	public const ACTION_BILLING_MONEY   = 'billing_money';
 	public const ACTION_MESSAGE         = 'message';
 	public const ACTION_BULK            = 'bulk';
+	public const ACTION_CODE            = 'code';
 
 	/**
 	 * Limits per action, as attempts per window.
@@ -198,6 +199,15 @@ final class Rate_Limiter {
 		 */
 		self::ACTION_CONVERSION_S2S  => array(
 			'limit'  => 3000,
+			'window' => HOUR_IN_SECONDS,
+		),
+
+		/*
+		 * Discount codes tried, per person and per organization. A person
+		 * retypes a code a few times; a guesser needs thousands.
+		 */
+		self::ACTION_CODE            => array(
+			'limit'  => 20,
 			'window' => HOUR_IN_SECONDS,
 		),
 

@@ -157,6 +157,7 @@ final class Uninstaller {
 		( new \Aggressive\Ads\Repository\Shortfall_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Proposal_Repository() )->drop_table();
 		( new \Aggressive\Ads\Repository\Sales_Opportunity_Repository() )->drop_table();
+		( new \Aggressive\Ads\Repository\Campaign_Code_Repository() )->drop_table();
 		( new Org_Access_Repository() )->drop_table();
 		( new Event_Repository() )->drop_table();
 		( new Rollup_Repository() )->drop_table();

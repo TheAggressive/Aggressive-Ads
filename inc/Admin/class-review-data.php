@@ -118,6 +118,7 @@ final class Review_Data {
 	 * @param Campaign_Owners                               $owners   Account owners.
 	 * @param User_Repository                               $users    Staff who can own a campaign.
 	 * @param \Aggressive\Ads\Repository\Renewal_Repository $renewals Which campaign a renewal renews.
+	 * @param \Aggressive\Ads\Workflow\Campaign_Codes       $codes    The campaign's discount code.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -142,7 +143,8 @@ final class Review_Data {
 		private readonly Campaign_Message_Repository $messages,
 		private readonly Campaign_Owners $owners,
 		private readonly User_Repository $users,
-		private readonly \Aggressive\Ads\Repository\Renewal_Repository $renewals
+		private readonly \Aggressive\Ads\Repository\Renewal_Repository $renewals,
+		private readonly \Aggressive\Ads\Workflow\Campaign_Codes $codes
 	) {
 	}
 
@@ -318,6 +320,7 @@ final class Review_Data {
 		// Detail only: each is its own read, and the queue shows neither.
 		$row['review_notes']     = $this->messages->latest_feedback( $campaign_id );
 		$row['renewal_of']       = $this->renewal_of( $campaign_id );
+		$row['code']             = $this->code_text( $campaign_id );
 		$row['creatives']        = $this->creative_rows( $campaign_id );
 		$row['creative_updates'] = $this->replacement_rows( $campaign_id );
 		$row['pending_edits']    = $this->changes->pending_summary( $campaign_id );
@@ -512,6 +515,24 @@ final class Review_Data {
 			'start_ts'         => $this->campaigns->start_ts( $campaign_id ),
 			'end_ts'           => $this->campaigns->end_ts( $campaign_id ),
 			'pending_updates'  => $this->campaigns->pending_update_count( $campaign_id ),
+		);
+	}
+
+	/**
+	 * The discount code the campaign was priced with and what it did, or empty.
+	 *
+	 * @param int $campaign_id Campaign id.
+	 * @return string
+	 */
+	private function code_text( int $campaign_id ): string {
+		$code = $this->codes->summary( $campaign_id );
+
+		return null === $code || $code['dropped'] ? '' : sprintf(
+			/* translators: 1: discount code. 2: price before it, e.g. USD 450.00. 3: price with it. */
+			__( '%1$s (%2$s reduced to %3$s)', 'aggressive-ads' ),
+			$code['code'],
+			\Aggressive\Ads\Core\Money::format( $code['list_minor'], $code['currency'] ),
+			\Aggressive\Ads\Core\Money::format( $code['price_minor'], $code['currency'] )
 		);
 	}
 

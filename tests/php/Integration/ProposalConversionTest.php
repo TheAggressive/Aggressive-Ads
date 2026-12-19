@@ -30,6 +30,7 @@ use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Copier;
 use Aggressive\Ads\Workflow\Campaign_Editor;
+use Aggressive\Ads\Workflow\Campaign_Codes;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
 use Aggressive\Ads\Workflow\Line_Item_Editor;
 use Aggressive\Ads\Workflow\Live_Package_Change;
@@ -610,6 +611,18 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		$columns = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
 		$this->assertContains( 'converted_at_ts', $columns );
 		$this->assertContains( 'conversion_error', $columns );
+	}
+
+	public function test_an_agreed_price_takes_no_discount_code(): void {
+		$campaign = $this->converted();
+		$codes    = Plugin::instance()->container()->get( Campaign_Codes::class );
+		wp_set_current_user( $this->advertiser );
+
+		$refused = $codes->enter( $campaign, 'ANYTHING', $this->campaigns->autosave_revision( $campaign ) );
+
+		$this->assertSame( 'aggr_code_not_here', $this->code( $refused ) );
+		$this->assertFalse( $codes->accepts_codes( $campaign ), 'Nor is the field offered.' );
+		$this->assertSame( self::AGREED, $this->campaigns->budget_cents( $campaign ) );
 	}
 
 	/**

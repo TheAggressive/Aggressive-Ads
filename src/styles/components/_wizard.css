@@ -155,6 +155,30 @@
 	font-weight: 600;
 }
 
+/* The code sits with the total it changes, above the rule between them. */
+.aggr-summary__code {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aggr-space-sm);
+	align-items: center;
+	justify-content: space-between;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.aggr-code__entry {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aggr-space-xs);
+}
+
+/* Shares the line with its button, and takes it whole when both do not fit. */
+.aggr-code__entry input {
+	flex: 1 1 8rem;
+	min-width: 0;
+	text-transform: uppercase;
+}
+
 .aggr-summary__price {
 	font-size: 1.625rem;
 	font-weight: 700;

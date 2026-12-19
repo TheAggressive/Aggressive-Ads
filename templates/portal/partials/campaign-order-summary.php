@@ -19,6 +19,7 @@
  * @var int                              $aggr_run_days        Days in the run, or zero when open or unset.
  * @var array<int, string>               $aggr_size_labels     The package's sizes, grouped.
  * @var string                           $aggr_package_duration The package's duration in words.
+ * @var string                           $aggr_error_for       Field the current error belongs to.
  *
  * @package Aggressive\Ads
  */
@@ -210,6 +211,8 @@ $aggr_cta = array(
 			</div>
 		<?php endif; ?>
 	</dl>
+
+	<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-code.php'; ?>
 
 	<div class="aggr-summary__total">
 		<span><?php esc_html_e( 'Total', 'aggressive-ads' ); ?></span>

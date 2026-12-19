@@ -26,9 +26,9 @@ enter wp-admin (`Admin_Guard`). Screens: dashboard, campaigns, five-step wizard,
 inventory (availability, requests and *Ask for a quote*), proposals, billing,
 organization, account, help.
 
-**Staff admin** under one Advertising menu: Review, Under-delivery, Proposals,
-Placements, Outlook, Packages, Organizations, Billing, Reports, Conversions,
-Settings. Distinct capabilities; `aggr_access_staff` is derived, never
+**Staff admin** under one Advertising menu: Review, Under-delivery,
+Opportunities, Proposals, Placements, Outlook, Packages, Organizations, Billing,
+Codes, Reports, Conversions, Settings. Distinct capabilities; `aggr_access_staff` is derived, never
 granted on a role. Placements is the slot catalogue (common IAB sizes or
 custom W×H). Packages are staff-written; campaigns keep snapshots.
 
@@ -78,6 +78,7 @@ and refunds, and campaigns held until paid. The publisher workflow (P20):
 campaign messages, account owners, bulk actions, one-click renewals and
 under-delivery with make-goods and credits. Proposals, quotes and insertion
 orders (#282). Renewal and sales suggestions for staff (#284).
+Discount codes.
 
 If a doc describes something you cannot find, it has not been built; the
 [roadmap](docs/roadmap.md) says what is planned.

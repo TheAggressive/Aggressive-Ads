@@ -318,6 +318,7 @@ $aggr_status_note ??= match ( $aggr_status_now ) {
 					</div>
 				<?php endif; ?>
 			</dl>
+			<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-code.php'; ?>
 			<?php if ( '' !== (string) $aggr_campaign['package_price'] ) : ?>
 				<div class="aggr-summary__total">
 					<span><?php esc_html_e( 'Total', 'aggressive-ads' ); ?></span>

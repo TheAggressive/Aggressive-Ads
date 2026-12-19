@@ -805,12 +805,14 @@
  * refused save can render it already open.
  */
 .aggr-rename,
+.aggr-code,
 .aggr-tracker,
 .aggr-upload-destination {
 	margin-top: var(--aggr-space-md);
 }
 
 .aggr-rename > summary,
+.aggr-code > summary,
 .aggr-tracker > summary,
 .aggr-upload-destination > summary {
 	display: flex;
@@ -822,6 +824,7 @@
 }
 
 .aggr-rename > summary,
+.aggr-code > summary,
 .aggr-tracker > summary,
 .aggr-upload-destination__change {
 	color: var(--aggr-color-text-muted);
@@ -836,6 +839,7 @@
 }
 
 .aggr-rename[open] > summary,
+.aggr-code[open] > summary,
 .aggr-tracker[open] > summary,
 .aggr-upload-destination[open] > summary {
 	margin-bottom: var(--aggr-space-sm);

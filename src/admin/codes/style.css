@@ -1,0 +1,32 @@
+/*
+ * The codes screen's two-line cells and its form.
+ *
+ * The page header and the table's surface are shared with every Advertising
+ * screen and live in `src/styles/admin-native.css`.
+ */
+
+.aggr-code-lines {
+	display: grid;
+	gap: 0.125rem;
+	max-width: 32ch;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.aggr-code-lines > span {
+	font-weight: 400;
+}
+
+/* Two short fields share a line where there is room for both. */
+.aggr-code-pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 1rem;
+	align-items: start;
+}
+
+.aggr-code-packages {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}

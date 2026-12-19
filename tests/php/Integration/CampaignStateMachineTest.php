@@ -99,7 +99,8 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 	 *
 	 * The validator and the publisher land in later phases; injecting them is
 	 * how the ordering gets tested before they exist. Commercial eligibility
-	 * passes unless a test says otherwise; billing has its own suite.
+	 * and taking a code pass unless a test says otherwise; billing and codes
+	 * have their own suites.
 	 *
 	 * @param array<string, callable> $guards  Guard overrides.
 	 * @param array<string, callable> $effects Effect handlers.
@@ -111,7 +112,7 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 			$this->audit,
 			new Transition_Guards( $this->campaigns, $guards + array( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->passing_guard() ) ),
 			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
-			$effects
+			$effects + array( Transition_Table::EFFECT_TAKE_CODE => static fn (): bool => true )
 		);
 	}
 
