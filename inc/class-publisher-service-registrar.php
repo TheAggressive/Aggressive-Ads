@@ -184,7 +184,8 @@ final class Publisher_Service_Registrar {
 			\Aggressive\Ads\Install\Publisher_Health::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Install\Publisher_Health => new \Aggressive\Ads\Install\Publisher_Health(
 				$c->get( \Aggressive\Ads\Repository\Shortfall_Repository::class ),
-				$c->get( Renewal_Repository::class )
+				$c->get( Renewal_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Proposal_Repository::class )
 			)
 		);
 

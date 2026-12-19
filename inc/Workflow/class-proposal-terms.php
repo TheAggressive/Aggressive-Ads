@@ -54,9 +54,9 @@ final class Proposal_Terms {
 	 * The accepted terms behind a campaign, or null when it has none.
 	 *
 	 * @param int $campaign_id Campaign.
-	 * @return Terms|null
+	 * @return Terms|WP_Error|null
 	 */
-	public function of( int $campaign_id ): ?array {
+	public function of( int $campaign_id ): array|WP_Error|null {
 		return $this->proposals->terms_for_campaign( $campaign_id );
 	}
 
@@ -72,7 +72,17 @@ final class Proposal_Terms {
 	public function screen( int $campaign_id, array $fields ): array|WP_Error {
 		$posted = array_intersect( self::LOCKED_FIELDS, array_keys( $fields ) );
 
-		if ( array() === $posted || null === $this->of( $campaign_id ) ) {
+		if ( array() === $posted ) {
+			return $fields;
+		}
+
+		$terms = $this->of( $campaign_id );
+
+		if ( is_wp_error( $terms ) ) {
+			return $terms;
+		}
+
+		if ( null === $terms ) {
 			return $fields;
 		}
 
@@ -94,8 +104,15 @@ final class Proposal_Terms {
 	 * @return string
 	 */
 	public function touched( int $campaign_id, array $edits ): string {
-		if ( array() === array_intersect( self::LOCKED_FIELDS, array_keys( $edits ) ) || null === $this->of( $campaign_id ) ) {
+		$touched = array_intersect( self::LOCKED_FIELDS, array_keys( $edits ) );
+		$terms   = $this->of( $campaign_id );
+
+		if ( array() === $touched || null === $terms ) {
 			return '';
+		}
+
+		if ( is_wp_error( $terms ) ) {
+			return (string) reset( $touched );
 		}
 
 		foreach ( self::LOCKED_FIELDS as $field ) {
@@ -119,6 +136,10 @@ final class Proposal_Terms {
 
 		if ( null === $terms ) {
 			return true;
+		}
+
+		if ( is_wp_error( $terms ) || ! $terms['agreement_valid'] || $this->campaigns->org_id( $campaign_id ) !== $terms['org_id'] ) {
+			return false;
 		}
 
 		if ( $this->campaigns->package_id( $campaign_id ) !== $terms['package_id']

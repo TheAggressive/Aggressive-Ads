@@ -121,6 +121,10 @@ final class Proposal_Conversion implements Service {
 		$finished = 0;
 		$ids      = $this->proposals->unconverted( (int) get_option( self::OPTION_CURSOR, 0 ), self::SWEEP_BATCH );
 
+		if ( null === $ids ) {
+			return 0;
+		}
+
 		foreach ( $ids as $id ) {
 			$finished += count( $this->convert( $id )['converted'] );
 		}
@@ -152,7 +156,19 @@ final class Proposal_Conversion implements Service {
 			return new WP_Error( 'aggr_proposal_not_accepted', __( 'Only an accepted proposal becomes campaigns.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
-		return $this->convert( $id );
+		if ( null === $this->proposals->accepted_version( $proposal ) ) {
+			return new WP_Error( 'aggr_proposal_agreement_incomplete', __( 'The accepted proposal is missing agreement evidence.', 'aggressive-ads' ), array( 'status' => 409 ) );
+		}
+
+		if ( ! $this->proposals->claim_conversion_lock( $id ) ) {
+			return new WP_Error( 'aggr_proposal_busy', __( 'Another request is already converting this proposal.', 'aggressive-ads' ), array( 'status' => 409 ) );
+		}
+
+		try {
+			return $this->convert_locked( $id );
+		} finally {
+			$this->proposals->release_conversion_lock( $id );
+		}
 	}
 
 	/**
@@ -162,6 +178,28 @@ final class Proposal_Conversion implements Service {
 	 * @return array{converted: list<int>, failed: list<int>} Line numbers.
 	 */
 	public function convert( int $id ): array {
+		if ( ! $this->proposals->claim_conversion_lock( $id ) ) {
+			return array(
+				'converted' => array(),
+				'failed'    => array(),
+			);
+		}
+
+		try {
+			return $this->convert_locked( $id );
+		} finally {
+			$this->proposals->release_conversion_lock( $id );
+		}
+	}
+
+	/**
+	 * Converts under the proposal lock, acquiring a campaign lock only after
+	 * its durable line link exists.
+	 *
+	 * @param int $id Proposal.
+	 * @return array{converted: list<int>, failed: list<int>}
+	 */
+	private function convert_locked( int $id ): array {
 		$done     = array(
 			'converted' => array(),
 			'failed'    => array(),
@@ -172,9 +210,15 @@ final class Proposal_Conversion implements Service {
 			return $done;
 		}
 
-		$version = $this->proposals->version( $id, $proposal['sent_version'] );
+		$version = $this->proposals->accepted_version( $proposal );
 
 		if ( null === $version ) {
+			return $done;
+		}
+
+		if ( ! $this->proposals->write_lines( $version['id'] ) ) {
+			$done['failed'] = array_column( $version['lines'], 'line_no' );
+
 			return $done;
 		}
 
@@ -236,23 +280,38 @@ final class Proposal_Conversion implements Service {
 			}
 		}
 
-		// Finished elsewhere, deleted by the advertiser, or already past
-		// draft: nothing is left to write, and writing would re-price it.
-		if ( ! $this->campaigns->exists( $campaign_id ) || Post_Statuses::DRAFT !== $this->campaigns->status( $campaign_id ) ) {
-			$this->proposals->mark_converted( $version['id'], $line['line_no'], time() );
+		$lock = $this->campaigns->claim_transition_lock( $campaign_id );
 
-			return 0;
+		if ( '' === $lock ) {
+			return new WP_Error( 'aggr_proposal_campaign_busy' );
 		}
 
-		$written = $this->write( $campaign_id, $proposal, $version, $line, $package['placement_ids'] );
+		try {
+			// Deleted drafts are never recreated or repriced after submission.
+			if ( ! $this->campaigns->exists( $campaign_id ) || Post_Statuses::DRAFT !== $this->campaigns->status( $campaign_id ) ) {
+				return $this->proposals->mark_converted( $version['id'], $line['line_no'], time() ) ? 0 : new WP_Error( 'aggr_proposal_conversion_not_saved' );
+			}
 
-		if ( is_wp_error( $written ) ) {
-			return $written;
+			if ( ! $this->campaigns->assign_conversion_org( $campaign_id, $proposal['org_id'] ) ) {
+				return new WP_Error( 'aggr_proposal_draft_ownership' );
+			}
+
+			$written = $this->write( $campaign_id, $proposal, $version, $line, $package['placement_ids'] );
+
+			if ( is_wp_error( $written ) ) {
+				return $written;
+			}
+
+			if ( ! $this->proposals->mark_converted( $version['id'], $line['line_no'], time() ) ) {
+				return new WP_Error( 'aggr_proposal_conversion_not_saved', 'The completed conversion could not be recorded.' );
+			}
+
+			$this->record( 'proposal.line_converted', $proposal, $line, $campaign_id, '' );
+
+			return $campaign_id;
+		} finally {
+			$this->campaigns->release_transition_lock( $campaign_id, $lock );
 		}
-
-		$this->proposals->mark_converted( $version['id'], $line['line_no'], time() );
-
-		return $campaign_id;
 	}
 
 	/**
@@ -272,7 +331,18 @@ final class Proposal_Conversion implements Service {
 			return new WP_Error( 'aggr_organization_inactive', 'The organization cannot create campaigns.' );
 		}
 
-		$campaign_id = $this->campaigns->create_draft( $proposal['org_id'], $version['decided_by'], $this->packages->name( $line['package_id'] ) );
+		$slug        = 'aggr-proposal-' . $version['id'] . '-' . $line['line_no'];
+		$campaign_id = $this->proposals->conversion_draft( $slug, $version['decided_by'] );
+
+		if ( is_wp_error( $campaign_id ) ) {
+			return $campaign_id;
+		}
+
+		if ( 0 === $campaign_id ) {
+			// The reference is part of the post insert itself. The draft
+			// has no organization until the durable line link is present.
+			$campaign_id = $this->campaigns->create_draft( 0, $version['decided_by'], $this->packages->name( $line['package_id'] ), $slug );
+		}
 
 		if ( is_wp_error( $campaign_id ) ) {
 			return $campaign_id;
@@ -280,13 +350,23 @@ final class Proposal_Conversion implements Service {
 
 		$campaign_id = (int) $campaign_id;
 
-		if ( ! $this->proposals->link_line( $version['id'], $line['line_no'], $campaign_id ) ) {
-			$this->campaigns->delete( $campaign_id );
-
-			return 0;
+		if ( 0 === $campaign_id || 0 !== $this->campaigns->org_id( $campaign_id ) ) {
+			return new WP_Error( 'aggr_proposal_draft_ownership' );
 		}
 
-		$this->record( 'proposal.line_converted', $proposal, $line, $campaign_id, '' );
+		if ( ! $this->proposals->link_line( $version['id'], $line['line_no'], $campaign_id ) ) {
+			$latest = $this->proposals->version( $proposal['id'], $version['version'] );
+
+			foreach ( $latest['lines'] ?? array() as $current ) {
+				if ( $current['line_no'] === $line['line_no'] && $current['campaign_id'] > 0 && $current['campaign_id'] !== $campaign_id ) {
+					$this->campaigns->delete( $campaign_id );
+
+					return 0;
+				}
+			}
+
+			return new WP_Error( 'aggr_proposal_link_not_saved' );
+		}
 
 		return $campaign_id;
 	}

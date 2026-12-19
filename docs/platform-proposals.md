@@ -152,7 +152,10 @@ page showed. The token is an HMAC of the proposal, version and `terms_hash`,
 keyed with a site secret: the unkeyed hash covers list prices, which members are
 never shown, so handing it out would let a member test guessed prices offline.
 `Workflow\Proposal_Responses` checks them and the repository records
-the answer behind one conditional state change. *Ask for a quote* on Inventory posts
+the answer and its accepting member, timestamp, and version evidence in one
+guarded MySQL statement. The statement rechecks membership and suspension.
+Conversion and insertion orders require durable agreement evidence. *Ask for
+a quote* on Inventory posts
 the checked package and dates and an optional message; the request starts at
 list price for the caller's own organization, with no owner, and is charged to
 the same 20-per-hour budget as preparing a campaign request. The first staff
@@ -179,11 +182,14 @@ Acceptance converts each line into a campaign draft owned by the organization:
 - the proposal's owner as the campaign's account owner; and
 - a link from the line to the campaign.
 
-Each line converts independently and at most once. Linking the line to its
-new draft is a single conditional write on `campaign_id IS NULL`; a converter
-that loses that race deletes its own empty draft. Writing the terms comes after
-the link and is safe to repeat, so a line is finished only when
-`converted_at_ts` is set. The draft opens on the wizard's creative step, is
+Conversion takes a site-scoped proposal lock and checks the accepted version,
+member, timestamp and frozen terms hash. Each line uses a deterministic internal
+draft reference recorded with the post insert. Until the line is linked, the
+draft has no organization, so it cannot be used by an advertiser. A failed link
+write leaves that draft available for the next conversion attempt. Linking
+uses a conditional write on `campaign_id IS NULL`. The campaign lifecycle lock
+then protects ownership and terms persistence. A line is finished only when
+`converted_at_ts` is written. Approval also checks the durable agreement. The draft opens on the wizard's creative step, is
 authored by the member who accepted and is in the buying organization, which
 must still be active.
 

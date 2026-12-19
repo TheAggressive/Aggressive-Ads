@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Repository;
 
 use Aggressive\Ads\Domain\Proposal_Rules;
+use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Install\Proposal_Schema;
 
 /**
@@ -22,7 +24,7 @@ use Aggressive\Ads\Install\Proposal_Schema;
  *
  * @phpstan-type Proposal array{id: int, org_id: int, owner_id: int, state: string, current_version: int, sent_version: int, requested_by: int, request_note: string, created_at_ts: int, updated_at_ts: int}
  * @phpstan-type Line array{line_no: int, package_id: int, list_price_minor: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int, campaign_id: int, converted_at_ts: int, conversion_error: string}
- * @phpstan-type Terms array{proposal_id: int, org_id: int, owner_id: int, version_id: int, decided_by: int, currency: string, line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}
+ * @phpstan-type Terms array{agreement_valid: bool, proposal_id: int, org_id: int, owner_id: int, version_id: int, decided_by: int, currency: string, line_no: int, package_id: int, price_minor: int, start_ts: int, end_ts: int, goal_type: string, goal_amount: int}
  * @phpstan-type Version array{id: int, proposal_id: int, version: int, currency: string, total_minor: int, terms_hash: string, lines: list<Line>, note: string, discount_approved_by: int, discount_approved_at: int, discount_reason: string, discount_hash: string, expires_at_ts: int, sent_by: int, sent_at_ts: int, decided_by: int, decided_at_ts: int, decision: string, decision_note: string}
  */
 final class Proposal_Repository {
@@ -148,6 +150,27 @@ final class Proposal_Repository {
 		}
 
 		return $this->with_campaigns( array( self::shape_version( $row ) ) )[0];
+	}
+
+	/**
+	 * The complete agreement required by conversion and insertion orders.
+	 *
+	 * @param array<string, mixed> $proposal Proposal.
+	 * @phpstan-param Proposal $proposal
+	 * @return Version|null
+	 */
+	public function accepted_version( array $proposal ): ?array {
+		if ( Proposal_Rules::ACCEPTED !== $proposal['state'] || $proposal['sent_version'] !== $proposal['current_version'] ) {
+			return null;
+		}
+
+		$version = $this->version( $proposal['id'], $proposal['sent_version'] );
+
+		if ( null === $version || Proposal_Rules::ACCEPTED !== $version['decision'] || $version['decided_by'] <= 0 || $version['decided_at_ts'] < $version['sent_at_ts'] || $version['sent_at_ts'] <= 0 || $version['decided_at_ts'] >= $version['expires_at_ts'] || array() === $version['lines'] || ! hash_equals( $version['terms_hash'], Proposal_Rules::terms_hash( $version['lines'], $version['currency'], $version['note'] ) ) ) {
+			return null;
+		}
+
+		return $version;
 	}
 
 	/**
@@ -314,8 +337,12 @@ final class Proposal_Repository {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reading the frozen terms to copy.
-		$json  = $wpdb->get_var( $wpdb->prepare( 'SELECT lines_json FROM %i WHERE id = %d AND sent_at_ts > 0', $this->versions_table(), $version_id ) );
-		$lines = self::decode_lines( is_string( $json ) ? $json : '' );
+		$json = $wpdb->get_var( $wpdb->prepare( 'SELECT lines_json FROM %i WHERE id = %d AND sent_at_ts > 0', $this->versions_table(), $version_id ) );
+		if ( ! is_string( $json ) ) {
+			return false;
+		}
+
+		$lines = self::decode_lines( $json );
 
 		if ( array() === $lines ) {
 			return true;
@@ -438,67 +465,42 @@ final class Proposal_Repository {
 	}
 
 	/**
-	 * Records an organization member's answer to the offer they were shown.
+	 * Records a member's answer atomically with the version's evidence.
 	 *
-	 * The proposal row is the lock: it leaves `sent` in one conditional
-	 * statement, and only while that version is current, sent, unexpired and
-	 * holds the terms read. Withdrawal, revision and expiry move
-	 * the same row out of `sent` the same way, so two answers, or an answer
-	 * racing any of them, get one outcome. The winner then writes the decision
-	 * onto its version. Two single-table statements rather than one joined
-	 * update, which the SQLite driver used by local sites does not support.
-	 *
-	 * @param int    $id      Proposal.
+	 * @param int    $id Proposal.
 	 * @param int    $version Version answered.
-	 * @param string $hash    Terms hash the member was shown.
-	 * @param string $state   ACCEPTED, DECLINED or CHANGES_REQUESTED.
-	 * @param int    $user_id Member answering.
-	 * @param string $note    Their message, or ''.
-	 * @param int    $now     Unix time.
-	 * @return bool
+	 * @param string $hash Terms hash.
+	 * @param string $state Decision.
+	 * @param int    $user_id Member.
+	 * @param string $note Decision note.
+	 * @param int    $now Unix time.
 	 */
 	public function decide( int $id, int $version, string $hash, string $state, int $user_id, string $note, int $now ): bool {
+		return ( new Proposal_Decision_Repository( $this ) )->decide( $id, $version, $hash, $state, $user_id, $note, $now );
+	}
+
+	/**
+	 * Serializes conversion before creating or updating drafts.
+	 *
+	 * @param int $id Proposal.
+	 */
+	public function claim_conversion_lock( int $id ): bool {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional state change; the WHERE clause is the answer's whole precondition.
-		$claimed = $wpdb->query(
-			$wpdb->prepare(
-				'UPDATE %i SET state = %s, updated_at_ts = %d
-				WHERE id = %d AND state = %s AND current_version = %d
-					AND EXISTS ( SELECT 1 FROM %i WHERE proposal_id = %d AND version = %d AND sent_at_ts > 0 AND expires_at_ts > %d AND terms_hash = %s )',
-				$this->proposals_table(),
-				$state,
-				$now,
-				$id,
-				Proposal_Rules::SENT,
-				$version,
-				$this->versions_table(),
-				$id,
-				$version,
-				$now,
-				$hash
-			)
-		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Site-scoped advisory lock.
+		return 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', 'aggr_proposal_' . get_current_blog_id() . '_' . $id ) );
+	}
 
-		if ( 1 !== $claimed ) {
-			return false;
-		}
+	/**
+	 * Releases the proposal conversion lock.
+	 *
+	 * @param int $id Proposal.
+	 */
+	public function release_conversion_lock( int $id ): void {
+		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The winner records its answer on the version.
-		$wpdb->query(
-			$wpdb->prepare(
-				'UPDATE %i SET decided_by = %d, decided_at_ts = %d, decision = %s, decision_note = %s WHERE proposal_id = %d AND version = %d AND decided_at_ts = 0',
-				$this->versions_table(),
-				$user_id,
-				$now,
-				$state,
-				$note,
-				$id,
-				$version
-			)
-		);
-
-		return true;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releases this connection's lock.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', 'aggr_proposal_' . get_current_blog_id() . '_' . $id ) );
 	}
 
 	/**
@@ -668,9 +670,9 @@ final class Proposal_Repository {
 	 * not converted from a proposal line. One read on the unique campaign key.
 	 *
 	 * @param int $campaign_id Campaign.
-	 * @return Terms|null
+	 * @return Terms|\WP_Error|null
 	 */
-	public function terms_for_campaign( int $campaign_id ): ?array {
+	public function terms_for_campaign( int $campaign_id ): array|\WP_Error|null {
 		global $wpdb;
 
 		if ( $campaign_id <= 0 ) {
@@ -678,27 +680,48 @@ final class Proposal_Repository {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Unique-key read; a cached answer could unlock a campaign.
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT l.version_id, l.line_no, l.package_id, l.price_minor, l.start_ts, l.end_ts, l.goal_type, l.goal_amount, v.currency, v.decided_by, p.id AS proposal_id, p.org_id, p.owner_id FROM %i l JOIN %i v ON v.id = l.version_id JOIN %i p ON p.id = v.proposal_id WHERE l.campaign_id = %d', $this->lines_table(), $this->versions_table(), $this->proposals_table(), $campaign_id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT p.state, p.sent_version, p.current_version, v.version, v.decision, v.decided_at_ts, v.sent_at_ts, v.expires_at_ts, l.converted_at_ts, l.version_id, l.line_no, l.package_id, l.price_minor, l.start_ts, l.end_ts, l.goal_type, l.goal_amount, v.currency, v.decided_by, p.id AS proposal_id, p.org_id, p.owner_id FROM %i l JOIN %i v ON v.id = l.version_id JOIN %i p ON p.id = v.proposal_id WHERE l.campaign_id = %d', $this->lines_table(), $this->versions_table(), $this->proposals_table(), $campaign_id ), ARRAY_A );
 
 		if ( ! is_array( $row ) ) {
-			return null;
+			return '' === $wpdb->last_error ? null : new \WP_Error( 'aggr_proposal_terms_unavailable', __( 'The proposal terms could not be read. Please try again.', 'aggressive-ads' ), array( 'status' => 503 ) );
 		}
 
 		return array(
-			'proposal_id' => (int) $row['proposal_id'],
-			'org_id'      => (int) $row['org_id'],
-			'owner_id'    => (int) $row['owner_id'],
-			'version_id'  => (int) $row['version_id'],
-			'decided_by'  => (int) $row['decided_by'],
-			'currency'    => (string) $row['currency'],
-			'line_no'     => (int) $row['line_no'],
-			'package_id'  => (int) $row['package_id'],
-			'price_minor' => (int) $row['price_minor'],
-			'start_ts'    => (int) $row['start_ts'],
-			'end_ts'      => (int) $row['end_ts'],
-			'goal_type'   => (string) $row['goal_type'],
-			'goal_amount' => (int) $row['goal_amount'],
+			'agreement_valid' => (int) $row['converted_at_ts'] > 0 && Proposal_Rules::ACCEPTED === $row['state'] && Proposal_Rules::ACCEPTED === $row['decision'] && (int) $row['decided_by'] > 0 && (int) $row['sent_at_ts'] > 0 && (int) $row['decided_at_ts'] >= (int) $row['sent_at_ts'] && (int) $row['decided_at_ts'] < (int) $row['expires_at_ts'] && (int) $row['version'] === (int) $row['sent_version'] && (int) $row['version'] === (int) $row['current_version'],
+			'proposal_id'     => (int) $row['proposal_id'],
+			'org_id'          => (int) $row['org_id'],
+			'owner_id'        => (int) $row['owner_id'],
+			'version_id'      => (int) $row['version_id'],
+			'decided_by'      => (int) $row['decided_by'],
+			'currency'        => (string) $row['currency'],
+			'line_no'         => (int) $row['line_no'],
+			'package_id'      => (int) $row['package_id'],
+			'price_minor'     => (int) $row['price_minor'],
+			'start_ts'        => (int) $row['start_ts'],
+			'end_ts'          => (int) $row['end_ts'],
+			'goal_type'       => (string) $row['goal_type'],
+			'goal_amount'     => (int) $row['goal_amount'],
 		);
+	}
+
+	/**
+	 * Finds an unlinked draft by the reference persisted with the post itself.
+	 *
+	 * @param string $slug Internal conversion reference.
+	 * @param int    $author Accepting member.
+	 * @return int|\WP_Error Zero when absent.
+	 */
+	public function conversion_draft( string $slug, int $author ): int|\WP_Error {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Indexed post_name lookup; a failed read cannot authorize a new draft.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE post_name = %s AND post_type = %s AND post_status = %s AND post_author = %d LIMIT 2', $wpdb->posts, $slug, Post_Types::CAMPAIGN, Post_Statuses::DRAFT, $author ) );
+
+		if ( '' !== $wpdb->last_error || count( $ids ) > 1 ) {
+			return new \WP_Error( 'aggr_proposal_draft_unknown' );
+		}
+
+		return (int) ( $ids[0] ?? 0 );
 	}
 
 	/**
@@ -764,15 +787,30 @@ final class Proposal_Repository {
 	 *
 	 * @param int $after Proposal id the last sweep stopped at.
 	 * @param int $limit Most to return.
-	 * @return list<int>
+	 * @return list<int>|null
 	 */
-	public function unconverted( int $after, int $limit ): array {
+	public function unconverted( int $after, int $limit ): ?array {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded sweep read; accepted proposals only.
 		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT p.id FROM %i p JOIN %i v ON v.proposal_id = p.id AND v.version = p.sent_version JOIN %i l ON l.version_id = v.id WHERE p.id > %d AND p.state = %s AND l.converted_at_ts = 0 ORDER BY p.id ASC LIMIT %d', $this->proposals_table(), $this->versions_table(), $this->lines_table(), max( 0, $after ), Proposal_Rules::ACCEPTED, max( 1, $limit ) ) );
 
-		return array_values( array_map( 'intval', is_array( $ids ) ? $ids : array() ) );
+		return '' === $wpdb->last_error ? array_values( array_map( 'intval', $ids ) ) : null;
+	}
+
+	/**
+	 * Finds accepted proposals with missing agreement evidence or overdue conversion.
+	 *
+	 * @param int $before Oldest allowable pending conversion time.
+	 * @return bool Whether an incomplete agreement exists or the read failed.
+	 */
+	public function has_incomplete_agreements( int $before ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-scoped Site Health diagnostic using version and line keys.
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT p.id FROM %i p LEFT JOIN %i v ON v.proposal_id = p.id AND v.version = p.sent_version WHERE p.state = %s AND (v.id IS NULL OR p.current_version <> p.sent_version OR v.decision <> %s OR v.decided_by = 0 OR v.sent_at_ts = 0 OR v.decided_at_ts < v.sent_at_ts OR v.decided_at_ts >= v.expires_at_ts OR (p.updated_at_ts < %d AND (NOT EXISTS ( SELECT 1 FROM %i l WHERE l.version_id = v.id ) OR EXISTS ( SELECT 1 FROM %i l WHERE l.version_id = v.id AND l.converted_at_ts = 0 )))) LIMIT 1', $this->proposals_table(), $this->versions_table(), Proposal_Rules::ACCEPTED, Proposal_Rules::ACCEPTED, $before, $this->lines_table(), $this->lines_table() ) );
+
+		return '' !== $wpdb->last_error || null !== $id;
 	}
 
 	/**
