@@ -384,7 +384,8 @@ caught. It is opt-in because the ledger itself allows a campaign several claims;
 it is staff booking that promises one. A campaign whose dates
 moved shows its old hold as stale and may hold the new dates. The hourly
 reconciliation releases obsolete claims. An old hold consumes capacity until
-it is released.
+it is released. A window that has merely ended is not obsolete: the same hourly
+run completes the campaign, and a confirmed booking stays as delivered history.
 
 **The Outlook lists by overlap.** Its *Booked* column is still the exact-window
 total the domain sells against, so a campaign hold appears in the placement's

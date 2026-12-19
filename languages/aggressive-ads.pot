@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T00:17:45+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:24:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -7685,7 +7685,7 @@ msgid "Billing was not turned on: the campaigns already approved could not all b
 msgstr ""
 
 #: inc/Workflow/class-booking-service.php:114
-#: inc/Workflow/class-campaign-bookings.php:678
+#: inc/Workflow/class-campaign-bookings.php:691
 msgid "You do not have permission to book inventory."
 msgstr ""
 
@@ -7752,7 +7752,7 @@ msgid "Enter how many impressions to hold."
 msgstr ""
 
 #: inc/Workflow/class-campaign-bookings.php:204
-#: inc/Workflow/class-campaign-bookings.php:530
+#: inc/Workflow/class-campaign-bookings.php:543
 msgid "Inventory can only be held for a campaign that has been submitted and has not ended."
 msgstr ""
 
@@ -7764,17 +7764,17 @@ msgstr ""
 msgid "Choose a valid date range."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:451
-#: inc/Workflow/class-campaign-bookings.php:509
+#: inc/Workflow/class-campaign-bookings.php:464
+#: inc/Workflow/class-campaign-bookings.php:522
 msgid "Booking not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:484
-#: inc/Workflow/class-campaign-bookings.php:493
+#: inc/Workflow/class-campaign-bookings.php:497
+#: inc/Workflow/class-campaign-bookings.php:506
 msgid "This booking cannot change that way. Reload to see where it stands."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:526
+#: inc/Workflow/class-campaign-bookings.php:539
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
@@ -7787,11 +7787,11 @@ msgstr ""
 msgid "Campaign not found."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:537
+#: inc/Workflow/class-campaign-bookings.php:550
 msgid "This campaign has no dates to hold inventory for."
 msgstr ""
 
-#: inc/Workflow/class-campaign-bookings.php:673
+#: inc/Workflow/class-campaign-bookings.php:686
 #: inc/Workflow/class-campaign-change-manager.php:400
 #: inc/Workflow/class-campaign-state-machine.php:280
 #: inc/Workflow/class-credit-notes.php:90
