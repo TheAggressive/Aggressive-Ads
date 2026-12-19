@@ -28,6 +28,8 @@ export const KINDS = [
 	'under_delivered',
 	'behind_pace',
 	'ending_soon',
+	'click_rate_fell',
+	'larger_package',
 	'lapsed',
 ] as const;
 
@@ -36,6 +38,8 @@ export const KIND_LABELS: Record< string, string > = {
 	under_delivered: 'kindUnderDelivered',
 	behind_pace: 'kindBehindPace',
 	ending_soon: 'kindEndingSoon',
+	click_rate_fell: 'kindClickRateFell',
+	larger_package: 'kindLargerPackage',
 	lapsed: 'kindLapsed',
 };
 

@@ -13,6 +13,7 @@ use Aggressive\Ads\Admin\Menu;
 use Aggressive\Ads\Admin\Placement_Screen;
 use Aggressive\Ads\Admin\Settings_Screen;
 use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Core\Settings_Input;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
@@ -144,6 +145,31 @@ final class SettingsAdminTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The form's text reaches the store as numbers, and a request without a
+	 * field leaves its default standing rather than saving a zero.
+	 */
+	public function test_the_click_rate_limits_are_saved_from_the_form(): void {
+		$raw             = $this->settings->get();
+		$raw['delivery'] = array_merge(
+			$raw['delivery'],
+			array(
+				'click_rate_min_impressions' => '2500',
+				'click_rate_fall_pct'        => '45',
+			)
+		);
+
+		$this->assertTrue( $this->settings->save( Settings_Input::shape( $raw ) ) );
+		$this->assertSame( 2500, $this->settings->click_rate_min_impressions() );
+		$this->assertSame( 45, $this->settings->click_rate_fall_pct() );
+
+		unset( $raw['delivery']['click_rate_min_impressions'], $raw['delivery']['click_rate_fall_pct'] );
+		$shaped = Settings_Input::shape( $raw );
+		$this->assertArrayNotHasKey( 'click_rate_min_impressions', $shaped['delivery'] );
+		$this->assertTrue( $this->settings->save( $shaped ) );
+		$this->assertSame( 1000, $this->settings->click_rate_min_impressions() );
+	}
+
 	public function test_low_contrast_save_is_rejected_and_storage_is_unchanged(): void {
 		$document                           = $this->settings->get();
 		$document['brand']['accent_strong'] = '#ffffff';

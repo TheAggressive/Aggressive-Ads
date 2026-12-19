@@ -83,7 +83,7 @@ The competitive expansion is tracked under #258. The main product issues are:
 - #281 reusable campaign templates / sales-product presets (complete);
 - #282 proposal, quote and insertion-order workflow (complete; see [proposals](platform-proposals.md));
 - #283 publisher sales and revenue dashboard;
-- #284 deterministic renewal and sales intelligence (first slice built; see [opportunities](platform-opportunities.md));
+- #284 deterministic renewal and sales intelligence (built; see [opportunities](platform-opportunities.md#exit-evidence));
 - #285 CRM integration boundary;
 - #286 cross-channel campaign and line-item model;
 - #287 newsletter advertising; and

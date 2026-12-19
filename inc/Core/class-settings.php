@@ -22,7 +22,7 @@ final class Settings {
 	/**
 	 * Merged settings document.
 	 *
-	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, shortfall_threshold_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}}
+	 * @return array{modules: array<string, bool>, brand: array<string, string>, delivery: array{fill_ttl: int, house_policy: string, shortfall_threshold_pct: int, click_rate_min_impressions: int, click_rate_fall_pct: int}, tracking: array{retention_days: int}, creative: array{retention_days: int}, audit: array{retention_days: int}}
 	 */
 	public function get(): array {
 		return Settings_Schema::merge( get_option( self::OPTION, null ) );
@@ -111,6 +111,20 @@ final class Settings {
 	 */
 	public function shortfall_threshold_pct(): int {
 		return $this->get()['delivery']['shortfall_threshold_pct'];
+	}
+
+	/**
+	 * Impressions an ad needs in each week before its click rate is judged.
+	 */
+	public function click_rate_min_impressions(): int {
+		return $this->get()['delivery']['click_rate_min_impressions'];
+	}
+
+	/**
+	 * Percent a click rate must fall, week on week, before staff are told.
+	 */
+	public function click_rate_fall_pct(): int {
+		return $this->get()['delivery']['click_rate_fall_pct'];
 	}
 
 	/**

@@ -16,7 +16,7 @@ test( 'a suggestion shows its facts, leads to the work, and can be set aside wit
 	const seeded = wpPluginFile( 'tests/e2e/seed-opportunities.php' ).trim();
 
 	expect( seeded, 'The opportunities were not seeded.' ).toMatch(
-		/^[1-9]\d*,[1-9]\d*$/
+		/^[1-9]\d*(,[1-9]\d*){3}$/
 	);
 
 	const lapsedOrg = seeded.split( ',' )[ 1 ];
@@ -71,6 +71,40 @@ test( 'a suggestion shows its facts, leads to the work, and can be set aside wit
 			.getByText( 'Suggestion dismissed.' )
 	).toBeVisible();
 	await expect( ending ).toBeHidden();
+
+	// An ad losing clicks shows both weeks it was judged on.
+	await filterTo( 'Fewer clicks' );
+
+	const clicks = page.getByRole( 'row', {
+		name: /E2E campaign losing clicks/,
+	} );
+
+	await expect( clicks ).toContainText(
+		'E2E opportunity slot, E2E autumn sale'
+	);
+	await expect( clicks ).toContainText(
+		'1.20% (120 clicks, 10,000 impressions)'
+	);
+	await expect( clicks ).toContainText(
+		'0.60% (60 clicks, 10,000 impressions)'
+	);
+
+	// A larger package names both prices and what it adds.
+	await filterTo( 'Larger package' );
+
+	const upgrade = page.getByRole( 'row', { name: /E2E UPGRADE ORG/i } );
+
+	await expect( upgrade ).toContainText(
+		'E2E Opportunity month, USD 450.00'
+	);
+	await expect( upgrade ).toContainText(
+		'E2E Opportunity takeover, USD 900.00'
+	);
+	await expect( upgrade ).toContainText( 'E2E second opportunity slot' );
+	await expect(
+		upgrade.getByRole( 'link', { name: 'Write a proposal' } )
+	).toBeVisible();
+	await expectAdminA11y( page );
 
 	// An advertiser with nothing booked leads to a proposal for them.
 	await filterTo( 'Not rebooked' );

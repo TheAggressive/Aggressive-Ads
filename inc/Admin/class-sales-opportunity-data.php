@@ -10,16 +10,23 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Core\Money;
+use Aggressive\Ads\Domain\Click_Rate_Rules;
 use Aggressive\Ads\Domain\Inventory_Availability;
+use Aggressive\Ads\Domain\Sales_Opportunity_Basis;
 use Aggressive\Ads\Domain\Sales_Opportunity_Rules;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Creative_Repository;
 use Aggressive\Ads\Repository\Inventory_Availability_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
+use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Renewal_Repository;
 use Aggressive\Ads\Repository\Sales_Opportunity_Repository;
 use Aggressive\Ads\Repository\Shortfall_Repository;
 use Aggressive\Ads\Workflow\Campaign_Renewals;
+use Aggressive\Ads\Workflow\Package_Upgrades;
+use Aggressive\Ads\Workflow\Sales_Opportunities;
+use DateTimeZone;
 use WP_Error;
 
 /**
@@ -32,8 +39,11 @@ use WP_Error;
  * Staff-only: every caller checks `aggr_review_campaigns`.
  *
  * @phpstan-import-type Opportunity_Row from Sales_Opportunity_Repository
+ * @phpstan-import-type Click_Weeks from Sales_Opportunity_Repository
+ * @phpstan-import-type Package_Offer from Sales_Opportunity_Rules
  * @phpstan-type Fact array{label: string, value: string}
  * @phpstan-type Action array{label: string, url: string}
+ * @phpstan-type Larger array{rows: list<Opportunity_Row>, from: string, to: string, offers: array<int, Package_Offer>}
  */
 final class Sales_Opportunity_Data {
 
@@ -51,6 +61,10 @@ final class Sales_Opportunity_Data {
 	 * @param Campaign_Repository               $campaigns     Titles, dates and placements.
 	 * @param Package_Repository                $packages      Package names.
 	 * @param Org_Repository                    $orgs          Organization names.
+	 * @param Creative_Repository               $creatives     Where an ad runs and what it says.
+	 * @param Placement_Repository              $placements    Placement names.
+	 * @param Package_Upgrades                  $upgrades      The larger package each advertiser could be offered.
+	 * @param Sales_Opportunities               $workflow      What a reading is measured against.
 	 */
 	public function __construct(
 		private readonly Sales_Opportunity_Repository $opportunities,
@@ -60,7 +74,11 @@ final class Sales_Opportunity_Data {
 		private readonly Inventory_Availability_Repository $availability,
 		private readonly Campaign_Repository $campaigns,
 		private readonly Package_Repository $packages,
-		private readonly Org_Repository $orgs
+		private readonly Org_Repository $orgs,
+		private readonly Creative_Repository $creatives,
+		private readonly Placement_Repository $placements,
+		private readonly Package_Upgrades $upgrades,
+		private readonly Sales_Opportunities $workflow
 	) {
 	}
 
@@ -72,12 +90,18 @@ final class Sales_Opportunity_Data {
 	 * @return array{rows: list<array<string, mixed>>, total: int, page: int, perPage: int}|WP_Error
 	 */
 	public function view( string $kind, int $page ): array|WP_Error {
-		$now    = time();
+		$basis  = $this->workflow->basis();
 		$page   = max( 1, $page );
 		$totals = array();
+		$larger = null;
 
 		foreach ( '' === $kind ? Sales_Opportunity_Rules::KINDS : array( $kind ) as $one ) {
-			$count = $this->opportunities->count( $one, $now );
+			if ( Sales_Opportunity_Rules::LARGER_PACKAGE === $one ) {
+				$larger = $this->larger( $basis );
+				$count  = null === $larger ? null : count( $larger['rows'] );
+			} else {
+				$count = $this->opportunities->count( $one, $basis );
+			}
 
 			if ( null === $count ) {
 				return self::unavailable();
@@ -89,7 +113,9 @@ final class Sales_Opportunity_Data {
 		$found = array();
 
 		foreach ( Sales_Opportunity_Rules::slices( $totals, $page, self::PER_PAGE ) as $one => $slice ) {
-			$rows = $this->opportunities->slice( $one, $now, $slice['offset'], $slice['limit'] );
+			$rows = null !== $larger && Sales_Opportunity_Rules::LARGER_PACKAGE === $one
+				? array_slice( $larger['rows'], $slice['offset'], $slice['limit'] )
+				: $this->opportunities->slice( $one, $basis, $slice['offset'], $slice['limit'] );
 
 			if ( null === $rows ) {
 				return self::unavailable();
@@ -104,7 +130,7 @@ final class Sales_Opportunity_Data {
 		}
 
 		return array(
-			'rows'    => $this->shape_all( $found, $now ),
+			'rows'    => $this->shape_all( $found, $basis, $larger ),
 			'total'   => array_sum( $totals ),
 			'page'    => $page,
 			'perPage' => self::PER_PAGE,
@@ -112,30 +138,62 @@ final class Sales_Opportunity_Data {
 	}
 
 	/**
+	 * Advertisers with a larger package free.
+	 *
+	 * Whether a package is free cannot be asked of the database a page at a
+	 * time, so every advertiser the rule allows is judged and only then paged.
+	 *
+	 * @param Sales_Opportunity_Basis $basis What this reading is measured against.
+	 * @return Larger|null Null when a read failed.
+	 */
+	private function larger( Sales_Opportunity_Basis $basis ): ?array {
+		$kind  = Sales_Opportunity_Rules::LARGER_PACKAGE;
+		$count = $this->opportunities->count( $kind, $basis );
+		$rows  = null === $count ? null : $this->opportunities->slice( $kind, $basis, 0, $count );
+		$found = null === $rows ? null : $this->upgrades->offers( $rows );
+
+		if ( null === $rows || null === $found || is_wp_error( $found ) ) {
+			return null;
+		}
+
+		$found['rows'] = array_values( array_filter( $rows, static fn ( array $row ): bool => isset( $found['offers'][ $row['org_id'] ] ) ) );
+
+		return $found;
+	}
+
+	/**
 	 * Every row on the page, with what they share read once.
 	 *
-	 * @param list<array{kind: string, row: Opportunity_Row}> $found Rows and their kinds.
-	 * @param int                                             $now   Clock.
+	 * @param list<array{kind: string, row: Opportunity_Row}> $found  Rows and their kinds.
+	 * @param Sales_Opportunity_Basis                         $basis  What this reading is measured against.
+	 * @param array|null                                      $larger Larger packages, when that kind was read.
 	 * @return list<array<string, mixed>>
+	 *
+	 * @phpstan-param Larger|null $larger
 	 */
-	private function shape_all( array $found, int $now ): array {
+	private function shape_all( array $found, Sales_Opportunity_Basis $basis, ?array $larger ): array {
 		$rows    = array_column( $found, 'row' );
 		$orgs    = array_column( $rows, 'org_id' );
+		$ads     = array_column( array_column( array_filter( $found, static fn ( array $one ): bool => Sales_Opportunity_Rules::CLICK_RATE_FELL === $one['kind'] ), 'row' ), 'subject_id' );
+		$weeks   = $this->opportunities->click_weeks( $ads, $basis );
 		$history = $this->opportunities->renewal_history( $orgs );
+		$now     = $basis->now;
 		$shaped  = array();
 
-		$this->campaigns->prime( array_merge( array_column( $rows, 'campaign_id' ), $orgs ) );
+		$this->campaigns->prime( array_merge( array_column( $rows, 'campaign_id' ), $orgs, $ads ) );
 
 		foreach ( $found as $one ) {
 			$row     = $one['row'];
 			$exists  = $this->campaigns->exists( $row['campaign_id'] );
 			$details = match ( $one['kind'] ) {
-				Sales_Opportunity_Rules::ENDING_SOON => $this->ending( $row, $now ),
-				Sales_Opportunity_Rules::LAPSED      => $this->lapsed( $row, $now ),
-				default                              => $this->shortfall( $row, $one['kind'] ),
+				Sales_Opportunity_Rules::ENDING_SOON     => $this->ending( $row, $now ),
+				Sales_Opportunity_Rules::CLICK_RATE_FELL => $this->click_rate( $row, $weeks[ $row['subject_id'] ] ?? null, $basis ),
+				Sales_Opportunity_Rules::LARGER_PACKAGE  => $this->larger_package( $row, $larger ),
+				Sales_Opportunity_Rules::LAPSED          => $this->lapsed( $row, $now ),
+				default                                  => $this->shortfall( $row, $one['kind'] ),
 			};
 
-			if ( Sales_Opportunity_Rules::ENDING_SOON === $one['kind'] || Sales_Opportunity_Rules::LAPSED === $one['kind'] ) {
+			if ( in_array( $one['kind'], array( Sales_Opportunity_Rules::ENDING_SOON, Sales_Opportunity_Rules::LARGER_PACKAGE, Sales_Opportunity_Rules::LAPSED ), true ) ) {
 				$details['facts'][] = self::fact( __( 'Earlier renewals', 'aggressive-ads' ), self::history_text( $history, $row['org_id'] ) );
 			}
 
@@ -147,7 +205,7 @@ final class Sales_Opportunity_Data {
 				'organization' => $this->orgs->name( $row['org_id'] ),
 				'campaign'     => $exists ? $this->campaigns->title( $row['campaign_id'] ) : __( '(deleted campaign)', 'aggressive-ads' ),
 				'campaignUrl'  => $exists ? Review_Screen::campaign_url( $row['campaign_id'] ) : '',
-				'rule'         => self::rule( $one['kind'] ),
+				'rule'         => self::rule( $one['kind'], $basis ),
 				'facts'        => $details['facts'],
 				'actionLabel'  => $details['action']['label'],
 				'actionUrl'    => $details['action']['url'],
@@ -160,9 +218,10 @@ final class Sales_Opportunity_Data {
 	/**
 	 * The rule a kind of suggestion follows, in one sentence.
 	 *
-	 * @param string $kind Kind.
+	 * @param string                  $kind  Kind.
+	 * @param Sales_Opportunity_Basis $basis What this reading is measured against.
 	 */
-	private static function rule( string $kind ): string {
+	private static function rule( string $kind, Sales_Opportunity_Basis $basis ): string {
 		return match ( $kind ) {
 			Sales_Opportunity_Rules::UNDER_DELIVERED => __( 'Finished short of its delivery goal, and nobody has decided what to do about it.', 'aggressive-ads' ),
 			Sales_Opportunity_Rules::BEHIND_PACE     => __( 'Past half its flight and behind the pace its delivery goal needs.', 'aggressive-ads' ),
@@ -171,6 +230,13 @@ final class Sales_Opportunity_Data {
 				_n( 'Running, ends within %d day, and has no renewal.', 'Running, ends within %d days, and has no renewal.', Sales_Opportunity_Rules::ENDING_WITHIN_DAYS, 'aggressive-ads' ),
 				Sales_Opportunity_Rules::ENDING_WITHIN_DAYS
 			),
+			Sales_Opportunity_Rules::CLICK_RATE_FELL => sprintf(
+				/* translators: 1: percentage, 2: number of impressions. */
+				__( 'A running ad whose click rate fell by %1$s%% or more from one week to the next, on at least %2$s impressions each week and by more than chance would explain.', 'aggressive-ads' ),
+				number_format_i18n( $basis->fall_pct ),
+				number_format_i18n( $basis->min_impressions )
+			),
+			Sales_Opportunity_Rules::LARGER_PACKAGE  => __( 'Last campaign met its delivery goal, nothing is booked since, and a larger package with the same placements is free.', 'aggressive-ads' ),
 			default                                  => sprintf(
 				/* translators: %d: number of days. */
 				_n( 'Last campaign ended at least %d day ago, with nothing booked and no open proposal since.', 'Last campaign ended at least %d days ago, with nothing booked and no open proposal since.', Sales_Opportunity_Rules::LAPSED_AFTER_DAYS, 'aggressive-ads' ),
@@ -270,6 +336,139 @@ final class Sales_Opportunity_Data {
 			'facts'  => $facts,
 			'action' => $this->open_campaign( $campaign ),
 		);
+	}
+
+	/**
+	 * An ad fewer people click than the week before.
+	 *
+	 * @param array                   $row   Opportunity.
+	 * @param array|null              $weeks The ad's two weeks, or null when unread.
+	 * @param Sales_Opportunity_Basis $basis What this reading is measured against.
+	 * @return array{facts: list<Fact>, action: Action}
+	 *
+	 * @phpstan-param Opportunity_Row  $row
+	 * @phpstan-param Click_Weeks|null $weeks
+	 */
+	private function click_rate( array $row, ?array $weeks, Sales_Opportunity_Basis $basis ): array {
+		$facts = array( self::fact( __( 'Creative', 'aggressive-ads' ), $this->ad_name( $row['subject_id'] ) ) );
+
+		if ( null === $weeks || null === $basis->weeks ) {
+			$facts[] = self::fact( __( 'Click rate', 'aggressive-ads' ), self::unread() );
+		} else {
+			$before  = $weeks['before_clicks'] / max( 1, $weeks['before_shown'] );
+			$after   = $weeks['after_clicks'] / max( 1, $weeks['after_shown'] );
+			$facts[] = self::fact( self::week_label( $basis->weeks[0] ), self::rate_text( $before, $weeks['before_clicks'], $weeks['before_shown'] ) );
+			$facts[] = self::fact( self::week_label( $basis->weeks[1] ), self::rate_text( $after, $weeks['after_clicks'], $weeks['after_shown'] ) );
+			$facts[] = self::fact(
+				_x( 'Fall', 'how far a click rate dropped', 'aggressive-ads' ),
+				/* translators: %s: percentage. */
+				sprintf( __( '%s%%', 'aggressive-ads' ), number_format_i18n( Click_Rate_Rules::fallen_by( $weeks['before_clicks'], $weeks['before_shown'], $weeks['after_clicks'], $weeks['after_shown'] ) ) )
+			);
+		}
+
+		return array(
+			'facts'  => $facts,
+			'action' => $this->open_campaign( $row['campaign_id'] ),
+		);
+	}
+
+	/**
+	 * Which ad this is: where it runs and its alternative text. The stored
+	 * title only repeats the campaign's number.
+	 *
+	 * @param int $creative_id Ad.
+	 */
+	private function ad_name( int $creative_id ): string {
+		$ad = $this->creatives->details( $creative_id );
+
+		return null === $ad ? '' : implode( ', ', array_filter( array( $this->placements->name( $ad['placement_id'] ), $ad['alt_text'] ) ) );
+	}
+
+	/**
+	 * A well-served advertiser and the next package up.
+	 *
+	 * @param array      $row    Opportunity.
+	 * @param array|null $larger Larger packages.
+	 * @return array{facts: list<Fact>, action: Action}
+	 *
+	 * @phpstan-param Opportunity_Row $row
+	 * @phpstan-param Larger|null     $larger
+	 */
+	private function larger_package( array $row, ?array $larger ): array {
+		$campaign = $row['campaign_id'];
+		$facts    = array(
+			self::fact( __( 'Last campaign ended', 'aggressive-ads' ), self::day( $row['fact'] ) ),
+			self::fact( __( 'Bought', 'aggressive-ads' ), self::priced( $this->packages->name( $this->campaigns->package_id( $campaign ) ), $this->campaigns->budget_cents( $campaign ), $this->campaigns->currency( $campaign ) ) ),
+		);
+		$offer    = $larger['offers'][ $row['org_id'] ] ?? null;
+
+		if ( null !== $larger && null !== $offer ) {
+			$added   = array_diff( $offer['placements'], $this->campaigns->placement_ids( $campaign ) );
+			$facts[] = self::fact( __( 'Larger package', 'aggressive-ads' ), self::priced( $this->packages->name( $offer['id'] ), $offer['price'], $offer['currency'] ) );
+			$facts[] = self::fact( __( 'Adds', 'aggressive-ads' ), implode( ', ', array_map( $this->placements->name( ... ), array_values( $added ) ) ) );
+			$facts[] = self::fact(
+				_x( 'Free', 'when a package has room', 'aggressive-ads' ),
+				sprintf(
+					/* translators: 1: first day, 2: last day. */
+					__( '%1$s to %2$s', 'aggressive-ads' ),
+					self::utc_day( $larger['from'] ),
+					self::utc_day( $larger['to'] )
+				)
+			);
+		}
+
+		return array(
+			'facts'  => $facts,
+			'action' => self::propose( $row['org_id'] ),
+		);
+	}
+
+	/**
+	 * A package and what it costs.
+	 *
+	 * @param string $name     Package name.
+	 * @param int    $minor    Price in minor units.
+	 * @param string $currency Currency.
+	 */
+	private static function priced( string $name, int $minor, string $currency ): string {
+		/* translators: 1: package name, 2: price with its currency. */
+		return sprintf( __( '%1$s, %2$s', 'aggressive-ads' ), $name, Money::format( $minor, $currency ) );
+	}
+
+	/**
+	 * Which week a click rate is for.
+	 *
+	 * @param string $monday Its first UTC day.
+	 */
+	private static function week_label( string $monday ): string {
+		/* translators: %s: the first day of a week. */
+		return sprintf( __( 'Week of %s', 'aggressive-ads' ), self::utc_day( $monday ) );
+	}
+
+	/**
+	 * A click rate with the counts behind it.
+	 *
+	 * @param float $rate   Clicks per impression.
+	 * @param int   $clicks Clicks.
+	 * @param int   $shown  Impressions.
+	 */
+	private static function rate_text( float $rate, int $clicks, int $shown ): string {
+		return sprintf(
+			/* translators: 1: click rate as a percentage, 2: clicks, 3: impressions. */
+			__( '%1$s%% (%2$s clicks, %3$s impressions)', 'aggressive-ads' ),
+			number_format_i18n( 100 * $rate, 2 ),
+			number_format_i18n( $clicks ),
+			number_format_i18n( $shown )
+		);
+	}
+
+	/**
+	 * A UTC day in the site's format, without moving it to the site's timezone.
+	 *
+	 * @param string $day `Y-m-d`.
+	 */
+	private static function utc_day( string $day ): string {
+		return (string) wp_date( (string) get_option( 'date_format' ), (int) strtotime( $day . ' 00:00:00 UTC' ), new DateTimeZone( 'UTC' ) );
 	}
 
 	/**

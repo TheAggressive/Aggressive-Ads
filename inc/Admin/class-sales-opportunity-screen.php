@@ -154,6 +154,8 @@ final class Sales_Opportunity_Screen implements Service {
 				'kindUnderDelivered' => __( 'Under-delivered', 'aggressive-ads' ),
 				'kindBehindPace'     => __( 'Behind pace', 'aggressive-ads' ),
 				'kindEndingSoon'     => _x( 'Ending soon', 'a campaign worth renewing', 'aggressive-ads' ),
+				'kindClickRateFell'  => _x( 'Fewer clicks', 'an ad whose click rate fell', 'aggressive-ads' ),
+				'kindLargerPackage'  => _x( 'Larger package', 'an advertiser who could be offered more', 'aggressive-ads' ),
 				'kindLapsed'         => _x( 'Not rebooked', 'an advertiser with nothing booked since their last campaign', 'aggressive-ads' ),
 				'dismiss'            => _x( 'Dismiss', 'set a suggestion aside', 'aggressive-ads' ),
 				'dismissIntro'       => __( 'Hides this suggestion for all staff until the facts behind it change. It decides nothing about the campaign, and the advertiser is not told.', 'aggressive-ads' ),
@@ -164,7 +166,7 @@ final class Sales_Opportunity_Screen implements Service {
 				'cancel'             => __( 'Cancel', 'aggressive-ads' ),
 				'loadFailed'         => __( 'The list could not be loaded.', 'aggressive-ads' ),
 				'saveFailed'         => __( 'That could not be done.', 'aggressive-ads' ),
-				'empty'              => __( 'Nothing to follow up. Campaigns ending soon, under-delivery and advertisers who have not rebooked appear here.', 'aggressive-ads' ),
+				'empty'              => __( 'Nothing to follow up. Campaigns ending soon, under-delivery, ads losing clicks and advertisers to contact again appear here.', 'aggressive-ads' ),
 			),
 		);
 	}

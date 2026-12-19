@@ -144,16 +144,23 @@ final class Settings_Input {
 	private static function delivery( mixed $raw ): array {
 		$section = is_array( $raw ) ? $raw : array();
 
-		return array(
+		$clean = array(
 			'fill_ttl'     => isset( $section['fill_ttl'] ) && is_numeric( $section['fill_ttl'] )
 				? (int) $section['fill_ttl']
 				: 0,
 			'house_policy' => isset( $section['house_policy'] ) && is_string( $section['house_policy'] )
 				? sanitize_key( $section['house_policy'] )
 				: '',
-		) + ( isset( $section['shortfall_threshold_pct'] ) && is_numeric( $section['shortfall_threshold_pct'] )
-			? array( 'shortfall_threshold_pct' => (int) $section['shortfall_threshold_pct'] )
-			: array() );
+		);
+
+		// Absent when not sent, so the schema's own default stands rather than a zero.
+		foreach ( array( 'shortfall_threshold_pct', 'click_rate_min_impressions', 'click_rate_fall_pct' ) as $field ) {
+			if ( isset( $section[ $field ] ) && is_numeric( $section[ $field ] ) ) {
+				$clean[ $field ] = (int) $section[ $field ];
+			}
+		}
+
+		return $clean;
 	}
 
 	/**

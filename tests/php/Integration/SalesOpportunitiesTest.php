@@ -9,25 +9,32 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Tests\Integration;
 
+use Aggressive\Ads\Admin\Forecast_Data;
 use Aggressive\Ads\Admin\Sales_Opportunity_Data;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Sales_Opportunity_Rules;
 use Aggressive\Ads\Install\Publisher_Schema;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Creative_Repository;
+use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Line_Item_Repository;
 use Aggressive\Ads\Repository\Make_Good_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Renewal_Repository;
+use Aggressive\Ads\Repository\Reservation_Repository;
+use Aggressive\Ads\Repository\Rollup_Repository;
 use Aggressive\Ads\Repository\Sales_Opportunity_Repository;
 use Aggressive\Ads\Repository\Shortfall_Repository;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Renewals;
 use Aggressive\Ads\Workflow\Proposals;
+use Aggressive\Ads\Workflow\Rollup_Reconciler;
 use Aggressive\Ads\Workflow\Sales_Opportunities;
 use WP_REST_Request;
 use WP_UnitTestCase;
@@ -89,6 +96,7 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 		$this->data     = $services->get( Sales_Opportunity_Data::class );
 
 		update_option( 'timezone_string', 'UTC' );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) );
 
 		$this->placement = (int) self::factory()->post->create(
 			array(
@@ -194,7 +202,7 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 		$later = $this->org();
 		$this->campaign( $later, Post_Statuses::COMPLETE, -31 );
 
-		$found = $this->rows->slice( Sales_Opportunity_Rules::LAPSED, time(), 0, 10 );
+		$found = $this->rows->slice( Sales_Opportunity_Rules::LAPSED, $this->workflow->basis(), 0, 10 );
 
 		// The most recently lapsed first.
 		$this->assertSame( array( $later, $lapsed ), array_column( (array) $found, 'subject_id' ) );
@@ -319,10 +327,12 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 		$ending = $this->campaign( $this->org( 'Ending Ltd' ), Post_Statuses::LIVE, 5 );
 		$this->shortfall( Shortfall_Repository::AT_RISK );
 		$this->shortfall( Shortfall_Repository::UNDERDELIVERED );
+		$this->ad( $this->campaign( $this->org(), Post_Statuses::LIVE, 20 ), array( 10000, 100 ), array( 10000, 50 ) );
+		$this->served_with_a_larger_package();
 
 		$view = $this->data->view( '', 1 );
 		$this->assertIsArray( $view );
-		$this->assertSame( 4, $view['total'] );
+		$this->assertSame( 6, $view['total'] );
 		$this->assertSame( Sales_Opportunity_Rules::KINDS, array_column( $view['rows'], 'kind' ) );
 
 		$under = self::facts( $view['rows'][0] );
@@ -338,7 +348,7 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 'None offered before', $facts['Earlier renewals'] );
 		$this->assertStringContainsString( 'campaign=' . $ending, $row['actionUrl'] );
 
-		$row = $view['rows'][3];
+		$row = $view['rows'][5];
 		$this->assertStringContainsString( '45 days ago', self::facts( $row )['Last campaign ended'] );
 		$this->assertStringContainsString( 'page=aggr-proposals', $row['actionUrl'] );
 		$this->assertStringContainsString( 'organization=' . $lapsed, $row['actionUrl'] );
@@ -387,7 +397,7 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 		add_filter( 'query', $break );
 
 		$view = $this->data->view( '', 1 );
-		$kept = $this->rows->standing( Sales_Opportunity_Rules::ENDING_SOON, 1, 1, time() );
+		$kept = $this->rows->standing( Sales_Opportunity_Rules::ENDING_SOON, 1, 1, $this->workflow->basis() );
 
 		remove_filter( 'query', $break );
 		$wpdb->suppress_errors( $quiet );
@@ -447,6 +457,227 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 
 		$list->set_param( 'kind', 'made_up' );
 		$this->assertSame( 400, rest_do_request( $list )->get_status() );
+	}
+
+	/**
+	 * Two weeks of one ad, and whether the fall is worth a warning.
+	 *
+	 * @return array<string, array{0: array{0: int, 1: int}, 1: array{0: int, 1: int}, 2: bool}>
+	 */
+	public static function weeks(): array {
+		return array(
+			'halved'                             => array( array( 10000, 100 ), array( 10000, 50 ), true ),
+			'fell by exactly the limit'          => array( array( 10000, 100 ), array( 10000, 70 ), true ),
+			'fell by just less'                  => array( array( 10000, 100 ), array( 10000, 71 ), false ),
+			'halved on half the impressions'     => array( array( 10000, 100 ), array( 5000, 25 ), true ),
+			'same rate on half as many'          => array( array( 10000, 100 ), array( 5000, 50 ), false ),
+			'at the least evidence'              => array( array( 1000, 40 ), array( 1000, 10 ), true ),
+			'too few the week before'            => array( array( 999, 40 ), array( 1000, 10 ), false ),
+			'too few last week'                  => array( array( 1000, 40 ), array( 999, 10 ), false ),
+			'three clicks then two is a blip'    => array( array( 1000, 3 ), array( 1000, 2 ), false ),
+			'nobody clicked in either week'      => array( array( 5000, 0 ), array( 5000, 0 ), false ),
+			'every impression clicked, then not' => array( array( 1000, 1000 ), array( 1000, 10 ), true ),
+			'rose'                               => array( array( 10000, 50 ), array( 10000, 100 ), false ),
+			'a very large campaign'              => array( array( 900000000, 9000000 ), array( 900000000, 4500000 ), true ),
+		);
+	}
+
+	/**
+	 * A fall is a warning only with the evidence behind it.
+	 *
+	 * @dataProvider weeks
+	 *
+	 * @param array{0: int, 1: int} $before Impressions and clicks in the first week.
+	 * @param array{0: int, 1: int} $after  Impressions and clicks in the second.
+	 * @param bool                  $warns  Whether staff are told.
+	 */
+	public function test_a_click_rate_warning_needs_a_real_fall( array $before, array $after, bool $warns ): void {
+		$ad = $this->ad( $this->campaign( $this->org(), Post_Statuses::LIVE, 20 ), $before, $after );
+
+		$this->assertSame( $warns ? array( $ad ) : array(), $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+	}
+
+	public function test_only_current_ads_of_running_campaigns_are_judged(): void {
+		$org    = $this->org();
+		$live   = $this->campaign( $org, Post_Statuses::LIVE, 20 );
+		$paused = $this->campaign( $org, Post_Statuses::PAUSED, 20 );
+		$this->ad( $paused, array( 10000, 100 ), array( 10000, 50 ) );
+		$replaced = $this->ad( $live, array( 10000, 100 ), array( 10000, 50 ) );
+		$trashed  = $this->ad( $live, array( 10000, 100 ), array( 10000, 50 ) );
+		$current  = $this->ad( $live, array( 10000, 100 ), array( 10000, 50 ) );
+		update_post_meta( $replaced, Creative_Repository::META_REPLACED_BY, $current );
+		wp_trash_post( $trashed );
+
+		$this->assertSame( array( $current ), $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+	}
+
+	public function test_the_staffs_own_limits_decide_the_warning(): void {
+		$this->ad( $this->campaign( $this->org(), Post_Statuses::LIVE, 20 ), array( 10000, 100 ), array( 10000, 50 ) );
+		$this->assertCount( 1, $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+
+		$this->set_delivery( array( 'click_rate_fall_pct' => 51 ) );
+		$this->assertCount( 0, $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+
+		$this->set_delivery(
+			array(
+				'click_rate_fall_pct'        => 50,
+				'click_rate_min_impressions' => 10001,
+			)
+		);
+		$this->assertCount( 0, $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+
+		$this->set_delivery( array( 'click_rate_min_impressions' => 10000 ) );
+		$row = $this->data->view( Sales_Opportunity_Rules::CLICK_RATE_FELL, 1 )['rows'][0];
+		$this->assertStringContainsString( 'fell by 50% or more', $row['rule'] );
+		$this->assertStringContainsString( 'at least 10,000 impressions', $row['rule'] );
+	}
+
+	public function test_nothing_is_judged_before_any_day_is_final(): void {
+		$this->ad( $this->campaign( $this->org(), Post_Statuses::LIVE, 20 ), array( 10000, 100 ), array( 10000, 50 ) );
+		delete_option( Rollup_Reconciler::OPTION );
+
+		$this->assertSame( array(), $this->subjects( Sales_Opportunity_Rules::CLICK_RATE_FELL ) );
+	}
+
+	public function test_a_click_rate_warning_shows_both_weeks_and_lasts_until_the_next(): void {
+		$campaign = $this->campaign( $this->org(), Post_Statuses::LIVE, 20 );
+		$ad       = $this->ad( $campaign, array( 10000, 100 ), array( 10000, 50 ) );
+		$kind     = Sales_Opportunity_Rules::CLICK_RATE_FELL;
+		$row      = $this->data->view( $kind, 1 )['rows'][0];
+		$facts    = array_column( $row['facts'], 'value' );
+
+		$this->assertSame( 'Homepage leaderboard, Autumn sale', $facts[0] );
+		$this->assertSame( '1.00% (100 clicks, 10,000 impressions)', $facts[1] );
+		$this->assertSame( '0.50% (50 clicks, 10,000 impressions)', $facts[2] );
+		$this->assertSame( '50%', $facts[3] );
+		$this->assertStringContainsString( 'campaign=' . $campaign, $row['actionUrl'] );
+
+		$this->assertTrue( $this->workflow->dismiss( $kind, $ad, $row['fact'], 'New artwork is on its way.' ) );
+		$this->assertSame( array(), $this->subjects( $kind ) );
+
+		// Another whole week, and the rate has halved again.
+		$weeks = $this->workflow->basis()->weeks;
+		$this->delivered( $campaign, $ad, $weeks[2], 10000, 25 );
+		update_option( Rollup_Reconciler::OPTION, gmdate( 'Y-m-d', strtotime( $weeks[2] . ' +6 days UTC' ) ) );
+		$this->assertSame( array( $ad ), $this->subjects( $kind ) );
+	}
+
+	public function test_a_larger_package_is_suggested_with_both_prices(): void {
+		list( $org, $larger, $added ) = $this->served_with_a_larger_package();
+
+		$row   = $this->data->view( Sales_Opportunity_Rules::LARGER_PACKAGE, 1 )['rows'][0];
+		$facts = self::facts( $row );
+
+		$this->assertSame( $org, $row['subjectId'] );
+		$this->assertSame( 'Homepage month, USD 400.00', $facts['Bought'], 'What they paid, not what it costs now.' );
+		$this->assertSame( get_the_title( $larger ) . ', USD 900.00', $facts['Larger package'] );
+		$this->assertSame( get_the_title( $added ), $facts['Adds'] );
+		$this->assertArrayHasKey( 'Free', $facts );
+		$this->assertStringContainsString( 'organization=' . $org, $row['actionUrl'] );
+
+		$this->assertTrue( $this->workflow->dismiss( Sales_Opportunity_Rules::LARGER_PACKAGE, $org, $row['fact'], 'Budget is fixed this year.' ) );
+		$this->assertSame( 0, $this->data->view( Sales_Opportunity_Rules::LARGER_PACKAGE, 1 )['total'] );
+		$this->assertContains( 'opportunity.dismissed', array_column( ( new Audit_Repository() )->for_object( 'organization', $org, $org ), 'event' ) );
+	}
+
+	public function test_a_larger_package_is_suggested_only_while_every_placement_is_free(): void {
+		list( , $larger, $added ) = $this->served_with_a_larger_package();
+		$outlook                  = Plugin::instance()->container()->get( Forecast_Data::class )->default_window();
+		$total                    = fn (): int => $this->data->view( Sales_Opportunity_Rules::LARGER_PACKAGE, 1 )['total'];
+
+		$this->assertSame( 1, $total() );
+
+		// Booked for other dates that only overlap the period, all but one impression.
+		$this->book( $added, 99999, gmdate( 'Y-m-d', strtotime( $outlook['to'] . ' UTC' ) ), gmdate( 'Y-m-d', strtotime( $outlook['to'] . ' +9 days UTC' ) ) );
+		$this->assertSame( 1, $total() );
+
+		// A goal shares out evenly, and half of this one is more than the one left.
+		( new Package_Repository() )->save_terms(
+			$larger,
+			array(
+				'goal_type'   => 'impressions',
+				'goal_amount' => 4,
+			)
+		);
+		$this->assertSame( 0, $total() );
+
+		( new Package_Repository() )->save_terms( $larger, array() );
+		$this->book( $added, 1, $outlook['from'], $outlook['to'] );
+		$this->assertSame( 0, $total() );
+	}
+
+	public function test_yesterdays_forecast_serves_until_todays_has_run(): void {
+		$this->served_with_a_larger_package( -1 );
+		$this->assertSame( 1, $this->data->view( Sales_Opportunity_Rules::LARGER_PACKAGE, 1 )['total'] );
+	}
+
+	public function test_no_forecast_is_not_a_free_placement(): void {
+		$this->served_with_a_larger_package( -2 );
+		$this->assertSame( 0, $this->data->view( Sales_Opportunity_Rules::LARGER_PACKAGE, 1 )['total'] );
+	}
+
+	public function test_a_failed_availability_read_is_an_error_and_not_a_sold_out_list(): void {
+		global $wpdb;
+
+		$this->served_with_a_larger_package();
+
+		foreach ( array( ( new Forecast_Repository() )->table_name(), ( new Reservation_Repository() )->table_name() ) as $table ) {
+			$break = static fn ( string $query ): string => str_contains( $query, $table ) ? 'SELECT broken FROM nowhere_at_all' : $query;
+			$quiet = $wpdb->suppress_errors( true );
+			add_filter( 'query', $break );
+			$view = $this->data->view( '', 1 );
+			remove_filter( 'query', $break );
+			$wpdb->suppress_errors( $quiet );
+
+			$this->assertWPError( $view );
+		}
+	}
+
+	public function test_larger_packages_cost_the_same_however_many_advertisers_there_are(): void {
+		global $wpdb;
+
+		$this->served_with_a_larger_package();
+
+		for ( $i = 0; $i < Sales_Opportunity_Data::PER_PAGE; $i++ ) {
+			$this->finished( $this->org(), -3, Shortfall_Repository::MET );
+			$this->ad( $this->campaign( $this->org(), Post_Statuses::LIVE, 20 ), array( 10000, 100 ), array( 10000, 50 ) );
+		}
+
+		foreach ( array( Sales_Opportunity_Rules::LARGER_PACKAGE, Sales_Opportunity_Rules::CLICK_RATE_FELL ) as $kind ) {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$view   = $this->data->view( $kind, 1 );
+			$spent  = $wpdb->num_queries - $before;
+
+			$this->assertCount( Sales_Opportunity_Data::PER_PAGE, $view['rows'] );
+			// An ad's own record is read per row; nothing else is.
+			$this->assertLessThanOrEqual( 25 + ( Sales_Opportunity_Rules::CLICK_RATE_FELL === $kind ? Sales_Opportunity_Data::PER_PAGE : 0 ), $spent, $kind );
+		}
+	}
+
+	public function test_a_larger_package_is_only_for_an_advertiser_just_well_served(): void {
+		$this->served_with_a_larger_package();
+		$kind = Sales_Opportunity_Rules::LARGER_PACKAGE;
+
+		$short = $this->org();
+		$this->finished( $short, -3, Shortfall_Repository::UNDERDELIVERED );
+		$unmeasured = $this->org();
+		$this->campaign( $unmeasured, Post_Statuses::COMPLETE, -3 );
+		$booked = $this->org();
+		$this->finished( $booked, -3, Shortfall_Repository::MET );
+		$this->campaign( $booked, Post_Statuses::SUBMITTED, 30 );
+		$made_good = $this->org();
+		$this->assertTrue( ( new Make_Good_Repository() )->mark( $this->finished( $made_good, -3, Shortfall_Repository::MET ), 12345 ) );
+		$later = $this->org();
+		$this->finished( $later, -29, Shortfall_Repository::MET );
+		$lapsed = $this->org();
+		$this->finished( $lapsed, -31, Shortfall_Repository::MET );
+
+		$found = array_column( $this->data->view( $kind, 1 )['rows'], 'subjectId' );
+
+		$this->assertCount( 2, $found );
+		$this->assertSame( $later, $found[1], 'The most recent campaign first.' );
+		$this->assertSame( array( $lapsed ), $this->subjects( Sales_Opportunity_Rules::LAPSED ), 'In one list or the other, never both.' );
 	}
 
 	/**
@@ -518,15 +749,184 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A finished campaign with its measured outcome.
+	 *
+	 * @param int    $org   Organization.
+	 * @param int    $ends  Days from now it ended.
+	 * @param string $state Shortfall state.
+	 * @return int Campaign id.
+	 */
+	private function finished( int $org, int $ends, string $state ): int {
+		$campaign = $this->campaign( $org, Post_Statuses::COMPLETE, $ends );
+		$item     = Plugin::instance()->container()->get( Line_Item_Repository::class )->default_for_campaign( $campaign );
+
+		update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 40000 );
+		update_post_meta( $campaign, Campaign_Repository::META_CURRENCY, 'USD' );
+		$this->assertTrue(
+			( new Shortfall_Repository() )->record_final(
+				array(
+					'campaign_id'   => $campaign,
+					'line_item_id'  => (int) ( $item['id'] ?? 0 ),
+					'org_id'        => $org,
+					'metric'        => 'impressions',
+					'goal'          => 1000,
+					'delivered'     => 1000,
+					'threshold_pct' => 90,
+				),
+				$state,
+				time()
+			)
+		);
+
+		return $campaign;
+	}
+
+	/**
+	 * An advertiser whose last campaign met its goal, and a larger package
+	 * with both placements forecast.
+	 *
+	 * @param int $shift Days to move the forecast window by.
+	 * @return array{0: int, 1: int, 2: int} Organization, larger package and the placement it adds.
+	 */
+	private function served_with_a_larger_package( int $shift = 0 ): array {
+		$added = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PLACEMENT,
+				'post_status' => 'publish',
+				'post_title'  => 'Homepage sidebar',
+			)
+		);
+		update_post_meta( $added, Placement_Repository::META_IS_ACTIVE, 1 );
+
+		$larger = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PACKAGE,
+				'post_status' => 'publish',
+				'post_title'  => 'Homepage takeover',
+			)
+		);
+		add_post_meta( $larger, Package_Repository::META_PLACEMENT_ID, $this->placement );
+		add_post_meta( $larger, Package_Repository::META_PLACEMENT_ID, $added );
+		update_post_meta( $larger, Package_Repository::META_DURATION_DAYS, 30 );
+		update_post_meta( $larger, Package_Repository::META_PRICE_CENTS, 90000 );
+		update_post_meta( $larger, Package_Repository::META_CURRENCY, 'USD' );
+		update_post_meta( $larger, Package_Repository::META_IS_ACTIVE, 1 );
+
+		$window = Plugin::instance()->container()->get( Forecast_Data::class )->default_window();
+
+		foreach ( array( $this->placement, $added ) as $placement ) {
+			$this->assertSame(
+				1,
+				( new Forecast_Repository() )->record(
+					$placement,
+					'page',
+					gmdate( 'Y-m-d', strtotime( $window['from'] . ' UTC' ) + ( $shift * DAY_IN_SECONDS ) ),
+					gmdate( 'Y-m-d', strtotime( $window['to'] . ' UTC' ) + ( $shift * DAY_IN_SECONDS ) ),
+					array(
+						'estimate'      => 100000,
+						'optimistic'    => 120000,
+						'confidence'    => 'high',
+						'days_observed' => 30,
+						'days_forecast' => 30,
+					)
+				)
+			);
+		}
+
+		$org = $this->org();
+		$this->finished( $org, -3, Shortfall_Repository::MET );
+
+		return array( $org, $larger, $added );
+	}
+
+	/**
+	 * Another advertiser's booking.
+	 *
+	 * @param int    $placement Placement.
+	 * @param int    $quantity  Impressions.
+	 * @param string $from      First day.
+	 * @param string $to        Last day.
+	 */
+	private function book( int $placement, int $quantity, string $from, string $to ): void {
+		$claim = ( new Reservation_Repository() )->claim(
+			array(
+				'placement'        => $placement,
+				'opportunity'      => 'page',
+				'from'             => $from,
+				'to'               => $to,
+				'campaign'         => 0,
+				'org'              => 999,
+				'quantity'         => $quantity,
+				'capacity'         => 100000,
+				'forecast_version' => 1,
+			)
+		);
+		$this->assertSame( '', $claim['refused'] );
+	}
+
+	/**
+	 * An ad and what it delivered in each of the two weeks compared, with more
+	 * on either side that must not count.
+	 *
+	 * @param int                   $campaign Campaign.
+	 * @param array{0: int, 1: int} $before   Impressions and clicks in the first week.
+	 * @param array{0: int, 1: int} $after    Impressions and clicks in the second.
+	 * @return int Creative id.
+	 */
+	private function ad( int $campaign, array $before, array $after ): int {
+		$weeks = $this->workflow->basis()->weeks;
+		$ad    = Plugin::instance()->container()->get( Creative_Repository::class )->create( $campaign, (int) get_post_meta( $campaign, Campaign_Repository::META_ORG_ID, true ), $this->placement, array( 'alt_text' => 'Autumn sale' ) );
+		$this->assertGreaterThan( 0, $ad );
+
+		$this->delivered( $campaign, $ad, $weeks[0], $before[0], $before[1] );
+		$this->delivered( $campaign, $ad, gmdate( 'Y-m-d', strtotime( $weeks[1] . ' +6 days UTC' ) ), $after[0], $after[1] );
+		$this->delivered( $campaign, $ad, gmdate( 'Y-m-d', strtotime( $weeks[0] . ' -1 day UTC' ) ), 5000, 0 );
+		$this->delivered( $campaign, $ad, $weeks[2], 5000, 5000 );
+
+		return $ad;
+	}
+
+	/**
+	 * One day's delivery of one ad: the real writer makes the row, and its
+	 * counts are then raised rather than written a thousand times.
+	 *
+	 * @param int    $campaign Campaign.
+	 * @param int    $ad       Creative.
+	 * @param string $day      UTC day.
+	 * @param int    $shown    Impressions.
+	 * @param int    $clicks   Clicks.
+	 */
+	private function delivered( int $campaign, int $ad, string $day, int $shown, int $clicks ): void {
+		global $wpdb;
+
+		$rollups = Plugin::instance()->container()->get( Rollup_Repository::class );
+		$this->assertTrue( $rollups->increment( 'impressions', $this->placement, $campaign, $day, 0, 0, $ad ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test fixture.
+		$this->assertNotFalse( $wpdb->query( $wpdb->prepare( 'UPDATE %i SET impressions = %d, clicks = %d WHERE creative_id = %d AND day_utc = %s', $rollups->table_name(), $shown, $clicks, $ad, $day ) ) );
+	}
+
+	/**
+	 * Changes some of the delivery settings.
+	 *
+	 * @param array<string, int> $values Settings.
+	 */
+	private function set_delivery( array $values ): void {
+		$stored             = Plugin::instance()->container()->get( Settings::class )->get();
+		$stored['delivery'] = array_merge( $stored['delivery'], $values );
+		update_option( Settings::OPTION, $stored );
+	}
+
+	/**
 	 * Subjects of one kind, in the order listed.
 	 *
 	 * @param string $kind Kind.
 	 * @return list<int>
 	 */
 	private function subjects( string $kind ): array {
-		$found = $this->rows->slice( $kind, time(), 0, 50 );
+		$found = $this->rows->slice( $kind, $this->workflow->basis(), 0, 50 );
 		$this->assertIsArray( $found );
-		$this->assertSame( count( $found ), $this->rows->count( $kind, time() ), 'The count and the rows answer one question.' );
+		$this->assertSame( count( $found ), $this->rows->count( $kind, $this->workflow->basis() ), 'The count and the rows answer one question.' );
 
 		return array_column( $found, 'subject_id' );
 	}
@@ -538,7 +938,7 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 	 * @param int    $subject Subject.
 	 */
 	private function fact( string $kind, int $subject ): int {
-		$facts = array_column( (array) $this->rows->slice( $kind, time(), 0, 50 ), 'fact', 'subject_id' );
+		$facts = array_column( (array) $this->rows->slice( $kind, $this->workflow->basis(), 0, 50 ), 'fact', 'subject_id' );
 
 		return $facts[ $subject ] ?? 0;
 	}
