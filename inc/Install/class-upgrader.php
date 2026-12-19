@@ -81,13 +81,14 @@ final class Upgrader {
 
 		try {
 			$this->run();
-		} catch ( Throwable $e ) {
+		} catch ( Throwable ) {
 			$this->audit_repository->insert(
 				new Audit_Event(
 					event: 'plugin.upgrade_failed',
 					outcome: Audit_Event::OUTCOME_FAILED,
 					object_type: 'plugin',
-					message: $e->getMessage()
+					message: 'Database upgrade did not complete.',
+					context: array( 'db_version' => Installer::stored_db_version() )
 				)
 			);
 		} finally {
@@ -155,6 +156,7 @@ final class Upgrader {
 	 *
 	 * @param int $from The stored db version.
 	 * @return void
+	 * @throws \RuntimeException When a version cannot be recorded.
 	 */
 	private function migrate( int $from ): void {
 		$steps = $this->migrations;
@@ -171,6 +173,10 @@ final class Upgrader {
 			$step();
 
 			update_option( Installer::OPTION_DB_VERSION, $target, true );
+
+			if ( Installer::stored_db_version() !== $target ) {
+				throw new \RuntimeException( 'Database version could not be recorded.' );
+			}
 
 			$this->audit_repository->insert(
 				new Audit_Event(

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-19T18:24:10+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:30:50+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5641,8 +5641,9 @@ msgstr ""
 "Werbung → Einstellungen, wenn Sie bereit sind, Werbetreibende zu fakturieren."
 
 #: inc/Install/class-billing-health.php:132
+#, fuzzy
 msgid "A ledger transaction is incomplete"
-msgstr ""
+msgstr "Die Abrechnungsabstimmung wurde zuletzt nicht ausgeführt"
 
 #: inc/Install/class-billing-health.php:132
 msgid ""
@@ -8394,7 +8395,7 @@ msgstr "Die Organisation wurde nicht gefunden."
 msgid "The organization could not be renamed."
 msgstr "Die Organisation konnte nicht umbenannt werden."
 
-#: inc/Repository/class-proposal-repository.php:686
+#: inc/Repository/class-proposal-repository.php:687
 #, fuzzy
 msgid "The proposal terms could not be read. Please try again."
 msgstr ""

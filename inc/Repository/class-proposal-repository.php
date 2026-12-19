@@ -53,8 +53,9 @@ final class Proposal_Repository {
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		foreach ( Proposal_Schema::ddl( $wpdb->prefix, $wpdb->get_charset_collate() ) as $ddl ) {
+		foreach ( Proposal_Schema::ddl( $wpdb->prefix, $wpdb->get_charset_collate() ) as $name => $ddl ) {
 			dbDelta( $ddl );
+			Schema_Integrity_Repository::require_shape( $wpdb->prefix . $name, Proposal_Schema::columns()[ $name ], Proposal_Schema::index_names()[ $name ] );
 		}
 	}
 

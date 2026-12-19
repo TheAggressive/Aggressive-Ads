@@ -72,6 +72,7 @@ final class Campaign_Message_Repository {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( Publisher_Schema::messages_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
+		Schema_Integrity_Repository::require_shape( $this->table_name(), Publisher_Schema::messages_columns(), Publisher_Schema::messages_index_names() );
 	}
 
 	/** Drops the table. Uninstall only. */

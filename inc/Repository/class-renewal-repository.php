@@ -54,6 +54,7 @@ final class Renewal_Repository {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		dbDelta( Publisher_Schema::renewals_table_ddl( $this->table_name(), $wpdb->get_charset_collate() ) );
+		Schema_Integrity_Repository::require_shape( $this->table_name(), Publisher_Schema::renewals_columns(), Publisher_Schema::renewals_index_names() );
 	}
 
 	/** Drops the table. Uninstall only. */
