@@ -87,7 +87,7 @@ final class Billing_Health implements Service {
 	/**
 	 * The facts, for the Settings screen and the test.
 	 *
-	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int}
+	 * @return array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int, incomplete_ledger: bool}
 	 */
 	public function summary(): array {
 		$lost = false;
@@ -112,6 +112,7 @@ final class Billing_Health implements Service {
 			'reconcile_failed'  => (int) ( $reconciled['failed'] ?? 0 ),
 			'reconcile_overdue' => self::reconcile_overdue( (int) ( $reconciled['at'] ?? 0 ) ),
 			'unbalanced'        => $this->ledger->tables_exist() ? count( $this->ledger->unbalanced( 10 ) ) : 0,
+			'incomplete_ledger' => $this->ledger->tables_exist() && $this->ledger->has_incomplete_header(),
 		);
 	}
 
@@ -127,8 +128,12 @@ final class Billing_Health implements Service {
 			return $this->result( 'good', __( 'Advertising billing is off', 'aggressive-ads' ), __( 'No campaign waits for payment. Turn billing on under Advertising → Settings when you are ready to invoice advertisers.', 'aggressive-ads' ), $facts );
 		}
 
+		if ( $facts['incomplete_ledger'] ) {
+			return $this->result( 'critical', __( 'A ledger transaction is incomplete', 'aggressive-ads' ), __( 'Restore database availability and retry invoice and credit reconciliation. If the transaction remains incomplete, investigate its provider reference before authorizing more compensation.', 'aggressive-ads' ), $facts );
+		}
+
 		if ( $facts['unbalanced'] > 0 ) {
-			return $this->result( 'critical', __( 'The advertising ledger does not balance', 'aggressive-ads' ), __( 'At least one ledger transaction does not sum to zero. Nothing in the plugin edits the ledger, so this means the database was changed directly. Restore the ledger tables from a backup and contact support.', 'aggressive-ads' ), $facts );
+			return $this->result( 'critical', __( 'The advertising ledger does not balance', 'aggressive-ads' ), __( 'At least one ledger transaction does not sum to zero. Retry billing reconciliation and investigate the transaction if it remains unbalanced.', 'aggressive-ads' ), $facts );
 		}
 
 		if ( $facts['keys_lost'] ) {
@@ -149,6 +154,10 @@ final class Billing_Health implements Service {
 
 		if ( $facts['waiting_credits'] > 0 ) {
 			return $this->result( 'recommended', __( 'Package change credits are waiting', 'aggressive-ads' ), __( 'At least one downgrade approved more than a day ago has not been credited in Stripe yet, usually because the campaign’s invoice is not created or Stripe could not be reached. Each is retried hourly; if it stays, check the campaign’s invoice and the audit log.', 'aggressive-ads' ), $facts );
+		}
+
+		if ( $facts['reconcile_failed'] > 0 ) {
+			return $this->result( 'critical', __( 'Billing reconciliation is incomplete', 'aggressive-ads' ), __( 'At least one invoice or money movement could not be reconciled. Check the billing audit log and retry reconciliation before issuing further compensation.', 'aggressive-ads' ), $facts );
 		}
 
 		if ( $facts['reconcile_overdue'] ) {
@@ -182,10 +191,10 @@ final class Billing_Health implements Service {
 	/**
 	 * A Site Health result with the facts beneath it.
 	 *
-	 * @param string                                                                                                                                                                                                                               $status      good, recommended or critical.
-	 * @param string                                                                                                                                                                                                                               $label       Headline.
-	 * @param string                                                                                                                                                                                                                               $description What to do.
-	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int} $facts       The summary.
+	 * @param string                                                                                                                                                                                                                                                        $status      good, recommended or critical.
+	 * @param string                                                                                                                                                                                                                                                        $label       Headline.
+	 * @param string                                                                                                                                                                                                                                                        $description What to do.
+	 * @param array{billing_on: bool, keys_ready: bool, keys_lost: bool, last_event_at: int, failed_events: int, failing_invoices: int, waiting_credits: int, reconciled_at: int, reconcile_failed: int, reconcile_overdue: bool, unbalanced: int, incomplete_ledger: bool} $facts       The summary.
 	 * @return array<string, mixed>
 	 */
 	private function result( string $status, string $label, string $description, array $facts ): array {

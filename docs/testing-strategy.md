@@ -1,5 +1,28 @@
 # Testing strategy
 
+## Business-operation integrity regressions
+
+For critical multi-write workflows, put the operation contract in the relevant
+domain/workflow document and test its complete outcome through its real writer
+and reader. Inject selected database failures using the WordPress query filter
+in the disposable database and restore the original filter and error setting
+in a finally block. Assert the refusal or pending state, every required durable
+effect, and recovery on retry, including absence of duplicate effects. For
+financial records, assert the existence and amounts of the required postings
+as well as their balance.
+
+Use independent database connections to exercise contended advisory locks.
+Sequential replays establish idempotency only. Exercise authorization changes,
+failed dependent writes, terminal-state recovery and out-of-order provider
+facts wherever they affect the operation. Mutate the relevant guard in an
+isolated worktree and record the failing test and passing correction.
+
+The PHPStan financial-result rule uses resolved receiver and return types
+to catch standalone calls that discard a financial WP_Error result. Its
+fixture tests both a discarded ledger result and propagation of the result.
+Assignments, branching, and indirect effects still require code review and
+failure-injection coverage.
+
 ## Prove the test works
 
 Before a meaningful test counts as done:

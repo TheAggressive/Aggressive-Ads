@@ -131,7 +131,24 @@ final class Make_Goods {
 			return $this->failed( $shortfall, $built, $campaign_id );
 		}
 
-		$this->shortfalls->settle( $shortfall_id, Shortfall_Repository::MADE_GOOD, $campaign_id );
+		if ( ! $this->shortfalls->settle( $shortfall_id, Shortfall_Repository::MADE_GOOD, $campaign_id ) ) {
+			$this->audit->insert(
+				new Audit_Event(
+					event: 'shortfall.make_good_failed',
+					outcome: Audit_Event::OUTCOME_FAILED,
+					object_type: 'campaign',
+					object_id: $source_id,
+					org_id: $shortfall['org_id'],
+					message: 'A make-good campaign was created but its resolution link could not be saved.',
+					context: array(
+						'shortfall_id'          => $shortfall_id,
+						'make_good_campaign_id' => $campaign_id,
+					)
+				)
+			);
+
+			return self::error( 'aggr_make_good_incomplete', __( 'A make-good campaign was created but could not be linked to its shortfall.', 'aggressive-ads' ), 503 );
+		}
 
 		$this->audit->insert(
 			new Audit_Event(
@@ -245,7 +262,9 @@ final class Make_Goods {
 			$this->copier->discard( $campaign_id );
 		}
 
-		$this->shortfalls->release( $shortfall['id'], Shortfall_Repository::MADE_GOOD );
+		if ( $campaign_id <= 0 || ! $this->campaigns->exists( $campaign_id ) ) {
+			$this->shortfalls->release( $shortfall['id'], Shortfall_Repository::MADE_GOOD );
+		}
 
 		$this->audit->insert(
 			new Audit_Event(
@@ -254,7 +273,7 @@ final class Make_Goods {
 				object_type: 'campaign',
 				object_id: $shortfall['campaign_id'],
 				org_id: $shortfall['org_id'],
-				message: 'A make-good flight could not be made; the shortfall is still open.',
+				message: 'A make-good flight did not complete.',
 				context: array(
 					'shortfall_id' => $shortfall['id'],
 					'code'         => (string) $error->get_error_code(),

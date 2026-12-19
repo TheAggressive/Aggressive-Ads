@@ -267,6 +267,126 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$this->assertSame( 404, $this->deliver( 'invoice.paid', $sold['invoice'] )->get_status() );
 	}
 
+	public function test_failed_payment_entries_leave_the_event_retryable(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+
+		$table = Plugin::instance()->container()->get( Ledger_Repository::class )->entries_table();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) && str_contains( $query, 'cash_provider' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		$old   = $wpdb->suppress_errors( true );
+		add_filter( 'query', $fail );
+
+		try {
+			$this->process();
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states() );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertTrue( Plugin::instance()->container()->get( Ledger_Repository::class )->has_incomplete_header() );
+
+		$events = Plugin::instance()->container()->get( Stripe_Events::class );
+		$events->reconcile();
+		$events->reconcile();
+
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::RECEIVABLE ) );
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+	}
+
+	public function test_terminal_invoice_with_unsettled_order_is_repaired(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$table = Plugin::instance()->container()->get( Order_Repository::class )->table_name();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'UPDATE' ) && str_contains( $query, $table ) && str_contains( $query, 'open_campaign_id' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old   = $wpdb->suppress_errors( true );
+
+		try {
+			$this->process();
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states() );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ) );
+
+		$events = Plugin::instance()->container()->get( Stripe_Events::class );
+		$events->reconcile();
+		$this->assertSame( Post_Statuses::LIVE, get_post_status( $sold['campaign'] ) );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+	}
+
+	public function test_payment_worker_waits_for_an_independent_invoice_projection_lock(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$id = Plugin::instance()->container()->get( Invoice_Repository::class )->id_for_provider( $sold['invoice'] );
+		$this->assertGreaterThan( 0, $id );
+		$lock  = 'aggr_invoice_' . get_current_blog_id() . '_' . $id;
+		$other = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( 1, (int) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) );
+
+		try {
+			$this->process();
+			$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states() );
+			$this->assertSame( 0, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		} finally {
+			$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			$other->close();
+		}
+
+		Plugin::instance()->container()->get( Stripe_Events::class )->reconcile();
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+	}
+
+	public function test_provider_currency_mismatch_cannot_release_a_campaign(): void {
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+				'currency'    => 'eur',
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+		$this->assertSame( array( Provider_Event_Repository::RECEIVED ), $this->event_states() );
+		$this->assertSame( 0, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertSame( Post_Statuses::APPROVED, get_post_status( $sold['campaign'] ) );
+	}
+
 	public function test_a_redelivered_event_is_stored_and_posted_once(): void {
 		$sold = $this->invoiced();
 		$this->set(

@@ -115,22 +115,26 @@ final class Shortfall_Credits {
 		);
 
 		if ( is_wp_error( $credited ) || $credited['amount'] < 1 ) {
-			$this->shortfalls->release( $shortfall_id, Shortfall_Repository::CREDITED );
+			// An ambiguous Stripe response or local projection failure may already
+			// have moved money. Keep the original compensation claim recoverable.
+			if ( ! is_wp_error( $credited ) || in_array( $credited->get_error_code(), array( 'aggr_stripe_rejected', 'aggr_stripe_unauthorized', 'aggr_stripe_forbidden' ), true ) ) {
+				$this->shortfalls->release( $shortfall_id, Shortfall_Repository::CREDITED );
+			}
 
 			$error = is_wp_error( $credited )
 				? $credited
 				: self::error( 'aggr_shortfall_nothing_to_credit', __( 'Nothing is left to credit on this campaign\'s invoice.', 'aggressive-ads' ), 409 );
 
-			$this->record( 'shortfall.credit_failed', 'A make-good credit was not given; the shortfall is still open.', $shortfall, Audit_Event::OUTCOME_FAILED, array( 'code' => (string) $error->get_error_code() ) );
+			$this->record( 'shortfall.credit_failed', 'A shortfall credit did not complete locally.', $shortfall, Audit_Event::OUTCOME_FAILED, array( 'code' => (string) $error->get_error_code() ) );
 
 			return $error;
 		}
 
-		$this->shortfalls->settle(
-			$shortfall_id,
-			Shortfall_Repository::CREDITED,
-			$this->movements->id_of( Money_Movement_Repository::CREDIT, $credited['credit_note'] )
-		);
+		$movement = $this->movements->id_of( Money_Movement_Repository::CREDIT, $credited['credit_note'] );
+
+		if ( $movement <= 0 || ! $this->shortfalls->settle( $shortfall_id, Shortfall_Repository::CREDITED, $movement ) ) {
+			return self::error( 'aggr_shortfall_credit_incomplete', __( 'Stripe recorded the credit, but local reconciliation is incomplete.', 'aggressive-ads' ), 503 );
+		}
 
 		$this->record(
 			'shortfall.credited',
@@ -172,7 +176,7 @@ final class Shortfall_Credits {
 			return self::error( 'aggr_shortfall_not_found', __( 'Under-delivery record not found.', 'aggressive-ads' ), 404 );
 		}
 
-		if ( Shortfall_Repository::UNDERDELIVERED !== $shortfall['state'] ) {
+		if ( Shortfall_Repository::UNDERDELIVERED !== $shortfall['state'] && ! ( Shortfall_Repository::CREDITED === $shortfall['state'] && 0 === $shortfall['credit_movement_id'] && $shortfall['resolved_at'] < time() - Shortfall_Repository::CLAIM_TIMEOUT ) ) {
 			return self::error( 'aggr_shortfall_not_open', __( 'This shortfall has already been resolved, or is not finished yet.', 'aggressive-ads' ), 409 );
 		}
 

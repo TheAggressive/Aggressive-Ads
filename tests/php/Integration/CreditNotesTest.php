@@ -178,14 +178,16 @@ final class CreditNotesTest extends WP_UnitTestCase {
 	 * @param string $kind    Credit or refund.
 	 * @param int    $amount  Minor units.
 	 * @param string $reason  Why.
+	 * @param string $operation_id Stable request id, or a new one.
 	 */
-	private function ask( int $invoice, string $kind, int $amount, string $reason = 'Ran two days short.' ): \WP_REST_Response {
+	private function ask( int $invoice, string $kind, int $amount, string $reason = 'Ran two days short.', string $operation_id = '' ): \WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/aggr/v1/billing/invoices/' . $invoice . '/credit-notes' );
 		$request->set_body_params(
 			array(
-				'kind'   => $kind,
-				'amount' => $amount,
-				'reason' => $reason,
+				'kind'         => $kind,
+				'amount'       => $amount,
+				'reason'       => $reason,
+				'operation_id' => '' === $operation_id ? wp_generate_uuid4() : $operation_id,
 			)
 		);
 
@@ -427,17 +429,124 @@ final class CreditNotesTest extends WP_UnitTestCase {
 
 	public function test_a_repeated_request_creates_one_credit_note(): void {
 		$sold = $this->paid();
+		$key  = wp_generate_uuid4();
 
-		// A timeout after Stripe made it: the retry sends the same key.
-		$this->ask( $sold['id'], Credit_Notes::REFUND, 5000 );
-		$first = $this->sent_to( 'POST', 'credit_notes' )[0]['key'];
-
-		$this->set( $sold['invoice'], array( 'post_payment_credit_notes_amount' => 0 ) );
-		$this->ask( $sold['id'], Credit_Notes::REFUND, 5000 );
-
-		$this->assertSame( $first, $this->sent_to( 'POST', 'credit_notes' )[1]['key'] );
+		$this->assertSame( 201, $this->ask( $sold['id'], Credit_Notes::REFUND, 5000, 'Short.', $key )->get_status() );
+		$this->assertSame( 201, $this->ask( $sold['id'], Credit_Notes::REFUND, 5000, 'Short.', $key )->get_status() );
+		$this->assertSame( 409, $this->ask( $sold['id'], Credit_Notes::REFUND, 6000, 'Short.', $key )->get_status() );
+		$this->assertCount( 1, $this->sent_to( 'POST', 'credit_notes' ) );
 		$this->assertCount( 1, array_filter( array_keys( $this->objects ), static fn ( string $id ): bool => str_starts_with( $id, 'cn_' ) ) );
 		$this->assertSame( 5000, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+	}
+
+	public function test_a_failed_refund_posting_and_reversal_resume_from_provider_state(): void {
+		global $wpdb;
+
+		$sold  = $this->paid();
+		$key   = wp_generate_uuid4();
+		$table = Plugin::instance()->container()->get( Ledger_Repository::class )->entries_table();
+		$fail  = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) && str_contains( $query, 'refunds_paid' ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		$old   = $wpdb->suppress_errors( true );
+		add_filter( 'query', $fail );
+
+		try {
+			$this->assertGreaterThanOrEqual( 400, $this->ask( $sold['id'], Credit_Notes::REFUND, 8000, 'Short.', $key )->get_status() );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 0, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$this->assertSame( array( Money_Movement_Repository::PAYMENT ), array_column( $this->movements( $sold['id'] ), 'kind' ) );
+		$events = Plugin::instance()->container()->get( Stripe_Events::class );
+		$events->reconcile();
+		$this->assertSame( 8000, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$this->assertSame( 201, $this->ask( $sold['id'], Credit_Notes::REFUND, 8000, 'Short.', $key )->get_status() );
+		$this->assertCount( 1, $this->sent_to( 'POST', 'credit_notes' ) );
+
+		$refund = array_values( array_filter( array_keys( $this->objects ), static fn ( string $id ): bool => str_starts_with( $id, 're_' ) ) )[0];
+		$this->set( $refund, array( 'status' => 'failed' ) );
+		$this->deliver( 'charge.refund.updated', $refund );
+		$fail = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) && str_contains( $query, "'refunds_paid', 'USD', -8000" ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old  = $wpdb->suppress_errors( true );
+
+		try {
+			$this->process();
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$this->assertSame( 8000, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$events->reconcile();
+		$events->reconcile();
+		$this->assertSame( 0, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertLedgerBalances();
+	}
+
+	public function test_a_refund_recorded_without_its_posting_is_posted_by_reconciliation(): void {
+		global $wpdb;
+
+		$sold = $this->paid();
+		$this->assertSame( 201, $this->ask( $sold['id'], Credit_Notes::REFUND, 8000 )->get_status() );
+
+		$ledger = Plugin::instance()->container()->get( Ledger_Repository::class );
+		$count  = static fn (): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE kind = %s', $ledger->transactions_table(), 'refund' ) );
+		$id     = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE kind = %s', $ledger->transactions_table(), 'refund' ) );
+		$this->assertGreaterThan( 0, $id );
+
+		// What an earlier worker could leave: the refund recorded as succeeded, its posting never written.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE transaction_id = %d', $ledger->entries_table(), $id ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', $ledger->transactions_table(), $id ) );
+		$this->assertSame( 0, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$this->assertSame( Money_Movement_Repository::SUCCEEDED, array_column( $this->movements( $sold['id'] ), 'state', 'kind' )[ Money_Movement_Repository::REFUND ] );
+
+		$events = Plugin::instance()->container()->get( Stripe_Events::class );
+		$events->reconcile();
+		$events->reconcile();
+
+		$this->assertSame( 8000, $this->balance( Ledger_Account::REFUNDS_PAID ) );
+		$this->assertSame( 37000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+		$this->assertSame( 1, $count(), 'Reconciliation posted the refund more than once.' );
+		$this->assertLedgerBalances();
+	}
+
+	public function test_a_provider_reference_already_recorded_differently_is_refused(): void {
+		$movements = Plugin::instance()->container()->get( Money_Movement_Repository::class );
+		$movement  = array(
+			'kind'          => Money_Movement_Repository::REFUND,
+			'org_id'        => $this->org_id,
+			'invoice_id'    => 101,
+			'provider_ref'  => 're_shared',
+			'provider_note' => 'cn_1',
+			'currency'      => 'USD',
+			'amount'        => 500,
+			'state'         => Money_Movement_Repository::SUCCEEDED,
+			'occurred_at'   => time(),
+		);
+
+		$this->assertSame( '', $movements->project( $movement ) );
+		$this->assertSame( Money_Movement_Repository::SUCCEEDED, $movements->project( $movement ), 'An identical replay is not a conflict.' );
+
+		$differences = array(
+			'org_id'        => $this->org_id + 1,
+			'invoice_id'    => 102,
+			'provider_note' => 'cn_2',
+			'currency'      => 'EUR',
+			'amount'        => 501,
+		);
+
+		foreach ( $differences as $field => $value ) {
+			$result = $movements->project( array_merge( $movement, array( $field => $value ) ) );
+
+			$this->assertWPError( $result, $field );
+			$this->assertSame( 'aggr_movement_conflict', $result->get_error_code(), $field );
+		}
+
+		$this->assertSame( array( 500 ), array_column( $movements->for_invoice( 101 ), 'amount_minor' ) );
+		$this->assertSame( array(), $movements->for_invoice( 102 ) );
 	}
 
 	public function test_a_pending_refund_is_posted_when_it_settles_and_reversed_if_it_then_fails(): void {
@@ -487,11 +596,12 @@ final class CreditNotesTest extends WP_UnitTestCase {
 		$cn = $this->create(
 			'cn',
 			array(
-				'invoice' => $sold['invoice'],
-				'amount'  => 5000,
-				'status'  => 'issued',
-				'refund'  => null,
-				'created' => time(),
+				'invoice'  => $sold['invoice'],
+				'currency' => 'usd',
+				'amount'   => 5000,
+				'status'   => 'issued',
+				'refund'   => null,
+				'created'  => time(),
 			)
 		)['id'];
 		$this->deliver( 'credit_note.created', (string) $cn );

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T06:57:39+00:00\n"
+"POT-Creation-Date: 2026-12-19T00:17:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -4093,7 +4093,7 @@ msgid "Selected: press Ctrl+C (⌘C on a Mac) to copy."
 msgstr ""
 
 #: inc/Admin/class-settings-screen.php:411
-#: inc/Install/class-billing-health.php:192
+#: inc/Install/class-billing-health.php:201
 msgid "never"
 msgstr ""
 
@@ -4927,114 +4927,130 @@ msgid "%d creatives have no delivery assignment. Advertising still serves normal
 msgstr ""
 
 #: inc/Install/class-assignment-health.php:154
-#: inc/Install/class-billing-health.php:210
+#: inc/Install/class-billing-health.php:219
 #: inc/Install/class-conversion-health.php:285
 #: inc/Install/class-decision-health.php:88
-#: inc/Install/class-publisher-health.php:141
+#: inc/Install/class-publisher-health.php:147
 #: inc/Install/class-rewrite-health.php:281
 #: inc/Install/class-viewability-health.php:125
 msgid "Advertising"
 msgstr ""
 
 #: inc/Install/class-billing-health.php:80
-#: inc/Install/class-billing-health.php:158
+#: inc/Install/class-billing-health.php:167
 msgid "Advertising billing is connected to Stripe"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:128
 msgid "Advertising billing is off"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:127
+#: inc/Install/class-billing-health.php:128
 msgid "No campaign waits for payment. Turn billing on under Advertising → Settings when you are ready to invoice advertisers."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:131
+#: inc/Install/class-billing-health.php:132
+msgid "A ledger transaction is incomplete"
+msgstr ""
+
+#: inc/Install/class-billing-health.php:132
+msgid "Restore database availability and retry invoice and credit reconciliation. If the transaction remains incomplete, investigate its provider reference before authorizing more compensation."
+msgstr ""
+
+#: inc/Install/class-billing-health.php:136
 msgid "The advertising ledger does not balance"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:131
-msgid "At least one ledger transaction does not sum to zero. Nothing in the plugin edits the ledger, so this means the database was changed directly. Restore the ledger tables from a backup and contact support."
+#: inc/Install/class-billing-health.php:136
+msgid "At least one ledger transaction does not sum to zero. Retry billing reconciliation and investigate the transaction if it remains unbalanced."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:135
+#: inc/Install/class-billing-health.php:140
 msgid "The saved Stripe keys need to be entered again"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:135
+#: inc/Install/class-billing-health.php:140
 msgid "They are stored encrypted with the site's security keys in wp-config.php, and those were changed (some security plugins do this on a schedule), so they can no longer be opened. Until they are entered again no invoice is created and no payment is received. Paste them in again under Advertising → Settings → Billing → Stripe."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:139
+#: inc/Install/class-billing-health.php:144
 msgid "Stripe events could not be processed"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:139
+#: inc/Install/class-billing-health.php:144
 msgid "Stripe told this site about invoices it could not act on after every retry; a payment may be among them, so a paid campaign may still be held. Retry them under Advertising → Settings → Billing once Stripe is reachable."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:143
+#: inc/Install/class-billing-health.php:148
 msgid "Stripe is not fully connected"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:143
+#: inc/Install/class-billing-health.php:148
 msgid "Billing is on, but a Stripe key or the webhook signing secret is missing or can no longer be read, so invoices are not created or payments are not received. Enter both under Advertising → Settings → Billing."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:147
+#: inc/Install/class-billing-health.php:152
 msgid "Invoices are waiting to be created in Stripe"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:147
+#: inc/Install/class-billing-health.php:152
 msgid "Stripe refused or could not be reached for at least one invoice. Each is retried by itself; the campaign’s Awaiting payment panel names the reason."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:151
+#: inc/Install/class-billing-health.php:156
 msgid "Package change credits are waiting"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:151
+#: inc/Install/class-billing-health.php:156
 msgid "At least one downgrade approved more than a day ago has not been credited in Stripe yet, usually because the campaign’s invoice is not created or Stripe could not be reached. Each is retried hourly; if it stays, check the campaign’s invoice and the audit log."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:155
+#: inc/Install/class-billing-health.php:160
+msgid "Billing reconciliation is incomplete"
+msgstr ""
+
+#: inc/Install/class-billing-health.php:160
+msgid "At least one invoice or money movement could not be reconciled. Check the billing audit log and retry reconciliation before issuing further compensation."
+msgstr ""
+
+#: inc/Install/class-billing-health.php:164
 msgid "Billing reconciliation has not run recently"
 msgstr ""
 
-#: inc/Install/class-billing-health.php:155
+#: inc/Install/class-billing-health.php:164
 msgid "The daily check of open invoices against Stripe has not completed in two days. Make sure WordPress cron is running."
 msgstr ""
 
-#: inc/Install/class-billing-health.php:158
+#: inc/Install/class-billing-health.php:167
 msgid "Invoices are being created, Stripe events are being received and processed, and open invoices are checked against Stripe daily."
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
-#: inc/Install/class-billing-health.php:195
+#: inc/Install/class-billing-health.php:204
 #, php-format
 msgid "Last Stripe event received: %s"
 msgstr ""
 
 #. translators: %s: a date and time, or "never".
-#: inc/Install/class-billing-health.php:197
+#: inc/Install/class-billing-health.php:206
 #, php-format
 msgid "Last reconciliation: %s"
 msgstr ""
 
 #. translators: %d: number of events.
-#: inc/Install/class-billing-health.php:199
+#: inc/Install/class-billing-health.php:208
 #, php-format
 msgid "Stripe events given up on: %d"
 msgstr ""
 
 #. translators: %d: number of invoices.
-#: inc/Install/class-billing-health.php:201
+#: inc/Install/class-billing-health.php:210
 #, php-format
 msgid "Invoices waiting to be created: %d"
 msgstr ""
 
 #. translators: %d: number of credits.
-#: inc/Install/class-billing-health.php:203
+#: inc/Install/class-billing-health.php:212
 #, php-format
 msgid "Package change credits waiting over a day: %d"
 msgstr ""
@@ -5181,43 +5197,51 @@ msgstr ""
 msgid "Campaign renewals are completing"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:81
+#: inc/Install/class-publisher-health.php:78
+msgid "Under-delivery compensation needs reconciliation"
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:78
+msgid "Check incomplete shortfall resolutions against their campaigns or Stripe credit notes before issuing additional compensation."
+msgstr ""
+
+#: inc/Install/class-publisher-health.php:87
 msgid "No under-delivered campaign has been waiting long for a decision"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:82
+#: inc/Install/class-publisher-health.php:88
 msgid "Campaigns that finished short of their goal are being given a make-good, a credit or a recorded waiver."
 msgstr ""
 
 #. translators: %d: number of under-delivered campaigns.
-#: inc/Install/class-publisher-health.php:91
+#: inc/Install/class-publisher-health.php:97
 #, php-format
 msgid "%d under-delivered campaign has waited more than 14 days for a decision"
 msgid_plural "%d under-delivered campaigns have waited more than 14 days for a decision"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Install/class-publisher-health.php:94
+#: inc/Install/class-publisher-health.php:100
 msgid "Each campaign that finished short of its goal needs a make-good flight, a credit or a waiver with a reason. Until then the advertiser has not been compensated."
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:110
+#: inc/Install/class-publisher-health.php:116
 msgid "No campaign renewal has failed"
 msgstr ""
 
-#: inc/Install/class-publisher-health.php:111
+#: inc/Install/class-publisher-health.php:117
 msgid "Every renewal an advertiser accepted made its campaign."
 msgstr ""
 
 #. translators: %d: number of failed renewals.
-#: inc/Install/class-publisher-health.php:120
+#: inc/Install/class-publisher-health.php:126
 #, php-format
 msgid "%d campaign renewal failed"
 msgid_plural "%d campaign renewals failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/Install/class-publisher-health.php:123
+#: inc/Install/class-publisher-health.php:129
 msgid "The advertiser was told and can renew again, but a renewal usually fails for a reason staff must fix first, such as a placement that was switched off. The audit log shows renewal.failed with the reason."
 msgstr ""
 
@@ -7964,6 +7988,7 @@ msgid "A make-good campaign cannot be renewed."
 msgstr ""
 
 #: inc/Workflow/class-campaign-state-machine.php:280
+#: inc/Workflow/class-credit-notes.php:90
 msgid "Another request is already updating this campaign. Please try again."
 msgstr ""
 
@@ -8093,7 +8118,7 @@ msgstr ""
 msgid "These terms were changed by someone else. Reload to see them."
 msgstr ""
 
-#: inc/Workflow/class-commercial-eligibility.php:245
+#: inc/Workflow/class-commercial-eligibility.php:244
 msgid "This campaign is awaiting payment, so it cannot go live yet."
 msgstr ""
 
@@ -8339,27 +8364,35 @@ msgstr ""
 msgid "The upload did not complete. Please try again."
 msgstr ""
 
-#: inc/Workflow/class-credit-notes.php:79
+#: inc/Workflow/class-credit-notes.php:80
 msgid "You do not have permission to credit or refund invoices."
 msgstr ""
 
-#: inc/Workflow/class-credit-notes.php:85
+#: inc/Workflow/class-credit-notes.php:86
 msgid "Choose credit or refund, an amount above zero and a reason."
 msgstr ""
 
-#: inc/Workflow/class-credit-notes.php:91
-#: inc/Workflow/class-credit-notes.php:113
+#: inc/Workflow/class-credit-notes.php:114
+#: inc/Workflow/class-credit-notes.php:136
 #: inc/Workflow/class-write-offs.php:73
 #: inc/Workflow/class-write-offs.php:101
 msgid "That invoice does not exist."
 msgstr ""
 
-#: inc/Workflow/class-credit-notes.php:95
+#: inc/Workflow/class-credit-notes.php:118
 msgid "Only a paid invoice can be credited or refunded. An unpaid one can be voided in Stripe instead."
 msgstr ""
 
-#: inc/Workflow/class-credit-notes.php:121
+#: inc/Workflow/class-credit-notes.php:162
+msgid "This credit or refund request has already been used for different terms."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:174
 msgid "That is more than is left to credit or refund on this invoice."
+msgstr ""
+
+#: inc/Workflow/class-credit-notes.php:554
+msgid "Stripe may already have recorded the credit or refund. Check the invoice and retry reconciliation before issuing another."
 msgstr ""
 
 #: inc/Workflow/class-decision-engine.php:343
@@ -8395,7 +8428,7 @@ msgid "The image set could not be verified and published. Please try again."
 msgstr ""
 
 #. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
-#: inc/Workflow/class-invoices.php:351
+#: inc/Workflow/class-invoices.php:398
 #, php-format
 msgid "Package change: %s"
 msgstr ""
@@ -8481,7 +8514,7 @@ msgid "You are not allowed to make up under-delivery."
 msgstr ""
 
 #: inc/Workflow/class-make-goods.php:90
-#: inc/Workflow/class-shortfall-credits.php:172
+#: inc/Workflow/class-shortfall-credits.php:176
 #: inc/Workflow/class-shortfalls.php:64
 msgid "Under-delivery record not found."
 msgstr ""
@@ -8489,7 +8522,7 @@ msgstr ""
 #: inc/Workflow/class-make-goods.php:94
 #: inc/Workflow/class-make-goods.php:115
 #: inc/Workflow/class-shortfall-credits.php:107
-#: inc/Workflow/class-shortfall-credits.php:176
+#: inc/Workflow/class-shortfall-credits.php:180
 #: inc/Workflow/class-shortfalls.php:70
 msgid "This shortfall has already been resolved, or is not finished yet."
 msgstr ""
@@ -8503,14 +8536,18 @@ msgid "This organization is not active, so no make-good flight can be made for i
 msgstr ""
 
 #: inc/Workflow/class-make-goods.php:109
-#: inc/Workflow/class-shortfall-credits.php:188
+#: inc/Workflow/class-shortfall-credits.php:192
 msgid "Nothing is owed on this shortfall."
 msgstr ""
 
 #: inc/Workflow/class-make-goods.php:127
-#: inc/Workflow/class-make-goods.php:171
-#: inc/Workflow/class-make-goods.php:179
+#: inc/Workflow/class-make-goods.php:188
+#: inc/Workflow/class-make-goods.php:196
 msgid "The make-good flight could not be made. Please try again."
+msgstr ""
+
+#: inc/Workflow/class-make-goods.php:150
+msgid "A make-good campaign was created but could not be linked to its shortfall."
 msgstr ""
 
 #: inc/Workflow/class-organization-membership.php:113
@@ -8900,15 +8937,19 @@ msgstr ""
 msgid "Report delivery every five minutes"
 msgstr ""
 
-#: inc/Workflow/class-shortfall-credits.php:122
+#: inc/Workflow/class-shortfall-credits.php:126
 msgid "Nothing is left to credit on this campaign's invoice."
 msgstr ""
 
-#: inc/Workflow/class-shortfall-credits.php:166
+#: inc/Workflow/class-shortfall-credits.php:136
+msgid "Stripe recorded the credit, but local reconciliation is incomplete."
+msgstr ""
+
+#: inc/Workflow/class-shortfall-credits.php:170
 msgid "You are not allowed to credit under-delivery."
 msgstr ""
 
-#: inc/Workflow/class-shortfall-credits.php:182
+#: inc/Workflow/class-shortfall-credits.php:186
 msgid "This campaign has no issued invoice to credit. Make the delivery good with a free flight instead, or waive it."
 msgstr ""
 
@@ -8958,7 +8999,7 @@ msgstr ""
 msgid "Unknown Stripe credential."
 msgstr ""
 
-#: inc/Workflow/class-stripe-events.php:388
+#: inc/Workflow/class-stripe-events.php:386
 msgid "You do not have permission to retry Stripe events."
 msgstr ""
 

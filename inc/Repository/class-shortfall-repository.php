@@ -419,6 +419,21 @@ final class Shortfall_Repository {
 	}
 
 	/**
+	 * Count claims whose compensation link is still missing after the retry interval.
+	 *
+	 * @param int $before Unix time.
+	 * @return int|null Null on read failure.
+	 */
+	public function incomplete_before( int $before ): ?int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- State-indexed diagnostic of interrupted compensation.
+		$value = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE resolved_at < %d AND state IN (%s, %s) AND make_good_campaign_id IS NULL AND credit_movement_id IS NULL', $this->table_name(), $before, self::MADE_GOOD, self::CREDITED ) );
+
+		return null === $value ? null : (int) $value;
+	}
+
+	/**
 	 * A page of shortfalls, newest first.
 	 *
 	 * @param string $state    One state, or '' for at risk and under-delivered.

@@ -101,7 +101,11 @@ final class Write_Offs {
 			return new WP_Error( 'aggr_invoice_not_found', __( 'That invoice does not exist.', 'aggressive-ads' ), array( 'status' => 404 ) );
 		}
 
-		$this->events->apply( $invoice, $current );
+		$projected = $this->events->apply( $invoice, $current );
+
+		if ( is_wp_error( $projected ) || 'other_site' === $projected ) {
+			return is_wp_error( $projected ) ? $projected : new WP_Error( 'aggr_invoice_not_found' );
+		}
 		$this->record( 'invoice.written_off', 'Staff wrote off an unpaid invoice.', $invoice, array( 'reason' => mb_substr( $reason, 0, self::REASON_MAX ) ) );
 
 		$after = $this->invoices->find( $invoice_id );

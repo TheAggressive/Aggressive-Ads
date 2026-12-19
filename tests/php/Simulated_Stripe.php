@@ -297,8 +297,9 @@ trait Simulated_Stripe {
 			$refund = $this->create(
 				're',
 				array(
-					'amount' => (int) $body['refund_amount'],
-					'status' => $this->refund_status,
+					'amount'   => (int) $body['refund_amount'],
+					'currency' => $this->objects[ $invoice ]['currency'],
+					'status'   => $this->refund_status,
 				)
 			)['id'];
 		} else {
@@ -312,6 +313,7 @@ trait Simulated_Stripe {
 			'cn',
 			array(
 				'invoice'            => $invoice,
+				'currency'           => $this->objects[ $invoice ]['currency'],
 				'amount'             => $amount,
 				'status'             => 'issued',
 				'refund'             => $refund,
@@ -359,6 +361,7 @@ trait Simulated_Stripe {
 			'cn',
 			array(
 				'invoice'            => $invoice,
+				'currency'           => $this->objects[ $invoice ]['currency'],
 				'amount'             => $amount,
 				'type'               => 'pre_payment',
 				'status'             => 'issued',

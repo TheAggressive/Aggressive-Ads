@@ -41,3 +41,9 @@ parameters:
 		- WP_Comment
 		- WP_Query
 		- stdClass
+
+services:
+	-
+		class: Aggressive\Ads\Tests\PHPStan\FinancialResultRule
+		tags:
+			- phpstan.rules.rule

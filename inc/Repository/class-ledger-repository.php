@@ -159,7 +159,7 @@ final class Ledger_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One multi-row insert so the entries land together; every value is bound above.
 		$lines = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (transaction_id, line_no, org_id, account, currency, amount_minor, created_at) VALUES ' . implode( ', ', $values ), $bindings ) );
 
-		if ( false === $lines ) {
+		if ( false === $lines || array_values( $transaction->entries ) !== $this->entries( $id ) ) {
 			return null;
 		}
 
@@ -168,6 +168,21 @@ final class Ledger_Repository {
 			'created'  => $created,
 			'conflict' => false,
 		);
+	}
+
+	/**
+	 * Finds a posting header, including one whose entries were interrupted.
+	 *
+	 * @param string $key Idempotency key.
+	 * @return int|null Zero when absent, null on read failure.
+	 */
+	public function id_for_key( string $key ): ?int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Unique key; a missing header and a failed read have different recovery semantics.
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE idempotency_key = %s', $this->transactions_table(), $key ) );
+
+		return '' === $wpdb->last_error ? (int) $id : null;
 	}
 
 	/**
@@ -236,6 +251,20 @@ final class Ledger_Repository {
 			),
 			is_array( $rows ) ? $rows : array()
 		);
+	}
+
+	/**
+	 * Detects an interrupted header even when the posted entries sum to zero.
+	 *
+	 * @return bool Whether a header is incomplete or the check was unavailable.
+	 */
+	public function has_incomplete_header(): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A health check using unique transaction/line keys.
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT t.id FROM %i t WHERE NOT EXISTS ( SELECT 1 FROM %i e WHERE e.transaction_id = t.id AND e.line_no = 1 ) OR NOT EXISTS ( SELECT 1 FROM %i e WHERE e.transaction_id = t.id AND e.line_no = 2 ) LIMIT 1', $this->transactions_table(), $this->entries_table(), $this->entries_table() ) );
+
+		return '' !== $wpdb->last_error || null !== $id;
 	}
 
 	/**

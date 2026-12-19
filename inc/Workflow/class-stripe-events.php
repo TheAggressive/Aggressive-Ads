@@ -21,6 +21,7 @@ use Aggressive\Ads\Repository\Money_Movement_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Provider_Event_Repository;
 use Aggressive\Ads\Storage\Secret_Box;
+use WP_Error;
 
 /**
  * What Stripe tells the plugin about its invoices, and what that changes.
@@ -242,45 +243,27 @@ final class Stripe_Events implements Service {
 
 		$local = $this->invoices->id_for_provider( $event['object_ref'] );
 
+		if ( null === $local ) {
+			$this->retry( $event, 'aggr_invoice_read_failed' );
+
+			return;
+		}
+
 		if ( 0 === $local ) {
 			$this->events->settle( $id, Provider_Event_Repository::IGNORED, 'not_ours' );
 
 			return;
 		}
 
-		$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( $event['object_ref'] ) );
+		$outcome = $this->refresh( $local );
 
-		if ( is_wp_error( $current ) ) {
-			$this->retry( $event, (string) $current->get_error_code() );
-
-			return;
-		}
-
-		if ( ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
-			// A copy of this site's database elsewhere: not this site's to act on.
-			$this->events->settle( $id, Provider_Event_Repository::IGNORED, 'other_site' );
+		if ( is_wp_error( $outcome ) ) {
+			$this->retry( $event, (string) $outcome->get_error_code() );
 
 			return;
 		}
 
-		$invoice = $this->invoices->find( $local );
-
-		if ( null === $invoice ) {
-			$this->events->settle( $id, Provider_Event_Repository::IGNORED, 'not_ours' );
-
-			return;
-		}
-
-		if ( Invoice_Repository::PENDING === $invoice['state'] ) {
-			// Stripe has moved on before the issuing worker recorded it as
-			// issued; settling now would lose the payment.
-			$this->retry( $event, 'aggr_invoice_not_issued_yet' );
-
-			return;
-		}
-
-		$this->project( $invoice, $current );
-		$this->events->settle( $id, Provider_Event_Repository::PROCESSED );
+		$this->events->settle( $id, 'other_site' === $outcome ? Provider_Event_Repository::IGNORED : Provider_Event_Repository::PROCESSED, 'other_site' === $outcome ? $outcome : '' );
 	}
 
 	/**
@@ -317,6 +300,12 @@ final class Stripe_Events implements Service {
 		while ( $read < $limit ) {
 			$ids = $this->invoices->awaiting_payment( $after, min( 100, $limit - $read ) );
 
+			if ( null === $ids ) {
+				++$outcome['failed'];
+
+				break;
+			}
+
 			if ( array() === $ids ) {
 				if ( $wrapped ) {
 					$after = 0;
@@ -341,19 +330,28 @@ final class Stripe_Events implements Service {
 				$invoice = $this->invoices->find( $id );
 
 				if ( null === $invoice ) {
+					++$outcome['failed'];
+
 					continue;
 				}
 
-				$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( (string) $invoice['provider_invoice'] ) );
+				$to = $this->refresh( $id );
 
-				if ( is_wp_error( $current ) || ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
+				if ( is_wp_error( $to ) || 'other_site' === $to ) {
 					++$outcome['failed'];
 
 					continue;
 				}
 
 				++$outcome['checked'];
-				$to = $this->project( $invoice, $current );
+
+				// Even a terminal invoice can have a credit or reversal that
+				// was interrupted or whose webhook never reached us.
+				$synced = $this->credits->sync( $invoice );
+
+				if ( 'processed' !== $synced ) {
+					++$outcome['failed'];
+				}
 
 				if ( '' !== $to ) {
 					++$outcome['corrected'];
@@ -370,11 +368,11 @@ final class Stripe_Events implements Service {
 			}
 		}
 
+		// Refunds the card network had not settled when last read.
+		$outcome['failed'] += $this->credits->reconcile_pending();
+
 		update_option( self::RECONCILE_CURSOR, $after, false );
 		update_option( self::RECONCILED_OPTION, $outcome, false );
-
-		// Refunds the card network had not settled when last read.
-		$this->credits->reconcile_pending();
 	}
 
 	/**
@@ -414,10 +412,45 @@ final class Stripe_Events implements Service {
 	 *
 	 * @param array<string, mixed> $invoice The local invoice, issued.
 	 * @param array<string, mixed> $current Stripe's invoice.
-	 * @return string The state it moved to, or '' when nothing changed.
+	 * @return string|WP_Error The state it moved to, or '' when unchanged, or a projection failure.
 	 */
-	public function apply( array $invoice, array $current ): string {
-		return $this->project( $invoice, $current );
+	public function apply( array $invoice, array $current ): string|WP_Error {
+		return $this->refresh( (int) $invoice['id'] );
+	}
+
+	/**
+	 * Reads Stripe inside the invoice lock so an older response cannot
+	 * overwrite a newer local projection.
+	 *
+	 * @param int $id Local invoice.
+	 * @return string|WP_Error
+	 */
+	private function refresh( int $id ): string|WP_Error {
+		if ( ! $this->invoices->claim_projection_lock( $id ) ) {
+			return new WP_Error( 'aggr_invoice_busy' );
+		}
+
+		try {
+			$invoice = $this->invoices->find( $id );
+
+			if ( null === $invoice || Invoice_Repository::PENDING === $invoice['state'] ) {
+				return new WP_Error( 'aggr_invoice_not_issued_yet' );
+			}
+
+			$current = $this->stripe->request( 'GET', 'invoices/' . rawurlencode( $invoice['provider_invoice'] ) );
+
+			if ( is_wp_error( $current ) ) {
+				return $current;
+			}
+
+			if ( ( $current['metadata']['aggr_site'] ?? '' ) !== Invoices::site_key() ) {
+				return 'other_site';
+			}
+
+			return $this->project( $invoice, $current );
+		} finally {
+			$this->invoices->release_projection_lock( $id );
+		}
 	}
 
 	/**
@@ -425,57 +458,131 @@ final class Stripe_Events implements Service {
 	 *
 	 * @param array<string, mixed> $invoice The local invoice, issued.
 	 * @param array<string, mixed> $current Stripe's invoice.
-	 * @return string The state it moved to, or '' when nothing changed.
+	 * @return string|WP_Error The state it moved to, or '' when unchanged, or a projection failure.
 	 */
-	private function project( array $invoice, array $current ): string {
-		$status = (string) ( $current['status'] ?? '' );
-		$moved  = match ( $status ) {
-			'paid'          => $this->paid( $invoice, (int) ( $current['amount_paid'] ?? 0 ), is_string( $current['charge'] ?? null ) ? $current['charge'] : '' ),
-			'void'          => $this->voided( $invoice ),
-			'uncollectible' => $this->uncollectible( $invoice ),
-			default         => false,
-		};
-
-		return $moved ? $status : '';
-	}
-
-	/**
-	 * An invoice paid in full: the order, the ledger, and the campaign.
-	 *
-	 * @param array<string, mixed> $invoice The local invoice.
-	 * @param int                  $amount  What Stripe says was paid: less
-	 *                                      than the total when account credit
-	 *                                      covered part, nothing when it
-	 *                                      covered all.
-	 * @param string               $charge  Stripe's charge, when a card paid.
-	 */
-	private function paid( array $invoice, int $amount, string $charge ): bool {
-		if ( ! $this->invoices->record_paid( (int) $invoice['id'], $amount ) ) {
-			return false;
+	private function project( array $invoice, array $current ): string|WP_Error {
+		if ( ( $current['id'] ?? '' ) !== $invoice['provider_invoice'] || ( strtoupper( (string) ( $current['currency'] ?? '' ) ) !== $invoice['currency'] ) || ( $current['total'] ?? null ) !== (int) $invoice['total_minor'] ) {
+			return new WP_Error( 'aggr_invoice_mismatch' );
 		}
 
-		if ( Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] ) {
-			$this->reverse_write_off( $invoice );
+		$status = (string) ( $current['status'] ?? '' );
+		if ( 'paid' === $status && ! is_int( $current['amount_paid'] ?? null ) ) {
+			return new WP_Error( 'aggr_invoice_amount_mismatch' );
+		}
+
+		$before = (string) $invoice['state'];
+
+		if ( ! in_array( $before, array( Invoice_Repository::OPEN, Invoice_Repository::UNCOLLECTIBLE, Invoice_Repository::PAID, Invoice_Repository::VOID ), true ) || ( in_array( $before, array( Invoice_Repository::PAID, Invoice_Repository::VOID ), true ) && $before !== $status ) || ( Invoice_Repository::UNCOLLECTIBLE === $before && 'open' === $status ) ) {
+			return new WP_Error( 'aggr_invoice_state_conflict' );
 		}
 
 		$order = $this->orders->find( (int) $invoice['order_id'] );
 
-		// Still open when the payment lands before the issuing worker moved
-		// it to invoiced: one statement takes it from either.
-		if ( null !== $order ) {
-			$this->orders->transition( $order['id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::PAID );
+		if ( null === $order || $order['org_id'] !== (int) $invoice['org_id'] || $order['campaign_id'] !== (int) $invoice['campaign_id'] || $order['currency'] !== $invoice['currency'] ) {
+			return new WP_Error( 'aggr_invoice_order_mismatch' );
 		}
 
-		$this->ensure_finalised( $invoice );
-		$posted = $amount > 0 ? $this->ledger->post( Ledger_Postings::payment( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) ) : 0;
+		$finalised = $this->ensure_finalised( $invoice );
+
+		if ( is_wp_error( $finalised ) ) {
+			return $finalised;
+		}
+
+		// Credits on an unpaid invoice change the receivable that a void or
+		// write-off closes. Project them before computing that amount.
+		if ( (int) ( $current['pre_payment_credit_notes_amount'] ?? 0 ) > 0 ) {
+			$synced = $this->credits->sync( $invoice );
+
+			if ( 'processed' !== $synced ) {
+				return is_wp_error( $synced ) ? $synced : new WP_Error( 'aggr_credit_projection_failed' );
+			}
+		}
+
+		$result = match ( $status ) {
+			'paid'          => $this->paid( $invoice, (int) ( $current['amount_paid'] ?? -1 ), is_string( $current['charge'] ?? null ) ? $current['charge'] : '' ),
+			'void'          => $this->voided( $invoice ),
+			'uncollectible' => $this->uncollectible( $invoice ),
+			'open'          => true,
+			default         => new WP_Error( 'aggr_invoice_status_unknown' ),
+		};
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$target = match ( $status ) {
+			'paid' => Order_Repository::PAID,
+			'void' => Order_Repository::VOID,
+			default => Order_Repository::INVOICED,
+		};
+
+		// A payment received after a local cancellation is accounted for
+		// without reopening the cancelled commercial order.
+		if ( Order_Repository::VOID !== $order['state'] && $target !== $order['state'] && ! $this->orders->transition( $order['id'], array( Order_Repository::OPEN, Order_Repository::INVOICED ), $target ) ) {
+			return new WP_Error( 'aggr_order_projection_failed' );
+		}
+
+		$expected_sale = Order_Repository::KIND_SALE === $order['kind'] && Order_Repository::VOID !== $target && Order_Repository::VOID !== $order['state'] ? $order['id'] : 0;
+
+		if ( ! $this->eligibility->recompute( (int) $invoice['campaign_id'], $expected_sale ) ) {
+			return new WP_Error( 'aggr_standing_projection_failed' );
+		}
+
+		if ( 'paid' === $status ) {
+			$this->machine->settle( (int) $invoice['campaign_id'] );
+		}
+
+		if ( $before !== $status ) {
+			$this->record( 'paid' === $status && Order_Repository::VOID === $order['state'] ? 'invoice.paid_after_void' : 'invoice.' . $status, 'Stripe invoice state and accounting projected.', $invoice, array() );
+		}
+
+		return $before === $status ? '' : $status;
+	}
+
+	/**
+	 * Posts a payment and records its invoice state, with replay on every retry.
+	 *
+	 * @param array<string, mixed> $invoice Local invoice.
+	 * @param int                  $amount Stripe's paid amount.
+	 * @param string               $charge Stripe charge reference.
+	 * @return true|WP_Error
+	 */
+	private function paid( array $invoice, int $amount, string $charge ): true|WP_Error {
+		if ( $amount < 0 || $amount > (int) $invoice['total_minor'] || ( Invoice_Repository::PAID === $invoice['state'] && $amount !== (int) $invoice['amount_paid_minor'] ) ) {
+			return new WP_Error( 'aggr_invoice_amount_mismatch' );
+		}
+
+		$reversed = $this->reverse_write_off( $invoice );
+
+		if ( is_wp_error( $reversed ) ) {
+			return $reversed;
+		}
 
 		if ( $amount > 0 ) {
-			$this->movements->project(
+			$posted = $this->ledger->post( Ledger_Postings::payment( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) );
+
+			if ( is_wp_error( $posted ) ) {
+				return $posted;
+			}
+
+			$reference = $this->movements->payment_reference( (int) $invoice['id'] );
+
+			if ( is_wp_error( $reference ) ) {
+				return $reference;
+			}
+
+			if ( '' === $reference ) {
+				$reference = '' === $charge ? (string) $invoice['provider_invoice'] : $charge;
+			} elseif ( '' !== $charge && $reference !== $charge && $reference !== $invoice['provider_invoice'] ) {
+				return new WP_Error( 'aggr_movement_conflict' );
+			}
+
+			$movement = $this->movements->project(
 				array(
 					'kind'          => Money_Movement_Repository::PAYMENT,
 					'org_id'        => (int) $invoice['org_id'],
 					'invoice_id'    => (int) $invoice['id'],
-					'provider_ref'  => '' === $charge ? (string) $invoice['provider_invoice'] : $charge,
+					'provider_ref'  => $reference,
 					'provider_note' => '',
 					'currency'      => (string) $invoice['currency'],
 					'amount'        => $amount,
@@ -483,106 +590,124 @@ final class Stripe_Events implements Service {
 					'occurred_at'   => time(),
 				)
 			);
+
+			if ( is_wp_error( $movement ) ) {
+				return $movement;
+			}
 		}
 
-		$this->record(
-			Order_Repository::VOID === ( $order['state'] ?? '' ) ? 'invoice.paid_after_void' : 'invoice.paid',
-			'Stripe reported the invoice paid.',
-			$invoice,
-			is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array()
-		);
-
-		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
-		$this->machine->settle( (int) $invoice['campaign_id'] );
-
-		return true;
+		return Invoice_Repository::PAID === $invoice['state'] || $this->invoices->record_paid( (int) $invoice['id'], $amount ) ? true : new WP_Error( 'aggr_invoice_projection_failed' );
 	}
 
 	/**
-	 * An invoice voided in Stripe: nothing is owed and the order is closed.
+	 * Posts a void before committing the invoice state.
 	 *
-	 * @param array<string, mixed> $invoice The local invoice.
+	 * @param array<string, mixed> $invoice Local invoice.
+	 * @return true|WP_Error
 	 */
-	private function voided( array $invoice ): bool {
-		if ( ! $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN, Invoice_Repository::UNCOLLECTIBLE ), Invoice_Repository::VOID ) ) {
-			return false;
+	private function voided( array $invoice ): true|WP_Error {
+		$reversed = $this->reverse_write_off( $invoice );
+
+		if ( is_wp_error( $reversed ) ) {
+			return $reversed;
 		}
 
-		if ( Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] ) {
-			$this->reverse_write_off( $invoice );
+		$credited = $this->movements->credited( (int) $invoice['id'] );
+
+		if ( null === $credited ) {
+			return new WP_Error( 'aggr_movement_read_failed' );
 		}
 
-		$this->ensure_finalised( $invoice );
-		// The total, not what was left to pay: Stripe gives back any account
-		// credit a voided invoice had used, so the ledger does too. Less what
-		// credit notes already took off it (a downgrade credited before
-		// payment), which reduced the receivable when it was posted.
-		$this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'] - $this->movements->credited( (int) $invoice['id'] ), (string) $invoice['provider_invoice'] ) );
-		$this->orders->transition( (int) $invoice['order_id'], array( Order_Repository::INVOICED, Order_Repository::OPEN ), Order_Repository::VOID );
-		$this->record( 'invoice.voided', 'The invoice was voided in Stripe.', $invoice, array() );
-		$this->eligibility->recompute( (int) $invoice['campaign_id'] );
+		$amount = (int) $invoice['total_minor'] - $credited;
 
-		return true;
+		if ( $amount > 0 ) {
+			$posted = $this->ledger->post( Ledger_Postings::invoice_voided( (int) $invoice['org_id'], (string) $invoice['currency'], $amount, (string) $invoice['provider_invoice'] ) );
+
+			if ( is_wp_error( $posted ) ) {
+				return $posted;
+			}
+		}
+
+		return $amount >= 0 && ( Invoice_Repository::VOID === $invoice['state'] || $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN, Invoice_Repository::UNCOLLECTIBLE ), Invoice_Repository::VOID ) ) ? true : new WP_Error( 'aggr_invoice_projection_failed' );
 	}
 
 	/**
-	 * An invoice marked uncollectible in Stripe: what was owed is written off.
+	 * Posts a write-off before recording the uncollectible invoice.
 	 *
-	 * @param array<string, mixed> $invoice The local invoice.
+	 * @param array<string, mixed> $invoice Local invoice.
+	 * @return true|WP_Error
 	 */
-	private function uncollectible( array $invoice ): bool {
-		if ( ! $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::UNCOLLECTIBLE ) ) {
-			return false;
+	private function uncollectible( array $invoice ): true|WP_Error {
+		$posting = $this->write_off( $invoice );
+
+		if ( is_wp_error( $posting ) ) {
+			return $posting;
 		}
 
-		$this->ensure_finalised( $invoice );
-		$posted = $this->ledger->post( $this->write_off( $invoice ) );
+		$posted = $this->ledger->post( $posting );
 
-		$this->record( 'invoice.uncollectible', 'The invoice was marked uncollectible in Stripe and written off.', $invoice, is_wp_error( $posted ) ? array( 'ledger_error' => $posted->get_error_code() ) : array() );
-
-		return true;
-	}
-
-	/**
-	 * Reverses an invoice's write-off before it is paid or voided after all,
-	 * so the receivable is not credited twice.
-	 *
-	 * Posting the write-off again returns the transaction already posted
-	 * under its key, which the correction then mirrors exactly.
-	 *
-	 * @param array<string, mixed> $invoice The local invoice, as it was: uncollectible.
-	 */
-	private function reverse_write_off( array $invoice ): void {
-		$write_off = $this->write_off( $invoice );
-		$posted    = $this->ledger->post( $write_off );
-
-		if ( is_int( $posted ) ) {
-			$this->ledger->post( Ledger_Postings::correction( $posted, (int) $invoice['org_id'], $write_off->entries, 'write_off_reversed:' . $invoice['provider_invoice'] ) );
+		if ( is_wp_error( $posted ) ) {
+			return $posted;
 		}
+
+		return Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] || $this->invoices->transition( (int) $invoice['id'], array( Invoice_Repository::OPEN ), Invoice_Repository::UNCOLLECTIBLE ) ? true : new WP_Error( 'aggr_invoice_projection_failed' );
 	}
 
 	/**
-	 * An invoice's write-off: what was left to pay, less what was paid and
-	 * what credit notes took off it.
+	 * Reverses a write-off by its immutable posting, even on a terminal replay.
 	 *
-	 * @param array<string, mixed> $invoice The local invoice.
+	 * @param array<string, mixed> $invoice Local invoice.
+	 * @return int|WP_Error
 	 */
-	private function write_off( array $invoice ): \Aggressive\Ads\Domain\Ledger_Transaction {
-		return Ledger_Postings::write_off( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'] - (int) $invoice['amount_paid_minor'] - $this->movements->credited( (int) $invoice['id'] ), (string) $invoice['provider_invoice'] );
+	private function reverse_write_off( array $invoice ): int|WP_Error {
+		$key      = 'write_off:' . $invoice['provider_invoice'];
+		$why      = 'write_off_reversed:' . $invoice['provider_invoice'];
+		$reversed = $this->ledger->reverse_existing( $key, (int) $invoice['org_id'], $why );
+
+		// If an older worker recorded uncollectible before writing the
+		// posting, or stopped after the header, finish the original first.
+		if ( ( 0 === $reversed && Invoice_Repository::UNCOLLECTIBLE === $invoice['state'] ) || ( is_wp_error( $reversed ) && 'aggr_ledger_incomplete' === $reversed->get_error_code() ) ) {
+			$posting = $this->write_off( $invoice );
+
+			if ( is_wp_error( $posting ) ) {
+				return $posting;
+			}
+
+			$posted = $this->ledger->post( $posting );
+
+			if ( is_wp_error( $posted ) ) {
+				return $posted;
+			}
+
+			return $this->ledger->reverse_existing( $key, (int) $invoice['org_id'], $why );
+		}
+
+		return $reversed;
 	}
 
 	/**
-	 * Makes sure the invoice's finalisation is posted before anything that
-	 * reverses or settles it.
+	 * An invoice's write-off: what was left to pay.
 	 *
-	 * The issuing worker posts it as it records the invoice; posting it again
-	 * returns the transaction already there, so this costs nothing then and
-	 * keeps the ledger square if that worker stopped in between.
-	 *
-	 * @param array<string, mixed> $invoice The local invoice.
+	 * @param array<string, mixed> $invoice Local invoice.
 	 */
-	private function ensure_finalised( array $invoice ): void {
-		$this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], (string) $invoice['provider_invoice'] ) );
+	private function write_off( array $invoice ): \Aggressive\Ads\Domain\Ledger_Transaction|WP_Error {
+		$credited = $this->movements->credited( (int) $invoice['id'] );
+
+		if ( null === $credited ) {
+			return new WP_Error( 'aggr_movement_read_failed' );
+		}
+
+		return Ledger_Postings::write_off( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['amount_due_minor'] - $credited, (string) $invoice['provider_invoice'] );
+	}
+
+	/**
+	 * Ensures the original invoice posting exists in full.
+	 *
+	 * @param array<string, mixed> $invoice Local invoice.
+	 * @return int|WP_Error
+	 */
+	private function ensure_finalised( array $invoice ): int|WP_Error {
+		return $this->ledger->post( Ledger_Postings::invoice_finalised( (int) $invoice['org_id'], (string) $invoice['currency'], (int) $invoice['total_minor'], (string) $invoice['provider_invoice'] ) );
 	}
 
 	/**
@@ -595,7 +720,9 @@ final class Stripe_Events implements Service {
 		$attempts = (int) $event['attempts'];
 
 		if ( $attempts + 1 >= self::MAX_ATTEMPTS ) {
-			$this->events->settle( (int) $event['id'], Provider_Event_Repository::FAILED, $code );
+			if ( ! $this->events->settle( (int) $event['id'], Provider_Event_Repository::FAILED, $code ) ) {
+				return;
+			}
 			$this->audit->insert(
 				new Audit_Event(
 					event: 'billing.stripe_event_failed',

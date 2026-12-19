@@ -78,6 +78,45 @@ final class Ledger {
 	}
 
 	/**
+	 * Whether a posting was begun, even if its entries were not written.
+	 *
+	 * @param string $key Idempotency key.
+	 */
+	public function posting_exists( string $key ): bool|WP_Error {
+		$id = $this->ledger->id_for_key( $key );
+
+		return null === $id ? new WP_Error( 'aggr_ledger_read_failed' ) : $id > 0;
+	}
+
+	/**
+	 * Reverses an existing complete posting by its immutable entries.
+	 *
+	 * @param string $key Posting key.
+	 * @param int    $org Organization.
+	 * @param string $why Correction reference.
+	 * @return int|WP_Error Zero if there was no posting.
+	 */
+	public function reverse_existing( string $key, int $org, string $why ): int|WP_Error {
+		$id = $this->ledger->id_for_key( $key );
+
+		if ( null === $id ) {
+			return new WP_Error( 'aggr_ledger_read_failed' );
+		}
+
+		if ( 0 === $id ) {
+			return 0;
+		}
+
+		$entries = $this->ledger->entries( $id );
+
+		if ( count( $entries ) < 2 ) {
+			return new WP_Error( 'aggr_ledger_incomplete' );
+		}
+
+		return $this->post( \Aggressive\Ads\Domain\Ledger_Postings::correction( $id, $org, $entries, $why ) );
+	}
+
+	/**
 	 * Refuses and records why, without amounts.
 	 *
 	 * @param Ledger_Transaction $transaction The refused transaction.

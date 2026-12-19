@@ -147,37 +147,36 @@ final class Commercial_Eligibility implements Service {
 	 * after recording the sale.
 	 *
 	 * @param int $campaign_id Campaign.
+	 * @param int $expected_sale Expected current sale when projecting an invoice.
 	 */
-	public function recompute( int $campaign_id ): void {
+	public function recompute( int $campaign_id, int $expected_sale = 0 ): bool {
 		if ( ! $this->billing_on() ) {
-			return;
+			return true;
 		}
 
 		// Recorded as eligible on its own basis, so a held list or an audit
 		// reads "make-good" rather than an unexplained absence of a sale.
 		if ( $this->make_goods->is_make_good( $campaign_id ) ) {
-			$this->store( $campaign_id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_MAKE_GOOD );
-
-			return;
+			return $this->store( $campaign_id, Commercial_Standing::ELIGIBLE, Commercial_Standing::BASIS_MAKE_GOOD );
 		}
 
 		$order = $this->order_rows->open_for_campaign( $campaign_id );
 
+		if ( $expected_sale > 0 && ( $order['id'] ?? 0 ) !== $expected_sale ) {
+			return false;
+		}
+
 		if ( null !== $order ) {
 			$standing = Commercial_Standing::of_order( $order['terms'], Order_Repository::PAID === $order['state'] );
 
-			$this->store( $campaign_id, $standing['state'], $standing['basis'] );
-
-			return;
+			return $this->store( $campaign_id, $standing['state'], $standing['basis'] );
 		}
 
 		if ( $this->orders->billed( $campaign_id ) ) {
-			$this->store( $campaign_id, Commercial_Standing::HELD, Commercial_Standing::BASIS_UNRECORDED );
-
-			return;
+			return $this->store( $campaign_id, Commercial_Standing::HELD, Commercial_Standing::BASIS_UNRECORDED );
 		}
 
-		$this->rows->forget( $campaign_id );
+		return $this->rows->forget( $campaign_id );
 	}
 
 	/**
@@ -307,9 +306,9 @@ final class Commercial_Eligibility implements Service {
 	 * @param string $state       ELIGIBLE or HELD.
 	 * @param string $basis       Why.
 	 */
-	private function store( int $campaign_id, string $state, string $basis ): void {
+	private function store( int $campaign_id, string $state, string $basis ): bool {
 		if ( $this->rows->save_standing( $campaign_id, $state, $basis ) ) {
-			return;
+			return true;
 		}
 
 		$this->rows->forget( $campaign_id );
@@ -325,6 +324,8 @@ final class Commercial_Eligibility implements Service {
 				context: array( 'basis' => $basis )
 			)
 		);
+
+		return false;
 	}
 
 	/**

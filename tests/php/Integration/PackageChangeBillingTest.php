@@ -468,7 +468,7 @@ final class PackageChangeBillingTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->change( $sold['campaign'], $this->other_package( 20000 ) ) );
 
 		$this->assertSame( array(), $this->sent_to( 'POST', 'credit_notes' ) );
-		$this->assertSame( Order_Repository::VOID, $this->changes_of( $sold['campaign'] )[0]['state'] );
+		$this->assertSame( Order_Repository::OPEN, $this->changes_of( $sold['campaign'] )[0]['state'] );
 	}
 
 	public function test_billing_health_names_a_credit_waiting_more_than_a_day(): void {

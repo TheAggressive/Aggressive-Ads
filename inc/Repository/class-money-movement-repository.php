@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Repository;
 
 use Aggressive\Ads\Install\Billing_Schema;
+use WP_Error;
 
 /**
  * Payments, credits and refunds as the provider has them.
@@ -77,52 +78,103 @@ final class Money_Movement_Repository {
 	 * was before.
 	 *
 	 * @param array{kind: string, org_id: int, invoice_id: int, provider_ref: string, provider_note: string, currency: string, amount: int, state: string, occurred_at: int} $movement What the provider holds.
-	 * @return string|null The state it was in before this call ('' when it is
-	 *                     new), or null when it could not be written. When the
-	 *                     state did not change, the state it is in.
+	 * @return string|WP_Error Prior state ('' when new), current state for a replay, or an error for a failed or conflicting write.
 	 */
-	public function project( array $movement ): ?string {
+	public function project( array $movement ): string|WP_Error {
 		global $wpdb;
 
-		$now = gmdate( 'Y-m-d H:i:s' );
+		$before = $this->prior( $movement );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The unique kind/reference key records each provider object once.
-		$written = $wpdb->query(
-			$wpdb->prepare(
-				'INSERT IGNORE INTO %i (kind, org_id, invoice_id, provider_ref, provider_note, currency, amount_minor, state, occurred_at, created_at, updated_at) VALUES (%s, %d, %d, %s, %s, %s, %d, %s, %s, %s, %s)',
-				$this->table_name(),
-				$movement['kind'],
-				$movement['org_id'],
-				$movement['invoice_id'],
-				substr( $movement['provider_ref'], 0, 191 ),
-				substr( $movement['provider_note'], 0, 191 ),
-				$movement['currency'],
-				$movement['amount'],
-				$movement['state'],
-				gmdate( 'Y-m-d H:i:s', $movement['occurred_at'] ),
-				$now,
-				$now
-			)
-		);
-
-		if ( false === $written ) {
-			return null;
-		}
-
-		if ( 1 === (int) $written ) {
-			return '';
-		}
-
-		$before = $this->state_of( $movement['kind'], $movement['provider_ref'] );
-
-		if ( null === $before || $before === $movement['state'] ) {
+		if ( is_wp_error( $before ) || $before === $movement['state'] ) {
 			return $before;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Guarded by the state just read: of two workers, one moves it.
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		if ( '' === $before ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The unique kind/reference key protects the insert.
+			$written = $wpdb->insert(
+				$this->table_name(),
+				array(
+					'kind'          => $movement['kind'],
+					'org_id'        => $movement['org_id'],
+					'invoice_id'    => $movement['invoice_id'],
+					'provider_ref'  => $movement['provider_ref'],
+					'provider_note' => $movement['provider_note'],
+					'currency'      => $movement['currency'],
+					'amount_minor'  => $movement['amount'],
+					'state'         => $movement['state'],
+					'occurred_at'   => gmdate( 'Y-m-d H:i:s', $movement['occurred_at'] ),
+					'created_at'    => $now,
+					'updated_at'    => $now,
+				),
+				array( '%s', '%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' )
+			);
+
+			return 1 === $written ? '' : new WP_Error( 'aggr_movement_write_failed' );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare and set the observed state.
 		$moved = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET state = %s, updated_at = %s WHERE kind = %s AND provider_ref = %s AND state = %s', $this->table_name(), $movement['state'], $now, $movement['kind'], $movement['provider_ref'], $before ) );
 
-		return 1 === (int) $moved ? $before : $movement['state'];
+		return 1 === $moved ? $before : new WP_Error( false === $moved ? 'aggr_movement_write_failed' : 'aggr_movement_state_conflict' );
+	}
+
+	/**
+	 * Validates identity and state before the caller posts accounting effects.
+	 *
+	 * @param array{kind: string, org_id: int, invoice_id: int, provider_ref: string, provider_note: string, currency: string, amount: int, state: string, occurred_at: int} $movement Provider movement.
+	 * @return string|WP_Error Prior state, empty when new, error when unavailable or conflicting.
+	 */
+	public function prior( array $movement ): string|WP_Error {
+		global $wpdb;
+
+		if ( $movement['amount'] <= 0 || $movement['org_id'] <= 0 || $movement['invoice_id'] <= 0 || 1 !== preg_match( '/^[A-Z]{3}$/D', $movement['currency'] ) || 1 !== preg_match( '/^[A-Za-z0-9_]{1,191}$/D', $movement['provider_ref'] ) || strlen( $movement['provider_note'] ) > 191 || ! in_array( $movement['kind'], array( self::PAYMENT, self::CREDIT, self::REFUND, self::OUT_OF_BAND ), true ) || ! in_array( $movement['state'], array( self::PENDING, self::SUCCEEDED, self::FAILED, self::VOID ), true ) ) {
+			return new WP_Error( 'aggr_movement_invalid' );
+		}
+
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Check immutable ownership and amount before accepting a replay.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT org_id, invoice_id, provider_note, currency, amount_minor, state FROM %i WHERE kind = %s AND provider_ref = %s', $this->table_name(), $movement['kind'], $movement['provider_ref'] ), ARRAY_A );
+
+		if ( '' !== $wpdb->last_error ) {
+			return new WP_Error( 'aggr_movement_read_failed' );
+		}
+
+		if ( ! is_array( $row ) ) {
+			return '';
+		}
+
+		if ( (int) $row['org_id'] !== $movement['org_id'] || (int) $row['invoice_id'] !== $movement['invoice_id'] || $row['provider_note'] !== $movement['provider_note'] || $row['currency'] !== $movement['currency'] || (int) $row['amount_minor'] !== $movement['amount'] ) {
+			return new WP_Error( 'aggr_movement_conflict' );
+		}
+
+		$before = (string) $row['state'];
+
+		if ( $before !== $movement['state'] && ( in_array( $before, array( self::FAILED, self::VOID ), true ) || ( self::SUCCEEDED === $before && self::PENDING === $movement['state'] ) ) ) {
+			return new WP_Error( 'aggr_movement_state_conflict' );
+		}
+
+		return $before;
+	}
+
+	/**
+	 * Finds the unique recorded payment reference for an invoice.
+	 *
+	 * @param int $invoice_id Local invoice.
+	 * @return string|WP_Error Empty when no payment has been recorded.
+	 */
+	public function payment_reference( int $invoice_id ): string|WP_Error {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The invoice index bounds the lookup, and two rows are already a conflict.
+		$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT provider_ref FROM %i WHERE invoice_id = %d AND kind = %s LIMIT 2', $this->table_name(), $invoice_id, self::PAYMENT ) );
+
+		if ( '' !== $wpdb->last_error || count( $rows ) > 1 ) {
+			return new WP_Error( 'aggr_movement_conflict' );
+		}
+
+		return (string) ( $rows[0] ?? '' );
 	}
 
 	/**
@@ -163,13 +215,15 @@ final class Money_Movement_Repository {
 	 *
 	 * @param string $kind         Kind.
 	 * @param string $provider_ref Provider object id.
-	 * @return int Invoice id, or 0.
+	 * @return int|null Invoice id, zero when absent, null on read failure.
 	 */
-	public function invoice_of( string $kind, string $provider_ref ): int {
+	public function invoice_of( string $kind, string $provider_ref ): ?int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read by the unique key.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT invoice_id FROM %i WHERE kind = %s AND provider_ref = %s', $this->table_name(), $kind, $provider_ref ) );
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT invoice_id FROM %i WHERE kind = %s AND provider_ref = %s', $this->table_name(), $kind, $provider_ref ) );
+
+		return '' === $wpdb->last_error ? (int) $id : null;
 	}
 
 	/**
@@ -214,28 +268,30 @@ final class Money_Movement_Repository {
 	 * Account credit standing against an invoice: what it no longer owes.
 	 *
 	 * @param int $invoice_id Invoice.
-	 * @return int Minor units.
+	 * @return int|null Minor units, or null on read failure.
 	 */
-	public function credited( int $invoice_id ): int {
+	public function credited( int $invoice_id ): ?int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A sum over one invoice's rows, served by the invoice index.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(amount_minor), 0) FROM %i WHERE invoice_id = %d AND kind = %s AND state = %s', $this->table_name(), $invoice_id, self::CREDIT, self::SUCCEEDED ) );
+		$sum = $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(amount_minor), 0) FROM %i WHERE invoice_id = %d AND kind = %s AND state = %s', $this->table_name(), $invoice_id, self::CREDIT, self::SUCCEEDED ) );
+
+		return null === $sum ? null : (int) $sum;
 	}
 
 	/**
 	 * Invoices with a movement the provider has not settled.
 	 *
 	 * @param int $limit Most to return.
-	 * @return list<int> Invoice ids.
+	 * @return list<int>|null Invoice ids, or null on read failure.
 	 */
-	public function invoices_pending( int $limit ): array {
+	public function invoices_pending( int $limit ): ?array {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The daily check's batch, served by the state index.
 		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT invoice_id FROM %i WHERE state = %s ORDER BY invoice_id LIMIT %d', $this->table_name(), self::PENDING, max( 1, $limit ) ) );
 
-		return array_values( array_map( 'intval', $ids ) );
+		return '' === $wpdb->last_error ? array_values( array_map( 'intval', $ids ) ) : null;
 	}
 
 	/**

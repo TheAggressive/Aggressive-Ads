@@ -175,6 +175,29 @@ final class InvoicesTest extends WP_UnitTestCase {
 		$this->assertNotFalse( wp_next_scheduled( Invoices::HOOK ), 'The worker was not asked to run.' );
 	}
 
+	public function test_invoice_worker_recovers_a_failed_queue_write(): void {
+		global $wpdb;
+
+		$invoices = Plugin::instance()->container()->get( Invoice_Repository::class );
+		$table    = $invoices->table_name();
+		$fail     = static fn ( string $query ): string => str_contains( $query, 'INSERT IGNORE INTO' ) && str_contains( $query, $table ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		add_filter( 'query', $fail );
+		$old      = $wpdb->suppress_errors( true );
+
+		try {
+			$campaign = $this->approved();
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $old );
+		}
+
+		$order = Plugin::instance()->container()->get( Order_Repository::class )->open_for_campaign( $campaign );
+		$this->assertNull( $invoices->for_order( $order['id'] ) );
+		$this->run_worker();
+		$this->assertSame( Invoice_Repository::OPEN, $this->invoice( $campaign )['state'] );
+		$this->assertSame( 45000, $this->receivable() );
+	}
+
 	public function test_the_worker_issues_and_emails_a_prepay_invoice(): void {
 		$campaign = $this->approved();
 
