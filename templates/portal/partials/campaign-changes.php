@@ -70,7 +70,7 @@ foreach ( is_array( $aggr_creative_updates ?? null ) ? $aggr_creative_updates : 
  * package's end is derived, exactly as creation derives it, so the schedule
  * below hides the end and states the last day instead.
  */
-$aggr_can_package   = in_array( 'package_id', $aggr_edit_fields, true );
+$aggr_can_package   = in_array( 'package_id', $aggr_edit_fields, true ) && empty( $aggr_campaign['package_locked'] );
 $aggr_on_sale       = is_array( $aggr_campaign['package_options'] ?? null ) ? $aggr_campaign['package_options'] : array();
 $aggr_edit_package  = (int) ( $aggr_values['package_id'] ?? 0 );
 $aggr_package_days  = 0;
@@ -206,6 +206,9 @@ $aggr_edit_card     = 0;
 										<span class="aggr-package__price"><?php echo esc_html( (string) $aggr_campaign['package_price'] ); ?></span>
 									<?php endif; ?>
 								</p>
+								<?php if ( ! empty( $aggr_campaign['package_locked'] ) ) : ?>
+									<p class="aggr-hint"><?php echo esc_html( (string) ( $aggr_campaign['code_note'] ?? '' ) ); ?></p>
+								<?php endif; ?>
 							<?php endif; ?>
 
 						</fieldset>

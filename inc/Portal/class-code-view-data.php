@@ -32,7 +32,7 @@ final class Code_View_Data {
 	 * The panel for one campaign.
 	 *
 	 * @param int $campaign_id Campaign being viewed.
-	 * @return array{accepts: bool, code: string, dropped: string, list: string, saving: string}
+	 * @return array{accepts: bool, code: string, prepaid: bool, dropped: string, list: string, saving: string}
 	 */
 	public function for_campaign( int $campaign_id ): array {
 		$used   = $this->codes->summary( $campaign_id );
@@ -40,10 +40,21 @@ final class Code_View_Data {
 
 		return array(
 			'accepts' => $this->codes->accepts_codes( $campaign_id ),
-			'code'    => $priced ? $used['code'] : '',
-			'dropped' => null !== $used && $used['dropped'] ? $used['code'] : '',
+			'code'    => $priced ? self::spoken( $used ) : '',
+			'prepaid' => $priced && $used['prepaid'],
+			'dropped' => null !== $used && $used['dropped'] ? self::spoken( $used ) : '',
 			'list'    => $priced ? Money::format( $used['list_minor'], $used['currency'] ) : '',
 			'saving'  => $priced ? Money::format( $used['list_minor'] - $used['price_minor'], $used['currency'] ) : '',
 		);
+	}
+
+	/**
+	 * A code as it is written in a sentence: a prepaid one by its last four
+	 * characters, which is all that is kept of it.
+	 *
+	 * @param array{code: string, prepaid: bool} $used Summary.
+	 */
+	private static function spoken( array $used ): string {
+		return $used['prepaid'] ? substr( $used['code'], -4 ) : $used['code'];
 	}
 }

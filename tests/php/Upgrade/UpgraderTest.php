@@ -371,6 +371,55 @@ final class UpgraderTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_a_site_at_53_keeps_its_codes_as_discounts(): void {
+		global $wpdb;
+
+		$codes = new \Aggressive\Ads\Repository\Campaign_Code_Repository();
+		$table = $codes->codes_table();
+
+		// phpcs:disable WordPress.DB -- Puts this plugin's own table back to schema 53.
+		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+		$wpdb->query( "CREATE TABLE {$table} ( id bigint(20) unsigned NOT NULL AUTO_INCREMENT, code varchar(40) NOT NULL, percent tinyint(3) unsigned NOT NULL DEFAULT 0, amount_minor bigint(20) unsigned NOT NULL DEFAULT 0, currency char(3) NOT NULL DEFAULT '', package_ids text NOT NULL, first_only tinyint(1) NOT NULL DEFAULT 0, starts_at bigint(20) unsigned NOT NULL DEFAULT 0, ends_at bigint(20) unsigned NOT NULL, max_uses int(10) unsigned NOT NULL DEFAULT 0, max_per_org int(10) unsigned NOT NULL DEFAULT 0, note varchar(500) NOT NULL DEFAULT '', state varchar(16) NOT NULL, created_by bigint(20) unsigned NOT NULL DEFAULT 0, created_at bigint(20) unsigned NOT NULL, PRIMARY KEY  (id), UNIQUE KEY code (code) )" );
+		$wpdb->query( "INSERT INTO {$table} (code, percent, package_ids, ends_at, state, created_at) VALUES ('SPRING20', 20, '', 2000000000, 'active', 1), ('SUMMER30', 30, '', 2000000000, 'active', 1)" );
+		// phpcs:enable WordPress.DB
+
+		$this->assertWPError( self::quietly( static fn () => $codes->find_by_secret( str_repeat( 'a', 64 ) ) ), 'The table starts without the new columns.' );
+
+		$this->pretend_site_is_behind( 53 );
+		( new Upgrader(
+			$this->installer,
+			$this->audit,
+			\Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() )
+		) )->maybe_upgrade();
+
+		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
+
+		// Two codes without a hash, so the unique key allows any number of them.
+		foreach ( array( 'SPRING20', 'SUMMER30' ) as $name ) {
+			$code = $codes->find_by_code( $name );
+			$this->assertIsArray( $code );
+			$this->assertSame( array( 'discount', 0, '', 0 ), array( $code['kind'], $code['org_id'], $code['payment_ref'], $code['paid_at'] ) );
+		}
+
+		$this->assertNull( $codes->find_by_secret( str_repeat( 'a', 64 ) ) );
+	}
+
+	/**
+	 * Runs something whose database error is expected.
+	 *
+	 * @param callable(): mixed $read What to run.
+	 * @return mixed
+	 */
+	private static function quietly( callable $read ): mixed {
+		global $wpdb;
+
+		$before = $wpdb->suppress_errors( true );
+		$found  = $read();
+		$wpdb->suppress_errors( $before );
+
+		return $found;
+	}
+
 	/**
 	 * The lock is released even when a step throws.
 	 *

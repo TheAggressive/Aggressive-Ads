@@ -808,6 +808,31 @@ final class Org_Repository {
 	}
 
 	/**
+	 * Active organizations, by name, for staff to choose from.
+	 *
+	 * @return list<array{id: int, name: string}>
+	 */
+	public function active_names(): array {
+		$out = array();
+		$ids = $this->all_ids();
+
+		$this->prime( $ids );
+
+		foreach ( $ids as $org_id ) {
+			if ( $this->is_active( (int) $org_id ) ) {
+				$out[] = array(
+					'id'   => (int) $org_id,
+					'name' => $this->name( (int) $org_id ),
+				);
+			}
+		}
+
+		usort( $out, static fn ( array $a, array $b ): int => strcasecmp( $a['name'], $b['name'] ) );
+
+		return $out;
+	}
+
+	/**
 	 * The organization's display name.
 	 *
 	 * @param int $org_id Organization post id.

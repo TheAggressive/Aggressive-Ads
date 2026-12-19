@@ -12,6 +12,7 @@ namespace Aggressive\Ads\Admin;
 use Aggressive\Ads\Core\Money;
 use Aggressive\Ads\Domain\Campaign_Code_Rules;
 use Aggressive\Ads\Repository\Campaign_Code_Repository;
+use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use WP_Error;
 
@@ -19,6 +20,8 @@ use WP_Error;
  * Shapes codes for the staff screen.
  *
  * Staff-only: every caller checks `aggr_manage_billing`.
+ *
+ * @phpstan-import-type Code from Campaign_Code_Rules
  */
 final class Campaign_Code_Data {
 
@@ -30,10 +33,12 @@ final class Campaign_Code_Data {
 	 *
 	 * @param Campaign_Code_Repository $codes    Codes and their uses.
 	 * @param Package_Repository       $packages Package names.
+	 * @param Org_Repository           $orgs     Organization names.
 	 */
 	public function __construct(
 		private readonly Campaign_Code_Repository $codes,
-		private readonly Package_Repository $packages
+		private readonly Package_Repository $packages,
+		private readonly Org_Repository $orgs
 	) {
 	}
 
@@ -54,6 +59,10 @@ final class Campaign_Code_Data {
 
 		$this->packages->prime( array_values( array_unique( array_merge( ...array_column( $found['rows'], 'package_ids' ), ...array( array() ) ) ) ) );
 
+		$prepaid   = array_filter( $found['rows'], static fn ( array $code ): bool => Campaign_Code_Rules::PREPAID === $code['kind'] );
+		$campaigns = $this->codes->campaigns_for( array_column( $prepaid, 'id' ) );
+		$this->orgs->prime( array_column( $prepaid, 'org_id' ) );
+
 		$now  = time();
 		$rows = array();
 
@@ -63,12 +72,16 @@ final class Campaign_Code_Data {
 			$rows[] = array(
 				'id'       => $code['id'],
 				'code'     => $code['code'],
-				'discount' => $code['percent'] > 0
-					/* translators: %d: percentage. */
-					? sprintf( __( '%d%% off', 'aggressive-ads' ), $code['percent'] )
-					/* translators: %s: amount, e.g. USD 25.00. */
-					: sprintf( __( '%s off', 'aggressive-ads' ), Money::format( $code['amount_minor'], $code['currency'] ) ),
-				'covers'   => $this->covers( $code['package_ids'], $code['first_only'] ),
+				'prepaid'  => Campaign_Code_Rules::PREPAID === $code['kind'],
+				'discount' => $this->worth( $code ),
+				'covers'   => $this->covers( $code ),
+				'payment'  => Campaign_Code_Rules::PREPAID !== $code['kind'] ? '' : sprintf(
+					/* translators: 1: how it was paid, e.g. "Check 1042". 2: the day it was paid. */
+					__( '%1$s, paid %2$s', 'aggressive-ads' ),
+					$code['payment_ref'],
+					Review_Format::date( $code['paid_at'] )
+				),
+				'campaign' => isset( $campaigns[ $code['id'] ] ) ? Review_Screen::campaign_url( $campaigns[ $code['id'] ] ) : '',
 				'uses'     => $code['max_uses'] > 0
 					/* translators: 1: times used. 2: most times it may be used. */
 					? sprintf( __( '%1$s of %2$s', 'aggressive-ads' ), number_format_i18n( $uses ), number_format_i18n( $code['max_uses'] ) )
@@ -102,7 +115,7 @@ final class Campaign_Code_Data {
 	/**
 	 * Packages on sale, for choosing what a code covers.
 	 *
-	 * @return list<array{id: int, name: string, currency: string}>
+	 * @return list<array{id: int, name: string, currency: string, price: int}>
 	 */
 	public function packages(): array {
 		$ids = $this->packages->active_ids();
@@ -114,23 +127,61 @@ final class Campaign_Code_Data {
 				'id'       => $id,
 				'name'     => $this->packages->name( $id ),
 				'currency' => $this->packages->currency( $id ),
+				'price'    => $this->packages->price_cents( $id ),
 			),
 			array_values( $ids )
 		);
 	}
 
 	/**
+	 * Organizations a prepaid code can be kept for.
+	 *
+	 * @return list<array{id: int, name: string}>
+	 */
+	public function organizations(): array {
+		return $this->orgs->active_names();
+	}
+
+	/**
+	 * What a code is worth, in words.
+	 *
+	 * @param array<string, mixed> $code Code.
+	 * @phpstan-param Code $code
+	 */
+	private function worth( array $code ): string {
+		if ( $code['percent'] > 0 ) {
+			/* translators: %d: percentage. */
+			return sprintf( __( '%d%% off', 'aggressive-ads' ), $code['percent'] );
+		}
+
+		$amount = Money::format( $code['amount_minor'], $code['currency'] );
+
+		return Campaign_Code_Rules::PREPAID === $code['kind']
+			/* translators: %s: amount, e.g. USD 400.00. */
+			? sprintf( __( '%s already paid', 'aggressive-ads' ), $amount )
+			/* translators: %s: amount, e.g. USD 25.00. */
+			: sprintf( __( '%s off', 'aggressive-ads' ), $amount );
+	}
+
+	/**
 	 * Who and what a code is for, in words.
 	 *
-	 * @param array<int, int> $package_ids Packages, or none for every one.
-	 * @param bool            $first_only  Whether it is for first campaigns only.
+	 * @param array<string, mixed> $code Code.
+	 * @phpstan-param Code $code
 	 */
-	private function covers( array $package_ids, bool $first_only ): string {
-		$packages = array() === $package_ids
+	private function covers( array $code ): string {
+		$packages = array() === $code['package_ids']
 			? __( 'Every package', 'aggressive-ads' )
-			: implode( ', ', array_map( fn ( int $id ): string => $this->packages->exists( $id ) ? $this->packages->name( $id ) : __( 'A deleted package', 'aggressive-ads' ), $package_ids ) );
+			: implode( ', ', array_map( fn ( int $id ): string => $this->packages->exists( $id ) ? $this->packages->name( $id ) : __( 'A deleted package', 'aggressive-ads' ), $code['package_ids'] ) );
 
-		return $first_only
+		if ( $code['org_id'] > 0 ) {
+			$name = $this->orgs->name( $code['org_id'] );
+
+			/* translators: 1: package name. 2: organization name. */
+			return sprintf( __( '%1$s, only for %2$s', 'aggressive-ads' ), $packages, '' === $name ? __( 'a deleted organization', 'aggressive-ads' ) : $name );
+		}
+
+		return $code['first_only']
 			/* translators: %s: package names, or "Every package". */
 			? sprintf( __( '%s, first campaigns only', 'aggressive-ads' ), $packages )
 			: $packages;

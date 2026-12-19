@@ -344,7 +344,7 @@ final class Review_Screen implements Service {
 			'notSubmitted'             => __( 'Not submitted', 'aggressive-ads' ),
 			'revision'                 => __( 'Revision', 'aggressive-ads' ),
 			'renewalOf'                => __( 'Renewal of', 'aggressive-ads' ),
-			'discountCode'             => __( 'Discount code', 'aggressive-ads' ),
+			'code'                     => _x( 'Code', 'a discount or prepaid code on a campaign', 'aggressive-ads' ),
 			'advertiserFacingFeedback' => __( 'Advertiser-facing feedback', 'aggressive-ads' ),
 			'creativeReview'           => __( 'Creative review', 'aggressive-ads' ),
 			'noCreativeTitle'          => __( 'No creative uploaded', 'aggressive-ads' ),

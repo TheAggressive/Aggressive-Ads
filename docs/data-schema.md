@@ -325,6 +325,7 @@ holds only the changes since. `Schema::DB_VERSION` is 51:
 | 51 | Re-runs the proposal install so a site installed at 50 gains `converted_at_ts` and `conversion_error` on its lines (#282) |
 | 52 | Installs `aggr_sales_dismissals`, and re-runs the renewal install for its `org_state` key (#284) |
 | 53 | Installs `aggr_codes` and `aggr_code_uses` |
+| 54 | Adds prepaid codes to `aggr_codes`: `kind`, `secret_hash`, `org_id`, `payment_ref`, `paid_at` |
 
 **A database older than the baseline is never migrated or stamped.** The
 upgrader does nothing, a reactivation does not install over it, and the plugin
@@ -950,11 +951,11 @@ organization), `fact` (the Unix time the suggestion turned on), `org_id`,
 subject replaces the row; the audit log keeps each one. Suggestions themselves
 are never stored. See [opportunities](platform-opportunities.md).
 
-## Discount codes — schema 53
+## Codes — schemas 53 and 54
 
-Both tables are installed by migration 53 and on every repair install; per
-site; dropped on uninstall and site deletion. Rules:
-[discount codes](platform-codes.md).
+Both tables are installed by migration 53, extended by 54, and checked on every
+repair install; per site; dropped on uninstall and site deletion. Rules:
+[codes](platform-codes.md).
 
 ### `aggr_codes`
 
@@ -963,6 +964,12 @@ One row per code: `code` (unique, in capitals; never reused), `percent` or
 empty for every package), `first_only`, `starts_at` and `ends_at` (Unix time),
 `max_uses` and `max_per_org` (0 for no limit), `note` (staff only), `state`
 (`active` or `ended`), `created_by` and `created_at`. Only `state` ever changes.
+
+`kind` is `discount` or `prepaid`. A prepaid row has `code` masked to its last
+four characters, `secret_hash` (SHA-256 of the code; unique, null on a discount),
+`amount_minor` as the amount paid, one package, `max_uses` 1, `org_id` (0 for
+anyone), `payment_ref` (how it was paid) and `paid_at` (Unix time). The code
+itself is stored nowhere.
 
 ### `aggr_code_uses`
 

@@ -12,7 +12,12 @@ export type Code = {
 	id: number;
 	code: string;
 	discount: string;
+	prepaid: boolean;
 	covers: string;
+	/** How and when a prepaid code was paid for, or empty. */
+	payment: string;
+	/** The campaign a prepaid code is counted on, or empty. */
+	campaign: string;
 	uses: string;
 	perOrg: string;
 	dates: string;
@@ -143,6 +148,80 @@ export function toWire( form: CodeForm, exponent: number ): WireCode | null {
 		max_per_org: maxPerOrg,
 		first_only: form.firstOnly,
 		package_ids: form.packageIds,
+		note: form.note.trim(),
+	};
+}
+
+/** The payment a prepaid code will stand for, as typed. */
+export type PrepaidForm = {
+	packageId: number;
+	amount: string;
+	orgId: number;
+	paymentRef: string;
+	paidOn: string;
+	endDate: string;
+	note: string;
+};
+
+/** What the server's prepaid route takes. The currency is the package's. */
+export type WirePrepaid = {
+	package_id: number;
+	amount_minor: number;
+	org_id: number;
+	payment_ref: string;
+	paid_on: string;
+	end_date: string;
+	note: string;
+};
+
+/**
+ * An empty payment, paid today. No last day is suggested: how long somebody's
+ * money waits is the publisher's to say.
+ *
+ * @param today Today on the site, as a date field takes it.
+ */
+export function blankPrepaid( today: string ): PrepaidForm {
+	return {
+		packageId: 0,
+		amount: '',
+		orgId: 0,
+		paymentRef: '',
+		paidOn: today,
+		endDate: '',
+		note: '',
+	};
+}
+
+/**
+ * The payment as the server takes it, or null when it is not complete.
+ *
+ * @param form     The form.
+ * @param exponent Decimals of the package's currency.
+ */
+export function prepaidToWire(
+	form: PrepaidForm,
+	exponent: number
+): WirePrepaid | null {
+	const amount = toMinor( form.amount, exponent );
+
+	if (
+		form.packageId < 1 ||
+		! Number.isInteger( amount ) ||
+		amount < 1 ||
+		'' === form.paymentRef.trim() ||
+		'' === form.paidOn ||
+		'' === form.endDate
+	) {
+		return null;
+	}
+
+	return {
+		package_id: form.packageId,
+		amount_minor: amount,
+		org_id: form.orgId,
+		payment_ref: form.paymentRef.trim(),
+		paid_on: form.paidOn,
+		end_date: form.endDate,
 		note: form.note.trim(),
 	};
 }

@@ -16,7 +16,7 @@ use Aggressive\Ads\REST\Api;
 use Aggressive\Ads\Security\Capabilities;
 
 /**
- * Discount codes: make one, see how often it was used, end it.
+ * Codes: make one, see how often it was used, end it.
  */
 final class Campaign_Code_Screen implements Service {
 
@@ -112,7 +112,7 @@ final class Campaign_Code_Screen implements Service {
 
 		Screen_Shell::mount(
 			self::title(),
-			__( 'Codes an advertiser can enter before submitting a campaign, to pay less for its package.', 'aggressive-ads' ),
+			__( 'Codes an advertiser can enter before submitting a campaign: to pay less for its package, or because they already paid you directly.', 'aggressive-ads' ),
 			'aggr-codes-root',
 			'data-aggr-codes',
 			$this->payload(),
@@ -145,14 +145,17 @@ final class Campaign_Code_Screen implements Service {
 			) : $view,
 			'restPath'          => '/' . Api::NAMESPACE . '/codes',
 			'packages'          => $this->data->packages(),
+			'organizations'     => $this->data->organizations(),
+			'today'             => wp_date( 'Y-m-d' ),
 			// Only currencies packages are priced in: an amount off in any other covers nothing.
 			'currencies'        => $priced,
 			'currencyExponents' => Currency::exponents( $priced ),
 			'maxNote'           => Campaign_Code_Rules::MAX_NOTE,
 			'maxCode'           => Campaign_Code_Rules::MAX_LENGTH,
+			'maxReference'      => Campaign_Code_Rules::MAX_REFERENCE,
 			'i18n'              => array(
 				'codeColumn'        => __( 'Code', 'aggressive-ads' ),
-				'discountColumn'    => __( 'Discount', 'aggressive-ads' ),
+				'discountColumn'    => _x( 'Worth', 'codes column: 20% off, or an amount already paid', 'aggressive-ads' ),
 				'coversColumn'      => _x( 'Covers', 'codes column: the packages a code works on', 'aggressive-ads' ),
 				'usesColumn'        => _x( 'Used', 'codes column: how many campaigns used it', 'aggressive-ads' ),
 				'datesColumn'       => __( 'Dates', 'aggressive-ads' ),
@@ -162,7 +165,7 @@ final class Campaign_Code_Screen implements Service {
 				'standingExpired'   => _x( 'Expired', 'discount code', 'aggressive-ads' ),
 				'standingUsedUp'    => _x( 'Used up', 'discount code', 'aggressive-ads' ),
 				'standingEnded'     => _x( 'Ended', 'discount code', 'aggressive-ads' ),
-				'add'               => __( 'Add code', 'aggressive-ads' ),
+				'add'               => __( 'Add discount code', 'aggressive-ads' ),
 				'addTitle'          => __( 'Add a discount code', 'aggressive-ads' ),
 				'codeLabel'         => __( 'Code', 'aggressive-ads' ),
 				'codeHelp'          => __( '4 to 40 letters, numbers and hyphens. Advertisers can type it in any case.', 'aggressive-ads' ),
@@ -187,10 +190,32 @@ final class Campaign_Code_Screen implements Service {
 				'noteHelp'          => __( 'For staff. Advertisers do not see it.', 'aggressive-ads' ),
 				'save'              => __( 'Add code', 'aggressive-ads' ),
 				'saveDone'          => __( 'Code added. Advertisers can use it from its first day.', 'aggressive-ads' ),
+				'prepaidDone'       => __( 'Prepaid code added.', 'aggressive-ads' ),
 				'end'               => _x( 'End', 'stop a discount code working', 'aggressive-ads' ),
 				'endIntro'          => __( 'Nobody can enter this code again, and drafts that have it cannot be submitted until it is removed. Campaigns already submitted keep their price. An ended code cannot be restarted.', 'aggressive-ads' ),
 				'endConfirm'        => __( 'End code', 'aggressive-ads' ),
 				'endDone'           => __( 'Code ended.', 'aggressive-ads' ),
+				'addPaid'           => __( 'Add prepaid code', 'aggressive-ads' ),
+				'addPaidTitle'      => __( 'Add a prepaid code', 'aggressive-ads' ),
+				'addPaidIntro'      => __( 'For an advertiser who has already paid you directly. Their campaign is not invoiced and does not wait for payment.', 'aggressive-ads' ),
+				'packageLabel'      => __( 'Package', 'aggressive-ads' ),
+				'packageChoose'     => __( 'Choose a package', 'aggressive-ads' ),
+				'paidAmountLabel'   => __( 'Amount paid', 'aggressive-ads' ),
+				'paidAmountHelp'    => __( 'The full amount you received. The campaign is sold for this, whatever the package costs.', 'aggressive-ads' ),
+				'orgLabel'          => __( 'Organization', 'aggressive-ads' ),
+				'orgAnyone'         => __( 'Anyone with the code', 'aggressive-ads' ),
+				'orgHelp'           => __( 'If they have an account, choose it so that nobody else can use the code.', 'aggressive-ads' ),
+				'paymentRefLabel'   => __( 'How it was paid', 'aggressive-ads' ),
+				'paymentRefHelp'    => __( 'Such as “Check 1042” or a transfer reference. Only staff who manage billing see it.', 'aggressive-ads' ),
+				'paidOnLabel'       => __( 'Day it was paid', 'aggressive-ads' ),
+				'lastDayHelp'       => __( 'Codes are used once. After this day, make another if they still have not used it.', 'aggressive-ads' ),
+				'secretTitle'       => __( 'Give this code to the advertiser', 'aggressive-ads' ),
+				'secretIntro'       => __( 'Copy it now: it is not shown again. Anyone who has it can use it, so send it only to the advertiser who paid. They enter it under “Have a code?” before submitting the campaign.', 'aggressive-ads' ),
+				'copy'              => _x( 'Copy', 'copy a code to the clipboard', 'aggressive-ads' ),
+				'copied'            => _x( 'Copied', 'a code was copied to the clipboard', 'aggressive-ads' ),
+				'secretDone'        => _x( 'Done', 'close the window showing a new code', 'aggressive-ads' ),
+				'openCampaign'      => __( 'Open campaign', 'aggressive-ads' ),
+				'endPaidIntro'      => __( 'The advertiser who paid can no longer use this code, and a draft that has it cannot be submitted until it is removed. A campaign already submitted stays paid. An ended code cannot be restarted.', 'aggressive-ads' ),
 				'cancel'            => __( 'Cancel', 'aggressive-ads' ),
 				'loadFailed'        => __( 'The codes could not be loaded.', 'aggressive-ads' ),
 				'saveFailed'        => __( 'That could not be done.', 'aggressive-ads' ),

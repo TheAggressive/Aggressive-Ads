@@ -1,6 +1,6 @@
 <?php
 /**
- * The order summary's discount code: what it saves, or somewhere to enter one.
+ * The order summary's code: what it saves or paid, or somewhere to enter one.
  *
  * Entered on the review step only. The step before it may hold a package the
  * advertiser has picked and not saved, and a code prices the saved one; the
@@ -34,25 +34,40 @@ $aggr_code_error = Code_Actions::FIELD === $aggr_error_for;
 ?>
 <?php if ( '' !== $aggr_code['code'] ) : ?>
 	<div class="aggr-summary__code">
-		<span>
-			<?php
-			printf(
-				/* translators: %s: discount code. */
-				esc_html__( 'Code %s', 'aggressive-ads' ),
-				'<strong>' . esc_html( (string) $aggr_code['code'] ) . '</strong>'
-			);
-			?>
-			<span class="aggr-summary__sub">
+		<?php if ( $aggr_code['prepaid'] ) : ?>
+			<span>
+				<strong><?php esc_html_e( 'Already paid', 'aggressive-ads' ); ?></strong>
+				<span class="aggr-summary__sub">
+					<?php
+					printf(
+						/* translators: %s: the code's last four characters. */
+						esc_html__( 'Nothing more to pay. Code ending %s', 'aggressive-ads' ),
+						esc_html( (string) $aggr_code['code'] )
+					);
+					?>
+				</span>
+			</span>
+		<?php else : ?>
+			<span>
 				<?php
 				printf(
-					/* translators: 1: amount saved, e.g. USD 45.00. 2: the price before it. */
-					esc_html__( '%1$s off %2$s', 'aggressive-ads' ),
-					esc_html( (string) $aggr_code['saving'] ),
-					esc_html( (string) $aggr_code['list'] )
+					/* translators: %s: discount code. */
+					esc_html__( 'Code %s', 'aggressive-ads' ),
+					'<strong>' . esc_html( (string) $aggr_code['code'] ) . '</strong>'
 				);
 				?>
+				<span class="aggr-summary__sub">
+					<?php
+					printf(
+						/* translators: 1: amount saved, e.g. USD 45.00. 2: the price before it. */
+						esc_html__( '%1$s off %2$s', 'aggressive-ads' ),
+						esc_html( (string) $aggr_code['saving'] ),
+						esc_html( (string) $aggr_code['list'] )
+					);
+					?>
+				</span>
 			</span>
-		</span>
+		<?php endif; ?>
 		<?php if ( $aggr_code_open ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="<?php echo esc_attr( Code_Actions::REMOVE_ACTION ); ?>">
@@ -71,7 +86,7 @@ $aggr_code_error = Code_Actions::FIELD === $aggr_error_for;
 		<p class="aggr-hint">
 			<?php
 			printf(
-				/* translators: %s: discount code. */
+				/* translators: %s: discount code, or the last four characters of a prepaid one. */
 				esc_html__( 'The code %s does not cover this package, so it was removed.', 'aggressive-ads' ),
 				esc_html( (string) $aggr_code['dropped'] )
 			);
@@ -87,7 +102,7 @@ $aggr_code_error = Code_Actions::FIELD === $aggr_error_for;
 			<input type="hidden" name="autosave_rev" value="<?php echo esc_attr( (string) $aggr_campaign['autosave_rev'] ); ?>">
 			<?php wp_nonce_field( Code_Actions::nonce_action( Code_Actions::ENTER_ACTION, (int) $aggr_campaign['id'] ), '_wpnonce', false ); ?>
 			<div class="aggr-field">
-				<label for="<?php echo esc_attr( Code_Actions::FIELD ); ?>"><?php esc_html_e( 'Discount code', 'aggressive-ads' ); ?></label>
+				<label for="<?php echo esc_attr( Code_Actions::FIELD ); ?>"><?php esc_html_e( 'Discount or prepaid code', 'aggressive-ads' ); ?></label>
 				<div class="aggr-code__entry">
 					<input
 						id="<?php echo esc_attr( Code_Actions::FIELD ); ?>"

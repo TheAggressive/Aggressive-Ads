@@ -71,7 +71,8 @@ final class Billing_Service_Registrar {
 				$c->get( Settings::class ),
 				$c->get( Audit_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
-				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )
 			)
 		);
 
@@ -146,7 +147,8 @@ final class Billing_Service_Registrar {
 				$c->get( Settings::class ),
 				$c->get( Audit_Repository::class ),
 				$c->get( Campaign_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Make_Good_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )
 			)
 		);
 

@@ -1,6 +1,6 @@
 /**
- * The staff Codes screen: every discount code, how often it was used, a form
- * that makes one and a button that ends one.
+ * The staff Codes screen: every code, how often it was used, a form for each
+ * kind and a button that ends one.
  *
  * A code cannot be edited, because campaigns were sold with what it said. The
  * list is paged on the server; the first page arrives with the page.
@@ -43,6 +43,7 @@ import type {
 import './style.css';
 import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { exponentFor } from '../shared/money';
+import { SiteLink } from '../shared/site-link';
 import { State } from '../shared/state';
 import { Empty } from '../shared/empty';
 import {
@@ -53,7 +54,9 @@ import {
 	type Code,
 	type CodeForm,
 	type WireCode,
+	type WirePrepaid,
 } from './code';
+import { PrepaidModal, SecretModal, type Package } from './prepaid';
 
 type ViewPayload = {
 	rows: Code[];
@@ -65,11 +68,14 @@ type ViewPayload = {
 type Bootstrap = {
 	view: ViewPayload;
 	restPath: string;
-	packages: { id: number; name: string; currency: string }[];
+	packages: Package[];
+	organizations: { id: number; name: string }[];
+	today: string;
 	currencies: string[];
 	currencyExponents: Record< string, number >;
 	maxNote: number;
 	maxCode: number;
+	maxReference: number;
 	i18n: Record< string, string >;
 };
 
@@ -77,10 +83,13 @@ const EMPTY: Bootstrap = {
 	view: { rows: [], total: 0, page: 1, perPage: 25 },
 	restPath: '',
 	packages: [],
+	organizations: [],
+	today: '',
 	currencies: [],
 	currencyExponents: {},
 	maxNote: 500,
 	maxCode: 40,
+	maxReference: 190,
 	i18n: {},
 };
 
@@ -130,7 +139,7 @@ function EndModal( {
 					{ screen.error }
 				</Notice>
 			) }
-			<Text>{ t( 'endIntro' ) }</Text>
+			<Text>{ t( item.prepaid ? 'endPaidIntro' : 'endIntro' ) }</Text>
 			<HStack justify="flex-end" wrap>
 				<Button variant="tertiary" onClick={ closeModal }>
 					{ t( 'cancel' ) }
@@ -367,7 +376,8 @@ function AddModal( {
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
 	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
-	const [ adding, setAdding ] = useState( false );
+	const [ adding, setAdding ] = useState< '' | 'discount' | 'prepaid' >( '' );
+	const [ secret, setSecret ] = useState( '' );
 	const [ done, setDone ] = useState( '' );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );
@@ -409,9 +419,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	const write = useCallback(
 		async (
 			path: string,
-			body: WireCode | undefined,
+			body: WireCode | WirePrepaid | undefined,
 			message: string
-		): Promise< boolean > => {
+		): Promise< unknown > => {
 			setDone( '' );
 			clearError();
 
@@ -420,13 +430,13 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			);
 
 			if ( null === result ) {
-				return false;
+				return null;
 			}
 
 			setDone( message );
 			setReload( ( count ) => count + 1 );
 
-			return true;
+			return result;
 		},
 		[ run, clearError ]
 	);
@@ -443,6 +453,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				render: ( { item }: { item: Code } ) => (
 					<span className="aggr-code-lines">
 						<strong>{ item.code }</strong>
+						{ '' === item.payment ? null : (
+							<span>{ item.payment }</span>
+						) }
 						{ '' === item.note ? null : <span>{ item.note }</span> }
 					</span>
 				),
@@ -465,6 +478,12 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						{ item.uses }
 						{ '' === item.perOrg ? null : (
 							<span>{ item.perOrg }</span>
+						) }
+						{ '' === item.campaign ? null : (
+							<SiteLink
+								url={ item.campaign }
+								text={ t( 'openCampaign' ) }
+							/>
 						) }
 					</span>
 				),
@@ -514,12 +533,13 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		() => ( {
 			busy,
 			error,
-			end: ( item: Code ) =>
-				write(
+			end: async ( item: Code ) =>
+				null !==
+				( await write(
 					`${ data.restPath }/${ item.id }/end`,
 					undefined,
 					t( 'endDone' )
-				),
+				) ),
 		} ),
 		[ busy, error, write, data.restPath ]
 	);
@@ -556,35 +576,84 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					config={ { perPageSizes: [ payload.perPage ] } }
 					search={ false }
 					header={
-						<Button
-							variant="primary"
-							__next40pxDefaultSize
-							onClick={ () => {
-								clearError();
-								setAdding( true );
-							} }
-						>
-							{ t( 'add' ) }
-						</Button>
+						<HStack wrap justify="flex-end">
+							<Button
+								variant="secondary"
+								__next40pxDefaultSize
+								onClick={ () => {
+									clearError();
+									setAdding( 'prepaid' );
+								} }
+							>
+								{ t( 'addPaid' ) }
+							</Button>
+							<Button
+								variant="primary"
+								__next40pxDefaultSize
+								onClick={ () => {
+									clearError();
+									setAdding( 'discount' );
+								} }
+							>
+								{ t( 'add' ) }
+							</Button>
+						</HStack>
 					}
 					empty={ <Empty icon="campaigns">{ t( 'empty' ) }</Empty> }
 				/>
 
-				{ adding ? (
+				{ 'discount' === adding ? (
 					<AddModal
 						data={ data }
 						busy={ busy }
 						error={ error }
-						onClose={ () => setAdding( false ) }
+						onClose={ () => setAdding( '' ) }
 						onSave={ ( wire ) => {
 							void write(
 								data.restPath,
 								wire,
 								t( 'saveDone' )
-							).then( ( saved ) => saved && setAdding( false ) );
+							).then(
+								( saved ) => null !== saved && setAdding( '' )
+							);
 						} }
 					/>
 				) : null }
+
+				{ 'prepaid' === adding ? (
+					<PrepaidModal
+						packages={ data.packages }
+						organizations={ data.organizations }
+						exponents={ data.currencyExponents }
+						today={ data.today }
+						maxNote={ data.maxNote }
+						maxReference={ data.maxReference }
+						busy={ busy }
+						error={ error }
+						onClose={ () => setAdding( '' ) }
+						onSave={ ( wire ) => {
+							void write(
+								`${ data.restPath }/prepaid`,
+								wire,
+								t( 'prepaidDone' )
+							).then( ( made ) => {
+								if ( null !== made ) {
+									setAdding( '' );
+									setSecret(
+										( made as { code: string } ).code
+									);
+								}
+							} );
+						} }
+					/>
+				) : null }
+
+				{ '' === secret ? null : (
+					<SecretModal
+						code={ secret }
+						onClose={ () => setSecret( '' ) }
+					/>
+				) }
 			</VStack>
 		</ScreenContext.Provider>
 	);

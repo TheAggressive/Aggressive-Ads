@@ -148,6 +148,12 @@ final class Live_Package_Change {
 			$result->add( 'live_edit_terms_locked', $locked );
 		}
 
+		// Nothing settles the difference on a sale billing never recorded, so
+		// the move would be an upgrade nobody pays for.
+		if ( array_key_exists( 'package_id', $edits ) && $this->paid_already( $campaign_id ) ) {
+			$result->add( 'live_edit_prepaid_locked', 'package_id' );
+		}
+
 		return $result;
 	}
 
@@ -322,6 +328,17 @@ final class Live_Package_Change {
 	}
 
 	/**
+	 * Whether the campaign was sold for a payment made outside the plugin.
+	 * Yes when that could not be read: a refusal can be tried again.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @return bool
+	 */
+	public function paid_already( int $campaign_id ): bool {
+		return null !== $this->codes && false !== $this->codes->prepaid( $campaign_id );
+	}
+
+	/**
 	 * That moving to another package ends the campaign's discount code, or
 	 * empty when it has none. Shown to the advertiser proposing the change and
 	 * the reviewer approving it.
@@ -331,6 +348,10 @@ final class Live_Package_Change {
 	 */
 	public function code_note( int $campaign_id ): string {
 		$code = $this->codes?->summary( $campaign_id );
+
+		if ( null !== $code && $code['prepaid'] && ! $code['dropped'] ) {
+			return __( 'This campaign is already paid for, so its package cannot be changed here. Ask us about moving it to another one.', 'aggressive-ads' );
+		}
 
 		return null === $code || $code['dropped'] ? '' : sprintf(
 			/* translators: %s: discount code. */

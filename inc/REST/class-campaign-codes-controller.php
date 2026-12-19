@@ -1,6 +1,6 @@
 <?php
 /**
- * Discount codes over REST, for staff.
+ * Codes over REST, for staff.
  *
  * @package Aggressive\Ads
  */
@@ -115,6 +115,46 @@ final class Campaign_Codes_Controller implements Service {
 		);
 
 		Api::register_route(
+			'/codes/prepaid',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'create_prepaid' ),
+				'permission_callback' => array( $this, 'permission' ),
+				'args'                => array(
+					'package_id'   => array(
+						'type'     => 'integer',
+						'minimum'  => 1,
+						'required' => true,
+					),
+					'amount_minor' => array(
+						'type'     => 'integer',
+						'minimum'  => 1,
+						'required' => true,
+					),
+					'org_id'       => $whole,
+					'payment_ref'  => array(
+						'type'      => 'string',
+						'required'  => true,
+						'maxLength' => Campaign_Code_Rules::MAX_REFERENCE,
+					),
+					'paid_on'      => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'end_date'     => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'note'         => array(
+						'type'      => 'string',
+						'maxLength' => Campaign_Code_Rules::MAX_NOTE,
+						'default'   => '',
+					),
+				),
+			)
+		);
+
+		Api::register_route(
 			'/codes/(?P<id>\d+)/end',
 			array(
 				'methods'             => 'POST',
@@ -180,6 +220,37 @@ final class Campaign_Codes_Controller implements Service {
 		);
 
 		return is_wp_error( $code_id ) ? $code_id : new WP_REST_Response( array( 'id' => $code_id ), 201 );
+	}
+
+	/**
+	 * Makes a prepaid code. The answer is the only time the code is shown.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_prepaid( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$paid = Date_Input::parse( (string) $request->get_param( 'paid_on' ), false );
+		$ends = Date_Input::parse( (string) $request->get_param( 'end_date' ), true );
+
+		if ( is_wp_error( $paid ) || is_wp_error( $ends ) ) {
+			return is_wp_error( $paid ) ? $paid : $ends;
+		}
+
+		$made = $this->manager->create_prepaid(
+			array(
+				'package_id'   => (int) $request->get_param( 'package_id' ),
+				'amount_minor' => (int) $request->get_param( 'amount_minor' ),
+				// The manager reads it from the package.
+				'currency'     => '',
+				'org_id'       => (int) $request->get_param( 'org_id' ),
+				'payment_ref'  => (string) $request->get_param( 'payment_ref' ),
+				'paid_at'      => $paid,
+				'ends_at'      => $ends,
+				'note'         => (string) $request->get_param( 'note' ),
+			)
+		);
+
+		return is_wp_error( $made ) ? $made : new WP_REST_Response( $made, 201 );
 	}
 
 	/**

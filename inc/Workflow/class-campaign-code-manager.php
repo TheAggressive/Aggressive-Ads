@@ -1,6 +1,6 @@
 <?php
 /**
- * Making and ending discount codes.
+ * Making and ending codes.
  *
  * @package Aggressive\Ads
  */
@@ -11,8 +11,10 @@ namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Domain\Campaign_Code_Rules;
+use Aggressive\Ads\Domain\Prepaid_Code;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Campaign_Code_Repository;
+use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Package_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use WP_Error;
@@ -25,6 +27,7 @@ use WP_Error;
  * mistake is ended and made again.
  *
  * @phpstan-import-type Terms from Campaign_Code_Rules
+ * @phpstan-import-type Payment from Campaign_Code_Rules
  */
 final class Campaign_Code_Manager {
 
@@ -33,11 +36,13 @@ final class Campaign_Code_Manager {
 	 *
 	 * @param Campaign_Code_Repository $codes    Codes.
 	 * @param Package_Repository       $packages The packages a code may cover.
+	 * @param Org_Repository           $orgs     Who a prepaid code may be kept for.
 	 * @param Audit_Repository         $audit    Audit log.
 	 */
 	public function __construct(
 		private readonly Campaign_Code_Repository $codes,
 		private readonly Package_Repository $packages,
+		private readonly Org_Repository $orgs,
 		private readonly Audit_Repository $audit
 	) {
 	}
@@ -96,7 +101,7 @@ final class Campaign_Code_Manager {
 						'field'  => 'code',
 					)
 				)
-				: new WP_Error( 'aggr_code_not_saved', __( 'The code could not be saved. Please try again.', 'aggressive-ads' ), array( 'status' => 500 ) );
+				: self::not_saved();
 		}
 
 		$this->record(
@@ -116,6 +121,72 @@ final class Campaign_Code_Manager {
 	}
 
 	/**
+	 * Makes a code for a payment the publisher already has.
+	 *
+	 * The code is returned once. Only its hash is stored, so it can be given
+	 * to the advertiser now and never read again.
+	 *
+	 * @param array<string, mixed> $payment The payment; its currency is the package's.
+	 * @phpstan-param Payment $payment
+	 * @return array{id: int, code: string}|WP_Error A refusal names the field in its data.
+	 */
+	public function create_prepaid( array $payment ): array|WP_Error {
+		if ( ! current_user_can( Capabilities::MANAGE_BILLING ) ) {
+			return self::forbidden();
+		}
+
+		$payment['currency']    = $this->packages->exists( $payment['package_id'] ) ? $this->packages->currency( $payment['package_id'] ) : '';
+		$payment['payment_ref'] = trim( sanitize_text_field( $payment['payment_ref'] ) );
+		$payment['note']        = trim( sanitize_textarea_field( $payment['note'] ) );
+
+		$problem = Campaign_Code_Rules::payment_problem( $payment, time() );
+
+		if ( '' !== $problem ) {
+			return self::invalid( $problem, self::problem_message( $problem ) );
+		}
+
+		// A package nobody can submit would leave a paid advertiser stuck.
+		if ( ! $this->packages->is_active( $payment['package_id'] ) ) {
+			return self::invalid( 'package_id', __( 'That package is not on sale. Choose one that is.', 'aggressive-ads' ) );
+		}
+
+		if ( 0 !== $payment['org_id'] && ! $this->orgs->is_active( $payment['org_id'] ) ) {
+			return self::invalid( 'org_id', __( 'That organization is not active.', 'aggressive-ads' ) );
+		}
+
+		// Tried again only when the four characters staff see are already on
+		// another code, one time in a million.
+		for ( $try = 0; $try < 3; $try++ ) {
+			$code    = Prepaid_Code::from_bytes( random_bytes( Prepaid_Code::BYTES ) );
+			$code_id = $this->codes->create_prepaid( $payment, Prepaid_Code::masked( $code ), Prepaid_Code::hash( $code ), get_current_user_id(), time() );
+
+			if ( $code_id > 0 ) {
+				// Not the reference: it may name a bank account, and the row has it.
+				$this->record(
+					'code.prepaid_created',
+					'Code created for a payment made outside the plugin.',
+					$code_id,
+					array(
+						'package_id'   => $payment['package_id'],
+						'amount_minor' => $payment['amount_minor'],
+						'currency'     => $payment['currency'],
+						'for_org_id'   => $payment['org_id'],
+						'paid_at'      => $payment['paid_at'],
+						'ends_at'      => $payment['ends_at'],
+					)
+				);
+
+				return array(
+					'id'   => $code_id,
+					'code' => Prepaid_Code::display( $code ),
+				);
+			}
+		}
+
+		return self::not_saved();
+	}
+
+	/**
 	 * Ends a code. Campaigns already submitted with it keep their price.
 	 *
 	 * @param int $code_id Code.
@@ -130,7 +201,7 @@ final class Campaign_Code_Manager {
 			return new WP_Error( 'aggr_code_not_active', __( 'That code has already ended.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}
 
-		$this->record( 'code.ended', 'Discount code ended.', $code_id, array() );
+		$this->record( 'code.ended', 'Code ended.', $code_id, array() );
 
 		return true;
 	}
@@ -144,8 +215,11 @@ final class Campaign_Code_Manager {
 		return match ( $field ) {
 			'code'         => __( 'Use 4 to 40 letters, numbers and hyphens for the code.', 'aggressive-ads' ),
 			'percent'      => __( 'Enter a percentage from 1 to 99, or an amount, but not both.', 'aggressive-ads' ),
-			'amount_minor' => __( 'Enter an amount above zero and its currency.', 'aggressive-ads' ),
+			'amount_minor' => __( 'Enter an amount above zero.', 'aggressive-ads' ),
 			'end_date'     => __( 'Choose a last day that is not in the past and not before the first day.', 'aggressive-ads' ),
+			'package_id'   => __( 'Choose the package that was paid for.', 'aggressive-ads' ),
+			'payment_ref'  => __( 'Say how it was paid, such as a check number or transfer reference, in 190 characters or fewer.', 'aggressive-ads' ),
+			'paid_on'      => __( 'Choose the day it was paid, not a future one.', 'aggressive-ads' ),
 			'package_ids'  => __( 'Choose fewer packages, or leave them all unselected to cover every package.', 'aggressive-ads' ),
 			'note'         => __( 'That note is too long.', 'aggressive-ads' ),
 			default        => __( 'Enter a whole number of uses, or 0 for no limit.', 'aggressive-ads' ),
@@ -171,6 +245,11 @@ final class Campaign_Code_Manager {
 				actor_user_id: get_current_user_id()
 			)
 		);
+	}
+
+	/** A write that did not happen. */
+	private static function not_saved(): WP_Error {
+		return new WP_Error( 'aggr_code_not_saved', __( 'The code could not be saved. Please try again.', 'aggressive-ads' ), array( 'status' => 500 ) );
 	}
 
 	/** Nobody but billing staff. */
