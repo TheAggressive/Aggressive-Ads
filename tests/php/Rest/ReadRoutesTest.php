@@ -348,7 +348,7 @@ final class ReadRoutesTest extends WP_UnitTestCase {
 		// promise a rotation that the decision pipeline then refuses.
 		$this->seed_live_assignment( $one, 4, Assignment_Rules::CANCELLED );
 
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 
 		$response = $this->get( '/placements' );
 		$this->assertSame( 200, $response->get_status() );
@@ -362,6 +362,16 @@ final class ReadRoutesTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $counts[ $empty ] ?? null );
 		$this->assertSame( 1, $counts[ $one ] ?? null );
 		$this->assertSame( 2, $counts[ $two ] ?? null );
+
+		// An advertiser picking a slot is not told how many rivals are in it.
+		wp_set_current_user( $this->owner );
+		$told = $this->get( '/placements' )->get_data()['placements'];
+		$this->assertNotEmpty( $told );
+
+		foreach ( $told as $placement ) {
+			$this->assertArrayNotHasKey( 'candidates', $placement );
+			$this->assertArrayHasKey( 'rotates', $placement );
+		}
 	}
 
 	/**

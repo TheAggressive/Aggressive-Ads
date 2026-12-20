@@ -458,7 +458,7 @@ final class ProposalConversionTest extends WP_UnitTestCase {
 		$row      = $this->line_items()->default_for_campaign( $campaign );
 		$this->assertIsArray( $row );
 
-		wp_set_current_user( $this->advertiser );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
 		$added = $editor->update(
 			$campaign,
 			(int) $row['id'],

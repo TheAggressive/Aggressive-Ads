@@ -30,14 +30,14 @@ Routes marked “planned” remain contracts for later phases. Every other row i
 | `PATCH` | `/campaigns/{id}` | `edit_aggr_campaign` | Autosave; allowlisted fields; `_aggr_autosave_rev` for optimistic concurrency |
 | `POST` | `/campaigns/{id}/copy` | `aggr_submit_campaign` | New draft; source is read, not edited. No `org_id`. Rate-limited |
 | `GET` | `/campaigns/{id}/line-items` | `aggr_access_portal` + `read_aggr_campaign` | The campaign's delivery strategy. Creates the default row on first read. Omits `organization_id` and the timestamps |
-| `PATCH` | `/campaigns/{id}/line-items/{line_item_id}` | `aggr_submit_campaign` + `edit_aggr_campaign` | Whole-number fields reject decimal and exponent forms. `revision` is required. `budget_cents` is not accepted |
+| `PATCH` | `/campaigns/{id}/line-items/{line_item_id}` | `aggr_review_campaigns` + `edit_aggr_campaign` | Whole-number fields reject decimal and exponent forms. `revision` is required. `budget_cents` is not accepted |
 | `POST` | `/campaigns/{id}/transitions` | varies by target | Body carries `to`; the state machine authorizes the specific edge |
 | `POST` | `/campaigns/{id}/commercial-override` | `aggr_override_commercial_hold` | Releases a campaign held for payment. Body: `until` (ISO 8601, at most 30 days ahead) or `days` (1–30, counted on the server's clock; exactly one of the two), `reason` (required, ≤ 500 characters). 409 when billing is off, the campaign is not held, or its end date has passed; 422 for a date or reason out of range. Settles the campaign at once and returns its standing and status (P19) |
 | `POST` | `/campaigns/{id}/link-check` | `aggr_submit_campaign` + `read_aggr_campaign` | Fetches the campaign's **stored** destination and reports `works`/`missing`/`private`/`broken`/`unreachable` with the status code. Takes no URL. Rate-limited. The plugin's only outbound fetch — see the SSRF section of `threat-model.md` |
 | `POST` | `/campaigns/{id}/creatives` | `aggr_upload_creative` | Multipart. Rate-limited |
 | `GET` | `/creatives/{id}/file` | `read_aggr_creative` | **Streams bytes. Never redirects** |
 | `DELETE` | `/creatives/{id}` | `delete_aggr_creative` | Removes private bytes and the record only while advertiser-editable and unpublished |
-| `GET` | `/placements` | `aggr_access_portal` **or** `edit_posts` **or** `edit_theme_options` | Active placements only; includes public `slug` for the slot block; no AdSanity ad-group IDs, and no `aggr_placement_group` terms either — a group is the publisher's own filing and an advertiser has no business reading it |
+| `GET` | `/placements` | `aggr_access_portal` **or** `edit_posts` **or** `edit_theme_options` | Active placements only; includes public `slug` for the slot block; no AdSanity ad-group IDs, and no `aggr_placement_group` terms either — a group is the publisher's own filing and an advertiser has no business reading it. `candidates`, the number of creatives live in the slot now, is sent only to `edit_posts` or `edit_theme_options` for the same reason |
 | `GET` | `/campaigns/{id}/bookings` | `aggr_manage_placements` | The campaign's inventory panel: one row per placement with its forecast, what others hold, the default hold and the campaign's own bookings, for the campaign's dates. Refused (409) unless the campaign is submitted and not finished, and when it has no dates |
 | `POST` | `/campaigns/{id}/bookings` | `aggr_manage_placements` | Holds `quantity` (whole number, at least 1) on `placement_id`, one of the campaign's placements, for its dates. 409 `aggr_booking_exists` when that placement is already held for those dates; 409 `aggr_booking_oversell` past the forecast unless `reason` (at most 500 characters) is given, which is audited. Returns the panel |
 | `POST` | `/bookings/{id}/confirm` · `/bookings/{id}/release` | `aggr_manage_placements` | A held booking can be confirmed or released, a confirmed one released. Any other move is 409 `aggr_booking_state`. Audited |
@@ -170,7 +170,10 @@ progressive enhancement and REST autosave cannot develop different rules.
 `destination` reads back as `details`. When a save moves `package_id` or
 `start_ts` without supplying `end_ts`, a fixed-duration package's end is
 derived — 23:59:59 on the last of its days, counting the start day as the
-first — and an unset start derives no end. A supplied `end_ts` is kept. While
+first — and an unset start derives no end. A supplied `end_ts` is kept only from
+staff: the price is the package's, so an advertiser's is replaced by the derived
+one. For the same reason an advertiser's `placement_ids` must be placements the
+package sells (`422 aggr_placement_unavailable`); staff may add others. While
 a campaign still carries the wizard's name (placeholder or automatic), the
 same save renames it after the package and start month; a posted `title` ends
 that for good.
@@ -214,6 +217,12 @@ creates it on first read rather than 404ing, so a campaign predating P1 answers
 the same as one created after it. The response omits `organization_id` and both
 timestamps: the tenant is already implied by the campaign the caller reached
 through, and re-stating it only widens what a leak would carry.
+
+**Delivery terms are the publisher's to set.** An advertiser can read their
+strategy but not change it: `priority` is a strict tier, so one who wrote their
+own would outrank every other campaign, and a goal they raised would earn a
+make-good nobody sold. `PATCH` needs `aggr_review_campaigns`, checked by the
+route and again by `Line_Item_Editor`; an advertiser gets `403` for any campaign.
 
 `PATCH` takes a `revision` and the fields to change. It refuses an empty update
 (`aggr_line_item_fields_required`), and a stale revision is a `409` carrying

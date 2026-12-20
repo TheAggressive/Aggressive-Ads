@@ -71,6 +71,16 @@ final class Line_Item_Editor {
 			return new WP_Error( 'aggr_not_found', __( 'Not found.', 'aggressive-ads' ), array( 'status' => 404 ) );
 		}
 
+		/*
+		 * **Delivery terms are the publisher's to set.** Priority is a strict
+		 * tier, so an advertiser who could write their own would outrank every
+		 * other campaign on the site; a goal or cap is what the package sold.
+		 * The package writes these onto the line item, and staff adjust them.
+		 */
+		if ( ! $this->window->is_staff() ) {
+			return new WP_Error( 'aggr_forbidden', __( 'You do not have permission to do that.', 'aggressive-ads' ), array( 'status' => 403 ) );
+		}
+
 		if ( ! $this->window->allows( $campaign_id ) ) {
 			return new WP_Error( 'aggr_campaign_not_editable', __( 'This campaign cannot be changed right now.', 'aggressive-ads' ), array( 'status' => 409 ) );
 		}

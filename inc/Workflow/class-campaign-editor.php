@@ -459,6 +459,18 @@ final class Campaign_Editor {
 				}
 			}
 
+			/*
+			 * **The price is the package's, so the placements must be too.** An
+			 * advertiser who could add one would pay for a single slot and run
+			 * in all of them. Staff may widen a campaign; that is their call.
+			 * A package sent in the same save replaces these anyway.
+			 */
+			$bought = array_key_exists( 'package_id', $fields ) || $this->window->is_staff() ? 0 : $this->campaigns->package_id( $campaign_id );
+
+			if ( $bought > 0 && array() !== array_diff( $ids, $this->packages->placement_ids( $bought ) ) ) {
+				return $this->error( 'aggr_placement_unavailable', __( 'One of the selected placements is not available.', 'aggressive-ads' ), 422, 'placement_ids' );
+			}
+
 			$clean['placement_ids'] = $ids;
 		}
 
@@ -498,10 +510,13 @@ final class Campaign_Editor {
 		 * **A fixed package decides its own end date.** The advertiser bought a
 		 * number of days, so the portal no longer asks for an end it would only
 		 * have to check against the package. Derived whenever the package or
-		 * the start moves, and only when no end was supplied: a REST client or
-		 * a staff correction that names one explicitly still wins.
+		 * the start moves. An end sent anyway only counts from staff, whose
+		 * correction it is; from an advertiser it would be extra days at the
+		 * same price, so the package's own end is stored instead.
 		 */
-		if ( $plan_moved && ! array_key_exists( 'end_ts', $fields ) && $package_id > 0 && ! $this->packages->has_custom_duration( $package_id ) ) {
+		$derive_end = array_key_exists( 'end_ts', $fields ) ? ! $this->window->is_staff() : $plan_moved;
+
+		if ( $derive_end && $package_id > 0 && ! $this->packages->has_custom_duration( $package_id ) ) {
 			$end             = Campaign_Rules::fixed_end_ts( $start, $this->packages->duration_days( $package_id ), wp_timezone()->getName() );
 			$clean['end_ts'] = $end;
 		}

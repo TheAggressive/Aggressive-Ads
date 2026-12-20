@@ -66,6 +66,7 @@ use Aggressive\Ads\REST\Placements_Controller;
 use Aggressive\Ads\REST\Review_Controller;
 use Aggressive\Ads\REST\Transitions_Controller;
 use Aggressive\Ads\Security\Admin_Guard;
+use Aggressive\Ads\Security\Xmlrpc_Guard;
 use Aggressive\Ads\Security\Delivery_Health;
 use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Private_Storage_Health;
@@ -389,6 +390,7 @@ final class Plugin {
 			// author comparison instead of ours.
 			Ownership::class,
 			Admin_Guard::class,
+			Xmlrpc_Guard::class,
 			Private_Storage_Health::class,
 			Delivery_Health::class,
 
