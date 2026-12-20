@@ -1,0 +1,151 @@
+/*
+ * The campaigns list: a table where its nine columns fit, and one card per
+ * campaign where they do not. Every figure is in both.
+ *
+ * The widths are fixed, so a batch of rows loading in never re-spaces the
+ * columns, and the name takes what is left. They therefore have to add up to
+ * less than the width the table starts at: when they did not, the name was
+ * left with nothing and printed one letter to a line. They come to 51.5rem,
+ * and the table starts at 60rem.
+ *
+ * It follows its own width rather than the screen's, because the rail takes
+ * part of one and not of the other.
+ */
+
+.aggr-tablewrap--list {
+	container: aggr-campaign-list / inline-size;
+}
+
+.aggr-table--list {
+	table-layout: fixed;
+}
+
+.aggr-table--list th,
+.aggr-table--list td {
+	padding-inline: var(--aggr-space-xs);
+}
+
+.aggr-table--list td {
+	overflow-wrap: anywhere;
+}
+
+.aggr-table--list .aggr-col--status {
+	width: 9.5rem;
+}
+
+.aggr-table--list .aggr-col--schedule {
+	width: 8.5rem;
+}
+
+.aggr-table--list .aggr-col--sizes {
+	width: 3.75rem;
+}
+
+.aggr-table--list .aggr-col--count {
+	width: 6.25rem;
+}
+
+.aggr-table--list .aggr-col--rate {
+	width: 4rem;
+}
+
+.aggr-table--list .aggr-col--conversions {
+	width: 6.25rem;
+}
+
+.aggr-table--list .aggr-col--next {
+	width: 7rem;
+}
+
+/* A heading sits over its figures. */
+.aggr-table--list .aggr-col--count,
+.aggr-table--list .aggr-col--rate,
+.aggr-table--list .aggr-col--conversions {
+	text-align: right;
+}
+
+@container aggr-campaign-list (max-width: 60rem) {
+	.aggr-table--list,
+	.aggr-table--list tbody {
+		display: block;
+	}
+
+	/* Still the table's headings to a screen reader; each figure carries its own on the page. */
+	.aggr-table--list thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.aggr-table--list tbody tr {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--aggr-space-sm);
+		padding-block: var(--aggr-space-md);
+		border-bottom: 1px solid var(--aggr-border-color);
+	}
+
+	.aggr-table--list tbody tr:first-child {
+		padding-top: 0;
+	}
+
+	.aggr-table--list tbody tr:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	.aggr-table--list td {
+		padding: 0;
+		border-bottom: 0;
+		text-align: left;
+	}
+
+	.aggr-table--list .aggr-table__primary,
+	.aggr-table--list .aggr-cell--status,
+	.aggr-table--list .aggr-cell--schedule {
+		grid-column: 1 / -1;
+	}
+
+	.aggr-table--list [data-aggr-label]::before {
+		content: attr(data-aggr-label);
+		content: attr(data-aggr-label) / "";
+		display: block;
+		color: var(--aggr-color-text-subtle);
+		font-family: var(--aggr-font-mono);
+		font-size: 10.5px;
+		font-weight: 600;
+	}
+
+	.aggr-table--list .aggr-table__next {
+		grid-column: 3;
+		align-self: end;
+		justify-self: end;
+	}
+
+	.aggr-table--list .aggr-table__next a,
+	.aggr-table--list .aggr-table__next button {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--aggr-control-min);
+	}
+}
+
+/* Room for the name, state and dates on one line, and the figures on the next. */
+@container aggr-campaign-list (min-width: 40rem) and (max-width: 60rem) {
+	.aggr-table--list tbody tr {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.aggr-table--list .aggr-table__primary,
+	.aggr-table--list .aggr-cell--status,
+	.aggr-table--list .aggr-cell--schedule {
+		grid-column: auto / span 2;
+	}
+
+	.aggr-table--list .aggr-table__next {
+		grid-column: 6;
+	}
+}
