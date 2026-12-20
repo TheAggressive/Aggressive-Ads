@@ -356,44 +356,6 @@
 	flex: none;
 }
 
-/* Fixed widths, so a batch of rows loading in never re-spaces the columns. */
-.aggr-table--list {
-	min-width: 60rem;
-	table-layout: fixed;
-}
-
-.aggr-table--list .aggr-col--status {
-	width: 11rem;
-}
-
-.aggr-table--list .aggr-col--schedule {
-	width: 9.5rem;
-}
-
-.aggr-table--list .aggr-col--sizes {
-	width: 5rem;
-}
-
-.aggr-table--list .aggr-col--count {
-	width: 7.5rem;
-}
-
-.aggr-table--list .aggr-col--rate {
-	width: 5.5rem;
-}
-
-.aggr-table--list .aggr-col--conversions {
-	width: 8.5rem;
-}
-
-.aggr-table--list .aggr-col--next {
-	width: 9rem;
-}
-
-.aggr-table--list td {
-	overflow-wrap: anywhere;
-}
-
 .aggr-pager {
 	display: flex;
 	gap: var(--aggr-space-md);

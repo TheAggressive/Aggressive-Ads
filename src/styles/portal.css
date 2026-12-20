@@ -28,6 +28,7 @@
 @import './layout/_dashboard.css';
 @import './layout/_inventory.css';
 @import './layout/_lists.css';
+@import './layout/_campaign-list.css';
 @import './layout/_pages.css';
 @import './components/_surfaces.css';
 @import './components/_wizard.css';

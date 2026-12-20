@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T03:42:20+00:00\n"
+"POT-Creation-Date: 2026-12-20T03:51:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -107,7 +107,7 @@ msgstr ""
 #: templates/portal/partials/campaign-order-summary.php:161
 #: templates/portal/partials/campaign-review-step.php:115
 #: templates/portal/partials/campaign-status.php:257
-#: templates/portal/partials/campaign-table.php:53
+#: templates/portal/partials/campaign-table.php:58
 msgid "Schedule"
 msgstr ""
 
@@ -221,7 +221,7 @@ msgstr ""
 #: inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
-#: templates/portal/partials/campaign-table.php:51
+#: templates/portal/partials/campaign-table.php:56
 #: templates/portal/screens/billing.php:71
 msgid "Campaign"
 msgstr ""
@@ -575,7 +575,7 @@ msgstr ""
 #: inc/Admin/class-placement-screen.php:174
 #: inc/Admin/class-review-screen.php:309
 #: inc/Admin/class-review-screen.php:335
-#: templates/portal/partials/campaign-table.php:52
+#: templates/portal/partials/campaign-table.php:57
 msgid "Status"
 msgstr ""
 
@@ -840,7 +840,8 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:260
 #: inc/Portal/class-delivery-view-data.php:318
 #: inc/Portal/class-report-actions.php:257
-#: templates/portal/partials/campaign-table.php:62
+#: templates/portal/partials/campaign-table.php:67
+#: templates/portal/partials/campaign-table.php:114
 #: templates/portal/partials/campaign-variant-comparison.php:50
 msgid "Conversions"
 msgstr ""
@@ -1353,7 +1354,8 @@ msgstr ""
 #: inc/Admin/class-forecast-screen.php:191
 #: inc/Portal/class-delivery-view-data.php:314
 #: inc/Portal/class-report-actions.php:254
-#: templates/portal/partials/campaign-table.php:58
+#: templates/portal/partials/campaign-table.php:63
+#: templates/portal/partials/campaign-table.php:97
 #: templates/portal/partials/campaign-variant-comparison.php:46
 msgid "Impressions"
 msgstr ""
@@ -2872,7 +2874,7 @@ msgstr ""
 #: inc/Portal/class-delivery-view-data.php:626
 #: inc/Portal/class-delivery-view-data.php:643
 #: inc/Portal/class-delivery-view-data.php:694
-#: templates/portal/partials/campaign-table.php:105
+#: templates/portal/partials/campaign-table.php:110
 msgid "—"
 msgstr ""
 
@@ -2887,7 +2889,7 @@ msgstr ""
 #: inc/Portal/class-delivery-view-data.php:631
 #: inc/Portal/class-delivery-view-data.php:648
 #: inc/Portal/class-delivery-view-data.php:699
-#: templates/portal/partials/campaign-table.php:102
+#: templates/portal/partials/campaign-table.php:107
 #, php-format
 msgid "%s%%"
 msgstr ""
@@ -6892,12 +6894,12 @@ msgid "Not submitted yet."
 msgstr ""
 
 #: inc/Portal/class-campaign-list-view-data.php:198
-#: templates/portal/partials/campaign-table.php:140
+#: templates/portal/partials/campaign-table.php:145
 msgid "Make changes"
 msgstr ""
 
 #: inc/Portal/class-campaign-list-view-data.php:198
-#: templates/portal/partials/campaign-table.php:138
+#: templates/portal/partials/campaign-table.php:143
 msgid "Continue setup"
 msgstr ""
 
@@ -6949,7 +6951,7 @@ msgstr ""
 #: inc/Portal/class-delivery-view-data.php:320
 #: inc/Portal/class-delivery-view-data.php:666
 #: inc/Portal/class-delivery-view-data.php:688
-#: templates/portal/partials/campaign-table.php:121
+#: templates/portal/partials/campaign-table.php:126
 msgid "Not measured"
 msgstr ""
 
@@ -7450,13 +7452,15 @@ msgstr ""
 
 #: inc/Portal/class-delivery-view-data.php:315
 #: inc/Portal/class-report-actions.php:255
-#: templates/portal/partials/campaign-table.php:60
+#: templates/portal/partials/campaign-table.php:65
+#: templates/portal/partials/campaign-table.php:99
 #: templates/portal/partials/campaign-variant-comparison.php:47
 msgid "Clicks"
 msgstr ""
 
 #: inc/Portal/class-delivery-view-data.php:316
-#: templates/portal/partials/campaign-table.php:61
+#: templates/portal/partials/campaign-table.php:66
+#: templates/portal/partials/campaign-table.php:100
 #: templates/portal/partials/campaign-variant-comparison.php:48
 msgid "CTR"
 msgstr ""
@@ -10565,7 +10569,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/portal/partials/campaign-order-summary.php:179
-#: templates/portal/partials/campaign-table.php:55
+#: templates/portal/partials/campaign-table.php:60
+#: templates/portal/partials/campaign-table.php:94
 msgid "Sizes"
 msgstr ""
 
@@ -11191,11 +11196,11 @@ msgstr ""
 msgid "Campaigns table"
 msgstr ""
 
-#: templates/portal/partials/campaign-table.php:66
+#: templates/portal/partials/campaign-table.php:71
 msgid "Next step"
 msgstr ""
 
-#: templates/portal/partials/campaign-table.php:147
+#: templates/portal/partials/campaign-table.php:152
 #: templates/portal/partials/dashboard-next.php:120
 msgid "Run again"
 msgstr ""

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T03:42:20+00:00\n"
+"POT-Creation-Date: 2026-12-20T03:51:12+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -121,7 +121,7 @@ msgstr "Paket und Preis"
 #: templates/portal/partials/campaign-order-summary.php:161
 #: templates/portal/partials/campaign-review-step.php:115
 #: templates/portal/partials/campaign-status.php:257
-#: templates/portal/partials/campaign-table.php:53
+#: templates/portal/partials/campaign-table.php:58
 msgid "Schedule"
 msgstr "Zeitplan"
 
@@ -232,7 +232,7 @@ msgstr "Organisation"
 #: inc/Admin/class-shortfall-screen.php:168 inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
-#: templates/portal/partials/campaign-table.php:51
+#: templates/portal/partials/campaign-table.php:56
 #: templates/portal/screens/billing.php:71
 msgid "Campaign"
 msgstr "Kampagne"
@@ -618,7 +618,7 @@ msgstr "Datum"
 #: inc/Admin/class-forecast-screen.php:164
 #: inc/Admin/class-placement-screen.php:174
 #: inc/Admin/class-review-screen.php:309 inc/Admin/class-review-screen.php:335
-#: templates/portal/partials/campaign-table.php:52
+#: templates/portal/partials/campaign-table.php:57
 msgid "Status"
 msgstr "Status"
 
@@ -929,7 +929,8 @@ msgstr "Ihr Konto hat keinen Zugriff auf das Werbetreibendenportal."
 #: inc/Admin/class-conversions-screen.php:260
 #: inc/Portal/class-delivery-view-data.php:318
 #: inc/Portal/class-report-actions.php:257
-#: templates/portal/partials/campaign-table.php:62
+#: templates/portal/partials/campaign-table.php:67
+#: templates/portal/partials/campaign-table.php:114
 #: templates/portal/partials/campaign-variant-comparison.php:50
 msgid "Conversions"
 msgstr "Conversions"
@@ -1496,7 +1497,8 @@ msgstr "Datum (UTC)"
 #: inc/Admin/class-forecast-screen.php:191
 #: inc/Portal/class-delivery-view-data.php:314
 #: inc/Portal/class-report-actions.php:254
-#: templates/portal/partials/campaign-table.php:58
+#: templates/portal/partials/campaign-table.php:63
+#: templates/portal/partials/campaign-table.php:97
 #: templates/portal/partials/campaign-variant-comparison.php:46
 msgid "Impressions"
 msgstr "Impressionen"
@@ -3223,7 +3225,7 @@ msgstr ""
 #: inc/Portal/class-delivery-view-data.php:626
 #: inc/Portal/class-delivery-view-data.php:643
 #: inc/Portal/class-delivery-view-data.php:694
-#: templates/portal/partials/campaign-table.php:105
+#: templates/portal/partials/campaign-table.php:110
 msgid "—"
 msgstr "—"
 
@@ -3238,7 +3240,7 @@ msgstr "—"
 #: inc/Portal/class-delivery-view-data.php:631
 #: inc/Portal/class-delivery-view-data.php:648
 #: inc/Portal/class-delivery-view-data.php:699
-#: templates/portal/partials/campaign-table.php:102
+#: templates/portal/partials/campaign-table.php:107
 #, php-format
 msgid "%s%%"
 msgstr "%s%%"
@@ -8061,12 +8063,12 @@ msgid "Not submitted yet."
 msgstr "Noch nicht eingereicht."
 
 #: inc/Portal/class-campaign-list-view-data.php:198
-#: templates/portal/partials/campaign-table.php:140
+#: templates/portal/partials/campaign-table.php:145
 msgid "Make changes"
 msgstr "Änderungen vornehmen"
 
 #: inc/Portal/class-campaign-list-view-data.php:198
-#: templates/portal/partials/campaign-table.php:138
+#: templates/portal/partials/campaign-table.php:143
 msgid "Continue setup"
 msgstr "Einrichtung fortsetzen"
 
@@ -8118,7 +8120,7 @@ msgstr "Bisher erfasste Zieleinheiten"
 #: inc/Portal/class-delivery-view-data.php:320
 #: inc/Portal/class-delivery-view-data.php:666
 #: inc/Portal/class-delivery-view-data.php:688
-#: templates/portal/partials/campaign-table.php:121
+#: templates/portal/partials/campaign-table.php:126
 msgid "Not measured"
 msgstr "Nicht gemessen"
 
@@ -8748,13 +8750,15 @@ msgstr "%1$s bis %2$s (UTC)"
 
 #: inc/Portal/class-delivery-view-data.php:315
 #: inc/Portal/class-report-actions.php:255
-#: templates/portal/partials/campaign-table.php:60
+#: templates/portal/partials/campaign-table.php:65
+#: templates/portal/partials/campaign-table.php:99
 #: templates/portal/partials/campaign-variant-comparison.php:47
 msgid "Clicks"
 msgstr "Klicks"
 
 #: inc/Portal/class-delivery-view-data.php:316
-#: templates/portal/partials/campaign-table.php:61
+#: templates/portal/partials/campaign-table.php:66
+#: templates/portal/partials/campaign-table.php:100
 #: templates/portal/partials/campaign-variant-comparison.php:48
 msgid "CTR"
 msgstr "CTR"
@@ -12532,7 +12536,8 @@ msgstr[0] "%1$d Tage · %2$s"
 msgstr[1] "%1$d Tage · %2$s"
 
 #: templates/portal/partials/campaign-order-summary.php:179
-#: templates/portal/partials/campaign-table.php:55
+#: templates/portal/partials/campaign-table.php:60
+#: templates/portal/partials/campaign-table.php:94
 msgid "Sizes"
 msgstr "Größen"
 
@@ -13247,11 +13252,11 @@ msgstr ""
 msgid "Campaigns table"
 msgstr "Kampagnentabelle"
 
-#: templates/portal/partials/campaign-table.php:66
+#: templates/portal/partials/campaign-table.php:71
 msgid "Next step"
 msgstr "Nächster Schritt"
 
-#: templates/portal/partials/campaign-table.php:147
+#: templates/portal/partials/campaign-table.php:152
 #: templates/portal/partials/dashboard-next.php:120
 msgid "Run again"
 msgstr "Erneut ausführen"

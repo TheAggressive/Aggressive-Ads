@@ -505,6 +505,11 @@ Under 783px the rail is one row: the name, **New campaign** and **Menu**, which 
 same links as a native popover. Who is signed in, **Sign out** and the acting-for notice
 stay on the page. A browser without popovers shows the links as a wrapping strip.
 
+The campaigns list is a nine-column table where its columns fit (60rem of its own
+width) and one card per campaign where they do not, with every figure in both. Its
+column widths are fixed, so a new column must be taken off that budget
+(`layout/_campaign-list.css`).
+
 A campaign that could have delivered — approved, scheduled, live, paused,
 complete or cancelled — opens on the same delivery card, through the shared
 `partials/delivery-card.php`: its own tiles against the previous window, the
