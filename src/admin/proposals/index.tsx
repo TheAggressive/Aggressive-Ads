@@ -16,7 +16,7 @@ import './style.css';
 import { setStrings } from '../shared/save';
 import { EMPTY, type Bootstrap } from './bootstrap';
 import { Editor } from './editor';
-import { List } from './list';
+import { DEFAULT_VIEW, List } from './list';
 
 /** Puts the open proposal in the address bar, so a reload or a link keeps it. */
 function remember( id: number ): void {
@@ -33,6 +33,9 @@ function remember( id: number ): void {
 
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ open, setOpen ] = useState( data.initialId );
+	// Held here, so coming back from a proposal returns to the same search,
+	// filter and page.
+	const [ view, setView ] = useState( DEFAULT_VIEW );
 
 	const show = useCallback( ( id: number ) => {
 		remember( id );
@@ -47,7 +50,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			onBack={ () => show( 0 ) }
 		/>
 	) : (
-		<List data={ data } onOpen={ show } />
+		<List data={ data } view={ view } onView={ setView } onOpen={ show } />
 	);
 }
 

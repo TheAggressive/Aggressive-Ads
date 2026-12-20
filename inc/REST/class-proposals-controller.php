@@ -36,6 +36,9 @@ use WP_REST_Response;
  */
 final class Proposals_Controller implements Service {
 
+	/** Longest text to look for. */
+	private const MAX_SEARCH = 100;
+
 
 	/**
 	 * Wires the routes to the workflow.
@@ -84,15 +87,23 @@ final class Proposals_Controller implements Service {
 					'callback'            => array( $this, 'list' ),
 					'permission_callback' => array( $this, 'permission' ),
 					'args'                => array(
-						'page'  => array(
+						'page'   => array(
 							'type'    => 'integer',
 							'minimum' => 1,
 							'default' => 1,
 						),
-						'state' => array(
+						'state'  => array(
 							'type'    => 'string',
 							'enum'    => array_merge( array( '' ), Proposal_Rules::STATES ),
 							'default' => '',
+						),
+						'search' => array(
+							'type'              => 'string',
+							'maxLength'         => self::MAX_SEARCH,
+							'default'           => '',
+							'sanitize_callback' => 'sanitize_text_field',
+							// Named because a sanitizer of its own turns the schema check off.
+							'validate_callback' => 'rest_validate_request_arg',
 						),
 					),
 				),
@@ -252,7 +263,7 @@ final class Proposals_Controller implements Service {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function list( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$view = $this->data->view( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ) );
+		$view = $this->data->view( (string) $request->get_param( 'state' ), (int) $request->get_param( 'page' ), (string) $request->get_param( 'search' ) );
 
 		return is_wp_error( $view ) ? $view : new WP_REST_Response( $view );
 	}

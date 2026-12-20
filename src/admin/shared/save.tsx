@@ -173,6 +173,23 @@ export function useAction< T >(): {
 	};
 }
 
+/** Has the browser ask before leaving the page while something is unsaved. */
+export function useLeaveWarning( unsaved: boolean ): void {
+	useEffect( () => {
+		if ( ! unsaved ) {
+			return;
+		}
+
+		const warn = ( event: BeforeUnloadEvent ): void => {
+			event.preventDefault();
+		};
+
+		window.addEventListener( 'beforeunload', warn );
+
+		return () => window.removeEventListener( 'beforeunload', warn );
+	}, [ unsaved ] );
+}
+
 /**
  * Debounced autosave for a document that is edited rather than submitted.
  *
@@ -248,19 +265,7 @@ export function useAutosave< T >( send: ( value: T ) => Promise< unknown > ): {
 		[ fire ]
 	);
 
-	useEffect( () => {
-		if ( 'pending' !== status && 'saving' !== status ) {
-			return;
-		}
-
-		const warn = ( event: BeforeUnloadEvent ): void => {
-			event.preventDefault();
-		};
-
-		window.addEventListener( 'beforeunload', warn );
-
-		return () => window.removeEventListener( 'beforeunload', warn );
-	}, [ status ] );
+	useLeaveWarning( 'pending' === status || 'saving' === status );
 
 	useEffect( () => () => clearTimeout( timer.current ), [] );
 
