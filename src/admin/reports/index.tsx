@@ -16,6 +16,7 @@ import type { ReactElement } from 'react';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import { createRoot, useMemo, useState } from '@wordpress/element';
 
+import { sameOriginUrlWith } from '../shared/navigate';
 import './style.css';
 
 import type {
@@ -77,7 +78,13 @@ const baseView: DataView = {
 	layout: {},
 };
 
-function Placements( { rows }: { rows: PlacementRow[] } ): ReactElement {
+function Placements( {
+	rows,
+	reportUrl,
+}: {
+	rows: PlacementRow[];
+	reportUrl: string;
+} ): ReactElement {
 	const [ view, setView ] = useState< DataView >( {
 		...baseView,
 		// Worst utilisation first: the reason to open this table is to find
@@ -97,7 +104,29 @@ function Placements( { rows }: { rows: PlacementRow[] } ): ReactElement {
 
 	const fields: DataField< PlacementRow >[] = useMemo(
 		() => [
-			{ id: 'name', label: t( 'placement' ), enableGlobalSearch: true },
+			{
+				/*
+				 * The row says a placement is underselling; the reasons are in
+				 * the same report filtered to it. Reading the name here and
+				 * finding it again in the filter above was three steps.
+				 */
+				id: 'name',
+				label: t( 'placement' ),
+				enableGlobalSearch: true,
+				render: ( { item }: { item: PlacementRow } ) => {
+					// '' is "no address", which would otherwise resolve to
+					// the site's front page.
+					const href = reportUrl
+						? sameOriginUrlWith( reportUrl, 'placement', item.id )
+						: null;
+
+					return href ? (
+						<a href={ href }>{ item.name }</a>
+					) : (
+						<>{ item.name }</>
+					);
+				},
+			},
 			{
 				id: 'groups',
 				label: t( 'groups' ),
@@ -154,7 +183,7 @@ function Placements( { rows }: { rows: PlacementRow[] } ): ReactElement {
 				),
 			},
 		],
-		[ groups ]
+		[ groups, reportUrl ]
 	);
 
 	const { data, paginationInfo } = useMemo(
@@ -290,7 +319,10 @@ function Screen( { payload }: { payload: Payload } ): ReactElement {
 
 	return (
 		<>
-			<Placements rows={ view.placements ?? [] } />
+			<Placements
+				rows={ view.placements ?? [] }
+				reportUrl={ payload.reportUrl ?? '' }
+			/>
 			<Groups rows={ view.groups ?? [] } />
 		</>
 	);

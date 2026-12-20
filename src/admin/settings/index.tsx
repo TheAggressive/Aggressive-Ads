@@ -25,17 +25,16 @@ import {
 	ColorIndicator,
 	ColorPicker,
 	Dropdown,
-	Notice,
 	SelectControl,
 	TextControl,
 	ToggleControl,
 	__experimentalHStack as HStack,
-	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { IconChip, type IconName } from '../shared/icon';
-import { initialsOf } from '../shared/initials';
+import { Access, type Person } from './access';
 import { Billing } from './billing';
+import { Logo } from './logo';
 import type { BillingHealth, StripeStatus } from './stripe';
 import './style.css';
 import {
@@ -44,7 +43,6 @@ import {
 	AT_ONCE,
 	SaveError,
 	SaveStatus,
-	errorMessage,
 	setStrings,
 	t,
 	useAutosave,
@@ -58,14 +56,6 @@ type Toggle = {
 };
 
 type Colour = { key: string; label: string; value: string };
-
-type Person = {
-	id: number;
-	name: string;
-	email: string;
-	roles: string;
-	is_admin: boolean;
-};
 
 type Brand = {
 	productName: string;
@@ -116,6 +106,7 @@ type Bootstrap = {
 		retentionDays: number;
 		choices: { value: number; label: string }[];
 	};
+	canUpload: boolean;
 	roster: Person[];
 	billing: {
 		enabled: boolean;
@@ -147,6 +138,7 @@ const EMPTY: Bootstrap = {
 	tracking: { retentionDays: 90 },
 	creative: { retentionDays: 30 },
 	audit: { retentionDays: 0, choices: [] },
+	canUpload: false,
 	roster: [],
 	billing: null,
 	i18n: {},
@@ -326,10 +318,12 @@ function PortalPreview( { brand }: { brand: Brand } ): ReactElement {
 
 function BrandFields( {
 	brand,
+	canUpload,
 	onText,
 	onColour,
 }: {
 	brand: Brand;
+	canUpload: boolean;
 	onText: ( patch: Partial< Brand > ) => void;
 	onColour: ( colours: Colour[] ) => void;
 } ): ReactElement {
@@ -363,13 +357,10 @@ function BrandFields( {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
-			<TextControl
-				label={ t( 'logoUrl' ) }
-				type="url"
-				value={ brand.logoUrl }
-				onChange={ ( logoUrl: string ) => onText( { logoUrl } ) }
-				__nextHasNoMarginBottom
-				__next40pxDefaultSize
+			<Logo
+				url={ brand.logoUrl }
+				canUpload={ canUpload }
+				onChange={ ( logoUrl ) => onText( { logoUrl } ) }
 			/>
 			<div className="aggr-brand-colours">
 				<VStack spacing={ 2 }>
@@ -588,136 +579,6 @@ function Retention( {
 	);
 }
 
-/**
- * The review roster, which saves on the action rather than on change.
- *
- * Access is not a setting and is deliberately not autosaved. Granting somebody
- * the ability to read every organization's unpublished work is a decision, not
- * an adjustment, and a decision should happen when it is asked for — not a
- * second after the last keystroke of a half-typed username that might resolve
- * to somebody else entirely.
- *
- * Every response carries the roster back, so the list is the server's answer
- * rather than a guess about what the server did.
- */
-function Access( {
-	initial,
-	path,
-}: {
-	initial: Person[];
-	path: string;
-} ): ReactElement {
-	const [ roster, setRoster ] = useState( initial );
-	const [ identifier, setIdentifier ] = useState( '' );
-	const [ busy, setBusy ] = useState( false );
-	const [ error, setError ] = useState( '' );
-
-	const call = ( options: Record< string, unknown > ): void => {
-		setBusy( true );
-		setError( '' );
-
-		apiFetch< { roster: Person[] } >( options )
-			.then( ( result ) => {
-				setRoster( result.roster );
-				setIdentifier( '' );
-			} )
-			.catch( ( reason: unknown ) => setError( errorMessage( reason ) ) )
-			.finally( () => setBusy( false ) );
-	};
-
-	return (
-		<VStack spacing={ 4 }>
-			{ error ? (
-				<Notice status="error" isDismissible={ false }>
-					{ error }
-				</Notice>
-			) : null }
-
-			{ roster.length === 0 ? (
-				<p>{ t( 'accessEmpty' ) }</p>
-			) : (
-				<VStack spacing={ 3 }>
-					{ roster.map( ( person ) => (
-						<HStack key={ person.id } justify="space-between">
-							<span className="aggr-named">
-								<span
-									className="aggr-initials aggr-initials--person"
-									aria-hidden="true"
-								>
-									{ initialsOf( person.name ) }
-								</span>
-								<VStack spacing={ 0 }>
-									<strong>{ person.name }</strong>
-									<span>{ person.email }</span>
-								</VStack>
-							</span>
-							{ person.is_admin ? (
-								<span>{ t( 'alwaysAdmin' ) }</span>
-							) : (
-								<HStack
-									justify="flex-end"
-									spacing={ 3 }
-									expanded={ false }
-								>
-									<span>{ person.roles }</span>
-									<Button
-										variant="tertiary"
-										isDestructive
-										disabled={ busy }
-										// The row shows a name; the button
-										// alone would just say "Remove" to a
-										// screen reader moving control to
-										// control.
-										aria-label={ `${ t( 'remove' ) }: ${
-											person.name
-										}` }
-										onClick={ () =>
-											call( {
-												path: `${ path }/${ person.id }`,
-												method: 'DELETE',
-											} )
-										}
-									>
-										{ t( 'remove' ) }
-									</Button>
-								</HStack>
-							) }
-						</HStack>
-					) ) }
-				</VStack>
-			) }
-
-			<VStack spacing={ 2 }>
-				<HStack justify="flex-start" alignment="flex-end" spacing={ 3 }>
-					<TextControl
-						label={ t( 'addReviewer' ) }
-						value={ identifier }
-						autoComplete="off"
-						onChange={ setIdentifier }
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-					/>
-					<Button
-						variant="secondary"
-						__next40pxDefaultSize
-						disabled={ busy || '' === identifier.trim() }
-						onClick={ () =>
-							call( {
-								path,
-								method: 'POST',
-								data: { user: identifier.trim() },
-							} )
-						}
-					>
-						{ t( 'add' ) }
-					</Button>
-				</HStack>
-				<Text variant="muted">{ t( 'addReviewerHint' ) }</Text>
-			</VStack>
-		</VStack>
-	);
-}
-
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ doc, setDoc ] = useState< Doc >( {
 		modules: data.modules,
@@ -758,8 +619,30 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		[ schedule ]
 	);
 
+	const sections = [
+		[ 'modules', t( 'modules' ) ],
+		[ 'live-edits', t( 'liveEdits' ) ],
+		[ 'brand', t( 'brand' ) ],
+		[ 'delivery', t( 'delivery' ) ],
+		[ 'retention', t( 'retention' ) ],
+		...( data.billing ? [ [ 'billing', t( 'billing' ) ] ] : [] ),
+		[ 'access', t( 'access' ) ],
+	];
+
 	return (
 		<VStack spacing={ 5 }>
+			{ /* The page runs to several screens; this reaches any part of it. */ }
+			<nav
+				className="aggr-settings-sections"
+				aria-label={ t( 'sections' ) }
+			>
+				{ sections.map( ( [ id, label ] ) => (
+					<a key={ id } href={ `#aggr-settings-${ id }` }>
+						{ label }
+					</a>
+				) ) }
+			</nav>
+
 			<SaveError message={ error } onRetry={ retry } />
 
 			<SaveStatus status={ status } />
@@ -806,6 +689,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			>
 				<BrandFields
 					brand={ doc.brand }
+					canUpload={ data.canUpload }
 					onText={ ( patch ) =>
 						edit(
 							( current ) => ( {

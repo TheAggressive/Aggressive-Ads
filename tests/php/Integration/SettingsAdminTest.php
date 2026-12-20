@@ -267,6 +267,65 @@ final class SettingsAdminTest extends WP_UnitTestCase {
 		$this->assertSame( array( Settings_Schema::MODULE_PUBLIC_SIGNUP, Settings_Schema::MODULE_REPORTING ), $offered );
 	}
 
+	/**
+	 * The media library is loaded for somebody it will let upload, and the
+	 * screen is told, so it never offers a button that does nothing.
+	 *
+	 * @return void
+	 */
+	public function test_the_logo_picker_is_offered_only_with_the_media_library(): void {
+		$admin = self::factory()->user->create_and_get( array( 'role' => 'administrator' ) );
+
+		foreach ( array( true, false ) as $may_upload ) {
+			$admin->add_cap( 'upload_files', $may_upload );
+			wp_set_current_user( 0 );
+			wp_set_current_user( (int) $admin->ID );
+			$GLOBALS['wp_actions']['wp_enqueue_media'] = 0;
+
+			$this->screen->register_menu();
+			$this->screen->enqueue( (string) get_plugin_page_hookname( Settings_Screen::MENU_SLUG, Menu::PARENT_SLUG ) );
+
+			ob_start();
+			$this->screen->render();
+			$html = (string) ob_get_clean();
+
+			$this->assertTrue( wp_script_is( 'aggr-settings' ), 'The screen did not load, so this proves nothing.' );
+			$this->assertSame( $may_upload ? 1 : 0, did_action( 'wp_enqueue_media' ) );
+			$this->assertStringContainsString( sprintf( '&quot;canUpload&quot;:%s', $may_upload ? 'true' : 'false' ), $html );
+		}
+	}
+
+	/**
+	 * Placements links to the fill report only while there is one to read.
+	 *
+	 * @return void
+	 */
+	public function test_placements_offers_the_report_only_where_it_opens(): void {
+		$admin = self::factory()->user->create_and_get( array( 'role' => 'administrator' ) );
+		$link  = function (): string {
+			ob_start();
+			$this->inventory->render();
+
+			$this->assertSame( 1, preg_match( '/data-aggr-inventory="([^"]*)"/', (string) ob_get_clean(), $found ) );
+
+			return (string) json_decode( html_entity_decode( $found[1], ENT_QUOTES ), true )['reportsUrl'];
+		};
+
+		wp_set_current_user( (int) $admin->ID );
+
+		foreach ( array( false, true ) as $on ) {
+			$document = $this->settings->get();
+			$document['modules'][ Settings_Schema::MODULE_REPORTING ] = $on;
+			$this->assertTrue( $this->settings->save( $document ) );
+			$this->assertSame( $on ? admin_url( 'admin.php?page=aggr-reports' ) : '', $link() );
+		}
+
+		$admin->add_cap( Capabilities::VIEW_REPORTS, false );
+		wp_set_current_user( 0 );
+		wp_set_current_user( (int) $admin->ID );
+		$this->assertSame( '', $link(), 'Offered to somebody the report refuses.' );
+	}
+
 	private function submenu_has( string $slug ): bool {
 		global $submenu;
 

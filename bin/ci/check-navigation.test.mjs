@@ -175,6 +175,51 @@ test( 'an href of a stripePageUrl local is allowed', async () => {
 	assert.equal( run( root ).status, 0 );
 } );
 
+test( 'an href of a sameOriginUrlWith local is allowed', async () => {
+	const root = await fixture( {
+		...GATEWAY,
+		'admin/screen.tsx':
+			"const href = sameOriginUrlWith( base, 'placement', id );\nconst link = <a href={ href } />;\n",
+	} );
+
+	assert.equal( run( root ).status, 0 );
+} );
+
+test( 'an href to a place on the same page is allowed', async () => {
+	const root = await fixture( {
+		...GATEWAY,
+		'admin/screen.tsx': 'const link = <a href={ `#part-${ id }` } />;\n',
+	} );
+
+	assert.equal( run( root ).status, 0 );
+} );
+
+test( 'a template is only a fragment when # is what it starts with', async () => {
+	for ( const expression of [
+		'`${ base }#part`',
+		'`${ scheme }:#x`',
+		'` #${ id }`',
+		'base + `#part`',
+	] ) {
+		const root = await fixture( {
+			...GATEWAY,
+			'admin/screen.tsx': `const link = <a href={ ${ expression } } />;\n`,
+		} );
+
+		assert.equal( run( root ).status, 1, expression );
+	}
+} );
+
+test( 'a helper that only looks like a gate is refused', async () => {
+	const root = await fixture( {
+		...GATEWAY,
+		'admin/screen.tsx':
+			'const href = sameOriginUrlOr( base );\nconst link = <a href={ href } />;\n',
+	} );
+
+	assert.equal( run( root ).status, 1 );
+} );
+
 test( 'an href of raw bootstrap text is refused', async () => {
 	const root = await fixture( {
 		...GATEWAY,

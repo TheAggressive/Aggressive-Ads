@@ -85,6 +85,42 @@ test( 'the fill report is operable, labelled and reflows', async ( {
 	await expect( firstRate ).toHaveText( /\d%$/ );
 } );
 
+test( 'a placement opens its own report, from its row and from Placements', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( `${ SCREEN }&days=7` );
+
+	const link = page
+		.locator( '.aggr-reports-utilisation' )
+		.first()
+		.locator( 'tbody tr' )
+		.first()
+		.getByRole( 'link' );
+	const name = ( await link.innerText() ).trim();
+	const chosen = page.getByLabel( 'Placement' ).locator( 'option:checked' );
+
+	await expect( chosen ).toHaveText( 'Every placement' );
+	await link.click();
+	await expect( page ).toHaveURL( /placement=\d+/ );
+	await expect( chosen ).toHaveText( name );
+	// The window is the one the row was read in.
+	await expect( page.getByLabel( 'Reporting window' ) ).toHaveValue( '7' );
+
+	await page.goto( '/wp-admin/admin.php?page=aggr-placement-mapping' );
+	await page.getByLabel( 'Search placements' ).fill( name );
+	// Named, not first: the search settles a moment after the typing.
+	await page
+		.locator( '.dataviews-view-table tbody tr' )
+		.filter( { hasText: name } )
+		.first()
+		.getByRole( 'button', { name: 'Actions' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'See report' } ).click();
+	await expect( page ).toHaveURL( /page=aggr-reports&placement=\d+/ );
+	await expect( chosen ).toHaveText( name );
+} );
+
 test( 'the fill report offers a download of what is on screen', async ( {
 	page,
 } ) => {

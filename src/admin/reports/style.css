@@ -11,3 +11,8 @@
 	margin-top: 12px;
 	margin-bottom: 32px;
 }
+
+/* The table draws its title bold and plain; this one goes somewhere. */
+.aggr-reports-utilisation .dataviews-view-table a {
+	text-decoration: underline;
+}

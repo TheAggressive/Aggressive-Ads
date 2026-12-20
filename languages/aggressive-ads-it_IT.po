@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T06:53:04+00:00\n"
+"POT-Creation-Date: 2026-12-20T07:03:49+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -127,11 +127,11 @@ msgstr "Programma"
 #: inc/Admin/class-approval-readiness.php:126
 #: inc/Admin/class-forecast-screen.php:170
 #: inc/Admin/class-package-screen.php:185
-#: inc/Admin/class-placement-screen.php:115
-#: inc/Admin/class-placement-screen.php:116
-#: inc/Admin/class-placement-screen.php:148
-#: inc/Admin/class-placement-screen.php:256
-#: inc/Admin/class-reports-screen.php:628 inc/Admin/class-review-screen.php:343
+#: inc/Admin/class-placement-screen.php:121
+#: inc/Admin/class-placement-screen.php:122
+#: inc/Admin/class-placement-screen.php:154
+#: inc/Admin/class-placement-screen.php:269
+#: inc/Admin/class-reports-screen.php:649 inc/Admin/class-review-screen.php:343
 #: inc/Core/class-post-types.php:199
 #: inc/Workflow/class-campaign-change-summary.php:86
 msgid "Placements"
@@ -164,7 +164,7 @@ msgstr "Non riuscita"
 #: inc/Admin/class-billing-screen.php:70 inc/Admin/class-billing-screen.php:71
 #: inc/Admin/class-billing-screen.php:120
 #: inc/Admin/class-billing-screen.php:129
-#: inc/Admin/class-settings-screen.php:382 templates/portal/billing.php:15
+#: inc/Admin/class-settings-screen.php:399 templates/portal/billing.php:15
 #: templates/portal/partials/rail.php:40
 #: templates/portal/screens/billing.php:24
 #: templates/portal/screens/billing.php:43
@@ -177,11 +177,11 @@ msgstr "Fatturazione"
 #: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
 #: inc/Admin/class-organization-screen.php:120
 #: inc/Admin/class-package-screen.php:109
-#: inc/Admin/class-placement-screen.php:131
+#: inc/Admin/class-placement-screen.php:137
 #: inc/Admin/class-proposal-screen.php:114
 #: inc/Admin/class-reports-screen.php:143 inc/Admin/class-review-screen.php:183
 #: inc/Admin/class-sales-opportunity-screen.php:99
-#: inc/Admin/class-settings-screen.php:159
+#: inc/Admin/class-settings-screen.php:166
 #: inc/Admin/class-shortfall-screen.php:111
 msgid "You do not have permission to view this page."
 msgstr "Non ha i permessi per visualizzare questa pagina."
@@ -372,7 +372,7 @@ msgid "Enter an amount above zero and no more than %s."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:208
-#: inc/Admin/class-reports-screen.php:552 inc/Admin/class-review-screen.php:384
+#: inc/Admin/class-reports-screen.php:564 inc/Admin/class-review-screen.php:384
 #: inc/Admin/class-sales-opportunity-screen.php:164
 #: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
@@ -437,10 +437,10 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:267
 #: inc/Admin/class-organization-screen.php:219
 #: inc/Admin/class-package-screen.php:161
-#: inc/Admin/class-placement-screen.php:183
+#: inc/Admin/class-placement-screen.php:196
 #: inc/Admin/class-review-screen.php:415
 #: inc/Admin/class-sales-opportunity-screen.php:166
-#: inc/Admin/class-settings-screen.php:393
+#: inc/Admin/class-settings-screen.php:410
 #: inc/Admin/class-shortfall-screen.php:208
 #: templates/portal/partials/campaign-overlays.php:304
 #: templates/portal/partials/campaign-overlays.php:363
@@ -464,9 +464,9 @@ msgstr "Non è stato possibile caricare quell'elenco."
 #: inc/Admin/class-billing-screen.php:226
 #: inc/Admin/class-organization-screen.php:204
 #: inc/Admin/class-package-screen.php:204
-#: inc/Admin/class-placement-screen.php:251
+#: inc/Admin/class-placement-screen.php:264
 #: inc/Admin/class-review-screen.php:576
-#: inc/Admin/class-settings-screen.php:331
+#: inc/Admin/class-settings-screen.php:339
 msgid "Try again"
 msgstr "Riprovare"
 
@@ -624,7 +624,7 @@ msgstr "Data (%s)"
 #: inc/Admin/class-campaign-code-screen.php:162
 #: inc/Admin/class-conversions-screen.php:212
 #: inc/Admin/class-forecast-screen.php:167
-#: inc/Admin/class-placement-screen.php:186
+#: inc/Admin/class-placement-screen.php:199
 #: inc/Admin/class-review-screen.php:312 inc/Admin/class-review-screen.php:338
 #: templates/portal/partials/campaign-table.php:57
 msgid "Status"
@@ -1013,7 +1013,7 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:200
 #: inc/Admin/class-conversions-screen.php:249
 #: inc/Admin/class-package-screen.php:184
-#: inc/Admin/class-placement-screen.php:189
+#: inc/Admin/class-placement-screen.php:202
 #: templates/portal/partials/campaign-review-step.php:142
 #: templates/portal/screens/organization.php:100
 msgid "Name"
@@ -1139,7 +1139,7 @@ msgstr "Accettazione report"
 
 #: inc/Admin/class-conversions-screen.php:231
 #: inc/Admin/class-package-screen.php:156
-#: inc/Admin/class-placement-screen.php:171
+#: inc/Admin/class-placement-screen.php:184
 #: inc/Admin/class-review-screen.php:334
 #: templates/portal/screens/campaign.php:336
 msgid "Edit"
@@ -1148,7 +1148,7 @@ msgstr "Modifica"
 #. translators: %s: conversion name.
 #. translators: %s: placement name.
 #: inc/Admin/class-conversions-screen.php:233
-#: inc/Admin/class-placement-screen.php:166
+#: inc/Admin/class-placement-screen.php:179
 #, fuzzy, php-format
 msgid "Edit %s"
 msgstr "Modifica"
@@ -1264,7 +1264,7 @@ msgstr ""
 "letto di nuovo — se viene perso, revochi e ne emetta un altro."
 
 #: inc/Admin/class-conversions-screen.php:256
-#: inc/Admin/class-settings-screen.php:424
+#: inc/Admin/class-settings-screen.php:441
 msgid "Copy"
 msgstr "Copia"
 
@@ -1281,7 +1281,7 @@ msgid "Last used"
 msgstr "Ultimo utilizzo"
 
 #: inc/Admin/class-conversions-screen.php:260
-#: inc/Admin/class-settings-screen.php:271
+#: inc/Admin/class-settings-screen.php:278
 msgid "Never"
 msgstr "Mai"
 
@@ -1458,7 +1458,7 @@ msgstr "Lira turca"
 #: inc/Admin/class-forecast-screen.php:102
 #: inc/Admin/class-forecast-screen.php:124
 #: inc/Admin/class-forecast-screen.php:135
-#: inc/Admin/class-placement-screen.php:163
+#: inc/Admin/class-placement-screen.php:176
 msgid "Inventory outlook"
 msgstr "Previsione inventario"
 
@@ -1492,8 +1492,8 @@ msgid "Manage placements"
 msgstr "Gestisca i posizionamenti"
 
 #: inc/Admin/class-forecast-screen.php:163
-#: inc/Admin/class-report-export.php:150 inc/Admin/class-reports-screen.php:302
-#: inc/Admin/class-reports-screen.php:622 inc/Admin/class-review-screen.php:311
+#: inc/Admin/class-report-export.php:150 inc/Admin/class-reports-screen.php:314
+#: inc/Admin/class-reports-screen.php:643 inc/Admin/class-review-screen.php:311
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
 #: templates/portal/screens/campaign.php:666
@@ -1536,7 +1536,7 @@ msgid "Not yet forecast"
 msgstr "Non ancora prevista"
 
 #: inc/Admin/class-forecast-screen.php:173
-#: inc/Admin/class-placement-screen.php:184
+#: inc/Admin/class-placement-screen.php:197
 msgid "Search placements"
 msgstr "Cercare posizionamenti"
 
@@ -1794,7 +1794,7 @@ msgstr "Nessuna organizzazione corrisponde a questa ricerca."
 
 #: inc/Admin/class-organization-screen.php:168
 #: inc/Admin/class-package-screen.php:194
-#: inc/Admin/class-placement-screen.php:207
+#: inc/Admin/class-placement-screen.php:220
 #: templates/portal/screens/organization.php:54
 #: templates/portal/screens/organization.php:289
 msgid "Active"
@@ -1869,10 +1869,10 @@ msgid "Ownership transferred."
 msgstr "Proprietà trasferita."
 
 #: inc/Admin/class-organization-screen.php:184
-#: inc/Admin/class-placement-screen.php:219
+#: inc/Admin/class-placement-screen.php:232
 #: inc/Admin/class-review-screen.php:560
-#: inc/Admin/class-settings-screen.php:325
-#: inc/Admin/class-settings-screen.php:414
+#: inc/Admin/class-settings-screen.php:333
+#: inc/Admin/class-settings-screen.php:431
 #: templates/portal/partials/campaign-creative-step.php:280
 #: templates/portal/screens/organization.php:153
 msgid "Remove"
@@ -2085,13 +2085,13 @@ msgid "Edit package"
 msgstr "Modifica pacchetto"
 
 #: inc/Admin/class-package-screen.php:157
-#: inc/Admin/class-placement-screen.php:172
+#: inc/Admin/class-placement-screen.php:185
 #, fuzzy
 msgid "Activate"
 msgstr "Attivo"
 
 #: inc/Admin/class-package-screen.php:158
-#: inc/Admin/class-placement-screen.php:173
+#: inc/Admin/class-placement-screen.php:186
 #, fuzzy
 msgid "Deactivate"
 msgstr "Riattivi"
@@ -2102,7 +2102,7 @@ msgid "Make default"
 msgstr "Predefinito"
 
 #: inc/Admin/class-package-screen.php:160
-#: inc/Admin/class-placement-screen.php:180
+#: inc/Admin/class-placement-screen.php:193
 #, fuzzy
 msgid "Duplicate"
 msgstr "Duplicare campagna"
@@ -2134,7 +2134,7 @@ msgstr "Nuovo pacchetto"
 #. translators: %s: name of the package being copied.
 #. translators: %s: name of the placement being copied.
 #: inc/Admin/class-package-screen.php:171
-#: inc/Admin/class-placement-screen.php:182
+#: inc/Admin/class-placement-screen.php:195
 #, php-format
 msgid "%s (copy)"
 msgstr ""
@@ -2190,7 +2190,7 @@ msgid "No placements exist yet. Create one under Placements first."
 msgstr "Non esistono ancora posizionamenti. Crei prima uno in Posizionamenti."
 
 #: inc/Admin/class-package-screen.php:187
-#: inc/Admin/class-placement-screen.php:209
+#: inc/Admin/class-placement-screen.php:222
 msgid "inactive"
 msgstr "inattivo"
 
@@ -2242,28 +2242,28 @@ msgid "default"
 msgstr "Predefinito"
 
 #: inc/Admin/class-package-screen.php:199
-#: inc/Admin/class-placement-screen.php:246
-#: inc/Admin/class-settings-screen.php:326
+#: inc/Admin/class-placement-screen.php:259
+#: inc/Admin/class-settings-screen.php:334
 msgid "Not saved yet…"
 msgstr "Non ancora salvato…"
 
 #: inc/Admin/class-package-screen.php:200
-#: inc/Admin/class-placement-screen.php:247
-#: inc/Admin/class-settings-screen.php:327 inc/Assets/class-assets.php:410
+#: inc/Admin/class-placement-screen.php:260
+#: inc/Admin/class-settings-screen.php:335 inc/Assets/class-assets.php:410
 msgid "Saving…"
 msgstr "Salvataggio…"
 
 #: inc/Admin/class-package-screen.php:201
-#: inc/Admin/class-placement-screen.php:248
+#: inc/Admin/class-placement-screen.php:261
 #: inc/Admin/class-proposal-screen.php:310
-#: inc/Admin/class-settings-screen.php:328
-#: inc/Admin/class-settings-screen.php:420 inc/Assets/class-assets.php:435
+#: inc/Admin/class-settings-screen.php:336
+#: inc/Admin/class-settings-screen.php:437 inc/Assets/class-assets.php:435
 msgid "Saved."
 msgstr "Salvato."
 
 #: inc/Admin/class-package-screen.php:202
-#: inc/Admin/class-placement-screen.php:249
-#: inc/Admin/class-settings-screen.php:329
+#: inc/Admin/class-placement-screen.php:262
+#: inc/Admin/class-settings-screen.php:337
 msgid "Not saved."
 msgstr "Non salvato."
 
@@ -2418,34 +2418,39 @@ msgstr "La schermata dei pacchetti richiede che JavaScript sia abilitato."
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
-#: inc/Admin/class-placement-screen.php:149
+#: inc/Admin/class-placement-screen.php:155
 msgid "The placements screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La schermata dei posizionamenti non è stata costruita. Esegua “pnpm build” e "
 "ricarichi."
 
-#: inc/Admin/class-placement-screen.php:164
+#: inc/Admin/class-placement-screen.php:175
+#, fuzzy
+msgid "See report"
+msgstr "Report del server"
+
+#: inc/Admin/class-placement-screen.php:177
 msgid "New placement"
 msgstr "Nuovo posizionamento"
 
-#: inc/Admin/class-placement-screen.php:167
+#: inc/Admin/class-placement-screen.php:180
 msgid "Create placement"
 msgstr "Crea posizionamento"
 
-#: inc/Admin/class-placement-screen.php:168
+#: inc/Admin/class-placement-screen.php:181
 msgid "Save placement"
 msgstr "Salvi posizionamento"
 
-#: inc/Admin/class-placement-screen.php:169
+#: inc/Admin/class-placement-screen.php:182
 msgid "Placement created."
 msgstr "Posizionamento creato."
 
-#: inc/Admin/class-placement-screen.php:170
+#: inc/Admin/class-placement-screen.php:183
 msgid "Placement saved."
 msgstr "Posizionamento salvato."
 
 #. translators: %s: placement name.
-#: inc/Admin/class-placement-screen.php:175
+#: inc/Admin/class-placement-screen.php:188
 #, php-format
 msgid ""
 "Advertisers will no longer be able to choose %s, and it stops showing ads, "
@@ -2453,37 +2458,37 @@ msgid ""
 msgstr ""
 
 #. translators: %s: placement name.
-#: inc/Admin/class-placement-screen.php:177
+#: inc/Admin/class-placement-screen.php:190
 #, fuzzy, php-format
 msgid "%s is active."
 msgstr "inattivo"
 
 #. translators: %s: placement name.
-#: inc/Admin/class-placement-screen.php:179
+#: inc/Admin/class-placement-screen.php:192
 #, fuzzy, php-format
 msgid "%s is inactive."
 msgstr "inattivo"
 
-#: inc/Admin/class-placement-screen.php:185
+#: inc/Admin/class-placement-screen.php:198
 msgid "No placements yet."
 msgstr "Ancora nessun posizionamento."
 
-#: inc/Admin/class-placement-screen.php:187
+#: inc/Admin/class-placement-screen.php:200
 msgid "Allowed"
 msgstr "Consentito"
 
-#: inc/Admin/class-placement-screen.php:188
+#: inc/Admin/class-placement-screen.php:201
 #: inc/Portal/class-report-preference-actions.php:84
 #: inc/Portal/class-report-preference-actions.php:118
 #: templates/portal/partials/report-preferences.php:37
 msgid "Off"
 msgstr "Disattivato"
 
-#: inc/Admin/class-placement-screen.php:190
+#: inc/Admin/class-placement-screen.php:203
 msgid "Slot slug"
 msgstr "Slug del posizionamento"
 
-#: inc/Admin/class-placement-screen.php:191
+#: inc/Admin/class-placement-screen.php:204
 msgid ""
 "Used by the placement block to choose this slot. Lowercase letters, numbers "
 "and hyphens."
@@ -2491,7 +2496,7 @@ msgstr ""
 "Usato dal blocco di posizionamento per scegliere questo slot. Lettere "
 "minuscole, numeri e trattini."
 
-#: inc/Admin/class-placement-screen.php:192
+#: inc/Admin/class-placement-screen.php:205
 #, fuzzy
 msgid ""
 "Used by the placement block to choose this slot. Leave it blank to make one "
@@ -2500,57 +2505,57 @@ msgstr ""
 "Usato dal blocco di posizionamento per scegliere questo slot. Lettere "
 "minuscole, numeri e trattini."
 
-#: inc/Admin/class-placement-screen.php:193
+#: inc/Admin/class-placement-screen.php:206
 #, fuzzy
 msgid "slug from the name"
 msgstr "Note dell'inserzionista"
 
-#: inc/Admin/class-placement-screen.php:194
+#: inc/Admin/class-placement-screen.php:207
 msgid "Slug, order and file size"
 msgstr ""
 
 #. translators: 1: slot slug. 2: largest file in kilobytes.
-#: inc/Admin/class-placement-screen.php:196
+#: inc/Admin/class-placement-screen.php:209
 #, fuzzy, php-format
 msgid "%1$s, up to %2$d KB"
 msgstr "Da %1$s a %2$s"
 
-#: inc/Admin/class-placement-screen.php:197
+#: inc/Admin/class-placement-screen.php:210
 #: templates/portal/screens/campaign.php:667
 msgid "Size"
 msgstr "Dimensione"
 
-#: inc/Admin/class-placement-screen.php:198
+#: inc/Admin/class-placement-screen.php:211
 msgid "Choose a size"
 msgstr "Scegliere una dimensione"
 
-#: inc/Admin/class-placement-screen.php:199
+#: inc/Admin/class-placement-screen.php:212
 msgid "Custom size"
 msgstr "Dimensione personalizzata"
 
-#: inc/Admin/class-placement-screen.php:200
+#: inc/Admin/class-placement-screen.php:213
 msgid "Custom width (px)"
 msgstr "Larghezza personalizzata (px)"
 
-#: inc/Admin/class-placement-screen.php:201
+#: inc/Admin/class-placement-screen.php:214
 msgid "Custom height (px)"
 msgstr "Altezza personalizzata (px)"
 
-#: inc/Admin/class-placement-screen.php:202
+#: inc/Admin/class-placement-screen.php:215
 msgid "Sort order"
 msgstr "Ordinamento"
 
-#: inc/Admin/class-placement-screen.php:203
+#: inc/Admin/class-placement-screen.php:216
 msgid "Lower numbers appear first in the advertiser wizard."
 msgstr ""
 "I numeri più bassi vengono visualizzati per primi nell'assistente per "
 "inserzionisti."
 
-#: inc/Admin/class-placement-screen.php:204
+#: inc/Admin/class-placement-screen.php:217
 msgid "Maximum file size (KB)"
 msgstr "Dimensione massima del file (KB)"
 
-#: inc/Admin/class-placement-screen.php:205
+#: inc/Admin/class-placement-screen.php:218
 msgid ""
 "The largest ad creative an advertiser may upload for this placement. 150 KB "
 "suits most display advertising; raise it only where the artwork genuinely "
@@ -2562,36 +2567,36 @@ msgstr ""
 "della pubblicità display; aumentarla solo se la creatività ne ha davvero "
 "bisogno, perché ogni kilobyte qui è a carico di ogni visitatore della pagina."
 
-#: inc/Admin/class-placement-screen.php:206
+#: inc/Admin/class-placement-screen.php:219
 msgid "Max file"
 msgstr "File max"
 
-#: inc/Admin/class-placement-screen.php:208
+#: inc/Admin/class-placement-screen.php:221
 msgid "Inactive placements are hidden from advertisers and stop being filled."
 msgstr ""
 "I posizionamenti inattivi sono nascosti agli inserzionisti e non vengono più "
 "erogati."
 
-#: inc/Admin/class-placement-screen.php:210 inc/Admin/class-report-data.php:350
-#: inc/Admin/class-reports-screen.php:372
+#: inc/Admin/class-placement-screen.php:223 inc/Admin/class-report-data.php:350
+#: inc/Admin/class-reports-screen.php:384
 msgid "Refresh"
 msgstr "Aggiorna"
 
-#: inc/Admin/class-placement-screen.php:211
+#: inc/Admin/class-placement-screen.php:224
 msgid "Responsive sizes"
 msgstr "Dimensioni responsive"
 
-#: inc/Admin/class-placement-screen.php:212
+#: inc/Admin/class-placement-screen.php:225
 msgid "One size everywhere"
 msgstr ""
 
 #. translators: %d: number of screen widths a size is set for.
-#: inc/Admin/class-placement-screen.php:214
+#: inc/Admin/class-placement-screen.php:227
 #, fuzzy, php-format
 msgid "%d screen widths"
 msgstr "Da larghezza dello schermo (px)"
 
-#: inc/Admin/class-placement-screen.php:215
+#: inc/Admin/class-placement-screen.php:228
 msgid ""
 "Serve a different size at different screen widths. Leave empty to serve one "
 "size everywhere. Each row is the narrowest screen that gets that size, so "
@@ -2602,19 +2607,19 @@ msgstr ""
 "più stretta che riceve quella dimensione, quindi la prima riga deve iniziare "
 "da 0."
 
-#: inc/Admin/class-placement-screen.php:216
+#: inc/Admin/class-placement-screen.php:229
 msgid "From screen width (px)"
 msgstr "Da larghezza dello schermo (px)"
 
-#: inc/Admin/class-placement-screen.php:217
+#: inc/Admin/class-placement-screen.php:230
 msgid "Serves size"
 msgstr "Eroga dimensione"
 
-#: inc/Admin/class-placement-screen.php:218
+#: inc/Admin/class-placement-screen.php:231
 msgid "Add a size"
 msgstr "Aggiunga una dimensione"
 
-#: inc/Admin/class-placement-screen.php:220
+#: inc/Admin/class-placement-screen.php:233
 msgid ""
 "A responsive placement needs a row starting at 0, or it serves its single "
 "size everywhere."
@@ -2622,22 +2627,22 @@ msgstr ""
 "Un posizionamento responsivo richiede una riga che inizi a 0, altrimenti "
 "eroga la sua singola dimensione ovunque."
 
-#: inc/Admin/class-placement-screen.php:221
-#: inc/Admin/class-reports-screen.php:623
+#: inc/Admin/class-placement-screen.php:234
+#: inc/Admin/class-reports-screen.php:644
 msgid "Groups"
 msgstr "Gruppi"
 
-#: inc/Admin/class-placement-screen.php:222
+#: inc/Admin/class-placement-screen.php:235
 msgid "Filed under"
 msgstr "Archiviato in"
 
-#: inc/Admin/class-placement-screen.php:223
+#: inc/Admin/class-placement-screen.php:236
 #, fuzzy
 msgctxt "a placement in no group"
 msgid "None"
 msgstr "Nessuno"
 
-#: inc/Admin/class-placement-screen.php:224
+#: inc/Admin/class-placement-screen.php:237
 msgid ""
 "Your own filing, for finding placements and totalling them together. Groups "
 "do not change which advertisement is served, and an advertiser never sees "
@@ -2647,11 +2652,11 @@ msgstr ""
 "gruppi non cambiano quale pubblicità viene erogata e un inserzionista non li "
 "vede mai. Le etichette vengono semplificate al salvataggio."
 
-#: inc/Admin/class-placement-screen.php:225
+#: inc/Admin/class-placement-screen.php:238
 msgid "Allow refresh"
 msgstr "Consentire aggiornamento"
 
-#: inc/Admin/class-placement-screen.php:226
+#: inc/Admin/class-placement-screen.php:239
 msgid ""
 "When on, a slot on this placement may replace its advertisement on a timer. "
 "The block still has to ask. Off is the default: a new placement is not "
@@ -2662,11 +2667,11 @@ msgstr ""
 "Disattivato è il valore predefinito: un nuovo posizionamento non è un "
 "inventario che qualcuno ha scelto di moltiplicare."
 
-#: inc/Admin/class-placement-screen.php:227
+#: inc/Admin/class-placement-screen.php:240
 msgid "Shortest interval (seconds)"
 msgstr "Intervallo minimo (secondi)"
 
-#: inc/Admin/class-placement-screen.php:228
+#: inc/Admin/class-placement-screen.php:241
 msgid ""
 "A block asking to rotate faster than this gets this number. A slower request "
 "is honoured."
@@ -2674,11 +2679,11 @@ msgstr ""
 "Un blocco che richiede una rotazione più rapida di questa riceve questo "
 "numero. Una richiesta più lenta viene accolta."
 
-#: inc/Admin/class-placement-screen.php:229
+#: inc/Admin/class-placement-screen.php:242
 msgid "Refreshes per page view"
 msgstr "Ricaricamenti per visualizzazione di pagina"
 
-#: inc/Admin/class-placement-screen.php:230
+#: inc/Admin/class-placement-screen.php:243
 msgid ""
 "How many times one slot may refresh after the first fill. Zero keeps refresh "
 "on but starts no timer."
@@ -2686,27 +2691,27 @@ msgstr ""
 "Numero di volte in cui un posizionamento può essere aggiornato dopo la prima "
 "erogazione. Zero mantiene l'aggiornamento attivo ma non avvia alcun timer."
 
-#: inc/Admin/class-placement-screen.php:231
+#: inc/Admin/class-placement-screen.php:244
 msgid "House advertisement"
 msgstr "Pubblicità interna"
 
-#: inc/Admin/class-placement-screen.php:232
+#: inc/Admin/class-placement-screen.php:245
 #, fuzzy
 msgctxt "no house advertisement"
 msgid "None"
 msgstr "Nessuno"
 
-#: inc/Admin/class-placement-screen.php:233
+#: inc/Admin/class-placement-screen.php:246
 #, fuzzy
 msgctxt "a house advertisement is chosen"
 msgid "Set"
 msgstr "Configurazione"
 
-#: inc/Admin/class-placement-screen.php:234
+#: inc/Admin/class-placement-screen.php:247
 msgid "House attachment ID"
 msgstr "ID allegato house"
 
-#: inc/Admin/class-placement-screen.php:235
+#: inc/Admin/class-placement-screen.php:248
 msgid ""
 "Shown when no paid creative is live, if the Delivery house-ad policy allows "
 "it. Leave empty for none."
@@ -2714,7 +2719,7 @@ msgstr ""
 "Visualizzato quando non è attiva alcuna creatività a pagamento, se la policy "
 "house-ad di erogazione lo consente. Lasci vuoto per nessun valore."
 
-#: inc/Admin/class-placement-screen.php:236
+#: inc/Admin/class-placement-screen.php:249
 msgid ""
 "With no house advertisement, this placement shows nothing when it is unsold "
 "— and nothing at all to visitors without JavaScript, whose slot is removed "
@@ -2725,31 +2730,31 @@ msgstr ""
 "quali lo slot viene rimosso dalla pagina anziché lasciato come un riquadro "
 "vuoto."
 
-#: inc/Admin/class-placement-screen.php:237
+#: inc/Admin/class-placement-screen.php:250
 msgid "House click URL"
 msgstr "URL di clic house"
 
-#: inc/Admin/class-placement-screen.php:238
+#: inc/Admin/class-placement-screen.php:251
 msgid "House alt text"
 msgstr "Testo alternativo casa"
 
-#: inc/Admin/class-placement-screen.php:239
+#: inc/Admin/class-placement-screen.php:252
 msgid "Choose image"
 msgstr "Scegliere immagine"
 
-#: inc/Admin/class-placement-screen.php:240
+#: inc/Admin/class-placement-screen.php:253
 msgid "Replace image"
 msgstr "Sostituire immagine"
 
-#: inc/Admin/class-placement-screen.php:241
+#: inc/Admin/class-placement-screen.php:254
 msgid "Remove image"
 msgstr "Rimuovere immagine"
 
-#: inc/Admin/class-placement-screen.php:242
+#: inc/Admin/class-placement-screen.php:255
 msgid "The house advertisement as it will be served"
 msgstr "La pubblicità di casa come verrà erogata"
 
-#: inc/Admin/class-placement-screen.php:243
+#: inc/Admin/class-placement-screen.php:256
 msgid ""
 "Describe this advertisement. Until you do, screen readers hear only "
 "\"Advertisement linking to\" and the destination site."
@@ -2757,11 +2762,11 @@ msgstr ""
 "Descriva questo annuncio. Finché non lo fa, i lettori dello schermo sentono "
 "solo «Annuncio che collega a» e il sito di destinazione."
 
-#: inc/Admin/class-placement-screen.php:244
+#: inc/Admin/class-placement-screen.php:257
 msgid "Open in the same tab"
 msgstr "Aprire nella stessa scheda"
 
-#: inc/Admin/class-placement-screen.php:245
+#: inc/Admin/class-placement-screen.php:258
 msgid ""
 "Advertisements open in a new tab so a click does not take the reader off "
 "your page. Turn this on when the house advertisement points somewhere on "
@@ -2772,11 +2777,11 @@ msgstr ""
 "interno punta a una posizione su questo sito, dove una nuova scheda è il "
 "comportamento errato."
 
-#: inc/Admin/class-placement-screen.php:250
+#: inc/Admin/class-placement-screen.php:263
 msgid "That placement could not be saved."
 msgstr "Quel posizionamento non è stato salvato."
 
-#: inc/Admin/class-placement-screen.php:257
+#: inc/Admin/class-placement-screen.php:270
 msgid ""
 "The slots a campaign can be bought into, and what each one shows when "
 "nothing is sold."
@@ -2784,7 +2789,7 @@ msgstr ""
 "I posizionamenti in cui una campagna può essere acquistata, e ciò che "
 "ciascuno mostra quando non viene venduto nulla."
 
-#: inc/Admin/class-placement-screen.php:261
+#: inc/Admin/class-placement-screen.php:274
 msgid "The placements screen needs JavaScript enabled."
 msgstr "La schermata dei posizionamenti richiede JavaScript abilitato."
 
@@ -3107,7 +3112,7 @@ msgid "Shown with the offer. Optional."
 msgstr ""
 
 #: inc/Admin/class-proposal-screen.php:309
-#: inc/Admin/class-settings-screen.php:415
+#: inc/Admin/class-settings-screen.php:432
 #: templates/portal/partials/campaign-variant-share.php:106
 msgid "Save"
 msgstr "Salva"
@@ -3246,7 +3251,7 @@ msgstr "Ritiro aggiornamento"
 msgid "Figures from %s onward are still being counted."
 msgstr "I dati a partire da %s sono ancora in fase di conteggio."
 
-#: inc/Admin/class-report-data.php:349 inc/Admin/class-reports-screen.php:364
+#: inc/Admin/class-report-data.php:349 inc/Admin/class-reports-screen.php:376
 msgid "Page"
 msgstr "Pagina"
 
@@ -3359,7 +3364,7 @@ msgstr "Eventi"
 msgid "Requested"
 msgstr "Richiesto"
 
-#: inc/Admin/class-report-export.php:199 inc/Admin/class-reports-screen.php:625
+#: inc/Admin/class-report-export.php:199 inc/Admin/class-reports-screen.php:646
 msgid "Filled"
 msgstr "Compilata"
 
@@ -3387,68 +3392,73 @@ msgstr ""
 "Il reporting è disattivato per questo sito. Attivare in Pubblicità → "
 "Impostazioni → Moduli per visualizzare qui i dati di erogazione."
 
+#: inc/Admin/class-reports-screen.php:167
+#, fuzzy
+msgid "Open module settings"
+msgstr "Aprire impostazioni permalink"
+
 #. translators: %d: number of days the download will cover.
-#: inc/Admin/class-reports-screen.php:224
+#: inc/Admin/class-reports-screen.php:236
 #, php-format
 msgid "Download %d day (CSV)"
 msgid_plural "Download %d days (CSV)"
 msgstr[0] "Scarichi %d giorni (CSV)"
 msgstr[1] "Scarichi %d giorni (CSV)"
 
-#: inc/Admin/class-reports-screen.php:279
+#: inc/Admin/class-reports-screen.php:291
 msgid "Reporting window"
 msgstr "Finestra di reporting"
 
 #. translators: %d: number of days.
-#: inc/Admin/class-reports-screen.php:291
+#: inc/Admin/class-reports-screen.php:303
 #, php-format
 msgid "Last %d day (UTC)"
 msgid_plural "Last %d days (UTC)"
 msgstr[0] "Ultimi %d giorni (UTC)"
 msgstr[1] "Ultimi %d giorni (UTC)"
 
-#: inc/Admin/class-reports-screen.php:308
+#: inc/Admin/class-reports-screen.php:320
 msgid "Every placement"
 msgstr "Ogni posizionamento"
 
-#: inc/Admin/class-reports-screen.php:321
+#: inc/Admin/class-reports-screen.php:333
 #: templates/portal/partials/delivery-card.php:172
 msgid "Show"
 msgstr "Mostrare"
 
-#: inc/Admin/class-reports-screen.php:337
+#: inc/Admin/class-reports-screen.php:349
 msgid "(UTC)"
 msgstr ""
 
-#: inc/Admin/class-reports-screen.php:366
+#: inc/Admin/class-reports-screen.php:378
 msgid "of page requests filled"
 msgstr "di richieste di pagina gestite"
 
-#: inc/Admin/class-reports-screen.php:367
+#: inc/Admin/class-reports-screen.php:379
 msgid "No page requests in this window."
 msgstr "Nessuna richiesta di pagina in questa finestra."
 
-#: inc/Admin/class-reports-screen.php:374
+#: inc/Admin/class-reports-screen.php:386
 msgid "of refresh requests filled"
 msgstr "di richieste di aggiornamento gestite"
 
-#: inc/Admin/class-reports-screen.php:375
+#: inc/Admin/class-reports-screen.php:387
 msgid "No refreshes in this window."
 msgstr "Nessun aggiornamento in questa finestra"
 
 #. translators: %s: a count of advertisement requests.
-#: inc/Admin/class-reports-screen.php:446
+#: inc/Admin/class-reports-screen.php:458
 #, php-format
 msgid "%s requests"
 msgstr "%s richieste"
 
 #. translators: %s: a count of filled requests.
-#: inc/Admin/class-reports-screen.php:453
+#: inc/Admin/class-reports-screen.php:465
 #, php-format
 msgid "%s filled"
 msgstr "%s gestite"
 
-#: inc/Admin/class-reports-screen.php:479
+#: inc/Admin/class-reports-screen.php:491
 msgid ""
 "No advertisement was requested in this window, so there is nothing to "
 "explain yet."
@@ -3456,51 +3466,51 @@ msgstr ""
 "Nessuna richiesta di pubblicità è stata effettuata in questa finestra, "
 "quindi non c'è ancora nulla da spiegare."
 
-#: inc/Admin/class-reports-screen.php:490
+#: inc/Admin/class-reports-screen.php:502
 msgid "Why page requests were not filled"
 msgstr "Perché le richieste di pagina non sono state gestite"
 
-#: inc/Admin/class-reports-screen.php:491
+#: inc/Admin/class-reports-screen.php:503
 msgid "Reasons a page request was not filled"
 msgstr "Motivi per cui una richiesta di pagina non è stata gestita"
 
-#: inc/Admin/class-reports-screen.php:492
+#: inc/Admin/class-reports-screen.php:504
 msgid "Every page request was filled."
 msgstr "Tutte le richieste di pagina sono state gestite."
 
-#: inc/Admin/class-reports-screen.php:497
+#: inc/Admin/class-reports-screen.php:509
 msgid "Why refresh requests were not filled"
 msgstr "Perché le richieste di aggiornamento non sono state gestite"
 
-#: inc/Admin/class-reports-screen.php:498
+#: inc/Admin/class-reports-screen.php:510
 msgid "Reasons a refresh request was not filled"
 msgstr "Motivi per cui una richiesta di aggiornamento non è stata gestita"
 
-#: inc/Admin/class-reports-screen.php:499
+#: inc/Admin/class-reports-screen.php:511
 msgid "Every refresh request was filled."
 msgstr "Tutte le richieste di aggiornamento sono state gestite."
 
-#: inc/Admin/class-reports-screen.php:553
+#: inc/Admin/class-reports-screen.php:565
 msgid "Requests"
 msgstr "Richieste"
 
-#: inc/Admin/class-reports-screen.php:554
+#: inc/Admin/class-reports-screen.php:566
 msgid "Share"
 msgstr "Condividi"
 
-#: inc/Admin/class-reports-screen.php:572
+#: inc/Admin/class-reports-screen.php:584
 msgid "Working as intended"
 msgstr "Funziona come previsto"
 
-#: inc/Admin/class-reports-screen.php:572
+#: inc/Admin/class-reports-screen.php:584
 msgid "Worth a look"
 msgstr "Da vedere"
 
-#: inc/Admin/class-reports-screen.php:604
+#: inc/Admin/class-reports-screen.php:617
 msgid "Utilisation by placement"
 msgstr "Utilizzo per posizionamento"
 
-#: inc/Admin/class-reports-screen.php:608
+#: inc/Admin/class-reports-screen.php:621
 msgid ""
 "Page opportunities only. A refresh fills the same slot again on a timer, so "
 "it is delivery rather than new inventory and is deliberately not counted "
@@ -3510,35 +3520,40 @@ msgstr ""
 "posizionamento tramite timer, quindi si tratta di erogazione e non di nuovo "
 "inventario e non viene conteggiata qui deliberatamente."
 
-#: inc/Admin/class-reports-screen.php:614
+#: inc/Admin/class-reports-screen.php:626
+#, fuzzy
+msgid "Select a placement to see why its requests were not filled."
+msgstr "Perché le richieste di aggiornamento non sono state gestite"
+
+#: inc/Admin/class-reports-screen.php:632
 msgid "No placements are configured yet."
 msgstr "Non sono ancora stati configurati posizionamenti."
 
-#: inc/Admin/class-reports-screen.php:624
+#: inc/Admin/class-reports-screen.php:645
 msgid "Page requests"
 msgstr "Richieste di pagina"
 
-#: inc/Admin/class-reports-screen.php:626
+#: inc/Admin/class-reports-screen.php:647
 msgid "Utilisation"
 msgstr "Utilizzo"
 
-#: inc/Admin/class-reports-screen.php:627
+#: inc/Admin/class-reports-screen.php:648
 msgid "Group"
 msgstr "Gruppo"
 
-#: inc/Admin/class-reports-screen.php:629
+#: inc/Admin/class-reports-screen.php:650
 msgid "Utilisation by group"
 msgstr "Utilizzo per gruppo"
 
-#: inc/Admin/class-reports-screen.php:630
+#: inc/Admin/class-reports-screen.php:651
 msgid "Utilisation detail"
 msgstr "Dettaglio utilizzo"
 
-#: inc/Admin/class-reports-screen.php:631
+#: inc/Admin/class-reports-screen.php:652
 msgid "Group totals"
 msgstr "Totali di gruppo"
 
-#: inc/Admin/class-reports-screen.php:637
+#: inc/Admin/class-reports-screen.php:658
 msgid ""
 "The utilisation tables need JavaScript enabled. Every other figure on this "
 "page is above."
@@ -3547,7 +3562,7 @@ msgstr ""
 "altre cifre in questa pagina sono riportate sopra."
 
 #. translators: %s: a count of page requests recorded against deleted placements.
-#: inc/Admin/class-reports-screen.php:673
+#: inc/Admin/class-reports-screen.php:694
 #, php-format
 msgid ""
 "%s page requests belong to placements that no longer exist, so they are "
@@ -3559,7 +3574,7 @@ msgstr ""
 "comparire in alcuna riga. È normale dopo la cancellazione di un "
 "posizionamento."
 
-#: inc/Admin/class-reports-screen.php:687
+#: inc/Admin/class-reports-screen.php:715
 #: inc/Portal/class-campaign-report-view-data.php:97
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:563
@@ -3575,7 +3590,7 @@ msgstr "—"
 #. translators: %s: percent of the configured goal recorded, possibly above 100.
 #. translators: %s: click-through rate as a percentage, e.g. 1.2.
 #. translators: %s: share of impressions that were viewable, e.g. 62.5.
-#: inc/Admin/class-reports-screen.php:692
+#: inc/Admin/class-reports-screen.php:720
 #: inc/Admin/class-sales-opportunity-data.php:365
 #: inc/Portal/class-campaign-report-view-data.php:101
 #: inc/Portal/class-delivery-view-data.php:631
@@ -3587,7 +3602,7 @@ msgid "%s%%"
 msgstr "%s%%"
 
 #. translators: %s: a count of requests with no recorded outcome.
-#: inc/Admin/class-reports-screen.php:716
+#: inc/Admin/class-reports-screen.php:744
 #, php-format
 msgid ""
 "%s requests have no recorded outcome. This is a defect worth reporting: "
@@ -3881,7 +3896,7 @@ msgid "Choose an advertiser"
 msgstr "Selezioni un inserzionista"
 
 #: inc/Admin/class-review-screen.php:323
-#: inc/Admin/class-settings-screen.php:219 inc/Assets/class-assets.php:415
+#: inc/Admin/class-settings-screen.php:226 inc/Assets/class-assets.php:415
 #: inc/Workflow/class-campaign-change-summary.php:73
 #: templates/portal/partials/campaign-changes.php:265
 #: templates/portal/partials/campaign-changes.php:267
@@ -5238,55 +5253,55 @@ msgstr "7 anni"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: inc/Admin/class-settings-screen.php:189
-#: inc/Admin/class-settings-screen.php:457
+#: inc/Admin/class-settings-screen.php:196
+#: inc/Admin/class-settings-screen.php:474
 msgid "Advertising settings"
 msgstr "Impostazioni pubblicitarie"
 
-#: inc/Admin/class-settings-screen.php:190
+#: inc/Admin/class-settings-screen.php:197
 msgid "The settings screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La schermata delle impostazioni non è stata compilata. Eseguire “pnpm build” "
 "e ricaricare."
 
-#: inc/Admin/class-settings-screen.php:208
+#: inc/Admin/class-settings-screen.php:215
 msgid "Public signup"
 msgstr "Iscrizione pubblica"
 
-#: inc/Admin/class-settings-screen.php:208
+#: inc/Admin/class-settings-screen.php:215
 msgid "WordPress “Anyone can register” must also be on."
 msgstr "WordPress “Chiunque può registrarsi” deve essere anche attivato."
 
-#: inc/Admin/class-settings-screen.php:216
+#: inc/Admin/class-settings-screen.php:223
 msgid "Reporting"
 msgstr "Report"
 
-#: inc/Admin/class-settings-screen.php:216
+#: inc/Admin/class-settings-screen.php:223
 msgid "Native fill is always recording; this switch only shows the numbers."
 msgstr ""
 "Il riempimento nativo è sempre in registrazione; questo interruttore mostra "
 "solo i numeri."
 
-#: inc/Admin/class-settings-screen.php:220
+#: inc/Admin/class-settings-screen.php:227
 #: inc/Workflow/class-campaign-change-summary.php:75
 msgid "Advertiser notes"
 msgstr "Note inserzionista"
 
-#: inc/Admin/class-settings-screen.php:221
+#: inc/Admin/class-settings-screen.php:228
 msgid "Start and end dates"
 msgstr "Date di inizio e fine"
 
-#: inc/Admin/class-settings-screen.php:221
+#: inc/Admin/class-settings-screen.php:228
 msgid "A start date that has already passed cannot be moved."
 msgstr "Una data di inizio già trascorsa non può essere spostata."
 
-#: inc/Admin/class-settings-screen.php:222
+#: inc/Admin/class-settings-screen.php:229
 #: templates/portal/partials/campaign-overlays.php:353
 #: templates/portal/partials/campaign-upload-form.php:175
 msgid "Destination URL"
 msgstr "URL di destinazione"
 
-#: inc/Admin/class-settings-screen.php:222
+#: inc/Admin/class-settings-screen.php:229
 msgid ""
 "Repoints the click without replacing the artwork, including an agency click "
 "tracker in front of the landing page."
@@ -5294,11 +5309,11 @@ msgstr ""
 "Ripunta il clic senza sostituire la creatività, includendo un click tracker "
 "dell'agenzia prima della landing page."
 
-#: inc/Admin/class-settings-screen.php:223
+#: inc/Admin/class-settings-screen.php:230
 msgid "Package (structural)"
 msgstr "Pacchetto (strutturale)"
 
-#: inc/Admin/class-settings-screen.php:223
+#: inc/Admin/class-settings-screen.php:230
 msgid ""
 "Advertisers move to another package on sale, upgrading or downgrading; its "
 "placements and ad sizes come with it. The campaign keeps running on its "
@@ -5311,39 +5326,39 @@ msgstr ""
 "attiva sul pacchetto attuale fino all'approvazione della modifica, e "
 "entrambi i prezzi vengono registrati per la fatturazione."
 
-#: inc/Admin/class-settings-screen.php:233
+#: inc/Admin/class-settings-screen.php:240
 msgid "Accent (selection, focus and highlights)"
 msgstr "Accento (selezione, focus ed evidenziazioni)"
 
-#: inc/Admin/class-settings-screen.php:238
+#: inc/Admin/class-settings-screen.php:245
 msgid "Accent for links and accented text"
 msgstr "Accento per link e testo accentato"
 
-#: inc/Admin/class-settings-screen.php:243
+#: inc/Admin/class-settings-screen.php:250
 msgid "Canvas"
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:248
+#: inc/Admin/class-settings-screen.php:255
 msgid "Surface"
 msgstr "Superficie"
 
-#: inc/Admin/class-settings-screen.php:253
+#: inc/Admin/class-settings-screen.php:260
 msgid "Text"
 msgstr "Testo"
 
-#: inc/Admin/class-settings-screen.php:267
+#: inc/Admin/class-settings-screen.php:274
 msgid "When no paid creative is live"
 msgstr "Quando nessuna creatività a pagamento è attiva"
 
-#: inc/Admin/class-settings-screen.php:322
+#: inc/Admin/class-settings-screen.php:330
 msgid "Give access"
 msgstr "Conceda l'accesso"
 
-#: inc/Admin/class-settings-screen.php:323
+#: inc/Admin/class-settings-screen.php:331
 msgid "Give someone review access"
 msgstr "Conceda a qualcuno accesso di revisione"
 
-#: inc/Admin/class-settings-screen.php:324
+#: inc/Admin/class-settings-screen.php:332
 msgid ""
 "Username or email address. Advertiser accounts cannot be given review access "
 "— reviewing means reading every organization’s unpublished work."
@@ -5352,23 +5367,23 @@ msgstr ""
 "revisione agli account degli inserzionisti — la revisione implica la lettura "
 "del lavoro non pubblicato di ogni organizzazione."
 
-#: inc/Admin/class-settings-screen.php:330
+#: inc/Admin/class-settings-screen.php:338
 msgid "Those settings could not be saved."
 msgstr "Non è stato possibile salvare quelle impostazioni."
 
-#: inc/Admin/class-settings-screen.php:332
+#: inc/Admin/class-settings-screen.php:340
 msgid "Modules"
 msgstr "Moduli"
 
-#: inc/Admin/class-settings-screen.php:333
+#: inc/Admin/class-settings-screen.php:341
 msgid "Off means the route, menu, or field is not registered."
 msgstr "Off significa che la rotta, il menu o il campo non sono registrati."
 
-#: inc/Admin/class-settings-screen.php:334
+#: inc/Admin/class-settings-screen.php:342
 msgid "Changes to running campaigns"
 msgstr "Modifiche alle campagne in corso"
 
-#: inc/Admin/class-settings-screen.php:335
+#: inc/Admin/class-settings-screen.php:343
 msgid ""
 "What an advertiser may ask to change on a campaign that is already "
 "scheduled, live or paused. Every change still waits for staff approval."
@@ -5377,34 +5392,34 @@ msgstr ""
 "pianificata, attiva o in pausa. Ogni modifica attende comunque "
 "l'approvazione del personale."
 
-#: inc/Admin/class-settings-screen.php:336
+#: inc/Admin/class-settings-screen.php:344
 msgid "Brand"
 msgstr "Marchio"
 
-#: inc/Admin/class-settings-screen.php:337
+#: inc/Admin/class-settings-screen.php:345
 msgid "Advertiser-facing name and colours. The code prefix never changes."
 msgstr ""
 "Nome e colori per l'inserzionista. Il prefisso del codice non cambia mai."
 
-#: inc/Admin/class-settings-screen.php:338
+#: inc/Admin/class-settings-screen.php:346
 msgid "Product name"
 msgstr "Nome prodotto"
 
-#: inc/Admin/class-settings-screen.php:339
+#: inc/Admin/class-settings-screen.php:347
 msgid "Tagline"
 msgstr "Slogan"
 
-#: inc/Admin/class-settings-screen.php:340
+#: inc/Admin/class-settings-screen.php:348
 msgid "Shown under the name on the portal rail and sign-in screens."
 msgstr ""
 "Visualizzato sotto il nome nella barra laterale del portale e nelle "
 "schermate di accesso."
 
-#: inc/Admin/class-settings-screen.php:341
+#: inc/Admin/class-settings-screen.php:349
 msgid "Support email"
 msgstr "Email di supporto"
 
-#: inc/Admin/class-settings-screen.php:342
+#: inc/Admin/class-settings-screen.php:350
 msgid ""
 "Shown to advertisers on the Help screen. Empty uses the site administration "
 "email."
@@ -5412,40 +5427,63 @@ msgstr ""
 "Visualizzato agli inserzionisti nella schermata di aiuto. Se vuoto, viene "
 "utilizzata l'e-mail di amministrazione del sito."
 
-#: inc/Admin/class-settings-screen.php:343
+#: inc/Admin/class-settings-screen.php:351
 msgid "Logo URL"
 msgstr "URL del logo"
 
-#: inc/Admin/class-settings-screen.php:344
+#: inc/Admin/class-settings-screen.php:352
+msgid "Shown in place of the product name. Leave it empty to show the name."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:353
+msgid "Choose from the Media Library"
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:354
+#, fuzzy
+msgid "Remove logo"
+msgstr "Rimuovere immagine"
+
+#: inc/Admin/class-settings-screen.php:355
+#, fuzzy
+msgid "The logo advertisers see"
+msgstr "L'inserzionista ha richiesto qualcosa"
+
+#: inc/Admin/class-settings-screen.php:356
+#, fuzzy
+msgid "Settings sections"
+msgstr "Impostazioni pubblicitarie"
+
+#: inc/Admin/class-settings-screen.php:357
 msgid "Delivery and tracking"
 msgstr "Erogazione e tracciamento"
 
-#: inc/Admin/class-settings-screen.php:345
+#: inc/Admin/class-settings-screen.php:358
 msgid "Native fill cache and house-ad policy."
 msgstr "Cache di riempimento nativo e politica per annunci interni"
 
-#: inc/Admin/class-settings-screen.php:346
+#: inc/Admin/class-settings-screen.php:359
 msgid "Fill cache TTL (seconds)"
 msgstr "TTL cache di riempimento (secondi)"
 
-#: inc/Admin/class-settings-screen.php:347
+#: inc/Admin/class-settings-screen.php:360
 msgid "Under-delivery threshold (% of goal)"
 msgstr ""
 
 #. translators: 1: lowest allowed percent, 2: highest allowed percent.
-#: inc/Admin/class-settings-screen.php:350
+#: inc/Admin/class-settings-screen.php:363
 #, php-format
 msgid ""
 "A finished flight with an impressions or clicks goal that delivered less "
 "than this is listed for a make-good or credit. Between %1$d and %2$d."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:354
+#: inc/Admin/class-settings-screen.php:367
 msgid "Click-rate warning: fall (%)"
 msgstr ""
 
 #. translators: 1: lowest allowed percent, 2: highest allowed percent.
-#: inc/Admin/class-settings-screen.php:357
+#: inc/Admin/class-settings-screen.php:370
 #, php-format
 msgid ""
 "An ad in a running campaign is listed under Opportunities when its click "
@@ -5453,27 +5491,27 @@ msgid ""
 "would explain. Between %1$d and %2$d."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:361
+#: inc/Admin/class-settings-screen.php:374
 msgid "Click-rate warning: impressions needed each week"
 msgstr ""
 
 #. translators: 1: lowest allowed number, 2: highest allowed number.
-#: inc/Admin/class-settings-screen.php:364
+#: inc/Admin/class-settings-screen.php:377
 #, php-format
 msgid ""
 "An ad shown less than this in either week is not judged. Between %1$s and "
 "%2$s."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:368
+#: inc/Admin/class-settings-screen.php:381
 msgid "House ads"
 msgstr "Pubblicità interne"
 
-#: inc/Admin/class-settings-screen.php:369
+#: inc/Admin/class-settings-screen.php:382
 msgid "Retention"
 msgstr "Ritenzione"
 
-#: inc/Admin/class-settings-screen.php:370
+#: inc/Admin/class-settings-screen.php:383
 msgid ""
 "How long delivery detail and unapproved artwork are kept. Reported totals "
 "are never affected."
@@ -5481,11 +5519,11 @@ msgstr ""
 "Per quanto tempo vengono conservati il dettaglio dell'erogazione e la "
 "creatività non approvata. I totali riportati non sono mai interessati."
 
-#: inc/Admin/class-settings-screen.php:371
+#: inc/Admin/class-settings-screen.php:384
 msgid "Delivery log retention (days)"
 msgstr "Conservazione log di erogazione (giorni)"
 
-#: inc/Admin/class-settings-screen.php:372
+#: inc/Admin/class-settings-screen.php:385
 msgid ""
 "How long individual impression, click and conversion rows, and the quarter-"
 "hour detail behind site-timezone reports, are kept after they have been "
@@ -5498,11 +5536,11 @@ msgstr ""
 "totali derivano dai riepiloghi giornalieri e sopravvivono a questa scadenza; "
 "i periodi più antichi vengono riportati per giorno UTC."
 
-#: inc/Admin/class-settings-screen.php:373
+#: inc/Admin/class-settings-screen.php:386
 msgid "Audit log retention"
 msgstr "Conservazione del registro di audit"
 
-#: inc/Admin/class-settings-screen.php:374
+#: inc/Admin/class-settings-screen.php:387
 msgid ""
 "How long the record of who approved what is kept. Refused actions are never "
 "deleted, whatever this is set to, because those are the entries an "
@@ -5512,11 +5550,11 @@ msgstr ""
 "azioni rifiutate non vengono mai eliminate, qualunque sia il valore "
 "impostato, perché sono le voci di cui ha bisogno un'indagine."
 
-#: inc/Admin/class-settings-screen.php:375
+#: inc/Admin/class-settings-screen.php:388
 msgid "Unapproved creative retention (days)"
 msgstr "Conservazione della creatività non approvata (giorni)"
 
-#: inc/Admin/class-settings-screen.php:376
+#: inc/Admin/class-settings-screen.php:389
 msgid ""
 "How long a finished campaign keeps artwork that was never approved. Approved "
 "artwork is removed from private storage as soon as it is approved, because "
@@ -5526,11 +5564,11 @@ msgstr ""
 "La creatività approvata viene rimossa dall'archivio privato non appena viene "
 "approvata, poiché la copia nella Libreria multimediale la sostituisce."
 
-#: inc/Admin/class-settings-screen.php:377
+#: inc/Admin/class-settings-screen.php:390
 msgid "Access"
 msgstr "Accesso"
 
-#: inc/Admin/class-settings-screen.php:378
+#: inc/Admin/class-settings-screen.php:391
 msgid ""
 "Who can review advertising campaigns. Access is added to the person’s "
 "existing account, so their current role is unchanged."
@@ -5539,19 +5577,36 @@ msgstr ""
 "all'account esistente della persona, quindi il ruolo attuale non viene "
 "modificato."
 
-#: inc/Admin/class-settings-screen.php:379
+#: inc/Admin/class-settings-screen.php:392
+#, fuzzy
+msgid "Review access given."
+msgstr "Azioni di revisione"
+
+#: inc/Admin/class-settings-screen.php:393
+#, fuzzy
+msgid "Review access removed."
+msgstr "Membro rimosso."
+
+#. translators: %s: person's name.
+#: inc/Admin/class-settings-screen.php:395
+#, php-format
+msgid ""
+"Remove review access from %s? Access that comes with their own role is kept."
+msgstr ""
+
+#: inc/Admin/class-settings-screen.php:396
 msgid "Nobody has been given review access yet."
 msgstr "A nessuno è stato ancora concesso l'accesso alla revisione."
 
-#: inc/Admin/class-settings-screen.php:380
+#: inc/Admin/class-settings-screen.php:397
 msgid "Preview of the advertiser portal in these colours"
 msgstr "Anteprima del portale dell'inserzionista con questi colori"
 
-#: inc/Admin/class-settings-screen.php:381
+#: inc/Admin/class-settings-screen.php:398
 msgid "Always, as an administrator"
 msgstr "Sempre, come amministratore"
 
-#: inc/Admin/class-settings-screen.php:383
+#: inc/Admin/class-settings-screen.php:400
 msgid ""
 "Whether approving a priced campaign records an order, and whether a campaign "
 "on prepay terms waits for payment before it goes live."
@@ -5560,7 +5615,7 @@ msgstr ""
 "campagna con condizioni di prepagamento attende il pagamento prima di "
 "diventare attiva."
 
-#: inc/Admin/class-settings-screen.php:384
+#: inc/Admin/class-settings-screen.php:401
 msgid ""
 "On. Approving a priced campaign records an order. On prepay terms the "
 "campaign waits for payment before it goes live; on invoice terms it goes "
@@ -5571,7 +5626,7 @@ msgstr ""
 "del pagamento prima di diventare attiva; con condizioni di fatturazione, "
 "diventa attiva nelle date previste."
 
-#: inc/Admin/class-settings-screen.php:385
+#: inc/Admin/class-settings-screen.php:402
 msgid ""
 "Off. Approving a campaign records no order, and every approved campaign goes "
 "live on its dates."
@@ -5579,7 +5634,7 @@ msgstr ""
 "Off. L'approvazione di una campagna non registra alcun ordine e ogni "
 "campagna approvata viene pubblicata nelle date previste."
 
-#: inc/Admin/class-settings-screen.php:386
+#: inc/Admin/class-settings-screen.php:403
 msgid ""
 "Payments are not collected until both Stripe keys below are set. Until then, "
 "a campaign waiting for payment goes live only if an administrator releases "
@@ -5589,7 +5644,7 @@ msgstr ""
 "chiavi Stripe riportate di seguito. Fino ad allora, una campagna in attesa "
 "di pagamento viene pubblicata solo se un amministratore la autorizza."
 
-#: inc/Admin/class-settings-screen.php:387
+#: inc/Admin/class-settings-screen.php:404
 msgid ""
 "Turn billing on? Campaigns already approved, scheduled, live or paused are "
 "exempt and carry on as before. Priced campaigns approved from now on wait "
@@ -5600,7 +5655,7 @@ msgstr ""
 "approvate da ora in poi attendono il pagamento prima di diventare attive se "
 "l'organizzazione effettua il pagamento anticipato."
 
-#: inc/Admin/class-settings-screen.php:388
+#: inc/Admin/class-settings-screen.php:405
 msgid ""
 "Turn billing off? Campaigns waiting for payment go live on their dates. "
 "Orders are kept, and turning billing back on holds again any campaign that "
@@ -5611,27 +5666,27 @@ msgstr ""
 "fatturazione, verranno nuovamente sospese tutte le campagne che non sono "
 "ancora andate in linea."
 
-#: inc/Admin/class-settings-screen.php:389
+#: inc/Admin/class-settings-screen.php:406
 msgid "Turn billing on"
 msgstr "Attiva la fatturazione"
 
-#: inc/Admin/class-settings-screen.php:390
+#: inc/Admin/class-settings-screen.php:407
 msgid "Turn billing off"
 msgstr "Disattiva la fatturazione"
 
-#: inc/Admin/class-settings-screen.php:391
+#: inc/Admin/class-settings-screen.php:408
 msgid "Billing is on."
 msgstr "La fatturazione è attiva."
 
-#: inc/Admin/class-settings-screen.php:392
+#: inc/Admin/class-settings-screen.php:409
 msgid "Billing is off."
 msgstr "La fatturazione è disattivata."
 
-#: inc/Admin/class-settings-screen.php:394
+#: inc/Admin/class-settings-screen.php:411
 msgid "Stripe"
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:395
+#: inc/Admin/class-settings-screen.php:412
 msgid ""
 "The Stripe account that invoices advertisers and collects their payments. "
 "Keys are stored encrypted and never shown again."
@@ -5639,65 +5694,65 @@ msgstr ""
 "L'account Stripe che fattura gli inserzionisti e raccoglie i loro pagamenti. "
 "Le chiavi vengono archiviate in forma cifrata e non vengono più visualizzate."
 
-#: inc/Admin/class-settings-screen.php:396
+#: inc/Admin/class-settings-screen.php:413
 msgid "Test mode"
 msgstr "Modalità di test"
 
-#: inc/Admin/class-settings-screen.php:397
+#: inc/Admin/class-settings-screen.php:414
 msgid "Live mode"
 msgstr "Modalità live"
 
-#: inc/Admin/class-settings-screen.php:398
+#: inc/Admin/class-settings-screen.php:415
 msgid "To finish connecting Stripe"
 msgstr "Per completare la connessione a Stripe"
 
-#: inc/Admin/class-settings-screen.php:399
+#: inc/Admin/class-settings-screen.php:416
 msgid "Add your secret key below."
 msgstr "Inserire la chiave segreta qui di seguito."
 
-#: inc/Admin/class-settings-screen.php:400
+#: inc/Admin/class-settings-screen.php:417
 msgid "In Stripe, add a webhook endpoint with the address and events below."
 msgstr ""
 "In Stripe, aggiunga un endpoint webhook con l'indirizzo e gli eventi "
 "indicati di seguito."
 
-#: inc/Admin/class-settings-screen.php:401
+#: inc/Admin/class-settings-screen.php:418
 msgid "Add that endpoint’s signing secret below."
 msgstr "Aggiunga qui di seguito il segreto di firma di quell'endpoint."
 
-#: inc/Admin/class-settings-screen.php:402
+#: inc/Admin/class-settings-screen.php:419
 msgid "(done)"
 msgstr "(fatto)"
 
-#: inc/Admin/class-settings-screen.php:403
+#: inc/Admin/class-settings-screen.php:420
 msgid "(to do)"
 msgstr "(da fare)"
 
-#: inc/Admin/class-settings-screen.php:404
+#: inc/Admin/class-settings-screen.php:421
 msgid "Find your keys in Stripe (new tab)"
 msgstr "Trovi le tue chiavi in Stripe (nuova scheda)"
 
-#: inc/Admin/class-settings-screen.php:405
+#: inc/Admin/class-settings-screen.php:422
 msgid "Open webhooks in Stripe (new tab)"
 msgstr "Apri i webhook in Stripe (nuova scheda)"
 
-#: inc/Admin/class-settings-screen.php:406
+#: inc/Admin/class-settings-screen.php:423
 msgid "Secret key"
 msgstr "Chiave segreta"
 
-#: inc/Admin/class-settings-screen.php:407
+#: inc/Admin/class-settings-screen.php:424
 msgid "Webhook signing secret"
 msgstr "Segreto di firma webhook"
 
-#: inc/Admin/class-settings-screen.php:408
+#: inc/Admin/class-settings-screen.php:425
 msgid "Needed to create invoices"
 msgstr "Necessario per creare fatture"
 
-#: inc/Admin/class-settings-screen.php:409
+#: inc/Admin/class-settings-screen.php:426
 msgid "Needed to receive payments"
 msgstr "Necessario per ricevere i pagamenti"
 
-#: inc/Admin/class-settings-screen.php:410
+#: inc/Admin/class-settings-screen.php:427
 msgid ""
 "Can no longer be opened because the site’s security keys changed. Enter it "
 "again."
@@ -5705,20 +5760,20 @@ msgstr ""
 "Non può più essere aperto perché le chiavi di sicurezza del sito sono state "
 "modificate. Inseriscala di nuovo."
 
-#: inc/Admin/class-settings-screen.php:411
+#: inc/Admin/class-settings-screen.php:428
 msgid "set in wp-config.php"
 msgstr "impostato in wp-config.php"
 
-#: inc/Admin/class-settings-screen.php:412
+#: inc/Admin/class-settings-screen.php:429
 msgid "Add"
 msgstr "Aggiungi"
 
-#: inc/Admin/class-settings-screen.php:413
+#: inc/Admin/class-settings-screen.php:430
 #: templates/portal/partials/campaign-creative-step.php:279
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: inc/Admin/class-settings-screen.php:416
+#: inc/Admin/class-settings-screen.php:433
 #, fuzzy
 msgid ""
 "Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write "
@@ -5729,17 +5784,17 @@ msgstr ""
 "accesso in scrittura a clienti, fatture e voci di fattura. Viene verificata "
 "con Stripe prima di essere salvata."
 
-#: inc/Admin/class-settings-screen.php:417
+#: inc/Admin/class-settings-screen.php:434
 msgid "Starts with whsec_. It is on the endpoint’s page in Stripe."
 msgstr "Inizia con whsec_. Si trova nella pagina dell'endpoint in Stripe."
 
-#: inc/Admin/class-settings-screen.php:418
+#: inc/Admin/class-settings-screen.php:435
 msgid "Remove the secret key? No invoice is created until a new one is added."
 msgstr ""
 "Rimuovere la chiave segreta? Non viene emessa alcuna fattura finché non "
 "viene aggiunta una nuova."
 
-#: inc/Admin/class-settings-screen.php:419
+#: inc/Admin/class-settings-screen.php:436
 msgid ""
 "Remove the signing secret? Payments are not received until a new one is "
 "added."
@@ -5747,45 +5802,45 @@ msgstr ""
 "Rimuovere il segreto di firma? I pagamenti non verranno ricevuti finché non "
 "ne verrà aggiunto uno nuovo."
 
-#: inc/Admin/class-settings-screen.php:421
+#: inc/Admin/class-settings-screen.php:438
 msgid "Removed."
 msgstr "Rimosso."
 
-#: inc/Admin/class-settings-screen.php:422
+#: inc/Admin/class-settings-screen.php:439
 msgid "Webhook endpoint"
 msgstr "Endpoint webhook"
 
-#: inc/Admin/class-settings-screen.php:423
+#: inc/Admin/class-settings-screen.php:440
 msgid "Events to send"
 msgstr "Eventi da inviare"
 
-#: inc/Admin/class-settings-screen.php:425
+#: inc/Admin/class-settings-screen.php:442
 msgid "Copied."
 msgstr "Copiato."
 
-#: inc/Admin/class-settings-screen.php:426
+#: inc/Admin/class-settings-screen.php:443
 msgid "Selected: press Ctrl+C (⌘C on a Mac) to copy."
 msgstr "Selezionato: prema Ctrl+C (⌘C su Mac) per copiare."
 
-#: inc/Admin/class-settings-screen.php:427
+#: inc/Admin/class-settings-screen.php:444
 #: inc/Install/class-billing-health.php:201
 msgid "never"
 msgstr "mai"
 
 #. translators: %s: a date and time, or "never".
-#: inc/Admin/class-settings-screen.php:429
+#: inc/Admin/class-settings-screen.php:446
 #, php-format
 msgid "Last Stripe event: %s"
 msgstr "Ultimo evento Stripe: %s"
 
 #. translators: %s: a date and time, or "never".
-#: inc/Admin/class-settings-screen.php:431
+#: inc/Admin/class-settings-screen.php:448
 #, php-format
 msgid "Last check against Stripe: %s"
 msgstr "Ultimo controllo con Stripe: %s"
 
 #. translators: %d: number of events.
-#: inc/Admin/class-settings-screen.php:433
+#: inc/Admin/class-settings-screen.php:450
 #, php-format
 msgid ""
 "%d Stripe events could not be processed after every retry. A payment may be "
@@ -5795,18 +5850,18 @@ msgstr ""
 "ripetizione. Tra questi potrebbe esserci un pagamento, pertanto una campagna "
 "a pagamento potrebbe risultare ancora sospesa."
 
-#: inc/Admin/class-settings-screen.php:434
+#: inc/Admin/class-settings-screen.php:451
 msgid "Retry them"
 msgstr "Riprovarli"
 
 #. translators: %d: number of events.
-#: inc/Admin/class-settings-screen.php:436
+#: inc/Admin/class-settings-screen.php:453
 #, php-format
 msgid "%d events will be processed again in a minute."
 msgstr "%d eventi verranno elaborati di nuovo tra un minuto."
 
 #. translators: %d: number of invoices.
-#: inc/Admin/class-settings-screen.php:438
+#: inc/Admin/class-settings-screen.php:455
 #, php-format
 msgid ""
 "%d invoices are waiting to be created in Stripe. Each campaign’s Awaiting "
@@ -5816,14 +5871,14 @@ msgstr ""
 "attesa di pagamento\" di ciascuna campagna spiega il motivo."
 
 #. translators: %d: number of credits.
-#: inc/Admin/class-settings-screen.php:440
+#: inc/Admin/class-settings-screen.php:457
 #, php-format
 msgid ""
 "%d package change credits have waited more than a day to be given in Stripe. "
 "Each is retried hourly; check the campaign’s invoice."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:441
+#: inc/Admin/class-settings-screen.php:458
 msgid ""
 "The billing ledger does not balance. Nothing in the plugin edits it, so the "
 "database was changed directly. Restore the ledger tables from a backup."
@@ -5832,17 +5887,17 @@ msgstr ""
 "modifica, quindi il database è stato modificato direttamente. Ripristini le "
 "tabelle del registro da un backup."
 
-#: inc/Admin/class-settings-screen.php:442
+#: inc/Admin/class-settings-screen.php:459
 msgid "Only a network administrator can change the Stripe keys."
 msgstr "Solo un amministratore di rete può modificare le chiavi Stripe."
 
-#: inc/Admin/class-settings-screen.php:443
+#: inc/Admin/class-settings-screen.php:460
 msgid ""
 "AGGR_SECRETS_KEY in wp-config.php is not a 32-byte key, so keys cannot be "
 "stored securely. Fix or remove it."
 msgstr ""
 
-#: inc/Admin/class-settings-screen.php:464
+#: inc/Admin/class-settings-screen.php:481
 msgid "Advertising settings need JavaScript enabled."
 msgstr "Le impostazioni della pubblicità richiedono JavaScript abilitato."
 

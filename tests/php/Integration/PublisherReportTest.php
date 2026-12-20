@@ -924,6 +924,15 @@ final class PublisherReportTest extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( 'Fill rate', $html, 'A figure survived the reporting gate.' );
 		$this->assertStringContainsString( 'Reporting is switched off', $html );
+		$this->assertStringNotContainsString( 'aggr-settings-modules', $html, 'A reviewer was sent to a screen that refuses them.' );
+
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		ob_start();
+		$this->screen->render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'href="' . admin_url( 'admin.php?page=aggr-settings#aggr-settings-modules' ) . '"', $html );
 	}
 
 	/**

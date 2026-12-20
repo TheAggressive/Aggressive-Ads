@@ -43,7 +43,11 @@ import type {
 import { errorMessage, SaveError, setStrings, t } from '../shared/save';
 import { State } from '../shared/state';
 import { Icon } from '../shared/icon';
-import { sameOriginUrl } from '../shared/navigate';
+import {
+	navigateSameOrigin,
+	sameOriginUrl,
+	sameOriginUrlWith,
+} from '../shared/navigate';
 import { Empty } from '../shared/empty';
 import { PlacementModal } from './form';
 import {
@@ -188,6 +192,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	const outlookHref = data.outlookUrl
 		? sameOriginUrl( data.outlookUrl )
 		: null;
+
+	const reportsUrl = data.reportsUrl ?? '';
 
 	/** Opens or closes a dialog, over nothing the last one left behind. */
 	const show = useCallback(
@@ -417,8 +423,27 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					}
 				},
 			},
+			{
+				id: 'report',
+				label: t( 'seeReport' ),
+				supportsBulk: false,
+				isEligible: () => '' !== reportsUrl,
+				callback: ( items: Placement[] ) => {
+					const href = items[ 0 ]
+						? sameOriginUrlWith(
+								reportsUrl,
+								'placement',
+								items[ 0 ].id
+						  )
+						: null;
+
+					if ( href ) {
+						navigateSameOrigin( href );
+					}
+				},
+			},
 		],
-		[ show, turn ]
+		[ show, turn, reportsUrl ]
 	);
 
 	const { data: rows, paginationInfo } = useMemo(

@@ -37,6 +37,32 @@ export function sameOriginUrl( target: string ): string | null {
 }
 
 /**
+ * A same-origin address with one query parameter set, or null off-origin.
+ *
+ * @param target Absolute or relative URL.
+ * @param key    Query parameter.
+ * @param value  Its value, replacing any the address already had.
+ * @return The resolved href, or null when it is not same-origin.
+ */
+export function sameOriginUrlWith(
+	target: string,
+	key: string,
+	value: string | number
+): string | null {
+	const href = sameOriginUrl( target );
+
+	if ( null === href ) {
+		return null;
+	}
+
+	const url = new URL( href );
+
+	url.searchParams.set( key, String( value ) );
+
+	return url.href;
+}
+
+/**
  * Returns a Stripe-hosted page's address, or null for anything else.
  *
  * The one off-site destination staff screens link to on purpose: an invoice's

@@ -154,9 +154,21 @@ final class Reports_Screen implements Service {
 
 		if ( ! $this->data->surfaces() ) {
 			printf(
-				'<div class="notice notice-info"><p>%s</p></div>',
+				'<div class="notice notice-info"><p>%s</p>',
 				esc_html__( 'Reporting is switched off for this site. Turn it on under Advertising → Settings → Modules to see delivery figures here.', 'aggressive-ads' )
 			);
+
+			// A reviewer may read this screen and not change Settings, so the
+			// way there is offered only to somebody it will let in.
+			if ( current_user_can( Capabilities::MANAGE_SETTINGS ) ) {
+				printf(
+					'<p><a class="button" href="%1$s">%2$s</a></p>',
+					esc_url( Settings_Screen::url( 'modules' ) ),
+					esc_html__( 'Open module settings', 'aggressive-ads' )
+				);
+			}
+
+			echo '</div>';
 			Screen_Shell::close();
 
 			return;
@@ -182,7 +194,7 @@ final class Reports_Screen implements Service {
 
 		$this->render_summary( $period, $fill );
 		$this->render_reasons( $fill );
-		$this->render_utilisation( $this->data->utilisation( $period ) );
+		$this->render_utilisation( $this->data->utilisation( $period ), $period->days );
 
 		Screen_Shell::close();
 	}
@@ -598,14 +610,20 @@ final class Reports_Screen implements Service {
 	 * first has already decided something is broken.
 	 *
 	 * @param array{placements: list<array<string, mixed>>, groups: list<array<string, mixed>>, unattributed?: array{requests?: int, fills?: int}} $view Utilisation view.
+	 * @param int                                                                                                                                  $days Window on screen, kept by each placement's link.
 	 * @return void
 	 */
-	private function render_utilisation( array $view ): void {
+	private function render_utilisation( array $view, int $days ): void {
 		printf( '<h2>%s</h2>', esc_html__( 'Utilisation by placement', 'aggressive-ads' ) );
 
 		printf(
 			'<p class="description">%s</p>',
 			esc_html__( 'Page opportunities only. A refresh fills the same slot again on a timer, so it is delivery rather than new inventory and is deliberately not counted here.', 'aggressive-ads' )
+		);
+
+		printf(
+			'<p class="description">%s</p>',
+			esc_html__( 'Select a placement to see why its requests were not filled.', 'aggressive-ads' )
 		);
 
 		$this->render_unattributed( $view['unattributed'] ?? array() );
@@ -617,8 +635,11 @@ final class Reports_Screen implements Service {
 		}
 
 		$payload = array(
-			'view' => $view,
-			'i18n' => array(
+			'view'      => $view,
+
+			// This same report, to which each row adds its own placement.
+			'reportUrl' => add_query_arg( 'days', $days, self::url() ),
+			'i18n'      => array(
 				'placement'      => __( 'Placement', 'aggressive-ads' ),
 				'groups'         => __( 'Groups', 'aggressive-ads' ),
 				'requests'       => __( 'Page requests', 'aggressive-ads' ),
@@ -675,6 +696,13 @@ final class Reports_Screen implements Service {
 				)
 			)
 		);
+	}
+
+	/**
+	 * Screen URL.
+	 */
+	public static function url(): string {
+		return add_query_arg( 'page', self::MENU_SLUG, admin_url( 'admin.php' ) );
 	}
 
 	/**

@@ -113,6 +113,9 @@ export type Bootstrap = {
 	restPath: string;
 	/** The Outlook screen, for the same capability; absent means no link. */
 	outlookUrl?: string;
+
+	/** The fill report, or empty when this person has none to open. */
+	reportsUrl?: string;
 	i18n: Record< string, string >;
 };
 

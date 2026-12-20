@@ -41,6 +41,9 @@ export type Utilisation = {
 
 export type Payload = {
 	view: Utilisation;
+
+	/** This report for the window on screen, without a placement. */
+	reportUrl?: string;
 	i18n: Record< string, string >;
 };
 
