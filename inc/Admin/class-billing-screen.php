@@ -15,6 +15,7 @@ use Aggressive\Ads\Core\Settings;
 use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\Repository\Invoice_Repository;
 use Aggressive\Ads\REST\Api;
+use Aggressive\Ads\REST\Billing_Invoices_Controller;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Credit_Notes;
 
@@ -141,8 +142,17 @@ final class Billing_Screen implements Service {
 	}
 
 	/** Whether billing is on, or was and left invoices behind. */
-	private function available(): bool {
+	public function available(): bool {
 		return $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ) || $this->invoices->any();
+	}
+
+	/**
+	 * What a link asked the list to be searched for, such as one organization's
+	 * name from its row on the Organizations screen.
+	 */
+	private function request_search(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search text, as the list's own search box sends; the screen's capability is checked before this runs.
+		return isset( $_GET['search'] ) && is_string( $_GET['search'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['search'] ) ), 0, Billing_Invoices_Controller::MAX_SEARCH ) : '';
 	}
 
 	/**
@@ -151,8 +161,11 @@ final class Billing_Screen implements Service {
 	 * @return array<string, mixed>
 	 */
 	private function payload(): array {
+		$search = $this->request_search();
+
 		return array(
-			'view'              => $this->data->view(),
+			'view'              => $this->data->view( search: $search ),
+			'search'            => $search,
 			'restPath'          => '/' . Api::NAMESPACE . '/billing/invoices',
 			'billingOn'         => $this->settings->module_enabled( Settings_Schema::MODULE_BILLING ),
 			'reasonMax'         => Credit_Notes::REASON_MAX,

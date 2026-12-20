@@ -229,6 +229,41 @@ final class AdvertiserCreationTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->organizations->is_active( $result['id'] ) );
 	}
 
+	/**
+	 * A mistyped address is refused by name, never dropped or tidied into
+	 * another one: each of these is something `sanitize_email()` would empty or
+	 * alter, and the route used to run it before anything could object.
+	 */
+	public function test_the_routes_never_drop_or_alter_a_mistyped_address(): void {
+		wp_set_current_user( $this->administrator );
+
+		foreach ( array(
+			'Saguaro Bike Shop' => 'not-an-email',
+			'Harbor Florist'    => 'ana ruiz@example.test',
+			'Mistral Gallery'   => 'ana@',
+		) as $name => $typed ) {
+			$request = new WP_REST_Request( 'POST', '/aggr/v1/organizations' );
+			$request->set_param( 'name', $name );
+			$request->set_param( 'email', $typed );
+
+			$created = rest_do_request( $request )->get_data();
+
+			$this->assertFalse( $created['invited'], $typed );
+			$this->assertNotSame( '', $created['invite_error'], $typed . ' was dropped without a word.' );
+
+			$request = new WP_REST_Request( 'POST', '/aggr/v1/organizations/' . $created['id'] . '/members' );
+			$request->set_param( 'email', $typed );
+
+			$this->assertSame( 400, rest_do_request( $request )->get_status(), $typed );
+		}
+
+		$this->assertSame( array(), $this->mail, 'Somebody was emailed at an address nobody typed.' );
+
+		$request->set_param( 'email', ' Ana.Ruiz@example.test ' );
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		$this->assertSame( 'ana.ruiz@example.test', $this->mail[0]['to'] );
+	}
+
 	public function test_the_route_creates_for_a_manager_and_refuses_a_reviewer(): void {
 		wp_set_current_user( $this->administrator );
 

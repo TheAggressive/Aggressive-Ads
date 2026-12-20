@@ -58,6 +58,8 @@ type ViewPayload = {
 
 type Bootstrap = {
 	view: ViewPayload;
+	/** What a link asked the list to be searched for. */
+	search: string;
 	restPath: string;
 	billingOn: boolean;
 	reasonMax: number;
@@ -67,6 +69,7 @@ type Bootstrap = {
 
 const EMPTY: Bootstrap = {
 	view: { rows: [], total: 0, page: 1, perPage: 25 },
+	search: '',
 	restPath: '',
 	billingOn: false,
 	reasonMax: 500,
@@ -364,7 +367,10 @@ function WriteOffModal( {
 
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
-	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
+	const [ view, setView ] = useState< DataView >( {
+		...DEFAULT_VIEW,
+		search: data.search,
+	} );
 	const [ done, setDone ] = useState( '' );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );

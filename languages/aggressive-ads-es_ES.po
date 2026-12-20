@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T04:38:09+00:00\n"
+"POT-Creation-Date: 2026-12-20T05:24:13+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -162,9 +162,9 @@ msgctxt "audit outcome"
 msgid "Failed"
 msgstr "Fallido"
 
-#: inc/Admin/class-billing-screen.php:69 inc/Admin/class-billing-screen.php:70
-#: inc/Admin/class-billing-screen.php:119
-#: inc/Admin/class-billing-screen.php:128
+#: inc/Admin/class-billing-screen.php:70 inc/Admin/class-billing-screen.php:71
+#: inc/Admin/class-billing-screen.php:120
+#: inc/Admin/class-billing-screen.php:129
 #: inc/Admin/class-settings-screen.php:382 templates/portal/billing.php:15
 #: templates/portal/partials/rail.php:40
 #: templates/portal/screens/billing.php:24
@@ -172,11 +172,11 @@ msgstr "Fallido"
 msgid "Billing"
 msgstr "Facturación"
 
-#: inc/Admin/class-billing-screen.php:111
+#: inc/Admin/class-billing-screen.php:112
 #: inc/Admin/class-campaign-code-screen.php:97
 #: inc/Admin/class-conversions-screen.php:146
 #: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
-#: inc/Admin/class-organization-screen.php:116
+#: inc/Admin/class-organization-screen.php:120
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:131
 #: inc/Admin/class-proposal-screen.php:114
@@ -187,30 +187,30 @@ msgstr "Facturación"
 msgid "You do not have permission to view this page."
 msgstr "No tiene permiso para ver esta página."
 
-#: inc/Admin/class-billing-screen.php:120
+#: inc/Admin/class-billing-screen.php:121
 #, fuzzy
 msgid "The billing screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La pantalla de configuración no se ha construido. Ejecute “pnpm build” y "
 "recargue."
 
-#: inc/Admin/class-billing-screen.php:129
+#: inc/Admin/class-billing-screen.php:130
 msgid ""
 "Invoices sent through Stripe, what has been paid, and credits or refunds "
 "given back."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:133
+#: inc/Admin/class-billing-screen.php:134
 #, fuzzy
 msgid "The billing screen needs JavaScript enabled."
 msgstr "La pantalla de emplazamientos requiere JavaScript habilitado."
 
-#: inc/Admin/class-billing-screen.php:161
+#: inc/Admin/class-billing-screen.php:174
 #: templates/portal/screens/billing.php:70
 msgid "Invoice"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:162
+#: inc/Admin/class-billing-screen.php:175
 #: inc/Admin/class-campaign-code-screen.php:216
 #: inc/Admin/class-proposal-screen.php:246
 #: inc/Admin/class-review-screen.php:339
@@ -224,7 +224,7 @@ msgstr ""
 msgid "Organization"
 msgstr "Organización"
 
-#: inc/Admin/class-billing-screen.php:163
+#: inc/Admin/class-billing-screen.php:176
 #: inc/Admin/class-forecast-screen.php:189
 #: inc/Admin/class-proposal-screen.php:308
 #: inc/Admin/class-review-screen.php:306
@@ -237,186 +237,186 @@ msgstr "Organización"
 msgid "Campaign"
 msgstr "Campaña"
 
-#: inc/Admin/class-billing-screen.php:164
+#: inc/Admin/class-billing-screen.php:177
 #: templates/portal/screens/billing.php:72
 #, fuzzy
 msgid "Amount"
 msgstr "Cuenta"
 
-#: inc/Admin/class-billing-screen.php:165
+#: inc/Admin/class-billing-screen.php:178
 #: templates/portal/screens/billing.php:73
 msgctxt "amount paid column heading"
 msgid "Paid"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:166
+#: inc/Admin/class-billing-screen.php:179
 #: templates/portal/screens/billing.php:74
 #, fuzzy
 msgid "Due"
 msgstr "Mar"
 
-#: inc/Admin/class-billing-screen.php:168
+#: inc/Admin/class-billing-screen.php:181
 #, fuzzy
 msgctxt "invoice status column heading"
 msgid "State"
 msgstr "Estado"
 
-#: inc/Admin/class-billing-screen.php:169
+#: inc/Admin/class-billing-screen.php:182
 #, fuzzy
 msgid "Being created"
 msgstr "Campaña creada"
 
-#: inc/Admin/class-billing-screen.php:170
+#: inc/Admin/class-billing-screen.php:183
 msgctxt "invoice state"
 msgid "Open"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:171
+#: inc/Admin/class-billing-screen.php:184
 #: templates/portal/screens/billing.php:35
 msgctxt "invoice state"
 msgid "Paid"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:172
+#: inc/Admin/class-billing-screen.php:185
 msgid "Uncollectible"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:173
+#: inc/Admin/class-billing-screen.php:186
 #: templates/portal/screens/billing.php:37
 msgctxt "invoice state"
 msgid "Void"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:174
+#: inc/Admin/class-billing-screen.php:187
 #, fuzzy
 msgctxt "invoice state"
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: inc/Admin/class-billing-screen.php:175
+#: inc/Admin/class-billing-screen.php:188
 #: templates/portal/screens/billing.php:34
 #, fuzzy
 msgctxt "invoice state"
 msgid "Overdue"
 msgstr "Sobreventa"
 
-#: inc/Admin/class-billing-screen.php:176
+#: inc/Admin/class-billing-screen.php:189
 #, fuzzy
 msgid "Package change"
 msgstr "Realizar cambios"
 
-#: inc/Admin/class-billing-screen.php:177
+#: inc/Admin/class-billing-screen.php:190
 #, fuzzy
 msgid "Not issued yet"
 msgstr "Aún no vinculado"
 
-#: inc/Admin/class-billing-screen.php:178
+#: inc/Admin/class-billing-screen.php:191
 #, fuzzy
 msgid "(opens Stripe in a new tab)"
 msgstr "Abrir webhooks en Stripe (nueva pestaña)"
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:180
+#: inc/Admin/class-billing-screen.php:193
 #, php-format
 msgid "%s credited"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:182
+#: inc/Admin/class-billing-screen.php:195
 #, fuzzy, php-format
 msgid "%s refunded"
 msgstr "%s solicitudes"
 
-#: inc/Admin/class-billing-screen.php:183
+#: inc/Admin/class-billing-screen.php:196
 msgid "Credit or refund"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:184
+#: inc/Admin/class-billing-screen.php:197
 msgid "How to give it back"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:185
+#: inc/Admin/class-billing-screen.php:198
 msgid "Account credit: Stripe takes it off this organization’s next invoice"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:186
+#: inc/Admin/class-billing-screen.php:199
 msgid "Refund to the card that paid"
 msgstr ""
 
 #. translators: %s: currency code, such as USD.
-#: inc/Admin/class-billing-screen.php:188
+#: inc/Admin/class-billing-screen.php:201
 #, fuzzy, php-format
 msgid "Amount (%s)"
 msgstr "Fecha (%s)"
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:190
+#: inc/Admin/class-billing-screen.php:203
 #, php-format
 msgid ""
 "Up to %s: what was paid, less what was already credited or refunded. Stripe "
 "checks this too."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:191
+#: inc/Admin/class-billing-screen.php:204
 #, fuzzy
 msgid "All of it"
 msgstr "Todos ellos"
 
-#: inc/Admin/class-billing-screen.php:192
+#: inc/Admin/class-billing-screen.php:205
 #, fuzzy
 msgid "Search by invoice, organization or campaign"
 msgstr "Esta organización no puede enviar campañas"
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:194
+#: inc/Admin/class-billing-screen.php:207
 #, php-format
 msgid "Enter an amount above zero and no more than %s."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:195
+#: inc/Admin/class-billing-screen.php:208
 #: inc/Admin/class-reports-screen.php:552 inc/Admin/class-review-screen.php:381
 #: inc/Admin/class-sales-opportunity-screen.php:164
 #: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
 msgstr "Motivo"
 
-#: inc/Admin/class-billing-screen.php:196
+#: inc/Admin/class-billing-screen.php:209
 #: inc/Admin/class-sales-opportunity-screen.php:165
 #: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:198
+#: inc/Admin/class-billing-screen.php:211
 #: inc/Admin/class-shortfall-screen.php:198
 #, php-format
 msgid "Credit %s"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:200
+#: inc/Admin/class-billing-screen.php:213
 #, fuzzy, php-format
 msgid "Refund %s"
 msgstr "Denegado"
 
-#: inc/Admin/class-billing-screen.php:201
+#: inc/Admin/class-billing-screen.php:214
 msgid "Credit given. Stripe takes it off the organization’s next invoice."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:202
+#: inc/Admin/class-billing-screen.php:215
 msgid "Refund sent. It is recorded once the card network confirms it."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:203
+#: inc/Admin/class-billing-screen.php:216
 msgid "Everything paid on this invoice has already been credited or refunded."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:204
+#: inc/Admin/class-billing-screen.php:217
 msgid "Write off"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:206
+#: inc/Admin/class-billing-screen.php:219
 #, php-format
 msgid ""
 "Stripe marks this invoice uncollectible and stops asking the advertiser for "
@@ -425,19 +425,19 @@ msgid ""
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:208
+#: inc/Admin/class-billing-screen.php:221
 #, php-format
 msgid "Write off %s"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:209
+#: inc/Admin/class-billing-screen.php:222
 msgid "Written off. Stripe has marked the invoice uncollectible."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:210
+#: inc/Admin/class-billing-screen.php:223
 #: inc/Admin/class-campaign-code-screen.php:230
 #: inc/Admin/class-conversions-screen.php:252
-#: inc/Admin/class-organization-screen.php:207
+#: inc/Admin/class-organization-screen.php:218
 #: inc/Admin/class-package-screen.php:161
 #: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:412
@@ -450,12 +450,12 @@ msgstr ""
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: inc/Admin/class-billing-screen.php:211
+#: inc/Admin/class-billing-screen.php:224
 #, fuzzy
 msgid "The invoices could not be loaded."
 msgstr "No se pudo cargar esa lista."
 
-#: inc/Admin/class-billing-screen.php:212
+#: inc/Admin/class-billing-screen.php:225
 #: inc/Admin/class-campaign-code-screen.php:232
 #: inc/Admin/class-sales-opportunity-screen.php:168
 #: inc/Admin/class-shortfall-screen.php:210
@@ -463,8 +463,8 @@ msgstr "No se pudo cargar esa lista."
 msgid "That could not be done."
 msgstr "No se pudo cargar esa lista."
 
-#: inc/Admin/class-billing-screen.php:213
-#: inc/Admin/class-organization-screen.php:192
+#: inc/Admin/class-billing-screen.php:226
+#: inc/Admin/class-organization-screen.php:203
 #: inc/Admin/class-package-screen.php:204
 #: inc/Admin/class-placement-screen.php:228
 #: inc/Admin/class-review-screen.php:573
@@ -472,13 +472,13 @@ msgstr "No se pudo cargar esa lista."
 msgid "Try again"
 msgstr "Inténtelo de nuevo"
 
-#: inc/Admin/class-billing-screen.php:214
+#: inc/Admin/class-billing-screen.php:227
 msgid ""
 "No invoices match. Invoices appear here once billing is on and a priced "
 "campaign is approved."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:215
+#: inc/Admin/class-billing-screen.php:228
 msgid ""
 "Billing is off, so no new invoices are created. These are the invoices "
 "issued while it was on; credits, refunds and write-offs still work."
@@ -1681,42 +1681,42 @@ msgctxt "line item goal"
 msgid "Share of voice"
 msgstr "Cuota de voz"
 
-#: inc/Admin/class-organization-screen.php:102
-#: inc/Admin/class-organization-screen.php:103
-#: inc/Admin/class-organization-screen.php:133
-#: inc/Admin/class-organization-screen.php:214
+#: inc/Admin/class-organization-screen.php:106
+#: inc/Admin/class-organization-screen.php:107
+#: inc/Admin/class-organization-screen.php:137
+#: inc/Admin/class-organization-screen.php:235
 #: inc/Core/class-post-types.php:198
 msgid "Organizations"
 msgstr "Organizaciones"
 
-#: inc/Admin/class-organization-screen.php:134
+#: inc/Admin/class-organization-screen.php:138
 msgid ""
 "The organizations screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La pantalla de organizaciones no se ha construido. Ejecute “pnpm build” y "
 "recargue."
 
-#: inc/Admin/class-organization-screen.php:153
+#: inc/Admin/class-organization-screen.php:159
 msgid "Billing terms"
 msgstr "Condiciones de facturación"
 
-#: inc/Admin/class-organization-screen.php:154
+#: inc/Admin/class-organization-screen.php:160
 msgid "Prepay: an approved campaign waits for payment before it goes live"
 msgstr ""
 "Prepago: una campaña aprobada espera el pago antes de ponerse en marcha"
 
-#: inc/Admin/class-organization-screen.php:155
+#: inc/Admin/class-organization-screen.php:161
 msgid ""
 "Invoice: an approved campaign goes live on its dates and is paid by invoice"
 msgstr ""
 "Factura: una campaña aprobada se publica en sus fechas y se paga mediante "
 "factura"
 
-#: inc/Admin/class-organization-screen.php:156
+#: inc/Admin/class-organization-screen.php:162
 msgid "Days to pay an invoice"
 msgstr "Días para pagar una factura"
 
-#: inc/Admin/class-organization-screen.php:157
+#: inc/Admin/class-organization-screen.php:163
 msgid ""
 "Applies to campaigns approved from now on. Orders already recorded keep the "
 "terms they were sold on."
@@ -1724,19 +1724,19 @@ msgstr ""
 "Se aplica a las campañas aprobadas a partir de ahora. Los pedidos ya "
 "registrados mantienen las condiciones en las que fueron vendidos."
 
-#: inc/Admin/class-organization-screen.php:158
+#: inc/Admin/class-organization-screen.php:164
 msgid "Save terms"
 msgstr "Guardar términos"
 
-#: inc/Admin/class-organization-screen.php:159
+#: inc/Admin/class-organization-screen.php:165
 msgid "Billing terms saved."
 msgstr "Condiciones de facturación guardadas."
 
-#: inc/Admin/class-organization-screen.php:160
+#: inc/Admin/class-organization-screen.php:166
 msgid "No organizations match this search."
 msgstr "Ninguna organización coincide con esta búsqueda."
 
-#: inc/Admin/class-organization-screen.php:161
+#: inc/Admin/class-organization-screen.php:167
 #: inc/Admin/class-package-screen.php:194
 #: inc/Admin/class-placement-screen.php:190
 #: templates/portal/screens/organization.php:54
@@ -1744,21 +1744,21 @@ msgstr "Ninguna organización coincide con esta búsqueda."
 msgid "Active"
 msgstr "Activo"
 
-#: inc/Admin/class-organization-screen.php:162
+#: inc/Admin/class-organization-screen.php:168
 #: templates/portal/screens/organization.php:55
 #: templates/portal/screens/organization.php:289
 msgid "Suspended"
 msgstr "Suspendido"
 
-#: inc/Admin/class-organization-screen.php:163
+#: inc/Admin/class-organization-screen.php:169
 msgid "Suspend"
 msgstr "Suspender"
 
-#: inc/Admin/class-organization-screen.php:164
+#: inc/Admin/class-organization-screen.php:170
 msgid "Members"
 msgstr "Miembros"
 
-#: inc/Admin/class-organization-screen.php:165
+#: inc/Admin/class-organization-screen.php:171
 msgid ""
 "The owner is the only member. Ownership can only move to another member, so "
 "invite someone first."
@@ -1766,35 +1766,53 @@ msgstr ""
 "El propietario es el único miembro. La propiedad solo puede transferirse a "
 "otro miembro, así que invite primero a alguien."
 
-#: inc/Admin/class-organization-screen.php:166
+#: inc/Admin/class-organization-screen.php:172
+msgid ""
+"Nobody has joined yet. The first person to accept an invitation becomes the "
+"owner."
+msgstr ""
+
+#. translators: %s: organization name.
+#: inc/Admin/class-organization-screen.php:174
+#, fuzzy, php-format
+msgid "Members of %s"
+msgstr "Miembros"
+
+#. translators: %s: organization name.
+#: inc/Admin/class-organization-screen.php:176
+#, fuzzy, php-format
+msgid "Billing terms for %s"
+msgstr "Condiciones de facturación"
+
+#: inc/Admin/class-organization-screen.php:177
 #: templates/portal/screens/organization.php:326
 msgid "Organization name"
 msgstr "Nombre de la organización"
 
-#: inc/Admin/class-organization-screen.php:167
+#: inc/Admin/class-organization-screen.php:178
 #: templates/portal/partials/campaign-review-step.php:145
 #: templates/portal/partials/campaign-review-step.php:271
 msgid "Rename"
 msgstr "Renombrar"
 
-#: inc/Admin/class-organization-screen.php:168
+#: inc/Admin/class-organization-screen.php:179
 msgid "Organization renamed."
 msgstr "Organización renombrada."
 
-#: inc/Admin/class-organization-screen.php:169
+#: inc/Admin/class-organization-screen.php:180
 msgid "owner"
 msgstr "Propietario"
 
-#: inc/Admin/class-organization-screen.php:170
+#: inc/Admin/class-organization-screen.php:181
 #: templates/portal/screens/organization.php:145
 msgid "Make owner"
 msgstr "Hacer propietario"
 
-#: inc/Admin/class-organization-screen.php:171
+#: inc/Admin/class-organization-screen.php:182
 msgid "Ownership transferred."
 msgstr "Propiedad transferida."
 
-#: inc/Admin/class-organization-screen.php:172
+#: inc/Admin/class-organization-screen.php:183
 #: inc/Admin/class-placement-screen.php:199
 #: inc/Admin/class-review-screen.php:557
 #: inc/Admin/class-settings-screen.php:325
@@ -1804,15 +1822,15 @@ msgstr "Propiedad transferida."
 msgid "Remove"
 msgstr "Eliminar"
 
-#: inc/Admin/class-organization-screen.php:173
+#: inc/Admin/class-organization-screen.php:184
 msgid "Member removed."
 msgstr "Miembro eliminado."
 
-#: inc/Admin/class-organization-screen.php:174
+#: inc/Admin/class-organization-screen.php:185
 msgid "Invite someone to this organization"
 msgstr "Invitar a alguien a esta organización"
 
-#: inc/Admin/class-organization-screen.php:175
+#: inc/Admin/class-organization-screen.php:186
 msgid ""
 "Email address. To move somebody between organizations, remove them here and "
 "invite them there — they keep no access in between."
@@ -1820,30 +1838,30 @@ msgstr ""
 "Correo electrónico. Para mover a una persona entre organizaciones, elimínela "
 "aquí e invítela allí; no conservará acceso en el intervalo."
 
-#: inc/Admin/class-organization-screen.php:176
+#: inc/Admin/class-organization-screen.php:187
 #: templates/portal/screens/organization.php:321
 msgid "Send invitation"
 msgstr "Enviar invitación"
 
-#: inc/Admin/class-organization-screen.php:177
+#: inc/Admin/class-organization-screen.php:188
 #: inc/Portal/class-organization-actions.php:168
 msgid "Invitation sent."
 msgstr "Invitación enviada."
 
-#: inc/Admin/class-organization-screen.php:178
+#: inc/Admin/class-organization-screen.php:189
 msgid "Reactivate"
 msgstr "Reactivar"
 
-#: inc/Admin/class-organization-screen.php:179
+#: inc/Admin/class-organization-screen.php:190
 msgid "Organization suspended."
 msgstr "Organización suspendida."
 
-#: inc/Admin/class-organization-screen.php:180
+#: inc/Admin/class-organization-screen.php:191
 msgid "Organization reactivated."
 msgstr "Organización reactivada."
 
 #. translators: %s: organization name.
-#: inc/Admin/class-organization-screen.php:182
+#: inc/Admin/class-organization-screen.php:193
 #, php-format
 msgid "Suspend %s? Every campaign it is running stops serving immediately."
 msgstr ""
@@ -1851,34 +1869,34 @@ msgstr ""
 "inmediatamente."
 
 #. translators: %d: number of members.
-#: inc/Admin/class-organization-screen.php:184
+#: inc/Admin/class-organization-screen.php:195
 #, php-format
 msgid "%d member"
 msgstr "%d miembro"
 
 #. translators: %d: number of members.
-#: inc/Admin/class-organization-screen.php:186
+#: inc/Admin/class-organization-screen.php:197
 #, php-format
 msgid "%d members"
 msgstr "%d miembros"
 
 #. translators: %d: number of campaigns.
-#: inc/Admin/class-organization-screen.php:188
+#: inc/Admin/class-organization-screen.php:199
 #, php-format
 msgid "%d campaign"
 msgstr "%d campaña"
 
 #. translators: %d: number of campaigns.
-#: inc/Admin/class-organization-screen.php:190
+#: inc/Admin/class-organization-screen.php:201
 #, php-format
 msgid "%d campaigns"
 msgstr "%d campañas"
 
-#: inc/Admin/class-organization-screen.php:191
+#: inc/Admin/class-organization-screen.php:202
 msgid "That organization could not be updated."
 msgstr "Esa organización no se pudo actualizar."
 
-#: inc/Admin/class-organization-screen.php:193
+#: inc/Admin/class-organization-screen.php:204
 #: inc/Admin/class-proposal-screen.php:251
 #: inc/Admin/class-review-screen.php:504
 #: templates/portal/screens/account.php:233
@@ -1886,11 +1904,11 @@ msgstr "Esa organización no se pudo actualizar."
 msgid "Owner"
 msgstr "Propietario"
 
-#: inc/Admin/class-organization-screen.php:194
+#: inc/Admin/class-organization-screen.php:205
 msgid "No owner yet"
 msgstr "Sin propietario"
 
-#: inc/Admin/class-organization-screen.php:195
+#: inc/Admin/class-organization-screen.php:206
 #: inc/Core/class-post-types.php:201 templates/portal/campaigns.php:15
 #: templates/portal/partials/rail.php:36
 #: templates/portal/screens/campaign.php:209
@@ -1900,24 +1918,80 @@ msgstr "Sin propietario"
 msgid "Campaigns"
 msgstr "Campañas"
 
-#: inc/Admin/class-organization-screen.php:205
+#: inc/Admin/class-organization-screen.php:216
 msgctxt "organization status column heading"
 msgid "State"
 msgstr "Estado"
 
-#: inc/Admin/class-organization-screen.php:206
+#: inc/Admin/class-organization-screen.php:217
 msgid "Manage members"
 msgstr "Gestionar miembros"
 
-#: inc/Admin/class-organization-screen.php:208
+#: inc/Admin/class-organization-screen.php:219
+#, fuzzy
+msgid "New organization"
+msgstr "Organización"
+
+#: inc/Admin/class-organization-screen.php:220
+#: inc/Admin/class-review-screen.php:326
+msgid "Contact email (optional)"
+msgstr "Correo electrónico de contacto (opcional)"
+
+#: inc/Admin/class-organization-screen.php:221
+#, fuzzy
+msgid ""
+"They are emailed an invitation to sign in and see their campaigns. Leave it "
+"blank to invite someone later, from Manage members."
+msgstr ""
+"Se les envía una invitación por correo electrónico para iniciar sesión y ver "
+"sus campañas. Déjelo en blanco para gestionar el anunciante usted mismo; "
+"puede invitar a alguien más tarde desde Organizaciones."
+
+#: inc/Admin/class-organization-screen.php:222
+#, fuzzy
+msgid "Create organization"
+msgstr "Buscar organizaciones"
+
+#: inc/Admin/class-organization-screen.php:223
+#, fuzzy
+msgid "Organization created."
+msgstr "Organización renombrada."
+
+#: inc/Admin/class-organization-screen.php:224
+#, fuzzy
+msgid "Organization created and invitation sent."
+msgstr "Organización reactivada."
+
+#. translators: %s: why the invitation was not sent.
+#: inc/Admin/class-organization-screen.php:226
+#, fuzzy, php-format
+msgid ""
+"The organization was created, but the invitation was not sent: %s You can "
+"send it again from Manage members."
+msgstr ""
+"El anunciante se ha creado, pero la invitación no se ha enviado: %s Cree la "
+"campaña ahora e invítelos más tarde desde Organizaciones."
+
+#: inc/Admin/class-organization-screen.php:227
+#: inc/Admin/class-proposal-screen.php:268
+#, fuzzy
+msgid "New proposal"
+msgstr "Aún no hay creatividades"
+
+#: inc/Admin/class-organization-screen.php:228
+#, fuzzy
+msgid "See invoices"
+msgstr "Pagar la factura"
+
+#: inc/Admin/class-organization-screen.php:229
 msgid "That list could not be loaded."
 msgstr "No se pudo cargar esa lista."
 
-#: inc/Admin/class-organization-screen.php:209
+#: inc/Admin/class-organization-screen.php:230
 msgid "Search organizations"
 msgstr "Buscar organizaciones"
 
-#: inc/Admin/class-organization-screen.php:215
+#: inc/Admin/class-organization-screen.php:236
 msgid ""
 "Advertiser accounts, who belongs to each one, and whether it may run "
 "campaigns."
@@ -1925,7 +1999,7 @@ msgstr ""
 "Cuentas de anunciantes, a quién pertenece cada una y si puede ejecutar "
 "campañas."
 
-#: inc/Admin/class-organization-screen.php:219
+#: inc/Admin/class-organization-screen.php:240
 msgid "The organizations screen needs JavaScript enabled."
 msgstr "La pantalla de organizaciones necesita JavaScript habilitado."
 
@@ -2738,11 +2812,6 @@ msgstr ""
 msgid "The proposal could not be loaded."
 msgstr "No se pudo cargar esa lista."
 
-#: inc/Admin/class-proposal-screen.php:268
-#, fuzzy
-msgid "New proposal"
-msgstr "Aún no hay creatividades"
-
 #: inc/Admin/class-proposal-screen.php:269
 #, fuzzy
 msgid "Choose an organization"
@@ -3052,7 +3121,7 @@ msgstr "No se registró ningún motivo"
 #: inc/Portal/class-inventory-actions.php:42
 #: inc/Portal/class-inventory-view-data.php:58
 #: inc/Portal/class-message-actions.php:79
-#: inc/Portal/class-organization-actions.php:222
+#: inc/Portal/class-organization-actions.php:223
 #: inc/Portal/class-proposal-actions.php:163
 #: inc/Portal/class-renewal-actions.php:106
 #: inc/Portal/class-report-actions.php:81
@@ -3652,10 +3721,6 @@ msgstr "Nuevo anunciante…"
 #: inc/Admin/class-review-screen.php:325
 msgid "Business name"
 msgstr "Nombre de la empresa"
-
-#: inc/Admin/class-review-screen.php:326
-msgid "Contact email (optional)"
-msgstr "Correo electrónico de contacto (opcional)"
 
 #: inc/Admin/class-review-screen.php:327
 msgid ""
@@ -8837,7 +8902,7 @@ msgstr "No se pudo completar el cambio de correo electrónico."
 
 #: inc/Portal/class-email-change-actions.php:144
 #: inc/Workflow/class-email-change.php:60
-#: inc/Workflow/class-organization-membership.php:119
+#: inc/Workflow/class-organization-membership.php:121
 msgid "Enter a valid email address."
 msgstr "Introduzca una dirección de correo electrónico válida."
 
@@ -9473,12 +9538,12 @@ msgstr "Se requiere un array válido de slugs de emplazamiento."
 msgid "No such placement."
 msgstr "No existe tal emplazamiento."
 
-#: inc/REST/class-organizations-controller.php:350
-#: inc/REST/class-organizations-controller.php:404
+#: inc/REST/class-organizations-controller.php:351
+#: inc/REST/class-organizations-controller.php:405
 msgid "That organization no longer exists."
 msgstr "Esa organización ya no existe."
 
-#: inc/REST/class-organizations-controller.php:625
+#: inc/REST/class-organizations-controller.php:626
 msgid "That change could not be made."
 msgstr "No se pudo realizar ese cambio."
 
@@ -11093,62 +11158,62 @@ msgid ""
 msgstr "Esta campaña no se puede modificar ahora mismo."
 
 #: inc/Workflow/class-organization-membership.php:113
-#: inc/Workflow/class-organization-membership.php:209
-#: inc/Workflow/class-organization-membership.php:264
-#: inc/Workflow/class-organization-membership.php:324
-#: inc/Workflow/class-organization-membership.php:378
-#: inc/Workflow/class-organization-membership.php:451
+#: inc/Workflow/class-organization-membership.php:211
+#: inc/Workflow/class-organization-membership.php:266
+#: inc/Workflow/class-organization-membership.php:326
+#: inc/Workflow/class-organization-membership.php:380
+#: inc/Workflow/class-organization-membership.php:453
 msgid "You cannot manage that organization."
 msgstr "No puede gestionar esa organización."
 
-#: inc/Workflow/class-organization-membership.php:127
+#: inc/Workflow/class-organization-membership.php:129
 msgid "That person already belongs to this organization."
 msgstr "Esa persona ya pertenece a esta organización."
 
-#: inc/Workflow/class-organization-membership.php:131
+#: inc/Workflow/class-organization-membership.php:133
 msgid "That account already belongs to another organization."
 msgstr "Esa cuenta ya pertenece a otra organización."
 
-#: inc/Workflow/class-organization-membership.php:136
+#: inc/Workflow/class-organization-membership.php:138
 msgid "That person already has an access request waiting below."
 msgstr "Esa persona ya tiene una solicitud de acceso pendiente a continuación."
 
-#: inc/Workflow/class-organization-membership.php:155
+#: inc/Workflow/class-organization-membership.php:157
 msgid "The invitation email could not be sent."
 msgstr "No se pudo enviar el correo de invitación."
 
-#: inc/Workflow/class-organization-membership.php:269
-#: inc/Workflow/class-organization-membership.php:278
-#: inc/Workflow/class-organization-membership.php:399
-#: inc/Workflow/class-organization-membership.php:409
+#: inc/Workflow/class-organization-membership.php:271
+#: inc/Workflow/class-organization-membership.php:280
+#: inc/Workflow/class-organization-membership.php:401
+#: inc/Workflow/class-organization-membership.php:411
 msgid "That person is not a member of this organization."
 msgstr "Esa persona no es miembro de esta organización."
 
-#: inc/Workflow/class-organization-membership.php:273
+#: inc/Workflow/class-organization-membership.php:275
 msgid "The organization owner cannot be removed. Transfer ownership first."
 msgstr ""
 "El propietario de la organización no se puede eliminar. Transfiera la "
 "propiedad primero."
 
-#: inc/Workflow/class-organization-membership.php:282
+#: inc/Workflow/class-organization-membership.php:284
 msgid "The member could not be removed."
 msgstr "No se pudo eliminar al miembro."
 
-#: inc/Workflow/class-organization-membership.php:391
+#: inc/Workflow/class-organization-membership.php:393
 msgid "This organization has no owner to transfer from."
 msgstr ""
 "Esta organización no tiene propietario del que realizar la transferencia."
 
-#: inc/Workflow/class-organization-membership.php:395
-#: inc/Workflow/class-organization-membership.php:403
+#: inc/Workflow/class-organization-membership.php:397
+#: inc/Workflow/class-organization-membership.php:405
 msgid "Choose a different member to become the owner."
 msgstr "Elija un miembro diferente para que se convierta en propietario."
 
-#: inc/Workflow/class-organization-membership.php:413
+#: inc/Workflow/class-organization-membership.php:415
 msgid "Ownership could not be transferred."
 msgstr "No se pudo transferir la propiedad."
 
-#: inc/Workflow/class-organization-membership.php:486
+#: inc/Workflow/class-organization-membership.php:488
 msgid "This invitation is invalid or has expired."
 msgstr "Esta invitación no es válida o ha caducado."
 

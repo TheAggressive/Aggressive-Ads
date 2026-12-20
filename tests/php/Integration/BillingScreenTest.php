@@ -447,6 +447,35 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$this->assertSame( $two, $count(), 'Each row must not look up its organization and campaign on its own.' );
 	}
 
+	public function test_a_link_can_open_the_list_already_searched(): void {
+		$this->invoiced( 'Spring sale' );
+		$this->invoiced( 'Autumn fair' );
+
+		$payload = function ( mixed $search ): array {
+			$_GET['search'] = $search;
+
+			ob_start();
+			Plugin::instance()->container()->get( Billing_Screen::class )->render();
+			$html = (string) ob_get_clean();
+
+			unset( $_GET['search'] );
+			$this->assertSame( 1, preg_match( '/data-aggr-billing="([^"]*)"/', $html, $found ) );
+
+			return (array) json_decode( html_entity_decode( $found[1], ENT_QUOTES, 'UTF-8' ), true );
+		};
+
+		$searched = $payload( 'autumn' );
+		$this->assertSame( 'autumn', $searched['search'] );
+		$this->assertSame( 1, $searched['view']['total'] );
+
+		// Anything else in the address is the whole list, never an error page.
+		$this->assertSame( '', $payload( array( 'autumn' ) )['search'] );
+		$this->assertSame( 2, $payload( '' )['view']['total'] );
+
+		// No longer than the list's own route accepts.
+		$this->assertSame( 100, mb_strlen( $payload( str_repeat( 'é', 150 ) )['search'] ) );
+	}
+
 	public function test_the_first_page_arrives_with_the_screen(): void {
 		$this->invoiced( 'Spring sale' );
 

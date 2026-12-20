@@ -36,10 +36,27 @@
  *
  * So the frame is sized to its content, with a floor so the roster's loading
  * state is not a tiny box, and a ceiling that keeps the one sentence of
- * confirmation inside a readable measure.
+ * confirmation inside a readable measure. On a phone core draws the frame as a
+ * sheet across the whole width, which is left alone.
  */
-.dataviews-action-modal .components-modal__frame {
-	width: fit-content;
-	min-width: min(90vw, 26rem);
-	max-width: min(90vw, var(--aggr-measure, 60ch));
+@media (min-width: 600px) {
+	.dataviews-action-modal .components-modal__frame {
+		width: fit-content;
+		min-width: min(90vw, 26rem);
+		max-width: min(90vw, var(--aggr-measure, 60ch));
+	}
+}
+
+/* Wide enough to read the address it holds, beside a button of any length. */
+.aggr-org-invite {
+	flex: 1 1 16rem;
+	max-width: 28rem;
+}
+
+/*
+ * Takes focus when the button that was pressed leaves with its row. Nobody
+ * tabs to it, and the notice above says what happened, so it draws no ring.
+ */
+.aggr-org-members:focus {
+	outline: none;
 }

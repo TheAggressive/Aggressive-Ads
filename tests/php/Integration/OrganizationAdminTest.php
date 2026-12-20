@@ -174,6 +174,51 @@ final class OrganizationAdminTest extends WP_UnitTestCase {
 		$this->assertSame( 'aggr_org_not_found', $missing->get_error_code() );
 	}
 
+	/**
+	 * What the screen is given to draw itself with.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function payload(): array {
+		ob_start();
+		$this->screen->render();
+		$html = (string) ob_get_clean();
+
+		$this->assertSame( 1, preg_match( '/data-aggr-organizations="([^"]*)"/', $html, $found ) );
+
+		return (array) json_decode( html_entity_decode( $found[1], ENT_QUOTES, 'UTF-8' ), true );
+	}
+
+	/** A row links only to the screens this person may open. */
+	public function test_a_row_links_to_the_screens_this_person_can_open(): void {
+		$settings = \Aggressive\Ads\Domain\Settings_Schema::merge( get_option( \Aggressive\Ads\Core\Settings::OPTION, null ) );
+		$billing  = static function ( bool $on ) use ( $settings ): void {
+			$settings['modules'][ \Aggressive\Ads\Domain\Settings_Schema::MODULE_BILLING ] = $on;
+			update_option( \Aggressive\Ads\Core\Settings::OPTION, $settings );
+		};
+
+		wp_set_current_user( $this->administrator );
+		$billing( true );
+
+		$payload = $this->payload();
+		$this->assertSame( \Aggressive\Ads\Admin\Proposal_Screen::url(), $payload['proposalsUrl'] );
+		$this->assertSame( \Aggressive\Ads\Admin\Billing_Screen::url(), $payload['billingUrl'] );
+
+		$billing( false );
+		$this->assertSame( '', $this->payload()['billingUrl'], 'No billing and no invoices: there is no such screen.' );
+
+		$billing( true );
+		$manager = self::factory()->user->create_and_get( array( 'role' => 'subscriber' ) );
+		$manager->add_cap( \Aggressive\Ads\Security\Capabilities::MANAGE_ORGS );
+		wp_set_current_user( $manager->ID );
+
+		$payload = $this->payload();
+		$this->assertSame( '', $payload['proposalsUrl'] );
+		$this->assertSame( '', $payload['billingUrl'] );
+
+		$billing( false );
+	}
+
 	/** The staff list exposes the organization and its suspension state. */
 	public function test_organization_list_includes_owner_and_state(): void {
 		wp_set_current_user( $this->administrator );

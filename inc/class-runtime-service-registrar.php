@@ -236,7 +236,8 @@ final class Runtime_Service_Registrar {
 		$container->register(
 			Organization_Screen::class,
 			static fn ( Service_Container $c ): Organization_Screen => new Organization_Screen(
-				$c->get( Organization_Data::class )
+				$c->get( Organization_Data::class ),
+				$c->get( \Aggressive\Ads\Admin\Billing_Screen::class )
 			)
 		);
 

@@ -114,7 +114,9 @@ final class Organization_Membership {
 			);
 		}
 
-		$email = strtolower( sanitize_email( $email ) );
+		// As typed: sanitize_email() turns "ana ruiz@example.com" into somebody
+		// else's address, and the invitation would go to them.
+		$email = strtolower( trim( $email ) );
 		if ( '' === $email || strlen( $email ) > Advertiser_Registration::MAX_EMAIL || ! is_email( $email ) ) {
 			return new WP_Error( 'aggr_invalid_invite_email', __( 'Enter a valid email address.', 'aggressive-ads' ) );
 		}
