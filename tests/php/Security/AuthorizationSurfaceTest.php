@@ -114,6 +114,7 @@ final class AuthorizationSurfaceTest extends WP_UnitTestCase {
 			'POST /aggr/v1/review/creatives/(?P<id>\d+)/publish',
 			'POST /aggr/v1/review/campaigns/bulk',
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/changes',
+			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/decision',
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/messages',
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/messages/(?P<message>\d+)/redact',
 			'POST /aggr/v1/review/campaigns/(?P<id>\d+)/request',

@@ -14,7 +14,12 @@
 import type { ReactElement } from 'react';
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { DecisionBar, DecisionDialog } from './decisions';
+import {
+	DecisionBar,
+	NextWaiting,
+	ReasonButton,
+	ReasonDialog,
+} from './decisions';
 import { CreativeCard, Decision } from './creative';
 import { DeliveryPolicy } from './delivery';
 import { Activity } from './activity';
@@ -80,6 +85,7 @@ export function CampaignView( {
 	onBack,
 	onEdit,
 	onTransition,
+	onNext,
 	onPostMessage,
 	onRedactMessage,
 	restPath,
@@ -101,7 +107,8 @@ export function CampaignView( {
 	preview: Bootstrap[ 'preview' ];
 	onBack: () => void;
 	onEdit: () => void;
-	onTransition: ( to: string, notes: string ) => void;
+	onTransition: ( action: ReviewAction, notes: string ) => void;
+	onNext: ( id: number ) => void;
 	onPostMessage: ( visibility: string, body: string ) => void;
 	onRedactMessage: ( id: number, reason: string ) => void;
 	restPath: string;
@@ -135,6 +142,19 @@ export function CampaignView( {
 	 * own buttons made a refusal look like the primary thing to do here.
 	 */
 	const [ prompting, setPrompting ] = useState< ReviewAction | null >( null );
+	// The reason last sent and for what, kept in case the server refuses it.
+	const [ sent, setSent ] = useState( { to: '', notes: '' } );
+
+	// Anything that needs a reason or cannot be undone asks first.
+	const choose = ( action: ReviewAction ): void =>
+		action.needs_notes || action.destructive
+			? setPrompting( action )
+			: onTransition( action, '' );
+
+	// The status the advertiser asked for, when this reviewer can apply it.
+	const asked = request
+		? campaign.actions.find( ( action ) => action.to === request.action )
+		: undefined;
 
 	return (
 		<>
@@ -143,15 +163,24 @@ export function CampaignView( {
 			 * the screen for as long as any of this is in view.
 			 */ }
 			<div>
-				<p className="aggr-breadcrumb">
-					<button
-						type="button"
-						className="aggr-linkbutton"
-						onClick={ onBack }
-					>
-						{ `← ${ t( 'backToQueue' ) }` }
-					</button>
-				</p>
+				<div className="aggr-review-nav">
+					<p className="aggr-breadcrumb">
+						<button
+							type="button"
+							className="aggr-linkbutton"
+							onClick={ onBack }
+						>
+							{ `← ${ t( 'backToQueue' ) }` }
+						</button>
+					</p>
+					{ campaign.readiness ? (
+						<NextWaiting
+							next={ campaign.next }
+							busy={ busy }
+							onNext={ onNext }
+						/>
+					) : null }
+				</div>
 
 				{ /*
 				 * The pill sits with the heading, not as a third child of
@@ -178,7 +207,11 @@ export function CampaignView( {
 							{ t( 'queueSection' ) }
 						</p>
 						<div className="aggr-pagehead__heading">
-							<h1 className="aggr-admin-head__title">
+							<h1
+								id="aggr-review-title"
+								className="aggr-admin-head__title"
+								tabIndex={ -1 }
+							>
 								{ campaign.title }
 							</h1>
 							<span
@@ -256,10 +289,26 @@ export function CampaignView( {
 								<p className="aggr-hint">
 									{ t( 'requestHint' ) }
 								</p>
-								<DeclineRequest
-									busy={ busy }
-									onDecline={ onDeclineRequest }
-								/>
+								<div className="aggr-form__actions">
+									{ asked ? (
+										<Button
+											variant="primary"
+											isDestructive={ asked.destructive }
+											__next40pxDefaultSize
+											disabled={ busy }
+											onClick={ () => choose( asked ) }
+										>
+											{ asked.label }
+										</Button>
+									) : null }
+									<ReasonButton
+										label={ t( 'declineRequest' ) }
+										noteLabel={ t( 'declineExplanation' ) }
+										required={ false }
+										busy={ busy }
+										onConfirm={ onDeclineRequest }
+									/>
+								</div>
 							</section>
 						) : null }
 						{ 0 === campaign.pending_edits.length ? null : (
@@ -325,7 +374,6 @@ export function CampaignView( {
 								<Decision
 									label={ t( 'approveChanges' ) }
 									rejectLabel={ t( 'rejectChanges' ) }
-									noteLabel={ t( 'rejectionFeedback' ) }
 									busy={ busy }
 									onDecide={ onChanges }
 								/>
@@ -357,9 +405,6 @@ export function CampaignView( {
 													) }
 													rejectLabel={ t(
 														'rejectUpdate'
-													) }
-													noteLabel={ t(
-														'rejectionFeedback'
 													) }
 													busy={ busy }
 													onDecide={ (
@@ -508,26 +553,6 @@ export function CampaignView( {
 								<p>{ campaign.review_notes }</p>
 							</section>
 						) }
-						{ /*
-						 * The Review Actions panel held nothing but the two feedback
-						 * boxes, and those moved into the dialog the header buttons open.
-						 */ }
-						{ 0 === campaign.actions.length ? (
-							<section
-								className="aggr-panel"
-								aria-labelledby="aggr-review-actions"
-							>
-								<h2
-									id="aggr-review-actions"
-									className="aggr-panel__head"
-								>
-									{ t( 'reviewActions' ) }
-								</h2>
-								<p className="aggr-empty">
-									{ t( 'noActions' ) }
-								</p>
-							</section>
-						) : null }
 						<OwnerPanel
 							// Remounted when the stored owner changes, so it
 							// starts from what the server holds.
@@ -562,27 +587,27 @@ export function CampaignView( {
 				<DecisionBar
 					campaign={ campaign }
 					busy={ busy }
-					onChoose={ ( action ) =>
-						// Anything that needs a reason or cannot be undone
-						// asks first.
-						action.needs_notes || action.destructive
-							? setPrompting( action )
-							: onTransition( action.to, '' )
-					}
+					onChoose={ choose }
+					onNext={ onNext }
 				/>
 			</div>
 
 			{ prompting ? (
-				<DecisionDialog
-					// Remounted per action, so the box opens empty rather than
-					// carrying what somebody typed into a decision they
-					// abandoned.
+				<ReasonDialog
+					// Remounted per action, so the box never carries what
+					// somebody typed into a decision they abandoned.
 					key={ prompting.to }
-					action={ prompting }
+					label={ prompting.label }
+					noteLabel={
+						prompting.needs_notes ? t( 'advertiserFeedback' ) : ''
+					}
+					initial={ sent.to === prompting.to ? sent.notes : '' }
+					destructive={ prompting.destructive }
 					busy={ busy }
-					onConfirm={ ( to, notes ) => {
+					onConfirm={ ( notes ) => {
+						setSent( { to: prompting.to, notes } );
 						setPrompting( null );
-						onTransition( to, notes );
+						onTransition( prompting, notes );
 					} }
 					onClose={ () => setPrompting( null ) }
 				/>
@@ -678,40 +703,6 @@ function ScheduleMeter( {
 					style={ { width: `${ progress.fraction * 100 }%` } }
 				/>
 			</span>
-		</div>
-	);
-}
-
-/** Declining a request needs a reason the advertiser will read. */
-function DeclineRequest( {
-	busy,
-	onDecline,
-}: {
-	busy: boolean;
-	onDecline: ( notes: string ) => void;
-} ): ReactElement {
-	const [ notes, setNotes ] = useState( '' );
-
-	return (
-		<div className="aggr-form">
-			<label htmlFor="aggr-decline-notes">
-				{ t( 'declineExplanation' ) }
-			</label>
-			<textarea
-				id="aggr-decline-notes"
-				rows={ 3 }
-				maxLength={ 2000 }
-				value={ notes }
-				onChange={ ( event ) => setNotes( event.target.value ) }
-			/>
-			<Button
-				variant="secondary"
-				__next40pxDefaultSize
-				disabled={ busy }
-				onClick={ () => onDecline( notes ) }
-			>
-				{ t( 'declineRequest' ) }
-			</Button>
 		</div>
 	);
 }

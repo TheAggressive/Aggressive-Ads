@@ -533,3 +533,29 @@
 	color: var(--aggr-color-danger);
 	font-weight: 600;
 }
+
+/* The way back, and the next campaign waiting, on one line. */
+.aggr-review-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--aggr-space-md);
+	align-items: center;
+	justify-content: space-between;
+}
+
+.aggr-next-waiting.components-button {
+	gap: var(--aggr-space-2xs);
+	max-width: 100%;
+}
+
+/* A long name is cut, never the count beside it. */
+.aggr-next-waiting__title {
+	overflow: hidden;
+	max-width: 20rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.aggr-admin-head__title:focus {
+	outline: none;
+}

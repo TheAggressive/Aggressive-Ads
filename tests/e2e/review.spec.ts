@@ -540,7 +540,7 @@ test( 'the decisions stay in reach at the bottom of a long page', async ( {
 	// Each decision is on the page once, in the bar. The header keeps Edit,
 	// which leaves the screen, and nothing else.
 	const decisions = await bar
-		.locator( '.aggr-actionbar__actions button' )
+		.locator( '.aggr-actionbar__actions button:not(.aggr-next-waiting)' )
 		.allInnerTexts();
 
 	expect( decisions.length ).toBeGreaterThan( 0 );

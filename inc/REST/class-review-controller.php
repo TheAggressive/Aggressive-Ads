@@ -14,6 +14,7 @@ use Aggressive\Ads\Admin\Review_Data;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Campaign_Messages;
+use Aggressive\Ads\Workflow\Direct_Decision;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -58,12 +59,14 @@ final class Review_Controller implements Service {
 	 * @param Campaign_Messages                          $messages  The campaign's conversation.
 	 * @param Campaign_Change_Actions                    $changes   Advertiser change decisions.
 	 * @param \Aggressive\Ads\Workflow\Creative_Approval $creatives Creative publication.
+	 * @param Direct_Decision                            $decisions Decisions on a campaign nobody has claimed.
 	 */
 	public function __construct(
 		private readonly Review_Data $data,
 		private readonly Campaign_Messages $messages,
 		private readonly Campaign_Change_Actions $changes,
-		private readonly \Aggressive\Ads\Workflow\Creative_Approval $creatives
+		private readonly \Aggressive\Ads\Workflow\Creative_Approval $creatives,
+		private readonly Direct_Decision $decisions
 	) {
 	}
 
@@ -212,6 +215,32 @@ final class Review_Controller implements Service {
 				'callback'            => array( $this, 'reject_creative' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => self::id_arg(),
+			)
+		);
+
+		Api::register_route(
+			'/review/campaigns/(?P<id>\d+)/decision',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'decide_campaign' ),
+				'permission_callback' => array( $this, 'permission' ),
+				'args'                => self::id_arg() + array(
+					'to'           => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => Direct_Decision::TARGETS,
+					),
+					'revision'     => array(
+						'type'     => 'integer',
+						'required' => true,
+						'minimum'  => 0,
+					),
+					'review_notes' => array(
+						'type'              => 'string',
+						'required'          => false,
+						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+				),
 			)
 		);
 
@@ -385,6 +414,33 @@ final class Review_Controller implements Service {
 		$result      = $this->messages->redact( $campaign_id, (int) $request->get_param( 'message' ), (string) $request->get_param( 'reason' ) );
 
 		return is_wp_error( $result ) ? $result : $this->refreshed( $campaign_id );
+	}
+
+	/**
+	 * Claims a waiting campaign and approves or rejects it.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 *
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function decide_campaign( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$campaign_id = (int) $request->get_param( 'id' );
+		$result      = $this->decisions->decide(
+			$campaign_id,
+			(string) $request->get_param( 'to' ),
+			(int) $request->get_param( 'revision' ),
+			(string) $request->get_param( 'review_notes' )
+		);
+
+		if ( ! is_wp_error( $result ) ) {
+			return $this->refreshed( $campaign_id );
+		}
+
+		// The state machine's and the validator's refusals carry no HTTP status.
+		$data = $result->get_error_data();
+
+		return is_array( $data ) && isset( $data['status'] ) ? $result : self::as_response_error( $result );
 	}
 
 	/**
