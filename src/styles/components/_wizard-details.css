@@ -1,23 +1,30 @@
 /*
- * The wizard's smaller furniture: the step count on a phone, the second line
+ * The wizard's smaller furniture: the page menu on a phone, the second line
  * under each summary row and the review preview's toolbar.
  *
  * Its own partial because `_wizard.css` is near the thousand-line gate, and
  * these are details of the same screens rather than a new surface.
  */
 
-/* "Step 2 of 3" stands in for the bar where the bar has no room for labels. */
-.aggr-steps__count {
-	display: none;
-	margin: 0;
-	color: var(--aggr-color-text-muted);
-	font-family: var(--aggr-font-mono);
-	font-size: 12px;
-}
-
+/*
+ * On a phone the menu sits at the top corner, where the breadcrumb leaves
+ * room, rather than on a line of its own under the steps.
+ */
 @media (max-width: 40rem) {
-	.aggr-steps__count {
-		display: block;
+	.aggr-pagehead--campaign:has(.aggr-steps) {
+		position: relative;
+	}
+
+	.aggr-pagehead--campaign:has(.aggr-steps) .aggr-menu {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+	}
+
+	.aggr-pagehead--campaign:has(.aggr-steps):has(.aggr-menu) .aggr-breadcrumb {
+		align-content: center;
+		min-height: var(--aggr-control-min);
+		padding-inline-end: calc(var(--aggr-control-min) + var(--aggr-space-sm));
 	}
 }
 

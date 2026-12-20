@@ -112,7 +112,6 @@ $aggr_cta = array(
 	},
 	'note'   => match ( $aggr_action->reason ) {
 		Wizard_Action::REASON_EDITABLE        => __( 'You can change any of this until you submit.', 'aggressive-ads' ),
-		Wizard_Action::REASON_RECHECKED       => __( 'The submission checks run again when you press it.', 'aggressive-ads' ),
 		Wizard_Action::REASON_SIZES_NEED_FILE => sprintf(
 			/* translators: %d: sizes that still need a file. */
 			_n( '%d size still needs a file.', '%d sizes still need a file.', $aggr_action->count, 'aggressive-ads' ),
@@ -135,7 +134,6 @@ $aggr_cta = array(
 <aside class="aggr-summary" aria-labelledby="aggr-order-summary-heading">
 	<div class="aggr-summary__head">
 		<h3 id="aggr-order-summary-heading" class="aggr-eyebrow"><?php esc_html_e( 'Order summary', 'aggressive-ads' ); ?></h3>
-		<span class="aggr-pill aggr-pill--<?php echo esc_attr( (string) ( $aggr_campaign['pill'] ?? 'neutral' ) ); ?>"><?php echo esc_html( (string) ( $aggr_campaign['status_text'] ?? '' ) ); ?></span>
 	</div>
 
 	<?php

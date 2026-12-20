@@ -20,7 +20,7 @@ row blocks production release.
 | Native video ad: user-started playback, the visit link, and the captions menu naming the language rather than a code | VoiceOver + current Safari | Pending | |
 | Pause control visible and focus ring drawn in forced colours | Windows High Contrast | Pending | |
 | Upload step: "Upload this size separately" announced as a collapsed disclosure that expands; a drop-zone refusal announces the file's size and the limit; a refused file's reason is read on the page the round moves on to | NVDA + current Firefox | Pending | |
-| Portal phone layout: the menu is a wrapping strip, every item reachable, no two-dimensional scrolling at 320 CSS px | Current Safari (iOS) or Chrome at 320 px | Pending | |
+| Portal phone layout: "Menu" opens a panel with every item, closes on Escape, "Close" or a tap outside, no two-dimensional scrolling at 320 CSS px | Current Safari (iOS) or Chrome at 320 px | Pending | |
 | Create campaign dialog: "New advertiser…" reveals labelled name and email fields; a refused or partly failed creation is announced and the dialog keeps focus | NVDA + current Firefox | Pending | |
 | Review queue: the search box is named, a search with no matches says so and keeps the box | NVDA + current Firefox | Pending | |
 | Packages dialog: the delivery goal, and "Who can see it" announced as a group whose condition controls are each named; "Each condition needs a value" read when saving an empty condition | NVDA + current Firefox; VoiceOver + current Safari | Pending | |

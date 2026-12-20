@@ -178,6 +178,11 @@
 	overflow-wrap: anywhere;
 }
 
+/* The card's own gap already sets it apart. */
+.aggr-summary .aggr-code {
+	margin-top: 0;
+}
+
 .aggr-code__entry {
 	display: flex;
 	flex-wrap: wrap;

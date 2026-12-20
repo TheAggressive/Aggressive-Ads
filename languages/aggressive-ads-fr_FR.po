@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T03:20:11+00:00\n"
+"POT-Creation-Date: 2026-12-20T03:42:20+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -117,7 +117,7 @@ msgstr "Forfait et prix"
 
 #: inc/Admin/class-approval-readiness.php:125
 #: inc/Admin/class-review-screen.php:341
-#: templates/portal/partials/campaign-order-summary.php:163
+#: templates/portal/partials/campaign-order-summary.php:161
 #: templates/portal/partials/campaign-review-step.php:115
 #: templates/portal/partials/campaign-status.php:257
 #: templates/portal/partials/campaign-table.php:53
@@ -806,7 +806,7 @@ msgstr ""
 #: inc/Core/class-post-types.php:200
 #: inc/Workflow/class-campaign-change-summary.php:88
 #: templates/partials/insertion-order.php:55
-#: templates/portal/partials/campaign-order-summary.php:150
+#: templates/portal/partials/campaign-order-summary.php:148
 #: templates/portal/partials/campaign-renewal.php:48
 #: templates/portal/partials/campaign-review-step.php:108
 #: templates/portal/partials/campaign-status.php:247
@@ -1035,7 +1035,7 @@ msgstr "Archiver"
 #: inc/Admin/class-package-screen.php:156
 #: inc/Admin/class-placement-screen.php:170
 #: inc/Admin/class-review-screen.php:331
-#: templates/portal/screens/campaign.php:348
+#: templates/portal/screens/campaign.php:336
 msgid "Edit"
 msgstr "Modifier"
 
@@ -1388,7 +1388,7 @@ msgstr "Gérer les emplacements"
 #: inc/Admin/class-reports-screen.php:622 inc/Admin/class-review-screen.php:308
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
-#: templates/portal/screens/campaign.php:678
+#: templates/portal/screens/campaign.php:666
 #: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
@@ -1837,7 +1837,7 @@ msgstr "Aucun propriétaire pour le moment"
 #: inc/Admin/class-organization-screen.php:195
 #: inc/Core/class-post-types.php:201 templates/portal/campaigns.php:15
 #: templates/portal/partials/rail.php:36
-#: templates/portal/screens/campaign.php:211
+#: templates/portal/screens/campaign.php:209
 #: templates/portal/screens/campaigns.php:73
 #: templates/portal/screens/campaigns.php:74
 #: templates/portal/screens/organization.php:299
@@ -2235,7 +2235,7 @@ msgstr ""
 "minuscules, chiffres et tirets."
 
 #: inc/Admin/class-placement-screen.php:180
-#: templates/portal/screens/campaign.php:679
+#: templates/portal/screens/campaign.php:667
 msgid "Size"
 msgstr "Taille"
 
@@ -2549,7 +2549,7 @@ msgstr "%1$d fois depuis %2$s"
 
 #: inc/Admin/class-proposal-screen.php:250
 #: templates/partials/insertion-order.php:73
-#: templates/portal/partials/campaign-order-summary.php:234
+#: templates/portal/partials/campaign-order-summary.php:232
 #: templates/portal/partials/campaign-status.php:324
 #: templates/portal/screens/proposal.php:119
 #: templates/portal/screens/proposals.php:60
@@ -3530,8 +3530,8 @@ msgstr "Choisir un annonceur"
 #: templates/portal/partials/campaign-changes.php:265
 #: templates/portal/partials/campaign-changes.php:267
 #: templates/portal/partials/campaign-review-step.php:280
-#: templates/portal/screens/campaign.php:266
-#: templates/portal/screens/campaign.php:267
+#: templates/portal/screens/campaign.php:264
+#: templates/portal/screens/campaign.php:265
 msgid "Campaign name"
 msgstr "Nom de campagne"
 
@@ -3729,7 +3729,7 @@ msgstr "Texte alternatif"
 #: templates/portal/partials/campaign-ad-card.php:75
 #: templates/portal/partials/campaign-review-step.php:128
 #: templates/portal/partials/campaign-upload-form.php:169
-#: templates/portal/screens/campaign.php:680
+#: templates/portal/screens/campaign.php:668
 msgid "Destination"
 msgstr ""
 
@@ -3913,6 +3913,7 @@ msgstr ""
 #: inc/Admin/class-review-screen.php:412 inc/Admin/class-review-screen.php:481
 #: templates/portal/partials/campaign-overlays.php:263
 #: templates/portal/partials/campaign-request-form.php:103
+#: templates/portal/partials/rail.php:102
 msgid "Close"
 msgstr "Fermer"
 
@@ -5722,19 +5723,19 @@ msgstr ""
 "Cette campagne a été enregistrée ailleurs. Actualisez pour continuer à "
 "partir du dernier brouillon."
 
-#: inc/Assets/class-assets.php:414 templates/portal/screens/campaign.php:265
+#: inc/Assets/class-assets.php:414 templates/portal/screens/campaign.php:263
 msgid "Rename campaign"
 msgstr "Renommer la campagne"
 
-#: inc/Assets/class-assets.php:416 templates/portal/screens/campaign.php:411
+#: inc/Assets/class-assets.php:416 templates/portal/screens/campaign.php:399
 msgid "Campaign renamed."
 msgstr "Campagne renommée."
 
-#: inc/Assets/class-assets.php:417 templates/portal/screens/campaign.php:270
+#: inc/Assets/class-assets.php:417 templates/portal/screens/campaign.php:268
 msgid "A campaign needs a name. The previous name was kept."
 msgstr "Une campagne a besoin d'un nom. L'ancien nom a été conservé."
 
-#: inc/Assets/class-assets.php:418 templates/portal/screens/campaign.php:271
+#: inc/Assets/class-assets.php:418 templates/portal/screens/campaign.php:269
 msgid "The name could not be saved. The previous name was kept."
 msgstr "Le nom n'a pas pu être enregistré. Le nom précédent a été conservé."
 
@@ -5774,11 +5775,11 @@ msgstr "Avis"
 msgid "Creative uploaded."
 msgstr "Création publicitaire téléversée."
 
-#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:435
+#: inc/Assets/class-assets.php:442 templates/portal/screens/campaign.php:423
 msgid "Creative removed."
 msgstr "Création publicitaire supprimée."
 
-#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:441
+#: inc/Assets/class-assets.php:443 templates/portal/screens/campaign.php:429
 msgid "Destination saved."
 msgstr "Destination enregistrée."
 
@@ -5786,7 +5787,7 @@ msgstr "Destination enregistrée."
 msgid "Artwork replaced."
 msgstr "Création publicitaire remplacée."
 
-#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:440
+#: inc/Assets/class-assets.php:445 templates/portal/screens/campaign.php:428
 msgid "Dates saved."
 msgstr "Dates enregistrées."
 
@@ -6183,7 +6184,7 @@ msgid_plural "Cancelled <span class=\"count\">(%s)</span>"
 msgstr[0] "Annulées <span class=\"count\">(%s)</span>"
 msgstr[1] "Annulées <span class=\"count\">(%s)</span>"
 
-#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:665
+#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:653
 msgid "Creatives"
 msgstr "Créations publicitaires"
 
@@ -7942,7 +7943,7 @@ msgstr "Forfait et dates"
 
 #: inc/Portal/class-campaign-edit-steps.php:56
 #: templates/portal/partials/campaign-changes.php:302
-#: templates/portal/partials/campaign-order-summary.php:213
+#: templates/portal/partials/campaign-order-summary.php:211
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
 msgid "Ads"
@@ -11903,16 +11904,9 @@ msgstr ""
 msgid "Withdraw and keep editing"
 msgstr "Retirer et continuer à modifier"
 
-#: templates/portal/partials/campaign-changes-steps.php:32
+#: templates/portal/partials/campaign-changes-steps.php:31
 msgid "Campaign edit progress"
 msgstr "Progression de l'édition de la campagne"
-
-#. translators: 1: current step number. 2: number of steps.
-#: templates/portal/partials/campaign-changes-steps.php:43
-#: templates/portal/screens/campaign.php:323
-#, php-format
-msgid "Step %1$d of %2$d"
-msgstr "Étape %1$d sur %2$d"
 
 #: templates/portal/partials/campaign-changes.php:107
 msgid "Check your changes"
@@ -12068,7 +12062,7 @@ msgstr "Rien n'a encore été modifié."
 
 #. translators: %s: the value before the change.
 #: templates/portal/partials/campaign-changes.php:361
-#: templates/portal/screens/campaign.php:268
+#: templates/portal/screens/campaign.php:266
 #, php-format
 msgid "was %s"
 msgstr "était %s"
@@ -12164,7 +12158,7 @@ msgstr ""
 
 #: templates/portal/partials/campaign-creative-step.php:92
 #: templates/portal/partials/campaign-editor-modules.php:43
-#: templates/portal/screens/campaign.php:547
+#: templates/portal/screens/campaign.php:535
 #: templates/portal/screens/help.php:29
 #: templates/portal/screens/proposal.php:108
 msgid "Add your ads"
@@ -12263,7 +12257,7 @@ msgstr "Ajouter une création publicitaire en rotation"
 
 #. translators: %d: sizes that still need a file.
 #: templates/portal/partials/campaign-creative-step.php:369
-#: templates/portal/partials/campaign-order-summary.php:118
+#: templates/portal/partials/campaign-order-summary.php:117
 #, php-format
 msgid "%d size still needs a file."
 msgid_plural "%d sizes still need a file."
@@ -12369,13 +12363,13 @@ msgid "Step %1$s of %2$s: %3$s"
 msgstr "Étape %1$s sur %2$s : %3$s"
 
 #: templates/portal/partials/campaign-editor-modules.php:42
-#: templates/portal/screens/campaign.php:546
+#: templates/portal/screens/campaign.php:534
 #: templates/portal/screens/help.php:28
 msgid "Choose a package and dates"
 msgstr "Choisissez un forfait et des dates"
 
 #: templates/portal/partials/campaign-editor-modules.php:44
-#: templates/portal/screens/campaign.php:548
+#: templates/portal/screens/campaign.php:536
 #: templates/portal/screens/help.php:30
 msgid "Review and submit"
 msgstr "Examiner et soumettre"
@@ -12419,36 +12413,31 @@ msgstr "Examiner et soumettre"
 msgid "You can change any of this until you submit."
 msgstr "Vous pouvez modifier tout cela jusqu'à l'envoi."
 
-#: templates/portal/partials/campaign-order-summary.php:115
-msgid "The submission checks run again when you press it."
-msgstr ""
-"Les vérifications de soumission sont relancées lorsque vous appuyez dessus."
-
 #. translators: %s: the size still missing its file, e.g. 720×300.
-#: templates/portal/partials/campaign-order-summary.php:123
+#: templates/portal/partials/campaign-order-summary.php:122
 #, php-format
 msgid "Add the %s file to submit."
 msgstr "Ajoutez le fichier %s pour soumettre."
 
 #. translators: %d: number of problems still to resolve.
-#: templates/portal/partials/campaign-order-summary.php:128
+#: templates/portal/partials/campaign-order-summary.php:127
 #, php-format
 msgid "%d thing left before you can submit."
 msgid_plural "%d things left before you can submit."
 msgstr[0] "%d élément restant avant de pouvoir soumettre."
 msgstr[1] "%d problèmes restants avant de pouvoir soumettre."
 
-#: templates/portal/partials/campaign-order-summary.php:137
+#: templates/portal/partials/campaign-order-summary.php:136
 msgid "Order summary"
 msgstr "Résumé de la commande"
 
-#: templates/portal/partials/campaign-order-summary.php:153
+#: templates/portal/partials/campaign-order-summary.php:151
 #: templates/portal/partials/campaign-review-step.php:109
 msgid "Not chosen yet"
 msgstr "Pas encore choisi"
 
 #. translators: 1: number of days the campaign runs. 2: the site's timezone on the first day, e.g. PDT.
-#: templates/portal/partials/campaign-order-summary.php:171
+#: templates/portal/partials/campaign-order-summary.php:169
 #: templates/portal/partials/campaign-status.php:265
 #, php-format
 msgid "%1$d day · %2$s"
@@ -12456,53 +12445,53 @@ msgid_plural "%1$d days · %2$s"
 msgstr[0] "%1$d jour · %2$s"
 msgstr[1] "%1$d jours · %2$s"
 
-#: templates/portal/partials/campaign-order-summary.php:181
+#: templates/portal/partials/campaign-order-summary.php:179
 #: templates/portal/partials/campaign-table.php:55
 msgid "Sizes"
 msgstr "Tailles"
 
-#: templates/portal/partials/campaign-order-summary.php:184
+#: templates/portal/partials/campaign-order-summary.php:182
 msgid "Sizes come with the package"
 msgstr "Les tailles sont incluses dans le forfait"
 
 #. translators: %d: number of placements in the package.
-#: templates/portal/partials/campaign-order-summary.php:189
+#: templates/portal/partials/campaign-order-summary.php:187
 #, php-format
 msgid "%d placement"
 msgid_plural "%d placements"
 msgstr[0] "%d emplacement"
 msgstr[1] "%d emplacements"
 
-#: templates/portal/partials/campaign-order-summary.php:198
+#: templates/portal/partials/campaign-order-summary.php:196
 #: templates/portal/partials/campaign-status.php:276
 msgid "Link"
 msgstr "Lien"
 
-#: templates/portal/partials/campaign-order-summary.php:202
+#: templates/portal/partials/campaign-order-summary.php:200
 msgid "Added on the next step"
 msgstr "Ajouté à l'étape suivante"
 
-#: templates/portal/partials/campaign-order-summary.php:202
+#: templates/portal/partials/campaign-order-summary.php:200
 msgid "Not added yet"
 msgstr "Pas encore ajouté"
 
-#: templates/portal/partials/campaign-order-summary.php:206
+#: templates/portal/partials/campaign-order-summary.php:204
 msgid "Shared by every ad"
 msgstr "Partagé par toutes les publicités"
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-order-summary.php:218
+#: templates/portal/partials/campaign-order-summary.php:216
 #, php-format
 msgid "%1$d of %2$d ready"
 msgstr "%1$d sur %2$d prêtes"
 
-#: templates/portal/partials/campaign-order-summary.php:238
+#: templates/portal/partials/campaign-order-summary.php:236
 #, fuzzy
 msgctxt "before an old price"
 msgid "was"
 msgstr "était %s"
 
-#: templates/portal/partials/campaign-order-summary.php:240
+#: templates/portal/partials/campaign-order-summary.php:238
 #, fuzzy
 msgctxt "before a new price"
 msgid "now"
@@ -13038,7 +13027,7 @@ msgstr "Se déroule jusqu'au %s."
 #. translators: date and time of a campaign event, as a PHP date format (https://www.php.net/manual/datetime.format.php), e.g. Sep 16 · 2:05 PM.
 #. translators: date and time of a campaign event, as a PHP date format, e.g. Sep 16 · 2:05 PM.
 #: templates/portal/partials/campaign-status.php:42
-#: templates/portal/screens/campaign.php:293
+#: templates/portal/screens/campaign.php:291
 msgid "M j · g:i A"
 msgstr ""
 
@@ -13130,7 +13119,7 @@ msgid "Opens Stripe’s secure payment page."
 msgstr "Ouvre la page de paiement sécurisée de Stripe."
 
 #: templates/portal/partials/campaign-status.php:170
-#: templates/portal/screens/campaign.php:337
+#: templates/portal/screens/campaign.php:325
 msgid "Withdraw to edit"
 msgstr "Retirer pour modifier"
 
@@ -13665,12 +13654,16 @@ msgstr "Agissant pour"
 msgid "Stop acting"
 msgstr "Arrêtez d'agir"
 
-#: templates/portal/partials/rail.php:86
+#: templates/portal/partials/rail.php:96
+msgid "Menu"
+msgstr ""
+
+#: templates/portal/partials/rail.php:99
 msgid "Portal"
 msgstr "Portail"
 
-#: templates/portal/partials/rail.php:126
-#: templates/portal/screens/campaign.php:218
+#: templates/portal/partials/rail.php:143
+#: templates/portal/screens/campaign.php:216
 #: templates/portal/screens/campaigns.php:107
 #: templates/portal/screens/dashboard.php:99
 msgid "New campaign"
@@ -14027,30 +14020,30 @@ msgstr "Cette campagne n'existe pas, ou elle n'est pas la vôtre."
 msgid "Back to campaigns"
 msgstr "Retour aux campagnes"
 
-#: templates/portal/screens/campaign.php:209
+#: templates/portal/screens/campaign.php:207
 msgid "Breadcrumb"
 msgstr "Fil d'Ariane"
 
 #. translators: %s: the value before the change.
-#: templates/portal/screens/campaign.php:269
+#: templates/portal/screens/campaign.php:267
 msgid "New name added to your changes."
 msgstr "Nouveau nom ajouté à vos modifications."
 
-#: templates/portal/screens/campaign.php:286
+#: templates/portal/screens/campaign.php:284
 msgid "All changes saved"
 msgstr "Toutes les modifications enregistrées"
 
 #. translators: %s: when the campaign was submitted, e.g. Sep 13 · 10:42.
-#: templates/portal/screens/campaign.php:292
+#: templates/portal/screens/campaign.php:290
 #, php-format
 msgid "Submitted %s"
 msgstr "Soumise le %s"
 
-#: templates/portal/screens/campaign.php:312
+#: templates/portal/screens/campaign.php:310
 msgid "Campaign creation progress"
 msgstr "Progression de la création de campagne"
 
-#: templates/portal/screens/campaign.php:366
+#: templates/portal/screens/campaign.php:354
 msgid ""
 "This campaign will be closed and can never be reopened or submitted. Its "
 "record stays in your list so you can see what happened."
@@ -14059,7 +14052,7 @@ msgstr ""
 "Son enregistrement reste dans votre liste afin que vous puissiez voir ce qui "
 "s'est passé."
 
-#: templates/portal/screens/campaign.php:367
+#: templates/portal/screens/campaign.php:355
 msgid ""
 "This campaign will stop and can never be restarted. Its record and any "
 "delivery figures stay in your list."
@@ -14067,39 +14060,39 @@ msgstr ""
 "Cette campagne sera arrêtée et ne pourra jamais être relancée. Son "
 "enregistrement et les chiffres de diffusion restent dans votre liste."
 
-#: templates/portal/screens/campaign.php:371
+#: templates/portal/screens/campaign.php:359
 msgid "If you only want to change something, go back and use Edit instead."
 msgstr ""
 "Si vous souhaitez simplement modifier quelque chose, revenez en arrière et "
 "utilisez Modifier à la place."
 
-#: templates/portal/screens/campaign.php:384
+#: templates/portal/screens/campaign.php:372
 msgid "Keep this campaign"
 msgstr "Conserver cette campagne"
 
-#: templates/portal/screens/campaign.php:407
+#: templates/portal/screens/campaign.php:395
 #, fuzzy
 msgid "Campaign created. Now choose when it should run."
 msgstr "Campagne créée. Choisissez un forfait et la période de diffusion."
 
-#: templates/portal/screens/campaign.php:408
+#: templates/portal/screens/campaign.php:396
 msgid "Campaign created. Choose a package and when it should run."
 msgstr "Campagne créée. Choisissez un forfait et la période de diffusion."
 
-#: templates/portal/screens/campaign.php:409
+#: templates/portal/screens/campaign.php:397
 msgid "Campaign copied. Choose new dates to continue."
 msgstr "Campagne copiée. Choisissez de nouvelles dates pour continuer."
 
-#: templates/portal/screens/campaign.php:410
+#: templates/portal/screens/campaign.php:398
 msgid "Your ads are in. Check everything below, then submit."
 msgstr "Vos publicités sont prêtes. Vérifiez tout ci-dessous, puis soumettez."
 
-#: templates/portal/screens/campaign.php:412
+#: templates/portal/screens/campaign.php:400
 msgid "Campaign submitted. It is now in the review queue."
 msgstr ""
 "Campagne soumise. Elle est maintenant dans la file d'attente de révision."
 
-#: templates/portal/screens/campaign.php:413
+#: templates/portal/screens/campaign.php:401
 msgid ""
 "Campaign withdrawn from review and reopened for editing. Submit it again "
 "when you are ready."
@@ -14107,7 +14100,7 @@ msgstr ""
 "Campagne retirée de l'examen et rouverte pour modification. Soumettez-la à "
 "nouveau lorsque vous serez prêt."
 
-#: templates/portal/screens/campaign.php:414
+#: templates/portal/screens/campaign.php:402
 msgid ""
 "Edits submitted for review. Your campaign keeps running as approved until "
 "the review team decides."
@@ -14115,96 +14108,96 @@ msgstr ""
 "Modifications soumises pour examen. Votre campagne continue de fonctionner "
 "telle qu'approuvée jusqu'à ce que l'équipe de révision prenne sa décision."
 
-#: templates/portal/screens/campaign.php:415
+#: templates/portal/screens/campaign.php:403
 msgid "Edits discarded. Nothing about your running campaign changed."
 msgstr ""
 "Modifications annulées. Aucun élément de votre campagne en cours n'a été "
 "modifié."
 
-#: templates/portal/screens/campaign.php:416
+#: templates/portal/screens/campaign.php:404
 msgid "Saved. Nothing is sent to the review team until you submit these edits."
 msgstr ""
 "Enregistré. Rien n'est envoyé à l'équipe de révision avant que vous ne "
 "soumettiez ces modifications."
 
-#: templates/portal/screens/campaign.php:417
+#: templates/portal/screens/campaign.php:405
 #, fuzzy
 msgid "Message sent to the review team."
 msgstr "Notes pour l'équipe de révision"
 
-#: templates/portal/screens/campaign.php:418
+#: templates/portal/screens/campaign.php:406
 #, fuzzy
 msgid "Renewed. This is the new campaign, and it is in the review queue."
 msgstr ""
 "Campagne soumise. Elle est maintenant dans la file d'attente de révision."
 
-#: templates/portal/screens/campaign.php:419
+#: templates/portal/screens/campaign.php:407
 msgid ""
 "Renewed. Nothing changed, so it is approved without review and runs on its "
 "dates."
 msgstr ""
 
-#: templates/portal/screens/campaign.php:420
+#: templates/portal/screens/campaign.php:408
 msgid ""
 "Renewal declined. You can still renew from this page after the campaign ends."
 msgstr ""
 
-#: templates/portal/screens/campaign.php:421
+#: templates/portal/screens/campaign.php:409
 msgid "Code applied. The total below includes it."
 msgstr ""
 
-#: templates/portal/screens/campaign.php:422
+#: templates/portal/screens/campaign.php:410
 msgid "Code removed. The total is the package’s price again."
 msgstr ""
 
-#: templates/portal/screens/campaign.php:423
+#: templates/portal/screens/campaign.php:411
 msgid "Saved. Now add an ad for each size."
 msgstr "Enregistré. Ajoutez maintenant une publicité pour chaque taille."
 
-#: templates/portal/screens/campaign.php:434
+#: templates/portal/screens/campaign.php:422
 msgid "Creative uploaded and stored privately."
 msgstr "Création publicitaire téléversée et stockée en privé."
 
-#: templates/portal/screens/campaign.php:436
+#: templates/portal/screens/campaign.php:424
 msgid "Your ad update is waiting for review. The current ad will keep running."
 msgstr ""
 "Votre mise à jour de publicité est en attente de révision. La publicité "
 "actuelle continuera à diffuser."
 
-#: templates/portal/screens/campaign.php:437
+#: templates/portal/screens/campaign.php:425
 msgid "Share saved. The new split applies to the next advertisement served."
 msgstr ""
 "Partage enregistré. La nouvelle répartition s'applique à la prochaine "
 "publicité diffusée."
 
-#: templates/portal/screens/campaign.php:438
+#: templates/portal/screens/campaign.php:426
 msgid "Paused. The other creatives on that placement take its share."
 msgstr ""
 "En pause. Les autres créations publicitaires sur cet emplacement prennent sa "
 "part."
 
-#: templates/portal/screens/campaign.php:439
+#: templates/portal/screens/campaign.php:427
 msgid "Resumed. It starts serving again on the next request."
 msgstr "Reprise. La diffusion reprendra à la prochaine demande."
 
-#: templates/portal/screens/campaign.php:442
+#: templates/portal/screens/campaign.php:430
 msgid "The pending ad update was withdrawn."
 msgstr "La mise à jour publicitaire en attente a été retirée."
 
-#: templates/portal/screens/campaign.php:458
+#: templates/portal/screens/campaign.php:446
 msgid "Notes from the review team"
 msgstr "Notes de l'équipe de révision"
 
-#: templates/portal/screens/campaign.php:476
+#: templates/portal/screens/campaign.php:464
 msgid "Your notes for the review team"
 msgstr "Vos notes pour l'équipe de révision"
 
-#: templates/portal/screens/campaign.php:503
+#: templates/portal/screens/campaign.php:491
 msgid "You are editing on behalf of this advertiser"
 msgstr "Vous éditez au nom de cet annonceur"
 
 #. translators: %s: organization name.
-#: templates/portal/screens/campaign.php:509
+#: templates/portal/screens/campaign.php:497
 #, php-format
 msgid ""
 "Changes you save here are recorded against %s and appear in their audit "
@@ -14214,21 +14207,21 @@ msgstr ""
 "apparaissent dans leur historique d'audit en tant que modification par le "
 "personnel."
 
-#: templates/portal/screens/campaign.php:620
+#: templates/portal/screens/campaign.php:608
 msgid "Delivery"
 msgstr "Diffusion"
 
-#: templates/portal/screens/campaign.php:670
+#: templates/portal/screens/campaign.php:658
 msgid "No creatives yet"
 msgstr "Aucune création publicitaire pour le moment"
 
-#: templates/portal/screens/campaign.php:671
+#: templates/portal/screens/campaign.php:659
 msgid "A campaign needs at least one creative before it can be submitted."
 msgstr ""
 "Une campagne doit comporter au moins une création publicitaire avant de "
 "pouvoir être soumise."
 
-#: templates/portal/screens/campaign.php:674
+#: templates/portal/screens/campaign.php:662
 msgid "Creatives table"
 msgstr "Tableau des créations publicitaires"
 
@@ -15218,6 +15211,15 @@ msgstr "Rotation"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "bannière"
+
+#, php-format
+#~ msgid "Step %1$d of %2$d"
+#~ msgstr "Étape %1$d sur %2$d"
+
+#~ msgid "The submission checks run again when you press it."
+#~ msgstr ""
+#~ "Les vérifications de soumission sont relancées lorsque vous appuyez "
+#~ "dessus."
 
 #~ msgid "Optional"
 #~ msgstr "Facultatif"
