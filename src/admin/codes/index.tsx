@@ -2,8 +2,9 @@
  * The staff Codes screen: every code, how often it was used, a form for each
  * kind and a button that ends one.
  *
- * A code cannot be edited, because campaigns were sold with what it said. The
- * list is paged on the server; the first page arrives with the page.
+ * A code cannot be edited, because campaigns were sold with what it said, but
+ * another can be made like it. The list is searched and paged on the server;
+ * the first page arrives with the page.
  *
  * Strings arrive from PHP: `wp i18n make-pot` does not parse .tsx.
  */
@@ -21,15 +22,8 @@ import {
 } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import {
-	BaseControl,
 	Button,
-	CheckboxControl,
-	Modal,
 	Notice,
-	RadioControl,
-	SelectControl,
-	TextControl,
-	TextareaControl,
 	__experimentalHStack as HStack,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
@@ -42,20 +36,18 @@ import type {
 } from '@wordpress/dataviews';
 import './style.css';
 import { errorMessage, setStrings, t, useAction } from '../shared/save';
-import { exponentFor } from '../shared/money';
+import { copyText } from '../shared/clipboard';
 import { SiteLink } from '../shared/site-link';
 import { State } from '../shared/state';
 import { Empty } from '../shared/empty';
 import {
-	blankForm,
 	STANDING_LABELS,
 	toneOf,
-	toWire,
 	type Code,
-	type CodeForm,
 	type WireCode,
 	type WirePrepaid,
 } from './code';
+import { DiscountModal } from './discount';
 import { PrepaidModal, SecretModal, type Package } from './prepaid';
 
 type ViewPayload = {
@@ -97,9 +89,12 @@ const DEFAULT_VIEW: DataView = {
 	type: 'table',
 	page: 1,
 	perPage: 25,
+	search: '',
 	filters: [],
 	titleField: 'code',
-	fields: [ 'discount', 'covers', 'uses', 'dates', 'standing' ],
+	// Where it stands comes first: the actions column covers the last ones on a
+	// narrow window.
+	fields: [ 'standing', 'discount', 'covers', 'uses', 'dates' ],
 	layout: {},
 };
 
@@ -163,227 +158,22 @@ function EndModal( {
 	);
 }
 
-/** The form that makes a code. */
-function AddModal( {
-	data,
-	busy,
-	error,
-	onSave,
-	onClose,
-}: {
-	data: Bootstrap;
-	busy: boolean;
-	error: string;
-	onSave: ( wire: WireCode ) => void;
-	onClose: () => void;
-} ): ReactElement {
-	const [ form, setForm ] = useState< CodeForm >( () =>
-		blankForm( data.currencies[ 0 ] ?? '' )
-	);
-	const set = ( over: Partial< CodeForm > ): void =>
-		setForm( ( current ) => ( { ...current, ...over } ) );
-	const wire = toWire(
-		form,
-		exponentFor( data.currencyExponents, form.currency )
-	);
-
-	return (
-		<Modal title={ t( 'addTitle' ) } onRequestClose={ onClose }>
-			<form
-				onSubmit={ ( event ) => {
-					event.preventDefault();
-
-					if ( null !== wire && ! busy ) {
-						onSave( wire );
-					}
-				} }
-			>
-				<VStack spacing={ 4 }>
-					<TextControl
-						label={ t( 'codeLabel' ) }
-						help={ t( 'codeHelp' ) }
-						value={ form.code }
-						maxLength={ data.maxCode }
-						autoComplete="off"
-						onChange={ ( code ) => set( { code } ) }
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-					/>
-					<RadioControl
-						label={ t( 'kindLabel' ) }
-						selected={ form.kind }
-						options={ [
-							{ value: 'percent', label: t( 'kindPercent' ) },
-							{ value: 'amount', label: t( 'kindAmount' ) },
-						] }
-						onChange={ ( kind ) =>
-							set( {
-								kind: 'amount' === kind ? 'amount' : 'percent',
-							} )
-						}
-					/>
-					{ 'percent' === form.kind ? (
-						<TextControl
-							label={ t( 'percentLabel' ) }
-							help={ t( 'percentHelp' ) }
-							value={ form.percent }
-							inputMode="numeric"
-							onChange={ ( percent ) => set( { percent } ) }
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-					) : (
-						<div className="aggr-code-pair">
-							<TextControl
-								label={ t( 'amountLabel' ) }
-								help={ t( 'amountHelp' ) }
-								value={ form.amount }
-								inputMode="decimal"
-								onChange={ ( amount ) => set( { amount } ) }
-								__next40pxDefaultSize
-								__nextHasNoMarginBottom
-							/>
-							<SelectControl
-								label={ t( 'currencyLabel' ) }
-								value={ form.currency }
-								options={ data.currencies.map( ( value ) => ( {
-									value,
-									label: value,
-								} ) ) }
-								onChange={ ( currency ) => set( { currency } ) }
-								__next40pxDefaultSize
-								__nextHasNoMarginBottom
-							/>
-						</div>
-					) }
-					<div className="aggr-code-pair">
-						<TextControl
-							type="date"
-							label={ t( 'startLabel' ) }
-							help={ t( 'startHelp' ) }
-							value={ form.startDate }
-							onChange={ ( startDate ) => set( { startDate } ) }
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-						<TextControl
-							type="date"
-							label={ t( 'endLabel' ) }
-							value={ form.endDate }
-							onChange={ ( endDate ) => set( { endDate } ) }
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-					</div>
-					<div className="aggr-code-pair">
-						<TextControl
-							label={ t( 'maxUsesLabel' ) }
-							help={ t( 'limitHelp' ) }
-							value={ form.maxUses }
-							inputMode="numeric"
-							onChange={ ( maxUses ) => set( { maxUses } ) }
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-						<TextControl
-							label={ t( 'maxPerOrgLabel' ) }
-							help={ t( 'limitHelp' ) }
-							value={ form.firstOnly ? '1' : form.maxPerOrg }
-							// A first campaign happens once.
-							disabled={ form.firstOnly }
-							inputMode="numeric"
-							onChange={ ( maxPerOrg ) => set( { maxPerOrg } ) }
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-					</div>
-					<CheckboxControl
-						label={ t( 'firstOnlyLabel' ) }
-						checked={ form.firstOnly }
-						onChange={ ( firstOnly ) => set( { firstOnly } ) }
-						__nextHasNoMarginBottom
-					/>
-					{ 0 === data.packages.length ? null : (
-						<fieldset className="aggr-code-packages">
-							<BaseControl.VisualLabel as="legend">
-								{ t( 'packagesLabel' ) }
-							</BaseControl.VisualLabel>
-							<VStack spacing={ 2 }>
-								{ data.packages.map( ( pkg ) => (
-									<CheckboxControl
-										key={ pkg.id }
-										label={ pkg.name }
-										checked={ form.packageIds.includes(
-											pkg.id
-										) }
-										onChange={ ( checked ) =>
-											set( {
-												packageIds: checked
-													? [
-															...form.packageIds,
-															pkg.id,
-													  ]
-													: form.packageIds.filter(
-															( id ) =>
-																id !== pkg.id
-													  ),
-											} )
-										}
-										__nextHasNoMarginBottom
-									/>
-								) ) }
-								<Text variant="muted">
-									{ t( 'packagesHelp' ) }
-								</Text>
-							</VStack>
-						</fieldset>
-					) }
-					<TextareaControl
-						label={ t( 'noteLabel' ) }
-						help={ t( 'noteHelp' ) }
-						value={ form.note }
-						maxLength={ data.maxNote }
-						rows={ 2 }
-						onChange={ ( note ) => set( { note } ) }
-						__nextHasNoMarginBottom
-					/>
-					{ /* Beside the button: the top of a long form is out of sight. */ }
-					{ '' === error ? null : (
-						<Notice status="error" isDismissible={ false }>
-							{ error }
-						</Notice>
-					) }
-					<HStack justify="flex-end" wrap>
-						<Button variant="tertiary" onClick={ onClose }>
-							{ t( 'cancel' ) }
-						</Button>
-						<Button
-							type="submit"
-							variant="primary"
-							__next40pxDefaultSize
-							accessibleWhenDisabled
-							disabled={ busy || null === wire }
-						>
-							{ t( 'save' ) }
-						</Button>
-					</HStack>
-				</VStack>
-			</form>
-		</Modal>
-	);
-}
-
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
 	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
 	const [ adding, setAdding ] = useState< '' | 'discount' | 'prepaid' >( '' );
 	const [ secret, setSecret ] = useState( '' );
+	// The code another is being made like, while that form is open.
+	const [ like, setLike ] = useState< Code | null >( null );
 	const [ done, setDone ] = useState( '' );
+	// A code just made, which is usually wanted on the clipboard next.
+	const [ made, setMade ] = useState( '' );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );
 	const [ reload, setReload ] = useState( 0 );
 	const { error, busy, run, clearError } = useAction< unknown >();
 	const page = view.page ?? 1;
+	const search = view.search ?? '';
 
 	useEffect( () => {
 		let live = true;
@@ -391,7 +181,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		setLoading( true );
 
 		apiFetch< ViewPayload >( {
-			path: addQueryArgs( data.restPath, { page } ),
+			path: addQueryArgs( data.restPath, { page, search } ),
 		} )
 			.then( ( result ) => {
 				if ( live ) {
@@ -413,7 +203,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		return () => {
 			live = false;
 		};
-	}, [ page, data.restPath, reload ] );
+	}, [ page, search, data.restPath, reload ] );
 
 	/** One write, and the list as it stands after it. */
 	const write = useCallback(
@@ -423,6 +213,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			message: string
 		): Promise< unknown > => {
 			setDone( '' );
+			setMade( '' );
 			clearError();
 
 			const result = await run( () =>
@@ -441,6 +232,15 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		[ run, clearError ]
 	);
 
+	const copy = useCallback( async ( code: string ): Promise< void > => {
+		const copied = await copyText( code );
+
+		setMade( '' );
+		setDone(
+			t( copied ? 'codeCopied' : 'codeNotCopied' ).replace( '%s', code )
+		);
+	}, [] );
+
 	const fields: DataField< Code >[] = useMemo(
 		() => [
 			{
@@ -453,6 +253,19 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				render: ( { item }: { item: Code } ) => (
 					<span className="aggr-code-lines">
 						<strong>{ item.code }</strong>
+						{ /* A prepaid code is shown once and kept only as a
+						     hash, so there is nothing of it here to copy. */ }
+						{ item.canEnd && ! item.prepaid ? (
+							<Button
+								variant="link"
+								onClick={ () => void copy( item.code ) }
+								aria-label={ `${ t( 'copy' ) }: ${
+									item.code
+								}` }
+							>
+								{ t( 'copy' ) }
+							</Button>
+						) : null }
 						{ '' === item.payment ? null : (
 							<span>{ item.payment }</span>
 						) }
@@ -502,7 +315,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				),
 			},
 		],
-		[]
+		[ copy ]
 	);
 
 	const actions: Action< Code >[] = useMemo(
@@ -514,8 +327,20 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				isEligible: ( item ) => item.canEnd,
 				RenderModal: EndModal,
 			},
+			{
+				id: 'again',
+				label: t( 'again' ),
+				isEligible: ( item ) => null !== item.terms,
+				callback: ( [ item ] ) => {
+					if ( item ) {
+						clearError();
+						setLike( item );
+						setAdding( 'discount' );
+					}
+				},
+			},
 		],
-		[]
+		[ clearError ]
 	);
 
 	const paginationInfo = useMemo(
@@ -552,6 +377,16 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						status="success"
 						isDismissible
 						onRemove={ () => setDone( '' ) }
+						actions={
+							'' === made
+								? []
+								: [
+										{
+											label: t( 'copyCode' ),
+											onClick: () => void copy( made ),
+										},
+								  ]
+						}
 					>
 						{ done }
 					</Notice>
@@ -574,7 +409,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					isLoading={ loading }
 					defaultLayouts={ { table: {} } }
 					config={ { perPageSizes: [ payload.perPage ] } }
-					search={ false }
+					searchLabel={ t( 'searchLabel' ) }
 					header={
 						<HStack wrap justify="flex-end">
 							<Button
@@ -592,6 +427,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 								__next40pxDefaultSize
 								onClick={ () => {
 									clearError();
+									setLike( null );
 									setAdding( 'discount' );
 								} }
 							>
@@ -599,12 +435,17 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 							</Button>
 						</HStack>
 					}
-					empty={ <Empty icon="campaigns">{ t( 'empty' ) }</Empty> }
+					empty={
+						<Empty icon="campaigns">
+							{ t( '' === search ? 'empty' : 'noMatch' ) }
+						</Empty>
+					}
 				/>
 
 				{ 'discount' === adding ? (
-					<AddModal
+					<DiscountModal
 						data={ data }
+						like={ like }
 						busy={ busy }
 						error={ error }
 						onClose={ () => setAdding( '' ) }
@@ -613,9 +454,17 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 								data.restPath,
 								wire,
 								t( 'saveDone' )
-							).then(
-								( saved ) => null !== saved && setAdding( '' )
-							);
+							).then( ( saved ) => {
+								if ( null !== saved ) {
+									setAdding( '' );
+									// As the server stores it.
+									setMade(
+										wire.code
+											.replace( /\s+/g, '' )
+											.toUpperCase()
+									);
+								}
+							} );
 						} }
 					/>
 				) : null }

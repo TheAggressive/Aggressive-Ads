@@ -181,6 +181,25 @@ title and purpose in a sticky left column, and its controls in a panel on the
 right. Brand shows the advertiser portal in miniature, in the colours being
 chosen, before they are saved.
 
+**Codes** and **Billing** are searched on the server: codes by name, note,
+payment or organization, invoices by number, organization or campaign. A title
+is matched as typed and as WordPress encodes it (`Post_Title::likes()`),
+because which one is stored depends on who saved it. Each row's likely next step
+is on the row. A code in use is copied beside its name or from the notice that it
+was made, and **Make another like this** opens the form with the same terms,
+since a code cannot be edited. A prepaid code has neither: it is shown once. The
+form asks for the code, the discount and the last day; everything else is under
+**More options**, with a line saying what it means to leave it alone, and opens
+by itself when one is set or a save is refused. An invoice's campaign links to
+its review page for staff who may open it, an open invoice shows **Write off**
+where a paid one shows **Credit or refund**, and **All of it** fills in what is
+left to give back. Every confirmation, reason and limit is as it was.
+Status is the first column after the name on both, because the sticky actions
+column covers the last ones on a narrow window. Row buttons are drawn on every
+staff table, not only under the pointer.
+A table's toolbar wraps on a phone, where the search field used to shrink to its
+icon and push the last button off the edge.
+
 **Organizations**, **Conversions** and **Settings** mostly work.
 Conversions' first table had no heading while its second did; it is
 "Conversion definitions" now (**fixed**). Settings offered a "Billing UI"

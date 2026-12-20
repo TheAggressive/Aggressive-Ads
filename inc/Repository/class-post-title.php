@@ -48,6 +48,26 @@ final class Post_Title {
 	}
 
 	/**
+	 * The two `LIKE` patterns that find typed text anywhere in a stored title.
+	 *
+	 * Two, because the same title is stored two ways. WordPress encodes the
+	 * ampersands and brackets of somebody who may not post unfiltered HTML and
+	 * keeps an administrator's as typed, so "Arts & Culture" is one or the
+	 * other depending on who saved it, not on who is searching.
+	 *
+	 * @param string $typed What was typed into a search box.
+	 * @return array{0: string, 1: string} Bind each with `%s`, joined by OR.
+	 */
+	public static function likes( string $typed ): array {
+		global $wpdb;
+
+		return array(
+			'%' . $wpdb->esc_like( $typed ) . '%',
+			'%' . $wpdb->esc_like( htmlspecialchars( $typed, ENT_NOQUOTES, 'UTF-8', false ) ) . '%',
+		);
+	}
+
+	/**
 	 * A stored title as plain text, for anything that escapes on its way out.
 	 *
 	 * Every consumer here — templates, mailers, REST responses, file names —

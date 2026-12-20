@@ -44,8 +44,9 @@ import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
 import { Empty } from '../shared/empty';
-import { exponentFor, money } from '../shared/money';
+import { exponentFor, money, toAmount } from '../shared/money';
 import { stripePageUrl } from '../shared/navigate';
+import { SiteLink } from '../shared/site-link';
 import { amountToGive, FILTERS, toneOf, type Invoice } from './invoice';
 
 type ViewPayload = {
@@ -77,15 +78,18 @@ const DEFAULT_VIEW: DataView = {
 	type: 'table',
 	page: 1,
 	perPage: 25,
+	search: '',
 	filters: [],
 	titleField: 'number',
+	// The state comes first: the actions column covers the last ones on a
+	// narrow window.
 	fields: [
+		'state',
 		'org_name',
 		'campaign_title',
 		'total',
 		'paid',
 		'due_at',
-		'state',
 	],
 	layout: {},
 };
@@ -208,19 +212,35 @@ function CreditModal( {
 					setKind( 'refund' === value ? 'refund' : 'credit' )
 				}
 			/>
-			<TextControl
-				label={ t( 'amountLabel' ).replace( '%s', invoice.currency ) }
-				help={
-					'' !== typed && null === amount
-						? t( 'amountInvalid' ).replace( '%s', ceiling )
-						: t( 'amountHelp' ).replace( '%s', ceiling )
-				}
-				inputMode="decimal"
-				value={ typed }
-				onChange={ setTyped }
-				__nextHasNoMarginBottom
-				__next40pxDefaultSize
-			/>
+			<div className="aggr-billing-amount">
+				<TextControl
+					label={ t( 'amountLabel' ).replace(
+						'%s',
+						invoice.currency
+					) }
+					help={
+						'' !== typed && null === amount
+							? t( 'amountInvalid' ).replace( '%s', ceiling )
+							: t( 'amountHelp' ).replace( '%s', ceiling )
+					}
+					inputMode="decimal"
+					value={ typed }
+					onChange={ setTyped }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+				{ /* Fills the field in and nothing more: the button below still
+			     names the amount, and still needs a reason. */ }
+				<Button
+					variant="secondary"
+					__next40pxDefaultSize
+					onClick={ () =>
+						setTyped( toAmount( invoice.creditable, decimals ) )
+					}
+				>
+					{ t( 'amountAll' ) }
+				</Button>
+			</div>
 			<TextareaControl
 				label={ t( 'reasonLabel' ) }
 				help={ t( 'reasonHelp' ) }
@@ -360,6 +380,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		() => ( {
 			page: view.page ?? 1,
 			per_page: view.perPage ?? DEFAULT_VIEW.perPage,
+			search: view.search ?? '',
 			filter_state: stateFilter( view ),
 		} ),
 		[ view ]
@@ -515,6 +536,12 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				label: t( 'campaignColumn' ),
 				type: 'text',
 				enableSorting: false,
+				render: ( { item }: { item: Invoice } ) => (
+					<SiteLink
+						url={ item.campaign_url }
+						text={ item.campaign_title }
+					/>
+				),
 			},
 			{
 				id: 'total',
@@ -618,6 +645,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{
 				id: 'write-off',
 				label: t( 'writeOff' ),
+				// An invoice is open or paid, so each row shows its one action.
+				isPrimary: true,
 				isEligible: ( item: Invoice ) =>
 					'open' === item.state && item.owed > 0,
 				RenderModal: WriteOffModal,
@@ -690,7 +719,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					getItemId={ ( item ) => String( item.id ) }
 					isLoading={ loading }
 					defaultLayouts={ { table: {} } }
-					search={ false }
+					searchLabel={ t( 'searchLabel' ) }
 					empty={ <Empty icon="billing">{ t( 'empty' ) }</Empty> }
 				/>
 			</VStack>

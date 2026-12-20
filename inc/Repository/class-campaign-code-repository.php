@@ -287,17 +287,29 @@ final class Campaign_Code_Repository {
 	/**
 	 * A page of codes, newest first.
 	 *
-	 * @param int $page     1-based page.
-	 * @param int $per_page Rows per page.
+	 * @param int    $page     1-based page.
+	 * @param int    $per_page Rows per page.
+	 * @param string $search   Text in the code staff see, its note, how a prepaid
+	 *                         one was paid, or the organization it is for; '' for
+	 *                         all.
 	 * @return array{rows: list<Code>, total: int}|null Null when the read failed.
 	 */
-	public function page( int $page, int $per_page ): ?array {
+	public function page( int $page, int $per_page, string $search = '' ): ?array {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list over this plugin's own table.
-		$total = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->codes_table() ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A staff list over this plugin's own table.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $this->codes_table(), $per_page, ( max( 1, $page ) - 1 ) * $per_page ), ARRAY_A );
+		$from = 'FROM %i c';
+		$args = array( $this->codes_table() );
+
+		if ( '' !== $search ) {
+			$like  = '%' . $wpdb->esc_like( $search ) . '%';
+			$from .= ' LEFT JOIN %i org ON org.ID = c.org_id WHERE c.code LIKE %s OR c.note LIKE %s OR c.payment_ref LIKE %s OR org.post_title LIKE %s OR org.post_title LIKE %s';
+			array_push( $args, $wpdb->posts, $like, $like, $like, ...Post_Title::likes( $search ) );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- A staff list over this plugin's own table; the source is one of the two fixed fragments above and its values are bound.
+		$total = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) ' . $from, ...$args ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- A staff list over this plugin's own table; the source is one of the two fixed fragments above and its values are bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT c.* ' . $from . ' ORDER BY c.id DESC LIMIT %d OFFSET %d', ...array_merge( $args, array( $per_page, ( max( 1, $page ) - 1 ) * $per_page ) ) ), ARRAY_A );
 
 		if ( null === $total || ! is_array( $rows ) || '' !== $wpdb->last_error ) {
 			return null;

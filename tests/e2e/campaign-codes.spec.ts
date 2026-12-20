@@ -57,7 +57,16 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await dialog.getByLabel( 'Code', { exact: true } ).fill( code );
 	await dialog.getByLabel( 'Percentage off' ).fill( '20' );
 	await dialog.getByLabel( 'Last day' ).fill( day( -2 ) );
-	await dialog.getByRole( 'checkbox', { name: 'E2E Code month' } ).check();
+
+	// What most codes do not need is folded away, and said in a line.
+	const packages = dialog.getByRole( 'checkbox', { name: 'E2E Code month' } );
+
+	await expect( packages ).toBeHidden();
+	await expect(
+		dialog.getByText( /starts now and works on every package/ )
+	).toBeVisible();
+	await dialog.getByText( 'More options' ).click();
+	await packages.check();
 	await dialog.getByLabel( 'Note' ).fill( 'Spring offer' );
 	await expectModalA11y( page );
 
@@ -76,6 +85,37 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await expect( row ).toContainText( 'E2E Code month' );
 	await expect( row ).toContainText( 'Active' );
 	await expectAdminA11y( page );
+
+	// Found by its note, with the notice still offering it to be copied.
+	const list = page.getByRole( 'searchbox' );
+
+	await list.fill( 'nobody has this' );
+	await expect( page.getByText( 'No codes match.' ) ).toBeVisible();
+	await list.fill( code );
+	await expect( row ).toBeVisible();
+	await page
+		.context()
+		.grantPermissions( [ 'clipboard-read', 'clipboard-write' ] );
+	await page
+		.locator( '.components-notice' )
+		.getByRole( 'button', { name: 'Copy code' } )
+		.click();
+	await expect(
+		page.locator( '.components-notice' ).getByText( `${ code } copied.` )
+	).toBeVisible();
+	expect( await page.evaluate( () => navigator.clipboard.readText() ) ).toBe(
+		code
+	);
+
+	// And from its row, whose status is not covered by the buttons beside it.
+	await page.evaluate( () => navigator.clipboard.writeText( '' ) );
+	await row.getByRole( 'button', { name: `Copy: ${ code }` } ).click();
+	await expect
+		.poll( () => page.evaluate( () => navigator.clipboard.readText() ) )
+		.toBe( code );
+	await expect( row.getByText( 'Active', { exact: true } ) ).toBeInViewport( {
+		ratio: 1,
+	} );
 
 	// The advertiser, in a browser of their own.
 	const context = await browser.newContext();
@@ -129,7 +169,7 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 
 	// Counted once, and shown to the reviewer.
 	await page.goto( CODES );
-	await expect( row.getByRole( 'cell' ).nth( 3 ) ).toHaveText(
+	await expect( row.getByRole( 'cell' ).nth( 4 ) ).toHaveText(
 		/^1\s*1 per advertiser$/
 	);
 	await page.goto(
@@ -146,6 +186,35 @@ test( 'staff make a code and an advertiser submits a campaign with it', async ( 
 	await ending.getByRole( 'button', { name: 'End code' } ).click();
 	await expect( ending ).toBeHidden();
 	await expect( row ).toContainText( 'Ended' );
+
+	await expect( row.getByRole( 'button', { name: /^Copy/ } ) ).toHaveCount(
+		0
+	);
+
+	// An ended code cannot be restarted, but another is one name away.
+	await row.getByRole( 'button', { name: 'Actions' } ).click();
+	await page
+		.getByRole( 'menuitem', { name: 'Make another like this' } )
+		.click();
+	await expect( dialog.getByLabel( 'Percentage off' ) ).toHaveValue( '20' );
+	await expect( dialog.getByLabel( 'Code', { exact: true } ) ).toHaveValue(
+		''
+	);
+	await expect( packages ).toBeChecked();
+	await dialog.getByRole( 'button', { name: 'Suggest one' } ).click();
+
+	const suggested = await dialog
+		.getByLabel( 'Code', { exact: true } )
+		.inputValue();
+
+	expect( suggested ).toMatch( /^[0-9A-Z]{4}-[0-9A-Z]{4}$/ );
+	await expectModalA11y( page );
+	await dialog.getByLabel( 'Last day' ).fill( day( 30 ) );
+	await dialog.getByLabel( 'Last day' ).press( 'Enter' );
+	await expect( dialog ).toBeHidden();
+	await expect(
+		page.getByRole( 'row', { name: new RegExp( suggested ) } )
+	).toContainText( 'E2E Code month' );
 } );
 
 test( 'staff make a code for a payment they already have, and it is used once', async ( {

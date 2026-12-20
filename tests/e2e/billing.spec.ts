@@ -267,6 +267,15 @@ test( 'a paid invoice offers a bounded credit or refund, and says when Stripe ca
 	).toHaveAttribute( 'href', 'https://invoice.stripe.com/i/e2e' );
 	await expectAdminA11y( page );
 
+	// Found by its number, and one press from its campaign.
+	await page.getByRole( 'searchbox' ).fill( 'nobody has this' );
+	await expect( page.getByText( /^No invoices match/ ) ).toBeVisible();
+	await page.getByRole( 'searchbox' ).fill( 'e2e-0001' );
+	await expect( row ).toBeVisible();
+	await expect(
+		row.locator( 'a[href*="page=aggr-review"]' )
+	).toHaveAttribute( 'href', /[?&]campaign=\d+/ );
+
 	const open = row.getByRole( 'button', { name: 'Credit or refund' } );
 
 	await open.click();
@@ -285,6 +294,13 @@ test( 'a paid invoice offers a bounded credit or refund, and says when Stripe ca
 		dialog.getByText( /no more than 450\.00 USD/ )
 	).toBeVisible();
 	await expect( give ).toBeDisabled();
+
+	// Everything that is left, filled in rather than sent.
+	await dialog.getByRole( 'button', { name: 'All of it' } ).click();
+	await expect( dialog.getByLabel( 'Amount (USD)' ) ).toHaveValue( '450.00' );
+	await expect(
+		dialog.getByRole( 'button', { name: 'Credit 450.00 USD' } )
+	).toBeEnabled();
 
 	// A valid amount names itself on the button that moves it.
 	await dialog.getByLabel( 'Amount (USD)' ).fill( '100' );
@@ -330,10 +346,7 @@ test( 'an overdue invoice says so and is written off only with a reason', async 
 		row.getByText( 'Overdue', { exact: true } ).last()
 	).toBeVisible();
 
-	const menu = row.getByRole( 'button', { name: 'Actions' } );
-
-	await menu.click();
-	await page.getByRole( 'menuitem', { name: 'Write off' } ).click();
+	await row.getByRole( 'button', { name: 'Write off' } ).click();
 
 	const dialog = page.getByRole( 'dialog' );
 	const confirm = dialog.getByRole( 'button', {

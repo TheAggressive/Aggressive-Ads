@@ -188,6 +188,8 @@ final class Billing_Screen implements Service {
 				'amountLabel'        => __( 'Amount (%s)', 'aggressive-ads' ),
 				/* translators: %s: an amount with its currency. */
 				'amountHelp'         => __( 'Up to %s: what was paid, less what was already credited or refunded. Stripe checks this too.', 'aggressive-ads' ),
+				'amountAll'          => __( 'All of it', 'aggressive-ads' ),
+				'searchLabel'        => __( 'Search by invoice, organization or campaign', 'aggressive-ads' ),
 				/* translators: %s: an amount with its currency. */
 				'amountInvalid'      => __( 'Enter an amount above zero and no more than %s.', 'aggressive-ads' ),
 				'reasonLabel'        => __( 'Reason', 'aggressive-ads' ),

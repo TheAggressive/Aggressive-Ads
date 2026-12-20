@@ -79,6 +79,12 @@ discount code is stored as staff typed it, in capitals, because it is meant to b
 given out. Advertisers may type it in any case and with spaces. Names are never
 reused, even after a code ends.
 
+A code cannot be changed, because campaigns were sold with what it said. Staff
+can make another like it: the form opens with the same terms and no name or
+dates. Every package the first one named is listed in that form, including one
+no longer sold, because leaving it out could turn a code for one package into a
+code for all of them.
+
 ## Uses — `aggr_code_uses`
 
 One row per campaign, enforced by a unique key. It records the list price, the
@@ -206,4 +212,5 @@ renewal copies the campaign and enters a prepaid code on the copy.
 | Not billed, and held when that cannot be read | `test_billing_does_not_sell_what_was_already_paid_for`, `test_billing_holds_a_campaign_it_cannot_tell_was_paid_for` |
 | Its package stays | `test_a_running_campaign_already_paid_for_keeps_its_package` |
 | A site at schema 52 or 53 upgrades | `UpgraderTest::test_a_site_at_52_gains_the_code_tables`, `test_a_site_at_53_keeps_its_codes_as_discounts` |
+| Found by code, note, payment or organization; repeated with every package it named | `test_codes_are_found_by_what_staff_know_of_them`, `test_a_code_can_be_repeated_with_every_package_it_named` |
 | Both screens, accessible, on SQLite | `tests/e2e/campaign-codes.spec.ts` |
