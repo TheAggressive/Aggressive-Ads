@@ -10,8 +10,8 @@
  */
 
 import type { ReactElement } from 'react';
-import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
+import { ReasonButton } from './decisions';
 import { DecisionHistory } from './history';
 import { DevicePreview } from './preview';
 import { t } from '../shared/save';
@@ -33,7 +33,6 @@ export function CreativeCard( {
 	onReject?: ( id: number, notes: string ) => void;
 	busy?: boolean;
 } ): ReactElement {
-	const [ notes, setNotes ] = useState( '' );
 	const update = 'current_url' in creative ? creative : null;
 
 	/*
@@ -170,36 +169,16 @@ export function CreativeCard( {
 							>
 								{ t( 'publishCreative' ) }
 							</Button>
+							<ReasonButton
+								label={ t( 'rejectCreative' ) }
+								noteLabel={ t( 'rejectCreativeReason' ) }
+								destructive
+								busy={ true === busy }
+								onConfirm={ ( notes ) =>
+									onReject?.( creative.id, notes )
+								}
+							/>
 						</div>
-
-						<label htmlFor={ `aggr-reject-${ creative.id }` }>
-							{ t( 'rejectCreativeReason' ) }
-						</label>
-						<textarea
-							id={ `aggr-reject-${ creative.id }` }
-							rows={ 3 }
-							maxLength={ 2000 }
-							value={ notes }
-							onChange={ ( event ) =>
-								setNotes( event.target.value )
-							}
-						/>
-
-						{ /*
-						 * Disabled until there is a reason, the same rule the
-						 * replacement rejection uses. An advertiser told only
-						 * "no" learns nothing, and silence is the behaviour
-						 * this whole decision exists to replace.
-						 */ }
-						<Button
-							variant="secondary"
-							isDestructive
-							__next40pxDefaultSize
-							disabled={ busy || '' === notes.trim() }
-							onClick={ () => onReject?.( creative.id, notes ) }
-						>
-							{ t( 'rejectCreative' ) }
-						</Button>
 					</div>
 				) : null }
 
@@ -210,29 +189,25 @@ export function CreativeCard( {
 }
 
 /**
- * A decision with a reason, where the reason is compulsory to refuse.
+ * Approve, or refuse with a reason.
  *
- * The rejection note is required by the workflow, not by this form: leaving the
- * button enabled and letting the server say so would mean the reviewer types
- * nothing, clicks, and reads an error. Disabling it says the same thing before
- * the click.
+ * @param props             Component props.
+ * @param props.label       The approve button.
+ * @param props.rejectLabel The refuse button.
+ * @param props.busy        Whether a write is in flight.
+ * @param props.onDecide    Called with the decision and, for a refusal, why.
  */
 export function Decision( {
 	label,
 	rejectLabel,
-	noteLabel,
 	busy,
 	onDecide,
 }: {
 	label: string;
 	rejectLabel: string;
-	noteLabel: string;
 	busy: boolean;
 	onDecide: ( decision: string, notes: string ) => void;
 } ): ReactElement {
-	const [ notes, setNotes ] = useState( '' );
-	const id = `aggr-decision-${ label.replace( /\W+/g, '-' ) }`;
-
 	return (
 		<div className="aggr-form">
 			<div className="aggr-form__actions">
@@ -240,28 +215,18 @@ export function Decision( {
 					variant="primary"
 					__next40pxDefaultSize
 					disabled={ busy }
-					onClick={ () => onDecide( 'approve', notes ) }
+					onClick={ () => onDecide( 'approve', '' ) }
 				>
 					{ label }
 				</Button>
+				<ReasonButton
+					label={ rejectLabel }
+					noteLabel={ t( 'advertiserFeedback' ) }
+					destructive
+					busy={ busy }
+					onConfirm={ ( notes ) => onDecide( 'reject', notes ) }
+				/>
 			</div>
-			<label htmlFor={ id }>{ noteLabel }</label>
-			<textarea
-				id={ id }
-				rows={ 4 }
-				maxLength={ 2000 }
-				value={ notes }
-				onChange={ ( event ) => setNotes( event.target.value ) }
-			/>
-			<Button
-				variant="secondary"
-				isDestructive
-				__next40pxDefaultSize
-				disabled={ busy || '' === notes.trim() }
-				onClick={ () => onDecide( 'reject', notes ) }
-			>
-				{ rejectLabel }
-			</Button>
 		</div>
 	);
 }

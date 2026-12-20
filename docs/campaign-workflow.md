@@ -401,6 +401,23 @@ reviewer clicks Approve
 Native fill reads campaign status. An approved campaign whose window has opened
 goes live on the next clock sweep without a downstream ad CPT.
 
+### Deciding without a separate claim
+
+A reviewer can approve or reject a submitted campaign in one press.
+`Workflow\Direct_Decision` takes the claim and the decision one after the other
+through the state machine. The transition table has no staff edge from
+`aggr_submitted` to `aggr_approved`: both moves keep their own capabilities,
+guards, effects and audit rows.
+
+- The caller names the `revision` it was showing. Any other one is refused
+  (`aggr_campaign_changed`, 409), before the claim and again once it is held,
+  because an advertiser can withdraw and resubmit until then.
+- The decision's guards are asked before the claim, so a campaign that is not
+  ready never leaves the queue.
+- A campaign somebody else has claimed is refused (`aggr_not_waiting`, 409).
+- If the decision still fails, for example because an ad cannot be published, the
+  claim is released and the campaign is back in the queue.
+
 ## Changing a campaign that is already running
 
 A campaign that is scheduled, live or paused was approved by staff as a

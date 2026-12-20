@@ -68,6 +68,16 @@ strategy, notes) beside it. It has the shared header, which keeps Edit; the
 status decisions are in the decision bar at the end of the content, stuck to
 the bottom of the screen, beside the status and the checklist's verdict.
 Cancel is an outline until its dialog confirms it.
+
+A campaign nobody has claimed offers the whole decision: **Start review** still
+claims it, and **Approve and publish** and **Reject** claim and decide it in one
+press (`Workflow\Direct_Decision`, see
+[campaign workflow](campaign-workflow.md#deciding-without-a-separate-claim)).
+**Next: …** opens the next unclaimed campaign in the queue's order. It sits
+beside the way back while a decision is waiting, and in the bar once there is
+none, so it is never mixed with the decision's own buttons. Every refusal asks
+for its reason in one dialog (`ReasonButton`), not in a box left open on the
+page, and an advertiser's request carries the button that does what was asked.
 The delivery policy is fields — caps, "at most N per visit", days and hours,
 targeting conditions — and any stored shape the fields cannot show stays as
 JSON, so saving cannot flatten a rule the form did not understand

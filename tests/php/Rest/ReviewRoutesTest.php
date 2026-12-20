@@ -163,6 +163,7 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/messages', $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/messages/(?P<message>\d+)/redact', $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/changes', $routes );
+		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/decision', $routes );
 		$this->assertArrayHasKey( '/aggr/v1/review/campaigns/(?P<id>\d+)/request', $routes );
 
 		// Staff decisions on an ad replacement are not here. That route already

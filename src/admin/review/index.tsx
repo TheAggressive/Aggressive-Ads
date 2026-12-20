@@ -499,6 +499,24 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		} );
 	};
 
+	/*
+	 * Going straight to the next campaign replaces the page under the button
+	 * that was pressed, so the reader is taken to its top and its name — once
+	 * it is drawn, which is after the request that fetched it has settled.
+	 */
+	const landing = useRef( 0 );
+	const shown = campaign?.id ?? 0;
+
+	useEffect( () => {
+		if ( 0 === shown || landing.current !== shown ) {
+			return;
+		}
+
+		landing.current = 0;
+		window.scrollTo( 0, 0 );
+		document.getElementById( 'aggr-review-title' )?.focus();
+	}, [ shown ] );
+
 	// Back and forward move between the two views without a page load.
 	useEffect( () => {
 		const onPop = (): void => {
@@ -539,6 +557,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 
 			{ campaign ? (
 				<CampaignView
+					// A new campaign is a new screen: a reason or message half
+					// typed for the last one must not be sitting in this one.
+					key={ campaign.id }
 					campaign={ campaign }
 					canBook={ data.canBook }
 					preview={ data.preview }
@@ -556,15 +577,30 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 							}
 						} )
 					}
-					onTransition={ ( to, notes ) =>
+					onTransition={ ( action, notes ) =>
 						void write(
-							`/aggr/v1/campaigns/${ campaign.id }/transitions`,
-							'' === notes.trim()
-								? { to }
-								: { to, review_notes: notes },
+							action.direct
+								? `${ data.restPath }/campaigns/${ campaign.id }/decision`
+								: `/aggr/v1/campaigns/${ campaign.id }/transitions`,
+							{
+								to: action.to,
+								// What was on screen, so a version sent in since
+								// is shown before it is decided.
+								...( action.direct
+									? { revision: campaign.revision }
+									: {} ),
+								...( '' === notes.trim()
+									? {}
+									: { review_notes: notes } ),
+							},
 							t( 'transitioned' )
 						).then( () => loadCampaign( campaign.id, false ) )
 					}
+					onNext={ ( id ) => {
+						setFlash( null );
+						landing.current = id;
+						void loadCampaign( id );
+					} }
 					onDeliveryPolicy={ ( id, revision, fields ) =>
 						void saveDeliveryPolicy( id, revision, fields )
 					}

@@ -386,7 +386,7 @@ final class Review_Screen implements Service {
 			'viewInvoice'              => __( 'Open the invoice on Stripe (new tab)', 'aggressive-ads' ),
 			/* translators: %s: the requested action, already translated. */
 			'requested'                => __( 'Requested: %s', 'aggressive-ads' ),
-			'requestHint'              => __( 'Use the review actions below to carry this out. The request clears itself once the campaign moves, or you can decline it with an explanation.', 'aggressive-ads' ),
+			'requestHint'              => __( 'Carrying it out clears the request. If you decline, the advertiser sees your explanation.', 'aggressive-ads' ),
 			'declineExplanation'       => __( 'Explanation for the advertiser', 'aggressive-ads' ),
 			'declineRequest'           => __( 'Decline request', 'aggressive-ads' ),
 			'requestedChanges'         => __( 'Requested campaign changes', 'aggressive-ads' ),
@@ -398,12 +398,15 @@ final class Review_Screen implements Service {
 			'placementChangeBody'      => __( 'A size it adds runs no ad until the advertiser supplies one and it is reviewed.', 'aggressive-ads' ),
 			'approveChanges'           => __( 'Approve changes', 'aggressive-ads' ),
 			'rejectChanges'            => __( 'Reject changes', 'aggressive-ads' ),
-			'rejectionFeedback'        => __( 'Feedback required when rejecting', 'aggressive-ads' ),
 			'pendingUpdates'           => __( 'Pending ad updates', 'aggressive-ads' ),
 			'pendingUpdatesLede'       => __( 'The current ads remain in rotation until an update below is approved.', 'aggressive-ads' ),
 			'approveReplace'           => __( 'Approve and replace', 'aggressive-ads' ),
 			'rejectUpdate'             => __( 'Reject update', 'aggressive-ads' ),
 			'reviewActions'            => __( 'Review actions', 'aggressive-ads' ),
+			/* translators: %s: campaign title. */
+			'nextWaiting'              => __( 'Next: %s', 'aggressive-ads' ),
+			/* translators: %s: number of campaigns waiting for review. */
+			'waitingCount'             => __( '(%s waiting)', 'aggressive-ads' ),
 			'noActions'                => __( 'No staff action is available from this status.', 'aggressive-ads' ),
 			'advertiserFeedback'       => __( 'Feedback the advertiser will see', 'aggressive-ads' ),
 			'cancel'                   => __( 'Cancel', 'aggressive-ads' ),

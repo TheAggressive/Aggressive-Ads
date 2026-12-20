@@ -196,7 +196,18 @@ final class Runtime_Service_Registrar {
 				$c->get( Review_Data::class ),
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
 				$c->get( Campaign_Change_Actions::class ),
-				$c->get( \Aggressive\Ads\Workflow\Creative_Approval::class )
+				$c->get( \Aggressive\Ads\Workflow\Creative_Approval::class ),
+				$c->get( \Aggressive\Ads\Workflow\Direct_Decision::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Workflow\Direct_Decision::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Direct_Decision => new \Aggressive\Ads\Workflow\Direct_Decision(
+				$c->get( Campaign_State_Machine::class ),
+				$c->get( Transition_Guards::class ),
+				$c->get( Campaign_Repository::class ),
+				$c->get( Rate_Limiter::class )
 			)
 		);
 

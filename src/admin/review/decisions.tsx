@@ -64,6 +64,42 @@ function showChecklist(): void {
 }
 
 /**
+ * Opens the next campaign nobody has claimed, without the trip to the queue.
+ *
+ * @param props        Component props.
+ * @param props.next   The campaign and how many are waiting, or null for none.
+ * @param props.busy   Whether a write is in flight.
+ * @param props.onNext Called with its id.
+ */
+export function NextWaiting( {
+	next,
+	busy,
+	onNext,
+}: {
+	next: Campaign[ 'next' ];
+	busy: boolean;
+	onNext: ( id: number ) => void;
+} ): ReactElement | null {
+	return next ? (
+		<Button
+			className="aggr-next-waiting"
+			variant="tertiary"
+			__next40pxDefaultSize
+			disabled={ busy }
+			onClick={ () => onNext( next.id ) }
+		>
+			<span className="aggr-next-waiting__title">
+				{ t( 'nextWaiting' ).replace( '%s', () => next.title ) }
+			</span>{ ' ' }
+			<span>
+				{ t( 'waitingCount' ).replace( '%s', String( next.waiting ) ) }
+			</span>
+			<span aria-hidden="true">→</span>
+		</Button>
+	) : null;
+}
+
+/**
  * Every status decision the server offers, kept in reach on a long page.
  *
  * They lived in the page header, so a reviewer read the artwork, the checklist,
@@ -75,24 +111,27 @@ function showChecklist(): void {
  * because that is where the eye is when a decision lands: the flash notice is
  * at the top of the page, off screen by then.
  *
+ * Once the campaign is decided, the next waiting one is here for the same
+ * reason. Until then that button is at the top, beside the way back, where it
+ * cannot be mistaken for part of the decision.
+ *
  * @param props          Component props.
  * @param props.campaign The campaign under review.
  * @param props.busy     Whether a write is in flight.
  * @param props.onChoose Called with the action a reviewer picked.
+ * @param props.onNext   Called with the next waiting campaign's id.
  */
 export function DecisionBar( {
 	campaign,
 	busy,
 	onChoose,
+	onNext,
 }: {
 	campaign: Campaign;
 	busy: boolean;
 	onChoose: ( action: ReviewAction ) => void;
-} ): ReactElement | null {
-	if ( 0 === campaign.actions.length ) {
-		return null;
-	}
-
+	onNext: ( id: number ) => void;
+} ): ReactElement {
 	const readiness = campaign.readiness;
 
 	return (
@@ -110,6 +149,11 @@ export function DecisionBar( {
 						{ verdictOf( readiness ) }
 					</span>
 				) : null }
+				{ 0 === campaign.actions.length ? (
+					<span className="aggr-actionbar__reason">
+						{ t( 'noActions' ) }
+					</span>
+				) : null }
 				{ readiness && ! readiness.ready ? (
 					<button
 						type="button"
@@ -122,6 +166,13 @@ export function DecisionBar( {
 			</div>
 
 			<div className="aggr-actionbar__actions">
+				{ readiness ? null : (
+					<NextWaiting
+						next={ campaign.next }
+						busy={ busy }
+						onNext={ onNext }
+					/>
+				) }
 				{ campaign.actions.map( ( action ) => (
 					<Button
 						key={ action.to }
@@ -148,45 +199,62 @@ export function DecisionBar( {
  * the screen's wrap; they are declared on `body.aggr-admin-screen` now
  * (`_admin-tokens.css`), so that reason is gone.
  *
- * Two jobs, one dialog. A refusal needs the advertiser-facing reason, and the
- * box is compulsory, so the confirm button stays disabled until there is
- * something in it — GUARD_REVIEW_NOTES would refuse an empty one anyway. A
- * destructive move that needs no reason — Cancel — still needs a second step:
+ * Every refusal on the screen is asked for here. Those beside an ad, a change
+ * or a request used to print an empty box under their approve button, so a
+ * page with four ads showed four of them, and the box looked like the thing to
+ * fill in. The box has focus when the dialog opens, so a refusal is still one
+ * press, the reason, and one press.
+ *
+ * A destructive move that needs no reason — Cancel — still needs a second step:
  * it used to go through on one click, and a cancelled campaign has no way back.
  *
- * @param props           Component props.
- * @param props.action    The decision being asked about.
- * @param props.busy      Whether a write is in flight.
- * @param props.onConfirm Called with the target status and the feedback.
- * @param props.onClose   Called when the reviewer backs out.
+ * @param props             Component props.
+ * @param props.label       What is being decided; the title and the button.
+ * @param props.noteLabel   Label for the reason, or empty when none is asked.
+ * @param props.initial     What the box opens with.
+ * @param props.required    Whether it can go through without a reason. The
+ *                          workflow refuses an empty one anyway; this says so
+ *                          before the press.
+ * @param props.destructive Whether the confirm button is drawn in red.
+ * @param props.busy        Whether a write is in flight.
+ * @param props.onConfirm   Called with the reason.
+ * @param props.onClose     Called when the reviewer backs out.
  */
-export function DecisionDialog( {
-	action,
+export function ReasonDialog( {
+	label,
+	noteLabel,
+	initial = '',
+	required = true,
+	destructive = false,
 	busy,
 	onConfirm,
 	onClose,
 }: {
-	action: ReviewAction;
+	label: string;
+	noteLabel: string;
+	initial?: string;
+	required?: boolean;
+	destructive?: boolean;
 	busy: boolean;
-	onConfirm: ( to: string, notes: string ) => void;
+	onConfirm: ( notes: string ) => void;
 	onClose: () => void;
 } ): ReactElement {
-	const [ notes, setNotes ] = useState( '' );
-	const needsNotes = action.needs_notes;
+	const [ notes, setNotes ] = useState( initial );
+	const asks = '' !== noteLabel;
 
 	return (
 		<Modal
-			title={ action.label }
+			title={ label }
 			className="aggr-review-modal"
 			// The feedback box when there is one, so a reviewer can type at
 			// once; otherwise "Go back", the safe answer to "cannot be undone".
 			focusOnMount="firstContentElement"
 			onRequestClose={ onClose }
 		>
-			{ needsNotes ? (
+			{ asks ? (
 				<TextareaControl
 					__nextHasNoMarginBottom
-					label={ t( 'advertiserFeedback' ) }
+					label={ noteLabel }
 					rows={ 6 }
 					maxLength={ 2000 }
 					value={ notes }
@@ -211,13 +279,70 @@ export function DecisionDialog( {
 				<Button
 					__next40pxDefaultSize
 					variant="primary"
-					isDestructive={ action.destructive }
-					disabled={ busy || ( needsNotes && '' === notes.trim() ) }
-					onClick={ () => onConfirm( action.to, notes ) }
+					isDestructive={ destructive }
+					disabled={
+						busy || ( asks && required && '' === notes.trim() )
+					}
+					onClick={ () => onConfirm( notes ) }
 				>
-					{ action.label }
+					{ label }
 				</Button>
 			</div>
 		</Modal>
+	);
+}
+
+/**
+ * A button that asks for a reason before it does anything.
+ *
+ * It remembers the reason it sent: if the server refuses, the button is still
+ * here and opening it again must not mean typing that again.
+ *
+ * @param props             Component props.
+ * @param props.label       What it does.
+ * @param props.noteLabel   Label for the reason.
+ * @param props.required    Whether the reason is compulsory.
+ * @param props.destructive Whether it is drawn in red.
+ * @param props.busy        Whether a write is in flight.
+ * @param props.onConfirm   Called with the reason.
+ */
+export function ReasonButton( {
+	onConfirm,
+	...ask
+}: {
+	label: string;
+	noteLabel: string;
+	required?: boolean;
+	destructive?: boolean;
+	busy: boolean;
+	onConfirm: ( notes: string ) => void;
+} ): ReactElement {
+	const [ open, setOpen ] = useState( false );
+	const [ sent, setSent ] = useState( '' );
+
+	return (
+		<>
+			<Button
+				variant="secondary"
+				isDestructive={ ask.destructive }
+				__next40pxDefaultSize
+				disabled={ ask.busy }
+				onClick={ () => setOpen( true ) }
+			>
+				{ ask.label }
+			</Button>
+			{ open ? (
+				<ReasonDialog
+					{ ...ask }
+					initial={ sent }
+					onConfirm={ ( notes ) => {
+						setSent( notes );
+						setOpen( false );
+						onConfirm( notes );
+					} }
+					onClose={ () => setOpen( false ) }
+				/>
+			) : null }
+		</>
 	);
 }

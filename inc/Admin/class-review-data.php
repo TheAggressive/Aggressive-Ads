@@ -32,6 +32,7 @@ use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Campaign_Action_Requests;
 use Aggressive\Ads\Workflow\Campaign_Change_Manager;
 use Aggressive\Ads\Workflow\Campaign_Owners;
+use Aggressive\Ads\Workflow\Direct_Decision;
 
 /**
  * Assembles the staff review screens, so templates render and nothing else.
@@ -329,6 +330,7 @@ final class Review_Data {
 		$row['pending_price']    = $facts['price'];
 		$row['action_request']   = self::labelled_request( $this->requests->action_request( $campaign_id ) );
 		$row['actions']          = $this->actions_for( $campaign_id, $row['status'] );
+		$row['next']             = $this->next_waiting( $campaign_id );
 		$row['messages']         = $this->messages( $campaign_id );
 		$row['can_view_audit']   = current_user_can( Capabilities::VIEW_AUDIT_LOG );
 		$row['audit']            = $row['can_view_audit'] ? $this->trail->for_campaign( $campaign_id, $this->campaigns->org_id( $campaign_id ) ) : array();
@@ -407,14 +409,24 @@ final class Review_Data {
 	 * The capability check is per-edge because approval needs two capabilities
 	 * and a reviewer may hold only one of them.
 	 *
+	 * A campaign nobody has claimed also offers the decisions that follow a
+	 * claim, marked `direct`: `Direct_Decision` claims it and decides it.
+	 *
 	 * @param int    $campaign_id Campaign post id.
 	 * @param string $status      Current status.
-	 * @return array<int, array{to: string, label: string, needs_notes: bool, destructive: bool, positive: bool}>
+	 * @return array<int, array{to: string, label: string, needs_notes: bool, destructive: bool, positive: bool, direct: bool}>
 	 */
 	public function actions_for( int $campaign_id, string $status ): array {
-		$actions = array();
+		$actions     = array();
+		$transitions = Transition_Table::available_to( $status, Transition_Table::ACTOR_STAFF );
 
-		foreach ( Transition_Table::available_to( $status, Transition_Table::ACTOR_STAFF ) as $transition ) {
+		if ( Post_Statuses::SUBMITTED === $status ) {
+			foreach ( Direct_Decision::TARGETS as $target ) {
+				$transitions[] = Transition_Table::find( Post_Statuses::REVIEW, $target );
+			}
+		}
+
+		foreach ( array_filter( $transitions ) as $transition ) {
 			foreach ( $transition->capabilities as $capability ) {
 				if ( ! current_user_can( $capability, $campaign_id ) ) {
 					continue 2;
@@ -435,10 +447,34 @@ final class Review_Data {
 				 * on this side, and a second copy of it drifts.
 				 */
 				'positive'    => Post_Statuses::APPROVED === $transition->to,
+				'direct'      => $transition->from !== $status,
 			);
 		}
 
 		return $actions;
+	}
+
+	/**
+	 * The campaign to open after this one, or null when nothing is waiting.
+	 *
+	 * Only campaigns nobody has claimed, in the queue's own order: the one
+	 * after this while it still waits, so skipping moves on, and otherwise the
+	 * one that has waited longest.
+	 *
+	 * @param int $campaign_id Campaign on screen.
+	 * @return array{id: int, title: string, waiting: int}|null
+	 */
+	private function next_waiting( int $campaign_id ): ?array {
+		$queue  = $this->campaigns->for_review( array( Post_Statuses::SUBMITTED ) );
+		$at     = array_search( $campaign_id, $queue['ids'], true );
+		$next   = false === $at ? null : ( $queue['ids'][ $at + 1 ] ?? null );
+		$next ??= $queue['ids'][0] ?? $campaign_id;
+
+		return $next === $campaign_id ? null : array(
+			'id'      => $next,
+			'title'   => $this->campaigns->title( $next ),
+			'waiting' => $queue['total'] - ( false === $at ? 0 : 1 ),
+		);
 	}
 
 	/**

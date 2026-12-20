@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T03:51:12+00:00\n"
+"POT-Creation-Date: 2026-12-20T04:04:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -130,7 +130,7 @@ msgid "Artwork and links"
 msgstr ""
 
 #: inc/Admin/class-audit-trail.php:78
-#: inc/Admin/class-review-data.php:776
+#: inc/Admin/class-review-data.php:812
 msgid "System"
 msgstr ""
 
@@ -405,7 +405,7 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:252
 #: inc/Admin/class-organization-screen.php:207
 #: inc/Admin/class-placement-screen.php:171
-#: inc/Admin/class-review-screen.php:409
+#: inc/Admin/class-review-screen.php:412
 #: inc/Admin/class-sales-opportunity-screen.php:166
 #: inc/Admin/class-settings-screen.php:393
 #: inc/Admin/class-shortfall-screen.php:208
@@ -430,7 +430,7 @@ msgstr ""
 #: inc/Admin/class-organization-screen.php:192
 #: inc/Admin/class-package-screen.php:189
 #: inc/Admin/class-placement-screen.php:228
-#: inc/Admin/class-review-screen.php:570
+#: inc/Admin/class-review-screen.php:573
 #: inc/Admin/class-settings-screen.php:331
 msgid "Try again"
 msgstr ""
@@ -1100,7 +1100,7 @@ msgstr ""
 #. translators: %d: run length in days (one day).
 #: inc/Admin/class-conversions-screen.php:385
 #: inc/Admin/class-package-screen.php:160
-#: inc/Admin/class-review-data.php:827
+#: inc/Admin/class-review-data.php:863
 #: templates/portal/partials/campaign-review-step.php:119
 #: templates/portal/partials/delivery-card.php:147
 #, php-format
@@ -1261,7 +1261,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: inc/Admin/class-forecast-screen.php:161
-#: inc/Admin/class-review-screen.php:529
+#: inc/Admin/class-review-screen.php:532
 msgid "Forecast"
 msgstr ""
 
@@ -1270,7 +1270,7 @@ msgid "Booked"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:163
-#: inc/Admin/class-review-screen.php:531
+#: inc/Admin/class-review-screen.php:534
 msgid "Remaining"
 msgstr ""
 
@@ -1365,33 +1365,33 @@ msgid "No campaign"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:194
-#: inc/Admin/class-review-screen.php:539
+#: inc/Admin/class-review-screen.php:542
 msgid "Confirm"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:195
 #: inc/Admin/class-review-screen.php:383
-#: inc/Admin/class-review-screen.php:540
+#: inc/Admin/class-review-screen.php:543
 msgid "Release"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:196
-#: inc/Admin/class-review-screen.php:541
+#: inc/Admin/class-review-screen.php:544
 msgid "Held"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:197
-#: inc/Admin/class-review-screen.php:542
+#: inc/Admin/class-review-screen.php:545
 msgid "Confirmed"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:198
-#: inc/Admin/class-review-screen.php:543
+#: inc/Admin/class-review-screen.php:546
 msgid "Released"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:199
-#: inc/Admin/class-review-screen.php:544
+#: inc/Admin/class-review-screen.php:547
 msgid "Expired"
 msgstr ""
 
@@ -1581,7 +1581,7 @@ msgstr ""
 
 #: inc/Admin/class-organization-screen.php:172
 #: inc/Admin/class-placement-screen.php:199
-#: inc/Admin/class-review-screen.php:554
+#: inc/Admin/class-review-screen.php:557
 #: inc/Admin/class-settings-screen.php:325
 #: inc/Admin/class-settings-screen.php:414
 #: templates/portal/partials/campaign-creative-step.php:280
@@ -1659,7 +1659,7 @@ msgstr ""
 
 #: inc/Admin/class-organization-screen.php:193
 #: inc/Admin/class-proposal-screen.php:251
-#: inc/Admin/class-review-screen.php:501
+#: inc/Admin/class-review-screen.php:504
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:131
 msgid "Owner"
@@ -1861,49 +1861,49 @@ msgid "Campaigns sold from this package start with these settings. Each campaign
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:193
-#: inc/Admin/class-review-screen.php:415
+#: inc/Admin/class-review-screen.php:418
 msgid "Priority"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:194
-#: inc/Admin/class-review-screen.php:416
+#: inc/Admin/class-review-screen.php:419
 msgid "When more than one campaign fits, the smaller number is served first."
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:195
 #: inc/Admin/class-review-screen.php:338
-#: inc/Admin/class-review-screen.php:417
+#: inc/Admin/class-review-screen.php:420
 #: templates/portal/partials/campaign-status.php:316
 msgid "Pacing"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:196
-#: inc/Admin/class-review-screen.php:418
+#: inc/Admin/class-review-screen.php:421
 msgid "Spread across the schedule"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:197
-#: inc/Admin/class-review-screen.php:419
+#: inc/Admin/class-review-screen.php:422
 msgid "As fast as the caps allow"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:198
-#: inc/Admin/class-review-screen.php:420
+#: inc/Admin/class-review-screen.php:423
 msgid "Spreading the schedule holds impressions back so a cap is not spent on the first day. As fast as the caps allow serves until a cap is reached."
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:199
-#: inc/Admin/class-review-screen.php:421
+#: inc/Admin/class-review-screen.php:424
 msgid "Daily impression limit"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:200
-#: inc/Admin/class-review-screen.php:422
+#: inc/Admin/class-review-screen.php:425
 msgid "Lifetime impression limit"
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:201
-#: inc/Admin/class-review-screen.php:423
+#: inc/Admin/class-review-screen.php:426
 msgid "0 means no limit. The daily limit cannot be higher than the lifetime limit."
 msgstr ""
 
@@ -2281,7 +2281,7 @@ msgid "Total"
 msgstr ""
 
 #: inc/Admin/class-proposal-screen.php:252
-#: inc/Admin/class-review-screen.php:502
+#: inc/Admin/class-review-screen.php:505
 msgid "No owner"
 msgstr ""
 
@@ -2649,6 +2649,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-state-machine.php:387
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:754
+#: inc/Workflow/class-direct-decision.php:92
 #: inc/Workflow/class-email-change.php:242
 #: inc/Workflow/class-line-item-editor.php:81
 #: inc/Workflow/class-proposal-responses.php:77
@@ -2900,7 +2901,7 @@ msgstr ""
 msgid "%s requests have no recorded outcome. This is a defect worth reporting: every request should be either a fill or a reason."
 msgstr ""
 
-#: inc/Admin/class-review-data.php:365
+#: inc/Admin/class-review-data.php:367
 #: inc/Portal/class-campaign-list-view-data.php:347
 #: inc/Portal/class-campaign-list-view-data.php:379
 msgid "Not scheduled"
@@ -2909,7 +2910,7 @@ msgstr ""
 #. translators: 1: campaign start date. 2: campaign end date.
 #. translators: 1: first day, 2: last day, in the site's date format.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
-#: inc/Admin/class-review-data.php:376
+#: inc/Admin/class-review-data.php:378
 #: inc/Portal/class-campaign-list-view-data.php:395
 #: inc/Portal/class-inventory-view-data.php:129
 #: inc/Workflow/class-campaign-editor.php:846
@@ -2918,140 +2919,140 @@ msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: %s: amount, e.g. USD 400.00.
-#: inc/Admin/class-review-data.php:532
+#: inc/Admin/class-review-data.php:568
 #, php-format
 msgid "%s already paid directly"
 msgstr ""
 
 #. translators: 1: discount code. 2: price before it, e.g. USD 450.00. 3: price with it.
-#: inc/Admin/class-review-data.php:537
+#: inc/Admin/class-review-data.php:573
 #, php-format
 msgid "%1$s (%2$s reduced to %3$s)"
 msgstr ""
 
 #. translators: 1: who removed the message. 2: their reason.
-#: inc/Admin/class-review-data.php:786
+#: inc/Admin/class-review-data.php:822
 #, php-format
 msgid "Removed by %1$s: %2$s"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:815
+#: inc/Admin/class-review-data.php:851
 msgid "Released by an administrator while it waits for payment. It goes live on its dates until the release ends."
 msgstr ""
 
-#: inc/Admin/class-review-data.php:816
+#: inc/Admin/class-review-data.php:852
 msgid "Held: the sale could not be recorded when it was approved, so it waits until an administrator releases it."
 msgstr ""
 
-#: inc/Admin/class-review-data.php:817
+#: inc/Admin/class-review-data.php:853
 msgid "Waiting for payment. This organization prepays, so the campaign goes live on its dates once it is paid or released."
 msgstr ""
 
 #. translators: 1: Stripe's invoice number. 2: the date it is due.
-#: inc/Admin/class-review-data.php:857
+#: inc/Admin/class-review-data.php:893
 #, php-format
 msgid "Invoice %1$s was sent and is due %2$s."
 msgstr ""
 
-#: inc/Admin/class-review-data.php:859
+#: inc/Admin/class-review-data.php:895
 msgid "The invoice is being created in Stripe."
 msgstr ""
 
 #. translators: 1: why the invoice was not created. 2: when it is tried again.
-#: inc/Admin/class-review-data.php:861
+#: inc/Admin/class-review-data.php:897
 #, php-format
 msgid "The invoice has not been created yet: %1$s. It is tried again %2$s."
 msgstr ""
 
-#: inc/Admin/class-review-data.php:878
+#: inc/Admin/class-review-data.php:914
 msgid "Stripe is not connected under Settings → Billing"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:879
+#: inc/Admin/class-review-data.php:915
 msgid "Stripe refused the secret key"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:880
+#: inc/Admin/class-review-data.php:916
 msgid "Stripe could not be reached"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:881
+#: inc/Admin/class-review-data.php:917
 msgid "billing in this currency is not set up"
 msgstr ""
 
 #. translators: %s: an error code.
-#: inc/Admin/class-review-data.php:883
+#: inc/Admin/class-review-data.php:919
 #, php-format
 msgid "Stripe refused it (%s)"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:895
+#: inc/Admin/class-review-data.php:931
 msgid "Needs review"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:896
+#: inc/Admin/class-review-data.php:932
 #: inc/Admin/class-review-screen.php:312
 msgid "Ad updates"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:897
+#: inc/Admin/class-review-data.php:933
 msgid "Advertiser requests"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:898
+#: inc/Admin/class-review-data.php:934
 msgid "With the advertiser"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:899
+#: inc/Admin/class-review-data.php:935
 #: inc/Core/class-post-statuses.php:208
 msgid "Rejected"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:900
+#: inc/Admin/class-review-data.php:936
 #: inc/Portal/class-campaign-list-view-data.php:291
 #: inc/Portal/class-creative-view-data.php:355
 msgid "Running"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:901
+#: inc/Admin/class-review-data.php:937
 #: inc/Portal/class-campaign-history-view-data.php:186
 msgid "Finished"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:917
-#: inc/Admin/class-review-screen.php:507
+#: inc/Admin/class-review-data.php:953
+#: inc/Admin/class-review-screen.php:510
 msgid "Start review"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:918
+#: inc/Admin/class-review-data.php:954
 msgid "Release back to the queue"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:919
+#: inc/Admin/class-review-data.php:955
 msgid "Request changes"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:920
+#: inc/Admin/class-review-data.php:956
 msgid "Reject"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:921
+#: inc/Admin/class-review-data.php:957
 msgid "Approve and publish"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:922
+#: inc/Admin/class-review-data.php:958
 msgid "Reopen as a draft"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:923
+#: inc/Admin/class-review-data.php:959
 msgid "Pause campaign"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:924
+#: inc/Admin/class-review-data.php:960
 msgid "Resume campaign"
 msgstr ""
 
-#: inc/Admin/class-review-data.php:925
+#: inc/Admin/class-review-data.php:961
 #: inc/Portal/class-view-data.php:425
 msgid "Cancel campaign"
 msgstr ""
@@ -3422,7 +3423,7 @@ msgid "Requested: %s"
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:389
-msgid "Use the review actions below to carry this out. The request clears itself once the campaign moves, or you can decline it with an explanation."
+msgid "Carrying it out clears the request. If you decline, the advertiser sees your explanation."
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:390
@@ -3469,573 +3470,581 @@ msgid "Reject changes"
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:401
-msgid "Feedback required when rejecting"
-msgstr ""
-
-#: inc/Admin/class-review-screen.php:402
 msgid "Pending ad updates"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:403
+#: inc/Admin/class-review-screen.php:402
 msgid "The current ads remain in rotation until an update below is approved."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:404
+#: inc/Admin/class-review-screen.php:403
 msgid "Approve and replace"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:405
+#: inc/Admin/class-review-screen.php:404
 msgid "Reject update"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:406
+#: inc/Admin/class-review-screen.php:405
 msgid "Review actions"
 msgstr ""
 
+#. translators: %s: campaign title.
 #: inc/Admin/class-review-screen.php:407
-msgid "No staff action is available from this status."
+#, php-format
+msgid "Next: %s"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:408
-msgid "Feedback the advertiser will see"
+#. translators: %s: number of campaigns waiting for review.
+#: inc/Admin/class-review-screen.php:409
+#, php-format
+msgid "(%s waiting)"
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:410
-msgid "Go back"
+msgid "No staff action is available from this status."
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:411
+msgid "Feedback the advertiser will see"
+msgstr ""
+
+#: inc/Admin/class-review-screen.php:413
+msgid "Go back"
+msgstr ""
+
+#: inc/Admin/class-review-screen.php:414
 msgid "This cannot be undone: a cancelled campaign cannot be reopened."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:412
-#: inc/Admin/class-review-screen.php:481
+#: inc/Admin/class-review-screen.php:415
+#: inc/Admin/class-review-screen.php:484
 #: templates/portal/partials/campaign-overlays.php:263
 #: templates/portal/partials/campaign-request-form.php:103
 #: templates/portal/partials/rail.php:102
 msgid "Close"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:413
+#: inc/Admin/class-review-screen.php:416
 msgid "Delivery policy"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:414
+#: inc/Admin/class-review-screen.php:417
 msgid "These settings decide when a live campaign may fill a slot. Leave a section alone to place no limit."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:424
+#: inc/Admin/class-review-screen.php:427
 msgid "How often one visitor may see it"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:425
+#: inc/Admin/class-review-screen.php:428
 msgid "Limit repeat views"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:426
+#: inc/Admin/class-review-screen.php:429
 msgid "At most"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:427
+#: inc/Admin/class-review-screen.php:430
 msgid "times per"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:428
+#: inc/Admin/class-review-screen.php:431
 msgid "visit"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:429
+#: inc/Admin/class-review-screen.php:432
 msgid "hour"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:430
+#: inc/Admin/class-review-screen.php:433
 msgid "day"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:431
+#: inc/Admin/class-review-screen.php:434
 msgid "counted across"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:432
+#: inc/Admin/class-review-screen.php:435
 msgid "the whole campaign"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:433
+#: inc/Admin/class-review-screen.php:436
 msgid "this line item"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:434
+#: inc/Admin/class-review-screen.php:437
 msgid "each creative"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:435
+#: inc/Admin/class-review-screen.php:438
 msgid "After this many views, that visitor stops seeing it until the period resets."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:436
+#: inc/Admin/class-review-screen.php:439
 msgid "Enter how many times one visitor may see it."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:437
+#: inc/Admin/class-review-screen.php:440
 msgid "When it may run"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:438
+#: inc/Admin/class-review-screen.php:441
 msgid "Only during certain hours"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:439
+#: inc/Admin/class-review-screen.php:442
 #: templates/portal/partials/campaign-variant-window.php:59
 #: templates/portal/partials/delivery-card.php:160
 msgid "From"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:440
+#: inc/Admin/class-review-screen.php:443
 msgid "until"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:441
+#: inc/Admin/class-review-screen.php:444
 msgid "Timezone"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:442
+#: inc/Admin/class-review-screen.php:445
 msgid "Enter a start and end time, or leave a time blank."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:443
+#: inc/Admin/class-review-screen.php:446
 msgid "The end time has to be different from the start. To run overnight, set the end earlier than the start."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:444
+#: inc/Admin/class-review-screen.php:447
 msgid "Mon"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:445
+#: inc/Admin/class-review-screen.php:448
 msgid "Tue"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:446
+#: inc/Admin/class-review-screen.php:449
 msgid "Wed"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:447
+#: inc/Admin/class-review-screen.php:450
 msgid "Thu"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:448
+#: inc/Admin/class-review-screen.php:451
 msgid "Fri"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:449
+#: inc/Admin/class-review-screen.php:452
 msgid "Sat"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:450
+#: inc/Admin/class-review-screen.php:453
 msgid "Sun"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:451
+#: inc/Admin/class-review-screen.php:454
 msgid "Blank hours mean all day. Leave the timezone blank for UTC. Use a name such as America/Los_Angeles."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:452
+#: inc/Admin/class-review-screen.php:455
 msgid "Save delivery policy"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:453
+#: inc/Admin/class-review-screen.php:456
 msgid "Delivery policy saved."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:454
+#: inc/Admin/class-review-screen.php:457
 msgid "One of the JSON fields is not valid JSON. Fix it and save again."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:455
+#: inc/Admin/class-review-screen.php:458
 msgid "Notes from the advertiser"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:456
+#: inc/Admin/class-review-screen.php:459
 #: inc/Workflow/class-campaign-change-summary.php:84
 #: templates/portal/partials/campaign-review-step.php:162
 #: templates/portal/partials/campaign-status.php:282
 msgid "Click tracker"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:457
+#: inc/Admin/class-review-screen.php:460
 msgid "Visitors are sent here first, then on to the destination. Check that you recognise the host before approving."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:458
+#: inc/Admin/class-review-screen.php:461
 msgid "The advertiser left no notes."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:459
+#: inc/Admin/class-review-screen.php:462
 msgid "Audit timeline"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:460
+#: inc/Admin/class-review-screen.php:463
 msgid "No audit events have been recorded for this campaign."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:461
+#: inc/Admin/class-review-screen.php:464
 msgid "Unknown user"
 msgstr ""
 
 #. translators: 1: how many identical entries were collapsed into one. 2: date and time of the earliest of them.
-#: inc/Admin/class-review-screen.php:463
+#: inc/Admin/class-review-screen.php:466
 #, php-format
 msgid "%1$d times since %2$s"
 msgstr ""
 
 #. translators: %d: number of older audit entries not shown.
-#: inc/Admin/class-review-screen.php:465
+#: inc/Admin/class-review-screen.php:468
 #, php-format
 msgid "Show %d earlier entries"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:466
+#: inc/Admin/class-review-screen.php:469
 msgid "Show fewer"
 msgstr ""
 
 #. translators: 1: current day of the schedule. 2: total days in the schedule.
-#: inc/Admin/class-review-screen.php:468
+#: inc/Admin/class-review-screen.php:471
 #, php-format
 msgid "Day %1$d of %2$d"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:469
+#: inc/Admin/class-review-screen.php:472
 msgid "Before approval"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:470
+#: inc/Admin/class-review-screen.php:473
 msgid "Ready to approve"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:471
+#: inc/Admin/class-review-screen.php:474
 msgid "Show what blocks it"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:472
+#: inc/Admin/class-review-screen.php:475
 msgid "Artwork file missing"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:473
+#: inc/Admin/class-review-screen.php:476
 msgid "This ad’s file is gone, so it cannot be previewed or published. Ask the advertiser to upload it again."
 msgstr ""
 
 #. translators: %d: number of readiness checks that block approval (one).
-#: inc/Admin/class-review-screen.php:475
+#: inc/Admin/class-review-screen.php:478
 #, php-format
 msgid "%d check blocks approval"
 msgstr ""
 
 #. translators: %d: number of readiness checks that block approval (more than one).
-#: inc/Admin/class-review-screen.php:477
+#: inc/Admin/class-review-screen.php:480
 #, php-format
 msgid "%d checks block approval"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:478
+#: inc/Admin/class-review-screen.php:481
 msgctxt "readiness check state, read after its name"
 msgid "(passed)"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:479
+#: inc/Admin/class-review-screen.php:482
 msgctxt "readiness check state, read after its name"
 msgid "(blocks approval)"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:480
+#: inc/Admin/class-review-screen.php:483
 msgid "Edit delivery"
 msgstr ""
 
 #. translators: %s: delivery priority number.
-#: inc/Admin/class-review-screen.php:483
+#: inc/Admin/class-review-screen.php:486
 #, php-format
 msgid "Priority %s"
 msgstr ""
 
 #. translators: %s: impressions per day.
-#: inc/Admin/class-review-screen.php:485
+#: inc/Admin/class-review-screen.php:488
 #, php-format
 msgid "%s a day"
 msgstr ""
 
 #. translators: %s: impressions in total.
-#: inc/Admin/class-review-screen.php:487
+#: inc/Admin/class-review-screen.php:490
 #, php-format
 msgid "%s in total"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:488
+#: inc/Admin/class-review-screen.php:491
 msgid "No impression limits"
 msgstr ""
 
 #. translators: 1: most views per visitor. 2: the period, e.g. "day" or "visit".
-#: inc/Admin/class-review-screen.php:490
+#: inc/Admin/class-review-screen.php:493
 #, php-format
 msgid "At most %1$s per %2$s"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:491
+#: inc/Admin/class-review-screen.php:494
 msgid "No repeat-view limit"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:492
+#: inc/Admin/class-review-screen.php:495
 msgid "Any time"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:493
+#: inc/Admin/class-review-screen.php:496
 msgid "Certain days and hours"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:494
+#: inc/Admin/class-review-screen.php:497
 msgid "Everyone"
 msgstr ""
 
 #. translators: %d: number of targeting conditions (one).
-#: inc/Admin/class-review-screen.php:496
+#: inc/Admin/class-review-screen.php:499
 #, php-format
 msgid "%d targeting condition"
 msgstr ""
 
 #. translators: %d: number of targeting conditions (more than one).
-#: inc/Admin/class-review-screen.php:498
+#: inc/Admin/class-review-screen.php:501
 #, php-format
 msgid "%d targeting conditions"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:499
+#: inc/Admin/class-review-screen.php:502
 msgid "Custom rule"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:500
+#: inc/Admin/class-review-screen.php:503
 msgid "Campaign updated."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:503
+#: inc/Admin/class-review-screen.php:506
 msgid "Account owner"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:504
+#: inc/Admin/class-review-screen.php:507
 msgid "Receives the advertiser’s messages about this campaign. With no owner, every reviewer does."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:505
+#: inc/Admin/class-review-screen.php:508
 msgid "Save owner"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:506
+#: inc/Admin/class-review-screen.php:509
 msgid "Owner saved."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:508
+#: inc/Admin/class-review-screen.php:511
 msgid "Release review"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:509
+#: inc/Admin/class-review-screen.php:512
 msgid "Pause"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:510
+#: inc/Admin/class-review-screen.php:513
 msgid "Resume"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:511
+#: inc/Admin/class-review-screen.php:514
 msgid "Offer renewal"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:512
+#: inc/Admin/class-review-screen.php:515
 msgid "Assign owner"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:513
+#: inc/Admin/class-review-screen.php:516
 msgid "Assign an owner"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:514
+#: inc/Admin/class-review-screen.php:517
 msgid "Assign"
 msgstr ""
 
 #. translators: %s: number of campaigns changed.
-#: inc/Admin/class-review-screen.php:516
+#: inc/Admin/class-review-screen.php:519
 #, php-format
 msgid "Campaigns changed: %s."
 msgstr ""
 
 #. translators: %s: number of campaigns not changed.
-#: inc/Admin/class-review-screen.php:518
+#: inc/Admin/class-review-screen.php:521
 #, php-format
 msgid "Not changed: %s."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:519
+#: inc/Admin/class-review-screen.php:522
 msgid "Note saved for staff."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:520
+#: inc/Admin/class-review-screen.php:523
 msgid "Message sent to the advertiser."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:521
+#: inc/Admin/class-review-screen.php:524
 msgid "Message removed."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:522
+#: inc/Admin/class-review-screen.php:525
 #: templates/portal/partials/campaign-messages.php:30
 msgid "Messages"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:523
+#: inc/Admin/class-review-screen.php:526
 msgid "No messages yet."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:524
+#: inc/Admin/class-review-screen.php:527
 #: templates/portal/inventory.php:15
 #: templates/portal/partials/rail.php:37
 #: templates/portal/screens/inventory.php:26
 msgid "Inventory"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:525
+#: inc/Admin/class-review-screen.php:528
 msgid "Loading inventory…"
 msgstr ""
 
 #. translators: 1: first day of the campaign, 2: last day of the campaign.
-#: inc/Admin/class-review-screen.php:527
+#: inc/Admin/class-review-screen.php:530
 #, php-format
 msgid "Forecast and holds for %1$s to %2$s (UTC)."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:528
+#: inc/Admin/class-review-screen.php:531
 msgid "This campaign has no placements to hold."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:530
+#: inc/Admin/class-review-screen.php:533
 msgid "Already held"
 msgstr ""
 
 #. translators: 1: number of impressions held, 2: booking status such as Held or Confirmed.
-#: inc/Admin/class-review-screen.php:533
+#: inc/Admin/class-review-screen.php:536
 #, php-format
 msgid "%1$s impressions — %2$s."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:534
+#: inc/Admin/class-review-screen.php:537
 msgid "The campaign’s dates have changed; release this and hold again."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:535
+#: inc/Admin/class-review-screen.php:538
 msgid "Impressions to hold"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:536
+#: inc/Admin/class-review-screen.php:539
 msgid "This is more than the forecast supports. Why hold it anyway?"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:537
+#: inc/Admin/class-review-screen.php:540
 msgid "Hold"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:538
+#: inc/Admin/class-review-screen.php:541
 msgid "Hold anyway"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:545
+#: inc/Admin/class-review-screen.php:548
 #: templates/portal/partials/campaign-messages.php:34
 msgid "Show earlier messages"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:546
+#: inc/Admin/class-review-screen.php:549
 msgid "Staff only"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:547
+#: inc/Admin/class-review-screen.php:550
 msgid "Seen by advertiser"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:548
+#: inc/Admin/class-review-screen.php:551
 msgid "Review feedback"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:549
+#: inc/Admin/class-review-screen.php:552
 msgid "New message"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:550
+#: inc/Admin/class-review-screen.php:553
 #: inc/Admin/class-targeting-copy.php:30
 msgid "Who can see it"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:551
+#: inc/Admin/class-review-screen.php:554
 msgid "Staff and the advertiser"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:552
+#: inc/Admin/class-review-screen.php:555
 msgid "Save note"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:553
+#: inc/Admin/class-review-screen.php:556
 msgid "Send to advertiser"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:555
+#: inc/Admin/class-review-screen.php:558
 msgid "Remove this message?"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:556
+#: inc/Admin/class-review-screen.php:559
 msgid "Its text is deleted. A note that it was removed, by whom and why, stays in its place."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:557
+#: inc/Admin/class-review-screen.php:560
 msgid "Why is it being removed?"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:558
+#: inc/Admin/class-review-screen.php:561
 msgid "Campaign changes approved."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:559
+#: inc/Admin/class-review-screen.php:562
 msgid "Campaign changes rejected."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:560
+#: inc/Admin/class-review-screen.php:563
 msgid "The advertiser request was declined."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:561
+#: inc/Admin/class-review-screen.php:564
 msgid "Ad update approved."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:562
+#: inc/Admin/class-review-screen.php:565
 msgid "Publish this advertisement"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:563
+#: inc/Admin/class-review-screen.php:566
 msgid "Added after this campaign went live, so it has not been published yet and is not being served."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:564
+#: inc/Admin/class-review-screen.php:567
 msgid "Advertisement published."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:565
+#: inc/Admin/class-review-screen.php:568
 msgid "Do not publish"
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:566
+#: inc/Admin/class-review-screen.php:569
 msgid "Why not? The advertiser will read this."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:567
+#: inc/Admin/class-review-screen.php:570
 msgid "Advertisement turned down."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:568
+#: inc/Admin/class-review-screen.php:571
 msgid "Ad update rejected."
 msgstr ""
 
-#: inc/Admin/class-review-screen.php:569
+#: inc/Admin/class-review-screen.php:572
 msgid "That change could not be saved."
 msgstr ""
 
@@ -8097,9 +8106,9 @@ msgstr ""
 msgid "That change could not be made."
 msgstr ""
 
-#: inc/REST/class-review-controller.php:331
-#: inc/REST/class-review-controller.php:351
-#: inc/REST/class-review-controller.php:445
+#: inc/REST/class-review-controller.php:360
+#: inc/REST/class-review-controller.php:380
+#: inc/REST/class-review-controller.php:501
 msgid "That campaign could not be found."
 msgstr ""
 
@@ -8485,6 +8494,7 @@ msgstr ""
 #: inc/Workflow/class-campaign-state-machine.php:267
 #: inc/Workflow/class-campaign-state-machine.php:306
 #: inc/Workflow/class-commercial-overrides.php:77
+#: inc/Workflow/class-direct-decision.php:102
 msgid "Campaign not found."
 msgstr ""
 
@@ -9210,6 +9220,14 @@ msgstr ""
 
 #: inc/Workflow/class-decision-engine.php:346
 msgid "Video unavailable. The advertisement poster is shown."
+msgstr ""
+
+#: inc/Workflow/class-direct-decision.php:106
+msgid "This campaign is no longer waiting for review. Somebody else may have picked it up."
+msgstr ""
+
+#: inc/Workflow/class-direct-decision.php:147
+msgid "The advertiser changed this campaign after you opened it. This is the new version: check it, then decide."
 msgstr ""
 
 #: inc/Workflow/class-html5-handler.php:41

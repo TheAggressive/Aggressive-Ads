@@ -108,7 +108,12 @@ export type ReviewAction = {
 	needs_notes: boolean;
 	destructive: boolean;
 	positive: boolean;
+	/** Nobody has claimed it yet: the server claims and decides in one step. */
+	direct: boolean;
 };
+
+/** The next campaign nobody has claimed, and how many are waiting. */
+export type NextWaiting = { id: number; title: string; waiting: number };
 
 export type AuditEvent = {
 	message: string;
@@ -212,6 +217,7 @@ export type Campaign = {
 	pending_price: string;
 	action_request: ActionRequest | [];
 	actions: ReviewAction[];
+	next: NextWaiting | null;
 	can_view_audit: boolean;
 	audit: AuditEvent[];
 	/**
