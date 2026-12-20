@@ -214,8 +214,23 @@ final class Conversions_Screen implements Service {
 				'active'               => __( 'Accepting reports', 'aggressive-ads' ),
 				'archived'             => __( 'Archived', 'aggressive-ads' ),
 				'archive'              => __( 'Archive', 'aggressive-ads' ),
+				/* translators: %s: conversion name. */
+				'archiveConfirm'       => __( 'Archive “%s”? Its reports stop being recorded at once. You can restore it later, and its reporting key stays the same.', 'aggressive-ads' ),
+				'restore'              => __( 'Restore', 'aggressive-ads' ),
+				'copyKey'              => __( 'Copy reporting key', 'aggressive-ads' ),
+				/* translators: %s: a conversion's reporting key. */
+				'keyCopied'            => __( 'Reporting key copied: %s', 'aggressive-ads' ),
+				/* translators: %s: a conversion's reporting key. */
+				'keyNotCopied'         => __( 'The browser did not allow copying. The key is %s', 'aggressive-ads' ),
+				/* translators: %s: conversion name. */
+				'savedNamed'           => __( '“%s” is saved.', 'aggressive-ads' ),
+				/* translators: %s: conversion name. */
+				'archivedNamed'        => __( '“%s” is archived. Its reports are no longer recorded.', 'aggressive-ads' ),
+				/* translators: %s: conversion name. */
+				'restoredNamed'        => __( '“%s” is accepting reports again.', 'aggressive-ads' ),
 				'edit'                 => __( 'Edit', 'aggressive-ads' ),
-				'editDefinition'       => __( 'Edit conversion', 'aggressive-ads' ),
+				/* translators: %s: conversion name. */
+				'editDefinition'       => __( 'Edit %s', 'aggressive-ads' ),
 				'save'                 => __( 'Save changes', 'aggressive-ads' ),
 				'create'               => __( 'Create conversion', 'aggressive-ads' ),
 				'days'                 => __( 'days', 'aggressive-ads' ),

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T06:40:50+00:00\n"
+"POT-Creation-Date: 2026-12-20T06:53:04+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -126,7 +126,7 @@ msgid "Schedule"
 msgstr "Programación"
 
 #: inc/Admin/class-approval-readiness.php:126
-#: inc/Admin/class-forecast-screen.php:167
+#: inc/Admin/class-forecast-screen.php:170
 #: inc/Admin/class-package-screen.php:185
 #: inc/Admin/class-placement-screen.php:115
 #: inc/Admin/class-placement-screen.php:116
@@ -225,7 +225,7 @@ msgid "Organization"
 msgstr "Organización"
 
 #: inc/Admin/class-billing-screen.php:176
-#: inc/Admin/class-forecast-screen.php:189
+#: inc/Admin/class-forecast-screen.php:193
 #: inc/Admin/class-proposal-screen.php:314
 #: inc/Admin/class-review-screen.php:309
 #: inc/Admin/class-sales-opportunity-screen.php:150
@@ -436,7 +436,7 @@ msgstr ""
 
 #: inc/Admin/class-billing-screen.php:223
 #: inc/Admin/class-campaign-code-screen.php:230
-#: inc/Admin/class-conversions-screen.php:252
+#: inc/Admin/class-conversions-screen.php:267
 #: inc/Admin/class-organization-screen.php:219
 #: inc/Admin/class-package-screen.php:161
 #: inc/Admin/class-placement-screen.php:183
@@ -624,7 +624,7 @@ msgstr "Fecha (%s)"
 
 #: inc/Admin/class-campaign-code-screen.php:162
 #: inc/Admin/class-conversions-screen.php:212
-#: inc/Admin/class-forecast-screen.php:164
+#: inc/Admin/class-forecast-screen.php:167
 #: inc/Admin/class-placement-screen.php:186
 #: inc/Admin/class-review-screen.php:312 inc/Admin/class-review-screen.php:338
 #: templates/portal/partials/campaign-table.php:57
@@ -981,7 +981,7 @@ msgstr "Su cuenta no tiene acceso al portal del anunciante."
 #: inc/Admin/class-conversions-screen.php:131
 #: inc/Admin/class-conversions-screen.php:154
 #: inc/Admin/class-conversions-screen.php:198
-#: inc/Admin/class-conversions-screen.php:260
+#: inc/Admin/class-conversions-screen.php:275
 #: inc/Portal/class-delivery-view-data.php:318
 #: inc/Portal/class-report-actions.php:257
 #: templates/portal/partials/campaign-table.php:67
@@ -1012,7 +1012,7 @@ msgstr ""
 "defina una."
 
 #: inc/Admin/class-conversions-screen.php:200
-#: inc/Admin/class-conversions-screen.php:234
+#: inc/Admin/class-conversions-screen.php:249
 #: inc/Admin/class-package-screen.php:184
 #: inc/Admin/class-placement-screen.php:189
 #: templates/portal/partials/campaign-review-step.php:142
@@ -1073,7 +1073,7 @@ msgid "Reporting key"
 msgstr "Clave de informes"
 
 #: inc/Admin/class-conversions-screen.php:213
-#: inc/Admin/class-forecast-screen.php:192
+#: inc/Admin/class-forecast-screen.php:196
 #: templates/portal/screens/organization.php:104
 #: templates/portal/screens/organization.php:194
 msgid "Actions"
@@ -1091,7 +1091,54 @@ msgstr "Archivado"
 msgid "Archive"
 msgstr "Archivar"
 
-#: inc/Admin/class-conversions-screen.php:217
+#. translators: %s: conversion name.
+#: inc/Admin/class-conversions-screen.php:218
+#, php-format
+msgid ""
+"Archive “%s”? Its reports stop being recorded at once. You can restore it "
+"later, and its reporting key stays the same."
+msgstr ""
+
+#: inc/Admin/class-conversions-screen.php:219
+msgid "Restore"
+msgstr ""
+
+#: inc/Admin/class-conversions-screen.php:220
+#, fuzzy
+msgid "Copy reporting key"
+msgstr "Clave de informes"
+
+#. translators: %s: a conversion's reporting key.
+#: inc/Admin/class-conversions-screen.php:222
+#, fuzzy, php-format
+msgid "Reporting key copied: %s"
+msgstr "Clave de informes"
+
+#. translators: %s: a conversion's reporting key.
+#: inc/Admin/class-conversions-screen.php:224
+#, php-format
+msgid "The browser did not allow copying. The key is %s"
+msgstr ""
+
+#. translators: %s: conversion name.
+#: inc/Admin/class-conversions-screen.php:226
+#, fuzzy, php-format
+msgid "“%s” is saved."
+msgstr "inactivo"
+
+#. translators: %s: conversion name.
+#: inc/Admin/class-conversions-screen.php:228
+#, php-format
+msgid "“%s” is archived. Its reports are no longer recorded."
+msgstr ""
+
+#. translators: %s: conversion name.
+#: inc/Admin/class-conversions-screen.php:230
+#, fuzzy, php-format
+msgid "“%s” is accepting reports again."
+msgstr "Aceptando informes"
+
+#: inc/Admin/class-conversions-screen.php:231
 #: inc/Admin/class-package-screen.php:156
 #: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:334
@@ -1099,31 +1146,35 @@ msgstr "Archivar"
 msgid "Edit"
 msgstr "Editar"
 
-#: inc/Admin/class-conversions-screen.php:218
-msgid "Edit conversion"
-msgstr "Editar conversión"
+#. translators: %s: conversion name.
+#. translators: %s: placement name.
+#: inc/Admin/class-conversions-screen.php:233
+#: inc/Admin/class-placement-screen.php:166
+#, fuzzy, php-format
+msgid "Edit %s"
+msgstr "Editar"
 
-#: inc/Admin/class-conversions-screen.php:219
+#: inc/Admin/class-conversions-screen.php:234
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-#: inc/Admin/class-conversions-screen.php:220
+#: inc/Admin/class-conversions-screen.php:235
 msgid "Create conversion"
 msgstr "Crear conversión"
 
-#: inc/Admin/class-conversions-screen.php:221
+#: inc/Admin/class-conversions-screen.php:236
 msgid "days"
 msgstr "días"
 
-#: inc/Admin/class-conversions-screen.php:222
+#: inc/Admin/class-conversions-screen.php:237
 msgid "That conversion could not be saved."
 msgstr "No se pudo guardar esa conversión."
 
-#: inc/Admin/class-conversions-screen.php:223
+#: inc/Admin/class-conversions-screen.php:238
 msgid "Accept reports from the advertiser’s server"
 msgstr "Aceptar informes del servidor del anunciante"
 
-#: inc/Admin/class-conversions-screen.php:224
+#: inc/Admin/class-conversions-screen.php:239
 msgid ""
 "Off means only a browser may report this conversion, and never with a value. "
 "On also needs a credential, below."
@@ -1132,27 +1183,27 @@ msgstr ""
 "conversión, y nunca con un valor. Activado también necesita credenciales, "
 "abajo."
 
-#: inc/Admin/class-conversions-screen.php:225
+#: inc/Admin/class-conversions-screen.php:240
 msgid "Server reports"
 msgstr "Informes del servidor"
 
-#: inc/Admin/class-conversions-screen.php:226
+#: inc/Admin/class-conversions-screen.php:241
 msgid "Yes"
 msgstr "Sí"
 
-#: inc/Admin/class-conversions-screen.php:227
+#: inc/Admin/class-conversions-screen.php:242
 msgid "No"
 msgstr ""
 
-#: inc/Admin/class-conversions-screen.php:229
+#: inc/Admin/class-conversions-screen.php:244
 msgid "Conversion definitions"
 msgstr "Definiciones de conversiones"
 
-#: inc/Admin/class-conversions-screen.php:230
+#: inc/Admin/class-conversions-screen.php:245
 msgid "Server-to-server credentials"
 msgstr "Credenciales de servidor a servidor"
 
-#: inc/Admin/class-conversions-screen.php:231
+#: inc/Admin/class-conversions-screen.php:246
 msgid ""
 "A credential lets an advertiser’s own server report a conversion, and state "
 "what it was worth. Give one to a single integration, so revoking it stops "
@@ -1162,7 +1213,7 @@ msgstr ""
 "una conversión e indique su valor. Asigne credenciales a una sola "
 "integración, de modo que al revocarlas se detenga esa integración y nada más."
 
-#: inc/Admin/class-conversions-screen.php:232
+#: inc/Admin/class-conversions-screen.php:247
 msgid ""
 "No credentials have been issued. A server cannot report a conversion without "
 "one."
@@ -1170,11 +1221,11 @@ msgstr ""
 "No se han emitido credenciales. Un servidor no puede informar una conversión "
 "sin ellas."
 
-#: inc/Admin/class-conversions-screen.php:233
+#: inc/Admin/class-conversions-screen.php:248
 msgid "Issue a credential"
 msgstr "Emitir credenciales"
 
-#: inc/Admin/class-conversions-screen.php:235
+#: inc/Admin/class-conversions-screen.php:250
 msgid ""
 "Where this credential is used, so it can be told apart when one has to be "
 "revoked."
@@ -1182,28 +1233,28 @@ msgstr ""
 "Donde se utilizan estas credenciales, para poder distinguirlas cuando una "
 "tenga que revocarse."
 
-#: inc/Admin/class-conversions-screen.php:236
+#: inc/Admin/class-conversions-screen.php:251
 #: inc/Admin/class-review-screen.php:310 inc/Admin/class-review-screen.php:321
 #: templates/partials/insertion-order.php:34 templates/portal/base.php:113
 msgid "Advertiser"
 msgstr "Anunciante"
 
-#: inc/Admin/class-conversions-screen.php:237
+#: inc/Admin/class-conversions-screen.php:252
 msgid "The only organization this credential may report for."
 msgstr "La única organización para la que estas credenciales pueden informar."
 
-#: inc/Admin/class-conversions-screen.php:238
+#: inc/Admin/class-conversions-screen.php:253
 msgid ""
 "A credential reports for one advertiser, and there are no active advertisers "
 "yet."
 msgstr ""
 "Las credenciales informan de un anunciante, y aún no hay anunciantes activos."
 
-#: inc/Admin/class-conversions-screen.php:239
+#: inc/Admin/class-conversions-screen.php:254
 msgid "Issue credential"
 msgstr "Emitir credenciales"
 
-#: inc/Admin/class-conversions-screen.php:240
+#: inc/Admin/class-conversions-screen.php:255
 msgid ""
 "Copy this secret now. It is shown once and cannot be read again — if it is "
 "lost, revoke it and issue another."
@@ -1211,71 +1262,71 @@ msgstr ""
 "Copie este secreto ahora. Se muestra una sola vez y no se puede volver a "
 "leer — si se pierde, revóquelo y emita otro."
 
-#: inc/Admin/class-conversions-screen.php:241
+#: inc/Admin/class-conversions-screen.php:256
 #: inc/Admin/class-settings-screen.php:424
 msgid "Copy"
 msgstr "Copiar"
 
-#: inc/Admin/class-conversions-screen.php:242
+#: inc/Admin/class-conversions-screen.php:257
 msgid "Copied"
 msgstr "Copiado"
 
-#: inc/Admin/class-conversions-screen.php:243
+#: inc/Admin/class-conversions-screen.php:258
 msgid "Issued"
 msgstr "Emitido"
 
-#: inc/Admin/class-conversions-screen.php:244
+#: inc/Admin/class-conversions-screen.php:259
 msgid "Last used"
 msgstr "Último uso"
 
-#: inc/Admin/class-conversions-screen.php:245
+#: inc/Admin/class-conversions-screen.php:260
 #: inc/Admin/class-settings-screen.php:271
 msgid "Never"
 msgstr "Nunca"
 
-#: inc/Admin/class-conversions-screen.php:246
+#: inc/Admin/class-conversions-screen.php:261
 #: inc/Core/class-post-statuses.php:211
 #: templates/portal/partials/campaign-status.php:91
 msgid "Live"
 msgstr "En vivo"
 
-#: inc/Admin/class-conversions-screen.php:247
+#: inc/Admin/class-conversions-screen.php:262
 #: templates/portal/screens/organization.php:265
 msgid "Revoke"
 msgstr "Revocar"
 
-#: inc/Admin/class-conversions-screen.php:248
+#: inc/Admin/class-conversions-screen.php:263
 msgid "Revoked"
 msgstr "Revocada"
 
-#: inc/Admin/class-conversions-screen.php:249
+#: inc/Admin/class-conversions-screen.php:264
 msgid ""
 "Revoke this credential? Anything still using it stops reporting immediately."
 msgstr ""
 "¿Revocar estas credenciales? Todo lo que aún las utilice dejará de informar "
 "inmediatamente."
 
-#: inc/Admin/class-conversions-screen.php:250
+#: inc/Admin/class-conversions-screen.php:265
 msgid "That credential could not be issued."
 msgstr "No se pudieron emitir esas credenciales."
 
-#: inc/Admin/class-conversions-screen.php:251
+#: inc/Admin/class-conversions-screen.php:266
 msgid "Credential issued"
 msgstr "Credenciales emitidas"
 
-#: inc/Admin/class-conversions-screen.php:253
+#: inc/Admin/class-conversions-screen.php:268
 msgid "Done"
 msgstr "Hecho"
 
-#: inc/Admin/class-conversions-screen.php:254
+#: inc/Admin/class-conversions-screen.php:269
 msgid "Search conversions"
 msgstr "Buscar conversiones"
 
-#: inc/Admin/class-conversions-screen.php:255
+#: inc/Admin/class-conversions-screen.php:270
 msgid "Search credentials"
 msgstr "Buscar credenciales"
 
-#: inc/Admin/class-conversions-screen.php:261
+#: inc/Admin/class-conversions-screen.php:276
 msgid ""
 "What counts as a conversion, and the credentials advertisers’ servers report "
 "them with."
@@ -1283,13 +1334,13 @@ msgstr ""
 "Qué se considera una conversión y las credenciales con las que los "
 "servidores de los anunciantes las reportan."
 
-#: inc/Admin/class-conversions-screen.php:265
+#: inc/Admin/class-conversions-screen.php:280
 msgid "The conversions screen needs JavaScript enabled."
 msgstr "La pantalla de conversiones requiere JavaScript habilitado."
 
 #. translators: %d: number of days.
 #. translators: %d: run length in days (one day).
-#: inc/Admin/class-conversions-screen.php:385
+#: inc/Admin/class-conversions-screen.php:400
 #: inc/Admin/class-package-screen.php:175 inc/Admin/class-review-data.php:874
 #: templates/portal/partials/campaign-review-step.php:119
 #: templates/portal/partials/delivery-card.php:147
@@ -1432,15 +1483,15 @@ msgstr ""
 msgid "This screen needs JavaScript."
 msgstr "Esta pantalla necesita JavaScript."
 
-#: inc/Admin/class-forecast-screen.php:158
+#: inc/Admin/class-forecast-screen.php:161
 msgid "Page opportunities only"
 msgstr "Solo oportunidades de página"
 
-#: inc/Admin/class-forecast-screen.php:159
+#: inc/Admin/class-forecast-screen.php:162
 msgid "Manage placements"
 msgstr "Gestionar emplazamientos"
 
-#: inc/Admin/class-forecast-screen.php:160
+#: inc/Admin/class-forecast-screen.php:163
 #: inc/Admin/class-report-export.php:150 inc/Admin/class-reports-screen.php:302
 #: inc/Admin/class-reports-screen.php:622 inc/Admin/class-review-screen.php:311
 #: inc/Core/class-post-types.php:199
@@ -1453,102 +1504,107 @@ msgid_plural "Placements"
 msgstr[0] "Emplazamiento"
 msgstr[1] "Emplazamientos"
 
-#: inc/Admin/class-forecast-screen.php:161
+#: inc/Admin/class-forecast-screen.php:164
 #: inc/Admin/class-review-screen.php:535
 msgid "Forecast"
 msgstr "Previsión"
 
-#: inc/Admin/class-forecast-screen.php:162
+#: inc/Admin/class-forecast-screen.php:165
 msgid "Booked"
 msgstr "Reservado"
 
-#: inc/Admin/class-forecast-screen.php:163
+#: inc/Admin/class-forecast-screen.php:166
 #: inc/Admin/class-review-screen.php:537
 msgid "Remaining"
 msgstr "Restante"
 
-#: inc/Admin/class-forecast-screen.php:165
+#: inc/Admin/class-forecast-screen.php:168
 msgid "Confidence"
 msgstr "Confianza"
 
-#: inc/Admin/class-forecast-screen.php:166
+#: inc/Admin/class-forecast-screen.php:169
 msgid "Window"
 msgstr "Ventana"
 
-#: inc/Admin/class-forecast-screen.php:168
-#: inc/Admin/class-forecast-screen.php:176
+#: inc/Admin/class-forecast-screen.php:171
+#: inc/Admin/class-forecast-screen.php:180
 msgid "Oversold"
 msgstr "Sobreventa"
 
-#: inc/Admin/class-forecast-screen.php:169
+#: inc/Admin/class-forecast-screen.php:172
 msgid "Not yet forecast"
 msgstr "Aún sin previsión"
 
-#: inc/Admin/class-forecast-screen.php:170
+#: inc/Admin/class-forecast-screen.php:173
+#: inc/Admin/class-placement-screen.php:184
+msgid "Search placements"
+msgstr "Buscar emplazamientos"
+
+#: inc/Admin/class-forecast-screen.php:174
 msgid "No active placements to forecast."
 msgstr "No hay emplazamientos activos para la previsión."
 
-#: inc/Admin/class-forecast-screen.php:171
+#: inc/Admin/class-forecast-screen.php:175
 msgid "Outlook for each placement"
 msgstr "Previsión para cada emplazamiento"
 
 #. translators: shown instead of a number when a placement has never been forecast.
-#: inc/Admin/class-forecast-screen.php:174
+#: inc/Admin/class-forecast-screen.php:178
 msgid "Not forecast"
 msgstr "Sin previsión"
 
-#: inc/Admin/class-forecast-screen.php:175
+#: inc/Admin/class-forecast-screen.php:179
 #: inc/Admin/class-sales-opportunity-data.php:531
 msgid "Available"
 msgstr "Disponible"
 
-#: inc/Admin/class-forecast-screen.php:177
+#: inc/Admin/class-forecast-screen.php:181
 msgid "Unmeasured"
 msgstr "Sin medir"
 
-#: inc/Admin/class-forecast-screen.php:178
+#: inc/Admin/class-forecast-screen.php:182
 msgid "None"
 msgstr "Ninguno"
 
-#: inc/Admin/class-forecast-screen.php:179
+#: inc/Admin/class-forecast-screen.php:183
 msgid "Low"
 msgstr "Bajo"
 
-#: inc/Admin/class-forecast-screen.php:180
+#: inc/Admin/class-forecast-screen.php:184
 msgid "Medium"
 msgstr "Mediano"
 
-#: inc/Admin/class-forecast-screen.php:181
+#: inc/Admin/class-forecast-screen.php:185
 msgid "High"
 msgstr "Alto"
 
-#: inc/Admin/class-forecast-screen.php:184
+#: inc/Admin/class-forecast-screen.php:188
 msgid "Bookings"
 msgstr ""
 
 #. translators: %s: placement name.
-#: inc/Admin/class-forecast-screen.php:186
+#: inc/Admin/class-forecast-screen.php:190
 #, fuzzy, php-format
 msgid "Bookings on %s"
 msgstr "Finaliza el: %s"
 
-#: inc/Admin/class-forecast-screen.php:187
+#: inc/Admin/class-forecast-screen.php:191
 msgid "Nothing is held on this placement during the window."
 msgstr ""
 
-#: inc/Admin/class-forecast-screen.php:188
+#: inc/Admin/class-forecast-screen.php:192
 #, fuzzy
 msgid "The bookings could not be loaded or changed. Reload and try again."
 msgstr ""
 "Esas acciones no se pudieron guardar. Recargue la página e inténtelo de "
 "nuevo."
 
-#: inc/Admin/class-forecast-screen.php:190
+#: inc/Admin/class-forecast-screen.php:194
 #, fuzzy
 msgid "Dates (UTC)"
 msgstr "Fecha (UTC)"
 
-#: inc/Admin/class-forecast-screen.php:191
+#: inc/Admin/class-forecast-screen.php:195
 #: inc/Portal/class-delivery-view-data.php:314
 #: inc/Portal/class-report-actions.php:254
 #: templates/portal/partials/campaign-table.php:63
@@ -1557,39 +1613,39 @@ msgstr "Fecha (UTC)"
 msgid "Impressions"
 msgstr "Impresiones"
 
-#: inc/Admin/class-forecast-screen.php:193
+#: inc/Admin/class-forecast-screen.php:197
 #, fuzzy
 msgid "No campaign"
 msgstr "Nueva campaña"
 
-#: inc/Admin/class-forecast-screen.php:194
+#: inc/Admin/class-forecast-screen.php:198
 #: inc/Admin/class-review-screen.php:545
 msgid "Confirm"
 msgstr ""
 
-#: inc/Admin/class-forecast-screen.php:195
+#: inc/Admin/class-forecast-screen.php:199
 #: inc/Admin/class-review-screen.php:386 inc/Admin/class-review-screen.php:546
 msgid "Release"
 msgstr "Liberar"
 
-#: inc/Admin/class-forecast-screen.php:196
+#: inc/Admin/class-forecast-screen.php:200
 #: inc/Admin/class-review-screen.php:547
 msgid "Held"
 msgstr ""
 
-#: inc/Admin/class-forecast-screen.php:197
+#: inc/Admin/class-forecast-screen.php:201
 #: inc/Admin/class-review-screen.php:548
 #, fuzzy
 msgid "Confirmed"
 msgstr "Confianza"
 
-#: inc/Admin/class-forecast-screen.php:198
+#: inc/Admin/class-forecast-screen.php:202
 #: inc/Admin/class-review-screen.php:549
 #, fuzzy
 msgid "Released"
 msgstr "Publicado."
 
-#: inc/Admin/class-forecast-screen.php:199
+#: inc/Admin/class-forecast-screen.php:203
 #: inc/Admin/class-review-screen.php:550
 #, fuzzy
 msgid "Expired"
@@ -2370,12 +2426,6 @@ msgstr ""
 msgid "New placement"
 msgstr "Nuevo emplazamiento"
 
-#. translators: %s: placement name.
-#: inc/Admin/class-placement-screen.php:166
-#, fuzzy, php-format
-msgid "Edit %s"
-msgstr "Editar"
-
 #: inc/Admin/class-placement-screen.php:167
 msgid "Create placement"
 msgstr "Crear emplazamiento"
@@ -2411,10 +2461,6 @@ msgstr "inactivo"
 #, fuzzy, php-format
 msgid "%s is inactive."
 msgstr "inactivo"
-
-#: inc/Admin/class-placement-screen.php:184
-msgid "Search placements"
-msgstr "Buscar emplazamientos"
 
 #: inc/Admin/class-placement-screen.php:185
 msgid "No placements yet."
@@ -15405,6 +15451,9 @@ msgstr "Rotar"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "Edit conversion"
+#~ msgstr "Editar conversión"
 
 #~ msgid "Edit placement"
 #~ msgstr "Editar emplazamiento"

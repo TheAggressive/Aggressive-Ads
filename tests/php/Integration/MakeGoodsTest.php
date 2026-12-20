@@ -506,6 +506,7 @@ final class MakeGoodsTest extends WP_UnitTestCase {
 		$this->assertSame( 201, $made->get_status() );
 		$this->assertSame( Shortfall_Repository::MADE_GOOD, $made->get_data()['state'] ?? '' );
 		$this->assertGreaterThan( 0, $made->get_data()['make_good_campaign_id'] ?? 0 );
+		$this->assertSame( \Aggressive\Ads\Admin\Review_Screen::campaign_url( $made->get_data()['make_good_campaign_id'] ), $made->get_data()['make_good_url'] ?? '' );
 	}
 
 	public function test_a_credit_is_quoted_before_anything_is_sent(): void {

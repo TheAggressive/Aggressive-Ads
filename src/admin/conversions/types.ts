@@ -65,6 +65,14 @@ export type Strings = {
 	/** Heading over the first table, as the credentials table has its own. */
 	definitions: string;
 	newDefinition: string;
+	archiveConfirm: string;
+	restore: string;
+	copyKey: string;
+	keyCopied: string;
+	keyNotCopied: string;
+	savedNamed: string;
+	archivedNamed: string;
+	restoredNamed: string;
 	existing: string;
 	none: string;
 	name: string;

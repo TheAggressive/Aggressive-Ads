@@ -132,6 +132,25 @@ final class ConversionDefinitionRoutesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An archived definition can be restored, under the key already in use.
+	 *
+	 * @return void
+	 */
+	public function test_an_archived_definition_is_restored_with_its_key(): void {
+		wp_set_current_user( $this->manager );
+
+		$made = $this->request( 'POST', '/conversion-definitions', self::body() )->get_data()['definition'];
+		$path = '/conversion-definitions/' . $made['id'];
+
+		$archived = $this->request( 'PATCH', $path, self::body( array( 'status' => Conversion_Definition::STATUS_ARCHIVED ) ) + array( 'revision' => $made['revision'] ) )->get_data()['definition'];
+		$this->assertFalse( $archived['accepts_reports'] );
+
+		$restored = $this->request( 'PATCH', $path, self::body() + array( 'revision' => $archived['revision'] ) )->get_data()['definition'];
+		$this->assertTrue( $restored['accepts_reports'] );
+		$this->assertSame( $made['public_key'], $restored['public_key'] );
+	}
+
+	/**
 	 * Every verb is refused to everyone without the capability.
 	 *
 	 * @return array<string, array{string, string}>

@@ -12,6 +12,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { Button, Modal } from '@wordpress/components';
+import { sameOriginUrl } from '../shared/navigate';
 
 type Booking = {
 	id: number;
@@ -38,12 +39,15 @@ export function BookingsModal( {
 	placement,
 	name,
 	window: range,
+	reviewUrl,
 	t,
 	onClose,
 }: {
 	placement: number;
 	name: string;
 	window: { from: string; to: string };
+	/** Where a campaign is opened, or '' for somebody who may not. */
+	reviewUrl: string;
 	t: ( key: string ) => string;
 	onClose: () => void;
 } ): ReactElement {
@@ -87,6 +91,26 @@ export function BookingsModal( {
 		}
 	};
 
+	/** Who holds it, opening the campaign where the reader may. */
+	const campaignOf = ( row: Booking ): ReactElement => {
+		if ( '' === row.campaign ) {
+			return <>{ t( 'bookingNoCampaign' ) }</>;
+		}
+
+		const href =
+			'' === reviewUrl
+				? null
+				: sameOriginUrl(
+						addQueryArgs( reviewUrl, { campaign: row.campaign_id } )
+				  );
+
+		return null === href ? (
+			<>{ row.campaign }</>
+		) : (
+			<a href={ href }>{ row.campaign }</a>
+		);
+	};
+
 	return (
 		<Modal
 			title={ t( 'bookingsTitle' ).replace( '%s', name ) }
@@ -123,11 +147,7 @@ export function BookingsModal( {
 							<tbody>
 								{ rows.map( ( row ) => (
 									<tr key={ row.id }>
-										<td>
-											{ '' === row.campaign
-												? t( 'bookingNoCampaign' )
-												: row.campaign }
-										</td>
+										<td>{ campaignOf( row ) }</td>
 										<td>
 											{ row.from } – { row.to }
 										</td>

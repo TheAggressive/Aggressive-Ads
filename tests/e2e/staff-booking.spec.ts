@@ -50,8 +50,13 @@ test( 'staff hold a campaign’s inventory and release it from the Outlook', asy
 		hasText: 'E2E booking banner',
 	} );
 
-	await row.getByRole( 'button', { name: 'Actions' } ).click();
-	await page.getByRole( 'menuitem', { name: 'Bookings' } ).click();
+	const search = page.getByRole( 'searchbox', { name: 'Search placements' } );
+
+	await search.fill( 'no placement is called this' );
+	await expect( row ).toHaveCount( 0 );
+	await search.fill( 'booking banner' );
+	await expect( row ).toHaveCount( 1 );
+	await row.getByRole( 'button', { name: 'Bookings' } ).click();
 
 	const dialog = page.getByRole( 'dialog', {
 		name: 'Bookings on E2E booking banner',
@@ -60,6 +65,9 @@ test( 'staff hold a campaign’s inventory and release it from the Outlook', asy
 
 	await expect( booking ).toContainText( '1,500' );
 	await expect( booking ).toContainText( 'Held' );
+	await expect(
+		booking.getByRole( 'link', { name: 'E2E staff booking' } )
+	).toHaveAttribute( 'href', new RegExp( `campaign=${ campaign }$` ) );
 	await expectModalA11y( page );
 
 	await booking.getByRole( 'button', { name: 'Release' } ).click();

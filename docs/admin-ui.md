@@ -187,7 +187,8 @@ reader had to open each select to learn what it chose.
 **Outlook** and **Placements** share a capability and a subject, and now link
 to each other. Outlook states its window and that it counts page opportunities
 only. Each row's booked figure has a bar against its forecast, red when
-oversold.
+oversold. Placements are searched by name, **Bookings** is a button on the row,
+and a booking opens its campaign for somebody who may review it.
 
 **Settings** is laid out as explanation beside controls: each section's icon,
 title and purpose in a sticky left column, and its controls in a panel on the
@@ -236,7 +237,9 @@ Leaving with unsaved changes asks first, in the screen and in the browser.
 
 **Conversions** and **Settings** mostly work.
 Conversions' first table had no heading while its second did; it is
-"Conversion definitions" now (**fixed**). Settings offered a "Billing UI"
+"Conversion definitions" now (**fixed**). **Archive** took effect on one press,
+said nothing, and could not be undone there; it now asks first, and **Restore**
+brings the conversion back with the same reporting key (**fixed**). Settings offered a "Billing UI"
 module switch that nothing read, for a domain P19 had not built; it was
 removed (**fixed**). Billing now has its own section, which asks before it
 switches and is not autosaved. Its Stripe section is one card: a test or live
