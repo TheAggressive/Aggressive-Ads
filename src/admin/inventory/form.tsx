@@ -24,7 +24,7 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
-import { MediaUpload } from '@wordpress/media-utils';
+import { MediaPicker, type MediaItem } from '../shared/media-picker';
 import { t } from '../shared/save';
 import {
 	CUSTOM,
@@ -33,28 +33,6 @@ import {
 	type Placement,
 	type UploadLimits,
 } from './types';
-
-/** The attachment fields this form reads off a media selection. */
-type MediaItem = {
-	id?: number;
-	url?: string;
-	alt?: string;
-};
-
-/**
- * `MediaUpload` with the props it actually takes.
- *
- * The package declares the component's props as `Readonly<{}>`, so every prop
- * below is a type error against types that describe nothing. Stating the
- * contract here is narrower than casting the calls away one at a time, and it
- * fails honestly if a future version changes the shape — an `any` would not.
- */
-const MediaPicker = MediaUpload as unknown as ( props: {
-	allowedTypes?: string[];
-	value?: number;
-	onSelect: ( media: MediaItem ) => void;
-	render: ( args: { open: () => void } ) => ReactElement;
-} ) => ReactElement;
 
 /**
  * One group of settings, folded, with what it is set to beside its name.

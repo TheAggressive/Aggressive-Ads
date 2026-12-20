@@ -662,6 +662,27 @@ final class UtilisationTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A row's link keeps the window it was read in.
+	 *
+	 * Somebody reading seven days who opens a placement and is shown thirty
+	 * would be comparing two different questions without being told.
+	 *
+	 * @return void
+	 */
+	public function test_a_rows_report_keeps_the_window_on_screen(): void {
+		$this->placement( 'leader' );
+		$_GET['days'] = '7';
+
+		try {
+			$payload = $this->payload();
+		} finally {
+			unset( $_GET['days'] );
+		}
+
+		$this->assertSame( admin_url( 'admin.php?page=aggr-reports&days=7' ), $payload['reportUrl'] );
+	}
+
+	/**
 	 * The bootstrapped payload, decoded.
 	 *
 	 * @return array<string, mixed>

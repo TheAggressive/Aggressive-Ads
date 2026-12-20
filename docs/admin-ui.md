@@ -182,7 +182,10 @@ no-fill tables sit side by side. Each no-fill reason says whether it is a rule
 `No_Fill_Reason::is_expected()`, the same split administration.md describes
 in prose. The window and placement filters have visible
 labels above them (**fixed**); they were screen-reader text, so a sighted
-reader had to open each select to learn what it chose.
+reader had to open each select to learn what it chose. A placement's name in the
+utilisation table opens the same report for that placement over the same window,
+which is where the reasons are, and **See report** on a Placements row does the
+same for somebody who may read reports, while Reporting is on.
 
 **Outlook** and **Placements** share a capability and a subject, and now link
 to each other. Outlook states its window and that it counts page opportunities
@@ -193,7 +196,12 @@ and a booking opens its campaign for somebody who may review it.
 **Settings** is laid out as explanation beside controls: each section's icon,
 title and purpose in a sticky left column, and its controls in a panel on the
 right. Brand shows the advertiser portal in miniature, in the colours being
-chosen, before they are saved.
+chosen, before they are saved. Links at the top go to each section, and
+`Settings_Screen::url( 'modules' )` opens the screen at one, which Reports does
+when reporting is switched off. The logo is chosen from the Media Library by
+anybody who may upload, shown on the portal's own dark rail, or given as an
+address. Enter gives review access; removing it asks first and says that access
+from the person's own role is kept.
 
 **Codes** and **Billing** are searched on the server: codes by name, note,
 payment or organization, invoices by number, organization or campaign. A title

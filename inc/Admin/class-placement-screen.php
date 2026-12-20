@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Core\Service;
+use Aggressive\Ads\Core\Settings;
+use Aggressive\Ads\Domain\Settings_Schema;
 use Aggressive\Ads\REST\Api;
 use Aggressive\Ads\Security\Capabilities;
 
@@ -23,9 +25,13 @@ final class Placement_Screen implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Placement_Data $data Screen read model.
+	 * @param Placement_Data $data     Screen read model.
+	 * @param Settings       $settings Whether Reporting is switched on.
 	 */
-	public function __construct( private readonly Placement_Data $data ) {
+	public function __construct(
+		private readonly Placement_Data $data,
+		private readonly Settings $settings
+	) {
 	}
 
 	/**
@@ -159,7 +165,14 @@ final class Placement_Screen implements Service {
 
 			// Same capability as this screen, so anybody here may open it.
 			'outlookUrl' => add_query_arg( 'page', Forecast_Screen::MENU_SLUG, admin_url( 'admin.php' ) ),
+
+			// Offered only to somebody the report will answer: its own
+			// capability, and Reporting switched on.
+			'reportsUrl' => current_user_can( Capabilities::VIEW_REPORTS ) && $this->settings->module_enabled( Settings_Schema::MODULE_REPORTING )
+				? Reports_Screen::url()
+				: '',
 			'i18n'       => array(
+				'seeReport'           => __( 'See report', 'aggressive-ads' ),
 				'seeOutlook'          => __( 'Inventory outlook', 'aggressive-ads' ),
 				'newPlacement'        => __( 'New placement', 'aggressive-ads' ),
 				/* translators: %s: placement name. */

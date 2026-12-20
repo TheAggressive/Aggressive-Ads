@@ -39,7 +39,38 @@
 
 .wrap.aggr-admin .aggr-settings-section__intro h2 {
 	margin: 14px 0 6px;
+	/* Clear of the admin bar, with the section's icon above it still in view. */
+	scroll-margin-top: 112px;
 	font-size: 17px;
+}
+
+.aggr-settings-sections {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+}
+
+/* 24px tall at the least (WCAG 2.5.8): they wrap, so they sit above each other. */
+.aggr-settings-sections a {
+	padding: 4px 0;
+	line-height: 1.5;
+}
+
+/*
+ * On the portal rail's graphite, where advertisers see it: a white logo is
+ * invisible on this panel. Bounded, because an upload can be any size.
+ */
+.aggr-settings-logo {
+	box-sizing: border-box;
+	padding: 12px;
+	border-radius: 6px;
+	background: #111214;
+	align-self: flex-start;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 72px;
+	object-fit: contain;
 }
 
 .aggr-settings-section__intro p {

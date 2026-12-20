@@ -132,6 +132,13 @@ final class Settings_Screen implements Service {
 			return;
 		}
 
+		// The logo's button opens the media library, whose scripts only this
+		// call loads. The library refuses anybody who may not upload, so
+		// neither it nor the button is offered to them.
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
+		}
+
 		// The component library brings its own stylesheet, and it is registered
 		// by core rather than shipped here.
 		wp_enqueue_style( 'wp-components' );
@@ -278,6 +285,7 @@ final class Settings_Screen implements Service {
 				'retentionDays' => (int) $settings['audit']['retention_days'],
 				'choices'       => self::audit_retention_choices(),
 			),
+			'canUpload' => current_user_can( 'upload_files' ),
 			'roster'    => $this->access->roster(),
 
 			/*
@@ -341,6 +349,11 @@ final class Settings_Screen implements Service {
 				'supportEmail'               => __( 'Support email', 'aggressive-ads' ),
 				'supportHelp'                => __( 'Shown to advertisers on the Help screen. Empty uses the site administration email.', 'aggressive-ads' ),
 				'logoUrl'                    => __( 'Logo URL', 'aggressive-ads' ),
+				'logoUrlHelp'                => __( 'Shown in place of the product name. Leave it empty to show the name.', 'aggressive-ads' ),
+				'logoChoose'                 => __( 'Choose from the Media Library', 'aggressive-ads' ),
+				'logoRemove'                 => __( 'Remove logo', 'aggressive-ads' ),
+				'logoPreview'                => __( 'The logo advertisers see', 'aggressive-ads' ),
+				'sections'                   => __( 'Settings sections', 'aggressive-ads' ),
 				'delivery'                   => __( 'Delivery and tracking', 'aggressive-ads' ),
 				'deliveryHelp'               => __( 'Native fill cache and house-ad policy.', 'aggressive-ads' ),
 				'fillTtl'                    => __( 'Fill cache TTL (seconds)', 'aggressive-ads' ),
@@ -376,6 +389,10 @@ final class Settings_Screen implements Service {
 				'creativeDaysHelp'           => __( 'How long a finished campaign keeps artwork that was never approved. Approved artwork is removed from private storage as soon as it is approved, because the Media Library copy replaces it.', 'aggressive-ads' ),
 				'access'                     => __( 'Access', 'aggressive-ads' ),
 				'accessHelp'                 => __( 'Who can review advertising campaigns. Access is added to the person’s existing account, so their current role is unchanged.', 'aggressive-ads' ),
+				'accessGranted'              => __( 'Review access given.', 'aggressive-ads' ),
+				'accessRemoved'              => __( 'Review access removed.', 'aggressive-ads' ),
+				/* translators: %s: person's name. */
+				'accessRemoveConfirm'        => __( 'Remove review access from %s? Access that comes with their own role is kept.', 'aggressive-ads' ),
 				'accessEmpty'                => __( 'Nobody has been given review access yet.', 'aggressive-ads' ),
 				'brandPreview'               => __( 'Preview of the advertiser portal in these colours', 'aggressive-ads' ),
 				'alwaysAdmin'                => __( 'Always, as an administrator', 'aggressive-ads' ),
@@ -468,8 +485,10 @@ final class Settings_Screen implements Service {
 
 	/**
 	 * Screen URL.
+	 *
+	 * @param string $section Section to open at, such as `modules`, or ''.
 	 */
-	public static function url(): string {
-		return admin_url( 'admin.php?page=' . self::MENU_SLUG );
+	public static function url( string $section = '' ): string {
+		return admin_url( 'admin.php?page=' . self::MENU_SLUG ) . ( '' === $section ? '' : '#aggr-settings-' . $section );
 	}
 }

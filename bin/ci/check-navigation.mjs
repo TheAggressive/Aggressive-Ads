@@ -69,10 +69,16 @@ const HREF_SINK = /href=\{\s*([^}]+?)\s*\}/g;
  * The functions in GATEWAY whose result an href may use: same-origin, or a
  * Stripe-hosted page (an invoice), each of which refuses every other scheme.
  */
-const GATES = /\b(?:sameOriginUrl|stripePageUrl)\s*\(/;
+const GATES = /\b(?:sameOriginUrl|sameOriginUrlWith|stripePageUrl)\s*\(/;
+
+/*
+ * A template whose own first character is `#`. Whatever is put after it, the
+ * address is a place on this page: a scheme can only come first.
+ */
+const FRAGMENT = /^`#/;
 
 /**
- * Whether an href expression is the return value of sameOriginUrl().
+ * Whether an href expression is a gate's return value, or a fragment.
  *
  * @param {string} source Whole file.
  * @param {string} expr   Expression inside href={}.
@@ -81,7 +87,7 @@ const GATES = /\b(?:sameOriginUrl|stripePageUrl)\s*\(/;
 function hrefGatedBySameOrigin( source, expr ) {
 	const trimmed = expr.trim();
 
-	if ( GATES.test( trimmed ) ) {
+	if ( GATES.test( trimmed ) || FRAGMENT.test( trimmed ) ) {
 		return true;
 	}
 
