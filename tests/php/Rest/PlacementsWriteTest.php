@@ -593,6 +593,149 @@ final class PlacementsWriteTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Every stored setting of one placement, as the catalogue returns it.
+	 *
+	 * @param int $placement_id Placement post id.
+	 * @return array<string, mixed>
+	 */
+	private function stored( int $placement_id ): array {
+		$view = Plugin::instance()->container()->get( \Aggressive\Ads\Admin\Placement_Data::class )->view();
+
+		foreach ( $view['rows'] as $row ) {
+			if ( (int) $row['id'] === $placement_id ) {
+				return $row;
+			}
+		}
+
+		$this->fail( 'The placement is not in the catalogue.' );
+	}
+
+	/**
+	 * **Switching a placement off or on changes nothing else about it.**
+	 *
+	 * The row's button sends only the switch. A missing name was once an empty
+	 * one, and a missing house advertisement was once none.
+	 *
+	 * @return void
+	 */
+	public function test_sending_only_the_switch_keeps_every_other_setting(): void {
+		$image        = (int) self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$placement_id = $this->create_placement(
+			array(
+				'sort_order'           => 4,
+				'size_preset'          => 'custom',
+				'size_width'           => 123,
+				'size_height'          => 45,
+				'house_attachment_id'  => $image,
+				'house_click_url'      => 'https://example.com/house',
+				'house_alt'            => 'Subscribe to the newsletter',
+				'house_same_tab'       => true,
+				'refresh_enabled'      => true,
+				'refresh_seconds'      => 20,
+				'refresh_max_per_view' => 3,
+				'max_bytes'            => 204800,
+				'breakpoints'          => array(
+					0   => '320x50',
+					768 => '728x90',
+				),
+				'groups'               => array( 'sidebar' ),
+			)
+		);
+		$before       = $this->stored( $placement_id );
+
+		$this->assertSame( $image, $before['house_attachment_id'] );
+
+		foreach ( array( false, true ) as $active ) {
+			$response = $this->write( '/aggr/v1/placements/' . $placement_id, 'PATCH', array( 'is_active' => $active ) );
+
+			$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+			$this->assertSame( array( 'active' => $active ) + $before, array( 'active' => $active ) + $this->stored( $placement_id ) );
+			$this->assertSame( $active, $this->placements->is_active( $placement_id ) );
+		}
+	}
+
+	/**
+	 * A setting made of several fields is completed from what is stored.
+	 *
+	 * @return void
+	 */
+	public function test_part_of_a_setting_keeps_the_rest_of_it(): void {
+		$image        = (int) self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$placement_id = $this->create_placement(
+			array(
+				'house_attachment_id'  => $image,
+				'house_click_url'      => 'https://example.com/house',
+				'house_alt'            => 'Subscribe to the newsletter',
+				'refresh_enabled'      => true,
+				'refresh_seconds'      => 20,
+				'refresh_max_per_view' => 3,
+			)
+		);
+
+		$response = $this->write(
+			'/aggr/v1/placements/' . $placement_id,
+			'PATCH',
+			array(
+				'house_alt'       => 'Join us',
+				'refresh_seconds' => 45,
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+
+		$row = $this->stored( $placement_id );
+
+		$this->assertTrue( $row['active'], 'A change that did not mention the switch turned it off.' );
+		$this->assertSame( 'Join us', $row['house_alt'] );
+		$this->assertSame( $image, $row['house_attachment_id'] );
+		$this->assertSame( 'https://example.com/house', $row['house_click_url'] );
+		$this->assertTrue( $row['refresh_enabled'] );
+		$this->assertSame( 45, $row['refresh_seconds'] );
+		$this->assertSame( 3, $row['refresh_max_per_view'] );
+	}
+
+	/**
+	 * Half a size is refused: not paired with a number nobody typed, and not
+	 * ignored while the save says it worked.
+	 *
+	 * @return void
+	 */
+	public function test_half_a_size_is_refused(): void {
+		$placement_id = $this->create_placement();
+
+		$halves = array(
+			array(
+				'size_preset' => 'custom',
+				'size_width'  => 300,
+			),
+			array( 'size_width' => 300 ),
+			array( 'size_preset' => 'nonsense' ),
+		);
+
+		foreach ( $halves as $half ) {
+			$this->assertSame( 400, $this->write( '/aggr/v1/placements/' . $placement_id, 'PATCH', $half )->get_status() );
+			$this->assertSame( '728x90', $this->placements->size( $placement_id ) );
+		}
+	}
+
+	/**
+	 * A new placement may leave its slug to its name; an existing one may not
+	 * lose the slug that published pages render into.
+	 *
+	 * @return void
+	 */
+	public function test_a_blank_slug_is_made_from_the_name_only_when_creating(): void {
+		$placement_id = $this->create_placement( array( 'slug' => ' ' ) );
+
+		$this->assertSame( 'homepage-leaderboard', $this->placements->slug( $placement_id ) );
+
+		$response = $this->write( '/aggr/v1/placements/' . $placement_id, 'PATCH', array( 'slug' => '' ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'homepage-leaderboard', $this->placements->slug( $placement_id ) );
+	}
+
+	/**
 	 * A duplicate slug is refused by the workflow, not by the controller.
 	 *
 	 * @return void

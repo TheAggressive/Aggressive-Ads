@@ -1,3 +1,5 @@
+@import "../../styles/components/_form-dialog.css";
+
 /*
  * The placement form's modal.
  *
@@ -46,15 +48,34 @@
 	margin: 0;
 }
 
-.aggr-inventory-modal fieldset {
-	border: 1px solid var(--aggr-border-color);
-	border-radius: 2px;
+/* The modal's own spacing separates this from the buttons. */
+.aggr-inventory-confirm {
 	margin: 0;
-	padding: 12px 16px 16px;
 }
 
-.aggr-inventory-modal legend {
-	padding-inline: 4px;
+/* A folded group of settings, with what it is set to beside its name. */
+.aggr-inventory-modal .aggr-fold {
+	border: 1px solid var(--aggr-border-color);
+	border-radius: 2px;
+}
+
+.aggr-inventory-modal .aggr-fold summary {
+	padding: 12px 16px;
+	cursor: pointer;
+}
+
+.aggr-inventory-modal .aggr-fold__title {
+	font-weight: 600;
+}
+
+.aggr-inventory-modal .aggr-fold__now {
+	margin-inline-start: 8px;
+	color: var(--aggr-color-text-muted);
+	overflow-wrap: anywhere;
+}
+
+.aggr-inventory-modal .aggr-fold__body {
+	padding: 4px 16px 16px;
 }
 
 /*

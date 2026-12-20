@@ -364,7 +364,7 @@ function PackageForm( {
 
 	return (
 		<form
-			className="aggr-package-form"
+			className="aggr-form-dialog"
 			ref={ form }
 			// The server says what is wrong, in words that fit the field.
 			noValidate
@@ -376,7 +376,7 @@ function PackageForm( {
 				}
 			} }
 		>
-			<div className="aggr-package-form__fields">
+			<div className="aggr-form-dialog__fields">
 				<VStack spacing={ 4 }>
 					{ /* A copy already has what a preset would fill in. */ }
 					{ 0 === value.id && ! copied ? (
@@ -523,7 +523,7 @@ function PackageForm( {
 			 * than most windows, and a changed price should not need a scroll to
 			 * be saved or to learn that it was not.
 			 */ }
-			<div className="aggr-package-form__foot">
+			<div className="aggr-form-dialog__foot">
 				<SaveError message={ error } onRetry={ undefined } />
 				<HStack justify="flex-end" wrap>
 					<Button
@@ -695,7 +695,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 								? t( 'newPackage' )
 								: `${ t( 'editPackage' ) }: ${ editing.name }`
 						}
-						className="aggr-package-modal"
+						className="aggr-form-modal aggr-package-modal"
 						focusOnMount="firstContentElement"
 						onRequestClose={ close }
 					>

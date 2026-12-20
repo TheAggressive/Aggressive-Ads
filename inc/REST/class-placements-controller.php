@@ -12,7 +12,6 @@ namespace Aggressive\Ads\REST;
 use Aggressive\Ads\Admin\Placement_Data;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Campaign_Rules;
-use Aggressive\Ads\Domain\Refresh_Policy;
 use Aggressive\Ads\Domain\Upload_Rules;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
@@ -226,79 +225,46 @@ final class Placements_Controller implements Service {
 		$body = $request->get_json_params();
 		$body = is_array( $body ) ? $body : array();
 
-		$fields = array(
-			'name'                => isset( $body['name'] ) && is_string( $body['name'] ) ? $body['name'] : '',
-			'slug'                => isset( $body['slug'] ) && is_string( $body['slug'] ) ? $body['slug'] : '',
-			'size_preset'         => isset( $body['size_preset'] ) && is_string( $body['size_preset'] ) ? $body['size_preset'] : '',
-			'size_width'          => isset( $body['size_width'] ) ? (int) $body['size_width'] : 0,
-			'size_height'         => isset( $body['size_height'] ) ? (int) $body['size_height'] : 0,
-			'sort_order'          => isset( $body['sort_order'] ) ? (int) $body['sort_order'] : 0,
-			'is_active'           => ! empty( $body['is_active'] ),
-			'house_attachment_id' => isset( $body['house_attachment_id'] ) ? absint( $body['house_attachment_id'] ) : 0,
-			'house_click_url'     => isset( $body['house_click_url'] ) && is_string( $body['house_click_url'] ) ? $body['house_click_url'] : '',
-			'house_alt'           => isset( $body['house_alt'] ) && is_string( $body['house_alt'] ) ? $body['house_alt'] : '',
-			'house_same_tab'      => ! empty( $body['house_same_tab'] ),
+		$string = static fn ( mixed $value ): string => is_string( $value ) ? $value : '';
+		$number = static fn ( mixed $value ): int => is_numeric( $value ) ? (int) $value : 0;
+		$switch = static fn ( mixed $value ): bool => ! empty( $value );
+		$list   = static fn ( mixed $value ): array => is_array( $value ) ? $value : array();
+
+		$types = array(
+			'name'                 => $string,
+			'slug'                 => $string,
+			'size_preset'          => $string,
+			'size_width'           => $number,
+			'size_height'          => $number,
+			'sort_order'           => $number,
+			'is_active'            => $switch,
+			'house_attachment_id'  => $number,
+			'house_click_url'      => $string,
+			'house_alt'            => $string,
+			'house_same_tab'       => $switch,
+			'refresh_enabled'      => $switch,
+			'refresh_seconds'      => $number,
+			'refresh_max_per_view' => $number,
+			'max_bytes'            => $number,
+			'breakpoints'          => $list,
+			'groups'               => $list,
 		);
 
 		/*
-		 * Only when the client named them. Forcing the keys on every write
-		 * would make an omitted `refresh_seconds` a zero, which the policy
-		 * floors to one second — so a rename that did not mention refresh
-		 * would silently tighten every placement to the floor.
+		 * Only the keys the client named. An absent one means "unchanged",
+		 * never "cleared": forced to zero, a `refresh_seconds` nobody
+		 * mentioned becomes the one-second floor, a missing limit resets one a
+		 * publisher had loosened, missing breakpoints make a responsive
+		 * placement fixed, and missing groups unfile it, none of it visible on
+		 * the screen that sent the change. `Placement_Manager::update()` keeps
+		 * what is stored for each.
 		 */
-		if (
-			array_key_exists( 'refresh_enabled', $body )
-			|| array_key_exists( 'refresh_seconds', $body )
-			|| array_key_exists( 'refresh_max_per_view', $body )
-		) {
-			$defaults                       = Refresh_Policy::defaults();
-			$fields['refresh_enabled']      = ! empty( $body['refresh_enabled'] );
-			$fields['refresh_seconds']      = isset( $body['refresh_seconds'] )
-				? (int) $body['refresh_seconds']
-				: $defaults->interval_seconds;
-			$fields['refresh_max_per_view'] = isset( $body['refresh_max_per_view'] )
-				? (int) $body['refresh_max_per_view']
-				: $defaults->max_per_view;
-		}
+		$fields = array();
 
-		/*
-		 * The creative size limit follows the same rule, and here an omitted
-		 * key forced to zero would be worse than tightening: zero resolves to
-		 * the default, so a rename that did not mention the limit would reset
-		 * a placement a publisher had deliberately loosened, and nothing on
-		 * the screen would say so.
-		 *
-		 * Cast only. The number is a limit the server enforces, so it is
-		 * clamped where it is stored and again where it is read, rather than
-		 * being trusted from a request body.
-		 */
-		if ( array_key_exists( 'max_bytes', $body ) ) {
-			$fields['max_bytes'] = (int) $body['max_bytes'];
-		}
-
-		/*
-		 * Breakpoints follow the same rule as the refresh policy, for the same
-		 * reason: an omitted key must mean "unchanged", never "cleared".
-		 *
-		 * A rename that did not mention sizes would otherwise write an empty
-		 * map, and `Size_Map` reads an empty map as "not a map" and falls back
-		 * to the single stored size. A publisher's responsive placement would
-		 * quietly become fixed, serving its base everywhere, with the screen
-		 * still showing the breakpoints they had configured.
-		 */
-		if ( array_key_exists( 'breakpoints', $body ) ) {
-			$fields['breakpoints'] = is_array( $body['breakpoints'] ) ? $body['breakpoints'] : array();
-		}
-
-		/*
-		 * Groups follow the same omitted-means-unchanged rule. Here the
-		 * consequence of getting it wrong is quieter than with breakpoints and
-		 * therefore worse: a placement silently leaves every group it was
-		 * filed under, nothing about delivery changes, and the only symptom is
-		 * a roll-up that stops counting it.
-		 */
-		if ( array_key_exists( 'groups', $body ) ) {
-			$fields['groups'] = is_array( $body['groups'] ) ? $body['groups'] : array();
+		foreach ( $types as $key => $cast ) {
+			if ( array_key_exists( $key, $body ) ) {
+				$fields[ $key ] = $cast( $body[ $key ] );
+			}
 		}
 
 		return $fields;

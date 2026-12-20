@@ -251,7 +251,7 @@ test( 'a package is copied, switched on, made the default and switched off from 
 	await dialog.getByLabel( 'Price' ).fill( 'free' );
 	await dialog.getByLabel( 'Price' ).press( 'Enter' );
 	await expect(
-		dialog.locator( '.aggr-package-form__foot .components-notice' )
+		dialog.locator( '.aggr-form-dialog__foot .components-notice' )
 	).toBeInViewport( { ratio: 1 } );
 	await dialog.getByLabel( 'Price' ).fill( '95' );
 	await dialog.getByRole( 'button', { name: 'Create package' } ).click();

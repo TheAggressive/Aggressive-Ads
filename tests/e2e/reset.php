@@ -62,10 +62,12 @@ if ( $mapping_placement instanceof WP_Post ) {
 	wp_delete_post( $mapping_placement->ID, true );
 }
 
-$custom_placement = get_page_by_path( 'e2e-custom-slot', OBJECT, Post_Types::PLACEMENT );
+foreach ( array( 'e2e-custom-slot', 'e2e-copied-slot' ) as $created_slug ) {
+	$created_placement = get_page_by_path( $created_slug, OBJECT, Post_Types::PLACEMENT );
 
-if ( $custom_placement instanceof WP_Post ) {
-	wp_delete_post( $custom_placement->ID, true );
+	if ( $created_placement instanceof WP_Post ) {
+		wp_delete_post( $created_placement->ID, true );
+	}
 }
 
 $sizing_page = get_page_by_path( 'e2e-ad-sizing', OBJECT, 'page' );

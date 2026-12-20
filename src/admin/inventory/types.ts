@@ -155,6 +155,24 @@ export const blankPlacement = (
 	max_bytes: uploads.default,
 } );
 
+/**
+ * A copy to start a new placement from: everything but its slot slug, which is
+ * its own, and inactive, so nothing is on sale until somebody says so.
+ *
+ * @param row      The placement copied.
+ * @param template How a copy is named, with %s for the name.
+ */
+export function copyOf( row: Placement, template: string ): Placement {
+	return {
+		...row,
+		id: 0,
+		// A function: a name holding "$&" is a name, not a pattern.
+		name: template.replace( '%s', () => row.name ),
+		slug: '',
+		active: false,
+	};
+}
+
 /** The body the REST route allowlists. */
 export function body( draft: Placement ): Record< string, unknown > {
 	return {

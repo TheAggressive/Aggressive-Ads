@@ -154,7 +154,7 @@ final class Placement_Manager {
 	}
 
 	/**
-	 * Updates an existing placement.
+	 * Updates an existing placement. What is not sent stays as it is stored.
 	 *
 	 * @param int                  $placement_id Placement post id.
 	 * @param array<string, mixed> $input        Raw, already-allowlisted fields.
@@ -177,6 +177,7 @@ final class Placement_Manager {
 			);
 		}
 
+		$input  = $this->with_stored( $placement_id, $input );
 		$fields = $this->validated( $input, $placement_id );
 
 		if ( is_wp_error( $fields ) ) {
@@ -250,6 +251,49 @@ final class Placement_Manager {
 	}
 
 	/**
+	 * The sent fields, with what is stored standing in for the rest.
+	 *
+	 * Read here at the moment of the write, so switching a placement off never
+	 * puts back a name or a size the page opened earlier still showed. A size,
+	 * a house advertisement and a refresh policy are each one decision made of
+	 * several fields, so a group nobody mentioned is left out entirely and one
+	 * partly sent is completed.
+	 *
+	 * @param int                  $placement_id Placement post id.
+	 * @param array<string, mixed> $input        Fields sent.
+	 * @return array<string, mixed>
+	 */
+	private function with_stored( int $placement_id, array $input ): array {
+		$sent   = static fn ( string ...$keys ): bool => array() !== array_intersect_key( $input, array_flip( $keys ) );
+		$stored = array(
+			'name'       => $this->placements->name( $placement_id ),
+			'slug'       => $this->placements->slug( $placement_id ),
+			'sort_order' => $this->placements->sort_order( $placement_id ),
+			'is_active'  => $this->placements->is_active( $placement_id ),
+		);
+
+		if ( ! $sent( 'size', 'size_preset', 'size_width', 'size_height' ) ) {
+			$stored['size'] = $this->placements->size( $placement_id );
+		}
+
+		if ( $sent( 'house_attachment_id', 'house_click_url', 'house_alt', 'house_same_tab' ) ) {
+			$stored['house_attachment_id'] = $this->placements->house_attachment_id( $placement_id );
+			$stored['house_click_url']     = $this->placements->house_click_url( $placement_id );
+			$stored['house_alt']           = $this->placements->house_alt( $placement_id );
+			$stored['house_same_tab']      = $this->placements->house_same_tab( $placement_id );
+		}
+
+		if ( $sent( 'refresh_enabled', 'refresh_seconds', 'refresh_max_per_view' ) ) {
+			$policy                         = $this->placements->refresh_policy( $placement_id );
+			$stored['refresh_enabled']      = $policy->enabled;
+			$stored['refresh_seconds']      = $policy->interval_seconds;
+			$stored['refresh_max_per_view'] = $policy->max_per_view;
+		}
+
+		return $input + $stored;
+	}
+
+	/**
 	 * Normalizes catalogue fields. House is applied separately.
 	 *
 	 * @param array<string, mixed> $input        Raw fields.
@@ -266,7 +310,10 @@ final class Placement_Manager {
 			);
 		}
 
-		$slug = sanitize_title( isset( $input['slug'] ) && is_string( $input['slug'] ) ? $input['slug'] : $name );
+		// A new placement left without one is named after itself. An existing
+		// one keeps its own unless another is typed: pages render into it.
+		$typed = isset( $input['slug'] ) && is_string( $input['slug'] ) ? trim( $input['slug'] ) : '';
+		$slug  = sanitize_title( '' === $typed && 0 === $placement_id ? $name : $typed );
 
 		if ( '' === $slug ) {
 			return new WP_Error(

@@ -1,3 +1,5 @@
+@import "../../styles/components/_form-dialog.css";
+
 /*
  * The package catalogue: one card per offer, and the editor dialog.
  *
@@ -144,39 +146,6 @@
 .aggr-package-card__foot > .is-secondary {
 	flex: 1 1 100%;
 	justify-content: center;
-}
-
-/*
- * Only the fields scroll. Save, and why it was refused, stay in view under
- * them however long the form is, and outside them, so nothing the keyboard
- * reaches is ever covered. Core scrolls the whole content, so each box down to
- * the fields passes the dialog's height on instead.
- */
-.components-modal__frame.aggr-package-modal .components-modal__content {
-	padding: 0;
-	overflow: hidden;
-}
-
-.aggr-package-modal .components-modal__content,
-.aggr-package-modal .components-modal__content > :last-child,
-.aggr-package-form {
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-}
-
-.aggr-package-form__fields {
-	min-height: 0;
-	padding: 4px 24px 24px;
-	overflow-y: auto;
-}
-
-.aggr-package-form__foot {
-	display: grid;
-	flex: none;
-	gap: 12px;
-	padding: 16px 24px;
-	border-top: 1px solid var(--aggr-border-color);
 }
 
 /*
