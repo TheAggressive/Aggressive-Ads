@@ -250,6 +250,58 @@ test( 'on a phone the current step is named under the numbers, not over them', a
 	).toBeLessThanOrEqual( layout.barBottom );
 } );
 
+test( 'on a phone every step keeps its line level and its name under it', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 800 } );
+
+	const draft = ( await openWizard( page ) ).page().url();
+
+	// Each step in turn: the first alone looked right while the others did not.
+	for ( const [ index, step ] of [
+		'details',
+		'creative',
+		'review',
+	].entries() ) {
+		const url = new URL( draft );
+
+		url.search = `?step=${ step }`;
+		await page.goto( url.href );
+
+		const layout = await page
+			.locator( '.aggr-pagehead .aggr-steps' )
+			.evaluate( ( list ) => {
+				const box = list.getBoundingClientRect();
+				const label = list
+					.querySelector(
+						'li[aria-current="step"] .aggr-steps__label'
+					)
+					?.getBoundingClientRect();
+
+				return {
+					lines: Array.from( list.children ).map( ( item ) =>
+						Math.round( item.getBoundingClientRect().bottom )
+					),
+					labelTop: label?.top ?? 0,
+					labelBottom: label?.bottom ?? 0,
+					bottom: box.bottom,
+				};
+			} );
+
+		expect(
+			new Set( layout.lines ).size,
+			`Step ${ index + 1 }: the lines are not level.`
+		).toBe( 1 );
+		expect(
+			layout.labelTop,
+			`Step ${ index + 1 }: its name is on the line.`
+		).toBeGreaterThanOrEqual( layout.lines[ 0 ] );
+		expect( layout.labelBottom ).toBeLessThanOrEqual( layout.bottom + 1 );
+	}
+
+	await expectNoHorizontalOverflow( page );
+} );
+
 test( 'a tablet-width bar still shows every label', async ( { page } ) => {
 	await page.setViewportSize( { width: 768, height: 900 } );
 

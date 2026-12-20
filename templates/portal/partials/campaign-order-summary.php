@@ -130,6 +130,13 @@ $aggr_cta = array(
 		<span class="aggr-pill aggr-pill--<?php echo esc_attr( (string) ( $aggr_campaign['pill'] ?? 'neutral' ) ); ?>"><?php echo esc_html( (string) ( $aggr_campaign['status_text'] ?? '' ) ); ?></span>
 	</div>
 
+	<?php
+	/*
+	 * Not on review: the ready check beside this is the same list, with a way to
+	 * change each line. What is left here is what that list does not say.
+	 */
+	?>
+	<?php if ( 'review' !== $aggr_step ) : ?>
 	<dl class="aggr-summary__rows">
 		<div>
 			<dt><?php esc_html_e( 'Package', 'aggressive-ads' ); ?></dt>
@@ -211,6 +218,7 @@ $aggr_cta = array(
 			</div>
 		<?php endif; ?>
 	</dl>
+	<?php endif; ?>
 
 	<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-code.php'; ?>
 

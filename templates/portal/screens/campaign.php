@@ -553,7 +553,7 @@ if ( in_array( $aggr_creative_notice, array( 'creative_uploaded', 'creative_remo
 		<p id="aggr-autosave-status-<?php echo esc_attr( $aggr_wizard_id ); ?>" class="aggr-sr" role="status" aria-live="polite"></p>
 
 		<div class="aggr-wizard">
-			<div class="aggr-wizard__layout">
+			<div class="aggr-wizard__layout<?php echo 'review' === $aggr_step ? ' aggr-wizard__layout--review' : ''; ?>">
 				<div class="aggr-wizard__main">
 					<?php
 					if ( 'details' === $aggr_step ) {
@@ -566,6 +566,11 @@ if ( in_array( $aggr_creative_notice, array( 'creative_uploaded', 'creative_remo
 					?>
 				</div>
 				<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-order-summary.php'; ?>
+				<?php if ( 'review' === $aggr_step ) : ?>
+					<div class="aggr-wizard__main">
+						<?php require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-review-rest.php'; ?>
+					</div>
+				<?php endif; ?>
 			</div>
 			<?php
 			/*

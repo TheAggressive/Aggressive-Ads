@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-19T23:42:38+00:00\n"
+"POT-Creation-Date: 2026-12-19T23:52:42+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -117,7 +117,7 @@ msgstr "Pacchetto e prezzo"
 
 #: inc/Admin/class-approval-readiness.php:125
 #: inc/Admin/class-review-screen.php:341
-#: templates/portal/partials/campaign-order-summary.php:148
+#: templates/portal/partials/campaign-order-summary.php:155
 #: templates/portal/partials/campaign-review-step.php:115
 #: templates/portal/partials/campaign-status.php:257
 #: templates/portal/partials/campaign-table.php:53
@@ -806,7 +806,7 @@ msgstr ""
 #: inc/Core/class-post-types.php:200
 #: inc/Workflow/class-campaign-change-summary.php:88
 #: templates/partials/insertion-order.php:55
-#: templates/portal/partials/campaign-order-summary.php:135
+#: templates/portal/partials/campaign-order-summary.php:142
 #: templates/portal/partials/campaign-renewal.php:48
 #: templates/portal/partials/campaign-review-step.php:108
 #: templates/portal/partials/campaign-status.php:247
@@ -1386,7 +1386,7 @@ msgstr "Gestisca i posizionamenti"
 #: inc/Admin/class-reports-screen.php:622 inc/Admin/class-review-screen.php:308
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
-#: templates/portal/screens/campaign.php:671
+#: templates/portal/screens/campaign.php:676
 #: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
@@ -2230,7 +2230,7 @@ msgstr ""
 "minuscole, numeri e trattini."
 
 #: inc/Admin/class-placement-screen.php:180
-#: templates/portal/screens/campaign.php:672
+#: templates/portal/screens/campaign.php:677
 msgid "Size"
 msgstr "Dimensione"
 
@@ -2544,7 +2544,7 @@ msgstr "%1$d volte da %2$s"
 
 #: inc/Admin/class-proposal-screen.php:250
 #: templates/partials/insertion-order.php:73
-#: templates/portal/partials/campaign-order-summary.php:218
+#: templates/portal/partials/campaign-order-summary.php:226
 #: templates/portal/partials/campaign-status.php:324
 #: templates/portal/screens/proposal.php:119
 #: templates/portal/screens/proposals.php:60
@@ -3650,7 +3650,7 @@ msgstr "Creatività invariata — solo il testo differisce"
 
 #: inc/Admin/class-review-screen.php:355
 #: templates/portal/partials/campaign-device-preview.php:48
-#: templates/portal/partials/campaign-review-step.php:324
+#: templates/portal/partials/campaign-review-rest.php:52
 msgid "Preview width"
 msgstr "Larghezza anteprima"
 
@@ -3666,7 +3666,7 @@ msgstr ""
 
 #: inc/Admin/class-review-screen.php:358
 #: templates/portal/partials/campaign-device-preview.php:42
-#: templates/portal/partials/campaign-review-step.php:327
+#: templates/portal/partials/campaign-review-rest.php:55
 msgid "Desktop"
 msgstr ""
 
@@ -3720,7 +3720,7 @@ msgstr "Testo alternativo"
 #: templates/portal/partials/campaign-ad-card.php:75
 #: templates/portal/partials/campaign-review-step.php:128
 #: templates/portal/partials/campaign-upload-form.php:169
-#: templates/portal/screens/campaign.php:673
+#: templates/portal/screens/campaign.php:678
 msgid "Destination"
 msgstr "Destinazione"
 
@@ -6171,7 +6171,7 @@ msgid_plural "Cancelled <span class=\"count\">(%s)</span>"
 msgstr[0] "Annullate <span class=\"count\">(%s)</span>"
 msgstr[1] "Annullate <span class=\"count\">(%s)</span>"
 
-#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:658
+#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:663
 msgid "Creatives"
 msgstr "Creatività"
 
@@ -7921,7 +7921,7 @@ msgstr "Pacchetto e date"
 
 #: inc/Portal/class-campaign-edit-steps.php:56
 #: templates/portal/partials/campaign-changes.php:302
-#: templates/portal/partials/campaign-order-summary.php:198
+#: templates/portal/partials/campaign-order-summary.php:205
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
 msgid "Ads"
@@ -11936,8 +11936,8 @@ msgid "Anything the review team should know?"
 msgstr "C'è qualcosa che il team di revisione dovrebbe sapere?"
 
 #: templates/portal/partials/campaign-changes.php:279
-#: templates/portal/partials/campaign-review-step.php:356
-#: templates/portal/partials/campaign-review-step.php:375
+#: templates/portal/partials/campaign-review-rest.php:103
+#: templates/portal/partials/campaign-review-rest.php:107
 msgid "Notes for the review team"
 msgstr "Note per il team di revisione"
 
@@ -12007,7 +12007,7 @@ msgstr "con il team di revisione"
 #: templates/portal/partials/campaign-changes.php:388
 #: templates/portal/partials/campaign-order-summary.php:101
 #: templates/portal/partials/campaign-overlays.php:365
-#: templates/portal/partials/campaign-review-step.php:381
+#: templates/portal/partials/campaign-review-rest.php:114
 msgid "Submit for review"
 msgstr "Invii per revisione"
 
@@ -12350,13 +12350,13 @@ msgstr[1] "%d problemi da risolvere prima di poter procedere all'invio."
 msgid "Order summary"
 msgstr "Riepilogo ordine"
 
-#: templates/portal/partials/campaign-order-summary.php:138
+#: templates/portal/partials/campaign-order-summary.php:145
 #: templates/portal/partials/campaign-review-step.php:109
 msgid "Not chosen yet"
 msgstr "Non ancora scelto"
 
 #. translators: 1: number of days the campaign runs. 2: the site's timezone on the first day, e.g. PDT.
-#: templates/portal/partials/campaign-order-summary.php:156
+#: templates/portal/partials/campaign-order-summary.php:163
 #: templates/portal/partials/campaign-status.php:265
 #, php-format
 msgid "%1$d day · %2$s"
@@ -12364,42 +12364,42 @@ msgid_plural "%1$d days · %2$s"
 msgstr[0] "%1$d giorno · %2$s"
 msgstr[1] "%1$d giorni · %2$s"
 
-#: templates/portal/partials/campaign-order-summary.php:166
+#: templates/portal/partials/campaign-order-summary.php:173
 #: templates/portal/partials/campaign-table.php:55
 msgid "Sizes"
 msgstr "Dimensioni"
 
-#: templates/portal/partials/campaign-order-summary.php:169
+#: templates/portal/partials/campaign-order-summary.php:176
 msgid "Sizes come with the package"
 msgstr "Le dimensioni sono incluse nel pacchetto"
 
 #. translators: %d: number of placements in the package.
-#: templates/portal/partials/campaign-order-summary.php:174
+#: templates/portal/partials/campaign-order-summary.php:181
 #, php-format
 msgid "%d placement"
 msgid_plural "%d placements"
 msgstr[0] "%d posizionamento"
 msgstr[1] "%d posizionamenti"
 
-#: templates/portal/partials/campaign-order-summary.php:183
+#: templates/portal/partials/campaign-order-summary.php:190
 #: templates/portal/partials/campaign-status.php:276
 msgid "Link"
 msgstr "Collegamento"
 
-#: templates/portal/partials/campaign-order-summary.php:187
+#: templates/portal/partials/campaign-order-summary.php:194
 msgid "Added on the next step"
 msgstr "Aggiunto al passaggio successivo"
 
-#: templates/portal/partials/campaign-order-summary.php:187
+#: templates/portal/partials/campaign-order-summary.php:194
 msgid "Not added yet"
 msgstr "Non ancora aggiunto"
 
-#: templates/portal/partials/campaign-order-summary.php:191
+#: templates/portal/partials/campaign-order-summary.php:198
 msgid "Shared by every ad"
 msgstr "Condiviso da ogni annuncio"
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-order-summary.php:203
+#: templates/portal/partials/campaign-order-summary.php:210
 #, php-format
 msgid "%1$d of %2$d ready"
 msgstr "%1$d di %2$d pronte"
@@ -12666,8 +12666,53 @@ msgstr ""
 msgid "Withdraw this request"
 msgstr "Revocare questa richiesta"
 
+#: templates/portal/partials/campaign-review-rest.php:32
+msgid "See it on the page"
+msgstr "Vedala nella pagina"
+
+#. translators: %s: the site's name.
+#: templates/portal/partials/campaign-review-rest.php:37
+#, php-format
+msgid "Your ads in their placements on a %s article."
+msgstr "I Suoi annunci nei rispettivi posizionamenti su un articolo di %s."
+
+#: templates/portal/partials/campaign-review-rest.php:59
+msgid "Mobile"
+msgstr ""
+
+#: templates/portal/partials/campaign-review-rest.php:62
+msgid "An illustration of the page. The list below names every ad."
+msgstr ""
+"Un'illustrazione della pagina. L'elenco sottostante indica ogni annuncio."
+
+#: templates/portal/partials/campaign-review-rest.php:104
+#, fuzzy
+msgid "Add a note (optional)"
+msgstr "Link di tracciamento"
+
+#: templates/portal/partials/campaign-review-rest.php:108
+msgid "Anything that helps the team review this campaign."
+msgstr "Qualsiasi cosa che aiuti il team a esaminare questa campagna."
+
+#: templates/portal/partials/campaign-review-rest.php:113
+#: templates/portal/partials/campaign-review-rest.php:120
+msgid "Back to ads"
+msgstr "Torni agli annunci"
+
+#: templates/portal/partials/campaign-review-rest.php:127
+msgid "Editing pauses while the campaign is in review."
+msgstr "La modifica è in pausa mentre la campagna è in revisione."
+
+#: templates/portal/partials/campaign-review-rest.php:131
+msgid "Withdraw it any time before a reviewer starts."
+msgstr "Può ritirarla in qualsiasi momento prima che un revisore inizi."
+
+#: templates/portal/partials/campaign-review-rest.php:135
+msgid "You are notified if changes are needed."
+msgstr "Lei viene notificata se sono necessarie modifiche."
+
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-review-step.php:86
+#: templates/portal/partials/campaign-review-step.php:88
 #, php-format
 msgid "%1$d of %2$d size ready."
 msgid_plural "%1$d of %2$d sizes ready."
@@ -12675,7 +12720,7 @@ msgstr[0] "%1$d di %2$d dimensioni pronte."
 msgstr[1] "%1$d di %2$d dimensioni pronte."
 
 #. translators: %s: placement names still without a file, comma-separated.
-#: templates/portal/partials/campaign-review-step.php:94
+#: templates/portal/partials/campaign-review-step.php:96
 #, php-format
 msgid "%s still needs a file."
 msgid_plural "%s still need a file."
@@ -12739,50 +12784,6 @@ msgstr ""
 #: templates/portal/screens/organization.php:346
 msgid "Save name"
 msgstr "Salvi il nome"
-
-#: templates/portal/partials/campaign-review-step.php:304
-msgid "See it on the page"
-msgstr "Vedala nella pagina"
-
-#. translators: %s: the site's name.
-#: templates/portal/partials/campaign-review-step.php:309
-#, php-format
-msgid "Your ads in their placements on a %s article."
-msgstr "I Suoi annunci nei rispettivi posizionamenti su un articolo di %s."
-
-#: templates/portal/partials/campaign-review-step.php:331
-msgid "Mobile"
-msgstr ""
-
-#: templates/portal/partials/campaign-review-step.php:334
-msgid "An illustration of the page. The list below names every ad."
-msgstr ""
-"Un'illustrazione della pagina. L'elenco sottostante indica ogni annuncio."
-
-#: templates/portal/partials/campaign-review-step.php:357
-msgid "Optional"
-msgstr "Facoltativo"
-
-#: templates/portal/partials/campaign-review-step.php:376
-msgid "Anything that helps the team review this campaign."
-msgstr "Qualsiasi cosa che aiuti il team a esaminare questa campagna."
-
-#: templates/portal/partials/campaign-review-step.php:380
-#: templates/portal/partials/campaign-review-step.php:387
-msgid "Back to ads"
-msgstr "Torni agli annunci"
-
-#: templates/portal/partials/campaign-review-step.php:394
-msgid "Editing pauses while the campaign is in review."
-msgstr "La modifica è in pausa mentre la campagna è in revisione."
-
-#: templates/portal/partials/campaign-review-step.php:398
-msgid "Withdraw it any time before a reviewer starts."
-msgstr "Può ritirarla in qualsiasi momento prima che un revisore inizi."
-
-#: templates/portal/partials/campaign-review-step.php:402
-msgid "You are notified if changes are needed."
-msgstr "Lei viene notificata se sono necessarie modifiche."
 
 #: templates/portal/partials/campaign-rich-fallback.php:24
 msgid ""
@@ -14066,20 +14067,20 @@ msgstr ""
 "Le modifiche che salva qui vengono registrate a nome di %s e compaiono nella "
 "relativa cronologia di audit come modifica del personale."
 
-#: templates/portal/screens/campaign.php:613
+#: templates/portal/screens/campaign.php:618
 msgid "Delivery"
 msgstr "Erogazione"
 
-#: templates/portal/screens/campaign.php:663
+#: templates/portal/screens/campaign.php:668
 msgid "No creatives yet"
 msgstr "Ancora nessuna creatività"
 
-#: templates/portal/screens/campaign.php:664
+#: templates/portal/screens/campaign.php:669
 msgid "A campaign needs at least one creative before it can be submitted."
 msgstr ""
 "Una campagna richiede almeno una creatività prima di poter essere inviata."
 
-#: templates/portal/screens/campaign.php:667
+#: templates/portal/screens/campaign.php:672
 msgid "Creatives table"
 msgstr "Tabella creatività"
 
@@ -15071,6 +15072,9 @@ msgstr "rotazione"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "Optional"
+#~ msgstr "Facoltativo"
 
 #~ msgid ""
 #~ "At least one ledger transaction does not sum to zero. Nothing in the "

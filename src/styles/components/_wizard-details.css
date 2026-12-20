@@ -136,8 +136,43 @@
 	padding: 0;
 }
 
-.aggr-submit-card .aggr-ads-section__head {
+.aggr-notes > summary {
+	display: flex;
+	gap: var(--aggr-space-sm);
 	align-items: center;
+	justify-content: space-between;
+	min-height: var(--aggr-control-min);
+	cursor: pointer;
+}
+
+.aggr-notes[open] > summary {
+	margin-bottom: var(--aggr-space-sm);
+}
+
+.aggr-notes h3 {
+	font-weight: 650;
+}
+
+.aggr-notes__add {
+	color: var(--aggr-color-text-muted);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.aggr-notes[open] .aggr-notes__add {
+	display: none;
+}
+
+/*
+ * The name's row already says "Rename" and links here, so the closed fold is
+ * the same word twice. It is drawn once somebody follows that link, or when
+ * the server opens it on a name that is wrong.
+ */
+.aggr-check ~ .aggr-rename:not([open], :target) {
+	display: none;
 }
 
 /*
@@ -153,5 +188,39 @@
 
 	.aggr-pagehead .aggr-steps li:last-child a::after {
 		right: 0;
+	}
+}
+
+/*
+ * A phone names the current step under its own segment. The rules this undoes
+ * were drawn for a row of circles: they grew the current step by a line to
+ * make room, which here dropped its segment below the other two, and put the
+ * label at the left whichever step it named.
+ */
+@container (max-width: 24rem) {
+	.aggr-pagehead .aggr-steps li {
+		box-sizing: border-box;
+	}
+
+	.aggr-pagehead .aggr-steps li[aria-current="step"] {
+		flex: 1 1 0;
+		min-height: 44px;
+		margin-bottom: 1.75rem;
+		padding-bottom: var(--aggr-space-sm);
+	}
+
+	.aggr-pagehead .aggr-steps li[aria-current="step"] .aggr-steps__label {
+		right: 0;
+		bottom: 0;
+		left: 0;
+		text-align: center;
+	}
+
+	.aggr-pagehead .aggr-steps li:first-child .aggr-steps__label {
+		text-align: start;
+	}
+
+	.aggr-pagehead .aggr-steps li:last-child .aggr-steps__label {
+		text-align: end;
 	}
 }
