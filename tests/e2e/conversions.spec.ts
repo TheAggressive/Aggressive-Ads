@@ -36,13 +36,14 @@ test( 'a conversion is created, its key copied, archived after asking, and resto
 		await expect( notice ).toContainText( `“${ name }” is saved.` );
 	};
 	const choose = async ( name: string, action: string ): Promise< void > => {
+		// The last row's menu may still be fading out, offering the same
+		// words: open the next only once it has gone. The admin bar's own
+		// menu items are not this screen's.
+		await expect(
+			page.locator( '[role="menuitem"]:not(#wpadminbar *)' )
+		).toHaveCount( 0 );
 		await row( name ).getByRole( 'button', { name: 'Actions' } ).click();
-
-		const item = page.getByRole( 'menuitem', { name: action } );
-
-		// The last row's menu may still be closing, and offers the same words.
-		await expect( item ).toHaveCount( 1 );
-		await item.click();
+		await page.getByRole( 'menuitem', { name: action } ).click();
 	};
 
 	await create( 'E2E signup' );
