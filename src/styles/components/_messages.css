@@ -66,6 +66,7 @@
 	display: grid;
 	gap: var(--aggr-space-sm);
 	justify-items: start;
+	margin-block-start: var(--aggr-space-md);
 }
 
 .aggr-messages__composer .components-base-control {

@@ -8,12 +8,8 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import {
 	Button,
-	Card,
-	CardBody,
 	Notice,
 	SelectControl,
-	__experimentalHStack as HStack,
-	__experimentalHeading as Heading,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews';
@@ -22,6 +18,8 @@ import type {
 	Field as DataField,
 	View as DataView,
 } from '@wordpress/dataviews';
+import { HeaderActions } from '../shared/header-actions';
+import { day } from '../shared/date';
 import { errorMessage, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
@@ -57,11 +55,6 @@ function stateFilter( view: DataView ): string {
 	return ( STATES as readonly string[] ).includes( value ) ? value : '';
 }
 
-/** A Unix time as a date in the viewer's locale, or a dash. */
-function day( at: number ): string {
-	return at > 0 ? new Date( at * 1000 ).toLocaleDateString() : '—';
-}
-
 /** Starts a proposal for an organization. */
 function NewProposal( {
 	data,
@@ -95,50 +88,41 @@ function NewProposal( {
 	};
 
 	return (
-		<Card>
-			<CardBody>
-				<VStack spacing={ 3 }>
-					<Heading level={ 2 } size={ 15 }>
-						{ t( 'newHeading' ) }
-					</Heading>
-					{ '' === error ? null : (
-						<Notice status="error" isDismissible={ false }>
-							{ error }
-						</Notice>
-					) }
-					<HStack alignment="bottom" justify="flex-start" wrap>
-						<SelectControl
-							label={ t( 'organization' ) }
-							value={ String( orgId ) }
-							options={ [
-								{
-									value: '0',
-									label: t( 'chooseOrganization' ),
-								},
-								...data.organizations.map( ( org ) => ( {
-									value: String( org.id ),
-									label: org.name,
-								} ) ),
-							] }
-							onChange={ ( value ) =>
-								setOrgId( Number( value ) )
-							}
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-						/>
-						<Button
-							variant="primary"
-							__next40pxDefaultSize
-							accessibleWhenDisabled
-							disabled={ busy || orgId < 1 }
-							onClick={ () => void create() }
-						>
-							{ t( 'create' ) }
-						</Button>
-					</HStack>
-				</VStack>
-			</CardBody>
-		</Card>
+		<>
+			<HeaderActions rootId="aggr-proposals-root">
+				<SelectControl
+					label={ t( 'organization' ) }
+					value={ String( orgId ) }
+					options={ [
+						{
+							value: '0',
+							label: t( 'chooseOrganization' ),
+						},
+						...data.organizations.map( ( org ) => ( {
+							value: String( org.id ),
+							label: org.name,
+						} ) ),
+					] }
+					onChange={ ( value ) => setOrgId( Number( value ) ) }
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+				/>
+				<Button
+					variant="primary"
+					__next40pxDefaultSize
+					accessibleWhenDisabled
+					disabled={ busy || orgId < 1 }
+					onClick={ () => void create() }
+				>
+					{ t( 'create' ) }
+				</Button>
+			</HeaderActions>
+			{ '' === error ? null : (
+				<Notice status="error" isDismissible={ false }>
+					{ error }
+				</Notice>
+			) }
+		</>
 	);
 }
 
@@ -212,7 +196,7 @@ export function List( {
 			{
 				id: 'id',
 				label: t( 'numberColumn' ),
-				type: 'integer',
+				type: 'text',
 				enableSorting: false,
 				render: ( { item }: { item: Row } ) =>
 					t( 'numberValue' )
@@ -222,7 +206,8 @@ export function List( {
 			{
 				id: 'total',
 				label: t( 'total' ),
-				type: 'text',
+				// An amount: set against the right edge, as Billing's are.
+				type: 'integer',
 				enableSorting: false,
 				render: ( { item }: { item: Row } ) =>
 					'' === item.total ? '—' : item.total,
@@ -230,7 +215,7 @@ export function List( {
 			{
 				id: 'expiresAt',
 				label: t( 'openUntil' ),
-				type: 'integer',
+				type: 'text',
 				enableSorting: false,
 				// Only an offer somebody can still answer is open until a day.
 				render: ( { item }: { item: Row } ) =>
@@ -247,7 +232,7 @@ export function List( {
 			{
 				id: 'updatedAt',
 				label: t( 'updated' ),
-				type: 'integer',
+				type: 'text',
 				enableSorting: false,
 				render: ( { item }: { item: Row } ) => day( item.updatedAt ),
 			},

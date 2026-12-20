@@ -31,6 +31,11 @@
 	margin-bottom: 4px;
 }
 
+/* The page header already leaves the space above the first one. */
+.wrap.aggr-admin .aggr-section:first-of-type > h2 {
+	margin-top: 0;
+}
+
 /*
  * Prose past roughly 75 characters is measurably harder to scan, and the
  * credential explanation is prose rather than a label.

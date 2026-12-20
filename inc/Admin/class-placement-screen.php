@@ -272,7 +272,8 @@ final class Placement_Screen implements Service {
 			'data-aggr-inventory',
 			$payload,
 			__( 'The placements screen needs JavaScript enabled.', 'aggressive-ads' ),
-			Screen_Shell::section( 'inventory' )
+			Screen_Shell::section( 'inventory' ),
+			actions: true
 		);
 	}
 

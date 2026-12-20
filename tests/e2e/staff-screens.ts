@@ -60,8 +60,9 @@ export async function staffScreens( page: Page ): Promise< StaffScreen[] > {
  * Opens a screen and waits for it to have drawn.
  *
  * The header is PHP's, so its presence says nothing about the screen beneath
- * it. Ready means the bundle's root has content and no spinner is left; a
- * screen with no root (Reports renders in PHP) is ready with its header.
+ * it. Ready means the bundle's root has content, no spinner is left and no
+ * table is still reading its rows (it is inert until then); a screen with no
+ * root (Reports renders in PHP) is ready with its header.
  *
  * Not `networkidle`: wp-admin's heartbeat keeps the network busy, and in CI
  * that wait ran into the test timeout on every multi-screen check.
@@ -79,7 +80,7 @@ export async function openScreen(
 		const root = document.querySelector( '.wrap.aggr-admin [id$="-root"]' );
 		const drawn = ! root || root.childElementCount > 0;
 		const spinning = document.querySelector(
-			'.wrap.aggr-admin .components-spinner'
+			'.wrap.aggr-admin :is(.components-spinner, [aria-busy="true"])'
 		);
 
 		return drawn && ! spinning;

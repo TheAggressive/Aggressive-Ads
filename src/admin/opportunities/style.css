@@ -10,11 +10,28 @@
 /* Wide enough to read beside the other columns; on a phone, what is left of
    the window once the actions column has its place. */
 .aggr-opportunity-why {
-	min-width: min(44ch, 54vw);
-	max-width: 60ch;
+	min-width: min(36rem, 54vw);
 	margin-block-start: 0.5rem;
 	font-weight: 400;
 	white-space: normal;
+}
+
+/*
+ * The facts side by side where there is room. In one column a suggestion was
+ * ten lines tall beside half a table of nothing, so three filled a screen.
+ */
+.aggr-opportunity-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+	gap: 2px 24px;
+}
+
+.wrap.aggr-admin .dataviews-view-table .dataviews-view-table__cell-content-wrapper:has(.aggr-opportunity-why) {
+	max-width: none;
+}
+
+.aggr-opportunity-why p {
+	max-width: 80ch;
 }
 
 .aggr-opportunity-why p,

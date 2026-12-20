@@ -80,10 +80,9 @@ final class Screen_Shell {
 		echo '</div>';
 
 		/*
-		 * The screen's one primary action, beside its title, when the screen
-		 * is not a list (a list puts it in the DataViews header instead). Empty
-		 * here and filled by the screen's bundle through a portal, so the
-		 * header stays PHP's and the action stays the bundle's.
+		 * The screen's main actions, beside its title. Empty here and filled
+		 * by the screen's bundle (`src/admin/shared/header-actions.tsx`), so
+		 * the header stays PHP's and the actions stay the bundle's.
 		 */
 		if ( '' !== $actions_id ) {
 			printf( '<div class="aggr-admin-head__actions" id="%s"></div>', esc_attr( $actions_id ) );

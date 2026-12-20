@@ -35,6 +35,7 @@ import type {
 	View as DataView,
 } from '@wordpress/dataviews';
 import './style.css';
+import { HeaderActions } from '../shared/header-actions';
 import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { copyText } from '../shared/clipboard';
 import { SiteLink } from '../shared/site-link';
@@ -392,6 +393,30 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					</Notice>
 				) : null }
 
+				<HeaderActions rootId="aggr-codes-root">
+					<Button
+						variant="secondary"
+						__next40pxDefaultSize
+						onClick={ () => {
+							clearError();
+							setAdding( 'prepaid' );
+						} }
+					>
+						{ t( 'addPaid' ) }
+					</Button>
+					<Button
+						variant="primary"
+						__next40pxDefaultSize
+						onClick={ () => {
+							clearError();
+							setLike( null );
+							setAdding( 'discount' );
+						} }
+					>
+						{ t( 'add' ) }
+					</Button>
+				</HeaderActions>
+
 				{ loadError ? (
 					<Notice status="error" isDismissible={ false }>
 						{ loadError }
@@ -410,33 +435,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					defaultLayouts={ { table: {} } }
 					config={ { perPageSizes: [ payload.perPage ] } }
 					searchLabel={ t( 'searchLabel' ) }
-					header={
-						<HStack wrap justify="flex-end">
-							<Button
-								variant="secondary"
-								__next40pxDefaultSize
-								onClick={ () => {
-									clearError();
-									setAdding( 'prepaid' );
-								} }
-							>
-								{ t( 'addPaid' ) }
-							</Button>
-							<Button
-								variant="primary"
-								__next40pxDefaultSize
-								onClick={ () => {
-									clearError();
-									setLike( null );
-									setAdding( 'discount' );
-								} }
-							>
-								{ t( 'add' ) }
-							</Button>
-						</HStack>
-					}
 					empty={
-						<Empty icon="campaigns">
+						<Empty icon="code">
 							{ t( '' === search ? 'empty' : 'noMatch' ) }
 						</Empty>
 					}

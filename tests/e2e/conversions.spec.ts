@@ -37,7 +37,12 @@ test( 'a conversion is created, its key copied, archived after asking, and resto
 	};
 	const choose = async ( name: string, action: string ): Promise< void > => {
 		await row( name ).getByRole( 'button', { name: 'Actions' } ).click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
+
+		const item = page.getByRole( 'menuitem', { name: action } );
+
+		// The last row's menu may still be closing, and offers the same words.
+		await expect( item ).toHaveCount( 1 );
+		await item.click();
 	};
 
 	await create( 'E2E signup' );

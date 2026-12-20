@@ -291,12 +291,18 @@ have been closed since.
   no name and no visible focus state. **Fixed.**
 - **Literal colours.** Outlook hard-coded `#b32d2e` and `#fff` instead of the
   danger and surface tokens. **Fixed.**
-- **Primary actions in different places.** Placements and Conversions put
-  "New …" in the DataViews toolbar. Review puts "Create campaign" in its page
-  header. Packages used a dashed card at the end of its grid, which moved
-  further down the page with every package; it is now a primary button in the
-  header's actions slot (`Screen_Shell::mount( …, actions: true )`), which the
-  bundle fills through a portal. Reports put its export last. (**Fixed**.)
+- **Primary actions in different places.** Some screens put "New …" in the
+  table's toolbar, some in the page header, Proposals in a card of its own and
+  Packages in a dashed card at the end of its grid. Every screen with one table
+  now has it beside the title, in the header's actions slot. Conversions has two
+  tables, each with its own button in its own toolbar. Reports put its export
+  last. (**Fixed**.)
+- **Tables that did not line up.** A heading carried the library's padding on
+  top of the cell's, so it sat to the side of its column. Cells could not be
+  narrower than fifteen characters and names never wrapped, so on a laptop the
+  fixed Actions column covered the day a Billing invoice was due, and on a phone
+  it covered the status on every screen. **Fixed**, and measured on every
+  screen by `staff-tables.spec.ts`.
 - **Reflow, zoom, forced colours and motion: measured, and held by the browser
   suite (#340).** Every screen in the sidebar plus the campaign view, read from
   the sidebar so a new screen is measured without being listed:
@@ -331,8 +337,12 @@ have been closed since.
   and the mount point.
 - `Menu::body_class()`: `aggr-admin-screen` on `<body>`, which is how tokens
   and the graphite theme colour reach modals rendered outside the `.wrap`.
-- `src/styles/admin-native.css`: header, surfaces, tables, stat tiles, pills,
-  toolbar.
+- `src/styles/admin-native.css`: header, surfaces, stat tiles, pills.
+- `src/styles/components/_staff-tables.css`: tables and their toolbar.
+- `src/admin/shared/header-actions.tsx`: `HeaderActions`, the buttons beside a
+  screen's title.
+- `src/admin/shared/date.ts`: `day()`, a Unix time as a day with its month
+  spelled out.
 - `src/styles/base/_admin-tokens.css`: the palette, contrast-measured in
   `AdminContrastTest`.
 - `src/admin/shared/state.tsx`: the status pill for a table cell.
@@ -457,21 +467,23 @@ monospace, not in a column of its own. A placement's size gets its outline
 drawn to scale.
 
 **Tables.** Use DataViews for records. The surface and the portal's header row
-(tinted, monospaced uppercase labels) are shared in `admin-native.css`. Do not
-restyle them per screen. The primary column is graphite at 600 weight, and the
+(tinted, monospaced uppercase labels) are shared in `_staff-tables.css`. Do not
+restyle them per screen. The status is the first column after the name, because
+the fixed Actions column covers the last ones when the window is narrow. Amounts
+and counts are `type: 'integer'`, which sets them against the right edge;
+everything else, dates and proposal numbers included, is `type: 'text'`. The primary column is graphite at 600 weight, and the
 other cells are body ink with tabular figures. A state column renders its label
 through `State` as a pill. When a table can be wider than the viewport, wrap it in
 `.aggr-scroll-region` with `role="region"`, a name and `tabindex="0"`. Sorting
 and search appear only when they apply to the whole set. A server-paged list
 keeps them off until the server can answer them.
 
-**Actions.** A screen's one creating action is a primary button: in the
-DataViews `header` slot on a list screen, or in the page header when the screen
-is not a list. For the page header, pass `actions: true` to
-`Screen_Shell::mount()` and fill the empty `{root}-actions` slot from the bundle
-with `createPortal`. Render that portal outside any `VStack`/`HStack`/`Flex`:
-they keep only valid elements from their children, a portal is not one, and it
-vanishes without an error (Packages did). Row actions live in the DataViews actions menu, with the one most
+**Actions.** A screen's creating action is a primary button in the page header:
+pass `actions: true` to `Screen_Shell::mount()` and put the button in
+`<HeaderActions rootId="…">`. Use that component rather than `createPortal`
+directly: `VStack`, `HStack` and `Flex` drop a bare portal without an error
+(Packages lost its button that way). A screen with two tables keeps each table's
+button in that table's DataViews `header`. Row actions live in the DataViews actions menu, with the one most
 often used marked `isPrimary`. A destructive action is `isDestructive`, asks for
 confirmation in a `Modal` that names the consequence, and is never primary
 where it is offered. The button inside that confirmation which commits it is
@@ -488,7 +500,7 @@ and a dot, never colour alone. Do not invent a derived status in the browser.
 
 **Empty states.** Keep the table and its controls, and put `Empty` inside it:
 an icon and a sentence saying what is missing and why it matters. The
-creating action stays in the toolbar above rather than being repeated. Do not
+creating action stays in the page header rather than being repeated. Do not
 show a blank table, and do not replace the table with a sentence, which
 removes the search needed to undo the query.
 

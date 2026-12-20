@@ -13,13 +13,7 @@
 
 import type { ReactElement } from 'react';
 import apiFetch from '@wordpress/api-fetch';
-import {
-	createPortal,
-	createRoot,
-	useEffect,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
 	CheckboxControl,
@@ -31,6 +25,7 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { HeaderActions } from '../shared/header-actions';
 import { SaveError, setStrings, t, useAction } from '../shared/save';
 import { Empty } from '../shared/empty';
 import {
@@ -620,38 +615,19 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		}
 	};
 
-	// The header's actions slot (`Screen_Shell::mount( …, actions: true )`).
-	const actions = document.getElementById( 'aggr-packages-root-actions' );
-
 	return (
 		<>
-			{ /*
-			 * The creating action beside the page title, where the contract
-			 * puts it on a screen that is not a list. It was a dashed card at
-			 * the end of the grid, so the one thing to do here moved further
-			 * down the page with every package added.
-			 *
-			 * Outside the VStack: Flex keeps only valid elements from its
-			 * children, and a portal is not one, so inside it this rendered
-			 * nothing at all — no error, an empty slot.
-			 */ }
-			{ actions
-				? createPortal(
-						<Button
-							variant="primary"
-							__next40pxDefaultSize
-							onClick={ () =>
-								open( {
-									...BLANK,
-									currency: data.defaultCurrency,
-								} )
-							}
-						>
-							{ t( 'newPackage' ) }
-						</Button>,
-						actions
-				  )
-				: null }
+			<HeaderActions rootId="aggr-packages-root">
+				<Button
+					variant="primary"
+					__next40pxDefaultSize
+					onClick={ () =>
+						open( { ...BLANK, currency: data.defaultCurrency } )
+					}
+				>
+					{ t( 'newPackage' ) }
+				</Button>
+			</HeaderActions>
 
 			<VStack spacing={ 5 }>
 				{ saved ? (

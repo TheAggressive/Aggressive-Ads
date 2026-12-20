@@ -140,6 +140,7 @@ const Outlook = ( {
 			{
 				id: 'forecast',
 				label: t( 'forecast' ),
+				type: 'integer',
 				enableSorting: true,
 				// Sorted on the number, rendered as a sentence when absent.
 				getValue: ( { item } ) => item.forecast ?? -1,
@@ -158,6 +159,7 @@ const Outlook = ( {
 			{
 				id: 'committed',
 				label: t( 'committed' ),
+				type: 'integer',
 				enableSorting: true,
 				getValue: ( { item } ) => item.committed,
 				/*
@@ -200,6 +202,7 @@ const Outlook = ( {
 			{
 				id: 'remaining',
 				label: t( 'remaining' ),
+				type: 'integer',
 				enableSorting: true,
 				getValue: ( { item } ) => item.remaining ?? -1,
 				render: ( { item } ) => <>{ figure( item.remaining ) }</>,

@@ -117,7 +117,8 @@ final class Campaign_Code_Screen implements Service {
 			'data-aggr-codes',
 			$this->payload(),
 			__( 'The codes screen needs JavaScript enabled.', 'aggressive-ads' ),
-			Screen_Shell::section( 'advertisers' )
+			Screen_Shell::section( 'advertisers' ),
+			actions: true
 		);
 	}
 

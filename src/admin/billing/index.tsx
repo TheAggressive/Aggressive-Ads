@@ -40,6 +40,7 @@ import type {
 	View as DataView,
 } from '@wordpress/dataviews';
 import './style.css';
+import { day } from '../shared/date';
 import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
@@ -154,11 +155,6 @@ function stateFilter( view: DataView ): string {
 	const value = String( filter.value ?? '' );
 
 	return ( FILTERS as readonly string[] ).includes( value ) ? value : '';
-}
-
-/** A Unix time as a date in the viewer's locale, or a dash. */
-function day( at: number ): string {
-	return at > 0 ? new Date( at * 1000 ).toLocaleDateString() : '—';
 }
 
 /**
@@ -608,7 +604,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{
 				id: 'due_at',
 				label: t( 'dueColumn' ),
-				type: 'integer',
+				type: 'text',
 				enableSorting: false,
 				render: ( { item }: { item: Invoice } ) => day( item.due_at ),
 			},
