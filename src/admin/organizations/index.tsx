@@ -44,6 +44,7 @@ import type {
 	View as DataView,
 } from '@wordpress/dataviews';
 import './style.css';
+import { HeaderActions } from '../shared/header-actions';
 import {
 	errorMessage,
 	SaveError,
@@ -532,6 +533,21 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					</Notice>
 				) : null }
 
+				<HeaderActions rootId="aggr-organizations-root">
+					<Button
+						variant="primary"
+						__next40pxDefaultSize
+						onClick={ () => {
+							setDone( '' );
+							setNotInvited( '' );
+							clearError();
+							setCreating( true );
+						} }
+					>
+						{ t( 'newOrganization' ) }
+					</Button>
+				</HeaderActions>
+
 				{ loadError ? (
 					<Notice status="error" isDismissible={ false }>
 						{ loadError }
@@ -556,20 +572,6 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					isLoading={ busy || loading }
 					defaultLayouts={ { table: {} } }
 					searchLabel={ t( 'searchLabel' ) }
-					header={
-						<Button
-							variant="primary"
-							__next40pxDefaultSize
-							onClick={ () => {
-								setDone( '' );
-								setNotInvited( '' );
-								clearError();
-								setCreating( true );
-							} }
-						>
-							{ t( 'newOrganization' ) }
-						</Button>
-					}
 					empty={
 						<Empty icon="organization">{ t( 'empty' ) }</Empty>
 					}

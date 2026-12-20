@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T07:03:49+00:00\n"
+"POT-Creation-Date: 2026-12-20T07:31:39+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -210,8 +210,8 @@ msgid "Invoice"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:175
-#: inc/Admin/class-campaign-code-screen.php:216
-#: inc/Admin/class-proposal-screen.php:246
+#: inc/Admin/class-campaign-code-screen.php:217
+#: inc/Admin/class-proposal-screen.php:247
 #: inc/Admin/class-review-screen.php:342
 #: inc/Admin/class-sales-opportunity-screen.php:151
 #: inc/Admin/class-shortfall-screen.php:169 inc/Core/class-post-types.php:198
@@ -434,7 +434,7 @@ msgid "Written off. Stripe has marked the invoice uncollectible."
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:223
-#: inc/Admin/class-campaign-code-screen.php:230
+#: inc/Admin/class-campaign-code-screen.php:231
 #: inc/Admin/class-conversions-screen.php:267
 #: inc/Admin/class-organization-screen.php:219
 #: inc/Admin/class-package-screen.php:161
@@ -455,7 +455,7 @@ msgid "The invoices could not be loaded."
 msgstr "Cette liste n'a pas pu être chargée."
 
 #: inc/Admin/class-billing-screen.php:225
-#: inc/Admin/class-campaign-code-screen.php:232
+#: inc/Admin/class-campaign-code-screen.php:233
 #: inc/Admin/class-sales-opportunity-screen.php:168
 #: inc/Admin/class-shortfall-screen.php:210
 #, fuzzy
@@ -590,38 +590,38 @@ msgstr ""
 msgid "The codes screen needs JavaScript enabled."
 msgstr "L'écran des packages nécessite l'activation de JavaScript."
 
-#: inc/Admin/class-campaign-code-screen.php:126
+#: inc/Admin/class-campaign-code-screen.php:127
 msgctxt "discount codes admin screen"
 msgid "Codes"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:157
-#: inc/Admin/class-campaign-code-screen.php:170
+#: inc/Admin/class-campaign-code-screen.php:158
+#: inc/Admin/class-campaign-code-screen.php:171
 #: inc/Admin/class-report-export.php:153
 msgid "Code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:158
+#: inc/Admin/class-campaign-code-screen.php:159
 msgctxt "codes column: 20% off, or an amount already paid"
 msgid "Worth"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:159
+#: inc/Admin/class-campaign-code-screen.php:160
 msgctxt "codes column: the packages a code works on"
 msgid "Covers"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:160
+#: inc/Admin/class-campaign-code-screen.php:161
 msgctxt "codes column: how many campaigns used it"
 msgid "Used"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:161
+#: inc/Admin/class-campaign-code-screen.php:162
 #, fuzzy
 msgid "Dates"
 msgstr "Jusqu'à (UTC)"
 
-#: inc/Admin/class-campaign-code-screen.php:162
+#: inc/Admin/class-campaign-code-screen.php:163
 #: inc/Admin/class-conversions-screen.php:212
 #: inc/Admin/class-forecast-screen.php:167
 #: inc/Admin/class-placement-screen.php:199
@@ -630,234 +630,234 @@ msgstr "Jusqu'à (UTC)"
 msgid "Status"
 msgstr "Statut"
 
-#: inc/Admin/class-campaign-code-screen.php:163
+#: inc/Admin/class-campaign-code-screen.php:164
 #, fuzzy
 msgctxt "discount code"
 msgid "Active"
 msgstr "Actif"
 
-#: inc/Admin/class-campaign-code-screen.php:164
+#: inc/Admin/class-campaign-code-screen.php:165
 #, fuzzy
 msgctxt "discount code"
 msgid "Not started"
 msgstr "Non démarré"
 
-#: inc/Admin/class-campaign-code-screen.php:165
+#: inc/Admin/class-campaign-code-screen.php:166
 #, fuzzy
 msgctxt "discount code"
 msgid "Expired"
 msgstr "Expire"
 
-#: inc/Admin/class-campaign-code-screen.php:166
+#: inc/Admin/class-campaign-code-screen.php:167
 msgctxt "discount code"
 msgid "Used up"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:167
+#: inc/Admin/class-campaign-code-screen.php:168
 msgctxt "discount code"
 msgid "Ended"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:168
+#: inc/Admin/class-campaign-code-screen.php:169
 #, fuzzy
 msgid "Add discount code"
 msgstr "Ajouter une condition"
 
-#: inc/Admin/class-campaign-code-screen.php:169
+#: inc/Admin/class-campaign-code-screen.php:170
 #, fuzzy
 msgid "Add a discount code"
 msgstr "Ajouter une condition"
 
-#: inc/Admin/class-campaign-code-screen.php:171
+#: inc/Admin/class-campaign-code-screen.php:172
 msgid ""
 "4 to 40 letters, numbers and hyphens. Advertisers can type it in any case."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:172
+#: inc/Admin/class-campaign-code-screen.php:173
 #, fuzzy
 msgid "Suggest one"
 msgstr "Mode test"
 
-#: inc/Admin/class-campaign-code-screen.php:173
+#: inc/Admin/class-campaign-code-screen.php:174
 #: templates/portal/partials/destination-tags.php:90
 msgid "More options"
 msgstr "Plus d'options"
 
-#: inc/Admin/class-campaign-code-screen.php:174
+#: inc/Admin/class-campaign-code-screen.php:175
 msgid ""
 "Unless you change these, the code starts now and works on every package, "
 "once for each advertiser."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:175
+#: inc/Admin/class-campaign-code-screen.php:176
 msgid "Make another like this"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:176
+#: inc/Admin/class-campaign-code-screen.php:177
 #, fuzzy
 msgid "Copy code"
 msgstr "Copier"
 
 #. translators: %s: a discount code.
-#: inc/Admin/class-campaign-code-screen.php:178
+#: inc/Admin/class-campaign-code-screen.php:179
 #, fuzzy, php-format
 msgid "%s copied."
 msgstr "Copié."
 
 #. translators: %s: a discount code.
-#: inc/Admin/class-campaign-code-screen.php:180
+#: inc/Admin/class-campaign-code-screen.php:181
 #, php-format
 msgid ""
 "Your browser would not copy it. Select the code and copy it yourself: %s"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:181
+#: inc/Admin/class-campaign-code-screen.php:182
 msgid "Search by code, note, payment or organization"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:182
+#: inc/Admin/class-campaign-code-screen.php:183
 #, fuzzy
 msgid "No codes match."
 msgstr "Aucune campagne ne correspond"
 
-#: inc/Admin/class-campaign-code-screen.php:183
+#: inc/Admin/class-campaign-code-screen.php:184
 #, fuzzy
 msgid "Discount"
 msgstr "Compte"
 
-#: inc/Admin/class-campaign-code-screen.php:184
+#: inc/Admin/class-campaign-code-screen.php:185
 msgid "Percentage"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:185
+#: inc/Admin/class-campaign-code-screen.php:186
 #, fuzzy
 msgid "Fixed amount"
 msgstr "Montant cible"
 
-#: inc/Admin/class-campaign-code-screen.php:186
+#: inc/Admin/class-campaign-code-screen.php:187
 msgid "Percentage off"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:187
+#: inc/Admin/class-campaign-code-screen.php:188
 msgid "From 1 to 99. A code cannot make a campaign free."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:188
+#: inc/Admin/class-campaign-code-screen.php:189
 #, fuzzy
 msgid "Amount off"
 msgstr "Compte"
 
-#: inc/Admin/class-campaign-code-screen.php:189
+#: inc/Admin/class-campaign-code-screen.php:190
 msgid "Covers only packages priced above this, in the same currency."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:190
+#: inc/Admin/class-campaign-code-screen.php:191
 #: inc/Admin/class-conversions-screen.php:206
 #: inc/Admin/class-package-screen.php:193
 msgid "Currency"
 msgstr "Devise"
 
-#: inc/Admin/class-campaign-code-screen.php:191
+#: inc/Admin/class-campaign-code-screen.php:192
 #, fuzzy
 msgid "First day"
 msgstr "premier jour"
 
-#: inc/Admin/class-campaign-code-screen.php:192
+#: inc/Admin/class-campaign-code-screen.php:193
 msgid "Leave empty to start now."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:193
+#: inc/Admin/class-campaign-code-screen.php:194
 #, fuzzy
 msgid "Last day"
 msgstr "dernier jour"
 
-#: inc/Admin/class-campaign-code-screen.php:194
+#: inc/Admin/class-campaign-code-screen.php:195
 #, fuzzy
 msgid "Campaigns in total"
 msgstr "Tableau des campagnes"
 
-#: inc/Admin/class-campaign-code-screen.php:195
+#: inc/Admin/class-campaign-code-screen.php:196
 #, fuzzy
 msgid "Campaigns per advertiser"
 msgstr "Créer une campagne pour un annonceur"
 
-#: inc/Admin/class-campaign-code-screen.php:196
+#: inc/Admin/class-campaign-code-screen.php:197
 msgid "0 for no limit."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:197
+#: inc/Admin/class-campaign-code-screen.php:198
 msgid "Only for an advertiser’s first campaign"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:198
+#: inc/Admin/class-campaign-code-screen.php:199
 #, fuzzy
 msgid "Packages it covers"
 msgstr "Forfait et dates"
 
-#: inc/Admin/class-campaign-code-screen.php:199
+#: inc/Admin/class-campaign-code-screen.php:200
 msgid "Select none to cover every package."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:200
+#: inc/Admin/class-campaign-code-screen.php:201
 msgid "Note"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:201
+#: inc/Admin/class-campaign-code-screen.php:202
 msgid "For staff. Advertisers do not see it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:202
+#: inc/Admin/class-campaign-code-screen.php:203
 #, fuzzy
 msgid "Add code"
 msgstr "Ajouter un fichier"
 
-#: inc/Admin/class-campaign-code-screen.php:203
+#: inc/Admin/class-campaign-code-screen.php:204
 msgid "Code added. Advertisers can use it from its first day."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:204
+#: inc/Admin/class-campaign-code-screen.php:205
 msgid "Prepaid code added."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:205
+#: inc/Admin/class-campaign-code-screen.php:206
 msgctxt "stop a discount code working"
 msgid "End"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:206
+#: inc/Admin/class-campaign-code-screen.php:207
 msgid ""
 "Nobody can enter this code again, and drafts that have it cannot be "
 "submitted until it is removed. Campaigns already submitted keep their price. "
 "An ended code cannot be restarted."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:207
+#: inc/Admin/class-campaign-code-screen.php:208
 #, fuzzy
 msgid "End code"
 msgstr "Date de fin"
 
-#: inc/Admin/class-campaign-code-screen.php:208
+#: inc/Admin/class-campaign-code-screen.php:209
 #, fuzzy
 msgid "Code ended."
 msgstr "Choisissez une date de fin."
 
-#: inc/Admin/class-campaign-code-screen.php:209
+#: inc/Admin/class-campaign-code-screen.php:210
 #, fuzzy
 msgid "Add prepaid code"
 msgstr "Ajouter un fichier"
 
-#: inc/Admin/class-campaign-code-screen.php:210
+#: inc/Admin/class-campaign-code-screen.php:211
 #, fuzzy
 msgid "Add a prepaid code"
 msgstr "Ajouter une condition"
 
-#: inc/Admin/class-campaign-code-screen.php:211
+#: inc/Admin/class-campaign-code-screen.php:212
 msgid ""
 "For an advertiser who has already paid you directly. Their campaign is not "
 "invoiced and does not wait for payment."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:212
+#: inc/Admin/class-campaign-code-screen.php:213
 #: inc/Admin/class-proposal-screen.php:285
 #: inc/Admin/class-sales-opportunity-data.php:309
 #: inc/Admin/class-sales-opportunity-data.php:497
@@ -874,104 +874,104 @@ msgid "Package"
 msgstr "Paquet"
 
 #. translators: %s: the card's number, e.g. 01.
-#: inc/Admin/class-campaign-code-screen.php:213
+#: inc/Admin/class-campaign-code-screen.php:214
 #: inc/Admin/class-proposal-screen.php:286
 #: templates/portal/partials/campaign-changes.php:176
 #: templates/portal/partials/campaign-plan-step.php:101
 msgid "Choose a package"
 msgstr "Choisissez un forfait"
 
-#: inc/Admin/class-campaign-code-screen.php:214
+#: inc/Admin/class-campaign-code-screen.php:215
 #, fuzzy
 msgid "Amount paid"
 msgstr "Compte"
 
-#: inc/Admin/class-campaign-code-screen.php:215
+#: inc/Admin/class-campaign-code-screen.php:216
 msgid ""
 "The full amount you received. The campaign is sold for this, whatever the "
 "package costs."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:217
+#: inc/Admin/class-campaign-code-screen.php:218
 msgid "Anyone with the code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:218
+#: inc/Admin/class-campaign-code-screen.php:219
 msgid ""
 "If they have an account, choose it so that nobody else can use the code."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:219
+#: inc/Admin/class-campaign-code-screen.php:220
 #, fuzzy
 msgid "How it was paid"
 msgstr "Comment elle a été affichée"
 
-#: inc/Admin/class-campaign-code-screen.php:220
+#: inc/Admin/class-campaign-code-screen.php:221
 msgid ""
 "Such as “Check 1042” or a transfer reference. Only staff who manage billing "
 "see it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:221
+#: inc/Admin/class-campaign-code-screen.php:222
 msgid "Day it was paid"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:222
+#: inc/Admin/class-campaign-code-screen.php:223
 msgid ""
 "Codes are used once. After this day, make another if they still have not "
 "used it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:223
+#: inc/Admin/class-campaign-code-screen.php:224
 #, fuzzy
 msgid "Give this code to the advertiser"
 msgstr "Notes de l'annonceur"
 
-#: inc/Admin/class-campaign-code-screen.php:224
+#: inc/Admin/class-campaign-code-screen.php:225
 msgid ""
 "Copy it now: it is not shown again. Anyone who has it can use it, so send it "
 "only to the advertiser who paid. They enter it under “Have a code?” before "
 "submitting the campaign."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:225
+#: inc/Admin/class-campaign-code-screen.php:226
 #, fuzzy
 msgctxt "copy a code to the clipboard"
 msgid "Copy"
 msgstr "Copier"
 
-#: inc/Admin/class-campaign-code-screen.php:226
+#: inc/Admin/class-campaign-code-screen.php:227
 #, fuzzy
 msgctxt "a code was copied to the clipboard"
 msgid "Copied"
 msgstr "Copié"
 
-#: inc/Admin/class-campaign-code-screen.php:227
+#: inc/Admin/class-campaign-code-screen.php:228
 #, fuzzy
 msgctxt "close the window showing a new code"
 msgid "Done"
 msgstr "Terminé"
 
-#: inc/Admin/class-campaign-code-screen.php:228
+#: inc/Admin/class-campaign-code-screen.php:229
 #: inc/Admin/class-proposal-screen.php:315
 #: inc/Admin/class-sales-opportunity-data.php:569
 #: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
 msgstr "Ouvrir la campagne"
 
-#: inc/Admin/class-campaign-code-screen.php:229
+#: inc/Admin/class-campaign-code-screen.php:230
 msgid ""
 "The advertiser who paid can no longer use this code, and a draft that has it "
 "cannot be submitted until it is removed. A campaign already submitted stays "
 "paid. An ended code cannot be restarted."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:231
+#: inc/Admin/class-campaign-code-screen.php:232
 #, fuzzy
 msgid "The codes could not be loaded."
 msgstr "Cette liste n'a pas pu être chargée."
 
-#: inc/Admin/class-campaign-code-screen.php:233
+#: inc/Admin/class-campaign-code-screen.php:234
 #, fuzzy
 msgid "No codes yet. Add one and give it to the advertisers it is for."
 msgstr "Votre compte n'a pas accès au portail annonceur."
@@ -1957,7 +1957,7 @@ msgid "That organization could not be updated."
 msgstr "Cette organisation n'a pas pu être mise à jour."
 
 #: inc/Admin/class-organization-screen.php:205
-#: inc/Admin/class-proposal-screen.php:251
+#: inc/Admin/class-proposal-screen.php:252
 #: inc/Admin/class-review-screen.php:507
 #: templates/portal/screens/account.php:233
 #: templates/portal/screens/organization.php:131
@@ -2038,7 +2038,6 @@ msgid "See campaigns"
 msgstr "Rechercher des campagnes"
 
 #: inc/Admin/class-organization-screen.php:229
-#: inc/Admin/class-proposal-screen.php:271
 #, fuzzy
 msgid "New proposal"
 msgstr "Aucune création publicitaire pour le moment"
@@ -2829,13 +2828,13 @@ msgstr ""
 msgid "The proposals screen needs JavaScript enabled."
 msgstr "L'écran des packages nécessite l'activation de JavaScript."
 
-#: inc/Admin/class-proposal-screen.php:177
+#: inc/Admin/class-proposal-screen.php:178
 #, fuzzy
 msgid "There is no insertion order for that proposal."
 msgstr "Aucune organisation à signaler."
 
 #. translators: %d: proposal number.
-#: inc/Admin/class-proposal-screen.php:184
+#: inc/Admin/class-proposal-screen.php:185
 #: templates/partials/insertion-order.php:27
 #: templates/portal/proposals-detail.php:35
 #, php-format
@@ -2843,30 +2842,30 @@ msgid "Insertion order #%d"
 msgstr ""
 
 #. translators: %d: proposal number.
-#: inc/Admin/class-proposal-screen.php:190
+#: inc/Admin/class-proposal-screen.php:191
 #: templates/portal/screens/insertion-order.php:23
 #, fuzzy, php-format
 msgid "Back to proposal #%d"
 msgstr "Retour aux publicités"
 
-#: inc/Admin/class-proposal-screen.php:194
+#: inc/Admin/class-proposal-screen.php:195
 #: templates/portal/screens/insertion-order.php:27
 msgid "Print this page, or save it as a PDF, from your browser’s print menu."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:247
+#: inc/Admin/class-proposal-screen.php:248
 #, fuzzy
 msgctxt "proposals list column heading"
 msgid "Proposal"
 msgstr "Texte alternatif proposé"
 
 #. translators: 1: proposal number, 2: version number.
-#: inc/Admin/class-proposal-screen.php:249
+#: inc/Admin/class-proposal-screen.php:250
 #, fuzzy, php-format
 msgid "#%1$d, version %2$d"
 msgstr "%1$d fois depuis %2$s"
 
-#: inc/Admin/class-proposal-screen.php:250
+#: inc/Admin/class-proposal-screen.php:251
 #: templates/partials/insertion-order.php:73
 #: templates/portal/partials/campaign-order-summary.php:232
 #: templates/portal/partials/campaign-status.php:324
@@ -2875,100 +2874,100 @@ msgstr "%1$d fois depuis %2$s"
 msgid "Total"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:252
+#: inc/Admin/class-proposal-screen.php:253
 #: inc/Admin/class-review-screen.php:508
 #, fuzzy
 msgid "No owner"
 msgstr "Aucun propriétaire pour le moment"
 
-#: inc/Admin/class-proposal-screen.php:253
+#: inc/Admin/class-proposal-screen.php:254
 #, fuzzy
 msgid "Updated"
 msgstr "Mettre à jour"
 
-#: inc/Admin/class-proposal-screen.php:254
+#: inc/Admin/class-proposal-screen.php:255
 #: templates/portal/screens/proposals.php:61
 #, fuzzy
 msgid "Open until"
 msgstr "Jusqu'au"
 
-#: inc/Admin/class-proposal-screen.php:255
+#: inc/Admin/class-proposal-screen.php:256
 #, fuzzy
 msgid "Search by organization or proposal number"
 msgstr "Cette organisation ne peut pas soumettre de campagnes"
 
-#: inc/Admin/class-proposal-screen.php:256
+#: inc/Admin/class-proposal-screen.php:257
 #, fuzzy
 msgid "No proposal matches."
 msgstr "Aucune création publicitaire pour le moment"
 
-#: inc/Admin/class-proposal-screen.php:258
+#: inc/Admin/class-proposal-screen.php:259
 #, fuzzy
 msgctxt "proposal status column heading"
 msgid "State"
 msgstr "État"
 
-#: inc/Admin/class-proposal-screen.php:259
+#: inc/Admin/class-proposal-screen.php:260
 #, fuzzy
 msgid "Quote requested"
 msgstr "Action requise"
 
-#: inc/Admin/class-proposal-screen.php:260
+#: inc/Admin/class-proposal-screen.php:261
 #, fuzzy
 msgctxt "proposal state"
 msgid "Draft"
 msgstr "Brouillon"
 
-#: inc/Admin/class-proposal-screen.php:261
+#: inc/Admin/class-proposal-screen.php:262
 msgctxt "proposal state"
 msgid "Sent"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:262
+#: inc/Admin/class-proposal-screen.php:263
 #: inc/Notification/class-notification-service.php:543
 #: inc/Notification/class-request-mailer.php:322
 #: inc/Portal/class-campaign-history-view-data.php:178
 msgid "Changes requested"
 msgstr "Modifications demandées"
 
-#: inc/Admin/class-proposal-screen.php:263
+#: inc/Admin/class-proposal-screen.php:264
 #: templates/portal/partials/proposal-states.php:22
 msgctxt "proposal state"
 msgid "Accepted"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:264
+#: inc/Admin/class-proposal-screen.php:265
 #: templates/portal/partials/proposal-states.php:23
 #, fuzzy
 msgctxt "proposal state"
 msgid "Declined"
 msgstr "Refuser la demande"
 
-#: inc/Admin/class-proposal-screen.php:265
+#: inc/Admin/class-proposal-screen.php:266
 #: templates/portal/partials/proposal-states.php:24
 #, fuzzy
 msgctxt "proposal state"
 msgid "Expired"
 msgstr "Expire"
 
-#: inc/Admin/class-proposal-screen.php:266
+#: inc/Admin/class-proposal-screen.php:267
 #: templates/portal/partials/proposal-states.php:25
 #, fuzzy
 msgctxt "proposal state"
 msgid "Withdrawn"
 msgstr "Retirer la mise à jour"
 
-#: inc/Admin/class-proposal-screen.php:267
+#: inc/Admin/class-proposal-screen.php:268
 msgid "Open"
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:268
+#: inc/Admin/class-proposal-screen.php:269
 msgid ""
 "No proposals yet. Start one for an organization above, or wait for an "
 "advertiser to ask for a quote."
 msgstr ""
 
-#: inc/Admin/class-proposal-screen.php:269
+#: inc/Admin/class-proposal-screen.php:270
 #, fuzzy
 msgid "The proposal could not be loaded."
 msgstr "Cette liste n'a pas pu être chargée."
@@ -5210,27 +5209,27 @@ msgid ""
 "clicks and advertisers to contact again appear here."
 msgstr ""
 
-#: inc/Admin/class-screen-shell.php:108
+#: inc/Admin/class-screen-shell.php:107
 msgctxt "admin screen group"
 msgid "Campaigns"
 msgstr "Campagnes"
 
-#: inc/Admin/class-screen-shell.php:109
+#: inc/Admin/class-screen-shell.php:108
 msgctxt "admin screen group"
 msgid "Inventory"
 msgstr "Inventaire"
 
-#: inc/Admin/class-screen-shell.php:110
+#: inc/Admin/class-screen-shell.php:109
 msgctxt "admin screen group"
 msgid "Advertisers"
 msgstr "Annonceurs"
 
-#: inc/Admin/class-screen-shell.php:111
+#: inc/Admin/class-screen-shell.php:110
 msgctxt "admin screen group"
 msgid "Measurement"
 msgstr "Mesure"
 
-#: inc/Admin/class-screen-shell.php:112
+#: inc/Admin/class-screen-shell.php:111
 msgctxt "admin screen group"
 msgid "Setup"
 msgstr "Configuration"

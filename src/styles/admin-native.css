@@ -41,6 +41,7 @@
  * property in a `border` shorthand leaves the border style at `none`.
  */
 @import './base/_admin-tokens.css';
+@import './components/_staff-tables.css';
 
 /*
  * The page itself: the portal's canvas, and graphite for every component that
@@ -198,7 +199,21 @@ body.aggr-admin-screen .components-button.is-destructive:not(.is-tertiary):not(.
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	align-items: center;
+	/* By the bottom, where a field with its label above meets a button. */
+	align-items: flex-end;
+}
+
+/*
+ * The Review screen loads the portal's stylesheet, whose body face is Archivo,
+ * so one staff screen in thirteen was set in a different typeface. Here as
+ * everywhere else it is for headings and figures.
+ */
+.wrap.aggr-admin.aggr-portal {
+	font-family: inherit;
+}
+
+.wrap.aggr-admin.aggr-portal :is(h1, h2, h3) {
+	font-family: var(--aggr-font);
 }
 
 /*
@@ -266,84 +281,6 @@ body.aggr-admin-screen .components-button.is-destructive:not(.is-tertiary):not(.
 	border: 0;
 	border-radius: 0;
 	overflow: visible;
-}
-
-/*
- * Tables, as the portal sets them: a tinted header row of small monospaced
- * labels over quieter cells, with the row's name in the ink.
- *
- * Every Advertising table, the Review queue included — the queue is where the
- * two surfaces most need to look like one product.
- */
-.wrap.aggr-admin:not(.aggr-portal) .dataviews-filters__container {
-	padding: 14px 20px;
-}
-
-/*
- * A table with nothing to search keeps only the column-settings button in its
- * toolbar, and DataViews still gave that one icon a 60px band across the full
- * width of the table — the first thing under the Review tabs was empty space.
- * With no search field the band shrinks to fit the button.
- */
-.wrap.aggr-admin .dataviews__view-actions:not(:has(.dataviews-search)) {
-	padding-block: 6px;
-}
-
-/*
- * On a narrow window the toolbar wraps rather than squeezing: the search field
- * shrank to its icon and the buttons after it ran off the edge of the table.
- */
-@media (max-width: 782px) {
-	.wrap.aggr-admin .dataviews__view-actions,
-	.wrap.aggr-admin .dataviews__view-actions > * {
-		flex-wrap: wrap;
-		max-width: 100%;
-	}
-
-	.wrap.aggr-admin .dataviews__view-actions:has(.dataviews-search) > :first-child {
-		flex: 1 1 14rem;
-	}
-}
-
-.wrap.aggr-admin .dataviews-view-table thead th {
-	background: var(--aggr-color-surface-sunken);
-	border-bottom: 1px solid var(--aggr-border-color);
-}
-
-.wrap.aggr-admin .dataviews-view-table thead th,
-.wrap.aggr-admin .dataviews-view-table thead th .components-button,
-.wrap.aggr-admin .dataviews-view-table thead th .components-dropdown button {
-	color: var(--aggr-color-text-subtle);
-	font-family: var(--aggr-font-mono);
-	font-size: 10.5px;
-	font-weight: 600;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-}
-
-.wrap.aggr-admin .dataviews-view-table td,
-.wrap.aggr-admin .dataviews-view-table th {
-	padding-inline: 20px;
-}
-
-.wrap.aggr-admin .dataviews-view-table td {
-	color: var(--aggr-color-text-body);
-	font-variant-numeric: tabular-nums;
-}
-
-/*
- * A row's buttons are always drawn. The library shows them only under the
- * pointer while keeping their width, so the column read as empty and covered
- * the one beside it for nothing.
- */
-.wrap.aggr-admin .dataviews-view-table .dataviews-item-actions .components-button {
-	opacity: 1;
-}
-
-/* A name is the row's identity and reads heavier than the values beside it. */
-.wrap.aggr-admin .dataviews-view-table__primary-column-content {
-	color: var(--aggr-color-text);
-	font-weight: 600;
 }
 
 /*

@@ -113,9 +113,10 @@
  * A colour's button carries its swatch, its role and its value, and the
  * longest role ("Accent (selection, focus and highlights)") is wider than a
  * phone. Core's button does not wrap, so at 320 CSS pixels the row ran 83px
- * past the screen (WCAG 1.4.10). It wraps here, keeping its 40px floor.
+ * past the screen (WCAG 1.4.10). Its role wraps here, keeping a 40px floor.
  */
 .aggr-brand-colours .components-button {
+	width: 100%;
 	max-width: 100%;
 	height: auto;
 	min-height: 40px;
@@ -123,9 +124,17 @@
 	white-space: normal;
 }
 
+/* Swatch, role, value: three columns down the list, the role giving way. */
 .aggr-brand-colours .components-button > * {
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	width: 100%;
 	min-width: 0;
+}
+
+.aggr-settings-access-hint {
+	display: block;
+	margin-top: 8px;
 }
 
 /*

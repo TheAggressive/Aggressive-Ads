@@ -240,7 +240,8 @@ final class Organization_Screen implements Service {
 			'data-aggr-organizations',
 			$payload,
 			__( 'The organizations screen needs JavaScript enabled.', 'aggressive-ads' ),
-			Screen_Shell::section( 'advertisers' )
+			Screen_Shell::section( 'advertisers' ),
+			actions: true
 		);
 	}
 

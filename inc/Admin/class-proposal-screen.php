@@ -143,7 +143,8 @@ final class Proposal_Screen implements Service {
 			'data-aggr-proposals',
 			$this->payload(),
 			__( 'The proposals screen needs JavaScript enabled.', 'aggressive-ads' ),
-			Screen_Shell::section( 'campaigns' )
+			Screen_Shell::section( 'campaigns' ),
+			actions: true
 		);
 	}
 
@@ -268,7 +269,6 @@ final class Proposal_Screen implements Service {
 			'empty'               => __( 'No proposals yet. Start one for an organization above, or wait for an advertiser to ask for a quote.', 'aggressive-ads' ),
 			'loadFailed'          => __( 'The proposal could not be loaded.', 'aggressive-ads' ),
 			// New.
-			'newHeading'          => __( 'New proposal', 'aggressive-ads' ),
 			'chooseOrganization'  => __( 'Choose an organization', 'aggressive-ads' ),
 			'create'              => __( 'Start proposal', 'aggressive-ads' ),
 			// Editor.

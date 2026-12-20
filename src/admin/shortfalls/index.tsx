@@ -38,6 +38,7 @@ import type {
 	View as DataView,
 } from '@wordpress/dataviews';
 import './style.css';
+import { day } from '../shared/date';
 import { errorMessage, setStrings, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
@@ -150,11 +151,6 @@ function stateFilter( view: DataView ): string {
 	const value = String( filter.value ?? '' );
 
 	return ( STATES as readonly string[] ).includes( value ) ? value : '';
-}
-
-/** A Unix time as a date in the viewer's locale, or a dash. */
-function day( at: number ): string {
-	return at > 0 ? new Date( at * 1000 ).toLocaleDateString() : '—';
 }
 
 /** The metric's word, as the server translated it. */
@@ -542,7 +538,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{
 				id: 'delivered',
 				label: t( 'deliveryColumn' ),
-				type: 'integer',
+				// Two lines of words around the figures, so not a figure column.
+				type: 'text',
 				enableSorting: false,
 				render: ( { item }: { item: Shortfall } ) => (
 					<VStack spacing={ 1 }>
@@ -587,7 +584,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{
 				id: 'detectedAt',
 				label: t( 'detectedColumn' ),
-				type: 'integer',
+				type: 'text',
 				enableSorting: false,
 				render: ( { item }: { item: Shortfall } ) =>
 					day( item.detectedAt ),

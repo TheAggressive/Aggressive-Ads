@@ -1,0 +1,221 @@
+/*
+ * Tables, as the portal sets them: a tinted header row of small monospaced
+ * labels over quieter cells, with the row's name in the ink.
+ *
+ * Every Advertising table, the Review queue included — the queue is where the
+ * two surfaces most need to look like one product.
+ */
+.wrap.aggr-admin:not(.aggr-portal) .dataviews-filters__container {
+	padding: 14px 20px;
+}
+
+/*
+ * A table with nothing to search keeps only the column-settings button in its
+ * toolbar, and DataViews still gave that one icon a 60px band across the full
+ * width of the table — the first thing under the Review tabs was empty space.
+ * With no search field the band shrinks to fit the button.
+ */
+.wrap.aggr-admin .dataviews__view-actions:not(:has(.dataviews-search)) {
+	padding-block: 6px;
+}
+
+/*
+ * On a narrow window the toolbar wraps rather than squeezing: the search field
+ * shrank to its icon and the buttons after it ran off the edge of the table.
+ */
+/* One line of controls reads as one line when they share a middle. */
+.wrap.aggr-admin .dataviews__view-actions,
+.wrap.aggr-admin .dataviews__view-actions > * {
+	align-items: center;
+}
+
+/* Wide enough for its own hint: "Search by invoice, organization or campaign". */
+.wrap.aggr-admin .dataviews__search {
+	min-width: 0;
+}
+
+.wrap.aggr-admin .dataviews__search .dataviews-search {
+	flex: 0 1 23rem;
+	min-width: 0;
+}
+
+@media (max-width: 782px) {
+	.wrap.aggr-admin .dataviews__view-actions,
+	.wrap.aggr-admin .dataviews__view-actions > * {
+		flex-wrap: wrap;
+		max-width: 100%;
+	}
+
+	.wrap.aggr-admin .dataviews__view-actions:has(.dataviews-search) > :first-child {
+		flex: 1 1 14rem;
+		flex-wrap: nowrap;
+	}
+}
+
+.wrap.aggr-admin .dataviews-view-table thead th {
+	background: var(--aggr-color-surface-sunken);
+	border-bottom: 1px solid var(--aggr-border-color);
+}
+
+.wrap.aggr-admin .dataviews-view-table thead th,
+.wrap.aggr-admin .dataviews-view-table thead th .components-button,
+.wrap.aggr-admin .dataviews-view-table thead th .components-dropdown button {
+	color: var(--aggr-color-text-subtle);
+	font-family: var(--aggr-font-mono);
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.wrap.aggr-admin .dataviews-view-table td,
+.wrap.aggr-admin .dataviews-view-table th {
+	padding-inline: 20px;
+}
+
+/*
+ * A heading starts (or, over figures, ends) exactly where its column does. The
+ * library gives a heading that opens a menu its own padding on top of the
+ * cell's, so every one sat a few pixels to the side of what it named.
+ */
+.wrap.aggr-admin .dataviews-view-table thead th:has(.dataviews-view-table-header-button) {
+	padding-inline: 12px;
+}
+
+.wrap.aggr-admin .dataviews-view-table thead .dataviews-view-table-header-button {
+	margin: 0;
+	padding-inline: 8px;
+}
+
+.wrap.aggr-admin .dataviews-view-table thead .dataviews-view-table-header {
+	padding-inline: 0;
+}
+
+/*
+ * As wide as what it holds. The library gives every cell fifteen characters at
+ * the least, "Paid" included: seven such columns ran under the fixed Actions
+ * column on a laptop, and on a phone so did the first one.
+ */
+.wrap.aggr-admin .dataviews-view-table tbody .dataviews-view-table__cell-content-wrapper {
+	min-width: 0;
+}
+
+/*
+ * A name wraps when the table runs out of room, rather than pushing the last
+ * columns under the fixed one. With room to spare it stays on one line.
+ */
+.wrap.aggr-admin .dataviews-view-table tbody .dataviews-title-field {
+	min-width: 8rem;
+}
+
+.wrap.aggr-admin
+	.dataviews-view-table
+	tbody
+	:is(.dataviews-title-field, .dataviews-title-field a, .dataviews-title-field button) {
+	overflow-wrap: anywhere;
+	text-align: start;
+	white-space: normal;
+}
+
+/*
+ * The other names on the row, an organization's or a placement's, take a second
+ * line past this. The library keeps these columns as wide as their longest
+ * value, so one long name hid the end of every row. A key is never broken.
+ */
+.wrap.aggr-admin
+	.dataviews-view-table
+	tbody
+	td:not(:has(.dataviews-title-field))
+	.dataviews-view-table__cell-content-wrapper:not(.dataviews-view-table__cell-align-end, :has(code)) {
+	width: max-content;
+	max-width: 10rem;
+	white-space: normal;
+}
+
+/* An avatar and its gap are not part of the name. */
+.wrap.aggr-admin
+	.dataviews-view-table
+	tbody
+	td:not(:has(.dataviews-title-field))
+	.dataviews-view-table__cell-content-wrapper:has(.aggr-named) {
+	max-width: 12.5rem;
+}
+
+/*
+ * The Review queue has nine columns where the next widest has seven, so it is
+ * set tighter: at 1440 pixels every one of them is in view. This width also
+ * puts the hour of a submission on its own line rather than only its "am".
+ */
+@media (min-width: 601px) {
+	.wrap.aggr-admin.aggr-portal .dataviews-view-table :is(td, th):not(:first-child) {
+		padding-inline: 16px;
+	}
+
+	.wrap.aggr-admin.aggr-portal .dataviews-view-table thead th:has(.dataviews-view-table-header-button) {
+		padding-inline: 8px;
+	}
+
+	.wrap.aggr-admin.aggr-portal
+		.dataviews-view-table
+		tbody
+		td:not(:has(.dataviews-title-field))
+		.dataviews-view-table__cell-content-wrapper:not(.dataviews-view-table__cell-align-end) {
+		max-width: 8rem;
+	}
+}
+
+/* The box belongs to the name beside it. */
+.wrap.aggr-admin .dataviews-view-table :is(td, th).dataviews-view-table__checkbox-column {
+	padding-inline-end: 0;
+}
+
+.wrap.aggr-admin .dataviews-view-table td {
+	color: var(--aggr-color-text-body);
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A row's buttons are always drawn. The library shows them only under the
+ * pointer while keeping their width, so the column read as empty and covered
+ * the one beside it for nothing.
+ */
+.wrap.aggr-admin .dataviews-view-table .dataviews-item-actions .components-button {
+	opacity: 1;
+}
+
+/* A name is the row's identity and reads heavier than the values beside it. */
+.wrap.aggr-admin .dataviews-view-table__primary-column-content {
+	color: var(--aggr-color-text);
+	font-weight: 600;
+}
+
+/*
+ * On a phone the Actions column holds one button, and its heading made it three
+ * times as wide, over the status beside it. The word stays for a screen reader.
+ */
+@media (max-width: 600px) {
+	.wrap.aggr-admin .dataviews-view-table td,
+	.wrap.aggr-admin .dataviews-view-table th {
+		padding-inline: 12px;
+	}
+
+	.wrap.aggr-admin .dataviews-view-table thead th:has(.dataviews-view-table-header-button) {
+		padding-inline: 4px;
+	}
+
+	/* Narrow enough that the status beside the name stays whole. */
+	.wrap.aggr-admin .dataviews-view-table tbody .dataviews-title-field {
+		width: max-content;
+		min-width: 0;
+		max-width: 9.5rem;
+	}
+
+
+	.wrap.aggr-admin .dataviews-view-table th.dataviews-view-table__actions-column {
+		font-size: 0;
+	}
+
+	.wrap.aggr-admin .dataviews-view-table :is(td, th).dataviews-view-table__actions-column {
+		padding-inline: 6px;
+	}
+}

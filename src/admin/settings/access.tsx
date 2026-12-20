@@ -186,7 +186,9 @@ export function Access( {
 						{ t( 'add' ) }
 					</Button>
 				</HStack>
-				<Text variant="muted">{ t( 'addReviewerHint' ) }</Text>
+				<Text variant="muted" className="aggr-settings-access-hint">
+					{ t( 'addReviewerHint' ) }
+				</Text>
 			</form>
 		</VStack>
 	);

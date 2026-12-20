@@ -40,6 +40,7 @@ import type {
 	Field as DataField,
 	View as DataView,
 } from '@wordpress/dataviews';
+import { HeaderActions } from '../shared/header-actions';
 import { errorMessage, SaveError, setStrings, t } from '../shared/save';
 import { State } from '../shared/state';
 import { Icon } from '../shared/icon';
@@ -353,15 +354,18 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				filterBy: { operators: [ 'contains' ] },
 				getValue: ( { item }: { item: Placement } ) =>
 					( item.groups ?? [] ).join( ' ' ),
-				render: ( { item }: { item: Placement } ) => (
-					<span className="aggr-chips">
-						{ ( item.groups ?? [] ).map( ( group ) => (
-							<span key={ group } className="aggr-chip">
-								{ group }
-							</span>
-						) ) }
-					</span>
-				),
+				render: ( { item }: { item: Placement } ) =>
+					0 === ( item.groups ?? [] ).length ? (
+						<>—</>
+					) : (
+						<span className="aggr-chips">
+							{ item.groups.map( ( group ) => (
+								<span key={ group } className="aggr-chip">
+									{ group }
+								</span>
+							) ) }
+						</span>
+					),
 			},
 			{
 				id: 'sort_order',
@@ -469,6 +473,41 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				onRetry={ undefined }
 			/>
 
+			<HeaderActions rootId="aggr-inventory-root">
+				{ /*
+				 * The other half of the same catalogue: what each placement is
+				 * forecast to offer and how much is sold. Two screens on one
+				 * subject with no way between them left the outlook
+				 * undiscovered.
+				 */ }
+				{ outlookHref ? (
+					<Button
+						variant="tertiary"
+						__next40pxDefaultSize
+						href={ outlookHref }
+						icon={ <Icon name="forecast" /> }
+					>
+						{ t( 'seeOutlook' ) }
+					</Button>
+				) : null }
+				<Button
+					variant="primary"
+					__next40pxDefaultSize
+					onClick={ () =>
+						show(
+							blankPlacement(
+								catalogue.refresh_defaults ??
+									EMPTY.view.refresh_defaults,
+								catalogue.upload_limits ??
+									EMPTY.view.upload_limits
+							)
+						)
+					}
+				>
+					{ t( 'newPlacement' ) }
+				</Button>
+			</HeaderActions>
+
 			<section className="aggr-section">
 				<DataViews< Placement >
 					data={ rows }
@@ -480,40 +519,6 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					getItemId={ ( item ) => String( item.id ) }
 					defaultLayouts={ { table: {} } }
 					searchLabel={ t( 'search' ) }
-					header={
-						<>
-							{ /*
-							 * The other half of the same catalogue: what each
-							 * placement is forecast to offer and how much is
-							 * sold. Two screens on one subject with no way
-							 * between them left the outlook undiscovered.
-							 */ }
-							{ outlookHref ? (
-								<Button
-									variant="tertiary"
-									href={ outlookHref }
-									icon={ <Icon name="forecast" /> }
-								>
-									{ t( 'seeOutlook' ) }
-								</Button>
-							) : null }
-							<Button
-								variant="primary"
-								onClick={ () =>
-									show(
-										blankPlacement(
-											catalogue.refresh_defaults ??
-												EMPTY.view.refresh_defaults,
-											catalogue.upload_limits ??
-												EMPTY.view.upload_limits
-										)
-									)
-								}
-							>
-								{ t( 'newPlacement' ) }
-							</Button>
-						</>
-					}
 					empty={ <Empty icon="placements">{ t( 'none' ) }</Empty> }
 				/>
 			</section>

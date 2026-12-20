@@ -86,10 +86,11 @@ export function QueueTable( {
 		perPage: queue.rows.length > 0 ? queue.rows.length : 20,
 		filters: [],
 		titleField: 'title',
+		// Status first: the sticky Actions column covers the last ones when narrow.
 		fields: [
+			'pill',
 			'org_name',
 			'placements',
-			'pill',
 			'submitted_text',
 			'reviewer',
 			'owner',
