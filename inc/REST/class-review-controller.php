@@ -105,8 +105,10 @@ final class Review_Controller implements Service {
 					'search' => array(
 						'type'              => 'string',
 						'required'          => false,
-						'maxLength'         => 100,
+						'maxLength'         => Review_Data::MAX_SEARCH,
 						'sanitize_callback' => 'sanitize_text_field',
+						// Named because a sanitizer of its own turns the schema check off.
+						'validate_callback' => 'rest_validate_request_arg',
 					),
 				),
 			)

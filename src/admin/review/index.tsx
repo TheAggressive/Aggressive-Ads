@@ -31,6 +31,7 @@ import type { Bootstrap, BulkResult, Campaign, Queue, Tab } from './types';
 
 const EMPTY: Bootstrap = {
 	filter: 'pending',
+	search: '',
 	paged: 1,
 	campaignId: 0,
 	queueUrl: '',
@@ -92,7 +93,7 @@ function FlashNotice( { flash }: { flash: Flash } ): ReactElement | null {
 
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ filter, setFilter ] = useState( data.filter );
-	const [ search, setSearch ] = useState( '' );
+	const [ search, setSearch ] = useState( data.search );
 	const [ tabs, setTabs ] = useState< Tab[] >( data.tabs );
 	const [ queue, setQueue ] = useState< Queue >( data.queue );
 	const [ campaign, setCampaign ] = useState< Campaign | null >(
@@ -110,19 +111,21 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	/**
 	 * Writes one navigation into the address bar.
 	 *
-	 * @param next Query parameters for the view being shown.
+	 * @param next Query parameters for the view being shown; an empty one is left out.
 	 */
 	const push = useCallback( ( next: Record< string, string > ): void => {
 		const url = new URL( window.location.href );
 
 		url.searchParams.set( 'page', 'aggr-review' );
 
-		[ 'campaign', 'filter', 'paged' ].forEach( ( key ) =>
+		[ 'campaign', 'filter', 'search', 'paged' ].forEach( ( key ) =>
 			url.searchParams.delete( key )
 		);
-		Object.entries( next ).forEach( ( [ key, value ] ) =>
-			url.searchParams.set( key, value )
-		);
+		Object.entries( next )
+			.filter( ( [ , value ] ) => '' !== value )
+			.forEach( ( [ key, value ] ) =>
+				url.searchParams.set( key, value )
+			);
 
 		window.history.pushState( next, '', url.toString() );
 	}, [] );
@@ -210,6 +213,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				if ( navigate ) {
 					push( {
 						filter: result.filter,
+						search: nextSearch,
 						paged: String( result.queue.page ),
 					} );
 				}
@@ -250,6 +254,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					push( {
 						campaign: String( id ),
 						filter,
+						search,
 						paged: String( queue.page ),
 					} );
 				}
@@ -259,7 +264,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				setBusy( false );
 			}
 		},
-		[ data.restPath, push, filter, queue.page ]
+		[ data.restPath, push, filter, search, queue.page ]
 	);
 
 	/**
@@ -532,7 +537,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			void loadQueue(
 				params.get( 'filter' ) ?? data.filter,
 				Number( params.get( 'paged' ) ?? 1 ),
-				false
+				false,
+				params.get( 'search' ) ?? ''
 			);
 		};
 

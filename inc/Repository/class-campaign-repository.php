@@ -765,11 +765,12 @@ final class Campaign_Repository {
 	 * @param int                $page     1-based page number.
 	 * @param bool               $pending_updates_only Limit to campaigns with pending creative updates.
 	 * @param bool               $pending_requests_only Advertiser requests awaiting a decision only.
-	 * @param string             $search   Words the campaign title must contain, or empty.
+	 * @param string             $search   Words in the campaign title, or text in its organization's name; '' for all.
+	 * @param bool               $newest_first Last changed first, instead of longest waiting.
 	 * @return array{ids: array<int, int>, total: int, pages: int}
 	 */
-	public function for_review( array $statuses, int $page = 1, bool $pending_updates_only = false, bool $pending_requests_only = false, string $search = '' ): array {
-		return ( new Campaign_Query_Repository() )->for_review( $statuses, $page, $pending_updates_only, $pending_requests_only, $search );
+	public function for_review( array $statuses, int $page = 1, bool $pending_updates_only = false, bool $pending_requests_only = false, string $search = '', bool $newest_first = false ): array {
+		return ( new Campaign_Query_Repository() )->for_review( $statuses, $page, $pending_updates_only, $pending_requests_only, $search, $newest_first );
 	}
 
 	/**

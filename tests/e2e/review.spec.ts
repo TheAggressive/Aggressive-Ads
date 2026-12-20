@@ -736,3 +736,59 @@ test( 'the queue is searched by the server, and an empty answer keeps the search
 	await expect( search ).toBeVisible();
 	await expectAdminA11y( page );
 } );
+
+test( 'a campaign is found by its advertiser, and the search survives a reload and the way back', async ( {
+	page,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( '/wp-admin/admin.php?page=aggr-review' );
+
+	// Seeded for every run; neither name contains the other.
+	const campaign = 'E2E coordination A';
+	const advertiser = 'E2E coordination org A';
+	const rows = page.locator( '.dataviews-view-table__row' );
+	const search = page.getByRole( 'searchbox', {
+		name: 'Campaign or advertiser',
+	} );
+
+	await page
+		.getByRole( 'navigation', { name: 'Review queue filters' } )
+		.getByRole( 'button', { name: /^All/ } )
+		.click();
+	await expect( page ).toHaveURL( /filter=all/ );
+	await search.fill( advertiser );
+	await expect( page ).toHaveURL( /search=/ );
+
+	const found = rows
+		.locator( '.aggr-linkbutton' )
+		.filter( { hasText: campaign } )
+		.first();
+
+	await expect( found ).toBeVisible();
+
+	await page.reload();
+	await expect( search ).toHaveValue( advertiser );
+	await expect( found ).toBeVisible();
+
+	// Into a campaign and out again, with the browser's own button.
+	await found.click();
+	await expect( page ).toHaveURL( /campaign=\d+/ );
+	await page.goBack();
+	await expect( search ).toHaveValue( advertiser );
+	await expect( found ).toBeVisible();
+
+	// On a phone the strip scrolls, and the tab in use is the one in view.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.reload();
+	await expect( page.getByRole( 'button', { name: /^All/ } ) ).toBeInViewport(
+		{ ratio: 0.95 }
+	);
+
+	// Back to the search before this one.
+	await search.fill( 'zzzz no campaign is called this' );
+	await expect( rows ).toHaveCount( 0 );
+	await page.goBack();
+	await expect( search ).toHaveValue( advertiser );
+	await expect( found ).toBeVisible();
+	await expectAdminA11y( page );
+} );

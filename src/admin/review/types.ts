@@ -261,6 +261,7 @@ export type BulkResult = {
 
 export type Bootstrap = {
 	filter: string;
+	search: string;
 	paged: number;
 	campaignId: number;
 	queueUrl: string;

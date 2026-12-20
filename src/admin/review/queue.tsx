@@ -20,7 +20,7 @@
 
 import type { ReactElement } from 'react';
 import apiFetch from '@wordpress/api-fetch';
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
 	Modal,
@@ -258,8 +258,21 @@ function Tabs( {
 	active: string;
 	onSelect: ( key: string ) => void;
 } ): ReactElement {
+	const strip = useRef< HTMLElement >( null );
+
+	// The strip scrolls on a phone, and a link can open any tab of it.
+	useEffect( () => {
+		strip.current
+			?.querySelector( '[aria-current]' )
+			?.scrollIntoView( { block: 'nearest', inline: 'nearest' } );
+	}, [ active ] );
+
 	return (
-		<nav className="aggr-tabs" aria-label={ t( 'tabsLabel' ) }>
+		<nav
+			ref={ strip }
+			className="aggr-tabs"
+			aria-label={ t( 'tabsLabel' ) }
+		>
 			{ tabs.map( ( tab ) => (
 				<button
 					key={ tab.key }

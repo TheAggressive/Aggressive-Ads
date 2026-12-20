@@ -153,6 +153,7 @@ final class Organization_Screen implements Service {
 			'restPath'         => '/' . Api::NAMESPACE . '/organizations',
 			'canManageBilling' => current_user_can( Capabilities::MANAGE_BILLING ),
 			'maxNetDays'       => Billing_Terms::MAX_NET_DAYS,
+			'campaignsUrl'     => current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ? Review_Screen::queue_url( Review_Data::ALL ) : '',
 			'proposalsUrl'     => current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ? Proposal_Screen::url() : '',
 			'billingUrl'       => current_user_can( Capabilities::MANAGE_BILLING ) && $this->billing->available() ? Billing_Screen::url() : '',
 			'i18n'             => array(
@@ -224,6 +225,7 @@ final class Organization_Screen implements Service {
 				'createdInvited'  => __( 'Organization created and invitation sent.', 'aggressive-ads' ),
 				/* translators: %s: why the invitation was not sent. */
 				'notInvited'      => __( 'The organization was created, but the invitation was not sent: %s You can send it again from Manage members.', 'aggressive-ads' ),
+				'seeCampaigns'    => __( 'See campaigns', 'aggressive-ads' ),
 				'newProposal'     => __( 'New proposal', 'aggressive-ads' ),
 				'seeInvoices'     => __( 'See invoices', 'aggressive-ads' ),
 				'loadFailed'      => __( 'That list could not be loaded.', 'aggressive-ads' ),

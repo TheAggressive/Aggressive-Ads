@@ -201,6 +201,7 @@ final class OrganizationAdminTest extends WP_UnitTestCase {
 		$billing( true );
 
 		$payload = $this->payload();
+		$this->assertSame( \Aggressive\Ads\Admin\Review_Screen::queue_url( 'all' ), $payload['campaignsUrl'] );
 		$this->assertSame( \Aggressive\Ads\Admin\Proposal_Screen::url(), $payload['proposalsUrl'] );
 		$this->assertSame( \Aggressive\Ads\Admin\Billing_Screen::url(), $payload['billingUrl'] );
 
@@ -213,6 +214,7 @@ final class OrganizationAdminTest extends WP_UnitTestCase {
 		wp_set_current_user( $manager->ID );
 
 		$payload = $this->payload();
+		$this->assertSame( '', $payload['campaignsUrl'] );
 		$this->assertSame( '', $payload['proposalsUrl'] );
 		$this->assertSame( '', $payload['billingUrl'] );
 

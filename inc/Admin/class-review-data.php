@@ -86,7 +86,17 @@ final class Review_Data {
 		'decided'  => array( Post_Statuses::REJECTED ),
 		'running'  => array( Post_Statuses::APPROVED, Post_Statuses::SCHEDULED, Post_Statuses::LIVE, Post_Statuses::PAUSED ),
 		'finished' => array( Post_Statuses::COMPLETE, Post_Statuses::CANCELLED ),
+
+		// For finding a campaign without knowing where it stands. Filled in
+		// by `statuses_for()`, so a status added later cannot be missing here.
+		self::ALL  => array(),
 	);
+
+	/** The filter that covers every campaign, drafts included. */
+	public const ALL = 'all';
+
+	/** Longest text the queue is searched for. */
+	public const MAX_SEARCH = 100;
 
 	/**
 	 * The filter shown when none is asked for.
@@ -156,7 +166,7 @@ final class Review_Data {
 	 * @return array<int, string>
 	 */
 	public static function statuses_for( string $filter ): array {
-		return self::FILTERS[ $filter ] ?? self::FILTERS[ self::DEFAULT_FILTER ];
+		return self::ALL === $filter ? Post_Statuses::all() : ( self::FILTERS[ $filter ] ?? self::FILTERS[ self::DEFAULT_FILTER ] );
 	}
 
 	/**
@@ -178,7 +188,7 @@ final class Review_Data {
 		$counts = $this->campaigns->count_by_status( Post_Statuses::all() );
 		$tabs   = array();
 
-		foreach ( self::FILTERS as $key => $statuses ) {
+		foreach ( array_keys( self::FILTERS ) as $key ) {
 			$total = 0;
 
 			if ( 'updates' === $key ) {
@@ -186,7 +196,7 @@ final class Review_Data {
 			} elseif ( 'requests' === $key ) {
 				$total = $this->campaigns->campaigns_with_pending_requests();
 			} else {
-				foreach ( $statuses as $status ) {
+				foreach ( self::statuses_for( $key ) as $status ) {
 					$total += $counts[ $status ] ?? 0;
 				}
 			}
@@ -220,7 +230,7 @@ final class Review_Data {
 	 *
 	 * @param string $filter Filter key.
 	 * @param int    $page   1-based page number.
-	 * @param string $search Words the campaign title must contain, or empty.
+	 * @param string $search Words in the campaign title, or text in its advertiser's name; '' for all.
 	 * @return array{rows: array<int, array<string, mixed>>, total: int, pages: int, page: int}
 	 */
 	public function queue( string $filter, int $page = 1, string $search = '' ): array {
@@ -229,7 +239,8 @@ final class Review_Data {
 			$page,
 			'updates' === $filter,
 			'requests' === $filter,
-			$search
+			$search,
+			self::ALL === $filter
 		);
 		$rows   = array();
 
@@ -934,7 +945,8 @@ final class Review_Data {
 			'changes'  => __( 'With the advertiser', 'aggressive-ads' ),
 			'decided'  => __( 'Rejected', 'aggressive-ads' ),
 			'running'  => __( 'Running', 'aggressive-ads' ),
-			default    => __( 'Finished', 'aggressive-ads' ),
+			'finished' => __( 'Finished', 'aggressive-ads' ),
+			default    => _x( 'All', 'every campaign', 'aggressive-ads' ),
 		};
 	}
 

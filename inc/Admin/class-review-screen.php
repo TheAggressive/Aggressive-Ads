@@ -211,16 +211,18 @@ final class Review_Screen implements Service {
 
 		$filter      = $this->request_filter();
 		$page        = $this->request_page();
+		$search      = $this->request_search();
 		$campaign_id = $this->request_campaign_id();
 
 		$payload = array(
 			'filter'              => $filter,
+			'search'              => $search,
 			'paged'               => $page,
 			'campaignId'          => $campaign_id,
 			'queueUrl'            => self::queue_url(),
 			'restPath'            => '/' . Api::NAMESPACE . '/review',
 			'tabs'                => $this->data->tabs(),
-			'queue'               => $campaign_id > 0 ? self::empty_queue( $page ) : $this->data->queue( $filter, $page ),
+			'queue'               => $campaign_id > 0 ? self::empty_queue( $page ) : $this->data->queue( $filter, $page, $search ),
 			'campaign'            => $campaign_id > 0 ? $this->data->campaign( $campaign_id ) : null,
 			// Only the queue offers creation, and the detail view is opened
 			// straight from a link — listing every advertiser there would put a
@@ -293,6 +295,7 @@ final class Review_Screen implements Service {
 			'queueSection'             => Screen_Shell::section( 'campaigns' ),
 			'queueLede'                => __( 'Review advertiser submissions, provide clear feedback, and approve campaigns into the live set.', 'aggressive-ads' ),
 			'tabsLabel'                => __( 'Review queue filters', 'aggressive-ads' ),
+			'searchLabel'              => __( 'Campaign or advertiser', 'aggressive-ads' ),
 			'pagesLabel'               => __( 'Campaign review pages', 'aggressive-ads' ),
 			'previous'                 => __( 'Previous', 'aggressive-ads' ),
 			'next'                     => __( 'Next', 'aggressive-ads' ),
@@ -662,6 +665,17 @@ final class Review_Screen implements Service {
 	private function request_page(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination state.
 		return isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( $_GET['paged'] ) ) ) : 1;
+	}
+
+	/**
+	 * Search in the read-only admin URL: where Organizations links to, and what
+	 * a reload keeps.
+	 *
+	 * @return string
+	 */
+	private function request_search(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; a search of what this capability already lists.
+		return isset( $_GET['search'] ) && is_string( $_GET['search'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['search'] ) ), 0, Review_Data::MAX_SEARCH ) : '';
 	}
 
 	/**
