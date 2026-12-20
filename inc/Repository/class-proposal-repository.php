@@ -535,24 +535,34 @@ final class Proposal_Repository {
 	 * @param string $state    A state, or '' for all.
 	 * @param int    $page     From 1.
 	 * @param int    $per_page Rows per page.
+	 * @param string $search   Text in the organization's name, or a proposal's number; '' for all.
 	 * @return array{rows: list<Proposal>, total: int}
 	 */
-	public function page( string $state, int $page, int $per_page ): array {
+	public function page( string $state, int $page, int $per_page, string $search = '' ): array {
 		global $wpdb;
 
-		$offset = ( max( 1, $page ) - 1 ) * $per_page;
+		$from  = '%i p';
+		$where = '1 = 1';
+		$args  = array( $this->proposals_table() );
 
-		if ( '' === $state ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Staff list; one bounded page.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY updated_at_ts DESC, id DESC LIMIT %d OFFSET %d', $this->proposals_table(), $per_page, $offset ), ARRAY_A );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Count for the pager.
-			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->proposals_table() ) );
-		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Staff list; one bounded page on the state index.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE state = %s ORDER BY updated_at_ts DESC, id DESC LIMIT %d OFFSET %d', $this->proposals_table(), $state, $per_page, $offset ), ARRAY_A );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Count for the pager.
-			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE state = %s', $this->proposals_table(), $state ) );
+		if ( '' !== $search ) {
+			// "#12" as the list shows it, or 12. Anything else is no proposal's number.
+			$number = ltrim( $search, '#' );
+			$from  .= ' LEFT JOIN %i org ON org.ID = p.org_id';
+			$where .= ' AND ( p.id = %d OR org.post_title LIKE %s OR org.post_title LIKE %s )';
+			array_push( $args, $wpdb->posts, ctype_digit( $number ) ? (int) $number : 0, ...Post_Title::likes( $search ) );
 		}
+
+		if ( '' !== $state ) {
+			$where .= ' AND p.state = %s';
+			$args[] = $state;
+		}
+
+		$offset = ( max( 1, $page ) - 1 ) * $per_page;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Staff list, one bounded page; the join and conditions are the fixed fragments above and their values are bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT p.* FROM {$from} WHERE {$where} ORDER BY p.updated_at_ts DESC, p.id DESC LIMIT %d OFFSET %d", ...array_merge( $args, array( $per_page, $offset ) ) ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Count for the pager, over the same fixed fragments with their values bound.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$from} WHERE {$where}", ...$args ) );
 
 		return array(
 			'rows'  => array_values( array_map( array( self::class, 'shape' ), is_array( $rows ) ? $rows : array() ) ),

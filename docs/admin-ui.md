@@ -211,6 +211,16 @@ active organization and opens Billing searched for its name
 (`admin.php?page=aggr-billing&search=…`), each only for staff who can open that
 screen. Suspending still asks first; reactivating does not.
 
+**Proposals** is searched on the server by organization or number, shows when a
+sent offer closes, and keeps its search, filter and page while a proposal is
+open. A new proposal opens with its first line ready; an added line starts on
+the dates of the one before, and the total is shown as the offer is built.
+**Save and send offer** is two requests, each checked as before: what was saved
+is adopted before it is sent, so a refused send leaves a saved draft. A price
+below list stops it at Save, because only a saved version can be approved.
+**Send again** does the same for an offer that ran out, with no change needed.
+Leaving with unsaved changes asks first, in the screen and in the browser.
+
 **Conversions** and **Settings** mostly work.
 Conversions' first table had no heading while its second did; it is
 "Conversion definitions" now (**fixed**). Settings offered a "Billing UI"

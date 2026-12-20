@@ -111,6 +111,12 @@ const WITHDRAWABLE = [ 'requested', 'draft', 'sent', 'changes_requested' ];
 /** States a version may be sent from. */
 const SENDABLE = [ 'requested', 'draft' ];
 
+/**
+ * States whose terms can be saved as they stand and sent: an offer that ran
+ * out, sent again unchanged, as well as a draft.
+ */
+const RESENDABLE = [ ...SENDABLE, 'expired' ];
+
 /** Goals a line may carry; '' is the package's own. */
 export const GOAL_TYPES = [ '', 'impressions', 'clicks' ] as const;
 
@@ -148,6 +154,10 @@ export function isSendable( state: string ): boolean {
 	return SENDABLE.includes( state );
 }
 
+export function isResendable( state: string ): boolean {
+	return RESENDABLE.includes( state );
+}
+
 /**
  * The form's copy of a server line.
  *
@@ -182,6 +192,26 @@ export function blankLine(
 		price: pkg ? toAmount( pkg.priceMinor, exponent ) : '',
 		goalType: '',
 		goalAmount: '',
+	};
+}
+
+/**
+ * The next line: the package at its list price, over the same dates as the
+ * line before it, because the lines of one offer usually run together.
+ *
+ * @param previous The last line, if there is one.
+ * @param pkg      The package to start on.
+ * @param exponent Decimals of its currency.
+ */
+export function nextLine(
+	previous: FormLine | undefined,
+	pkg: Package | undefined,
+	exponent: number
+): FormLine {
+	return {
+		...blankLine( pkg, exponent ),
+		startDate: previous?.startDate ?? '',
+		endDate: previous?.endDate ?? '',
 	};
 }
 
@@ -231,6 +261,54 @@ export function toWire(
 		goal_type: line.goalType,
 		goal_amount: goal,
 	};
+}
+
+/**
+ * What the offer comes to so far, or null when there is nothing to add up: no
+ * complete line, or lines in two currencies, which the server refuses.
+ *
+ * @param wire     The lines as the server takes them; null where incomplete.
+ * @param packages The catalogue.
+ */
+export function offerTotal(
+	wire: ( WireLine | null )[],
+	packages: Package[]
+): { minor: number; currency: string } | null {
+	const complete = wire.filter( ( line ): line is WireLine => null !== line );
+	const currencies = new Set(
+		complete.map(
+			( line ) =>
+				packages.find( ( entry ) => entry.id === line.package_id )
+					?.currency ?? ''
+		)
+	);
+
+	if ( 1 !== currencies.size ) {
+		return null;
+	}
+
+	return {
+		minor: complete.reduce( ( sum, line ) => sum + line.price_minor, 0 ),
+		currency: [ ...currencies ][ 0 ] ?? '',
+	};
+}
+
+/**
+ * Whether any complete line is priced below its package, which somebody who
+ * manages billing has to approve once it is saved.
+ *
+ * @param wire     The lines as the server takes them; null where incomplete.
+ * @param packages The catalogue.
+ */
+export function isDiscounted(
+	wire: ( WireLine | null )[],
+	packages: Package[]
+): boolean {
+	return wire.some( ( line ) => {
+		const pkg = packages.find( ( entry ) => entry.id === line?.package_id );
+
+		return null !== line && !! pkg && line.price_minor < pkg.priceMinor;
+	} );
 }
 
 /**

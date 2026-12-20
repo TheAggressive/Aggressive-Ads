@@ -25,16 +25,18 @@ import {
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
-import { errorMessage, t, useAction } from '../shared/save';
+import { errorMessage, t, useAction, useLeaveWarning } from '../shared/save';
 import { State } from '../shared/state';
-import { exponentFor } from '../shared/money';
+import { exponentFor, money } from '../shared/money';
 import { sameOriginUrl } from '../shared/navigate';
 import {
-	blankLine,
 	isDirty,
+	isDiscounted,
+	isResendable,
 	isRevisable,
-	isSendable,
 	isWithdrawable,
+	nextLine,
+	offerTotal,
 	toForm,
 	toneOf,
 	toWire,
@@ -64,25 +66,56 @@ export function Editor( {
 	const [ done, setDone ] = useState( '' );
 	const { error, busy, run, clearError } = useAction< Detail >();
 
-	const exponent = exponentFor(
-		data.currencyExponents,
-		detail?.version.currency ?? ''
+	/** A line on the first package, over the dates of the one before it. */
+	const addedTo = useCallback(
+		( current: FormLine[] ): FormLine[] => {
+			const pkg = data.packages[ 0 ];
+
+			return [
+				...current,
+				nextLine(
+					current[ current.length - 1 ],
+					pkg,
+					exponentFor( data.currencyExponents, pkg?.currency ?? '' )
+				),
+			];
+		},
+		[ data.packages, data.currencyExponents ]
+	);
+
+	/**
+	 * The form as it opens. An offer always needs a line, so one nobody has
+	 * written yet opens with the first one ready rather than an empty card.
+	 */
+	const opened = useCallback(
+		( from: Detail ): { lines: FormLine[]; note: string } => {
+			const exp = exponentFor(
+				data.currencyExponents,
+				from.version.currency
+			);
+
+			return {
+				lines:
+					0 === from.version.lines.length
+						? addedTo( [] )
+						: from.version.lines.map( ( line ) =>
+								toForm( line, exp )
+						  ),
+				note: from.version.note,
+			};
+		},
+		[ data.currencyExponents, addedTo ]
 	);
 
 	const adopt = useCallback(
 		( next: Detail ) => {
-			const exp = exponentFor(
-				data.currencyExponents,
-				next.version.currency
-			);
+			const form = opened( next );
 
 			setDetail( next );
-			setLines(
-				next.version.lines.map( ( line ) => toForm( line, exp ) )
-			);
-			setNote( next.version.note );
+			setLines( form.lines );
+			setNote( form.note );
 		},
-		[ data.currencyExponents ]
+		[ opened ]
 	);
 
 	useEffect( () => {
@@ -106,17 +139,15 @@ export function Editor( {
 	}, [ id, data.restPath, adopt ] );
 
 	const saved = useMemo(
-		() =>
-			null === detail
-				? { lines: [], note: '' }
-				: {
-						lines: detail.version.lines.map( ( line ) =>
-							toForm( line, exponent )
-						),
-						note: detail.version.note,
-				  },
-		[ detail, exponent ]
+		() => ( null === detail ? { lines: [], note: '' } : opened( detail ) ),
+		[ detail, opened ]
 	);
+	const dirty =
+		null !== detail &&
+		isRevisable( detail.proposal.state ) &&
+		isDirty( { lines, note }, saved );
+
+	useLeaveWarning( dirty );
 
 	if ( '' !== loadError ) {
 		return (
@@ -137,7 +168,6 @@ export function Editor( {
 
 	const state = detail.proposal.state;
 	const editable = isRevisable( state );
-	const dirty = editable && isDirty( { lines, note }, saved );
 	const wire = lines.map( ( line ) =>
 		toWire(
 			line,
@@ -151,8 +181,15 @@ export function Editor( {
 	);
 	const complete =
 		lines.length > 0 && wire.every( ( line ) => null !== line );
-	const discountBlocks =
-		detail.needsDiscountApproval && ! detail.discountApproved;
+	const total = offerTotal( wire, data.packages );
+	const lapsed = 'expired' === state;
+
+	// Saving comes first when there is something to save, or when the version
+	// on file is closed: an offer that ran out is sent again as a new one.
+	const saveFirst = dirty || lapsed;
+	const discountBlocks = saveFirst
+		? isDiscounted( wire, data.packages )
+		: detail.needsDiscountApproval && ! detail.discountApproved;
 	const expiryDays = Number( expiry );
 	const expiryOk =
 		Number.isInteger( expiryDays ) &&
@@ -191,15 +228,79 @@ export function Editor( {
 		}
 	};
 
-	const terms = {
-		version: detail.version.version,
-		terms_hash: detail.version.terms_hash,
+	const termsOf = (
+		from: Detail
+	): { version: number; terms_hash: string } => ( {
+		version: from.version.version,
+		terms_hash: from.version.terms_hash,
+	} );
+	const terms = termsOf( detail );
+	const draft = {
+		...terms,
+		lines: wire.filter( ( line ): line is WireLine => null !== line ),
+		note,
+	};
+	// Changing a sent offer makes a new one, so sending is offered with it.
+	const offersSending = editable && ( dirty || isResendable( state ) );
+	const label = dirty ? 'saveAndSend' : 'send';
+	const sendLabel = t( lapsed && ! dirty ? 'sendAgain' : label );
+	// An offer that ran out can be saved unchanged when its discount needs
+	// approving again, which only a saved draft can be.
+	const canSave =
+		! busy && complete && ( dirty || ( lapsed && discountBlocks ) );
+	const canSend =
+		! busy &&
+		! discountBlocks &&
+		expiryOk &&
+		( saveFirst ? complete : detail.version.lines.length > 0 );
+
+	/**
+	 * Sends what is on screen, saving it first when it is not on file.
+	 *
+	 * Two requests, each checked by the server, the second with the version
+	 * and terms the first one answered with. What was saved is adopted before
+	 * it is sent, so a send that is refused leaves a saved draft on screen and
+	 * not an editor whose next save is refused as out of date.
+	 */
+	const send = async (): Promise< void > => {
+		setDone( '' );
+		clearError();
+
+		const result = await run( async () => {
+			let from = detail;
+
+			if ( saveFirst ) {
+				from = await apiFetch< Detail >( {
+					path: `${ data.restPath }/${ id }/draft`,
+					method: 'PUT',
+					data: draft,
+				} );
+				adopt( from );
+			}
+
+			return apiFetch< Detail >( {
+				path: `${ data.restPath }/${ id }/send`,
+				method: 'POST',
+				data: { ...termsOf( from ), expires_days: expiryDays },
+			} );
+		} );
+
+		if ( null !== result ) {
+			adopt( result );
+			setDone( t( 'sent' ) );
+		}
+	};
+
+	const leave = (): void => {
+		if ( ! dirty || window.confirm( t( 'leaveConfirm' ) ) ) {
+			onBack();
+		}
 	};
 
 	return (
 		<VStack spacing={ 4 }>
 			<HStack justify="flex-start">
-				<Button variant="link" onClick={ onBack }>
+				<Button variant="link" onClick={ leave }>
 					{ t( 'back' ) }
 				</Button>
 			</HStack>
@@ -255,96 +356,101 @@ export function Editor( {
 			{ editable ? (
 				<Card>
 					<CardBody>
-						<VStack spacing={ 4 }>
-							{ detail.version.sent_at_ts > 0 ? (
-								<Notice
-									status="warning"
-									isDismissible={ false }
-								>
-									{ t( 'revisingSent' ) }
-								</Notice>
-							) : null }
-							{ lines.map( ( line, index ) => (
-								<LineEditor
-									key={ index }
-									index={ index }
-									line={ line }
-									data={ data }
-									currency={ detail.version.currency }
-									onChange={ ( next ) =>
-										setLines( ( current ) =>
-											current.map( ( entry, at ) =>
-												at === index ? next : entry
-											)
-										)
-									}
-									onRemove={ () =>
-										setLines( ( current ) =>
-											current.filter(
-												( _, at ) => at !== index
-											)
-										)
-									}
-								/>
-							) ) }
-							<HStack justify="flex-start">
-								<Button
-									variant="secondary"
-									accessibleWhenDisabled
-									disabled={ lines.length >= data.maxLines }
-									onClick={ () =>
-										setLines( ( current ) => [
-											...current,
-											blankLine(
-												data.packages[ 0 ],
-												exponentFor(
-													data.currencyExponents,
-													data.packages[ 0 ]
-														?.currency ?? ''
+						<form
+							noValidate
+							onSubmit={ ( event ) => {
+								event.preventDefault();
+
+								if ( canSave ) {
+									void act(
+										'/draft',
+										'PUT',
+										draft,
+										t( 'saved' )
+									);
+								}
+							} }
+						>
+							<VStack spacing={ 4 }>
+								{ detail.version.sent_at_ts > 0 && ! lapsed ? (
+									<Notice
+										status="warning"
+										isDismissible={ false }
+									>
+										{ t( 'revisingSent' ) }
+									</Notice>
+								) : null }
+								{ lines.map( ( line, index ) => (
+									<LineEditor
+										key={ index }
+										index={ index }
+										line={ line }
+										data={ data }
+										currency={ detail.version.currency }
+										onChange={ ( next ) =>
+											setLines( ( current ) =>
+												current.map( ( entry, at ) =>
+													at === index ? next : entry
 												)
-											),
-										] )
-									}
-								>
-									{ t( 'addLine' ) }
-								</Button>
-							</HStack>
-							<TextareaControl
-								label={ t( 'noteLabel' ) }
-								help={ t( 'noteHelp' ) }
-								value={ note }
-								maxLength={ data.maxNote }
-								onChange={ setNote }
-								__nextHasNoMarginBottom
-							/>
-							<HStack justify="flex-end">
-								<Button
-									variant="primary"
-									__next40pxDefaultSize
-									accessibleWhenDisabled
-									disabled={ busy || ! dirty || ! complete }
-									onClick={ () =>
-										void act(
-											'/draft',
-											'PUT',
-											{
-												...terms,
-												lines: wire.filter(
-													(
-														line
-													): line is WireLine =>
-														null !== line
-												),
-												note,
-											},
-											t( 'saved' )
-										)
-									}
-								>
-									{ t( 'save' ) }
-								</Button>
-							</HStack>
-						</VStack>
+											)
+										}
+										onRemove={ () =>
+											setLines( ( current ) =>
+												current.filter(
+													( _, at ) => at !== index
+												)
+											)
+										}
+									/>
+								) ) }
+								<HStack justify="space-between" wrap>
+									<Button
+										variant="secondary"
+										accessibleWhenDisabled
+										disabled={
+											lines.length >= data.maxLines
+										}
+										onClick={ () => setLines( addedTo ) }
+									>
+										{ t( 'addLine' ) }
+									</Button>
+									{ null === total ? null : (
+										<Text weight={ 600 }>
+											{ t( 'totalSoFar' ).replace(
+												'%s',
+												money(
+													total.minor,
+													total.currency,
+													exponentFor(
+														data.currencyExponents,
+														total.currency
+													)
+												)
+											) }
+										</Text>
+									) }
+								</HStack>
+								<TextareaControl
+									label={ t( 'noteLabel' ) }
+									help={ t( 'noteHelp' ) }
+									value={ note }
+									maxLength={ data.maxNote }
+									onChange={ setNote }
+									__nextHasNoMarginBottom
+								/>
+								<HStack justify="flex-end">
+									<Button
+										type="submit"
+										variant="secondary"
+										__next40pxDefaultSize
+										accessibleWhenDisabled
+										disabled={ ! canSave }
+									>
+										{ t( 'save' ) }
+									</Button>
+								</HStack>
+							</VStack>
+						</form>
 					</CardBody>
 				</Card>
 			) : (
@@ -438,68 +544,63 @@ export function Editor( {
 				</Card>
 			) : null }
 
-			{ isSendable( state ) || isWithdrawable( state ) ? (
+			{ offersSending || isWithdrawable( state ) ? (
 				<Card>
 					<CardBody>
 						<VStack spacing={ 3 }>
-							{ isSendable( state ) ? (
+							{ offersSending ? (
 								<>
 									<Heading level={ 3 } size={ 15 }>
 										{ t( 'sendHeading' ) }
 									</Heading>
-									{ dirty ? (
+									{ lapsed && ! dirty ? (
+										<Text>{ t( 'lapsed' ) }</Text>
+									) : null }
+									{ discountBlocks ? (
 										<Text variant="muted">
-											{ t( 'saveFirst' ) }
+											{ t(
+												saveFirst
+													? 'saveForApproval'
+													: 'approveFirst'
+											) }
 										</Text>
 									) : null }
-									{ ! dirty && discountBlocks ? (
-										<Text variant="muted">
-											{ t( 'approveFirst' ) }
-										</Text>
-									) : null }
-									<HStack
-										alignment="bottom"
-										justify="flex-start"
-										wrap
+									<form
+										noValidate
+										onSubmit={ ( event ) => {
+											event.preventDefault();
+
+											if ( canSend ) {
+												void send();
+											}
+										} }
 									>
-										<TextControl
-											type="number"
-											label={ t( 'expiryLabel' ) }
-											min={ data.minExpiry }
-											max={ data.maxExpiry }
-											value={ expiry }
-											onChange={ setExpiry }
-											__next40pxDefaultSize
-											__nextHasNoMarginBottom
-										/>
-										<Button
-											variant="primary"
-											__next40pxDefaultSize
-											accessibleWhenDisabled
-											disabled={
-												busy ||
-												dirty ||
-												discountBlocks ||
-												! expiryOk ||
-												0 ===
-													detail.version.lines.length
-											}
-											onClick={ () =>
-												void act(
-													'/send',
-													'POST',
-													{
-														...terms,
-														expires_days:
-															expiryDays,
-													},
-													t( 'sent' )
-												)
-											}
+										<HStack
+											alignment="bottom"
+											justify="flex-start"
+											wrap
 										>
-											{ t( 'send' ) }
-										</Button>
-									</HStack>
+											<TextControl
+												type="number"
+												label={ t( 'expiryLabel' ) }
+												min={ data.minExpiry }
+												max={ data.maxExpiry }
+												value={ expiry }
+												onChange={ setExpiry }
+												__next40pxDefaultSize
+												__nextHasNoMarginBottom
+											/>
+											<Button
+												type="submit"
+												variant="primary"
+												__next40pxDefaultSize
+												accessibleWhenDisabled
+												disabled={ ! canSend }
+											>
+												{ sendLabel }
+											</Button>
+										</HStack>
+									</form>
 								</>
 							) : null }
 							{ isWithdrawable( state ) ? (

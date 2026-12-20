@@ -26,16 +26,19 @@ import { errorMessage, t, useAction } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
 import { Empty } from '../shared/empty';
+import { navigateSameOrigin } from '../shared/navigate';
 import { STATES, toneOf, type Detail, type Row } from './proposal';
 import { stateLabel, type Bootstrap, type ViewPayload } from './bootstrap';
 
-const DEFAULT_VIEW: DataView = {
+export const DEFAULT_VIEW: DataView = {
 	type: 'table',
+	search: '',
 	page: 1,
 	perPage: 25,
 	filters: [],
 	titleField: 'organization',
-	fields: [ 'id', 'total', 'owner', 'updatedAt', 'state' ],
+	// State first: the sticky Actions column covers the last ones when narrow.
+	fields: [ 'state', 'id', 'total', 'expiresAt', 'owner', 'updatedAt' ],
 	layout: {},
 };
 
@@ -142,18 +145,25 @@ function NewProposal( {
 /** The list. */
 export function List( {
 	data,
+	view,
+	onView,
 	onOpen,
 }: {
 	data: Bootstrap;
+	view: DataView;
+	onView: ( view: DataView ) => void;
 	onOpen: ( id: number ) => void;
 } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
-	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );
 
 	const query = useMemo(
-		() => ( { page: view.page ?? 1, state: stateFilter( view ) } ),
+		() => ( {
+			page: view.page ?? 1,
+			state: stateFilter( view ),
+			search: view.search ?? '',
+		} ),
 		[ view ]
 	);
 
@@ -218,6 +228,15 @@ export function List( {
 					'' === item.total ? '—' : item.total,
 			},
 			{
+				id: 'expiresAt',
+				label: t( 'openUntil' ),
+				type: 'integer',
+				enableSorting: false,
+				// Only an offer somebody can still answer is open until a day.
+				render: ( { item }: { item: Row } ) =>
+					'sent' === item.state ? day( item.expiresAt ) : '—',
+			},
+			{
 				id: 'owner',
 				label: t( 'owner' ),
 				type: 'text',
@@ -264,8 +283,22 @@ export function List( {
 					}
 				},
 			},
+			{
+				id: 'order',
+				label: t( 'insertionOrder' ),
+				isEligible: ( item: Row ) => 'accepted' === item.state,
+				callback: ( items: Row[] ) => {
+					if ( items[ 0 ] ) {
+						navigateSameOrigin(
+							addQueryArgs( data.orderUrl, {
+								insertion_order: items[ 0 ].id,
+							} )
+						);
+					}
+				},
+			},
 		],
-		[ onOpen ]
+		[ onOpen, data.orderUrl ]
 	);
 
 	const paginationInfo = useMemo(
@@ -291,15 +324,25 @@ export function List( {
 				data={ payload.rows }
 				fields={ fields }
 				view={ view }
-				onChangeView={ setView }
+				onChangeView={ onView }
 				actions={ actions }
 				paginationInfo={ paginationInfo }
 				getItemId={ ( item ) => String( item.id ) }
 				isLoading={ loading }
 				defaultLayouts={ { table: {} } }
 				config={ { perPageSizes: [ payload.perPage ] } }
-				search={ false }
-				empty={ <Empty icon="package">{ t( 'empty' ) }</Empty> }
+				searchLabel={ t( 'searchLabel' ) }
+				onClickItem={ ( item ) => onOpen( item.id ) }
+				isItemClickable={ () => true }
+				empty={
+					<Empty icon="package">
+						{ t(
+							'' === query.search && '' === query.state
+								? 'empty'
+								: 'noMatch'
+						) }
+					</Empty>
+				}
 			/>
 		</VStack>
 	);

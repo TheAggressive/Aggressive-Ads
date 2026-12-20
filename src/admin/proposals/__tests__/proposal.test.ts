@@ -1,9 +1,13 @@
 import {
 	blankLine,
 	isDirty,
+	isDiscounted,
+	isResendable,
 	isRevisable,
 	isSendable,
 	isWithdrawable,
+	nextLine,
+	offerTotal,
 	toForm,
 	toneOf,
 	toWire,
@@ -38,6 +42,13 @@ describe( 'proposal states', () => {
 		expect( isSendable( 'requested' ) ).toBe( true );
 		expect( isSendable( 'changes_requested' ) ).toBe( false );
 		expect( isSendable( 'sent' ) ).toBe( false );
+
+		expect( isResendable( 'draft' ) ).toBe( true );
+		expect( isResendable( 'expired' ) ).toBe( true );
+		// Still open, so sending the same terms again would say nothing new.
+		expect( isResendable( 'sent' ) ).toBe( false );
+		expect( isResendable( 'changes_requested' ) ).toBe( false );
+		expect( isResendable( 'declined' ) ).toBe( false );
 
 		expect( isRevisable( 'sent' ) ).toBe( true );
 		expect( isRevisable( 'expired' ) ).toBe( true );
@@ -139,5 +150,72 @@ describe( 'lines', () => {
 		expect( isDirty( { lines: [ line() ], note: 'Summer' }, saved ) ).toBe(
 			true
 		);
+	} );
+} );
+
+describe( 'the next line', () => {
+	it( 'runs over the same dates as the one before, at its own price', () => {
+		expect(
+			nextLine(
+				line( {
+					endDate: '2027-02-03',
+					price: '1.00',
+					goalType: 'clicks',
+					goalAmount: '9',
+				} ),
+				fixed,
+				2
+			)
+		).toEqual( line( { endDate: '2027-02-03', price: '500.00' } ) );
+	} );
+
+	it( 'is blank when there is nothing before it', () => {
+		expect( nextLine( undefined, fixed, 2 ) ).toEqual(
+			blankLine( fixed, 2 )
+		);
+		expect( nextLine( undefined, undefined, 2 ).packageId ).toBe( 0 );
+	} );
+} );
+
+describe( 'the offer so far', () => {
+	const euro: Package = { ...fixed, id: 9, currency: 'EUR' };
+	const packages = [ fixed, custom, euro ];
+	const wire = ( packageId: number, price: string ) =>
+		toWire(
+			line( { packageId, price, endDate: '2027-02-03' } ),
+			packages.find( ( entry ) => entry.id === packageId ),
+			2
+		);
+
+	it( 'adds up the complete lines', () => {
+		expect(
+			offerTotal(
+				[ wire( 7, '450.00' ), null, wire( 8, '10.50' ) ],
+				packages
+			)
+		).toEqual( { minor: 46050, currency: 'USD' } );
+	} );
+
+	it( 'says nothing when there is no sum to give', () => {
+		expect( offerTotal( [], packages ) ).toBeNull();
+		expect( offerTotal( [ null ], packages ) ).toBeNull();
+		expect(
+			offerTotal( [ wire( 7, '1.00' ), wire( 9, '1.00' ) ], packages )
+		).toBeNull();
+	} );
+
+	it( 'knows a discount before it is saved', () => {
+		expect( isDiscounted( [ wire( 7, '500.00' ), null ], packages ) ).toBe(
+			false
+		);
+		expect( isDiscounted( [ wire( 7, '600.00' ) ], packages ) ).toBe(
+			false
+		);
+		expect(
+			isDiscounted(
+				[ wire( 7, '500.00' ), wire( 8, '499.99' ) ],
+				packages
+			)
+		).toBe( true );
 	} );
 } );

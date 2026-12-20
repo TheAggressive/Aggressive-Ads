@@ -106,9 +106,10 @@ final class Proposals implements Service {
 	 * @param string $state    One of Proposal_Rules::STATES, or '' for all.
 	 * @param int    $page     Page, from 1.
 	 * @param int    $per_page Rows per page.
+	 * @param string $search   Text in the organization's name, or a proposal's number; '' for all.
 	 * @return array{rows: list<Proposal>, total: int}|WP_Error
 	 */
-	public function page( string $state, int $page, int $per_page ): array|WP_Error {
+	public function page( string $state, int $page, int $per_page, string $search = '' ): array|WP_Error {
 		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ) {
 			return self::error( 'aggr_forbidden', __( 'You are not allowed to manage proposals.', 'aggressive-ads' ), 403 );
 		}
@@ -117,7 +118,7 @@ final class Proposals implements Service {
 			return self::error( 'aggr_proposal_state_invalid', __( 'Unknown proposal state.', 'aggressive-ads' ), 400 );
 		}
 
-		return $this->proposals->page( $state, $page, $per_page );
+		return $this->proposals->page( $state, $page, $per_page, $search );
 	}
 
 	/**

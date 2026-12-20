@@ -453,6 +453,83 @@ final class ProposalsTest extends WP_UnitTestCase {
 		$this->assertSame( 'aggr_forbidden', $this->code( $this->proposals->page( '', 1, 25 ) ) );
 	}
 
+	public function test_staff_find_a_proposal_by_organization_or_number(): void {
+		wp_set_current_user( $this->reviewer );
+
+		$first  = $this->create();
+		$other  = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::ORGANIZATION,
+				'post_status' => 'publish',
+				// As WordPress stores it for somebody who may not post raw HTML.
+				'post_title'  => 'Arts &amp; Culture 100%',
+			)
+		);
+		$second = $this->proposals->create( $other );
+		$this->assertIsInt( $second );
+		$saved = $this->save( $first, array( $this->line( 50000 ) ) );
+		$this->assertIsArray( $saved );
+		$this->assertTrue( $this->proposals->send( $first, 1, $saved['terms_hash'], 14 ) );
+
+		$found = function ( string $search, string $state = '' ): array {
+			$response = rest_do_request(
+				$this->rest(
+					'GET',
+					'/aggr/v1/proposals',
+					array(
+						'search' => $search,
+						'state'  => $state,
+					)
+				)
+			);
+			$this->assertSame( 200, $response->get_status(), $search );
+			$this->assertSame( count( $response->get_data()['rows'] ), $response->get_data()['total'] );
+
+			return array_column( $response->get_data()['rows'], 'id' );
+		};
+
+		$this->assertSame( array( $first ), $found( 'proposal o' ) );
+		$this->assertSame( array( $second ), $found( 'Arts & Cul' ), 'Found however its ampersand was stored.' );
+		$this->assertSame( array( $second ), $found( '100%' ) );
+		$this->assertSame( array(), $found( 'P%l' ), 'A typed % is a percent sign, not anything at all.' );
+		$this->assertSame( array( $second ), $found( '#' . $second ) );
+		$this->assertContains( $first, $found( (string) $first ) );
+		$this->assertSame( array(), $found( 'nobody' ) );
+		$this->assertCount( 2, $found( ' ' ) );
+
+		// Together with a state, both hold.
+		$this->assertSame( array( $first ), $found( 'proposal o', Proposal_Rules::SENT ) );
+		$this->assertSame( array(), $found( 'Arts', Proposal_Rules::SENT ) );
+
+		$this->assertSame( 400, rest_do_request( $this->rest( 'GET', '/aggr/v1/proposals', array( 'search' => str_repeat( 'a', 101 ) ) ) )->get_status() );
+
+		wp_set_current_user( $this->advertiser );
+		$this->assertSame( 403, rest_do_request( $this->rest( 'GET', '/aggr/v1/proposals', array( 'search' => 'proposal' ) ) )->get_status() );
+	}
+
+	/** What "Send again" does: the same lines saved as a new version, then sent. */
+	public function test_an_offer_that_ran_out_can_be_sent_again_unchanged(): void {
+		wp_set_current_user( $this->reviewer );
+
+		$id    = $this->create();
+		$lines = array( $this->line( 50000 ) );
+		$saved = $this->save( $id, $lines );
+		$this->assertIsArray( $saved );
+		$this->assertTrue( $this->proposals->send( $id, 1, $saved['terms_hash'], 14 ) );
+		$this->assertTrue( $this->rows->transition( $id, array( Proposal_Rules::SENT ), Proposal_Rules::EXPIRED, time() ) );
+
+		$again = $this->save( $id, $lines );
+		$this->assertIsArray( $again );
+		$this->assertSame( 2, $again['version'] );
+		$this->assertSame( $saved['terms_hash'], $again['terms_hash'], 'The terms changed on the way.' );
+		$this->assertTrue( $this->proposals->send( $id, 2, $again['terms_hash'], 7 ) );
+
+		$proposal = $this->rows->find( $id );
+		$this->assertIsArray( $proposal );
+		$this->assertSame( Proposal_Rules::SENT, $proposal['state'] );
+		$this->assertSame( 2, $proposal['sent_version'] );
+	}
+
 	public function test_rest_dates_are_read_in_the_site_timezone(): void {
 		update_option( 'timezone_string', 'America/Denver' );
 		wp_set_current_user( $this->reviewer );

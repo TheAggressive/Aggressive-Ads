@@ -52,11 +52,12 @@ final class Proposal_Data {
 	 *
 	 * @param string $state A proposal state, or '' for all.
 	 * @param int    $page  1-based page.
+	 * @param string $search Text in the organization's name, or a proposal's number; '' for all.
 	 * @return array{rows: list<Row>, total: int, page: int, perPage: int}|WP_Error
 	 */
-	public function view( string $state, int $page ): array|WP_Error {
+	public function view( string $state, int $page, string $search = '' ): array|WP_Error {
 		$page  = max( 1, $page );
-		$found = $this->proposals->page( $state, $page, self::PER_PAGE );
+		$found = $this->proposals->page( $state, $page, self::PER_PAGE, $search );
 
 		if ( is_wp_error( $found ) ) {
 			return $found;
