@@ -45,7 +45,7 @@ Routes marked “planned” remain contracts for later phases. Every other row i
 | `GET` | `/placements/{id}/decision` | `aggr_review_campaigns` | Staff-only replay of one fill decision and trace for a placement. Optional `at` (UTC seconds) and `seed`. Missing and forbidden are both 404. Never cached |
 | `GET` | `/packages` | `aggr_access_portal` | Active, completely configured packages only; includes advertiser-facing placement labels, duration and integer-cent price |
 | `POST` | `/packages/catalogue` | `aggr_manage_packages` | Creates a package through `Package_Manager`. Optional `line_item_terms`: the delivery strategy campaigns on it start with (below) |
-| `PATCH` | `/packages/{id}` | `aggr_manage_packages` | Replaces the catalogue fields. `line_item_terms` is written only when sent, so a client that does not edit terms leaves them alone; `{}` clears them |
+| `PATCH` | `/packages/{id}` | `aggr_manage_packages` | Changes the catalogue fields sent and keeps the rest as stored, so one setting can be changed without sending back a price read earlier. The result is validated as a whole. `line_item_terms`: `{}` clears them |
 | `GET` | `/conversion-definitions` | `aggr_manage_settings` | Every definition, unpaged and bounded at 200. **`no-store`** — the response carries the public keys pages report against |
 | `POST` | `/conversion-definitions` | `aggr_manage_settings` | Creates one. `public_key`, `id` and `revision` are server-owned and ignored if sent. `no-store` |
 | `PATCH` | `/conversion-definitions/{id}` | `aggr_manage_settings` | `revision` is required; a stale one is `409`. A missing definition is `404`, not enumerable. `no-store` |

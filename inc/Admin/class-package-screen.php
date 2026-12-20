@@ -154,6 +154,21 @@ final class Package_Screen implements Service {
 				'newPackage'               => __( 'New package', 'aggressive-ads' ),
 				'editPackage'              => __( 'Edit package', 'aggressive-ads' ),
 				'edit'                     => __( 'Edit', 'aggressive-ads' ),
+				'activate'                 => __( 'Activate', 'aggressive-ads' ),
+				'deactivate'               => __( 'Deactivate', 'aggressive-ads' ),
+				'makeDefault'              => __( 'Make default', 'aggressive-ads' ),
+				'duplicate'                => __( 'Duplicate', 'aggressive-ads' ),
+				'cancel'                   => __( 'Cancel', 'aggressive-ads' ),
+				/* translators: %s: package name. */
+				'activateDone'             => __( 'Advertisers can choose %s now.', 'aggressive-ads' ),
+				/* translators: %s: package name. */
+				'deactivateDone'           => __( '%s is hidden from advertisers.', 'aggressive-ads' ),
+				/* translators: %s: package name. */
+				'deactivateDefaultDone'    => __( '%s is hidden from advertisers. No package is the default now.', 'aggressive-ads' ),
+				/* translators: %s: package name. */
+				'makeDefaultDone'          => __( '%s is the default package now.', 'aggressive-ads' ),
+				/* translators: %s: name of the package being copied. */
+				'copyName'                 => __( '%s (copy)', 'aggressive-ads' ),
 				'defaultBadge'             => _x( 'Default', 'package badge: pre-selected in the wizard', 'aggressive-ads' ),
 				'inactiveBadge'            => _x( 'Inactive', 'package badge: hidden from advertisers', 'aggressive-ads' ),
 				/* translators: %d: run length in days (one day). */

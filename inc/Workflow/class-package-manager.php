@@ -137,7 +137,7 @@ final class Package_Manager {
 			);
 		}
 
-		$fields = $this->validated( $input );
+		$fields = $this->validated( $input + $this->stored( $package_id ) );
 
 		if ( is_wp_error( $fields ) ) {
 			return $fields;
@@ -168,6 +168,29 @@ final class Package_Manager {
 		);
 
 		return true;
+	}
+
+	/**
+	 * A package's catalogue fields as they stand, for an update to keep.
+	 *
+	 * Read here at the moment of the write, so a change to one field never puts
+	 * back what a page opened earlier still showed for the others. The delivery
+	 * terms are not here: they are written only when sent.
+	 *
+	 * @param int $package_id Package post id.
+	 * @return array{name: string, placement_ids: array<int, int>, duration_days: int, custom_duration: bool, price_cents: int, currency: string, is_active: bool, is_default: bool}
+	 */
+	private function stored( int $package_id ): array {
+		return array(
+			'name'            => $this->packages->name( $package_id ),
+			'placement_ids'   => $this->packages->placement_ids( $package_id ),
+			'duration_days'   => $this->packages->duration_days( $package_id ),
+			'custom_duration' => $this->packages->has_custom_duration( $package_id ),
+			'price_cents'     => $this->packages->price_cents( $package_id ),
+			'currency'        => $this->packages->currency( $package_id ),
+			'is_active'       => $this->packages->is_active( $package_id ),
+			'is_default'      => $package_id === $this->packages->default_id(),
+		);
 	}
 
 	/**
@@ -237,7 +260,7 @@ final class Package_Manager {
 		if ( $price_cents < 0 || $price_cents > self::MAX_PRICE_CENTS ) {
 			return new WP_Error(
 				'aggr_invalid_package_price',
-				__( 'Price must be an integer number of cents.', 'aggressive-ads' )
+				__( 'Enter a price of zero or more.', 'aggressive-ads' )
 			);
 		}
 

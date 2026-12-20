@@ -374,6 +374,163 @@ final class PackagesWriteTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A change to one setting keeps every other field as it is stored.
+	 *
+	 * The card's buttons send only their own setting. The price here moves after
+	 * the page was opened, and switching the package off must not put it back.
+	 *
+	 * @return void
+	 */
+	public function test_an_update_changes_only_what_was_sent(): void {
+		wp_set_current_user( $this->administrator );
+
+		$input                    = $this->valid_package();
+		$input['line_item_terms'] = array( 'pacing_mode' => 'asap' );
+
+		$id       = (int) $this->write( self::CREATE, 'POST', $input )->get_data()['id'];
+		$packages = Plugin::instance()->container()->get( Package_Repository::class );
+		$route    = '/aggr/v1/packages/' . $id;
+
+		$this->assertSame( 200, $this->write( $route, 'PATCH', array( 'price_cents' => 31000 ) )->get_status() );
+
+		$response = $this->write(
+			$route,
+			'PATCH',
+			array(
+				'is_active'  => false,
+				'is_default' => false,
+			)
+		);
+		$expected = array_merge(
+			$this->valid_package(),
+			array(
+				'id'          => $id,
+				'price_cents' => 31000,
+				'is_active'   => false,
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+
+		$row = $response->get_data()['view']['rows'][0];
+
+		$this->assertSame( array( 'pacing_mode' => 'asap' ), (array) $row['line_item_terms'] );
+		unset( $row['line_item_terms'] );
+		ksort( $expected );
+		ksort( $row );
+		$this->assertSame( $expected, $row );
+
+		$this->assertSame( 200, $this->write( $route, 'PATCH', array( 'is_active' => true ) )->get_status() );
+		$this->assertSame( 200, $this->write( $route, 'PATCH', array( 'is_default' => true ) )->get_status() );
+		$this->assertTrue( $packages->is_active( $id ) );
+		$this->assertSame( $id, $packages->default_id() );
+
+		// Kept as well: an advertiser-scheduled package does not gain a length.
+		$this->assertSame( 200, $this->write( $route, 'PATCH', array( 'custom_duration' => true ) )->get_status() );
+		$this->assertSame( 200, $this->write( $route, 'PATCH', array( 'name' => 'Renamed' ) )->get_status() );
+		$this->assertTrue( $packages->has_custom_duration( $id ) );
+		$this->assertSame( $id, $packages->default_id(), 'Renaming the default took its place away.' );
+	}
+
+	/**
+	 * One setting is held to the same rules as the whole package.
+	 *
+	 * @return void
+	 */
+	public function test_a_single_setting_is_still_validated(): void {
+		wp_set_current_user( $this->administrator );
+
+		$input               = $this->valid_package();
+		$input['is_default'] = true;
+		$id                  = (int) $this->write( self::CREATE, 'POST', $input )->get_data()['id'];
+		$packages            = Plugin::instance()->container()->get( Package_Repository::class );
+		$route               = '/aggr/v1/packages/' . $id;
+
+		// The default cannot be taken off sale without giving up its place.
+		$refused = $this->write( $route, 'PATCH', array( 'is_active' => false ) );
+
+		$this->assertSame( 400, $refused->get_status() );
+		$this->assertSame( 'aggr_invalid_package_default', $refused->get_data()['code'] );
+		$this->assertTrue( $packages->is_active( $id ) );
+
+		// A value of the wrong type is refused, not taken as one not sent.
+		foreach (
+			array(
+				'name'          => array( 'aggr_invalid_package_name', array( 'x' ) ),
+				'price_cents'   => array( 'aggr_invalid_package_price', 'free' ),
+				'currency'      => array( 'aggr_invalid_package_currency', null ),
+				'placement_ids' => array( 'aggr_invalid_package_placements', 'all' ),
+				'duration_days' => array( 'aggr_invalid_package_duration', null ),
+			) as $field => list( $code, $value )
+		) {
+			$response = $this->write( $route, 'PATCH', array( $field => $value ) );
+
+			$this->assertSame( 400, $response->get_status(), $field );
+			$this->assertSame( $code, $response->get_data()['code'], $field );
+		}
+
+		// A placement that went off since keeps the package from going back on.
+		$this->assertSame(
+			200,
+			$this->write(
+				$route,
+				'PATCH',
+				array(
+					'is_active'  => false,
+					'is_default' => false,
+				)
+			)->get_status()
+		);
+		update_post_meta( $this->placement_id, Placement_Repository::META_IS_ACTIVE, 0 );
+
+		$refused = $this->write( $route, 'PATCH', array( 'is_active' => true ) );
+
+		$this->assertSame( 'aggr_invalid_package_placements', $refused->get_data()['code'] );
+		$this->assertFalse( $packages->is_active( $id ) );
+	}
+
+	/**
+	 * A new package is refused for a field it is missing, never given one.
+	 *
+	 * @return void
+	 */
+	public function test_a_new_package_needs_every_field(): void {
+		wp_set_current_user( $this->administrator );
+
+		foreach ( array( 'name', 'duration_days', 'price_cents', 'currency' ) as $field ) {
+			$input = $this->valid_package();
+			unset( $input[ $field ] );
+
+			$this->assertSame( 400, $this->write( self::CREATE, 'POST', $input )->get_status(), $field );
+		}
+	}
+
+	/**
+	 * One setting sent by somebody without the capability changes nothing.
+	 *
+	 * @return void
+	 */
+	public function test_a_reviewer_cannot_switch_a_package_off(): void {
+		wp_set_current_user( $this->administrator );
+
+		$id = (int) $this->write( self::CREATE, 'POST', $this->valid_package() )->get_data()['id'];
+
+		wp_set_current_user( $this->reviewer );
+
+		$response = $this->write(
+			'/aggr/v1/packages/' . $id,
+			'PATCH',
+			array(
+				'is_active'  => false,
+				'is_default' => false,
+			)
+		);
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertTrue( Plugin::instance()->container()->get( Package_Repository::class )->is_active( $id ) );
+	}
+
+	/**
 	 * The route's own gate refuses, independently of the workflow behind it.
 	 *
 	 * This is asserted directly rather than through a dispatch because the two
