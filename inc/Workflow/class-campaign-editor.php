@@ -271,9 +271,20 @@ final class Campaign_Editor {
 			return $clean;
 		}
 
-		// Saving a package writes its list price, and the review step saves it
-		// again unchanged: the campaign's code is priced in here, once.
-		$list = isset( $clean['package_id'] ) && null !== $this->codes ? (int) $clean['budget_cents'] : null;
+		/*
+		 * The wizard posts the package with every save of its step, so saving
+		 * the same one again is not choosing it again, and keeps the price it
+		 * was chosen at. A package price that has moved since is shown to the
+		 * advertiser and agreed when they submit (`Draft_Price`); taking it up
+		 * here would change what they pay because they edited a date.
+		 */
+		if ( isset( $clean['package_id'] ) && $this->keeps_price( $campaign_id, (int) $clean['package_id'] ) ) {
+			unset( $clean['budget_cents'], $clean['currency'] );
+		}
+
+		// Choosing a package writes its list price; the campaign's code is
+		// priced in here, once.
+		$list = isset( $clean['budget_cents'], $clean['package_id'] ) && null !== $this->codes ? (int) $clean['budget_cents'] : null;
 
 		if ( null !== $list ) {
 			$clean['budget_cents'] = $this->codes->price( $campaign_id, (int) $clean['package_id'], $list, (string) $clean['currency'] );
@@ -359,6 +370,19 @@ final class Campaign_Editor {
 	 */
 	public function complete_creative( int $campaign_id, int $expected_rev ): int|WP_Error {
 		return $this->save( $campaign_id, array( 'wizard_step' => 'review' ), $expected_rev );
+	}
+
+	/**
+	 * Whether a package being saved is the one the campaign already has a price from.
+	 *
+	 * @param int $campaign_id Campaign post id.
+	 * @param int $package_id  Package being saved.
+	 */
+	private function keeps_price( int $campaign_id, int $package_id ): bool {
+		return $package_id > 0
+			&& $this->campaigns->package_id( $campaign_id ) === $package_id
+			&& $this->campaigns->budget_cents( $campaign_id ) > 0
+			&& '' !== $this->campaigns->currency( $campaign_id );
 	}
 
 	/**

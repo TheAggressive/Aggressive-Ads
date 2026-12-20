@@ -10,6 +10,7 @@
  * @var array<int, array<string, mixed>> $aggr_slots        Placements and the creatives on each.
  * @var bool                             $aggr_review_ready Whether every submission check passes.
  * @var string                           $aggr_campaign_url This campaign's portal URL.
+ * @var array{labels: array<int, array{class: string, text: string}>} $aggr_cta The step's action, decided by the order summary.
  *
  * @package Aggressive\Ads
  */
@@ -84,6 +85,9 @@ $aggr_check_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 				<input type="hidden" name="action" value="<?php echo esc_attr( Campaign_Actions::SUBMIT_ACTION ); ?>">
 				<input type="hidden" name="campaign_id" value="<?php echo esc_attr( (string) $aggr_campaign['id'] ); ?>">
 				<input type="hidden" name="autosave_rev" value="<?php echo esc_attr( (string) $aggr_campaign['autosave_rev'] ); ?>">
+				<?php // The total on screen, which is what submitting agrees to. ?>
+				<input type="hidden" name="total_minor" value="<?php echo esc_attr( (string) (int) $aggr_campaign['budget_cents'] ); ?>">
+				<input type="hidden" name="total_currency" value="<?php echo esc_attr( (string) $aggr_campaign['currency'] ); ?>">
 				<?php wp_nonce_field( Campaign_Nonces::submit_nonce_action( (int) $aggr_campaign['id'] ) ); ?>
 
 				<?php
@@ -111,7 +115,7 @@ $aggr_check_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 
 				<div class="aggr-form__actions">
 					<a class="aggr-button aggr-button--secondary" href="<?php echo esc_url( add_query_arg( 'step', 'creative', $aggr_campaign_url ) ); ?>"><?php esc_html_e( 'Back to ads', 'aggressive-ads' ); ?></a>
-					<button class="aggr-button aggr-wizard__primary" type="submit"><?php esc_html_e( 'Submit for review', 'aggressive-ads' ); ?></button>
+					<button class="aggr-button aggr-wizard__primary" type="submit"><?php echo esc_html( $aggr_cta['labels'][0]['text'] ); ?></button>
 				</div>
 			</form>
 		</section>

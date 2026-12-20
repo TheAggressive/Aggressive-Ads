@@ -809,6 +809,9 @@ status, dates, packages, uses and limit per advertiser. A campaign's own history
 `code_returned`, `code_dropped` and `code_removed`, with the prices and the
 code's id.
 
+`campaign.price_accepted` is an advertiser submitting at a package price that
+changed after they saved the draft, with both prices.
+
 A use is counted at submission and returned when the campaign is withdrawn,
 rejected or cancelled before it runs. One left behind by a failed submission is
 returned by itself, the next time the code looks full. Never edit

@@ -17,6 +17,9 @@ import { wpPluginFile } from './wp-cli';
  *
  * A prepaid code is shown to staff once. The advertiser who paid enters it on
  * its own package and sees that nothing is left to pay.
+ *
+ * A draft whose package's price moved shows both prices and is submitted at the
+ * new one, by the button that names it.
  */
 
 const CODES = '/wp-admin/admin.php?page=aggr-codes';
@@ -231,4 +234,58 @@ test( 'staff make a code for a payment they already have, and it is used once', 
 	await expect(
 		page.getByText( 'USD 400.00 already paid directly' )
 	).toBeVisible();
+} );
+
+test( 'a price that moved is shown on the draft and agreed by submitting', async ( {
+	page,
+} ) => {
+	const campaign = Number(
+		wpPluginFile( 'tests/e2e/seed-code-draft.php' ).trim()
+	);
+
+	await page.goto( '/advertiser/' );
+	await signIn( page, 'advertiser@example.test', 'advertiser' );
+	await page.goto( `/advertiser/campaigns/${ campaign }/?step=review` );
+
+	const summary = page.locator( '.aggr-summary' );
+	const notice = page.getByRole( 'region', {
+		name: 'This package’s price went up',
+	} );
+
+	await expect( summary ).toContainText( 'USD 450.00' );
+	await expect( notice ).toHaveCount( 0 );
+
+	// The price goes up while the page is open, and the old total is submitted.
+	wpPluginFile( 'tests/e2e/raise-code-package.php' );
+	await page.getByRole( 'button', { name: 'Submit for review' } ).click();
+	await expect(
+		page.getByRole( 'alert' ).filter( { hasText: 'Check the new total' } )
+	).toBeVisible();
+
+	// Both prices, in words for somebody who cannot see the line through one.
+	await expect( notice ).toContainText( 'It was USD 450.00' );
+	await expect( notice ).toContainText( 'is USD 600.00 now' );
+	await expect( summary.locator( 'del' ) ).toHaveText( 'USD 450.00' );
+	await expect( summary.locator( '.aggr-summary__price' ) ).toHaveText(
+		'USD 600.00'
+	);
+	await expectPortalA11y( page );
+
+	// Said on the first step too, before any more work goes into the draft.
+	await notice.getByRole( 'link', { name: 'Compare packages' } ).click();
+	await expect( page ).toHaveURL( /step=details/ );
+	await expect( notice ).toBeVisible();
+	await expectPortalA11y( page );
+
+	await page.goto( `/advertiser/campaigns/${ campaign }/?step=review` );
+	await page
+		.getByRole( 'button', { name: 'Accept USD 600.00 and submit' } )
+		.click();
+	await expect(
+		page.getByRole( 'status' ).filter( { hasText: 'Campaign submitted' } )
+	).toBeVisible();
+	await expect( summary.locator( '.aggr-summary__price' ) ).toHaveText(
+		'USD 600.00'
+	);
+	await expect( notice ).toHaveCount( 0 );
 } );

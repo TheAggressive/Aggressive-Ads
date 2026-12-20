@@ -28,7 +28,7 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 
 | From | To | Actor | Capability | Guard |
 |---|---|---|---|---|
-| `aggr_draft` | `aggr_submitted` | advertiser | `aggr_submit_campaign` + `edit_aggr_campaign` | Validator passes |
+| `aggr_draft` | `aggr_submitted` | advertiser | `aggr_submit_campaign` + `edit_aggr_campaign` | Validator passes; the total sent is what the campaign costs now ([below](#the-price-a-draft-is-submitted-at)) |
 | `aggr_draft` | `aggr_cancelled` | advertiser | `delete_aggr_campaign` | — |
 | `aggr_submitted` | `aggr_draft` | advertiser | `edit_aggr_campaign` | Unclaimed (`_aggr_reviewed_by` is `0`) |
 | `aggr_submitted` | `aggr_review` | staff | `aggr_review_campaigns` | Sets `_aggr_reviewed_by` |
@@ -38,7 +38,7 @@ Registered with `register_post_status()` as non-public, non-internal, protected,
 | `aggr_review` | `aggr_rejected` | staff | `aggr_review_campaigns` | Non-empty review notes |
 | `aggr_review` | `aggr_approved` | staff | `aggr_review_campaigns` + `aggr_publish` | Validator passes again; a proposal campaign still carries its accepted terms (#282) |
 | `aggr_submitted` | `aggr_approved` | **system** | — | Unchanged renewal (P20), validator passes again and accepted proposal terms unchanged; same publish effect as a reviewer's approval |
-| `aggr_changes` | `aggr_submitted` | advertiser | `aggr_submit_campaign` | Validator passes; increments `_aggr_revision` |
+| `aggr_changes` | `aggr_submitted` | advertiser | `aggr_submit_campaign` | Validator passes; a total sent must be the price it carries; increments `_aggr_revision` |
 | `aggr_changes` | `aggr_cancelled` | advertiser | `delete_aggr_campaign` | — |
 | `aggr_rejected` | `aggr_draft` | staff | `aggr_review_campaigns` | Reopen |
 | `aggr_approved` | `aggr_scheduled` | **system** | — | `start_ts > now` |
@@ -312,6 +312,32 @@ reauthorizes the campaign, runs the validator against current stored data, and
 only then commits status, submission metadata, audit, domain event, and
 notification. A double post sees `aggr_submitted` as its current state, fails the
 edge check, and is audited without repeating the successful transition.
+
+### The price a draft is submitted at
+
+A draft carries the price its package had when it was chosen and may be
+submitted months later. **Nobody is billed a price they were not shown, or sold
+one no longer offered** (`Draft_Price`):
+
+- Every wizard step says when the package's price has moved, with both prices,
+  and the totals show the new one.
+- Submitting sends the total that was on screen (`total_minor`,
+  `total_currency`). A total that is not today's price, or none when the price
+  has moved, is refused with `409 aggr_price_changed` and the total to show.
+  The button names the new price, so pressing it is the agreement.
+- The new price is written inside the transition, after every guard, and
+  audited as `campaign.price_accepted`. A submission refused for another reason
+  leaves the old price alone.
+- Saving the same package again never changes the price. The wizard posts the
+  package with every save of its first step, so taking up a new price there
+  would change what somebody pays because they edited a date. Choosing a
+  different package does price the campaign again.
+
+A discount code is worked out again from the new price, and ends if the new
+price is one it cannot come off; a prepaid code still costs what was paid. A
+campaign sent back for changes keeps the price it was submitted at, and a
+withdrawn one is a draft again. Prices agreed in a proposal or renewal, and
+make-goods, never move with the package.
 
 The validator runs at every advertiser-triggered submission **and again at approval**. Re-running it is not redundant: a placement can be deactivated or an organization suspended while a campaign sits in the queue.
 

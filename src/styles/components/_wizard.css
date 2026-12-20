@@ -159,6 +159,7 @@
 
 .aggr-summary__total {
 	display: flex;
+	gap: var(--aggr-space-md);
 	align-items: baseline;
 	justify-content: space-between;
 	padding-top: var(--aggr-space-md);
@@ -188,6 +189,21 @@
 	flex: 1 1 8rem;
 	min-width: 0;
 	text-transform: uppercase;
+}
+
+.aggr-summary__prices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--aggr-space-sm);
+	align-items: baseline;
+	justify-content: flex-end;
+}
+
+.aggr-summary__was {
+	color: var(--aggr-color-text-muted);
+	font-size: 14px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
 }
 
 .aggr-summary__price {

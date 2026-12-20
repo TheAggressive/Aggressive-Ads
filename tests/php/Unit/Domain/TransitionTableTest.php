@@ -336,6 +336,31 @@ final class TransitionTableTest extends TestCase {
 	}
 
 	/**
+	 * Both ways an advertiser submits check the total; only a draft's can move.
+	 */
+	public function test_every_submission_checks_its_total_and_only_a_draft_takes_a_new_one(): void {
+		$checked = array();
+		$moved   = array();
+
+		foreach ( Transition_Table::all() as $transition ) {
+			if ( $transition->has_guard( Transition_Table::GUARD_CURRENT_PRICE ) ) {
+				$checked[] = $transition->id();
+			}
+
+			if ( $transition->has_effect( Transition_Table::EFFECT_ACCEPT_PRICE ) ) {
+				$moved[] = $transition->id();
+			}
+		}
+
+		$this->assertSame( array( 'aggr_draft->aggr_submitted', 'aggr_changes->aggr_submitted' ), $checked );
+		$this->assertSame( array( 'aggr_draft->aggr_submitted' ), $moved );
+
+		// A code that does not cover the new price must be gone before codes are counted.
+		$effects = Transition_Table::find( Post_Statuses::DRAFT, Post_Statuses::SUBMITTED )->effects ?? array();
+		$this->assertSame( array( Transition_Table::EFFECT_ACCEPT_PRICE, Transition_Table::EFFECT_TAKE_CODE ), array_slice( $effects, 0, 2 ) );
+	}
+
+	/**
 	 * Only two paths return a campaign to draft.
 	 *
 	 * @return void

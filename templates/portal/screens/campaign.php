@@ -516,6 +516,8 @@ if ( in_array( $aggr_creative_notice, array( 'creative_uploaded', 'creative_remo
 
 <?php if ( true === $aggr_campaign['editable'] ) : ?>
 	<?php
+	require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-price-change.php';
+
 	$aggr_wizard_context = function_exists( 'wp_interactivity_data_wp_context' )
 		? wp_interactivity_data_wp_context( array( 'wizardId' => $aggr_wizard_id ) )
 		: '';

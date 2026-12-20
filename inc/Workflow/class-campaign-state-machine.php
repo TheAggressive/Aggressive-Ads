@@ -50,6 +50,7 @@ final class Campaign_State_Machine implements Service {
 		Transition_Table::EFFECT_UNPUBLISH,
 		Transition_Table::EFFECT_SUPPRESS,
 		Transition_Table::EFFECT_RESUME,
+		Transition_Table::EFFECT_ACCEPT_PRICE,
 		Transition_Table::EFFECT_TAKE_CODE,
 	);
 
@@ -87,11 +88,11 @@ final class Campaign_State_Machine implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository                                                $campaigns Campaign persistence.
-	 * @param Audit_Repository                                                   $audit     Audit persistence.
-	 * @param Transition_Guards                                                  $guards    Guard evaluation.
-	 * @param Campaign_Messages                                                  $messages  Where the review feedback is recorded.
-	 * @param array<string, callable(int, Campaign_Transition): (true|WP_Error)> $effects   Failable effect handlers, keyed by effect name.
+	 * @param Campaign_Repository                                                                      $campaigns Campaign persistence.
+	 * @param Audit_Repository                                                                         $audit     Audit persistence.
+	 * @param Transition_Guards                                                                        $guards    Guard evaluation.
+	 * @param Campaign_Messages                                                                        $messages  Where the review feedback is recorded.
+	 * @param array<string, callable(int, Campaign_Transition, array<string, mixed>): (true|WP_Error)> $effects   Failable effect handlers, keyed by effect name.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -400,7 +401,7 @@ final class Campaign_State_Machine implements Service {
 		}
 
 		// 5. Side effects that can fail — before anything is written.
-		$applied = $this->run_failable_effects( $campaign_id, $transition );
+		$applied = $this->run_failable_effects( $campaign_id, $transition, $context );
 
 		if ( is_wp_error( $applied ) ) {
 			$this->record_denial( $campaign_id, $org_id, $from, $to, $applied->get_error_code(), $applied->get_error_message() );
@@ -509,11 +510,12 @@ final class Campaign_State_Machine implements Service {
 	/**
 	 * Runs the effects that talk to the outside world.
 	 *
-	 * @param int                 $campaign_id Campaign post id.
-	 * @param Campaign_Transition $transition  The transition being applied.
+	 * @param int                  $campaign_id Campaign post id.
+	 * @param Campaign_Transition  $transition  The transition being applied.
+	 * @param array<string, mixed> $context     What the caller sent with it.
 	 * @return true|WP_Error
 	 */
-	private function run_failable_effects( int $campaign_id, Campaign_Transition $transition ) {
+	private function run_failable_effects( int $campaign_id, Campaign_Transition $transition, array $context ) {
 		foreach ( $transition->effects as $effect ) {
 			if ( ! in_array( $effect, self::FAILABLE_EFFECTS, true ) ) {
 				continue;
@@ -531,7 +533,7 @@ final class Campaign_State_Machine implements Service {
 				);
 			}
 
-			$result = ( $this->effects[ $effect ] )( $campaign_id, $transition );
+			$result = ( $this->effects[ $effect ] )( $campaign_id, $transition, $context );
 
 			if ( is_wp_error( $result ) ) {
 				return $result;

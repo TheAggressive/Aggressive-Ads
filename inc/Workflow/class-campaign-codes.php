@@ -139,10 +139,23 @@ final class Campaign_Codes implements Service {
 	 * @return int
 	 */
 	public function price( int $campaign_id, int $package_id, int $list_minor, string $currency ): int {
-		$used = $this->priced_use( $campaign_id );
-		$code = null === $used || is_wp_error( $used ) ? null : $this->codes->find( $used['code_id'] );
+		$code = $this->code_on( $campaign_id );
 
 		return is_array( $code ) ? Campaign_Code_Rules::price( $code, $package_id, $list_minor, $currency ) ?? $list_minor : $list_minor;
+	}
+
+	/**
+	 * Whether a campaign's code, when it has one, works at a package's price.
+	 *
+	 * @param int    $campaign_id Campaign.
+	 * @param int    $package_id  Package.
+	 * @param int    $list_minor  Its price.
+	 * @param string $currency    Currency.
+	 */
+	public function covers( int $campaign_id, int $package_id, int $list_minor, string $currency ): bool {
+		$code = $this->code_on( $campaign_id );
+
+		return ! is_array( $code ) || null !== Campaign_Code_Rules::price( $code, $package_id, $list_minor, $currency );
 	}
 
 	/**
@@ -446,6 +459,18 @@ final class Campaign_Codes implements Service {
 	 */
 	private function may_use( array $code, int $campaign_id, int $org_id ): bool {
 		return Campaign_Code_Rules::is_open( $code, time() ) && ( 0 === $code['org_id'] || $code['org_id'] === $org_id ) && ( ! $code['first_only'] || ! $this->codes->has_bought( $org_id, $campaign_id ) );
+	}
+
+	/**
+	 * The code whose price a campaign carries.
+	 *
+	 * @param int $campaign_id Campaign.
+	 * @return Code|WP_Error|null
+	 */
+	private function code_on( int $campaign_id ): array|WP_Error|null {
+		$used = $this->priced_use( $campaign_id );
+
+		return null === $used || is_wp_error( $used ) ? null : $this->codes->find( $used['code_id'] );
 	}
 
 	/**
