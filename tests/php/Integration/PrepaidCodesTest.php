@@ -416,6 +416,7 @@ final class PrepaidCodesTest extends WP_UnitTestCase {
 		$this->assertSame( 'USD 400.00 already paid directly', $detail['code'] ?? '' );
 
 		$row = Plugin::instance()->container()->get( Campaign_Code_Data::class )->view( 1 )['rows'][0];
+		$this->assertNull( $row['terms'], 'A payment is not something to make another of.' );
 		$this->assertSame(
 			array( true, 'USD 400.00 already paid', 'Launch package', '1 of 1', 'used_up' ),
 			array( $row['prepaid'], $row['discount'], $row['covers'], $row['uses'], $row['standing'] )

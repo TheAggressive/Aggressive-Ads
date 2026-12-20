@@ -16,6 +16,7 @@ import {
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { copyText } from '../shared/clipboard';
 import { t } from '../shared/save';
 import { exponentFor, toAmount } from '../shared/money';
 import {
@@ -82,7 +83,11 @@ export function PrepaidModal( {
 	};
 
 	return (
-		<Modal title={ t( 'addPaidTitle' ) } onRequestClose={ onClose }>
+		<Modal
+			title={ t( 'addPaidTitle' ) }
+			focusOnMount="firstContentElement"
+			onRequestClose={ onClose }
+		>
 			<form
 				onSubmit={ ( event ) => {
 					event.preventDefault();
@@ -215,16 +220,8 @@ export function SecretModal( {
 } ): ReactElement {
 	const [ copied, setCopied ] = useState( false );
 
-	const copy = async (): Promise< void > => {
-		try {
-			await window.navigator.clipboard.writeText( code );
-			setCopied( true );
-		} catch {
-			// No clipboard on this origin, or it was refused. The code is on
-			// screen to be selected either way.
-			setCopied( false );
-		}
-	};
+	const copy = async (): Promise< void > =>
+		setCopied( await copyText( code ) );
 
 	return (
 		<Modal

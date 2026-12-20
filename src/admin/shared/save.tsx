@@ -159,15 +159,17 @@ export function useAction< T >(): {
 		[]
 	);
 
+	const clearError = useCallback( (): void => {
+		setError( '' );
+		setStatus( 'idle' );
+	}, [] );
+
 	return {
 		status,
 		error,
 		busy: 'saving' === status,
 		run,
-		clearError: () => {
-			setError( '' );
-			setStatus( 'idle' );
-		},
+		clearError,
 	};
 }
 

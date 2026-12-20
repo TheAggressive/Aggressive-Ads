@@ -12,6 +12,7 @@ namespace Aggressive\Ads\Tests\Integration;
 use Aggressive\Ads\Admin\Billing_Data;
 use Aggressive\Ads\Admin\Billing_Screen;
 use Aggressive\Ads\Admin\Menu;
+use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Billing\Stripe_Credentials;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
@@ -29,6 +30,7 @@ use Aggressive\Ads\Repository\Money_Movement_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Repository\Provider_Event_Repository;
+use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Commercial_Eligibility;
 use Aggressive\Ads\Workflow\Invoices;
@@ -253,6 +255,78 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$this->assertSame( 400, $this->list( array( 'per_page' => 1000 ) )->get_status() );
 	}
 
+	public function test_invoices_are_found_by_number_organization_or_campaign(): void {
+		$spring = $this->invoiced( 'Spring & Summer 50% off' );
+		$autumn = $this->invoiced( 'Autumn_launch' );
+		$found  = fn ( string $search, array $more = array() ): array => array_column( $this->list( array( 'search' => $search ) + $more )->get_data()['view']['rows'], 'id' );
+		$number = Plugin::instance()->container()->get( Invoice_Repository::class )->find( $autumn )['number'];
+
+		$this->assertSame( array( $autumn, $spring ), $found( 'apex' ), 'Both belong to Apex Analytics.' );
+		$this->assertSame( array( $spring ), $found( 'spring' ) );
+		$this->assertSame( array( $spring ), $found( 'Spring & Summer' ) );
+		$this->assertNotSame( '', $number );
+		$this->assertContains( $autumn, $found( $number ) );
+		$this->assertSame( array(), $found( 'nobody' ) );
+
+		// A percent sign and an underscore are themselves, not wildcards.
+		$this->assertSame( array( $spring ), $found( '%' ) );
+		$this->assertSame( array(), $found( 's_ring' ) );
+
+		// Saved by an advertiser, whose ampersand WordPress stores encoded.
+		$administrator = get_current_user_id();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) ) );
+		wp_update_post(
+			array(
+				'ID'         => $this->org_id,
+				'post_title' => 'Apex & Sons',
+			)
+		);
+		wp_set_current_user( $administrator );
+		$this->assertStringContainsString( '&amp;', get_post_field( 'post_title', $this->org_id, 'raw' ) );
+		$this->assertSame( array( $autumn, $spring ), $found( 'apex & s' ) );
+
+		// Counted as found, and narrowed by the state as well.
+		Plugin::instance()->container()->get( Invoice_Repository::class )->record_paid( $spring, 45000 );
+		$this->assertSame( 1, $this->list( array( 'search' => 'spring' ) )->get_data()['view']['total'] );
+		$this->assertSame( array( $spring ), $found( 'apex', array( 'filter_state' => 'paid' ) ) );
+		$this->assertSame( array( $autumn ), $found( 'apex', array( 'filter_state' => 'open' ) ) );
+		$this->assertSame( array(), $found( 'spring', array( 'filter_state' => 'open' ) ) );
+		$this->assertSame(
+			array( $spring ),
+			$found(
+				'apex',
+				array(
+					'per_page' => 1,
+					'page'     => 2,
+				)
+			)
+		);
+
+		$this->assertSame( 400, $this->list( array( 'search' => str_repeat( 'a', 101 ) ) )->get_status() );
+	}
+
+	public function test_a_row_links_to_its_campaign_for_those_who_can_open_it(): void {
+		global $wpdb;
+
+		$id       = $this->invoiced( 'Spring sale' );
+		$campaign = Plugin::instance()->container()->get( Invoice_Repository::class )->find( $id )['campaign_id'];
+		$link     = fn (): string => $this->list()->get_data()['view']['rows'][0]['campaign_url'];
+
+		$this->assertSame( Review_Screen::campaign_url( $campaign ), $link() );
+
+		// Somebody who keeps the books and does not review has nowhere to go.
+		$bookkeeper = self::factory()->user->create_and_get( array( 'role' => 'subscriber' ) );
+		$bookkeeper->add_cap( Capabilities::MANAGE_BILLING );
+		$administrator = get_current_user_id();
+		wp_set_current_user( $bookkeeper->ID );
+		$this->assertSame( '', $link() );
+
+		wp_set_current_user( $administrator );
+		$wpdb->delete( $wpdb->posts, array( 'ID' => $campaign ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A campaign gone from under its invoice.
+		clean_post_cache( $campaign );
+		$this->assertSame( '', $link() );
+	}
+
 	public function test_overdue_lists_open_invoices_past_their_due_date_and_marks_them(): void {
 		global $wpdb;
 
@@ -274,6 +348,16 @@ final class BillingScreenTest extends WP_UnitTestCase {
 		$overdue = $this->list( array( 'filter_state' => Billing_Data::OVERDUE ) )->get_data()['view'];
 		$this->assertSame( 1, $overdue['total'] );
 		$this->assertSame( array( $late ), array_column( $overdue['rows'], 'id' ), 'Only an open invoice past its due date is overdue.' );
+
+		$searched = fn ( string $search ): int => $this->list(
+			array(
+				'filter_state' => Billing_Data::OVERDUE,
+				'search'       => $search,
+			)
+		)->get_data()['view']['total'];
+		$this->assertSame( 1, $searched( 'late' ) );
+		$this->assertSame( 0, $searched( 'not due' ) );
+		$this->assertSame( 0, $searched( 'paid' ) );
 
 		$marked = array_column( $this->list()->get_data()['view']['rows'], 'overdue', 'id' );
 		$this->assertSame(

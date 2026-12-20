@@ -14,6 +14,7 @@ use Aggressive\Ads\Repository\Invoice_Repository;
 use Aggressive\Ads\Repository\Money_Movement_Repository;
 use Aggressive\Ads\Repository\Order_Repository;
 use Aggressive\Ads\Repository\Org_Repository;
+use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Workflow\Invoices;
 
 /**
@@ -73,17 +74,21 @@ final class Billing_Data {
 	 * @param int    $page     1-based page.
 	 * @param int    $per_page Rows per page.
 	 * @param string $state    One of FILTERS, or '' for all.
+	 * @param string $search   Text in the invoice number, the organization's name or the campaign's.
 	 * @return array{rows: list<array<string, mixed>>, total: int, page: int, perPage: int}
 	 */
-	public function view( int $page = 1, int $per_page = self::DEFAULT_PER_PAGE, string $state = '' ): array {
+	public function view( int $page = 1, int $per_page = self::DEFAULT_PER_PAGE, string $state = '', string $search = '' ): array {
 		$now   = time();
 		$found = match ( true ) {
-			self::OVERDUE === $state               => $this->invoices->page( $page, $per_page, Invoice_Repository::OPEN, $now ),
-			in_array( $state, self::STATES, true ) => $this->invoices->page( $page, $per_page, $state ),
-			default                                => $this->invoices->page( $page, $per_page ),
+			self::OVERDUE === $state               => $this->invoices->page( $page, $per_page, Invoice_Repository::OPEN, $now, $search ),
+			in_array( $state, self::STATES, true ) => $this->invoices->page( $page, $per_page, $state, 0, $search ),
+			default                                => $this->invoices->page( $page, $per_page, '', 0, $search ),
 		};
 		$taken = $this->movements->settled_for( array_column( $found['rows'], 'id' ) );
 		$rows  = array();
+
+		// A link only for somebody the review screen will open for.
+		$reviews = current_user_can( Capabilities::REVIEW_CAMPAIGNS );
 
 		// Every organization and campaign on the page in one load, so each row
 		// reads its name from cache rather than querying.
@@ -103,6 +108,7 @@ final class Billing_Data {
 				'org_name'       => $this->orgs->name( $invoice['org_id'] ),
 				'campaign_id'    => $invoice['campaign_id'],
 				'campaign_title' => $this->campaigns->title( $invoice['campaign_id'] ),
+				'campaign_url'   => $reviews && $this->campaigns->exists( $invoice['campaign_id'] ) ? Review_Screen::campaign_url( $invoice['campaign_id'] ) : '',
 				'package_change' => Order_Repository::KIND_CHARGE === $invoice['kind'],
 				'currency'       => $invoice['currency'],
 				'total'          => $invoice['total_minor'],

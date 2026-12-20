@@ -25,6 +25,9 @@ final class Billing_Invoices_Controller implements Service {
 	/** Largest page the route serves. */
 	public const MAX_PER_PAGE = 100;
 
+	/** Longest text to look for. */
+	public const MAX_SEARCH = 100;
+
 	/**
 	 * Wires the controller.
 	 *
@@ -58,6 +61,14 @@ final class Billing_Invoices_Controller implements Service {
 						'maximum' => self::MAX_PER_PAGE,
 						'default' => Billing_Data::DEFAULT_PER_PAGE,
 					),
+					'search'       => array(
+						'type'              => 'string',
+						'maxLength'         => self::MAX_SEARCH,
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+						// Named because a sanitizer of its own turns the schema check off.
+						'validate_callback' => 'rest_validate_request_arg',
+					),
 					'filter_state' => array(
 						'type'    => 'string',
 						'enum'    => array_merge( array( '' ), Billing_Data::FILTERS ),
@@ -84,7 +95,8 @@ final class Billing_Invoices_Controller implements Service {
 				'view' => $this->data->view(
 					(int) $request->get_param( 'page' ),
 					(int) $request->get_param( 'per_page' ),
-					(string) $request->get_param( 'filter_state' )
+					(string) $request->get_param( 'filter_state' ),
+					trim( (string) $request->get_param( 'search' ) )
 				),
 			)
 		);

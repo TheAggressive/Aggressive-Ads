@@ -21,3 +21,15 @@
 	min-width: min(90vw, 26rem);
 	max-width: min(90vw, var(--aggr-measure, 60ch));
 }
+
+/* The button lines up with the field, whose label and help are outside it. */
+.aggr-billing-amount {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px;
+	align-items: start;
+}
+
+.aggr-billing-amount > .components-button {
+	margin-top: 24px;
+}

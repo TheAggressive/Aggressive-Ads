@@ -1,10 +1,14 @@
 import {
 	blankForm,
 	blankPrepaid,
+	formLike,
 	prepaidToWire,
 	STANDING_LABELS,
 	toneOf,
+	suggestCode,
 	toWire,
+	usualOptions,
+	type Code,
 	type CodeForm,
 	type PrepaidForm,
 } from '../code';
@@ -105,5 +109,80 @@ describe( 'prepaidToWire', () => {
 		[ 'no last day', { endDate: '' } ],
 	] )( 'refuses %s', ( _name, over ) => {
 		expect( prepaidToWire( payment( over ), 2 ) ).toBeNull();
+	} );
+} );
+
+describe( 'another code like one', () => {
+	const row = {
+		code: 'SPRING20',
+		note: 'For the fair',
+		terms: {
+			percent: 0,
+			amount: 2550,
+			currency: 'EUR',
+			maxUses: 10,
+			maxPerOrg: 2,
+			firstOnly: false,
+			packages: [
+				{ id: 4, name: 'Month' },
+				{ id: 9, name: 'No longer sold' },
+			],
+		},
+	} as unknown as Code;
+
+	it( 'repeats everything but the code and its dates', () => {
+		expect( formLike( row, blankForm( 'USD' ), 2 ) ).toEqual( {
+			...blankForm( 'USD' ),
+			kind: 'amount',
+			amount: '25.50',
+			currency: 'EUR',
+			maxUses: '10',
+			maxPerOrg: '2',
+			packageIds: [ 4, 9 ],
+			note: 'For the fair',
+		} );
+	} );
+
+	it( 'repeats a percentage as one', () => {
+		const terms = { ...row.terms, percent: 20, amount: 0, currency: '' };
+
+		expect(
+			formLike( { ...row, terms } as Code, blankForm( 'USD' ), 2 )
+		).toMatchObject( { kind: 'percent', percent: '20', currency: 'USD' } );
+	} );
+
+	it( 'starts empty from a prepaid code, which has no terms', () => {
+		const blank = blankForm( 'USD' );
+
+		expect( formLike( { ...row, terms: null }, blank, 2 ) ).toBe( blank );
+	} );
+} );
+
+describe( 'usualOptions', () => {
+	it( 'ignores what every code has to say', () => {
+		expect( usualOptions( form( { kind: 'amount' } ) ) ).toBe( true );
+	} );
+
+	it.each< Partial< CodeForm > >( [
+		{ startDate: '2027-01-01' },
+		{ maxUses: '5' },
+		{ maxPerOrg: '0' },
+		{ firstOnly: true },
+		{ packageIds: [ 4 ] },
+	] )( 'notices %j', ( over ) => {
+		expect( usualOptions( form( over ) ) ).toBe( false );
+	} );
+} );
+
+describe( 'suggestCode', () => {
+	it( 'is one the server takes, with no letters to confuse', () => {
+		expect(
+			suggestCode( new Uint8Array( [ 0, 1, 31, 32, 255, 18, 20, 17 ] ) )
+		).toBe( '01Z0-ZJMH' );
+		expect(
+			suggestCode(
+				Uint8Array.from( { length: 8 }, ( _, at ) => at * 31 )
+			)
+		).toMatch( /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/ );
 	} );
 } );

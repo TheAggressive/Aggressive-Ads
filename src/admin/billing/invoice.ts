@@ -16,6 +16,8 @@ export type Invoice = {
 	org_name: string;
 	campaign_id: number;
 	campaign_title: string;
+	/** Its review page, or empty for somebody who cannot open it. */
+	campaign_url: string;
 	package_change: boolean;
 	currency: string;
 	total: number;

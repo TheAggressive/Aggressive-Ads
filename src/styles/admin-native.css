@@ -289,6 +289,22 @@ body.aggr-admin-screen .components-button.is-destructive:not(.is-tertiary):not(.
 	padding-block: 6px;
 }
 
+/*
+ * On a narrow window the toolbar wraps rather than squeezing: the search field
+ * shrank to its icon and the buttons after it ran off the edge of the table.
+ */
+@media (max-width: 782px) {
+	.wrap.aggr-admin .dataviews__view-actions,
+	.wrap.aggr-admin .dataviews__view-actions > * {
+		flex-wrap: wrap;
+		max-width: 100%;
+	}
+
+	.wrap.aggr-admin .dataviews__view-actions:has(.dataviews-search) > :first-child {
+		flex: 1 1 14rem;
+	}
+}
+
 .wrap.aggr-admin .dataviews-view-table thead th {
 	background: var(--aggr-color-surface-sunken);
 	border-bottom: 1px solid var(--aggr-border-color);
@@ -313,6 +329,15 @@ body.aggr-admin-screen .components-button.is-destructive:not(.is-tertiary):not(.
 .wrap.aggr-admin .dataviews-view-table td {
 	color: var(--aggr-color-text-body);
 	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A row's buttons are always drawn. The library shows them only under the
+ * pointer while keeping their width, so the column read as empty and covered
+ * the one beside it for nothing.
+ */
+.wrap.aggr-admin .dataviews-view-table .dataviews-item-actions .components-button {
+	opacity: 1;
 }
 
 /* A name is the row's identity and reads heavier than the values beside it. */

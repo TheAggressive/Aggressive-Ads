@@ -752,6 +752,99 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_codes_are_found_by_what_staff_know_of_them(): void {
+		$spring = $this->code( array( 'note' => 'For 50% of the fair' ) );
+		$summer = $this->code(
+			array(
+				'code' => 'SUMMER-25',
+				'note' => 'Nothing',
+			)
+		);
+
+		wp_update_post(
+			array(
+				'ID'         => $this->org_id,
+				'post_title' => 'Arts & Culture',
+			)
+		);
+		$paid = $this->rows->create_prepaid(
+			array(
+				'package_id'   => $this->package_id,
+				'amount_minor' => 40000,
+				'currency'     => 'USD',
+				'org_id'       => $this->org_id,
+				'payment_ref'  => 'Check 1042',
+				'paid_at'      => time() - self::DAY,
+				'ends_at'      => time() + self::DAY,
+				'note'         => '',
+			),
+			'****-7KQ4',
+			str_repeat( 'a', 64 ),
+			1,
+			time()
+		);
+		$this->assertGreaterThan( 0, $paid );
+
+		wp_set_current_user( $this->user( 'administrator' ) );
+
+		$list  = static function ( string $search ): \WP_REST_Response {
+			$request = new WP_REST_Request( 'GET', '/aggr/v1/codes' );
+			$request->set_query_params( array( 'search' => $search ) );
+
+			return rest_do_request( $request );
+		};
+		$found = static fn ( string $search ): array => array_column( $list( $search )->get_data()['rows'], 'id' );
+
+		$this->assertSame( array( $paid, $summer, $spring ), $found( '' ) );
+		$this->assertSame( array( $spring ), $found( 'spring' ) );
+		$this->assertSame( array( $spring ), $found( '%' ), 'A percent sign is itself, not a wildcard.' );
+		$this->assertSame( array( $paid ), $found( '1042' ) );
+		$this->assertSame( array( $paid ), $found( '7kq4' ) );
+		$this->assertSame( array( $paid ), $found( 'Arts & C' ) );
+		$this->assertSame( array(), $found( 'nobody' ) );
+		$this->assertSame( 1, $list( 'summer' )->get_data()['total'] );
+		$this->assertSame( 400, $list( str_repeat( 'a', 101 ) )->get_status() );
+	}
+
+	public function test_a_code_can_be_repeated_with_every_package_it_named(): void {
+		$gone = $this->package( 90000 );
+		$this->code(
+			array(
+				'percent'      => 0,
+				'amount_minor' => 2500,
+				'currency'     => 'USD',
+				'package_ids'  => array( $this->package_id, $gone ),
+				'max_uses'     => 10,
+				'max_per_org'  => 2,
+			)
+		);
+		wp_delete_post( $gone, true );
+
+		$data = Plugin::instance()->container()->get( Campaign_Code_Data::class );
+
+		$this->assertSame(
+			array(
+				'percent'   => 0,
+				'amount'    => 2500,
+				'currency'  => 'USD',
+				'maxUses'   => 10,
+				'maxPerOrg' => 2,
+				'firstOnly' => false,
+				'packages'  => array(
+					array(
+						'id'   => $this->package_id,
+						'name' => 'Launch package',
+					),
+					array(
+						'id'   => $gone,
+						'name' => 'A deleted package',
+					),
+				),
+			),
+			$data->view( 1 )['rows'][0]['terms']
+		);
+	}
+
 	public function test_dates_typed_by_staff_are_whole_days_in_the_sites_timezone(): void {
 		update_option( 'timezone_string', 'America/Los_Angeles' );
 		wp_set_current_user( $this->user( 'administrator' ) );

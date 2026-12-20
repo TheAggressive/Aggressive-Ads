@@ -5,7 +5,7 @@
  * Kept out of the components so they can be tested without a DOM.
  */
 
-import { toMinor } from '../shared/money';
+import { toAmount, toMinor } from '../shared/money';
 import type { Tone } from '../shared/state';
 
 export type Code = {
@@ -24,6 +24,19 @@ export type Code = {
 	standing: string;
 	canEnd: boolean;
 	note: string;
+	/** A discount code's terms, for another like it. A prepaid one has none. */
+	terms: CodeTerms | null;
+};
+
+export type CodeTerms = {
+	percent: number;
+	/** In the currency's minor unit; 0 for a percentage. */
+	amount: number;
+	currency: string;
+	maxUses: number;
+	maxPerOrg: number;
+	firstOnly: boolean;
+	packages: { id: number; name: string }[];
 };
 
 /** The string key of each standing's name. */
@@ -103,6 +116,74 @@ export function blankForm( currency: string ): CodeForm {
 		packageIds: [],
 		note: '',
 	};
+}
+
+/**
+ * A form filled in from a code, for another like it.
+ *
+ * The code and its dates are left out: neither can be the same again.
+ *
+ * @param code     The code to repeat.
+ * @param blank    An empty form.
+ * @param exponent Decimals of the code's currency.
+ */
+export function formLike(
+	{ terms, note }: Code,
+	blank: CodeForm,
+	exponent: number
+): CodeForm {
+	if ( null === terms ) {
+		return blank;
+	}
+
+	return {
+		...blank,
+		...( terms.percent > 0
+			? { kind: 'percent', percent: String( terms.percent ) }
+			: {
+					kind: 'amount',
+					amount: toAmount( terms.amount, exponent ),
+					currency: terms.currency,
+			  } ),
+		maxUses: String( terms.maxUses ),
+		maxPerOrg: String( terms.maxPerOrg ),
+		firstOnly: terms.firstOnly,
+		packageIds: terms.packages.map( ( { id } ) => id ),
+		note,
+	};
+}
+
+/**
+ * Whether the options most codes do not need are all as they start out.
+ *
+ * @param form The form.
+ */
+export function usualOptions( form: CodeForm ): boolean {
+	const usual = blankForm( '' );
+
+	return (
+		usual.startDate === form.startDate &&
+		usual.maxUses === form.maxUses &&
+		usual.maxPerOrg === form.maxPerOrg &&
+		usual.firstOnly === form.firstOnly &&
+		0 === form.packageIds.length
+	);
+}
+
+/** 32 characters that cannot be mistaken for each other, read aloud or typed. */
+const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/**
+ * A code nobody would guess, for when the name does not matter.
+ *
+ * @param bytes Eight random bytes. Each gives one of 32 characters evenly.
+ */
+export function suggestCode( bytes: Uint8Array ): string {
+	const letters = Array.from( bytes, ( byte ) => LETTERS[ byte % 32 ] );
+
+	return `${ letters.slice( 0, 4 ).join( '' ) }-${ letters
+		.slice( 4, 8 )
+		.join( '' ) }`;
 }
 
 /** A typed whole number, or NaN. An empty limit is a mistake, not "none". */

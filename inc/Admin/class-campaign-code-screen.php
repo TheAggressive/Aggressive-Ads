@@ -169,6 +169,17 @@ final class Campaign_Code_Screen implements Service {
 				'addTitle'          => __( 'Add a discount code', 'aggressive-ads' ),
 				'codeLabel'         => __( 'Code', 'aggressive-ads' ),
 				'codeHelp'          => __( '4 to 40 letters, numbers and hyphens. Advertisers can type it in any case.', 'aggressive-ads' ),
+				'suggest'           => __( 'Suggest one', 'aggressive-ads' ),
+				'more'              => __( 'More options', 'aggressive-ads' ),
+				'moreHelp'          => __( 'Unless you change these, the code starts now and works on every package, once for each advertiser.', 'aggressive-ads' ),
+				'again'             => __( 'Make another like this', 'aggressive-ads' ),
+				'copyCode'          => __( 'Copy code', 'aggressive-ads' ),
+				/* translators: %s: a discount code. */
+				'codeCopied'        => __( '%s copied.', 'aggressive-ads' ),
+				/* translators: %s: a discount code. */
+				'codeNotCopied'     => __( 'Your browser would not copy it. Select the code and copy it yourself: %s', 'aggressive-ads' ),
+				'searchLabel'       => __( 'Search by code, note, payment or organization', 'aggressive-ads' ),
+				'noMatch'           => __( 'No codes match.', 'aggressive-ads' ),
 				'kindLabel'         => __( 'Discount', 'aggressive-ads' ),
 				'kindPercent'       => __( 'Percentage', 'aggressive-ads' ),
 				'kindAmount'        => __( 'Fixed amount', 'aggressive-ads' ),

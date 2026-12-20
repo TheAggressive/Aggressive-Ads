@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T04:25:17+00:00\n"
+"POT-Creation-Date: 2026-12-20T04:38:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -197,7 +197,7 @@ msgid "Invoice"
 msgstr ""
 
 #: inc/Admin/class-billing-screen.php:162
-#: inc/Admin/class-campaign-code-screen.php:205
+#: inc/Admin/class-campaign-code-screen.php:216
 #: inc/Admin/class-proposal-screen.php:246
 #: inc/Admin/class-review-screen.php:339
 #: inc/Admin/class-sales-opportunity-screen.php:151
@@ -335,13 +335,21 @@ msgstr ""
 msgid "Up to %s: what was paid, less what was already credited or refunded. Stripe checks this too."
 msgstr ""
 
-#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:191
+msgid "All of it"
+msgstr ""
+
 #: inc/Admin/class-billing-screen.php:192
+msgid "Search by invoice, organization or campaign"
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:194
 #, php-format
 msgid "Enter an amount above zero and no more than %s."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:193
+#: inc/Admin/class-billing-screen.php:195
 #: inc/Admin/class-reports-screen.php:552
 #: inc/Admin/class-review-screen.php:381
 #: inc/Admin/class-sales-opportunity-screen.php:164
@@ -349,59 +357,59 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:194
+#: inc/Admin/class-billing-screen.php:196
 #: inc/Admin/class-sales-opportunity-screen.php:165
 #: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:196
+#: inc/Admin/class-billing-screen.php:198
 #: inc/Admin/class-shortfall-screen.php:198
 #, php-format
 msgid "Credit %s"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
-#: inc/Admin/class-billing-screen.php:198
+#: inc/Admin/class-billing-screen.php:200
 #, php-format
 msgid "Refund %s"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:199
+#: inc/Admin/class-billing-screen.php:201
 msgid "Credit given. Stripe takes it off the organization’s next invoice."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:200
+#: inc/Admin/class-billing-screen.php:202
 msgid "Refund sent. It is recorded once the card network confirms it."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:201
+#: inc/Admin/class-billing-screen.php:203
 msgid "Everything paid on this invoice has already been credited or refunded."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:202
-msgid "Write off"
-msgstr ""
-
-#. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:204
-#, php-format
-msgid "Stripe marks this invoice uncollectible and stops asking the advertiser for %s, and that amount is written off. If the advertiser pays it after all, the write-off is reversed."
+msgid "Write off"
 msgstr ""
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:206
 #, php-format
+msgid "Stripe marks this invoice uncollectible and stops asking the advertiser for %s, and that amount is written off. If the advertiser pays it after all, the write-off is reversed."
+msgstr ""
+
+#. translators: %s: an amount with its currency.
+#: inc/Admin/class-billing-screen.php:208
+#, php-format
 msgid "Write off %s"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:207
+#: inc/Admin/class-billing-screen.php:209
 msgid "Written off. Stripe has marked the invoice uncollectible."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:208
-#: inc/Admin/class-campaign-code-screen.php:219
+#: inc/Admin/class-billing-screen.php:210
+#: inc/Admin/class-campaign-code-screen.php:230
 #: inc/Admin/class-conversions-screen.php:252
 #: inc/Admin/class-organization-screen.php:207
 #: inc/Admin/class-package-screen.php:161
@@ -416,18 +424,18 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:209
+#: inc/Admin/class-billing-screen.php:211
 msgid "The invoices could not be loaded."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:210
-#: inc/Admin/class-campaign-code-screen.php:221
+#: inc/Admin/class-billing-screen.php:212
+#: inc/Admin/class-campaign-code-screen.php:232
 #: inc/Admin/class-sales-opportunity-screen.php:168
 #: inc/Admin/class-shortfall-screen.php:210
 msgid "That could not be done."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:211
+#: inc/Admin/class-billing-screen.php:213
 #: inc/Admin/class-organization-screen.php:192
 #: inc/Admin/class-package-screen.php:204
 #: inc/Admin/class-placement-screen.php:228
@@ -436,11 +444,11 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:212
+#: inc/Admin/class-billing-screen.php:214
 msgid "No invoices match. Invoices appear here once billing is on and a priced campaign is approved."
 msgstr ""
 
-#: inc/Admin/class-billing-screen.php:213
+#: inc/Admin/class-billing-screen.php:215
 msgid "Billing is off, so no new invoices are created. These are the invoices issued while it was on; credits, refunds and write-offs still work."
 msgstr ""
 
@@ -452,24 +460,24 @@ msgstr ""
 msgid "That campaign-change decision is not valid."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-data.php:57
+#: inc/Admin/class-campaign-code-data.php:58
 msgid "The codes could not be read. Please try again."
 msgstr ""
 
 #. translators: 1: how it was paid, e.g. "Check 1042". 2: the day it was paid.
-#: inc/Admin/class-campaign-code-data.php:80
+#: inc/Admin/class-campaign-code-data.php:81
 #, php-format
 msgid "%1$s, paid %2$s"
 msgstr ""
 
 #. translators: 1: times used. 2: most times it may be used.
-#: inc/Admin/class-campaign-code-data.php:87
+#: inc/Admin/class-campaign-code-data.php:88
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
 #. translators: %s: how many campaigns each advertiser may use a code on.
-#: inc/Admin/class-campaign-code-data.php:92
+#: inc/Admin/class-campaign-code-data.php:93
 #, php-format
 msgid "%s per advertiser"
 msgstr ""
@@ -477,7 +485,7 @@ msgstr ""
 #. translators: 1: start date. 2: end date.
 #. translators: 1: first day, 2: last day.
 #. translators: 1: current start date/time. 2: current end date/time.
-#: inc/Admin/class-campaign-code-data.php:97
+#: inc/Admin/class-campaign-code-data.php:98
 #: inc/Admin/class-sales-opportunity-data.php:413
 #: inc/Portal/class-campaign-report-view-data.php:238
 #: templates/portal/partials/campaign-renewal.php:58
@@ -485,45 +493,45 @@ msgstr ""
 msgid "%1$s to %2$s"
 msgstr ""
 
+#: inc/Admin/class-campaign-code-data.php:182
+msgid "A deleted package"
+msgstr ""
+
 #. translators: %d: percentage.
-#: inc/Admin/class-campaign-code-data.php:154
+#: inc/Admin/class-campaign-code-data.php:194
 #, php-format
 msgid "%d%% off"
 msgstr ""
 
 #. translators: %s: amount, e.g. USD 400.00.
-#: inc/Admin/class-campaign-code-data.php:161
+#: inc/Admin/class-campaign-code-data.php:201
 #, php-format
 msgid "%s already paid"
 msgstr ""
 
 #. translators: %s: amount, e.g. USD 25.00.
-#: inc/Admin/class-campaign-code-data.php:163
+#: inc/Admin/class-campaign-code-data.php:203
 #, php-format
 msgid "%s off"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-data.php:174
+#: inc/Admin/class-campaign-code-data.php:214
 msgid "Every package"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-data.php:175
-msgid "A deleted package"
-msgstr ""
-
 #. translators: 1: package name. 2: organization name.
-#: inc/Admin/class-campaign-code-data.php:181
+#: inc/Admin/class-campaign-code-data.php:221
 #, php-format
 msgid "%1$s, only for %2$s"
 msgstr ""
 
 #. translators: 1: package name. 2: organization name.
-#: inc/Admin/class-campaign-code-data.php:181
+#: inc/Admin/class-campaign-code-data.php:221
 msgid "a deleted organization"
 msgstr ""
 
 #. translators: %s: package names, or "Every package".
-#: inc/Admin/class-campaign-code-data.php:186
+#: inc/Admin/class-campaign-code-data.php:226
 #, php-format
 msgid "%s, first campaigns only"
 msgstr ""
@@ -618,125 +626,166 @@ msgid "4 to 40 letters, numbers and hyphens. Advertisers can type it in any case
 msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:172
-msgid "Discount"
+msgid "Suggest one"
 msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:173
-msgid "Percentage"
+#: templates/portal/partials/destination-tags.php:90
+msgid "More options"
 msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:174
-msgid "Fixed amount"
+msgid "Unless you change these, the code starts now and works on every package, once for each advertiser."
 msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:175
-msgid "Percentage off"
+msgid "Make another like this"
 msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:176
+msgid "Copy code"
+msgstr ""
+
+#. translators: %s: a discount code.
+#: inc/Admin/class-campaign-code-screen.php:178
+#, php-format
+msgid "%s copied."
+msgstr ""
+
+#. translators: %s: a discount code.
+#: inc/Admin/class-campaign-code-screen.php:180
+#, php-format
+msgid "Your browser would not copy it. Select the code and copy it yourself: %s"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:181
+msgid "Search by code, note, payment or organization"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:182
+msgid "No codes match."
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:183
+msgid "Discount"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:184
+msgid "Percentage"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:185
+msgid "Fixed amount"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:186
+msgid "Percentage off"
+msgstr ""
+
+#: inc/Admin/class-campaign-code-screen.php:187
 msgid "From 1 to 99. A code cannot make a campaign free."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:177
+#: inc/Admin/class-campaign-code-screen.php:188
 msgid "Amount off"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:178
+#: inc/Admin/class-campaign-code-screen.php:189
 msgid "Covers only packages priced above this, in the same currency."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:179
+#: inc/Admin/class-campaign-code-screen.php:190
 #: inc/Admin/class-conversions-screen.php:206
 #: inc/Admin/class-package-screen.php:193
 msgid "Currency"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:180
+#: inc/Admin/class-campaign-code-screen.php:191
 msgid "First day"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:181
+#: inc/Admin/class-campaign-code-screen.php:192
 msgid "Leave empty to start now."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:182
+#: inc/Admin/class-campaign-code-screen.php:193
 msgid "Last day"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:183
+#: inc/Admin/class-campaign-code-screen.php:194
 msgid "Campaigns in total"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:184
+#: inc/Admin/class-campaign-code-screen.php:195
 msgid "Campaigns per advertiser"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:185
+#: inc/Admin/class-campaign-code-screen.php:196
 msgid "0 for no limit."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:186
+#: inc/Admin/class-campaign-code-screen.php:197
 msgid "Only for an advertiser’s first campaign"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:187
+#: inc/Admin/class-campaign-code-screen.php:198
 msgid "Packages it covers"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:188
+#: inc/Admin/class-campaign-code-screen.php:199
 msgid "Select none to cover every package."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:189
+#: inc/Admin/class-campaign-code-screen.php:200
 msgid "Note"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:190
+#: inc/Admin/class-campaign-code-screen.php:201
 msgid "For staff. Advertisers do not see it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:191
+#: inc/Admin/class-campaign-code-screen.php:202
 msgid "Add code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:192
+#: inc/Admin/class-campaign-code-screen.php:203
 msgid "Code added. Advertisers can use it from its first day."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:193
+#: inc/Admin/class-campaign-code-screen.php:204
 msgid "Prepaid code added."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:194
+#: inc/Admin/class-campaign-code-screen.php:205
 msgctxt "stop a discount code working"
 msgid "End"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:195
+#: inc/Admin/class-campaign-code-screen.php:206
 msgid "Nobody can enter this code again, and drafts that have it cannot be submitted until it is removed. Campaigns already submitted keep their price. An ended code cannot be restarted."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:196
+#: inc/Admin/class-campaign-code-screen.php:207
 msgid "End code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:197
+#: inc/Admin/class-campaign-code-screen.php:208
 msgid "Code ended."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:198
+#: inc/Admin/class-campaign-code-screen.php:209
 msgid "Add prepaid code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:199
+#: inc/Admin/class-campaign-code-screen.php:210
 msgid "Add a prepaid code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:200
+#: inc/Admin/class-campaign-code-screen.php:211
 msgid "For an advertiser who has already paid you directly. Their campaign is not invoiced and does not wait for payment."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:201
+#: inc/Admin/class-campaign-code-screen.php:212
 #: inc/Admin/class-proposal-screen.php:282
 #: inc/Admin/class-sales-opportunity-data.php:309
 #: inc/Admin/class-sales-opportunity-data.php:497
@@ -753,84 +802,84 @@ msgid "Package"
 msgstr ""
 
 #. translators: %s: the card's number, e.g. 01.
-#: inc/Admin/class-campaign-code-screen.php:202
+#: inc/Admin/class-campaign-code-screen.php:213
 #: inc/Admin/class-proposal-screen.php:283
 #: templates/portal/partials/campaign-changes.php:176
 #: templates/portal/partials/campaign-plan-step.php:101
 msgid "Choose a package"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:203
+#: inc/Admin/class-campaign-code-screen.php:214
 msgid "Amount paid"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:204
+#: inc/Admin/class-campaign-code-screen.php:215
 msgid "The full amount you received. The campaign is sold for this, whatever the package costs."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:206
+#: inc/Admin/class-campaign-code-screen.php:217
 msgid "Anyone with the code"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:207
+#: inc/Admin/class-campaign-code-screen.php:218
 msgid "If they have an account, choose it so that nobody else can use the code."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:208
+#: inc/Admin/class-campaign-code-screen.php:219
 msgid "How it was paid"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:209
+#: inc/Admin/class-campaign-code-screen.php:220
 msgid "Such as “Check 1042” or a transfer reference. Only staff who manage billing see it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:210
+#: inc/Admin/class-campaign-code-screen.php:221
 msgid "Day it was paid"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:211
+#: inc/Admin/class-campaign-code-screen.php:222
 msgid "Codes are used once. After this day, make another if they still have not used it."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:212
+#: inc/Admin/class-campaign-code-screen.php:223
 msgid "Give this code to the advertiser"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:213
+#: inc/Admin/class-campaign-code-screen.php:224
 msgid "Copy it now: it is not shown again. Anyone who has it can use it, so send it only to the advertiser who paid. They enter it under “Have a code?” before submitting the campaign."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:214
+#: inc/Admin/class-campaign-code-screen.php:225
 msgctxt "copy a code to the clipboard"
 msgid "Copy"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:215
+#: inc/Admin/class-campaign-code-screen.php:226
 msgctxt "a code was copied to the clipboard"
 msgid "Copied"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:216
+#: inc/Admin/class-campaign-code-screen.php:227
 msgctxt "close the window showing a new code"
 msgid "Done"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:217
+#: inc/Admin/class-campaign-code-screen.php:228
 #: inc/Admin/class-proposal-screen.php:309
 #: inc/Admin/class-sales-opportunity-data.php:569
 #: templates/portal/partials/campaign-reports.php:65
 msgid "Open campaign"
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:218
+#: inc/Admin/class-campaign-code-screen.php:229
 msgid "The advertiser who paid can no longer use this code, and a draft that has it cannot be submitted until it is removed. A campaign already submitted stays paid. An ended code cannot be restarted."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:220
+#: inc/Admin/class-campaign-code-screen.php:231
 msgid "The codes could not be loaded."
 msgstr ""
 
-#: inc/Admin/class-campaign-code-screen.php:222
+#: inc/Admin/class-campaign-code-screen.php:233
 msgid "No codes yet. Add one and give it to the advertisers it is for."
 msgstr ""
 
@@ -6798,7 +6847,7 @@ msgid "The code could not be saved. Please try again."
 msgstr ""
 
 #: inc/Portal/class-campaign-actions.php:877
-#: inc/Repository/class-campaign-code-repository.php:633
+#: inc/Repository/class-campaign-code-repository.php:645
 msgid "The code could not be checked. Please try again."
 msgstr ""
 
@@ -11603,10 +11652,6 @@ msgstr ""
 
 #: templates/portal/partials/destination-tags.php:81
 msgid "These tell your analytics where a visit came from. Filled in from this campaign — change them if your team uses different words."
-msgstr ""
-
-#: templates/portal/partials/destination-tags.php:90
-msgid "More options"
 msgstr ""
 
 #: templates/portal/partials/destination-tags.php:100

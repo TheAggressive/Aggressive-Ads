@@ -372,20 +372,32 @@ final class Invoice_Repository {
 	 * @param string $state       One state, or '' for all.
 	 * @param int    $due_before  With a state, only invoices due before this
 	 *                            Unix time; 0 for any due date.
+	 * @param string $search      Text in the invoice number, the organization's
+	 *                            name or the campaign's, or '' for all.
 	 * @return array{rows: list<array<string, mixed>>, total: int}
 	 */
-	public function page( int $page, int $per_page, string $state = '', int $due_before = 0 ): array {
+	public function page( int $page, int $per_page, string $state = '', int $due_before = 0, string $search = '' ): array {
 		global $wpdb;
 
 		$per_page = max( 1, $per_page );
 		$offset   = ( max( 1, $page ) - 1 ) * $per_page;
 		$orders   = $wpdb->prefix . Order_Repository::TABLE;
 		$columns  = implode( ', ', array_map( static fn ( string $column ): string => 'i.' . $column, explode( ', ', self::COLUMNS ) ) );
-		$where    = '';
+		$joins    = '';
+		$where    = ' WHERE 1 = 1';
 		$args     = array();
+		$joined   = array();
+
+		if ( '' !== $search ) {
+			$joins  = ' LEFT JOIN %i org ON org.ID = i.org_id LEFT JOIN %i campaign ON campaign.ID = i.campaign_id';
+			$joined = array( $wpdb->posts, $wpdb->posts );
+			$titles = Post_Title::likes( $search );
+			$where .= ' AND ( i.number LIKE %s OR org.post_title LIKE %s OR org.post_title LIKE %s OR campaign.post_title LIKE %s OR campaign.post_title LIKE %s )';
+			array_push( $args, '%' . $wpdb->esc_like( $search ) . '%', ...$titles, ...$titles );
+		}
 
 		if ( '' !== $state ) {
-			$where  = ' WHERE i.state = %s';
+			$where .= ' AND i.state = %s';
 			$args[] = $state;
 
 			if ( $due_before > 0 ) {
@@ -394,10 +406,10 @@ final class Invoice_Repository {
 			}
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- A staff list's count; the condition is one of the fixed fragments above and its values are bound.
-		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i i' . $where, $this->table_name(), ...$args ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The column list is built from a constant; the condition is one of the fixed fragments above and its values are bound.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id' . $where . ' ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, ...array_merge( $args, array( $per_page, $offset ) ) ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- A staff list's count; the joins and conditions are each one of the fixed fragments above and its values are bound.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i i' . $joins . $where, $this->table_name(), ...$joined, ...$args ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The column list is built from a constant; the joins and conditions are each one of the fixed fragments above and its values are bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $columns . ', o.kind AS order_kind FROM %i i LEFT JOIN %i o ON o.id = i.order_id' . $joins . $where . ' ORDER BY i.id DESC LIMIT %d OFFSET %d', $this->table_name(), $orders, ...array_merge( $joined, $args, array( $per_page, $offset ) ) ), ARRAY_A );
 
 		return array(
 			'rows'  => array_values(

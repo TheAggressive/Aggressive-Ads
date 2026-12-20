@@ -45,12 +45,13 @@ final class Campaign_Code_Data {
 	/**
 	 * One page of codes, newest first.
 	 *
-	 * @param int $page 1-based page.
+	 * @param int    $page   1-based page.
+	 * @param string $search Text in a code, its note, its payment or its organization.
 	 * @return array{rows: list<array<string, mixed>>, total: int, page: int, perPage: int}|WP_Error
 	 */
-	public function view( int $page ): array|WP_Error {
+	public function view( int $page, string $search = '' ): array|WP_Error {
 		$page   = max( 1, $page );
-		$found  = $this->codes->page( $page, self::PER_PAGE );
+		$found  = $this->codes->page( $page, self::PER_PAGE, $search );
 		$counts = null === $found ? null : $this->codes->counts( array_column( $found['rows'], 'id' ) );
 
 		if ( null === $found || null === $counts ) {
@@ -101,6 +102,7 @@ final class Campaign_Code_Data {
 				'standing' => Campaign_Code_Rules::standing( $code, $uses, $now ),
 				'canEnd'   => Campaign_Code_Rules::ACTIVE === $code['state'],
 				'note'     => $code['note'],
+				'terms'    => Campaign_Code_Rules::PREPAID === $code['kind'] ? null : $this->terms( $code ),
 			);
 		}
 
@@ -143,6 +145,44 @@ final class Campaign_Code_Data {
 	}
 
 	/**
+	 * A discount code's terms, for making another like it.
+	 *
+	 * Every package it named is here, sold or not: leaving one out of a copy
+	 * would turn a code for one package into a code for all of them.
+	 *
+	 * @param array<string, mixed> $code The code.
+	 * @phpstan-param Code $code
+	 * @return array{percent: int, amount: int, currency: string, maxUses: int, maxPerOrg: int, firstOnly: bool, packages: list<array{id: int, name: string}>}
+	 */
+	private function terms( array $code ): array {
+		return array(
+			'percent'   => $code['percent'],
+			'amount'    => $code['amount_minor'],
+			'currency'  => $code['currency'],
+			'maxUses'   => $code['max_uses'],
+			'maxPerOrg' => $code['max_per_org'],
+			'firstOnly' => $code['first_only'],
+			'packages'  => array_map(
+				fn ( int $id ): array => array(
+					'id'   => $id,
+					'name' => $this->package_name( $id ),
+				),
+				$code['package_ids']
+			),
+		);
+	}
+
+	/**
+	 * A package's name, or that it is gone.
+	 *
+	 * @param int $id Package.
+	 * @return string
+	 */
+	private function package_name( int $id ): string {
+		return $this->packages->exists( $id ) ? $this->packages->name( $id ) : __( 'A deleted package', 'aggressive-ads' );
+	}
+
+	/**
 	 * What a code is worth, in words.
 	 *
 	 * @param array<string, mixed> $code Code.
@@ -172,7 +212,7 @@ final class Campaign_Code_Data {
 	private function covers( array $code ): string {
 		$packages = array() === $code['package_ids']
 			? __( 'Every package', 'aggressive-ads' )
-			: implode( ', ', array_map( fn ( int $id ): string => $this->packages->exists( $id ) ? $this->packages->name( $id ) : __( 'A deleted package', 'aggressive-ads' ), $code['package_ids'] ) );
+			: implode( ', ', array_map( $this->package_name( ... ), $code['package_ids'] ) );
 
 		if ( $code['org_id'] > 0 ) {
 			$name = $this->orgs->name( $code['org_id'] );

@@ -17,6 +17,35 @@
 	font-weight: 400;
 }
 
+/* The button lines up with the field, whose help and label are outside it. */
+.aggr-code-suggest {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.5rem;
+	align-items: start;
+}
+
+.aggr-code-suggest > .components-button {
+	margin-top: 24px;
+}
+
+.aggr-code-more > summary {
+	width: fit-content;
+	padding: 0.25rem 0;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.aggr-code-more[open] > summary {
+	margin-bottom: 0.75rem;
+}
+
+/* Its own line, so a long code keeps the width of the column. */
+.aggr-code-lines > .components-button {
+	justify-self: start;
+	min-height: 24px;
+}
+
 /* Two short fields share a line where there is room for both. */
 .aggr-code-pair {
 	display: grid;
