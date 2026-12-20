@@ -162,12 +162,24 @@ final class Placement_Screen implements Service {
 			'i18n'       => array(
 				'seeOutlook'          => __( 'Inventory outlook', 'aggressive-ads' ),
 				'newPlacement'        => __( 'New placement', 'aggressive-ads' ),
-				'editPlacement'       => __( 'Edit placement', 'aggressive-ads' ),
+				/* translators: %s: placement name. */
+				'editNamed'           => __( 'Edit %s', 'aggressive-ads' ),
 				'create'              => __( 'Create placement', 'aggressive-ads' ),
 				'save'                => __( 'Save placement', 'aggressive-ads' ),
 				'created'             => __( 'Placement created.', 'aggressive-ads' ),
 				'saved'               => __( 'Placement saved.', 'aggressive-ads' ),
 				'edit'                => __( 'Edit', 'aggressive-ads' ),
+				'activate'            => __( 'Activate', 'aggressive-ads' ),
+				'deactivate'          => __( 'Deactivate', 'aggressive-ads' ),
+				/* translators: %s: placement name. */
+				'confirmDeactivate'   => __( 'Advertisers will no longer be able to choose %s, and it stops showing ads, including for campaigns running on it now. Its settings and history are kept.', 'aggressive-ads' ),
+				/* translators: %s: placement name. */
+				'activated'           => __( '%s is active.', 'aggressive-ads' ),
+				/* translators: %s: placement name. */
+				'deactivated'         => __( '%s is inactive.', 'aggressive-ads' ),
+				'duplicate'           => __( 'Duplicate', 'aggressive-ads' ),
+				/* translators: %s: name of the placement being copied. */
+				'copyName'            => __( '%s (copy)', 'aggressive-ads' ),
 				'cancel'              => __( 'Cancel', 'aggressive-ads' ),
 				'search'              => __( 'Search placements', 'aggressive-ads' ),
 				'none'                => __( 'No placements yet.', 'aggressive-ads' ),
@@ -177,6 +189,11 @@ final class Placement_Screen implements Service {
 				'name'                => __( 'Name', 'aggressive-ads' ),
 				'slug'                => __( 'Slot slug', 'aggressive-ads' ),
 				'slugHelp'            => __( 'Used by the placement block to choose this slot. Lowercase letters, numbers and hyphens.', 'aggressive-ads' ),
+				'slugNewHelp'         => __( 'Used by the placement block to choose this slot. Leave it blank to make one from the name.', 'aggressive-ads' ),
+				'slugFromName'        => __( 'slug from the name', 'aggressive-ads' ),
+				'slotDetails'         => __( 'Slug, order and file size', 'aggressive-ads' ),
+				/* translators: 1: slot slug. 2: largest file in kilobytes. */
+				'slotDetailsNow'      => __( '%1$s, up to %2$d KB', 'aggressive-ads' ),
 				'size'                => __( 'Size', 'aggressive-ads' ),
 				'chooseSize'          => __( 'Choose a size', 'aggressive-ads' ),
 				'customSize'          => __( 'Custom size', 'aggressive-ads' ),
@@ -192,6 +209,9 @@ final class Placement_Screen implements Service {
 				'inactive'            => __( 'inactive', 'aggressive-ads' ),
 				'refresh'             => __( 'Refresh', 'aggressive-ads' ),
 				'responsive'          => __( 'Responsive sizes', 'aggressive-ads' ),
+				'responsiveOff'       => __( 'One size everywhere', 'aggressive-ads' ),
+				/* translators: %d: number of screen widths a size is set for. */
+				'responsiveOn'        => __( '%d screen widths', 'aggressive-ads' ),
 				'responsiveHelp'      => __( 'Serve a different size at different screen widths. Leave empty to serve one size everywhere. Each row is the narrowest screen that gets that size, so the first row must start at 0.', 'aggressive-ads' ),
 				'breakpointWidth'     => __( 'From screen width (px)', 'aggressive-ads' ),
 				'breakpointSize'      => __( 'Serves size', 'aggressive-ads' ),
@@ -200,6 +220,7 @@ final class Placement_Screen implements Service {
 				'breakpointBaseNote'  => __( 'A responsive placement needs a row starting at 0, or it serves its single size everywhere.', 'aggressive-ads' ),
 				'groups'              => __( 'Groups', 'aggressive-ads' ),
 				'groupsLabel'         => __( 'Filed under', 'aggressive-ads' ),
+				'noGroups'            => _x( 'None', 'a placement in no group', 'aggressive-ads' ),
 				'groupsHelp'          => __( 'Your own filing, for finding placements and totalling them together. Groups do not change which advertisement is served, and an advertiser never sees them. Labels are simplified when saved.', 'aggressive-ads' ),
 				'refreshEnabled'      => __( 'Allow refresh', 'aggressive-ads' ),
 				'refreshEnabledHelp'  => __( 'When on, a slot on this placement may replace its advertisement on a timer. The block still has to ask. Off is the default: a new placement is not inventory somebody chose to multiply.', 'aggressive-ads' ),
@@ -208,6 +229,8 @@ final class Placement_Screen implements Service {
 				'refreshMax'          => __( 'Refreshes per page view', 'aggressive-ads' ),
 				'refreshMaxHelp'      => __( 'How many times one slot may refresh after the first fill. Zero keeps refresh on but starts no timer.', 'aggressive-ads' ),
 				'house'               => __( 'House advertisement', 'aggressive-ads' ),
+				'houseOff'            => _x( 'None', 'no house advertisement', 'aggressive-ads' ),
+				'houseOn'             => _x( 'Set', 'a house advertisement is chosen', 'aggressive-ads' ),
 				'houseAttachment'     => __( 'House attachment ID', 'aggressive-ads' ),
 				'houseAttachmentHelp' => __( 'Shown when no paid creative is live, if the Delivery house-ad policy allows it. Leave empty for none.', 'aggressive-ads' ),
 				'houseMissing'        => __( 'With no house advertisement, this placement shows nothing when it is unsold — and nothing at all to visitors without JavaScript, whose slot is removed from the page rather than left as an empty box.', 'aggressive-ads' ),

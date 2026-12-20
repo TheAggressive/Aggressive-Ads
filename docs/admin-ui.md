@@ -128,7 +128,16 @@ duplicate opens the dialog filled in, under a new name and inactive, and is
 created only when saved. The dialog is a form: Enter saves, and Save stays in
 view at its foot with the reason beside it when a save is refused.
 
-The dialog also sets a package's **delivery defaults** (#281): priority,
+**Placements** does the same from the row: **Edit** is the button, and the menu
+holds **Activate** or **Deactivate** and **Duplicate**. Only the switch is sent,
+and the server keeps what is stored for everything else. Deactivating asks
+first, because what it does shows on the site and not on this screen. Its
+dialog opens with the name, size and switch; everything else is folded, with
+what it is set to beside its name, and opens by itself when a save is refused.
+A new placement without a slug is named after itself. Both dialogs share
+`src/styles/components/_form-dialog.css`.
+
+The package dialog also sets a package's **delivery defaults** (#281): priority,
 pacing, the two impression limits and the **delivery goal** its campaigns
 report against, with the review screen's own words and
 help, because they become that line item's values and staff change them there

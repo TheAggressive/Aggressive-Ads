@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T05:34:42+00:00\n"
+"POT-Creation-Date: 2026-12-20T05:48:06+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -131,7 +131,7 @@ msgstr "Zeitplan"
 #: inc/Admin/class-placement-screen.php:115
 #: inc/Admin/class-placement-screen.php:116
 #: inc/Admin/class-placement-screen.php:148
-#: inc/Admin/class-placement-screen.php:233
+#: inc/Admin/class-placement-screen.php:256
 #: inc/Admin/class-reports-screen.php:628 inc/Admin/class-review-screen.php:340
 #: inc/Core/class-post-types.php:199
 #: inc/Workflow/class-campaign-change-summary.php:86
@@ -439,7 +439,7 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:252
 #: inc/Admin/class-organization-screen.php:218
 #: inc/Admin/class-package-screen.php:161
-#: inc/Admin/class-placement-screen.php:171
+#: inc/Admin/class-placement-screen.php:183
 #: inc/Admin/class-review-screen.php:412
 #: inc/Admin/class-sales-opportunity-screen.php:166
 #: inc/Admin/class-settings-screen.php:393
@@ -466,7 +466,7 @@ msgstr "Diese Liste konnte nicht geladen werden."
 #: inc/Admin/class-billing-screen.php:226
 #: inc/Admin/class-organization-screen.php:203
 #: inc/Admin/class-package-screen.php:204
-#: inc/Admin/class-placement-screen.php:228
+#: inc/Admin/class-placement-screen.php:251
 #: inc/Admin/class-review-screen.php:573
 #: inc/Admin/class-settings-screen.php:331
 msgid "Try again"
@@ -627,7 +627,7 @@ msgstr "Datum"
 #: inc/Admin/class-campaign-code-screen.php:162
 #: inc/Admin/class-conversions-screen.php:212
 #: inc/Admin/class-forecast-screen.php:164
-#: inc/Admin/class-placement-screen.php:174
+#: inc/Admin/class-placement-screen.php:186
 #: inc/Admin/class-review-screen.php:309 inc/Admin/class-review-screen.php:335
 #: templates/portal/partials/campaign-table.php:57
 msgid "Status"
@@ -1017,7 +1017,7 @@ msgstr ""
 #: inc/Admin/class-conversions-screen.php:200
 #: inc/Admin/class-conversions-screen.php:234
 #: inc/Admin/class-package-screen.php:184
-#: inc/Admin/class-placement-screen.php:177
+#: inc/Admin/class-placement-screen.php:189
 #: templates/portal/partials/campaign-review-step.php:142
 #: templates/portal/screens/organization.php:100
 msgid "Name"
@@ -1095,7 +1095,7 @@ msgstr "Archiv"
 
 #: inc/Admin/class-conversions-screen.php:217
 #: inc/Admin/class-package-screen.php:156
-#: inc/Admin/class-placement-screen.php:170
+#: inc/Admin/class-placement-screen.php:171
 #: inc/Admin/class-review-screen.php:331
 #: templates/portal/screens/campaign.php:336
 msgid "Edit"
@@ -1744,7 +1744,7 @@ msgstr "Keine Organisationen entsprechen dieser Suche."
 
 #: inc/Admin/class-organization-screen.php:167
 #: inc/Admin/class-package-screen.php:194
-#: inc/Admin/class-placement-screen.php:190
+#: inc/Admin/class-placement-screen.php:207
 #: templates/portal/screens/organization.php:54
 #: templates/portal/screens/organization.php:289
 msgid "Active"
@@ -1819,7 +1819,7 @@ msgid "Ownership transferred."
 msgstr "Eigentum übertragen."
 
 #: inc/Admin/class-organization-screen.php:183
-#: inc/Admin/class-placement-screen.php:199
+#: inc/Admin/class-placement-screen.php:219
 #: inc/Admin/class-review-screen.php:557
 #: inc/Admin/class-settings-screen.php:325
 #: inc/Admin/class-settings-screen.php:414
@@ -2030,11 +2030,13 @@ msgid "Edit package"
 msgstr "Paket bearbeiten"
 
 #: inc/Admin/class-package-screen.php:157
+#: inc/Admin/class-placement-screen.php:172
 #, fuzzy
 msgid "Activate"
 msgstr "Aktiv"
 
 #: inc/Admin/class-package-screen.php:158
+#: inc/Admin/class-placement-screen.php:173
 #, fuzzy
 msgid "Deactivate"
 msgstr "Reaktivieren"
@@ -2045,6 +2047,7 @@ msgid "Make default"
 msgstr "Standard"
 
 #: inc/Admin/class-package-screen.php:160
+#: inc/Admin/class-placement-screen.php:180
 #, fuzzy
 msgid "Duplicate"
 msgstr "Kampagne duplizieren"
@@ -2074,7 +2077,9 @@ msgid "%s is the default package now."
 msgstr "Neues Paket"
 
 #. translators: %s: name of the package being copied.
+#. translators: %s: name of the placement being copied.
 #: inc/Admin/class-package-screen.php:171
+#: inc/Admin/class-placement-screen.php:182
 #, php-format
 msgid "%s (copy)"
 msgstr ""
@@ -2132,7 +2137,7 @@ msgstr ""
 "Platzierungen."
 
 #: inc/Admin/class-package-screen.php:187
-#: inc/Admin/class-placement-screen.php:192
+#: inc/Admin/class-placement-screen.php:209
 msgid "inactive"
 msgstr "Inaktiv"
 
@@ -2184,19 +2189,19 @@ msgid "default"
 msgstr "Standard"
 
 #: inc/Admin/class-package-screen.php:199
-#: inc/Admin/class-placement-screen.php:223
+#: inc/Admin/class-placement-screen.php:246
 #: inc/Admin/class-settings-screen.php:326
 msgid "Not saved yet…"
 msgstr "Noch nicht gespeichert…"
 
 #: inc/Admin/class-package-screen.php:200
-#: inc/Admin/class-placement-screen.php:224
+#: inc/Admin/class-placement-screen.php:247
 #: inc/Admin/class-settings-screen.php:327 inc/Assets/class-assets.php:410
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
 #: inc/Admin/class-package-screen.php:201
-#: inc/Admin/class-placement-screen.php:225
+#: inc/Admin/class-placement-screen.php:248
 #: inc/Admin/class-proposal-screen.php:310
 #: inc/Admin/class-settings-screen.php:328
 #: inc/Admin/class-settings-screen.php:420 inc/Assets/class-assets.php:435
@@ -2204,7 +2209,7 @@ msgid "Saved."
 msgstr "Gespeichert."
 
 #: inc/Admin/class-package-screen.php:202
-#: inc/Admin/class-placement-screen.php:226
+#: inc/Admin/class-placement-screen.php:249
 #: inc/Admin/class-settings-screen.php:329
 msgid "Not saved."
 msgstr "Nicht gespeichert."
@@ -2371,50 +2376,72 @@ msgstr ""
 msgid "New placement"
 msgstr "Neue Platzierung"
 
-#: inc/Admin/class-placement-screen.php:165
-msgid "Edit placement"
-msgstr "Platzierung bearbeiten"
-
+#. translators: %s: placement name.
 #: inc/Admin/class-placement-screen.php:166
+#, fuzzy, php-format
+msgid "Edit %s"
+msgstr "Bearbeiten"
+
+#: inc/Admin/class-placement-screen.php:167
 msgid "Create placement"
 msgstr "Platzierung erstellen"
 
-#: inc/Admin/class-placement-screen.php:167
+#: inc/Admin/class-placement-screen.php:168
 msgid "Save placement"
 msgstr "Platzierung speichern"
 
-#: inc/Admin/class-placement-screen.php:168
+#: inc/Admin/class-placement-screen.php:169
 msgid "Placement created."
 msgstr "Platzierung erstellt."
 
-#: inc/Admin/class-placement-screen.php:169
+#: inc/Admin/class-placement-screen.php:170
 msgid "Placement saved."
 msgstr "Platzierung gespeichert."
 
-#: inc/Admin/class-placement-screen.php:172
+#. translators: %s: placement name.
+#: inc/Admin/class-placement-screen.php:175
+#, php-format
+msgid ""
+"Advertisers will no longer be able to choose %s, and it stops showing ads, "
+"including for campaigns running on it now. Its settings and history are kept."
+msgstr ""
+
+#. translators: %s: placement name.
+#: inc/Admin/class-placement-screen.php:177
+#, fuzzy, php-format
+msgid "%s is active."
+msgstr "Inaktiv"
+
+#. translators: %s: placement name.
+#: inc/Admin/class-placement-screen.php:179
+#, fuzzy, php-format
+msgid "%s is inactive."
+msgstr "Inaktiv"
+
+#: inc/Admin/class-placement-screen.php:184
 msgid "Search placements"
 msgstr "Platzierungen suchen"
 
-#: inc/Admin/class-placement-screen.php:173
+#: inc/Admin/class-placement-screen.php:185
 msgid "No placements yet."
 msgstr "Noch keine Platzierungen."
 
-#: inc/Admin/class-placement-screen.php:175
+#: inc/Admin/class-placement-screen.php:187
 msgid "Allowed"
 msgstr "Zulässig"
 
-#: inc/Admin/class-placement-screen.php:176
+#: inc/Admin/class-placement-screen.php:188
 #: inc/Portal/class-report-preference-actions.php:84
 #: inc/Portal/class-report-preference-actions.php:118
 #: templates/portal/partials/report-preferences.php:37
 msgid "Off"
 msgstr "Aus"
 
-#: inc/Admin/class-placement-screen.php:178
+#: inc/Admin/class-placement-screen.php:190
 msgid "Slot slug"
 msgstr "Platzierungs-Slug"
 
-#: inc/Admin/class-placement-screen.php:179
+#: inc/Admin/class-placement-screen.php:191
 msgid ""
 "Used by the placement block to choose this slot. Lowercase letters, numbers "
 "and hyphens."
@@ -2422,40 +2449,64 @@ msgstr ""
 "Wird vom Platzierungsblock verwendet, um diese Platzierung auszuwählen. "
 "Kleinbuchstaben, Zahlen und Bindestriche."
 
-#: inc/Admin/class-placement-screen.php:180
+#: inc/Admin/class-placement-screen.php:192
+#, fuzzy
+msgid ""
+"Used by the placement block to choose this slot. Leave it blank to make one "
+"from the name."
+msgstr ""
+"Wird vom Platzierungsblock verwendet, um diese Platzierung auszuwählen. "
+"Kleinbuchstaben, Zahlen und Bindestriche."
+
+#: inc/Admin/class-placement-screen.php:193
+#, fuzzy
+msgid "slug from the name"
+msgstr "Notizen vom Werbetreibenden"
+
+#: inc/Admin/class-placement-screen.php:194
+msgid "Slug, order and file size"
+msgstr ""
+
+#. translators: 1: slot slug. 2: largest file in kilobytes.
+#: inc/Admin/class-placement-screen.php:196
+#, fuzzy, php-format
+msgid "%1$s, up to %2$d KB"
+msgstr "%1$s bis %2$s"
+
+#: inc/Admin/class-placement-screen.php:197
 #: templates/portal/screens/campaign.php:667
 msgid "Size"
 msgstr "Größe"
 
-#: inc/Admin/class-placement-screen.php:181
+#: inc/Admin/class-placement-screen.php:198
 msgid "Choose a size"
 msgstr "Wählen Sie eine Größe"
 
-#: inc/Admin/class-placement-screen.php:182
+#: inc/Admin/class-placement-screen.php:199
 msgid "Custom size"
 msgstr "Benutzerdefinierte Größe"
 
-#: inc/Admin/class-placement-screen.php:183
+#: inc/Admin/class-placement-screen.php:200
 msgid "Custom width (px)"
 msgstr "Benutzerdefinierte Breite (px)"
 
-#: inc/Admin/class-placement-screen.php:184
+#: inc/Admin/class-placement-screen.php:201
 msgid "Custom height (px)"
 msgstr "Benutzerdefinierte Höhe (px)"
 
-#: inc/Admin/class-placement-screen.php:185
+#: inc/Admin/class-placement-screen.php:202
 msgid "Sort order"
 msgstr "Sortierreihenfolge"
 
-#: inc/Admin/class-placement-screen.php:186
+#: inc/Admin/class-placement-screen.php:203
 msgid "Lower numbers appear first in the advertiser wizard."
 msgstr "Im Assistenten für Werbetreibende erscheinen niedrigere Zahlen zuerst."
 
-#: inc/Admin/class-placement-screen.php:187
+#: inc/Admin/class-placement-screen.php:204
 msgid "Maximum file size (KB)"
 msgstr "Maximale Dateigröße (KB)"
 
-#: inc/Admin/class-placement-screen.php:188
+#: inc/Admin/class-placement-screen.php:205
 msgid ""
 "The largest ad creative an advertiser may upload for this placement. 150 KB "
 "suits most display advertising; raise it only where the artwork genuinely "
@@ -2468,26 +2519,36 @@ msgstr ""
 "tatsächlich benötigt, da jedes Kilobyte hier von jedem Besucher der Seite "
 "bezahlt wird."
 
-#: inc/Admin/class-placement-screen.php:189
+#: inc/Admin/class-placement-screen.php:206
 msgid "Max file"
 msgstr "Max. Datei"
 
-#: inc/Admin/class-placement-screen.php:191
+#: inc/Admin/class-placement-screen.php:208
 msgid "Inactive placements are hidden from advertisers and stop being filled."
 msgstr ""
 "Inaktive Platzierungen sind für Werbetreibende nicht sichtbar und werden "
 "nicht mehr bedient."
 
-#: inc/Admin/class-placement-screen.php:193 inc/Admin/class-report-data.php:350
+#: inc/Admin/class-placement-screen.php:210 inc/Admin/class-report-data.php:350
 #: inc/Admin/class-reports-screen.php:372
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: inc/Admin/class-placement-screen.php:194
+#: inc/Admin/class-placement-screen.php:211
 msgid "Responsive sizes"
 msgstr "Responsive Größen"
 
-#: inc/Admin/class-placement-screen.php:195
+#: inc/Admin/class-placement-screen.php:212
+msgid "One size everywhere"
+msgstr ""
+
+#. translators: %d: number of screen widths a size is set for.
+#: inc/Admin/class-placement-screen.php:214
+#, fuzzy, php-format
+msgid "%d screen widths"
+msgstr "Von Bildschirmbreite (px)"
+
+#: inc/Admin/class-placement-screen.php:215
 msgid ""
 "Serve a different size at different screen widths. Leave empty to serve one "
 "size everywhere. Each row is the narrowest screen that gets that size, so "
@@ -2498,19 +2559,19 @@ msgstr ""
 "schmalste Bildschirm, der diese Größe erhält, daher muss die erste Zeile bei "
 "0 beginnen."
 
-#: inc/Admin/class-placement-screen.php:196
+#: inc/Admin/class-placement-screen.php:216
 msgid "From screen width (px)"
 msgstr "Von Bildschirmbreite (px)"
 
-#: inc/Admin/class-placement-screen.php:197
+#: inc/Admin/class-placement-screen.php:217
 msgid "Serves size"
 msgstr "Ausgelieferte Größe"
 
-#: inc/Admin/class-placement-screen.php:198
+#: inc/Admin/class-placement-screen.php:218
 msgid "Add a size"
 msgstr "Größe hinzufügen"
 
-#: inc/Admin/class-placement-screen.php:200
+#: inc/Admin/class-placement-screen.php:220
 msgid ""
 "A responsive placement needs a row starting at 0, or it serves its single "
 "size everywhere."
@@ -2518,16 +2579,22 @@ msgstr ""
 "Eine responsive Platzierung benötigt eine Zeile, die bei 0 beginnt, "
 "andernfalls liefert sie ihre einzelne Größe überall aus."
 
-#: inc/Admin/class-placement-screen.php:201
+#: inc/Admin/class-placement-screen.php:221
 #: inc/Admin/class-reports-screen.php:623
 msgid "Groups"
 msgstr "Gruppen"
 
-#: inc/Admin/class-placement-screen.php:202
+#: inc/Admin/class-placement-screen.php:222
 msgid "Filed under"
 msgstr "Abgelegt unter"
 
-#: inc/Admin/class-placement-screen.php:203
+#: inc/Admin/class-placement-screen.php:223
+#, fuzzy
+msgctxt "a placement in no group"
+msgid "None"
+msgstr "Keine"
+
+#: inc/Admin/class-placement-screen.php:224
 msgid ""
 "Your own filing, for finding placements and totalling them together. Groups "
 "do not change which advertisement is served, and an advertiser never sees "
@@ -2538,11 +2605,11 @@ msgstr ""
 "Werbetreibender sieht sie nie. Bezeichnungen werden beim Speichern "
 "vereinfacht."
 
-#: inc/Admin/class-placement-screen.php:204
+#: inc/Admin/class-placement-screen.php:225
 msgid "Allow refresh"
 msgstr "Aktualisierung erlauben"
 
-#: inc/Admin/class-placement-screen.php:205
+#: inc/Admin/class-placement-screen.php:226
 msgid ""
 "When on, a slot on this placement may replace its advertisement on a timer. "
 "The block still has to ask. Off is the default: a new placement is not "
@@ -2553,11 +2620,11 @@ msgstr ""
 "der Standard: Eine neue Platzierung ist kein Inventar, das jemand bewusst "
 "vervielfachen wollte."
 
-#: inc/Admin/class-placement-screen.php:206
+#: inc/Admin/class-placement-screen.php:227
 msgid "Shortest interval (seconds)"
 msgstr "Kürzestes Intervall (Sekunden)"
 
-#: inc/Admin/class-placement-screen.php:207
+#: inc/Admin/class-placement-screen.php:228
 msgid ""
 "A block asking to rotate faster than this gets this number. A slower request "
 "is honoured."
@@ -2565,11 +2632,11 @@ msgstr ""
 "Eine Platzierung, die eine schnellere Rotation als diesen Wert anfordert, "
 "erhält diese Zahl. Eine langsamere Anfrage wird bedient."
 
-#: inc/Admin/class-placement-screen.php:208
+#: inc/Admin/class-placement-screen.php:229
 msgid "Refreshes per page view"
 msgstr "Aktualisierungen pro Seitenaufruf"
 
-#: inc/Admin/class-placement-screen.php:209
+#: inc/Admin/class-placement-screen.php:230
 msgid ""
 "How many times one slot may refresh after the first fill. Zero keeps refresh "
 "on but starts no timer."
@@ -2578,15 +2645,27 @@ msgstr ""
 "darf. Bei Null bleibt die Aktualisierung aktiv, es wird aber kein Timer "
 "gestartet."
 
-#: inc/Admin/class-placement-screen.php:210
+#: inc/Admin/class-placement-screen.php:231
 msgid "House advertisement"
 msgstr "Eigenwerbung"
 
-#: inc/Admin/class-placement-screen.php:211
+#: inc/Admin/class-placement-screen.php:232
+#, fuzzy
+msgctxt "no house advertisement"
+msgid "None"
+msgstr "Keine"
+
+#: inc/Admin/class-placement-screen.php:233
+#, fuzzy
+msgctxt "a house advertisement is chosen"
+msgid "Set"
+msgstr "Einrichtung"
+
+#: inc/Admin/class-placement-screen.php:234
 msgid "House attachment ID"
 msgstr "ID des Hauptanhangs"
 
-#: inc/Admin/class-placement-screen.php:212
+#: inc/Admin/class-placement-screen.php:235
 msgid ""
 "Shown when no paid creative is live, if the Delivery house-ad policy allows "
 "it. Leave empty for none."
@@ -2595,7 +2674,7 @@ msgstr ""
 "Auslieferungsrichtlinie für Eigenwerbung dies zulässt. Leer lassen, wenn "
 "keine Eigenwerbung angezeigt werden soll."
 
-#: inc/Admin/class-placement-screen.php:213
+#: inc/Admin/class-placement-screen.php:236
 msgid ""
 "With no house advertisement, this placement shows nothing when it is unsold "
 "— and nothing at all to visitors without JavaScript, whose slot is removed "
@@ -2605,31 +2684,31 @@ msgstr ""
 "und auch nichts für Besucher ohne JavaScript, deren Platzierung von der "
 "Seite entfernt wird, anstatt als leeres Feld zurückzubleiben."
 
-#: inc/Admin/class-placement-screen.php:214
+#: inc/Admin/class-placement-screen.php:237
 msgid "House click URL"
 msgstr "Haus-Klick-URL"
 
-#: inc/Admin/class-placement-screen.php:215
+#: inc/Admin/class-placement-screen.php:238
 msgid "House alt text"
 msgstr "Inhouse-Alt-Text"
 
-#: inc/Admin/class-placement-screen.php:216
+#: inc/Admin/class-placement-screen.php:239
 msgid "Choose image"
 msgstr "Bild auswählen"
 
-#: inc/Admin/class-placement-screen.php:217
+#: inc/Admin/class-placement-screen.php:240
 msgid "Replace image"
 msgstr "Bild ersetzen"
 
-#: inc/Admin/class-placement-screen.php:218
+#: inc/Admin/class-placement-screen.php:241
 msgid "Remove image"
 msgstr "Bild entfernen"
 
-#: inc/Admin/class-placement-screen.php:219
+#: inc/Admin/class-placement-screen.php:242
 msgid "The house advertisement as it will be served"
 msgstr "Die Hausanzeige, wie sie ausgeliefert wird"
 
-#: inc/Admin/class-placement-screen.php:220
+#: inc/Admin/class-placement-screen.php:243
 msgid ""
 "Describe this advertisement. Until you do, screen readers hear only "
 "\"Advertisement linking to\" and the destination site."
@@ -2637,11 +2716,11 @@ msgstr ""
 "Beschreiben Sie diese Anzeige. Bis Sie dies tun, hören Screenreader nur "
 "„Werbung mit Link zu“ und die Zielseite."
 
-#: inc/Admin/class-placement-screen.php:221
+#: inc/Admin/class-placement-screen.php:244
 msgid "Open in the same tab"
 msgstr "Im selben Tab öffnen"
 
-#: inc/Admin/class-placement-screen.php:222
+#: inc/Admin/class-placement-screen.php:245
 msgid ""
 "Advertisements open in a new tab so a click does not take the reader off "
 "your page. Turn this on when the house advertisement points somewhere on "
@@ -2652,11 +2731,11 @@ msgstr ""
 "einen Bereich dieser Website verweist, wo ein neuer Tab das falsche "
 "Verhalten wäre."
 
-#: inc/Admin/class-placement-screen.php:227
+#: inc/Admin/class-placement-screen.php:250
 msgid "That placement could not be saved."
 msgstr "Diese Platzierung konnte nicht gespeichert werden."
 
-#: inc/Admin/class-placement-screen.php:234
+#: inc/Admin/class-placement-screen.php:257
 msgid ""
 "The slots a campaign can be bought into, and what each one shows when "
 "nothing is sold."
@@ -2664,7 +2743,7 @@ msgstr ""
 "Die Platzierungen, in die eine Kampagne gebucht werden kann, und was jede "
 "anzeigt, wenn nichts verkauft ist."
 
-#: inc/Admin/class-placement-screen.php:238
+#: inc/Admin/class-placement-screen.php:261
 msgid "The placements screen needs JavaScript enabled."
 msgstr "Die Platzierungsseite benötigt aktiviertes JavaScript."
 
@@ -11543,56 +11622,56 @@ msgstr "Die Platzierung konnte nicht erstellt werden."
 msgid "That placement could not be found."
 msgstr "Diese Platzierung konnte nicht gefunden werden."
 
-#: inc/Workflow/class-placement-manager.php:191
+#: inc/Workflow/class-placement-manager.php:192
 msgid "The placement could not be saved."
 msgstr "Die Platzierung konnte nicht gespeichert werden."
 
-#: inc/Workflow/class-placement-manager.php:265
+#: inc/Workflow/class-placement-manager.php:309
 msgid "Enter a placement name."
 msgstr "Geben Sie einen Platzierungsnamen ein."
 
-#: inc/Workflow/class-placement-manager.php:274
+#: inc/Workflow/class-placement-manager.php:321
 msgid "Enter a slot slug."
 msgstr "Geben Sie einen Platzierungs-Slug ein."
 
-#: inc/Workflow/class-placement-manager.php:283
+#: inc/Workflow/class-placement-manager.php:330
 msgid "That slot slug is already in use."
 msgstr "Dieser Platzierungs-Slug wird bereits verwendet."
 
-#: inc/Workflow/class-placement-manager.php:292
+#: inc/Workflow/class-placement-manager.php:339
 msgid "Choose a common size or enter a custom width and height in pixels."
 msgstr ""
 "Wählen Sie eine gängige Größe oder geben Sie eine benutzerdefinierte Breite "
 "und Höhe in Pixeln ein."
 
-#: inc/Workflow/class-placement-manager.php:301
+#: inc/Workflow/class-placement-manager.php:348
 msgid "Sort order must be between 0 and 9999."
 msgstr "Die Sortierreihenfolge muss zwischen 0 und 9999 liegen."
 
-#: inc/Workflow/class-placement-manager.php:379
+#: inc/Workflow/class-placement-manager.php:426
 msgid "The refresh policy could not be saved."
 msgstr "Die Aktualisierungsrichtlinie konnte nicht gespeichert werden."
 
-#: inc/Workflow/class-placement-manager.php:446
+#: inc/Workflow/class-placement-manager.php:493
 msgid "The responsive sizes could not be saved."
 msgstr "Die responsive Größen konnten nicht gespeichert werden."
 
-#: inc/Workflow/class-placement-manager.php:482
+#: inc/Workflow/class-placement-manager.php:529
 msgid "The placement groups could not be saved."
 msgstr "Die Platzierungsgruppen konnten nicht gespeichert werden."
 
-#: inc/Workflow/class-placement-manager.php:572
+#: inc/Workflow/class-placement-manager.php:619
 msgid "House destination must be an http or https URL without credentials."
 msgstr ""
 "Die Zielseite für Eigenwerbung muss eine http- oder https-URL ohne "
 "Zugangsdaten sein."
 
-#: inc/Workflow/class-placement-manager.php:590
+#: inc/Workflow/class-placement-manager.php:637
 msgid "The house creative could not be saved."
 msgstr "Das Haus-Werbemittel konnte nicht gespeichert werden."
 
 #. translators: %s: the accepted image formats, e.g. JPEG, PNG, GIF.
-#: inc/Workflow/class-placement-manager.php:628
+#: inc/Workflow/class-placement-manager.php:675
 #, php-format
 msgid "House creative must be an image in one of these formats: %s."
 msgstr "Das House-Werbemittel muss ein Bild in einem dieser Formate sein: %s."
@@ -15514,6 +15593,9 @@ msgstr "Rotieren"
 msgctxt "block keyword"
 msgid "banner"
 msgstr "Banner"
+
+#~ msgid "Edit placement"
+#~ msgstr "Platzierung bearbeiten"
 
 #, fuzzy
 #~ msgid "Save your changes before sending."

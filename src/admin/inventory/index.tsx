@@ -26,15 +26,21 @@
 
 import type { ReactElement } from 'react';
 import apiFetch from '@wordpress/api-fetch';
-import { createRoot, useMemo, useState } from '@wordpress/element';
-import { Button, Notice } from '@wordpress/components';
+import { createRoot, useCallback, useMemo, useState } from '@wordpress/element';
+import {
+	Button,
+	Modal,
+	Notice,
+	__experimentalHStack as HStack,
+	__experimentalVStack as VStack,
+} from '@wordpress/components';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import type {
 	Action,
 	Field as DataField,
 	View as DataView,
 } from '@wordpress/dataviews';
-import { errorMessage, setStrings, t } from '../shared/save';
+import { errorMessage, SaveError, setStrings, t } from '../shared/save';
 import { State } from '../shared/state';
 import { Icon } from '../shared/icon';
 import { sameOriginUrl } from '../shared/navigate';
@@ -44,6 +50,7 @@ import {
 	EMPTY,
 	blankPlacement,
 	body,
+	copyOf,
 	type Bootstrap,
 	type Catalogue,
 	type Placement,
@@ -64,7 +71,8 @@ const DEFAULT_VIEW: DataView = {
 	sort: { field: 'name', direction: 'asc' },
 	filters: [],
 	titleField: 'name',
-	fields: [ 'size', 'status', 'refresh', 'groups' ],
+	// Status first: the sticky Actions column covers the last ones when narrow.
+	fields: [ 'status', 'size', 'refresh', 'groups' ],
 	layout: {},
 };
 
@@ -105,12 +113,70 @@ function SizeGlyph( {
 	);
 }
 
+/**
+ * Asks before a slot is switched off, because what it does shows on the site
+ * and not on this screen. Switching one on takes nothing away, so it does not
+ * ask.
+ */
+function DeactivateModal( {
+	value,
+	busy,
+	error,
+	onCancel,
+	onConfirm,
+}: {
+	value: Placement;
+	busy: boolean;
+	error: string;
+	onCancel: () => void;
+	onConfirm: () => void;
+} ): ReactElement {
+	return (
+		<Modal
+			title={ `${ t( 'deactivate' ) }: ${ value.name }` }
+			size="small"
+			onRequestClose={ onCancel }
+		>
+			<VStack spacing={ 4 }>
+				<p className="aggr-inventory-confirm">
+					{ t( 'confirmDeactivate' ).replace(
+						'%s',
+						() => value.name
+					) }
+				</p>
+				<SaveError message={ error } onRetry={ undefined } />
+				<HStack justify="flex-end" wrap>
+					<Button
+						variant="tertiary"
+						__next40pxDefaultSize
+						onClick={ onCancel }
+					>
+						{ t( 'cancel' ) }
+					</Button>
+					<Button
+						variant="primary"
+						isDestructive
+						__next40pxDefaultSize
+						accessibleWhenDisabled
+						disabled={ busy }
+						isBusy={ busy }
+						onClick={ onConfirm }
+					>
+						{ t( 'deactivate' ) }
+					</Button>
+				</HStack>
+			</VStack>
+		</Modal>
+	);
+}
+
 function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ catalogue, setCatalogue ] = useState< Catalogue >( data.view );
 	const [ table, setTable ] = useState< DataView >( DEFAULT_VIEW );
-	const [ creating, setCreating ] = useState( false );
+	// The placement in the form; an id of 0 is one not created yet.
 	const [ editing, setEditing ] = useState< Placement | null >( null );
-	const [ formError, setFormError ] = useState( '' );
+	const [ stopping, setStopping ] = useState< Placement | null >( null );
+	const [ error, setError ] = useState( '' );
 	const [ saved, setSaved ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
 
@@ -123,39 +189,65 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		? sameOriginUrl( data.outlookUrl )
 		: null;
 
-	const persist = async ( draft: Placement ): Promise< void > => {
-		setBusy( true );
-		setFormError( '' );
-		setSaved( '' );
+	/** Opens or closes a dialog, over nothing the last one left behind. */
+	const show = useCallback(
+		( form: Placement | null, stop: Placement | null = null ): void => {
+			setError( '' );
+			setSaved( '' );
+			setEditing( form );
+			setStopping( stop );
+		},
+		[]
+	);
 
-		try {
-			const result = await apiFetch< { view: Catalogue } >(
-				0 === draft.id
-					? {
-							path: `${ data.restPath }/catalogue`,
-							method: 'POST',
-							data: body( draft ),
-					  }
-					: {
-							path: `${ data.restPath }/${ draft.id }`,
-							method: 'PATCH',
-							data: body( draft ),
-					  }
-			);
+	const write = useCallback(
+		async (
+			id: number,
+			fields: Record< string, unknown >,
+			message: string
+		): Promise< void > => {
+			setBusy( true );
+			setError( '' );
+			setSaved( '' );
 
-			// The server's catalogue, not a local guess. Sort order
-			// re-sequences the whole list, and only the server knows what
-			// else moved.
-			setCatalogue( result.view );
-			setCreating( false );
-			setEditing( null );
-			setSaved( 0 === draft.id ? t( 'created' ) : t( 'saved' ) );
-		} catch ( failure ) {
-			setFormError( errorMessage( failure ) );
-		} finally {
-			setBusy( false );
-		}
-	};
+			try {
+				const result = await apiFetch< { view: Catalogue } >( {
+					path: `${ data.restPath }/${ 0 === id ? 'catalogue' : id }`,
+					method: 0 === id ? 'POST' : 'PATCH',
+					data: fields,
+				} );
+
+				// The server's catalogue, not a local guess. Sort order
+				// re-sequences the whole list, and only the server knows what
+				// else moved.
+				setCatalogue( result.view );
+				show( null );
+				setSaved( message );
+			} catch ( failure ) {
+				setError( errorMessage( failure ) );
+			} finally {
+				setBusy( false );
+			}
+		},
+		[ data.restPath, show ]
+	);
+
+	/**
+	 * Only the switch is sent. The rest of the row is what this page was
+	 * loaded with, and somebody may have changed it since.
+	 */
+	const turn = useCallback(
+		( item: Placement, active: boolean ): Promise< void > =>
+			write(
+				item.id,
+				{ is_active: active },
+				t( active ? 'activated' : 'deactivated' ).replace(
+					'%s',
+					() => item.name
+				)
+			),
+		[ write ]
+	);
 
 	const fields: DataField< Placement >[] = useMemo(
 		() => [
@@ -289,29 +381,50 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					const item = items[ 0 ];
 
 					if ( item ) {
-						setFormError( '' );
-						setSaved( '' );
-						setEditing( item );
+						show( item );
+					}
+				},
+			},
+			{
+				id: 'activate',
+				label: t( 'activate' ),
+				supportsBulk: false,
+				isEligible: ( item: Placement ) => ! item.active,
+				callback: ( items: Placement[] ) => {
+					if ( items[ 0 ] ) {
+						void turn( items[ 0 ], true );
+					}
+				},
+			},
+			{
+				id: 'deactivate',
+				label: t( 'deactivate' ),
+				supportsBulk: false,
+				isEligible: ( item: Placement ) => item.active,
+				callback: ( items: Placement[] ) => {
+					if ( items[ 0 ] ) {
+						show( null, items[ 0 ] );
+					}
+				},
+			},
+			{
+				id: 'duplicate',
+				label: t( 'duplicate' ),
+				supportsBulk: false,
+				callback: ( items: Placement[] ) => {
+					if ( items[ 0 ] ) {
+						show( copyOf( items[ 0 ], t( 'copyName' ) ) );
 					}
 				},
 			},
 		],
-		[]
+		[ show, turn ]
 	);
 
 	const { data: rows, paginationInfo } = useMemo(
 		() => filterSortAndPaginate( catalogue.rows, table, fields ),
 		[ catalogue.rows, table, fields ]
 	);
-
-	const open =
-		creating || null !== editing
-			? editing ??
-			  blankPlacement(
-					catalogue.refresh_defaults ?? EMPTY.view.refresh_defaults,
-					catalogue.upload_limits ?? EMPTY.view.upload_limits
-			  )
-			: null;
 
 	return (
 		<>
@@ -324,6 +437,12 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					{ saved }
 				</Notice>
 			) : null }
+
+			{ /* A dialog shows its own refusal; this is for a row's switch. */ }
+			<SaveError
+				message={ null === editing && null === stopping ? error : '' }
+				onRetry={ undefined }
+			/>
 
 			<section className="aggr-section">
 				<DataViews< Placement >
@@ -355,12 +474,16 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 							) : null }
 							<Button
 								variant="primary"
-								onClick={ () => {
-									setFormError( '' );
-									setSaved( '' );
-									setEditing( null );
-									setCreating( true );
-								} }
+								onClick={ () =>
+									show(
+										blankPlacement(
+											catalogue.refresh_defaults ??
+												EMPTY.view.refresh_defaults,
+											catalogue.upload_limits ??
+												EMPTY.view.upload_limits
+										)
+									)
+								}
 							>
 								{ t( 'newPlacement' ) }
 							</Button>
@@ -370,10 +493,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				/>
 			</section>
 
-			{ null !== open ? (
+			{ null !== editing ? (
 				<PlacementModal
-					key={ 0 === open.id ? 'new' : open.id }
-					value={ open }
+					value={ editing }
 					sizes={ catalogue.sizes }
 					allGroups={ catalogue.all_groups ?? EMPTY.view.all_groups }
 					ceiling={
@@ -382,15 +504,29 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					uploadLimits={
 						catalogue.upload_limits ?? EMPTY.view.upload_limits
 					}
-					submitLabel={ 0 === open.id ? t( 'create' ) : t( 'save' ) }
+					submitLabel={
+						0 === editing.id ? t( 'create' ) : t( 'save' )
+					}
 					busy={ busy }
-					error={ formError }
-					onCancel={ () => {
-						setCreating( false );
-						setEditing( null );
-						setFormError( '' );
-					} }
-					onSubmit={ ( draft ) => void persist( draft ) }
+					error={ error }
+					onCancel={ () => show( null ) }
+					onSubmit={ ( draft ) =>
+						void write(
+							draft.id,
+							body( draft ),
+							t( 0 === draft.id ? 'created' : 'saved' )
+						)
+					}
+				/>
+			) : null }
+
+			{ null !== stopping ? (
+				<DeactivateModal
+					value={ stopping }
+					busy={ busy }
+					error={ error }
+					onCancel={ () => show( null ) }
+					onConfirm={ () => void turn( stopping, false ) }
 				/>
 			) : null }
 		</>

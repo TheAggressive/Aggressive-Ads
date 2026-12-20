@@ -53,6 +53,7 @@ test( 'administrator creates a placement with a common size and a custom size', 
 	 * slug between runs, so a unique one would escape teardown and leave a row
 	 * behind on every run.
 	 */
+	await modal.getByText( 'Slug, order and file size' ).click();
 	await modal.getByLabel( 'Slot slug' ).fill( 'e2e-custom-slot' );
 	await modal.getByLabel( 'Size', { exact: true } ).selectOption( 'custom' );
 	await modal.getByLabel( 'Custom width (px)' ).fill( '123' );
@@ -95,16 +96,11 @@ test( 'administrator creates a placement with a common size and a custom size', 
 	/*
 	 * Edit is a button on the row, not an item behind an "Actions" menu.
 	 *
-	 * DataViews collapses row actions into a menu once there are several and
-	 * renders a single action inline. Placements has exactly one, so the
-	 * two-step menu dance that `organizations.spec.ts` needs — where there are
-	 * several — never applied here. Asserting the button exists first says
-	 * which of the two shapes this screen is in, so a second action being added
-	 * later fails with that sentence rather than with a timeout.
+	 * The other row actions are behind a menu; the one used most is not.
 	 */
 	await expect(
 		row.getByRole( 'button', { name: 'Edit' } ),
-		'Placements now has more than one row action, so Edit moved behind a menu.'
+		'Edit moved behind the row menu.'
 	).toBeVisible();
 
 	await row.getByRole( 'button', { name: 'Edit' } ).click();
@@ -121,4 +117,65 @@ test( 'administrator creates a placement with a common size and a custom size', 
 		rows( page ).filter( { hasText: 'E2E custom slot' } )
 	).toContainText( '728x90' );
 	await expectAdminA11y( page );
+} );
+
+test( 'a placement is copied, switched on and switched off from its row', async ( {
+	page,
+} ) => {
+	await openScreen( page );
+
+	const modal = page.getByRole( 'dialog' );
+	const choose = async ( name: string, action: string ): Promise< void > => {
+		await rows( page )
+			.filter( { hasText: name } )
+			.getByRole( 'button', { name: 'Actions' } )
+			.click();
+		await page.getByRole( 'menuitem', { name: action } ).click();
+	};
+
+	await choose( 'E2E browser placement', 'Duplicate' );
+	await expect( modal.getByLabel( 'Name' ) ).toHaveValue(
+		'E2E browser placement (copy)'
+	);
+	await expect( modal.getByLabel( 'Active' ) ).not.toBeChecked();
+
+	// The folds say what they hold, and none is open.
+	await expect( modal.locator( 'details[open]' ) ).toHaveCount( 0 );
+	await expect( modal.getByText( 'slug from the name' ) ).toBeVisible();
+
+	// Refused for its size: the reason is in view and every fold is open.
+	await modal.getByLabel( 'Name' ).fill( 'E2E copied slot' );
+	await modal.getByLabel( 'Size', { exact: true } ).selectOption( '' );
+	await modal.getByLabel( 'Name' ).press( 'Enter' );
+	await expect(
+		modal.locator( '.aggr-form-dialog__foot .components-notice' )
+	).toBeInViewport( { ratio: 1 } );
+	await expect( modal.locator( 'details:not([open])' ) ).toHaveCount( 0 );
+	await expectAdminA11y( page );
+
+	// The slug is left blank, so reset.php finds it by the one the name makes.
+	await modal.getByLabel( 'Size', { exact: true } ).selectOption( '728x90' );
+	await modal.getByLabel( 'Name' ).press( 'Enter' );
+	await expect( modal ).toBeHidden();
+
+	const row = rows( page ).filter( { hasText: 'E2E copied slot' } );
+
+	await expect( row ).toContainText( 'e2e-copied-slot' );
+	await expect( row ).toContainText( 'inactive' );
+
+	// Switching on is at once; switching off asks first.
+	await choose( 'E2E copied slot', 'Activate' );
+	await expect( row.getByText( 'Active', { exact: true } ) ).toBeVisible();
+
+	await choose( 'E2E copied slot', 'Deactivate' );
+	await expect( modal ).toContainText( 'it stops showing ads' );
+	await expectAdminA11y( page );
+	await modal.getByRole( 'button', { name: 'Cancel' } ).click();
+	await expect( row.getByText( 'Active', { exact: true } ) ).toBeVisible();
+
+	await choose( 'E2E copied slot', 'Deactivate' );
+	await modal.getByRole( 'button', { name: 'Deactivate' } ).click();
+	await expect( modal ).toBeHidden();
+	await expect( row ).toContainText( 'inactive' );
+	await expect( row ).toContainText( '728x90' );
 } );

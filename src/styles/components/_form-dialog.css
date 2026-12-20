@@ -1,0 +1,37 @@
+/*
+ * A staff dialog holding a long form (`aggr-form-modal` on the Modal): the
+ * fields scroll and its buttons do not. Packages and Placements.
+ */
+
+/*
+ * Only the fields scroll. Save, and why it was refused, stay in view under
+ * them however long the form is, and outside them, so nothing the keyboard
+ * reaches is ever covered. Core scrolls the whole content, so each box down to
+ * the fields passes the dialog's height on instead.
+ */
+.components-modal__frame.aggr-form-modal .components-modal__content {
+	padding: 0;
+	overflow: hidden;
+}
+
+.aggr-form-modal .components-modal__content,
+.aggr-form-modal .components-modal__content > :last-child,
+.aggr-form-dialog {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.aggr-form-dialog__fields {
+	min-height: 0;
+	padding: 4px 24px 24px;
+	overflow-y: auto;
+}
+
+.aggr-form-dialog__foot {
+	display: grid;
+	flex: none;
+	gap: 12px;
+	padding: 16px 24px;
+	border-top: 1px solid var(--aggr-border-color);
+}

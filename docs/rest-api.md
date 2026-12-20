@@ -516,8 +516,11 @@ The client refuses unsupported descriptors before painting or firing a beacon.
 
 `GET /placements` reports each placement's `max_bytes` so a client can say what
 to prepare rather than what went wrong. `PATCH /placements/{id}` accepts it
-under `MANAGE_PLACEMENTS`, and follows the same omitted-means-unchanged rule as
-the refresh policy: a write that does not name the key leaves the limit alone.
+under `MANAGE_PLACEMENTS`. A `PATCH` changes only what it names: every omitted
+key keeps its stored value, so `{"is_active": false}` switches a placement off
+and nothing else. A refresh policy or house advertisement sent in part is
+completed from what is stored; a size is not, and half of one is refused. A
+`POST` to `/placements/catalogue` without a `slug` makes one from the name.
 The value is clamped where it is stored and again where it is read, so the
 number a client sends is never the number that gets enforced.
 
