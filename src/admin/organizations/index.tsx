@@ -34,9 +34,6 @@ import { addQueryArgs } from '@wordpress/url';
 import {
 	Button,
 	Notice,
-	Spinner,
-	TextControl,
-	__experimentalHStack as HStack,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
@@ -56,18 +53,22 @@ import {
 } from '../shared/save';
 import { State } from '../shared/state';
 import { Named } from '../shared/initials';
+import { Empty } from '../shared/empty';
+import { navigateSameOrigin } from '../shared/navigate';
 import {
-	ModalError,
+	CreateModal,
+	RenameModal,
+	SuspendModal,
+	type Created,
+} from './dialogs';
+import { MembersModal } from './members';
+import {
 	ScreenContext,
-	useScreen,
-	type Member,
 	type Organization,
-	type OrganizationDetail,
 	type ViewPayload,
 	type WriteResult,
 } from './screen';
 import { TermsModal } from './terms';
-import { Empty } from '../shared/empty';
 
 type Bootstrap = {
 	view: ViewPayload;
@@ -75,6 +76,10 @@ type Bootstrap = {
 	/** Whether the billing-terms action is offered; the route checks again. */
 	canManageBilling: boolean;
 	maxNetDays: number;
+	/** The Proposals screen, or '' for somebody who may not open it. */
+	proposalsUrl: string;
+	/** The Billing screen, or '' when it is not there to open. */
+	billingUrl: string;
 	i18n: Record< string, string >;
 };
 
@@ -83,6 +88,8 @@ const EMPTY: Bootstrap = {
 	restPath: '',
 	canManageBilling: false,
 	maxNetDays: 0,
+	proposalsUrl: '',
+	billingUrl: '',
 	i18n: {},
 };
 
@@ -98,133 +105,6 @@ function counted( count: number, one: string, many: string ): string {
 }
 
 /**
- * A control that keeps its width next to a button.
- *
- * HStack shares space between its children, so a bare TextControl beside a
- * short button ends up narrower than one beside a long button — which is how
- * the name field came out too small to read the name it held.
- */
-function Field( { children }: { children: ReactElement } ): ReactElement {
-	return (
-		<div style={ { flex: '1 1 auto', maxWidth: '28rem' } }>
-			{ children }
-		</div>
-	);
-}
-
-/**
- * The two corrections staff actually need, inside the members modal.
- *
- * Moving somebody between organizations is remove-here then invite-there. There
- * is no single "move": a portal account belongs to exactly one organization, so
- * the intermediate state is real — the person loses portal access until they
- * accept the new invitation — and a button that hid that would be lying about
- * what it did.
- */
-function Roster( {
-	members: roster,
-	busy,
-	onTransfer,
-	onRemove,
-	onInvite,
-}: {
-	members: Member[] | undefined;
-	busy: boolean;
-	onTransfer: ( member: Member ) => void;
-	onRemove: ( member: Member ) => void;
-	onInvite: ( email: string ) => void;
-} ): ReactElement {
-	const [ email, setEmail ] = useState( '' );
-
-	if ( undefined === roster ) {
-		// Undefined is "not fetched yet", which is not the same fact as an
-		// empty roster, and must not render as one.
-		return <Spinner />;
-	}
-
-	const others = roster.filter( ( member ) => ! member.is_owner );
-
-	return (
-		<VStack spacing={ 4 }>
-			{ 0 === others.length ? (
-				<Text variant="muted">{ t( 'onlyOwner' ) }</Text>
-			) : (
-				<></>
-			) }
-
-			{ roster.map( ( member ) => (
-				<HStack key={ member.id } justify="space-between">
-					<VStack spacing={ 0 }>
-						<span>
-							{ member.name }
-							{ member.is_owner ? ` — ${ t( 'ownerTag' ) }` : '' }
-						</span>
-						<span>{ member.email }</span>
-					</VStack>
-					<HStack justify="flex-end" spacing={ 2 } expanded={ false }>
-						{ member.is_owner ? (
-							<></>
-						) : (
-							<>
-								<Button
-									variant="tertiary"
-									disabled={ busy }
-									aria-label={ `${ t( 'makeOwner' ) }: ${
-										member.name
-									}` }
-									onClick={ () => onTransfer( member ) }
-								>
-									{ t( 'makeOwner' ) }
-								</Button>
-								<Button
-									variant="tertiary"
-									isDestructive
-									disabled={ busy }
-									aria-label={ `${ t( 'removeMember' ) }: ${
-										member.name
-									}` }
-									onClick={ () => onRemove( member ) }
-								>
-									{ t( 'removeMember' ) }
-								</Button>
-							</>
-						) }
-					</HStack>
-				</HStack>
-			) ) }
-
-			<VStack spacing={ 2 }>
-				<HStack justify="flex-start" alignment="flex-end" spacing={ 3 }>
-					<Field>
-						<TextControl
-							label={ t( 'inviteMember' ) }
-							type="email"
-							value={ email }
-							autoComplete="off"
-							onChange={ setEmail }
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-						/>
-					</Field>
-					<Button
-						variant="secondary"
-						__next40pxDefaultSize
-						disabled={ busy || '' === email.trim() }
-						onClick={ () => {
-							onInvite( email.trim() );
-							setEmail( '' );
-						} }
-					>
-						{ t( 'invite' ) }
-					</Button>
-				</HStack>
-				<Text variant="muted">{ t( 'inviteHelp' ) }</Text>
-			</VStack>
-		</VStack>
-	);
-}
-
-/**
  * Sorting is the server's, and the server sorts by name.
  *
  * Owner, member count and campaign count are derived per row rather than
@@ -234,232 +114,6 @@ function Roster( {
  * let you sort them, but only within whatever arbitrary 500 rows had been
  * loaded, which looked like sorting and was not.
  */
-/**
- * The roster modal, which owns the roster it shows.
- *
- * It fetches on mount rather than reading a map held by the screen, because
- * the screen cannot hand anything to a modal DataViews has already frozen.
- */
-function MembersModal( {
-	items,
-}: {
-	items: Organization[];
-	closeModal?: () => void;
-} ): ReactElement {
-	const { restPath, busy, write } = useScreen();
-	const org = items[ 0 ];
-	const orgId = org?.id ?? 0;
-
-	const [ roster, setRoster ] = useState< Member[] | undefined >( undefined );
-	const [ failed, setFailed ] = useState( '' );
-
-	useEffect( () => {
-		if ( orgId <= 0 ) {
-			return;
-		}
-
-		let live = true;
-
-		setFailed( '' );
-
-		apiFetch< { organization: OrganizationDetail } >( {
-			path: `${ restPath }/${ orgId }/detail`,
-		} )
-			.then( ( result ) => {
-				if ( live ) {
-					setRoster( result.organization.member_list );
-				}
-			} )
-			.catch( ( reason: unknown ) => {
-				// A spinner that never resolves says nothing. This is the
-				// failure the first version of this screen shipped: the catch
-				// was empty, so a failed fetch and a slow one looked identical.
-				if ( live ) {
-					setFailed( errorMessage( reason ) || t( 'loadFailed' ) );
-				}
-			} );
-
-		return () => {
-			live = false;
-		};
-	}, [ restPath, orgId ] );
-
-	if ( ! org ) {
-		return <></>;
-	}
-
-	if ( '' !== failed ) {
-		return (
-			<Notice status="error" isDismissible={ false }>
-				{ failed }
-			</Notice>
-		);
-	}
-
-	/** Applies a membership change and adopts the roster the server returns. */
-	const apply = async (
-		options: Record< string, unknown >,
-		message: string
-	): Promise< void > => {
-		const result = await write( options, message );
-
-		if ( result?.organization ) {
-			setRoster( result.organization.member_list );
-		}
-	};
-
-	return (
-		<VStack spacing={ 4 }>
-			<ModalError />
-			<Roster
-				members={ roster }
-				busy={ busy }
-				onTransfer={ ( member ) => {
-					void apply(
-						{
-							path: `${ restPath }/${ org.id }/owner`,
-							method: 'POST',
-							data: { user_id: member.id },
-						},
-						t( 'ownerChanged' )
-					);
-				} }
-				onRemove={ ( member ) => {
-					void apply(
-						{
-							path: `${ restPath }/${ org.id }/members/${ member.id }`,
-							method: 'DELETE',
-						},
-						t( 'memberRemoved' )
-					);
-				} }
-				onInvite={ ( email ) => {
-					void apply(
-						{
-							path: `${ restPath }/${ org.id }/members`,
-							method: 'POST',
-							data: { email },
-						},
-						t( 'invited' )
-					);
-				} }
-			/>
-		</VStack>
-	);
-}
-
-/** Renaming, which closes only on success — a refusal must stay readable. */
-function RenameModal( {
-	items,
-	closeModal,
-}: {
-	items: Organization[];
-	closeModal?: () => void;
-} ): ReactElement {
-	const { restPath, busy, write } = useScreen();
-	const org = items[ 0 ];
-	const [ name, setName ] = useState( org?.name ?? '' );
-
-	if ( ! org ) {
-		return <></>;
-	}
-
-	return (
-		<VStack spacing={ 4 }>
-			<ModalError />
-			<TextControl
-				label={ t( 'name' ) }
-				value={ name }
-				onChange={ setName }
-				__nextHasNoMarginBottom
-				__next40pxDefaultSize
-			/>
-			<HStack justify="flex-end">
-				<Button variant="tertiary" onClick={ closeModal }>
-					{ t( 'cancel' ) }
-				</Button>
-				<Button
-					variant="primary"
-					__next40pxDefaultSize
-					disabled={ busy || name.trim() === org.name }
-					onClick={ () => {
-						void write(
-							{
-								path: `${ restPath }/${ org.id }`,
-								method: 'PATCH',
-								data: { name: name.trim() },
-							},
-							t( 'renamed' )
-						).then( ( result ) => {
-							// Only on success. Closing regardless dismissed the
-							// dialog over its own error message.
-							if ( result ) {
-								closeModal?.();
-							}
-						} );
-					} }
-				>
-					{ t( 'rename' ) }
-				</Button>
-			</HStack>
-		</VStack>
-	);
-}
-
-/*
- * Suspension confirms; reactivation does not. The asymmetry is the point: one
- * stops live advertising for a paying customer, the other restores it, and only
- * one of those is worth a second thought.
- */
-function SuspendModal( {
-	items,
-	closeModal,
-}: {
-	items: Organization[];
-	closeModal?: () => void;
-} ): ReactElement {
-	const { restPath, busy, write } = useScreen();
-	const org = items[ 0 ];
-
-	if ( ! org ) {
-		return <></>;
-	}
-
-	return (
-		<VStack spacing={ 4 }>
-			<ModalError />
-			<Text>{ t( 'confirmSuspend' ).replace( '%s', org.name ) }</Text>
-			<HStack justify="flex-end">
-				<Button variant="tertiary" onClick={ closeModal }>
-					{ t( 'cancel' ) }
-				</Button>
-				<Button
-					variant="primary"
-					isDestructive
-					__next40pxDefaultSize
-					disabled={ busy }
-					onClick={ () => {
-						void write(
-							{
-								path: `${ restPath }/${ org.id }/state`,
-								method: 'POST',
-								data: { state: 'suspended' },
-							},
-							t( 'suspended' )
-						).then( ( result ) => {
-							if ( result ) {
-								closeModal?.();
-							}
-						} );
-					} }
-				>
-					{ t( 'suspend' ) }
-				</Button>
-			</HStack>
-		</VStack>
-	);
-}
-
 const DEFAULT_VIEW: DataView = {
 	type: 'table',
 	search: '',
@@ -468,7 +122,8 @@ const DEFAULT_VIEW: DataView = {
 	sort: { field: 'name', direction: 'asc' },
 	filters: [],
 	titleField: 'name',
-	fields: [ 'owner_name', 'members', 'campaigns', 'state' ],
+	// State first: the sticky Actions column covers the last ones when narrow.
+	fields: [ 'state', 'owner_name', 'members', 'campaigns' ],
 	layout: {},
 };
 
@@ -502,6 +157,9 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ done, setDone ] = useState( '' );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );
+	const [ creating, setCreating ] = useState( false );
+	const [ notInvited, setNotInvited ] = useState( '' );
+	const [ reload, setReload ] = useState( 0 );
 
 	const { error, busy, run, clearError } = useAction< WriteResult >();
 
@@ -561,7 +219,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		return () => {
 			live = false;
 		};
-	}, [ query, data.restPath ] );
+	}, [ query, data.restPath, reload ] );
 
 	const write = useCallback(
 		async (
@@ -569,6 +227,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			message: string
 		): Promise< WriteResult | null > => {
 			setDone( '' );
+			setNotInvited( '' );
 			clearError();
 
 			const result = await run( () =>
@@ -590,6 +249,30 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		},
 		[ run, clearError, query ]
 	);
+
+	/** Says what happened, and puts the new organization on screen. */
+	const created = ( made: Created ): void => {
+		setCreating( false );
+		clearError();
+		setNotInvited( made.invite_error );
+		setDone(
+			'' === made.invite_error
+				? t( made.invited ? 'createdInvited' : 'created' )
+				: ''
+		);
+
+		// What was searched for before would hide it, and on a list longer than
+		// one page it could be on any of them, so there it is searched for: the
+		// next thing done is usually to it.
+		setView( {
+			...view,
+			page: 1,
+			filters: [],
+			search: data.view.total >= data.view.perPage ? made.name : '',
+		} );
+
+		setReload( ( count ) => count + 1 );
+	};
 
 	const change = useCallback(
 		( org: Organization, state: string ): Promise< unknown > =>
@@ -690,19 +373,63 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			{
 				id: 'members',
 				label: t( 'manageMembers' ),
-				isPrimary: false,
+				isPrimary: true,
+				modalHeader: ( [ org ]: Organization[] ) =>
+					t( 'membersOf' ).replace( '%s', org?.name ?? '' ),
 				RenderModal: MembersModal,
 			},
 			{
 				id: 'rename',
 				label: t( 'rename' ),
 				RenderModal: RenameModal,
+				modalFocusOnMount: 'firstContentElement' as const,
 			},
+			...( '' === data.proposalsUrl
+				? []
+				: [
+						{
+							id: 'proposal',
+							label: t( 'newProposal' ),
+							// One may only be written for an active organization.
+							isEligible: ( org: Organization ) => org.active,
+							callback: ( [ org ]: Organization[] ) => {
+								if ( org ) {
+									navigateSameOrigin(
+										addQueryArgs( data.proposalsUrl, {
+											organization: org.id,
+										} )
+									);
+								}
+							},
+						},
+				  ] ),
+			...( '' === data.billingUrl
+				? []
+				: [
+						{
+							id: 'invoices',
+							label: t( 'seeInvoices' ),
+							callback: ( [ org ]: Organization[] ) => {
+								if ( org ) {
+									navigateSameOrigin(
+										addQueryArgs( data.billingUrl, {
+											search: org.name,
+										} )
+									);
+								}
+							},
+						},
+				  ] ),
 			...( data.canManageBilling
 				? [
 						{
 							id: 'terms',
 							label: t( 'billingTerms' ),
+							modalHeader: ( [ org ]: Organization[] ) =>
+								t( 'termsFor' ).replace(
+									'%s',
+									org?.name ?? ''
+								),
 							RenderModal: TermsModal,
 						},
 				  ]
@@ -729,7 +456,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		],
 		// A `callback` runs from the current render's array, so it is safe to
 		// depend on `change`; the modals reach their state through context.
-		[ change, data.canManageBilling ]
+		[ change, data.canManageBilling, data.proposalsUrl, data.billingUrl ]
 	);
 
 	const paginationInfo = useMemo(
@@ -749,9 +476,10 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			busy,
 			error,
 			write,
+			clearError,
 			maxNetDays: data.maxNetDays,
 		} ),
-		[ data.restPath, busy, error, write, data.maxNetDays ]
+		[ data.restPath, busy, error, write, clearError, data.maxNetDays ]
 	);
 
 	return (
@@ -766,6 +494,15 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						onRemove={ () => setDone( '' ) }
 					>
 						{ done }
+					</Notice>
+				) : null }
+
+				{ notInvited ? (
+					<Notice
+						status="warning"
+						onRemove={ () => setNotInvited( '' ) }
+					>
+						{ t( 'notInvited' ).replace( '%s', notInvited ) }
 					</Notice>
 				) : null }
 
@@ -793,10 +530,32 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 					isLoading={ busy || loading }
 					defaultLayouts={ { table: {} } }
 					searchLabel={ t( 'searchLabel' ) }
+					header={
+						<Button
+							variant="primary"
+							__next40pxDefaultSize
+							onClick={ () => {
+								setDone( '' );
+								setNotInvited( '' );
+								clearError();
+								setCreating( true );
+							} }
+						>
+							{ t( 'newOrganization' ) }
+						</Button>
+					}
 					empty={
 						<Empty icon="organization">{ t( 'empty' ) }</Empty>
 					}
 				/>
+
+				{ creating ? (
+					<CreateModal
+						restPath={ data.restPath }
+						onClose={ () => setCreating( false ) }
+						onCreated={ created }
+					/>
+				) : null }
 			</VStack>
 		</ScreenContext.Provider>
 	);

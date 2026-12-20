@@ -24,9 +24,13 @@ final class Organization_Screen implements Service {
 	/**
 	 * Constructor.
 	 *
-	 * @param Organization_Data $data Screen read model.
+	 * @param Organization_Data $data    Screen read model.
+	 * @param Billing_Screen    $billing Whether there is a billing screen to link to.
 	 */
-	public function __construct( private readonly Organization_Data $data ) {
+	public function __construct(
+		private readonly Organization_Data $data,
+		private readonly Billing_Screen $billing
+	) {
 	}
 
 	/**
@@ -149,6 +153,8 @@ final class Organization_Screen implements Service {
 			'restPath'         => '/' . Api::NAMESPACE . '/organizations',
 			'canManageBilling' => current_user_can( Capabilities::MANAGE_BILLING ),
 			'maxNetDays'       => Billing_Terms::MAX_NET_DAYS,
+			'proposalsUrl'     => current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ? Proposal_Screen::url() : '',
+			'billingUrl'       => current_user_can( Capabilities::MANAGE_BILLING ) && $this->billing->available() ? Billing_Screen::url() : '',
 			'i18n'             => array(
 				'billingTerms'    => __( 'Billing terms', 'aggressive-ads' ),
 				'termsPrepay'     => __( 'Prepay: an approved campaign waits for payment before it goes live', 'aggressive-ads' ),
@@ -163,6 +169,11 @@ final class Organization_Screen implements Service {
 				'suspend'         => __( 'Suspend', 'aggressive-ads' ),
 				'membersSection'  => __( 'Members', 'aggressive-ads' ),
 				'onlyOwner'       => __( 'The owner is the only member. Ownership can only move to another member, so invite someone first.', 'aggressive-ads' ),
+				'nobodyYet'       => __( 'Nobody has joined yet. The first person to accept an invitation becomes the owner.', 'aggressive-ads' ),
+				/* translators: %s: organization name. */
+				'membersOf'       => __( 'Members of %s', 'aggressive-ads' ),
+				/* translators: %s: organization name. */
+				'termsFor'        => __( 'Billing terms for %s', 'aggressive-ads' ),
 				'name'            => __( 'Organization name', 'aggressive-ads' ),
 				'rename'          => __( 'Rename', 'aggressive-ads' ),
 				'renamed'         => __( 'Organization renamed.', 'aggressive-ads' ),
@@ -205,6 +216,16 @@ final class Organization_Screen implements Service {
 				'stateColumn'     => _x( 'State', 'organization status column heading', 'aggressive-ads' ),
 				'manageMembers'   => __( 'Manage members', 'aggressive-ads' ),
 				'cancel'          => __( 'Cancel', 'aggressive-ads' ),
+				'newOrganization' => __( 'New organization', 'aggressive-ads' ),
+				'contactEmail'    => __( 'Contact email (optional)', 'aggressive-ads' ),
+				'contactHelp'     => __( 'They are emailed an invitation to sign in and see their campaigns. Leave it blank to invite someone later, from Manage members.', 'aggressive-ads' ),
+				'create'          => __( 'Create organization', 'aggressive-ads' ),
+				'created'         => __( 'Organization created.', 'aggressive-ads' ),
+				'createdInvited'  => __( 'Organization created and invitation sent.', 'aggressive-ads' ),
+				/* translators: %s: why the invitation was not sent. */
+				'notInvited'      => __( 'The organization was created, but the invitation was not sent: %s You can send it again from Manage members.', 'aggressive-ads' ),
+				'newProposal'     => __( 'New proposal', 'aggressive-ads' ),
+				'seeInvoices'     => __( 'See invoices', 'aggressive-ads' ),
 				'loadFailed'      => __( 'That list could not be loaded.', 'aggressive-ads' ),
 				'searchLabel'     => __( 'Search organizations', 'aggressive-ads' ),
 			),

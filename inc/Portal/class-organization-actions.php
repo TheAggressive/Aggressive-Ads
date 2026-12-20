@@ -196,12 +196,13 @@ final class Organization_Actions implements Service {
 		return $org_ids[0] ?? 0;
 	}
 
-	/** Read and normalize the invited address. */
+	/** Read and bound the invited address, as typed. */
 	private function post_email(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- handle_invite() verifies its action nonce; the bounded value is immediately passed through sanitize_email().
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- handle_invite() verifies its action nonce; the value is length-bounded and sanitized before the workflow checks it is an address.
 		$value = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? wp_unslash( $_POST['email'] ) : '';
 
-		return strlen( $value ) <= 100 ? strtolower( sanitize_email( $value ) ) : '';
+		// Not sanitize_email(), which alters a mistyped address into another one.
+		return strlen( $value ) <= 100 ? strtolower( sanitize_text_field( $value ) ) : '';
 	}
 
 	/** Read and bound the organization display name. */

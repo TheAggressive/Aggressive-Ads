@@ -19,7 +19,12 @@ import {
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { errorMessage, t } from '../shared/save';
-import { ModalError, useScreen, type Organization } from './screen';
+import {
+	ModalError,
+	useCleanSlate,
+	useScreen,
+	type Organization,
+} from './screen';
 
 type Terms = { terms: string; net_days: number; revision: number };
 
@@ -36,6 +41,8 @@ export function TermsModal( {
 	const [ loadError, setLoadError ] = useState( '' );
 	const [ terms, setTerms ] = useState( 'prepay' );
 	const [ days, setDays ] = useState( '30' );
+
+	useCleanSlate();
 
 	useEffect( () => {
 		if ( ! org ) {
@@ -76,61 +83,73 @@ export function TermsModal( {
 			netDays <= maxNetDays );
 
 	return (
-		<VStack spacing={ 4 }>
-			<ModalError />
-			<RadioControl
-				label={ t( 'billingTerms' ) }
-				selected={ terms }
-				options={ [
-					{ value: 'prepay', label: t( 'termsPrepay' ) },
-					{ value: 'invoice', label: t( 'termsInvoice' ) },
-				] }
-				onChange={ setTerms }
-			/>
-			{ invoice ? (
-				<TextControl
-					label={ t( 'netDays' ) }
-					type="number"
-					min={ 1 }
-					max={ maxNetDays }
-					step={ 1 }
-					value={ days }
-					onChange={ setDays }
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
+		<form
+			noValidate
+			onSubmit={ ( event ) => {
+				event.preventDefault();
+
+				if ( busy || ! daysValid ) {
+					return;
+				}
+
+				void write(
+					{
+						path: `${ restPath }/${ org.id }/terms`,
+						method: 'POST',
+						data: {
+							terms,
+							net_days: invoice ? netDays : 0,
+							revision: loaded.revision,
+						},
+					},
+					t( 'termsSaved' )
+				).then( ( result ) => {
+					if ( result ) {
+						closeModal?.();
+					}
+				} );
+			} }
+		>
+			<VStack spacing={ 4 }>
+				<ModalError />
+				<RadioControl
+					label={ t( 'billingTerms' ) }
+					selected={ terms }
+					options={ [
+						{ value: 'prepay', label: t( 'termsPrepay' ) },
+						{ value: 'invoice', label: t( 'termsInvoice' ) },
+					] }
+					onChange={ setTerms }
 				/>
-			) : null }
-			<Text variant="muted">{ t( 'termsHelp' ) }</Text>
-			<HStack justify="flex-end">
-				<Button variant="tertiary" onClick={ closeModal }>
-					{ t( 'cancel' ) }
-				</Button>
-				<Button
-					variant="primary"
-					__next40pxDefaultSize
-					disabled={ busy || ! daysValid }
-					onClick={ () => {
-						void write(
-							{
-								path: `${ restPath }/${ org.id }/terms`,
-								method: 'POST',
-								data: {
-									terms,
-									net_days: invoice ? netDays : 0,
-									revision: loaded.revision,
-								},
-							},
-							t( 'termsSaved' )
-						).then( ( result ) => {
-							if ( result ) {
-								closeModal?.();
-							}
-						} );
-					} }
-				>
-					{ t( 'termsSave' ) }
-				</Button>
-			</HStack>
-		</VStack>
+				{ invoice ? (
+					<TextControl
+						label={ t( 'netDays' ) }
+						type="number"
+						min={ 1 }
+						max={ maxNetDays }
+						step={ 1 }
+						value={ days }
+						onChange={ setDays }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+				) : null }
+				<Text variant="muted">{ t( 'termsHelp' ) }</Text>
+				<HStack justify="flex-end">
+					<Button variant="tertiary" onClick={ closeModal }>
+						{ t( 'cancel' ) }
+					</Button>
+					<Button
+						type="submit"
+						variant="primary"
+						__next40pxDefaultSize
+						accessibleWhenDisabled
+						disabled={ busy || ! daysValid }
+					>
+						{ t( 'termsSave' ) }
+					</Button>
+				</HStack>
+			</VStack>
+		</form>
 	);
 }

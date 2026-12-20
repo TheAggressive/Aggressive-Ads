@@ -130,7 +130,8 @@ final class Organizations_Controller implements Service {
 						'type'              => 'string',
 						'required'          => false,
 						'default'           => '',
-						'sanitize_callback' => 'sanitize_email',
+						// Not sanitize_email(): it empties or alters a mistyped address, and nobody is told. Organization_Membership::invite() refuses it.
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
 			)
@@ -231,7 +232,7 @@ final class Organizations_Controller implements Service {
 					'email' => array(
 						'type'              => 'string',
 						'required'          => true,
-						'sanitize_callback' => 'sanitize_email',
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
 			)

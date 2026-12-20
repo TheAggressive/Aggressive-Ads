@@ -3,7 +3,7 @@
  */
 
 import type { ReactElement } from 'react';
-import { createContext, useContext } from '@wordpress/element';
+import { createContext, useContext, useEffect } from '@wordpress/element';
 import { Notice } from '@wordpress/components';
 
 export type Member = {
@@ -87,6 +87,8 @@ export type Screen = {
 		options: Record< string, unknown >,
 		message: string
 	) => Promise< WriteResult | null >;
+
+	clearError: () => void;
 };
 
 export const ScreenContext = createContext< Screen | null >( null );
@@ -102,6 +104,23 @@ export function useScreen(): Screen {
 	}
 
 	return screen;
+}
+
+/**
+ * Keeps one dialog's refusal in that dialog.
+ *
+ * The screen holds a single error, so a rename somebody gave up on was still
+ * explained on the page after it closed, and at the top of the next dialog
+ * opened for another organization.
+ */
+export function useCleanSlate(): void {
+	const { clearError } = useScreen();
+
+	useEffect( () => {
+		clearError();
+
+		return clearError;
+	}, [ clearError ] );
 }
 
 /** The write failure, rendered where the modal can actually be seen. */

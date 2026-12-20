@@ -39,7 +39,7 @@ same list; `MenuOrderTest` holds both. The umbrella issue tracks the work (see
 | Placements | `aggr-placement-mapping` | `aggr_manage_placements` | Keep the catalogue of sellable slots correct | `Placement_Screen` → `src/admin/inventory/` (DataViews + modal) | Minor polish |
 | Outlook | `aggr-forecast` | `aggr_manage_placements` | See which placements are oversold and which have room; list, confirm and release the bookings on one (**Bookings** row action) | `Forecast_Screen` → `src/admin/forecast/` (summary figures + DataViews + bookings modal) | Minor polish, then a link with Placements |
 | Packages | `aggr-packages` | `aggr_manage_packages` | Decide what advertisers can buy and at what price | `Package_Screen` → `src/admin/packages/` (product cards + one modal editor) | Structural |
-| Organizations | `aggr-organizations` | `aggr_manage_orgs` | Suspend, reactivate and manage members of advertiser accounts; billing terms for `aggr_manage_billing` | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
+| Organizations | `aggr-organizations` | `aggr_manage_orgs` | Add, suspend, reactivate and manage members of advertiser accounts; billing terms for `aggr_manage_billing` | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
 | Billing | `aggr-billing` | `aggr_manage_billing` | Invoices, payments, credits and refunds; listed while billing is on or invoices remain | `Billing_Screen` → `src/admin/billing/` (server-paged DataViews + modals) | — |
 | Codes | `aggr-codes` | `aggr_manage_billing` | Make a discount or prepaid code, see how often it was used, end it | `Campaign_Code_Screen` → `src/admin/codes/` (server-paged DataViews + modals; a prepaid code is shown once) | — |
 | Reports | `aggr-reports` | `aggr_view_reports` | Explain fill: how often slots filled, and why they did not | `Reports_Screen` (PHP postboxes and tables) + `src/admin/reports/` (utilisation DataViews) | Structural |
@@ -200,7 +200,18 @@ staff table, not only under the pointer.
 A table's toolbar wraps on a phone, where the search field used to shrink to its
 icon and push the last button off the edge.
 
-**Organizations**, **Conversions** and **Settings** mostly work.
+**Organizations** shows **Manage members** on the row, with State beside the
+name. **New organization** adds one without a campaign for it, through the same
+route as "New advertiser…" in campaign review, and can invite its first contact;
+an invitation that does not go out is said, not dropped. Each dialog is a form,
+names the organization, keeps its own refusal to itself, and keeps an address
+that was refused. Membership changes are confirmed inside the members dialog,
+which stays open for the next one. The row menu also starts a proposal for an
+active organization and opens Billing searched for its name
+(`admin.php?page=aggr-billing&search=…`), each only for staff who can open that
+screen. Suspending still asks first; reactivating does not.
+
+**Conversions** and **Settings** mostly work.
 Conversions' first table had no heading while its second did; it is
 "Conversion definitions" now (**fixed**). Settings offered a "Billing UI"
 module switch that nothing read, for a domain P19 had not built; it was

@@ -455,4 +455,29 @@ final class PortalOrganizationActionsTest extends WP_UnitTestCase {
 		$this->assertNotSame( array(), $redirects );
 		$this->assertStringContainsString( 'aggr_org_notice=invited', $redirects[0] );
 	}
+
+	/** A mistyped address is refused, not tidied into somebody else's. */
+	public function test_the_owner_cannot_invite_an_address_nobody_typed(): void {
+		$mailed = array();
+		$catch  = static function ( null|bool $sent, array $mail ) use ( &$mailed ): bool {
+			$mailed[] = $mail['to'];
+
+			return true;
+		};
+
+		add_filter( 'pre_wp_mail', $catch, 10, 2 );
+		wp_set_current_user( $this->owner );
+		$this->submit(
+			array(
+				'email'    => 'ana ruiz@example.test',
+				'_wpnonce' => wp_create_nonce( Organization_Actions::INVITE_ACTION ),
+			)
+		);
+
+		$redirects = $this->dispatch( 'handle_invite' );
+		remove_filter( 'pre_wp_mail', $catch, 10 );
+
+		$this->assertStringNotContainsString( 'aggr_org_notice=invited', $redirects[0] );
+		$this->assertSame( array(), $mailed );
+	}
 }

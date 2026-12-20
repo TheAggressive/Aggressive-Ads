@@ -76,6 +76,15 @@ async function rowAction(
 	await page.getByRole( 'menuitem', { name: action } ).click();
 }
 
+/** Opens one row's members, from the button on the row. */
+async function openMembers( page: Page, name: string ): Promise< void > {
+	await rows( page )
+		.filter( { hasText: name } )
+		.first()
+		.getByRole( 'button', { name: 'Manage members' } )
+		.click();
+}
+
 test.beforeAll( () => {
 	wpPluginFile( 'tests/e2e/seed-organizations.php' );
 } );
@@ -168,8 +177,7 @@ test( 'the members modal loads its roster instead of spinning', async ( {
 	page,
 } ) => {
 	await openScreen( page );
-
-	await rowAction( page, 'ZEPHYR OUTDOOR CO', 'Manage members' );
+	await openMembers( page, 'ZEPHYR OUTDOOR CO' );
 
 	const modal = page.getByRole( 'dialog' );
 
@@ -249,4 +257,111 @@ test( 'a successful rename closes the modal and updates the row', async ( {
 		.getByRole( 'button', { name: 'Rename' } )
 		.click();
 	await expect( page.getByRole( 'dialog' ) ).toBeHidden();
+} );
+
+test( 'a refused invitation keeps the address, and the outcome shows in the dialog', async ( {
+	page,
+} ) => {
+	await openScreen( page );
+	await openMembers( page, 'ZEPHYR OUTDOOR CO' );
+
+	const modal = page.getByRole( 'dialog' );
+	const email = modal.getByLabel( 'Invite someone to this organization' );
+
+	// Already somewhere else, so the server refuses. Enter sends it.
+	await email.fill( 'apex-owner@example.test' );
+	await email.press( 'Enter' );
+	await expect(
+		modal.getByText( /already belongs to another organization/i )
+	).toBeVisible();
+	await expect( email ).toHaveValue( 'apex-owner@example.test' );
+
+	await page.keyboard.press( 'Escape' );
+	await expect( modal ).toBeHidden();
+
+	// The refusal was that dialog's. It is not left on the page, nor shown to
+	// the next dialog, which is about something else.
+	await expect(
+		page
+			.locator( '.components-notice' )
+			.getByText( /already belongs to another organization/i )
+	).toHaveCount( 0 );
+	await rowAction( page, 'BRIGHT ANGLE MEDIA', 'Rename' );
+	await expect( modal.getByLabel( 'Organization name' ) ).toBeFocused();
+	await expect( modal.locator( '.components-notice' ) ).toHaveCount( 0 );
+} );
+
+test( 'staff add an organization here, and go from it to a proposal or its invoices', async ( {
+	page,
+} ) => {
+	// Letters, not a number on the end: a name that close to an earlier run's
+	// is taken for the same business.
+	const name = `${ Math.random().toString( 36 ).slice( 2, 12 ) } Print`;
+
+	await openScreen( page );
+
+	// A search from before must not hide what is about to be added.
+	await page
+		.getByRole( 'searchbox', { name: 'Search organizations' } )
+		.fill( 'zephyr' );
+	await expect( rows( page ) ).toHaveCount( 1 );
+	await page.getByRole( 'button', { name: 'New organization' } ).click();
+
+	const modal = page.getByRole( 'dialog' );
+
+	await expect( modal.getByLabel( 'Organization name' ) ).toBeFocused();
+	await expectAdminA11y( page );
+
+	// A name somebody has is refused in the dialog, with nothing lost.
+	await modal.getByLabel( 'Organization name' ).fill( 'Bright Angle Media' );
+	await modal.getByLabel( 'Contact email (optional)' ).fill( 'not-an-email' );
+	await modal.getByRole( 'button', { name: 'Create organization' } ).click();
+	await expect(
+		modal.getByText( /is already an advertiser/i )
+	).toBeVisible();
+
+	// An address that cannot be invited does not stop it, and is not hidden.
+	await modal.getByLabel( 'Organization name' ).fill( name );
+	await modal.getByLabel( 'Organization name' ).press( 'Enter' );
+	await expect( modal ).toBeHidden();
+	await expect(
+		page
+			.locator( '.components-notice' )
+			.getByText( /the invitation was not sent: Enter a valid email/i )
+	).toBeVisible();
+
+	const row = rows( page ).filter( { hasText: new RegExp( name, 'i' ) } );
+
+	await expect( row ).toContainText( 'No owner yet' );
+	await row.getByRole( 'button', { name: 'Manage members' } ).click();
+	await expect(
+		modal.getByRole( 'heading', {
+			name: new RegExp( `Members of ${ name }`, 'i' ),
+		} )
+	).toBeVisible();
+	await expect( modal.getByText( /Nobody has joined yet/ ) ).toBeVisible();
+	await page.keyboard.press( 'Escape' );
+	await expect( modal ).toBeHidden();
+
+	await rowAction( page, 'BRIGHT ANGLE MEDIA', 'New proposal' );
+	await expect( page ).toHaveURL( /page=aggr-proposals&organization=\d+/ );
+	await expect( page.getByLabel( 'Organization' ).first() ).toContainText(
+		/bright angle media/i
+	);
+	await expect(
+		page.getByRole( 'button', { name: 'Start proposal' } )
+	).toBeEnabled();
+
+	// A suspended one cannot be sold to, so it is not offered.
+	await page.goto( SCREEN );
+	await rows( page )
+		.filter( { hasText: 'APEX ANALYTICS GROUP' } )
+		.getByRole( 'button', { name: 'Actions' } )
+		.click();
+	await expect(
+		page.getByRole( 'menuitem', { name: 'Rename' } )
+	).toBeVisible();
+	await expect(
+		page.getByRole( 'menuitem', { name: 'New proposal' } )
+	).toHaveCount( 0 );
 } );
