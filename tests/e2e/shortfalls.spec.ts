@@ -85,6 +85,12 @@ test( 'an under-delivered flight is made good, credited only against an invoice,
 		screen.getByText( 'Make-good flight created.', { exact: false } )
 	).toBeVisible();
 	await expect( makeGoodRow ).toBeHidden();
+	// Its row has gone, so the notice is the way to the flight just made.
+	await expect(
+		screen
+			.locator( '.components-notice' )
+			.getByRole( 'link', { name: 'Open the make-good flight' } )
+	).toHaveAttribute( 'href', /page=aggr-review.*campaign=\d+/ );
 
 	// Waiving needs a reason before it can be sent.
 	await waiveRow.getByRole( 'button', { name: 'Actions' } ).click();

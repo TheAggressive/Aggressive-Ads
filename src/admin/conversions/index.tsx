@@ -30,6 +30,7 @@ import {
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import { createRoot } from '@wordpress/element';
 import { useMemo, useState } from '@wordpress/element';
+import type { FormEvent } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 
 import { Credentials } from './credentials';
@@ -68,7 +69,8 @@ const DEFAULT_VIEW: DataView = {
 	sort: { field: 'name', direction: 'asc' },
 	filters: [],
 	titleField: 'name',
-	fields: [ 'public_key', 'window_seconds', 'allow_s2s', 'state' ],
+	// Status first: the sticky Actions column covers the last ones when narrow.
+	fields: [ 'state', 'public_key', 'window_seconds', 'allow_s2s' ],
 	layout: {},
 };
 
@@ -165,16 +167,39 @@ function DefinitionModal( {
 	const scoped = draft.org_id > 0;
 	const micros = amountToMicros( amount );
 	const priced = micros > 0;
+	const incomplete = saving || '' === draft.name.trim();
 
 	return (
 		<Modal
 			title={
-				null === editing ? i18n.newDefinition : i18n.editDefinition
+				null === editing
+					? i18n.newDefinition
+					: i18n.editDefinition.replace( '%s', () => editing.name )
 			}
 			className="aggr-conversion-modal"
+			focusOnMount="firstContentElement"
 			onRequestClose={ onCancel }
 		>
-			<VStack spacing={ 4 }>
+			<VStack
+				as="form"
+				spacing={ 4 }
+				noValidate
+				onSubmit={ ( event: FormEvent ) => {
+					event.preventDefault();
+
+					if ( ! incomplete ) {
+						onSubmit( {
+							...draft,
+							default_value_micros: micros,
+
+							// A definition worth nothing carries no
+							// denomination, so a currency chosen and then
+							// abandoned cannot be saved beside a zero.
+							currency: priced ? draft.currency : '',
+						} );
+					}
+				} }
+			>
 				{ '' !== error ? (
 					<Notice status="error" isDismissible={ false }>
 						{ error }
@@ -340,20 +365,11 @@ function DefinitionModal( {
 						{ i18n.cancel }
 					</Button>
 					<Button
+						type="submit"
 						variant="primary"
-						onClick={ () =>
-							onSubmit( {
-								...draft,
-								default_value_micros: micros,
-
-								// A definition worth nothing carries no
-								// denomination, so a currency chosen and then
-								// abandoned cannot be saved beside a zero.
-								currency: priced ? draft.currency : '',
-							} )
-						}
 						isBusy={ saving }
-						disabled={ saving || '' === draft.name.trim() }
+						accessibleWhenDisabled
+						disabled={ incomplete }
 					>
 						{ null === editing ? i18n.create : i18n.save }
 					</Button>
@@ -379,6 +395,7 @@ function Screen( { payload }: { payload: Payload } ) {
 		payload.definitions
 	);
 	const [ error, setError ] = useState( '' );
+	const [ done, setDone ] = useState( '' );
 	const [ formError, setFormError ] = useState( '' );
 	const [ saving, setSaving ] = useState( false );
 	const [ creating, setCreating ] = useState( false );
@@ -396,6 +413,7 @@ function Screen( { payload }: { payload: Payload } ) {
 	const submit = async ( draft: Draft ) => {
 		setSaving( true );
 		setFormError( '' );
+		setDone( '' );
 
 		try {
 			const result = await apiFetch< { definition: Definition } >(
@@ -420,6 +438,9 @@ function Screen( { payload }: { payload: Payload } ) {
 
 			setCreating( false );
 			setEditing( null );
+			setDone(
+				i18n.savedNamed.replace( '%s', () => result.definition.name )
+			);
 		} catch ( failure ) {
 			// The manager's message is already translated and already written
 			// for the person reading it, so it travels unchanged — and it stays
@@ -431,8 +452,30 @@ function Screen( { payload }: { payload: Payload } ) {
 		}
 	};
 
-	const archive = async ( definition: Definition ) => {
+	/**
+	 * Archives a conversion, or brings one back.
+	 *
+	 * Archiving asks first: what an advertiser's page sends is dropped from
+	 * then on, which nothing on that page or this screen would show, and the
+	 * reports missed meanwhile do not come back with it.
+	 */
+	const setStatus = async (
+		definition: Definition,
+		status: 'active' | 'archived'
+	) => {
+		const archiving = 'archived' === status;
+
+		if (
+			archiving &&
+			! window.confirm(
+				i18n.archiveConfirm.replace( '%s', () => definition.name )
+			)
+		) {
+			return;
+		}
+
 		setError( '' );
+		setDone( '' );
 
 		try {
 			const result = await apiFetch< { definition: Definition } >( {
@@ -445,19 +488,39 @@ function Screen( { payload }: { payload: Payload } ) {
 					default_value_micros: definition.default_value_micros,
 					currency: definition.currency,
 					allow_s2s: definition.allow_s2s,
-					status: 'archived',
+					status,
 					revision: definition.revision,
 				},
 			} );
 
-			setDefinitions(
-				definitions.map( ( row ) =>
+			setDefinitions( ( current ) =>
+				current.map( ( row ) =>
 					row.id === result.definition.id ? result.definition : row
+				)
+			);
+			setDone(
+				( archiving ? i18n.archivedNamed : i18n.restoredNamed ).replace(
+					'%s',
+					() => definition.name
 				)
 			);
 		} catch ( failure ) {
 			const message = ( failure as { message?: string } )?.message;
 			setError( message || i18n.saveFailed );
+		}
+	};
+
+	/** Copies the key an advertiser's page reports with. Not a secret. */
+	const copyKey = async ( key: string ) => {
+		setError( '' );
+		setDone( '' );
+
+		try {
+			await window.navigator.clipboard.writeText( key );
+			setDone( i18n.keyCopied.replace( '%s', key ) );
+		} catch {
+			// No clipboard access, or a page served over http.
+			setError( i18n.keyNotCopied.replace( '%s', key ) );
 		}
 	};
 
@@ -536,7 +599,20 @@ function Screen( { payload }: { payload: Payload } ) {
 
 					if ( item ) {
 						setFormError( '' );
+						setDone( '' );
 						setEditing( item );
+					}
+				},
+			},
+			{
+				id: 'copy_key',
+				label: i18n.copyKey,
+				supportsBulk: false,
+				callback: ( items: Definition[] ) => {
+					const item = items[ 0 ];
+
+					if ( item ) {
+						void copyKey( item.public_key );
 					}
 				},
 			},
@@ -550,13 +626,26 @@ function Screen( { payload }: { payload: Payload } ) {
 					const item = items[ 0 ];
 
 					if ( item ) {
-						void archive( item );
+						void setStatus( item, 'archived' );
+					}
+				},
+			},
+			{
+				id: 'restore',
+				label: i18n.restore,
+				supportsBulk: false,
+				isEligible: ( item: Definition ) => ! item.accepts_reports,
+				callback: ( items: Definition[] ) => {
+					const item = items[ 0 ];
+
+					if ( item ) {
+						void setStatus( item, 'active' );
 					}
 				},
 			},
 		],
-		// `archive` closes over `definitions` only to replace the row it
-		// changed; listing it here would rebuild the menu on every load.
+		// Nothing here reads the list: a write replaces its own row in whatever
+		// the list is by then.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ i18n, restPath ]
 	);
@@ -571,6 +660,12 @@ function Screen( { payload }: { payload: Payload } ) {
 			{ '' !== error ? (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
 					{ error }
+				</Notice>
+			) : null }
+
+			{ '' !== done ? (
+				<Notice status="success" onRemove={ () => setDone( '' ) }>
+					{ done }
 				</Notice>
 			) : null }
 
@@ -591,6 +686,7 @@ function Screen( { payload }: { payload: Payload } ) {
 							variant="primary"
 							onClick={ () => {
 								setFormError( '' );
+								setDone( '' );
 								setCreating( true );
 							} }
 						>

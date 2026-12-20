@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\REST;
 
+use Aggressive\Ads\Admin\Review_Screen;
 use Aggressive\Ads\Admin\Shortfall_Data;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Repository\Shortfall_Repository;
@@ -205,6 +206,7 @@ final class Shortfalls_Controller implements Service {
 				array(
 					'state'                 => Shortfall_Repository::MADE_GOOD,
 					'make_good_campaign_id' => $campaign_id,
+					'make_good_url'         => Review_Screen::campaign_url( $campaign_id ),
 				),
 				201
 			);

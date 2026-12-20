@@ -38,5 +38,7 @@ export type ForecastPayload = {
 	};
 	/** The Placements screen, for the same capability. */
 	placementsUrl?: string;
+	/** The Review screen, or '' for somebody who may not open it. */
+	reviewUrl?: string;
 	i18n: Record< string, string >;
 };

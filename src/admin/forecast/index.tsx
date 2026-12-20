@@ -84,21 +84,25 @@ const Outlook = ( {
 	totals,
 	window: range,
 	placementsUrl,
+	reviewUrl = '',
 }: {
 	rows: ForecastRow[];
 	totals: ForecastTotals;
 	window: { from: string; to: string };
 	placementsUrl?: string;
+	reviewUrl?: string;
 } ): ReactElement => {
 	const [ view, setView ] = useState< DataView >( {
 		type: 'table',
+		search: '',
 		page: 1,
 		perPage: 25,
+		// Status first: the sticky Actions column covers the last ones when narrow.
 		fields: [
+			'status',
 			'forecast',
 			'committed',
 			'remaining',
-			'status',
 			'confidence',
 		],
 		titleField: 'name',
@@ -115,6 +119,7 @@ const Outlook = ( {
 			{
 				id: 'bookings',
 				label: t( 'bookings' ),
+				isPrimary: true,
 				supportsBulk: false,
 				callback: ( items: ForecastRow[] ) =>
 					setOpened( items[ 0 ] ?? null ),
@@ -129,6 +134,7 @@ const Outlook = ( {
 				id: 'name',
 				label: t( 'placement' ),
 				enableSorting: true,
+				enableGlobalSearch: true,
 				getValue: ( { item } ) => item.name,
 			},
 			{
@@ -311,7 +317,10 @@ const Outlook = ( {
 					paginationInfo={ paginationInfo }
 					defaultLayouts={ { table: {} } }
 					getItemId={ ( item ) => String( item.id ) }
-					search={ false }
+					searchLabel={ t( 'search' ) }
+					empty={
+						0 === rows.length ? <p>{ t( 'empty' ) }</p> : undefined
+					}
 				/>
 			</div>
 			{ null === opened ? null : (
@@ -319,6 +328,7 @@ const Outlook = ( {
 					placement={ opened.id }
 					name={ opened.name }
 					window={ range }
+					reviewUrl={ reviewUrl }
 					t={ t }
 					onClose={ () => setOpened( null ) }
 				/>
@@ -343,6 +353,7 @@ if ( mount ) {
 				totals={ payload.view.totals }
 				window={ payload.view.window }
 				placementsUrl={ payload.placementsUrl }
+				reviewUrl={ payload.reviewUrl }
 			/>
 		);
 	}

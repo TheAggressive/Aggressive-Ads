@@ -41,6 +41,7 @@ import { useCallback, useMemo, useState } from '@wordpress/element';
 import { State } from '../shared/state';
 import { Empty } from '../shared/empty';
 
+import type { FormEvent } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 
 import type {
@@ -97,6 +98,7 @@ function CredentialModal( {
 	const [ label, setLabel ] = useState( '' );
 	const [ orgId, setOrgId ] = useState( advertisers[ 0 ]?.id ?? 0 );
 	const [ copied, setCopied ] = useState( false );
+	const incomplete = issuing || '' === label.trim() || orgId <= 0;
 
 	const copy = async () => {
 		try {
@@ -146,9 +148,21 @@ function CredentialModal( {
 		<Modal
 			title={ i18n.newCredential }
 			className="aggr-conversion-modal"
+			focusOnMount="firstContentElement"
 			onRequestClose={ onClose }
 		>
-			<VStack spacing={ 4 }>
+			<VStack
+				as="form"
+				spacing={ 4 }
+				noValidate
+				onSubmit={ ( event: FormEvent ) => {
+					event.preventDefault();
+
+					if ( ! incomplete ) {
+						onIssue( orgId, label );
+					}
+				} }
+			>
 				{ '' !== error ? (
 					<Notice status="error" isDismissible={ false }>
 						{ error }
@@ -182,12 +196,11 @@ function CredentialModal( {
 						{ i18n.cancel }
 					</Button>
 					<Button
+						type="submit"
 						variant="primary"
-						onClick={ () => onIssue( orgId, label ) }
 						isBusy={ issuing }
-						disabled={
-							issuing || '' === label.trim() || orgId <= 0
-						}
+						accessibleWhenDisabled
+						disabled={ incomplete }
 					>
 						{ i18n.issue }
 					</Button>

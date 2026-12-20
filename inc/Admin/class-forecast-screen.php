@@ -154,6 +154,9 @@ final class Forecast_Screen implements Service {
 
 			// Same capability as this screen, so anybody here may open it.
 			'placementsUrl' => Placement_Screen::url(),
+
+			// Where a booking's campaign is opened, for somebody who may.
+			'reviewUrl'     => current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ? Review_Screen::queue_url() : '',
 			'i18n'          => array(
 				'pageOnly'          => __( 'Page opportunities only', 'aggressive-ads' ),
 				'managePlacements'  => __( 'Manage placements', 'aggressive-ads' ),
@@ -167,6 +170,7 @@ final class Forecast_Screen implements Service {
 				'placements'        => __( 'Placements', 'aggressive-ads' ),
 				'oversold'          => __( 'Oversold', 'aggressive-ads' ),
 				'unforecast'        => __( 'Not yet forecast', 'aggressive-ads' ),
+				'search'            => __( 'Search placements', 'aggressive-ads' ),
 				'empty'             => __( 'No active placements to forecast.', 'aggressive-ads' ),
 				'region'            => __( 'Outlook for each placement', 'aggressive-ads' ),
 

@@ -404,6 +404,29 @@ final class ForecastScreenTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A booking opens its campaign only for somebody who may review it.
+	 *
+	 * @return void
+	 */
+	public function test_the_review_link_is_only_for_those_who_can_open_it(): void {
+		$link = static function ( \WP_User $user ): string {
+			wp_set_current_user( $user->ID );
+
+			ob_start();
+			Plugin::instance()->container()->get( Forecast_Screen::class )->render();
+			preg_match( '/data-aggr-forecast="([^"]*)"/', (string) ob_get_clean(), $matches );
+
+			return json_decode( html_entity_decode( $matches[1] ?? '', ENT_QUOTES ), true )['reviewUrl'];
+		};
+
+		$planner = self::factory()->user->create_and_get( array( 'role' => 'subscriber' ) );
+		$planner->add_cap( Capabilities::MANAGE_PLACEMENTS );
+
+		$this->assertSame( '', $link( $planner ) );
+		$this->assertSame( \Aggressive\Ads\Admin\Review_Screen::queue_url(), $link( self::factory()->user->create_and_get( array( 'role' => 'administrator' ) ) ) );
+	}
+
+	/**
 	 * **The screen reads a table, and something has to write it.**
 	 *
 	 * Shipped without this, the outlook reported every placement as never

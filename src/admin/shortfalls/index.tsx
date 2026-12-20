@@ -71,6 +71,9 @@ type Bootstrap = {
 
 type Quote = { amount: number; currency: string };
 
+/** What any of the three resolutions answers. */
+type Resolved = Quote & { state: string; make_good_url?: string };
+
 const EMPTY: Bootstrap = {
 	view: { rows: [], total: 0, page: 1, perPage: 25 },
 	restPath: '',
@@ -87,7 +90,8 @@ const DEFAULT_VIEW: DataView = {
 	perPage: 25,
 	filters: [],
 	titleField: 'campaign',
-	fields: [ 'organization', 'delivered', 'detectedAt', 'state' ],
+	// State first: the sticky Actions column covers the last ones when narrow.
+	fields: [ 'state', 'organization', 'delivered', 'detectedAt' ],
 	layout: {},
 };
 
@@ -400,12 +404,12 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 	const [ payload, setPayload ] = useState< ViewPayload >( data.view );
 	const [ view, setView ] = useState< DataView >( DEFAULT_VIEW );
 	const [ done, setDone ] = useState( '' );
+	// The flight just made: its row has left the list, and it is next to be reviewed.
+	const [ made, setMade ] = useState( '' );
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( '' );
 	const [ reload, setReload ] = useState( 0 );
-	const { error, busy, run, clearError } = useAction<
-		Quote & { state: string }
-	>();
+	const { error, busy, run, clearError } = useAction< Resolved >();
 
 	const formatMoney = useCallback(
 		( quote: Quote ) =>
@@ -459,10 +463,11 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 			reason: string
 		): Promise< boolean > => {
 			setDone( '' );
+			setMade( '' );
 			clearError();
 
 			const result = await run( () =>
-				apiFetch< Quote & { state: string } >( {
+				apiFetch< Resolved >( {
 					path: `${ data.restPath }/${ item.id }/${ how }`,
 					method: 'POST',
 					data: { reason },
@@ -485,6 +490,7 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				);
 			}
 
+			setMade( result.make_good_url ?? '' );
 			setReload( ( count ) => count + 1 );
 
 			return true;
@@ -664,6 +670,8 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		[ data.restPath, data.reasonMax, busy, error, resolve, formatMoney ]
 	);
 
+	const madeUrl = '' === made ? null : sameOriginUrl( made );
+
 	return (
 		<ScreenContext.Provider value={ screen }>
 			<VStack spacing={ 4 }>
@@ -674,6 +682,12 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 						onRemove={ () => setDone( '' ) }
 					>
 						{ done }
+						{ null === madeUrl ? null : (
+							<>
+								{ ' ' }
+								<a href={ madeUrl }>{ t( 'openMakeGood' ) }</a>
+							</>
+						) }
 					</Notice>
 				) : null }
 
