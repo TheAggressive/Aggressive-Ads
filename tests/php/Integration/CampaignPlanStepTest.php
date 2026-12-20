@@ -156,32 +156,113 @@ final class CampaignPlanStepTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * **An end somebody names is not replaced.** The negative half of the
-	 * derivation: a REST client or a staff correction that sends `end_ts` keeps
-	 * it, even on a fixed package.
+	 * **An advertiser cannot buy thirty days and take a year.** The price is
+	 * the package's, so an end they send with it, after it, or by itself is
+	 * replaced by the one they paid for.
 	 *
 	 * @return void
 	 */
-	public function test_an_explicit_end_survives_a_fixed_package(): void {
-		$campaign_id = $this->draft( 'Explicit end' );
-		$this->assertSame( 1, $this->actions->process_save( $campaign_id, array( 'package_id' => $this->package_id ), 0 ) );
-
+	public function test_an_advertiser_cannot_extend_a_fixed_package(): void {
 		$zone  = wp_timezone();
-		$start = ( new \DateTimeImmutable( '+10 days', $zone ) )->setTime( 0, 0 );
-		$end   = ( new \DateTimeImmutable( '+15 days', $zone ) )->setTime( 23, 59, 59 );
+		$start = ( new \DateTimeImmutable( '+10 days', $zone ) )->setTime( 0, 0 )->getTimestamp();
+		$sold  = Campaign_Rules::fixed_end_ts( $start, 30, $zone->getName() );
+		$year  = Campaign_Rules::fixed_end_ts( $start, 365, $zone->getName() );
+		$id    = $this->draft( 'Long run' );
+
+		$saves = array(
+			array(
+				'package_id' => $this->package_id,
+				'start_ts'   => $start,
+				'end_ts'     => $year,
+			),
+			array(
+				'start_ts' => $start,
+				'end_ts'   => $year,
+			),
+			array( 'end_ts' => $year ),
+		);
+
+		foreach ( $saves as $revision => $fields ) {
+			$this->assertSame( $revision + 1, $this->editor->save( $id, $fields, $revision ) );
+			$this->assertSame( $sold, $this->campaigns->end_ts( $id ), implode( ', ', array_keys( $fields ) ) );
+		}
+	}
+
+	/**
+	 * **Staff may still move an end.** Correcting a run is their call, and the
+	 * derivation must not undo it in the same save.
+	 *
+	 * @return void
+	 */
+	public function test_a_staff_end_survives_a_fixed_package(): void {
+		$id = $this->draft( 'Corrected end' );
+		$this->assertSame( 1, $this->actions->process_save( $id, array( 'package_id' => $this->package_id ), 0 ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
+
+		$start = ( new \DateTimeImmutable( '+10 days', wp_timezone() ) )->setTime( 0, 0 )->getTimestamp();
+		$end   = Campaign_Rules::fixed_end_ts( $start, 6, wp_timezone()->getName() );
 
 		$this->assertSame(
 			2,
 			$this->editor->save(
-				$campaign_id,
+				$id,
 				array(
-					'start_ts' => $start->getTimestamp(),
-					'end_ts'   => $end->getTimestamp(),
+					'start_ts' => $start,
+					'end_ts'   => $end,
 				),
 				1
 			)
 		);
-		$this->assertSame( $end->getTimestamp(), $this->campaigns->end_ts( $campaign_id ) );
+		$this->assertSame( $end, $this->campaigns->end_ts( $id ) );
+	}
+
+	/**
+	 * **An advertiser cannot buy one slot and run in two.** Every package costs
+	 * what its own placements cost, so a placement outside it is refused and
+	 * the saved ones stay. Staff may add one, and dropping one is harmless.
+	 *
+	 * @return void
+	 */
+	public function test_an_advertiser_cannot_add_a_placement_the_package_does_not_sell(): void {
+		$unsold = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PLACEMENT,
+				'post_status' => 'publish',
+				'post_title'  => 'Sidebar',
+			)
+		);
+		update_post_meta( $unsold, Placement_Repository::META_IS_ACTIVE, 1 );
+		update_post_meta( $unsold, Placement_Repository::META_SIZE, '300x250' );
+
+		$id   = $this->draft( 'One slot' );
+		$both = array( $this->placement_id, $unsold );
+
+		$this->assertSame( 1, $this->editor->save( $id, array( 'package_id' => $this->package_id ), 0 ) );
+
+		$refused = $this->editor->save( $id, array( 'placement_ids' => $both ), 1 );
+		$this->assertWPError( $refused );
+		$this->assertSame( 'aggr_placement_unavailable', $refused->get_error_code() );
+		$this->assertSame( array( $this->placement_id ), $this->campaigns->placement_ids( $id ) );
+
+		// Sent beside the package, the package's own placements are what is kept.
+		$this->assertSame(
+			2,
+			$this->editor->save(
+				$id,
+				array(
+					'package_id'    => $this->package_id,
+					'placement_ids' => $both,
+				),
+				1
+			)
+		);
+		$this->assertSame( array( $this->placement_id ), $this->campaigns->placement_ids( $id ) );
+		$this->assertSame( 3, $this->editor->save( $id, array( 'placement_ids' => array( $this->placement_id ) ), 2 ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
+		$this->assertSame( 4, $this->editor->save( $id, array( 'placement_ids' => $both ), 3 ) );
+		$this->assertSame( $both, $this->campaigns->placement_ids( $id ) );
 	}
 
 	/**

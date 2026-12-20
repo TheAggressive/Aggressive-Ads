@@ -331,22 +331,26 @@ final class Placements_Controller implements Service {
 	public function index( WP_REST_Request $request ): WP_REST_Response {
 		$placements = array();
 
+		// How many rivals are live in each slot is the publisher's business.
+		// Only the block editor asks, so an advertiser is not told.
+		$publisher = current_user_can( 'edit_posts' ) || current_user_can( 'edit_theme_options' );
+
 		foreach ( $this->placements->active_ids() as $placement_id ) {
 			$size   = $this->placements->size( $placement_id );
 			$parsed = Campaign_Rules::parse_size( $size );
 
-			$placements[] = array(
-				'id'         => $placement_id,
-				'name'       => $this->placements->name( $placement_id ),
-				'slug'       => $this->placements->slug( $placement_id ),
-				'size'       => $size,
-				'width'      => null === $parsed ? 0 : $parsed[0],
-				'height'     => null === $parsed ? 0 : $parsed[1],
+			$row = array(
+				'id'        => $placement_id,
+				'name'      => $this->placements->name( $placement_id ),
+				'slug'      => $this->placements->slug( $placement_id ),
+				'size'      => $size,
+				'width'     => null === $parsed ? 0 : $parsed[0],
+				'height'    => null === $parsed ? 0 : $parsed[1],
 
 				// Everything an upload form needs to tell somebody what to
 				// prepare *before* they try, rather than after a rejection.
-				'accepts'    => Upload_Rules::ALLOWED_MIME,
-				'max_bytes'  => $this->placements->max_bytes( $placement_id ),
+				'accepts'   => Upload_Rules::ALLOWED_MIME,
+				'max_bytes' => $this->placements->max_bytes( $placement_id ),
 
 				/*
 				 * The publisher's refresh policy, because the block's own rotate
@@ -356,23 +360,27 @@ final class Placements_Controller implements Service {
 				 * nothing on every placement that has not opted in, which is the
 				 * default.
 				 */
-				'rotates'    => $this->rotation_allowed( $placement_id ),
-
-				/*
-				 * How many creatives could be chosen for this placement right now.
-				 *
-				 * Rotation needs two. `view.js` stops at `servable < 2`, because
-				 * re-drawing the only creative there is would mint an impression
-				 * of an unchanged advertisement every interval — and nothing said
-				 * so anywhere, so a publisher with one creative saw a rotation
-				 * setting that was on and a slot that never changed.
-				 *
-				 * A count for right now, not a promise: eligibility is decided per
-				 * request, and a campaign can start or a cap can bite between this
-				 * and the next fill.
-				 */
-				'candidates' => count( $this->assignments->candidates_for_placement( $placement_id, time() ) ),
+				'rotates'   => $this->rotation_allowed( $placement_id ),
 			);
+
+			/*
+			 * How many creatives could be chosen for this placement right now.
+			 *
+			 * Rotation needs two. `view.js` stops at `servable < 2`, because
+			 * re-drawing the only creative there is would mint an impression
+			 * of an unchanged advertisement every interval — and nothing said
+			 * so anywhere, so a publisher with one creative saw a rotation
+			 * setting that was on and a slot that never changed.
+			 *
+			 * A count for right now, not a promise: eligibility is decided per
+			 * request, and a campaign can start or a cap can bite between this
+			 * and the next fill.
+			 */
+			if ( $publisher ) {
+				$row['candidates'] = count( $this->assignments->candidates_for_placement( $placement_id, time() ) );
+			}
+
+			$placements[] = $row;
 		}
 
 		return new WP_REST_Response( array( 'placements' => $placements ), 200 );

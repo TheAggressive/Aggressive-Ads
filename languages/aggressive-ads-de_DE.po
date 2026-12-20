@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-19T23:52:42+00:00\n"
+"POT-Creation-Date: 2026-12-20T00:31:05+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2975,6 +2975,7 @@ msgstr "Kein Grund wurde erfasst"
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:754
 #: inc/Workflow/class-email-change.php:242
+#: inc/Workflow/class-line-item-editor.php:81
 #: inc/Workflow/class-proposal-responses.php:77
 #: inc/Workflow/class-proposal-responses.php:207
 #: inc/Workflow/class-proposal-responses.php:287
@@ -3265,7 +3266,7 @@ msgstr "Nicht geplant"
 #: inc/Admin/class-review-data.php:376
 #: inc/Portal/class-campaign-list-view-data.php:395
 #: inc/Portal/class-inventory-view-data.php:129
-#: inc/Workflow/class-campaign-editor.php:807
+#: inc/Workflow/class-campaign-editor.php:822
 #, php-format
 msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
@@ -6056,7 +6057,7 @@ msgid "Stripe refused the request."
 msgstr "Stripe hat die Anfrage abgelehnt."
 
 #. translators: %d: the stored database version.
-#: inc/class-plugin.php:294
+#: inc/class-plugin.php:295
 #, php-format
 msgid ""
 "Aggressive Ads is paused: this version cannot upgrade data from database "
@@ -6064,7 +6065,7 @@ msgid ""
 "data, and install it again."
 msgstr ""
 
-#: inc/class-plugin.php:315
+#: inc/class-plugin.php:316
 msgid ""
 "Aggressive Ads is paused: its database upgrade has not finished. It is "
 "retried on every page load. If this notice stays, deactivate and reactivate "
@@ -7590,7 +7591,7 @@ msgstr "Wählen Sie ein Enddatum."
 
 #: inc/Portal/class-campaign-actions.php:819
 #: inc/Portal/class-campaign-change-form.php:128
-#: inc/Workflow/class-campaign-editor.php:524
+#: inc/Workflow/class-campaign-editor.php:539
 #: inc/Workflow/class-campaign-validator.php:245
 msgid "The end date must be after the start date."
 msgstr "Das Enddatum muss nach dem Startdatum liegen."
@@ -7649,8 +7650,8 @@ msgstr ""
 "Paket oder setzen Sie sich mit uns in Verbindung."
 
 #: inc/Portal/class-campaign-actions.php:830
-#: inc/Workflow/class-campaign-editor.php:643
-#: inc/Workflow/class-campaign-editor.php:648
+#: inc/Workflow/class-campaign-editor.php:658
+#: inc/Workflow/class-campaign-editor.php:663
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
 "Fügen Sie für jede Größe im Paket ein Werbemittel hinzu, bevor Sie "
@@ -7944,7 +7945,7 @@ msgstr ""
 "ein späteres Enddatum oder ein Paket, das länger läuft."
 
 #: inc/Portal/class-campaign-change-form.php:131
-#: inc/Workflow/class-campaign-editor.php:546
+#: inc/Workflow/class-campaign-editor.php:561
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr ""
 "Geben Sie einen gültigen http- oder https-Link ein, z. B. https://"
@@ -8555,7 +8556,7 @@ msgstr "Diese Platzierung ist für diese Kampagne nicht verfügbar."
 #: inc/Workflow/class-creative-manager.php:574
 #: inc/Workflow/class-creative-manager.php:653
 #: inc/Workflow/class-creative-manager.php:758
-#: inc/Workflow/class-line-item-editor.php:75
+#: inc/Workflow/class-line-item-editor.php:85
 #: inc/Workflow/class-share-editor.php:81
 msgid "This campaign cannot be changed right now."
 msgstr "Diese Kampagne kann derzeit nicht geändert werden."
@@ -9274,10 +9275,10 @@ msgstr "Dieser Werbetreibende konnte nicht gefunden werden."
 
 #: inc/REST/class-campaigns-controller.php:501
 #: inc/REST/class-creative-file-controller.php:451
-#: inc/REST/class-line-items-controller.php:366
+#: inc/REST/class-line-items-controller.php:371
 #: inc/Workflow/class-assignment-editor.php:384
 #: inc/Workflow/class-line-item-editor.php:71
-#: inc/Workflow/class-line-item-editor.php:80
+#: inc/Workflow/class-line-item-editor.php:90
 #: inc/Workflow/class-proposal-conversion.php:152
 msgid "Not found."
 msgstr "Nicht gefunden."
@@ -10320,20 +10321,21 @@ msgstr ""
 "erneut."
 
 #: inc/Workflow/class-campaign-editor.php:458
+#: inc/Workflow/class-campaign-editor.php:471
 msgid "One of the selected placements is not available."
 msgstr "Eine der ausgewählten Platzierungen ist nicht verfügbar."
 
-#: inc/Workflow/class-campaign-editor.php:571
+#: inc/Workflow/class-campaign-editor.php:586
 msgid "That campaign step is not valid."
 msgstr "Dieser Kampagnenschritt ist nicht gültig."
 
-#: inc/Workflow/class-campaign-editor.php:740
-#: inc/Workflow/class-campaign-editor.php:758
+#: inc/Workflow/class-campaign-editor.php:755
+#: inc/Workflow/class-campaign-editor.php:773
 #: inc/Workflow/class-proposals.php:462
 msgid "That package is not available."
 msgstr "Dieses Paket ist nicht verfügbar."
 
-#: inc/Workflow/class-campaign-editor.php:769
+#: inc/Workflow/class-campaign-editor.php:784
 #: inc/Workflow/class-package-terms.php:107
 msgid ""
 "That package is not configured completely. Please choose another package or "
@@ -10342,7 +10344,7 @@ msgstr ""
 "Dieses Paket ist nicht vollständig konfiguriert. Bitte wählen Sie ein "
 "anderes Paket oder setzen Sie sich mit uns in Verbindung."
 
-#: inc/Workflow/class-campaign-editor.php:774
+#: inc/Workflow/class-campaign-editor.php:789
 msgid ""
 "That package includes a placement that is not available. Please choose "
 "another package or get in touch."
@@ -10966,8 +10968,8 @@ msgstr "Änderungen vornehmen"
 msgid "The campaign delivery strategy could not be created."
 msgstr "Die Auslieferungsstrategie der Kampagne konnte nicht erstellt werden."
 
-#: inc/Workflow/class-line-item-editor.php:86
-#: inc/Workflow/class-line-item-editor.php:109
+#: inc/Workflow/class-line-item-editor.php:96
+#: inc/Workflow/class-line-item-editor.php:119
 msgid ""
 "This line item changed in another window. Reload it before saving again."
 msgstr ""

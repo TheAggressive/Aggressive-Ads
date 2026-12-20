@@ -69,6 +69,7 @@ use Aggressive\Ads\Repository\Rollup_Report_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
 use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Admin_Guard;
+use Aggressive\Ads\Security\Xmlrpc_Guard;
 use Aggressive\Ads\Security\Delivery_Health;
 use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Private_Storage_Health;
@@ -264,6 +265,11 @@ final class Service_Registrar {
 		$container->register(
 			Admin_Guard::class,
 			static fn (): Admin_Guard => new Admin_Guard()
+		);
+
+		$container->register(
+			Xmlrpc_Guard::class,
+			static fn ( Service_Container $c ): Xmlrpc_Guard => new Xmlrpc_Guard( $c->get( Org_Repository::class ) )
 		);
 
 		$container->register(

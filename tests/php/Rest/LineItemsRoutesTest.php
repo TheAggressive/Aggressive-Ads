@@ -20,6 +20,7 @@ use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Security\Ownership;
 use Aggressive\Ads\Security\Roles;
 use Aggressive\Ads\Workflow\Campaign_Editor;
+use Aggressive\Ads\Workflow\Line_Item_Editor;
 use Aggressive\Ads\Workflow\Line_Item_Validator;
 use WP_REST_Request;
 use WP_UnitTestCase;
@@ -32,6 +33,13 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * @var int
 	 */
 	private int $owner;
+
+	/**
+	 * Staff user who sets delivery terms.
+	 *
+	 * @var int
+	 */
+	private int $reviewer;
 
 	/**
 	 * Unrelated advertiser user id.
@@ -65,6 +73,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 		parent::set_up();
 		( new Installer( new Audit_Repository(), new Roles() ) )->install_roles();
 		$this->owner    = self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) );
+		$this->reviewer = self::factory()->user->create( array( 'role' => Roles::REVIEWER ) );
 		$this->stranger = self::factory()->user->create( array( 'role' => Roles::ADVERTISER ) );
 		$this->campaign = $this->campaign_for( $this->owner, 'Owned campaign' );
 		$this->campaign_for( $this->stranger, 'Other campaign' );
@@ -135,8 +144,8 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 		return (array) $rows;
 	}
 
-	public function test_owner_update_is_validated_audited_and_optimistically_locked(): void {
-		wp_set_current_user( $this->owner );
+	public function test_staff_update_is_validated_audited_and_optimistically_locked(): void {
+		wp_set_current_user( $this->reviewer );
 		$row     = $this->line_items->ensure_default( $this->campaign );
 		$path    = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
 		$invalid = $this->request(
@@ -180,9 +189,9 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 
 		$entry = $rows[0];
 
-		// Who: the acting advertiser, not a default or system user. An audit
+		// Who: the acting reviewer, not a default or system user. An audit
 		// naming user 0 cannot answer the only question it exists to answer.
-		$this->assertSame( $this->owner, (int) $entry['actor_user_id'] );
+		$this->assertSame( $this->reviewer, (int) $entry['actor_user_id'] );
 
 		// What, and against which tenant and object.
 		$this->assertSame( 'line_item.updated', $entry['event'] );
@@ -240,7 +249,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_delivery_policy_is_stored_and_read_back(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 		$row  = $this->line_items->ensure_default( $this->campaign );
 		$path = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
 
@@ -334,9 +343,9 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 		$this->assertEmpty( $this->line_items->default_for_campaign( $this->campaign )['frequency_policy'] );
 	}
 
-	/** An advertiser cannot persist arbitrarily large blobs on the fill path. */
+	/** Nobody can persist arbitrarily large blobs on the fill path. */
 	public function test_oversized_delivery_policies_are_refused_without_writes(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 		$row      = $this->line_items->ensure_default( $this->campaign );
 		$path     = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
 		$policies = array(
@@ -374,7 +383,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 
 	/** The byte ceiling is inclusive and a refused edit preserves the last good policy. */
 	public function test_policy_byte_boundary_preserves_revision_and_allows_recovery(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 		$row            = $this->line_items->ensure_default( $this->campaign );
 		$path           = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
 		$value          = array(
@@ -440,9 +449,56 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 		$this->assertSame( 'aggr_line_item_policy_invalid', $result->get_error_code() );
 	}
 
+	/**
+	 * **An advertiser cannot set their own delivery terms.** Priority is a
+	 * strict tier, so one who wrote a 1 would take every slot from every other
+	 * advertiser; a goal they raised would earn a make-good nobody sold. The
+	 * answer is the same for a campaign that is not theirs, so it names nothing.
+	 *
+	 * @param string $field Field an advertiser would gain by.
+	 * @param mixed  $value The value they would choose.
+	 *
+	 * @dataProvider gainful_terms
+	 */
+	public function test_an_advertiser_cannot_change_delivery_terms( string $field, mixed $value ): void {
+		$row    = $this->line_items->ensure_default( $this->campaign );
+		$path   = "/campaigns/{$this->campaign}/line-items/{$row['id']}";
+		$change = array(
+			'revision' => 1,
+			$field     => $value,
+		);
+
+		foreach ( array( $this->owner, $this->stranger ) as $advertiser ) {
+			wp_set_current_user( $advertiser );
+			$this->assertSame( 403, $this->request( 'PATCH', $path, $change )->get_status() );
+
+			// The workflow refuses by itself, whatever reaches it next.
+			$direct = Plugin::instance()->container()->get( Line_Item_Editor::class )->update( $this->campaign, (int) $row['id'], array( $field => $value ), 1 );
+			$this->assertWPError( $direct );
+			$this->assertSame( $advertiser === $this->owner ? 'aggr_forbidden' : 'aggr_not_found', $direct->get_error_code() );
+		}
+
+		$this->assertSame( $row, $this->line_items->default_for_campaign( $this->campaign ) );
+	}
+
+	/**
+	 * Terms that decide who is shown, how much, and what is owed.
+	 *
+	 * @return array<string, array{string, mixed}>
+	 */
+	public static function gainful_terms(): array {
+		return array(
+			'outranks everyone'     => array( 'priority', 1 ),
+			'bigger share of slot'  => array( 'weight', 10000 ),
+			'spends it all at once' => array( 'pacing_mode', 'asap' ),
+			'no limit per reader'   => array( 'frequency_policy', array() ),
+		);
+	}
+
+	/** A line item is only reachable through its own campaign, for staff too. */
 	public function test_cross_campaign_line_item_id_is_not_found(): void {
-		wp_set_current_user( $this->stranger );
-		$row      = $this->line_items->ensure_default( $this->campaign );
+		wp_set_current_user( $this->reviewer );
+		$row      = $this->line_items->ensure_default( $this->campaign_for( $this->stranger, 'Another campaign' ) );
 		$response = $this->request(
 			'PATCH',
 			"/campaigns/{$this->campaign}/line-items/{$row['id']}",
@@ -456,7 +512,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	}
 
 	public function test_empty_updates_and_fractional_numbers_are_rejected(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 		$row   = $this->line_items->ensure_default( $this->campaign );
 		$empty = $this->request(
 			'PATCH',
@@ -509,7 +565,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * @param int   $coerced  What absint() would have silently stored.
 	 */
 	public function test_the_route_refuses_a_lossy_whole_number( mixed $sent, int $coerced ): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		$row = $this->line_items->ensure_default( $this->campaign );
 
@@ -552,7 +608,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * budget.
 	 */
 	public function test_every_named_numeric_field_refuses_a_decimal(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		$fields = array(
 			'goal_amount',
@@ -603,7 +659,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * every assertion above and break the route entirely.
 	 */
 	public function test_the_route_accepts_whole_numbers_as_int_and_as_string(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		foreach ( array( 2500, '3600' ) as $sent ) {
 			$row = $this->line_items->ensure_default( $this->campaign );
@@ -634,7 +690,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * documented owner and the actual writers disagreed.
 	 */
 	public function test_the_route_refuses_to_write_the_campaign_owned_budget(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		$row    = $this->line_items->ensure_default( $this->campaign );
 		$before = (int) $row['budget_cents'];
@@ -664,7 +720,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * empty-update guard, and an unowned field rides along beside it.
 	 */
 	public function test_a_budget_sent_beside_an_accepted_field_is_ignored(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		$row    = $this->line_items->ensure_default( $this->campaign );
 		$before = (int) $row['budget_cents'];
@@ -701,7 +757,7 @@ final class LineItemsRoutesTest extends WP_UnitTestCase {
 	 * break the ownership rule in the other direction.
 	 */
 	public function test_a_campaign_save_keeps_line_item_edits_and_still_projects(): void {
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->reviewer );
 
 		$row = $this->line_items->ensure_default( $this->campaign );
 

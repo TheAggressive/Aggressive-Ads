@@ -68,7 +68,7 @@ final class Line_Items_Controller implements Service {
 			array(
 				'methods'             => 'PATCH',
 				'callback'            => array( $this, 'update' ),
-				'permission_callback' => array( $this, 'write_permission' ),
+				'permission_callback' => array( $this, 'delivery_permission' ),
 				'args'                => array(
 					'campaign_id'       => $this->positive_int_arg( true ),
 					'id'                => $this->positive_int_arg( true ),
@@ -264,9 +264,14 @@ final class Line_Items_Controller implements Service {
 		return is_user_logged_in() && current_user_can( Capabilities::ACCESS_PORTAL );
 	}
 
-	/** Whether the caller may reach a line-item write workflow. */
+	/** Whether the caller may reach a creative-assignment write workflow. */
 	public function write_permission(): bool {
 		return is_user_logged_in() && current_user_can( Capabilities::SUBMIT_CAMPAIGN );
+	}
+
+	/** Whether the caller may change delivery terms, which are the publisher's. */
+	public function delivery_permission(): bool {
+		return is_user_logged_in() && current_user_can( Capabilities::REVIEW_CAMPAIGNS );
 	}
 
 	/**
