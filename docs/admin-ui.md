@@ -58,9 +58,13 @@ its panels, pills and forms. Its buttons are core's `Button` and its dialogs
 core's `Modal` with core controls, like every other screen's;
 `AdminDesignSystemTest` refuses the portal's `aggr-button` there and any other
 piece of wp-components. The queue has the shared header, the portal's filter
-chips and the shared table style. The queue is server-paged, so sorting and
-search stay off until the server can answer them (see `queue-table.tsx`). Keep
-that.
+chips and the shared table style. The queue is server-paged, so sorting stays
+off until the server can answer it (see `queue-table.tsx`). Keep that. Search
+is the server's: it matches a campaign's title or its advertiser's name within
+the tab, and the address keeps it, so a reload, the back button and a link all
+open the same list. The last tab, **All**, covers every status, last changed
+first, for finding a campaign rather than working a queue. **See campaigns** on
+an organization opens it there.
 
 The campaign view is two columns: the artwork, decisions, delivery policy and
 audit trail in the wide one, and the record (summary with schedule progress,

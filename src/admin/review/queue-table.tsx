@@ -11,8 +11,8 @@
  *
  * So the pagination is handed to DataViews rather than computed by it, and so
  * is search: the words go to the server, which searches every campaign title
- * in the tab and pages the answer. Sorting stays off until the server can
- * answer it too. Honest sorting is a server change, not a component swap.
+ * and advertiser name in the tab and pages the answer. Sorting stays off until
+ * the server can answer it too. Honest sorting is a server change, not a component swap.
  *
  * The status pill is rendered by this plugin's own design system through the
  * field's `render`, which is what keeps the queue looking like the rest of the
@@ -27,7 +27,7 @@
 
 import type { ReactElement } from 'react';
 import { DataViews } from '@wordpress/dataviews';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 
 import { t } from '../shared/save';
 import { OwnerChoice } from './owner';
@@ -97,6 +97,18 @@ export function QueueTable( {
 		],
 		layout: {},
 	} );
+
+	/*
+	 * Back and forward change the search without the box. Trimmed, so a space
+	 * typed between two words is not taken out while the second is coming.
+	 */
+	useEffect( () => {
+		setView( ( current ) =>
+			( current.search ?? '' ).trim() === search
+				? current
+				: { ...current, search }
+		);
+	}, [ search ] );
 
 	const fields: DataField< QueueRow >[] = useMemo(
 		() => [
@@ -251,7 +263,9 @@ export function QueueTable( {
 		<DataViews< QueueRow >
 			data={ queue.rows }
 			fields={ fields }
-			view={ view }
+			// The page is the server's: a new tab or search starts at its first.
+			view={ { ...view, page: queue.page } }
+			searchLabel={ t( 'searchLabel' ) }
 			onChangeView={ ( next: DataView ) => {
 				setView( next );
 

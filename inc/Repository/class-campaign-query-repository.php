@@ -24,10 +24,11 @@ final class Campaign_Query_Repository {
 	 * @param int                $page Page number.
 	 * @param bool               $pending_updates_only Pending creative updates only.
 	 * @param bool               $pending_requests_only Advertiser requests awaiting a decision only.
-	 * @param string             $search Words the campaign title must contain, or empty for every campaign.
+	 * @param string             $search Words in the campaign title, or text in its organization's name; '' for every campaign.
+	 * @param bool               $newest_first Last changed first, for looking something up; a queue is worked oldest first.
 	 * @return array{ids: array<int, int>, total: int, pages: int}
 	 */
-	public function for_review( array $statuses, int $page, bool $pending_updates_only, bool $pending_requests_only = false, string $search = '' ): array {
+	public function for_review( array $statuses, int $page, bool $pending_updates_only, bool $pending_requests_only = false, string $search = '', bool $newest_first = false ): array {
 		$wanted = array_values(
 			array_filter( $statuses, static fn ( $status ): bool => is_string( $status ) && Post_Statuses::is_valid( $status ) )
 		);
@@ -40,15 +41,16 @@ final class Campaign_Query_Repository {
 			);
 		}
 
-		$args = array(
+		$order = $newest_first ? 'DESC' : 'ASC';
+		$args  = array(
 			'post_type'              => Post_Types::CAMPAIGN,
 			'post_status'            => $wanted,
 			'posts_per_page'         => Campaign_Repository::PAGE_SIZE,
 			'paged'                  => max( 1, $page ),
 			'fields'                 => 'ids',
 			'orderby'                => array(
-				'modified' => 'ASC',
-				'ID'       => 'ASC',
+				'modified' => $order,
+				'ID'       => $order,
 			),
 			'update_post_term_cache' => false,
 		);
@@ -56,7 +58,7 @@ final class Campaign_Query_Repository {
 		/*
 		 * In the query, not over the page it returns: searching the twenty
 		 * rows on screen would find a campaign only if it happened to be on
-		 * the page already. Titles only, which is what the queue lists.
+		 * the page already.
 		 */
 		if ( '' !== $search ) {
 			$args['s']              = $search;
@@ -117,7 +119,47 @@ final class Campaign_Query_Repository {
 			);
 		}
 
-		return $this->page_result( new \WP_Query( $args ) );
+		if ( '' === $search ) {
+			return $this->page_result( new \WP_Query( $args ) );
+		}
+
+		$or_advertiser = static fn ( string $title_match ): string => self::or_advertiser( $title_match, $search );
+
+		add_filter( 'posts_search', $or_advertiser );
+
+		try {
+			return $this->page_result( new \WP_Query( $args ) );
+		} finally {
+			remove_filter( 'posts_search', $or_advertiser );
+		}
+	}
+
+	/**
+	 * Widens a title search to campaigns whose organization has the text in its name.
+	 *
+	 * For staff only, who may see every organization. `for_org()` must never
+	 * use it: its search stays inside one tenant.
+	 *
+	 * @param string $title_match WordPress's own title condition, starting with AND.
+	 * @param string $search      What was typed.
+	 * @return string
+	 */
+	private static function or_advertiser( string $title_match, string $search ): string {
+		global $wpdb;
+
+		list( $as_typed, $encoded ) = Post_Title::likes( $search );
+
+		// WordPress's condition is already escaped, and stays out of prepare():
+		// a percent sign in it would be read as a placeholder.
+		return " AND ( ( 1 = 1 {$title_match} ) OR {$wpdb->posts}.ID IN ( " . $wpdb->prepare(
+			'SELECT link.post_id FROM %i link INNER JOIN %i org ON org.ID = link.meta_value WHERE link.meta_key = %s AND org.post_type = %s AND ( org.post_title LIKE %s OR org.post_title LIKE %s )',
+			$wpdb->postmeta,
+			$wpdb->posts,
+			Campaign_Repository::META_ORG_ID,
+			Post_Types::ORGANIZATION,
+			$as_typed,
+			$encoded
+		) . ' ) )';
 	}
 
 	/**

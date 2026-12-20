@@ -211,6 +211,8 @@ final class ReviewRoutesTest extends WP_UnitTestCase {
 
 		wp_set_current_user( $this->reviewer );
 
+		$this->assertSame( 400, $this->call( 'GET', self::QUEUE, array(), array( 'search' => str_repeat( 'a', 101 ) ) )->get_status() );
+
 		$found = $this->call( 'GET', self::QUEUE, array(), array( 'search' => 'goldrich' ) )->get_data();
 		$all   = $this->call( 'GET', self::QUEUE )->get_data();
 

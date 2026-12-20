@@ -343,6 +343,16 @@ test( 'staff add an organization here, and go from it to a proposal or its invoi
 	await page.keyboard.press( 'Escape' );
 	await expect( modal ).toBeHidden();
 
+	// Its campaigns, in every status, found by its name.
+	await rowAction( page, 'BRIGHT ANGLE MEDIA', 'See campaigns' );
+	await expect( page ).toHaveURL( /page=aggr-review&filter=all&search=/ );
+	await expect(
+		page.getByRole( 'searchbox', {
+			name: 'Campaign or advertiser',
+		} )
+	).toHaveValue( /bright angle media/i );
+	await page.goto( SCREEN );
+
 	await rowAction( page, 'BRIGHT ANGLE MEDIA', 'New proposal' );
 	await expect( page ).toHaveURL( /page=aggr-proposals&organization=\d+/ );
 	await expect( page.getByLabel( 'Organization' ).first() ).toContainText(

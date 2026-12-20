@@ -76,6 +76,8 @@ type Bootstrap = {
 	/** Whether the billing-terms action is offered; the route checks again. */
 	canManageBilling: boolean;
 	maxNetDays: number;
+	/** Every campaign in Review, or '' for somebody who may not open it. */
+	campaignsUrl: string;
 	/** The Proposals screen, or '' for somebody who may not open it. */
 	proposalsUrl: string;
 	/** The Billing screen, or '' when it is not there to open. */
@@ -88,6 +90,7 @@ const EMPTY: Bootstrap = {
 	restPath: '',
 	canManageBilling: false,
 	maxNetDays: 0,
+	campaignsUrl: '',
 	proposalsUrl: '',
 	billingUrl: '',
 	i18n: {},
@@ -384,6 +387,23 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 				RenderModal: RenameModal,
 				modalFocusOnMount: 'firstContentElement' as const,
 			},
+			...( '' === data.campaignsUrl
+				? []
+				: [
+						{
+							id: 'campaigns',
+							label: t( 'seeCampaigns' ),
+							callback: ( [ org ]: Organization[] ) => {
+								if ( org ) {
+									navigateSameOrigin(
+										addQueryArgs( data.campaignsUrl, {
+											search: org.name,
+										} )
+									);
+								}
+							},
+						},
+				  ] ),
 			...( '' === data.proposalsUrl
 				? []
 				: [
@@ -456,7 +476,13 @@ function App( { data }: { data: Bootstrap } ): ReactElement {
 		],
 		// A `callback` runs from the current render's array, so it is safe to
 		// depend on `change`; the modals reach their state through context.
-		[ change, data.canManageBilling, data.proposalsUrl, data.billingUrl ]
+		[
+			change,
+			data.canManageBilling,
+			data.campaignsUrl,
+			data.proposalsUrl,
+			data.billingUrl,
+		]
 	);
 
 	const paginationInfo = useMemo(
