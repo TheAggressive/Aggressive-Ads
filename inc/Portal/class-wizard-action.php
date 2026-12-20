@@ -54,9 +54,6 @@ final class Wizard_Action {
 	/** The ads step is locked: {@see self::$count} sizes still need a file. */
 	public const REASON_SIZES_NEED_FILE = 'sizes_need_file';
 
-	/** The last step is open: the checks run again when it is pressed. */
-	public const REASON_RECHECKED = 'rechecked';
-
 	/** The last step is locked and only one file is missing: {@see self::$size}. */
 	public const REASON_ADD_ONE_FILE = 'add_one_file';
 
@@ -119,7 +116,7 @@ final class Wizard_Action {
 		}
 
 		if ( $review_ready ) {
-			return new self( 'aggr-submit-form', self::LABEL_SUBMIT, false, self::REASON_RECHECKED, 0, '' );
+			return new self( 'aggr-submit-form', self::LABEL_SUBMIT, false, self::REASON_NONE, 0, '' );
 		}
 
 		$only_files = array() === array_diff( $problem_codes, self::FILE_ONLY_CODES );

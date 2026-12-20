@@ -1,0 +1,178 @@
+/*
+ * The rail on a phone: one row, with the navigation in a panel behind "Menu".
+ *
+ * The strip this replaces wrapped eight links over three rows, and with the
+ * top bar under it took more than a third of a phone's screen before any page
+ * began. Nothing is gone: the panel holds every link, and whose account this
+ * is, "Sign out" and the acting-for notice stay on the page.
+ *
+ * The navigation is a native popover, so it opens, closes on Escape or a tap
+ * outside, and announces itself as expanded with no script. It is the same
+ * element at every width; on a desktop the rules here put it back in the rail.
+ * A browser without popovers never shows the button and keeps the strip.
+ */
+
+.aggr-portal .aggr-rail__toggle,
+.aggr-portal .aggr-rail__close {
+	display: none;
+}
+
+@media (min-width: 783px) {
+	.aggr-portal .aggr-rail__menu {
+		display: block;
+		position: static;
+		inset: auto;
+		width: auto;
+		height: auto;
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		background: none;
+		border: 0;
+		color: inherit;
+	}
+}
+
+@media (max-width: 782px) {
+	/* From nothing up, so a long name breaks inside its space and never wraps the row. */
+	.aggr-rail .aggr-brand {
+		flex: 1 1 0;
+		min-width: 0;
+		margin-bottom: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* One line: whose campaigns these are, and the way back to your own. */
+	.aggr-rail .aggr-acting {
+		flex-flow: row wrap;
+		align-items: center;
+		order: 4;
+		width: 100%;
+	}
+
+	.aggr-rail .aggr-acting form {
+		margin: 0 0 0 auto;
+	}
+
+	.aggr-topbar {
+		flex-wrap: nowrap;
+		min-height: var(--aggr-control-min);
+		padding: 0 var(--aggr-space-md);
+	}
+
+	.aggr-org {
+		flex-wrap: wrap;
+		gap: 0 var(--aggr-space-xs);
+		min-width: 0;
+		padding: var(--aggr-space-2xs) 0;
+		overflow-wrap: anywhere;
+	}
+
+	.aggr-topbar__actions {
+		flex-shrink: 0;
+	}
+
+	.aggr-topbar__actions a {
+		display: flex;
+		align-items: center;
+		min-height: var(--aggr-control-min);
+	}
+
+	/* The organization's initials, beside its name. */
+	.aggr-topbar .aggr-avatar {
+		display: none;
+	}
+
+	@supports selector(:popover-open) {
+		.aggr-portal .aggr-rail__toggle,
+		.aggr-portal .aggr-rail__close {
+			display: inline-flex;
+			gap: var(--aggr-space-xs);
+			align-items: center;
+			justify-content: center;
+			min-height: var(--aggr-control-min);
+			padding: 0 var(--aggr-space-sm);
+			background: var(--aggr-color-rail-chip);
+			border: 0;
+			border-radius: var(--aggr-radius-control);
+			color: var(--aggr-color-rail-text-strong);
+			font: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: normal;
+			text-transform: none;
+			cursor: pointer;
+		}
+
+		.aggr-portal .aggr-rail__toggle {
+			order: 3;
+		}
+
+		.aggr-portal .aggr-rail__close {
+			align-self: flex-end;
+			margin-bottom: var(--aggr-space-sm);
+		}
+
+		.aggr-portal .aggr-rail__menu {
+			position: fixed;
+			inset-block: 0;
+			inset-inline: auto 0;
+			width: min(20rem, 88vw);
+			height: auto;
+			max-height: none;
+			margin: 0;
+			padding: var(--aggr-space-sm) var(--aggr-space-md) var(--aggr-space-lg);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			background: var(--aggr-color-rail);
+			border: 0;
+			color: var(--aggr-color-rail-text);
+		}
+
+		.aggr-portal .aggr-rail__menu:popover-open {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.aggr-rail__menu::backdrop {
+			background: rgb(17 18 20 / 55%);
+		}
+
+		/* A column again: the wrapped strip is for browsers without the panel. */
+		.aggr-rail__menu .aggr-nav__list {
+			flex-flow: column nowrap;
+		}
+
+		.aggr-rail__menu .aggr-nav__link {
+			gap: var(--aggr-space-sm);
+			font-size: 15px;
+		}
+	}
+}
+
+/* Where the name and both buttons do not fit on a row, the plus stands alone. */
+@media (max-width: 30rem) {
+	.aggr-rail .aggr-brand {
+		padding: 0;
+	}
+
+	.aggr-rail .aggr-brand__mark {
+		letter-spacing: 0.15em;
+	}
+
+	@supports selector(:popover-open) {
+		.aggr-portal .aggr-rail__new {
+			min-width: var(--aggr-control-min);
+			padding: 0;
+		}
+
+		.aggr-rail__new-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+}

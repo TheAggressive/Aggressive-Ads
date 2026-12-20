@@ -91,8 +91,7 @@
 	outline: none;
 }
 
-/* The rail becomes a horizontal strip before it becomes a hamburger. A
-	   five-item nav does not need a disclosure widget. */
+/* The rail becomes a row; `_rail-phone.css` puts its links behind "Menu". */
 @media (max-width: 782px) {
 	.aggr-shell {
 		flex-direction: column;
@@ -259,7 +258,7 @@
 }
 
 /*
- * The phone strip the rail's own media rule promises. After the list's base
+ * The phone strip, for a browser without popovers. After the list's base
  * rules, not inside that rule: the list kept its desktop column there, because
  * the base rules below it won the cascade, and six full-width rows filled a
  * phone's first screen. Wrapped rather than scrolled sideways (WCAG 1.4.10).

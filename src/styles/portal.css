@@ -24,6 +24,7 @@
 @import './base/_tokens.css';
 @import './layout/_chrome.css';
 @import './layout/_rail-foot.css';
+@import './layout/_rail-phone.css';
 @import './layout/_dashboard.css';
 @import './layout/_inventory.css';
 @import './layout/_lists.css';

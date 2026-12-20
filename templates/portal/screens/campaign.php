@@ -178,8 +178,6 @@ foreach ( $aggr_packages as $aggr_known_package ) {
 	}
 }
 
-$aggr_step_number = (int) array_search( $aggr_step, array_keys( $aggr_steps ), true ) + 1;
-
 /*
  * Pause, restart and cancel are a request, not a transition the advertiser
  * can make. The menu only opens the dialog; a request already waiting is a
@@ -316,16 +314,6 @@ if ( $aggr_request_dialog ) {
 					</li>
 				<?php endforeach; ?>
 			</ol>
-			<p class="aggr-steps__count" aria-hidden="true">
-				<?php
-				printf(
-					/* translators: 1: current step number. 2: number of steps. */
-					esc_html__( 'Step %1$d of %2$d', 'aggressive-ads' ),
-					(int) $aggr_step_number,
-					(int) count( $aggr_steps )
-				);
-				?>
-			</p>
 		<?php endif; ?>
 
 		<?php if ( true === $aggr_campaign['can_withdraw'] ) : ?>

@@ -78,7 +78,7 @@ final class WizardActionTest extends TestCase {
 	}
 
 	/**
-	 * A ready review step submits the campaign, and says the checks re-run.
+	 * A ready review step submits the campaign, with nothing more to say about it.
 	 *
 	 * @return void
 	 */
@@ -88,7 +88,7 @@ final class WizardActionTest extends TestCase {
 		self::assertFalse( $action->locked );
 		self::assertSame( 'aggr-submit-form', $action->form );
 		self::assertSame( Wizard_Action::LABEL_SUBMIT, $action->label );
-		self::assertSame( Wizard_Action::REASON_RECHECKED, $action->reason );
+		self::assertSame( Wizard_Action::REASON_NONE, $action->reason );
 	}
 
 	/**

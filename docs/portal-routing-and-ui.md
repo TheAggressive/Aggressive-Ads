@@ -501,6 +501,9 @@ recent campaigns with **View all**. The campaigns waiting on the advertiser,
 **Start a campaign** as a compact package list, and **Run a past campaign
 again** sit beside them, or above the counts while nothing is running (see
 [Campaign creation](#campaign-creation)). **New campaign** is also at the foot of the rail on every screen.
+Under 783px the rail is one row: the name, **New campaign** and **Menu**, which opens the
+same links as a native popover. Who is signed in, **Sign out** and the acting-for notice
+stay on the page. A browser without popovers shows the links as a wrapping strip.
 
 A campaign that could have delivered — approved, scheduled, live, paused,
 complete or cancelled — opens on the same delivery card, through the shared
