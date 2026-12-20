@@ -15,6 +15,7 @@ use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Draft_Price;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -71,22 +72,34 @@ final class Transitions_Controller implements Service {
 				'callback'            => array( $this, 'handle' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => array(
-					'id'           => array(
+					'id'             => array(
 						'type'              => 'integer',
 						'required'          => true,
 						'sanitize_callback' => 'absint',
 						'validate_callback' => static fn ( $value ): bool => is_numeric( $value ) && (int) $value > 0,
 					),
-					'to'           => array(
+					'to'             => array(
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => static fn ( $value ): bool => is_string( $value ) && Post_Statuses::is_valid( $value ),
 					),
-					'review_notes' => array(
+					'review_notes'   => array(
 						'type'              => 'string',
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+
+					// The total the client showed, which submitting agrees to.
+					'total_minor'    => array(
+						'type'     => 'integer',
+						'required' => false,
+						'minimum'  => 0,
+					),
+					'total_currency' => array(
+						'type'     => 'string',
+						'required' => false,
+						'pattern'  => '^[A-Z]{3}$',
 					),
 				),
 			)
@@ -131,6 +144,11 @@ final class Transitions_Controller implements Service {
 			$context['review_notes'] = $notes;
 		}
 
+		if ( null !== $request->get_param( 'total_minor' ) ) {
+			$context['total_minor']    = (int) $request->get_param( 'total_minor' );
+			$context['total_currency'] = (string) $request->get_param( 'total_currency' );
+		}
+
 		$applied = $this->machine->apply( $campaign_id, $to, $context );
 
 		if ( is_wp_error( $applied ) ) {
@@ -156,6 +174,11 @@ final class Transitions_Controller implements Service {
 	 * @return WP_Error
 	 */
 	private function with_status( WP_Error $error ): WP_Error {
+		// Already 409, with the total to show and send back.
+		if ( Draft_Price::ERROR === $error->get_error_code() ) {
+			return $error;
+		}
+
 		$status = match ( (string) $error->get_error_code() ) {
 			'aggr_campaign_not_found' => 404,
 			'aggr_forbidden'          => 403,

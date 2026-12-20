@@ -30,20 +30,25 @@ if ( array() === $aggr_code ) {
 }
 
 $aggr_code_open  = 'review' === $aggr_step && true === $aggr_code['accepts'] && '' !== (string) ( $aggr_campaign['package_name'] ?? '' );
+$aggr_code_ends  = true === ( $aggr_code['change']['code_ends'] ?? false );
 $aggr_code_error = Code_Actions::FIELD === $aggr_error_for;
 ?>
 <?php if ( '' !== $aggr_code['code'] ) : ?>
 	<div class="aggr-summary__code">
 		<?php if ( $aggr_code['prepaid'] ) : ?>
 			<span>
-				<strong><?php esc_html_e( 'Already paid', 'aggressive-ads' ); ?></strong>
+				<strong><?php echo esc_html( $aggr_code_ends ? __( 'Prepaid code', 'aggressive-ads' ) : __( 'Already paid', 'aggressive-ads' ) ); ?></strong>
 				<span class="aggr-summary__sub">
 					<?php
-					printf(
-						/* translators: %s: the code's last four characters. */
-						esc_html__( 'Nothing more to pay. Code ending %s', 'aggressive-ads' ),
-						esc_html( (string) $aggr_code['code'] )
-					);
+					if ( $aggr_code_ends ) {
+						esc_html_e( 'Does not cover the new price', 'aggressive-ads' );
+					} else {
+						printf(
+							/* translators: %s: the code's last four characters. */
+							esc_html__( 'Nothing more to pay. Code ending %s', 'aggressive-ads' ),
+							esc_html( (string) $aggr_code['code'] )
+						);
+					}
 					?>
 				</span>
 			</span>
@@ -58,12 +63,16 @@ $aggr_code_error = Code_Actions::FIELD === $aggr_error_for;
 				?>
 				<span class="aggr-summary__sub">
 					<?php
-					printf(
-						/* translators: 1: amount saved, e.g. USD 45.00. 2: the price before it. */
-						esc_html__( '%1$s off %2$s', 'aggressive-ads' ),
-						esc_html( (string) $aggr_code['saving'] ),
-						esc_html( (string) $aggr_code['list'] )
-					);
+					if ( $aggr_code_ends ) {
+						esc_html_e( 'Does not cover the new price', 'aggressive-ads' );
+					} else {
+						printf(
+							/* translators: 1: amount saved, e.g. USD 45.00. 2: the price before it. */
+							esc_html__( '%1$s off %2$s', 'aggressive-ads' ),
+							esc_html( (string) $aggr_code['saving'] ),
+							esc_html( (string) $aggr_code['list'] )
+						);
+					}
 					?>
 				</span>
 			</span>

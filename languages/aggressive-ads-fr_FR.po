@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T00:31:05+00:00\n"
+"POT-Creation-Date: 2026-12-20T03:20:11+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -117,7 +117,7 @@ msgstr "Forfait et prix"
 
 #: inc/Admin/class-approval-readiness.php:125
 #: inc/Admin/class-review-screen.php:341
-#: templates/portal/partials/campaign-order-summary.php:155
+#: templates/portal/partials/campaign-order-summary.php:163
 #: templates/portal/partials/campaign-review-step.php:115
 #: templates/portal/partials/campaign-status.php:257
 #: templates/portal/partials/campaign-table.php:53
@@ -806,7 +806,7 @@ msgstr ""
 #: inc/Core/class-post-types.php:200
 #: inc/Workflow/class-campaign-change-summary.php:88
 #: templates/partials/insertion-order.php:55
-#: templates/portal/partials/campaign-order-summary.php:142
+#: templates/portal/partials/campaign-order-summary.php:150
 #: templates/portal/partials/campaign-renewal.php:48
 #: templates/portal/partials/campaign-review-step.php:108
 #: templates/portal/partials/campaign-status.php:247
@@ -1388,7 +1388,7 @@ msgstr "Gérer les emplacements"
 #: inc/Admin/class-reports-screen.php:622 inc/Admin/class-review-screen.php:308
 #: inc/Core/class-post-types.php:199
 #: templates/portal/partials/campaign-status.php:288
-#: templates/portal/screens/campaign.php:676
+#: templates/portal/screens/campaign.php:678
 #: templates/portal/screens/help.php:115
 #: src/blocks-interactivity/ad-slot/edit.js:141
 msgid "Placement"
@@ -2235,7 +2235,7 @@ msgstr ""
 "minuscules, chiffres et tirets."
 
 #: inc/Admin/class-placement-screen.php:180
-#: templates/portal/screens/campaign.php:677
+#: templates/portal/screens/campaign.php:679
 msgid "Size"
 msgstr "Taille"
 
@@ -2549,7 +2549,7 @@ msgstr "%1$d fois depuis %2$s"
 
 #: inc/Admin/class-proposal-screen.php:250
 #: templates/partials/insertion-order.php:73
-#: templates/portal/partials/campaign-order-summary.php:226
+#: templates/portal/partials/campaign-order-summary.php:234
 #: templates/portal/partials/campaign-status.php:324
 #: templates/portal/screens/proposal.php:119
 #: templates/portal/screens/proposals.php:60
@@ -2945,7 +2945,7 @@ msgstr "Aucune raison n'a été enregistrée"
 
 #: inc/Admin/class-report-export.php:78
 #: inc/Portal/class-account-actions.php:220
-#: inc/Portal/class-campaign-actions.php:930
+#: inc/Portal/class-campaign-actions.php:943
 #: inc/Portal/class-code-actions.php:86
 #: inc/Portal/class-creative-actions.php:707
 #: inc/Portal/class-email-change-actions.php:177
@@ -2964,8 +2964,8 @@ msgstr "Aucune raison n'a été enregistrée"
 #: inc/Workflow/class-campaign-owners.php:61
 #: inc/Workflow/class-campaign-renewals.php:124
 #: inc/Workflow/class-campaign-renewals.php:325
-#: inc/Workflow/class-campaign-state-machine.php:368
-#: inc/Workflow/class-campaign-state-machine.php:386
+#: inc/Workflow/class-campaign-state-machine.php:369
+#: inc/Workflow/class-campaign-state-machine.php:387
 #: inc/Workflow/class-creative-copies.php:83
 #: inc/Workflow/class-creative-manager.php:754
 #: inc/Workflow/class-email-change.php:242
@@ -3263,7 +3263,7 @@ msgstr "Non planifié"
 #: inc/Admin/class-review-data.php:376
 #: inc/Portal/class-campaign-list-view-data.php:395
 #: inc/Portal/class-inventory-view-data.php:129
-#: inc/Workflow/class-campaign-editor.php:822
+#: inc/Workflow/class-campaign-editor.php:846
 #, php-format
 msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
@@ -3413,7 +3413,7 @@ msgstr "Mettre la campagne en pause"
 msgid "Resume campaign"
 msgstr "Reprendre la campagne"
 
-#: inc/Admin/class-review-data.php:925 inc/Portal/class-view-data.php:415
+#: inc/Admin/class-review-data.php:925 inc/Portal/class-view-data.php:425
 msgid "Cancel campaign"
 msgstr "Annuler la campagne"
 
@@ -3659,7 +3659,7 @@ msgstr "Création publicitaire inchangée — seul le texte diffère"
 
 #: inc/Admin/class-review-screen.php:355
 #: templates/portal/partials/campaign-device-preview.php:48
-#: templates/portal/partials/campaign-review-rest.php:52
+#: templates/portal/partials/campaign-review-rest.php:53
 msgid "Preview width"
 msgstr "Largeur d'aperçu"
 
@@ -3675,7 +3675,7 @@ msgstr "Tablette"
 
 #: inc/Admin/class-review-screen.php:358
 #: templates/portal/partials/campaign-device-preview.php:42
-#: templates/portal/partials/campaign-review-rest.php:55
+#: templates/portal/partials/campaign-review-rest.php:56
 msgid "Desktop"
 msgstr "Bureau"
 
@@ -3729,7 +3729,7 @@ msgstr "Texte alternatif"
 #: templates/portal/partials/campaign-ad-card.php:75
 #: templates/portal/partials/campaign-review-step.php:128
 #: templates/portal/partials/campaign-upload-form.php:169
-#: templates/portal/screens/campaign.php:678
+#: templates/portal/screens/campaign.php:680
 msgid "Destination"
 msgstr ""
 
@@ -6183,7 +6183,7 @@ msgid_plural "Cancelled <span class=\"count\">(%s)</span>"
 msgstr[0] "Annulées <span class=\"count\">(%s)</span>"
 msgstr[1] "Annulées <span class=\"count\">(%s)</span>"
 
-#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:663
+#: inc/Core/class-post-types.php:202 templates/portal/screens/campaign.php:665
 msgid "Creatives"
 msgstr "Créations publicitaires"
 
@@ -7520,111 +7520,111 @@ msgstr ""
 "L'e-mail de réinitialisation n'a pas pu être envoyé. Veuillez réessayer dans "
 "quelques instants."
 
-#: inc/Portal/class-campaign-actions.php:506
+#: inc/Portal/class-campaign-actions.php:509
 msgid "You do not have permission to end that campaign."
 msgstr "Vous n'avez pas la permission de terminer cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:525
+#: inc/Portal/class-campaign-actions.php:528
 #: inc/Workflow/class-campaign-copier.php:87
 #: inc/Workflow/class-campaign-editor.php:98
 #: inc/Workflow/class-storefront-request.php:37
 msgid "You do not have permission to create a campaign."
 msgstr "Vous n'avez pas la permission de créer une campagne."
 
-#: inc/Portal/class-campaign-actions.php:544
-#: inc/Portal/class-campaign-actions.php:580
-#: inc/Portal/class-campaign-actions.php:632
-#: inc/Portal/class-campaign-actions.php:648
-#: inc/Workflow/class-campaign-codes.php:548
-#: inc/Workflow/class-campaign-editor.php:419
+#: inc/Portal/class-campaign-actions.php:547
+#: inc/Portal/class-campaign-actions.php:583
+#: inc/Portal/class-campaign-actions.php:635
+#: inc/Portal/class-campaign-actions.php:651
+#: inc/Workflow/class-campaign-codes.php:573
+#: inc/Workflow/class-campaign-editor.php:443
 msgid "You do not have permission to edit that campaign."
 msgstr "Vous n'avez pas la permission de modifier cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:558
+#: inc/Portal/class-campaign-actions.php:561
 #: inc/Workflow/class-campaign-copier.php:91
 msgid "You do not have permission to copy that campaign."
 msgstr "Vous n'avez pas la permission de copier cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:667
-#: inc/Portal/class-campaign-actions.php:840
+#: inc/Portal/class-campaign-actions.php:672
+#: inc/Portal/class-campaign-actions.php:852
 msgid "You do not have permission to submit that campaign."
 msgstr "Vous n'avez pas la permission de soumettre cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:708
+#: inc/Portal/class-campaign-actions.php:720
 msgid "You do not have permission to withdraw that campaign."
 msgstr "Vous n'avez pas l'autorisation de retirer cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:816
+#: inc/Portal/class-campaign-actions.php:828
 #: inc/Portal/class-campaign-change-form.php:123
-#: inc/Workflow/class-campaign-editor.php:443
+#: inc/Workflow/class-campaign-editor.php:467
 msgid "Enter a campaign name."
 msgstr "Saisissez un nom de campagne."
 
-#: inc/Portal/class-campaign-actions.php:817
+#: inc/Portal/class-campaign-actions.php:829
 #: inc/Workflow/class-campaign-editor.php:156
-#: inc/Workflow/class-campaign-editor.php:447
+#: inc/Workflow/class-campaign-editor.php:471
 msgid "Use 160 characters or fewer for the campaign name."
 msgstr "Utilisez 160 caractères ou moins pour le nom de campagne."
 
-#: inc/Portal/class-campaign-actions.php:818
+#: inc/Portal/class-campaign-actions.php:830
 #: inc/Portal/class-campaign-change-form.php:127
 #: inc/Workflow/class-campaign-validator.php:242
 msgid "Choose an end date."
 msgstr "Choisissez une date de fin."
 
-#: inc/Portal/class-campaign-actions.php:819
+#: inc/Portal/class-campaign-actions.php:831
 #: inc/Portal/class-campaign-change-form.php:128
-#: inc/Workflow/class-campaign-editor.php:539
+#: inc/Workflow/class-campaign-editor.php:563
 #: inc/Workflow/class-campaign-validator.php:245
 msgid "The end date must be after the start date."
 msgstr "La date de fin doit être postérieure à la date de début."
 
-#: inc/Portal/class-campaign-actions.php:820
+#: inc/Portal/class-campaign-actions.php:832
 #: inc/Workflow/class-campaign-validator.php:233
 msgid "Choose a start date."
 msgstr "Choisissez une date de début."
 
-#: inc/Portal/class-campaign-actions.php:821
+#: inc/Portal/class-campaign-actions.php:833
 #: inc/Workflow/class-campaign-validator.php:236
 msgid "The start date has already passed. Choose a later one."
 msgstr "La date de début est déjà dépassée. Choisissez une date ultérieure."
 
-#: inc/Portal/class-campaign-actions.php:822
+#: inc/Portal/class-campaign-actions.php:834
 #: inc/Workflow/class-campaign-validator.php:239
 msgid "The start date must begin at midnight in the site timezone."
 msgstr ""
 "La date de début doit commencer à minuit dans le fuseau horaire du site."
 
-#: inc/Portal/class-campaign-actions.php:823
+#: inc/Portal/class-campaign-actions.php:835
 #: inc/Workflow/class-campaign-validator.php:248
 msgid "The end date must include the full selected day in the site timezone."
 msgstr ""
 "La date de fin doit inclure la journée complète sélectionnée dans le fuseau "
 "horaire du site."
 
-#: inc/Portal/class-campaign-actions.php:825 inc/Portal/class-date-input.php:63
+#: inc/Portal/class-campaign-actions.php:837 inc/Portal/class-date-input.php:63
 #: inc/Portal/class-inventory-input.php:31
 msgid "Enter a valid date in the required format."
 msgstr "Saisissez une date valide au format requis."
 
-#: inc/Portal/class-campaign-actions.php:826
+#: inc/Portal/class-campaign-actions.php:838
 msgid "One of the selected placements is no longer available."
 msgstr "L'un des emplacements sélectionnés n'est plus disponible."
 
-#: inc/Portal/class-campaign-actions.php:827
+#: inc/Portal/class-campaign-actions.php:839
 #: inc/Portal/class-inventory-input.php:25
-#: inc/Workflow/class-campaign-codes.php:344
+#: inc/Workflow/class-campaign-codes.php:357
 #: inc/Workflow/class-storefront-request.php:40
 msgid "Choose a package."
 msgstr "Choisissez un forfait."
 
-#: inc/Portal/class-campaign-actions.php:828
+#: inc/Portal/class-campaign-actions.php:840
 #: inc/Portal/class-campaign-change-form.php:135
 #: inc/Portal/class-inventory-view-data.php:104
 msgid "That package is no longer available. Choose another package."
 msgstr "Ce forfait n'est plus disponible. Choisissez un autre forfait."
 
-#: inc/Portal/class-campaign-actions.php:829
+#: inc/Portal/class-campaign-actions.php:841
 msgid ""
 "That package is not configured completely. Choose another package or get in "
 "touch."
@@ -7632,14 +7632,14 @@ msgstr ""
 "Ce forfait n'est pas entièrement configuré. Choisissez un autre forfait ou "
 "contactez-nous."
 
-#: inc/Portal/class-campaign-actions.php:830
-#: inc/Workflow/class-campaign-editor.php:658
-#: inc/Workflow/class-campaign-editor.php:663
+#: inc/Portal/class-campaign-actions.php:842
+#: inc/Workflow/class-campaign-editor.php:682
+#: inc/Workflow/class-campaign-editor.php:687
 msgid "Add an ad for every size in the package before continuing."
 msgstr ""
 "Ajoutez une publicité pour chaque taille du forfait avant de continuer."
 
-#: inc/Portal/class-campaign-actions.php:831
+#: inc/Portal/class-campaign-actions.php:843
 #: inc/Portal/class-campaign-change-form.php:132
 msgid ""
 "That tracking link cannot be used. It must be a web address with {lpurl} in "
@@ -7649,7 +7649,7 @@ msgstr ""
 "contenant {lpurl} exactement une fois, sans nom d'utilisateur ni mot de "
 "passe."
 
-#: inc/Portal/class-campaign-actions.php:832
+#: inc/Portal/class-campaign-actions.php:844
 msgid ""
 "This campaign changed in another window. Review the current values and save "
 "again."
@@ -7657,18 +7657,18 @@ msgstr ""
 "Cette campagne a été modifiée dans une autre fenêtre. Vérifiez les valeurs "
 "actuelles et enregistrez à nouveau."
 
-#: inc/Portal/class-campaign-actions.php:833
+#: inc/Portal/class-campaign-actions.php:845
 #: inc/Workflow/class-campaign-editor.php:105
 msgid "Your account is not connected to an organization."
 msgstr "Votre compte n'est pas connecté à une organisation."
 
-#: inc/Portal/class-campaign-actions.php:834
+#: inc/Portal/class-campaign-actions.php:846
 #: inc/Workflow/class-campaign-editor.php:150
 msgid "This organization cannot create campaigns. Please get in touch."
 msgstr ""
 "Cette organisation ne peut pas créer de campagnes. Veuillez prendre contact."
 
-#: inc/Portal/class-campaign-actions.php:835
+#: inc/Portal/class-campaign-actions.php:847
 msgid ""
 "The campaign changed and is no longer ready to submit. Resolve every review "
 "item and try again."
@@ -7676,81 +7676,81 @@ msgstr ""
 "La campagne a été modifiée et n'est plus prête à être soumise. Résolvez tous "
 "les éléments de révision et réessayez."
 
-#: inc/Portal/class-campaign-actions.php:836
+#: inc/Portal/class-campaign-actions.php:848
 msgid ""
 "This campaign has already been submitted or cannot be submitted right now."
 msgstr ""
 "Cette campagne a déjà été soumise ou ne peut pas être soumise pour le moment."
 
-#: inc/Portal/class-campaign-actions.php:837
+#: inc/Portal/class-campaign-actions.php:849
 #: inc/Workflow/class-proposal-terms.php:193
 msgid ""
 "These terms were agreed in a proposal and cannot be changed. Ask the "
 "publisher for a new proposal."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:838
+#: inc/Portal/class-campaign-actions.php:850
 #: inc/Workflow/class-campaign-copier.php:385
 msgid "The campaign could not be copied. Please try again."
 msgstr "La campagne n'a pas pu être copiée. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:839
+#: inc/Portal/class-campaign-actions.php:851
 msgid "There have been too many attempts. Wait a moment and try again."
 msgstr "Trop de tentatives. Veuillez patienter un instant et réessayer."
 
-#: inc/Portal/class-campaign-actions.php:841
+#: inc/Portal/class-campaign-actions.php:853
 msgid "The campaign could not be submitted. Please try again."
 msgstr "La campagne n'a pas pu être soumise. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:842
+#: inc/Portal/class-campaign-actions.php:854
 #: inc/Workflow/class-campaign-action-requests.php:145
 msgid "That cannot be requested for this campaign."
 msgstr "Cela ne peut pas être demandé pour cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:843
+#: inc/Portal/class-campaign-actions.php:855
 #: inc/Workflow/class-campaign-action-requests.php:155
 msgid "You have already asked the review team about this campaign."
 msgstr ""
 "Vous avez déjà interrogé l'équipe de révision au sujet de cette campagne."
 
-#: inc/Portal/class-campaign-actions.php:844
+#: inc/Portal/class-campaign-actions.php:856
 #: inc/Workflow/class-campaign-action-requests.php:161
 msgid "Tell the review team why."
 msgstr "Indiquez à l'équipe de révision la raison."
 
-#: inc/Portal/class-campaign-actions.php:845
+#: inc/Portal/class-campaign-actions.php:857
 #: inc/Workflow/class-campaign-action-requests.php:165
 #: inc/Workflow/class-campaign-change-manager.php:519
 msgid "That explanation is too long."
 msgstr "Cette explication est trop longue."
 
-#: inc/Portal/class-campaign-actions.php:846
+#: inc/Portal/class-campaign-actions.php:858
 #: inc/Workflow/class-campaign-action-requests.php:169
 msgid "The request could not be saved. Please try again."
 msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:847
+#: inc/Portal/class-campaign-actions.php:859
 #: inc/Workflow/class-campaign-action-requests.php:192
 msgid "There is no request to withdraw."
 msgstr "Il n'y a aucune demande à retirer."
 
-#: inc/Portal/class-campaign-actions.php:848
+#: inc/Portal/class-campaign-actions.php:860
 #: inc/Workflow/class-campaign-messages.php:104
 msgid "Write a message first."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:849
+#: inc/Portal/class-campaign-actions.php:861
 #: inc/Workflow/class-campaign-messages.php:108
 #, fuzzy
 msgid "That message is too long."
 msgstr "Cette explication est trop longue."
 
-#: inc/Portal/class-campaign-actions.php:850
+#: inc/Portal/class-campaign-actions.php:862
 #, fuzzy
 msgid "The message could not be sent. Please try again."
 msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:851
+#: inc/Portal/class-campaign-actions.php:863
 #: inc/Workflow/class-campaign-renewals.php:209
 #, fuzzy
 msgid ""
@@ -7760,7 +7760,7 @@ msgstr ""
 "Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
 "Demandez à l'annonceur de les demander à nouveau."
 
-#: inc/Portal/class-campaign-actions.php:852
+#: inc/Portal/class-campaign-actions.php:864
 #: inc/Workflow/class-campaign-renewals.php:220
 #: inc/Workflow/class-campaign-renewals.php:229
 #: inc/Workflow/class-campaign-renewals.php:368
@@ -7768,53 +7768,53 @@ msgstr ""
 msgid "This campaign has already been renewed."
 msgstr "Cet identifiant a déjà été utilisé."
 
-#: inc/Portal/class-campaign-actions.php:853
+#: inc/Portal/class-campaign-actions.php:865
 #: inc/Workflow/class-campaign-renewals.php:352
 msgid "Only a campaign that is running or has finished can be renewed."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:854
+#: inc/Portal/class-campaign-actions.php:866
 #: inc/Workflow/class-campaign-renewals.php:358
 msgid ""
 "This campaign’s package is no longer offered, so it cannot be renewed as it "
 "is. Create a new campaign instead."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:855
+#: inc/Portal/class-campaign-actions.php:867
 #: inc/Workflow/class-campaign-renewals.php:362
 #, fuzzy
 msgid "This organization is not active."
 msgstr "Le nom de l'organisation n'est pas valide."
 
-#: inc/Portal/class-campaign-actions.php:856
+#: inc/Portal/class-campaign-actions.php:868
 #: inc/Workflow/class-campaign-renewals.php:274
 #, fuzzy
 msgid "There is no renewal offer to decline."
 msgstr "Aucune organisation à signaler."
 
-#: inc/Portal/class-campaign-actions.php:857
-#: inc/Workflow/class-campaign-codes.php:366
+#: inc/Portal/class-campaign-actions.php:869
+#: inc/Workflow/class-campaign-codes.php:379
 msgid ""
 "That code cannot be used for this campaign. Check the spelling, or ask us "
 "which packages it covers."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:858
-#: inc/Workflow/class-campaign-codes.php:360
+#: inc/Portal/class-campaign-actions.php:870
+#: inc/Workflow/class-campaign-codes.php:373
 msgid ""
 "This code paid for a different package. Choose that package, then enter the "
 "code again."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:859
-#: inc/Workflow/class-campaign-codes.php:212
+#: inc/Portal/class-campaign-actions.php:871
+#: inc/Workflow/class-campaign-codes.php:225
 msgid ""
 "Your code can no longer be used. Remove it to submit at the package’s price, "
 "or ask us about it."
 msgstr ""
 
-#: inc/Portal/class-campaign-actions.php:860
-#: inc/Workflow/class-campaign-codes.php:196
+#: inc/Portal/class-campaign-actions.php:872
+#: inc/Workflow/class-campaign-codes.php:209
 #, fuzzy
 msgid ""
 "The price changed after your code was entered. Remove the code and enter it "
@@ -7823,44 +7823,55 @@ msgstr ""
 "Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
 "Demandez à l'annonceur de les demander à nouveau."
 
-#: inc/Portal/class-campaign-actions.php:861
-#: inc/Workflow/class-campaign-codes.php:336
+#: inc/Portal/class-campaign-actions.php:873
+#: inc/Workflow/class-draft-price.php:123
+#, fuzzy
+msgid ""
+"The price of this package has changed. Check the new total, then submit "
+"again."
+msgstr ""
+"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
+"Demandez à l'annonceur de les demander à nouveau."
+
+#: inc/Portal/class-campaign-actions.php:874
+#: inc/Workflow/class-campaign-codes.php:349
 #, fuzzy
 msgid "This campaign already has a code. Remove it before entering another."
 msgstr ""
 "Cet emplacement a déjà le maximum de %d créations publicitaires. Supprimez-"
 "en une avant d'en téléverser une autre."
 
-#: inc/Portal/class-campaign-actions.php:862
-#: inc/Workflow/class-campaign-codes.php:326
+#: inc/Portal/class-campaign-actions.php:875
+#: inc/Workflow/class-campaign-codes.php:339
 #, fuzzy
 msgid ""
 "This campaign’s price is already agreed, so a code cannot be used on it."
 msgstr ""
 "La campagne a déjà démarré, sa date de début ne peut donc pas être modifiée."
 
-#: inc/Portal/class-campaign-actions.php:863
+#: inc/Portal/class-campaign-actions.php:876
 #: inc/Workflow/class-campaign-code-manager.php:252
-#: inc/Workflow/class-campaign-codes.php:584
+#: inc/Workflow/class-campaign-codes.php:609
 #, fuzzy
 msgid "The code could not be saved. Please try again."
 msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:864
+#: inc/Portal/class-campaign-actions.php:877
 #: inc/Repository/class-campaign-code-repository.php:633
 #, fuzzy
 msgid "The code could not be checked. Please try again."
 msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:865
+#: inc/Portal/class-campaign-actions.php:878
 #: inc/Workflow/class-campaign-renewals.php:175
 #: inc/Workflow/class-campaign-renewals.php:388
 #, fuzzy
 msgid "The renewal could not be made. Please try again."
 msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
 
-#: inc/Portal/class-campaign-actions.php:866
-#: inc/Workflow/class-campaign-editor.php:310
+#: inc/Portal/class-campaign-actions.php:879
+#: inc/Workflow/class-campaign-editor.php:321
+#: inc/Workflow/class-draft-price.php:167
 msgid "The campaign could not be saved. Please try again."
 msgstr "La campagne n'a pas pu être enregistrée. Veuillez réessayer."
 
@@ -7912,7 +7923,7 @@ msgstr ""
 "ultérieure, ou un forfait de durée plus longue."
 
 #: inc/Portal/class-campaign-change-form.php:131
-#: inc/Workflow/class-campaign-editor.php:561
+#: inc/Workflow/class-campaign-editor.php:585
 msgid "Enter a valid http or https link, such as https://example.com."
 msgstr "Saisissez un lien http ou https valide, tel que https://example.com."
 
@@ -7931,7 +7942,7 @@ msgstr "Forfait et dates"
 
 #: inc/Portal/class-campaign-edit-steps.php:56
 #: templates/portal/partials/campaign-changes.php:302
-#: templates/portal/partials/campaign-order-summary.php:205
+#: templates/portal/partials/campaign-order-summary.php:213
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
 msgid "Ads"
@@ -8001,7 +8012,7 @@ msgid "The review team"
 msgstr "L'équipe de révision"
 
 #: inc/Portal/class-campaign-history-view-data.php:222
-#: inc/Portal/class-view-data.php:756
+#: inc/Portal/class-view-data.php:766
 msgid "Your team"
 msgstr "Votre équipe"
 
@@ -8516,8 +8527,8 @@ msgstr "Cet emplacement n'est pas disponible pour cette campagne."
 
 #: inc/Portal/class-creative-feedback.php:296
 #: inc/Workflow/class-assignment-editor.php:226
-#: inc/Workflow/class-campaign-codes.php:514
-#: inc/Workflow/class-campaign-editor.php:423
+#: inc/Workflow/class-campaign-codes.php:539
+#: inc/Workflow/class-campaign-editor.php:447
 #: inc/Workflow/class-creative-manager.php:448
 #: inc/Workflow/class-creative-manager.php:574
 #: inc/Workflow/class-creative-manager.php:653
@@ -9084,15 +9095,15 @@ msgstr "L'inscription de compte n'est pas disponible pour le moment."
 msgid "We could not create the account. Please try again later."
 msgstr "Impossible de créer le compte. Veuillez réessayer plus tard."
 
-#: inc/Portal/class-view-data.php:367
+#: inc/Portal/class-view-data.php:377
 msgid "Duplicate campaign"
 msgstr "Dupliquer la campagne"
 
-#: inc/Portal/class-view-data.php:414
+#: inc/Portal/class-view-data.php:424
 msgid "Delete campaign"
 msgstr "Supprimer la campagne"
 
-#: inc/Portal/class-view-data.php:755
+#: inc/Portal/class-view-data.php:765
 #, fuzzy
 msgid "Review team"
 msgstr "L'équipe de révision"
@@ -9944,8 +9955,8 @@ msgstr ""
 #: inc/Workflow/class-campaign-renewals.php:120
 #: inc/Workflow/class-campaign-renewals.php:321
 #: inc/Workflow/class-campaign-renewals.php:341
-#: inc/Workflow/class-campaign-state-machine.php:266
-#: inc/Workflow/class-campaign-state-machine.php:305
+#: inc/Workflow/class-campaign-state-machine.php:267
+#: inc/Workflow/class-campaign-state-machine.php:306
 #: inc/Workflow/class-commercial-overrides.php:77
 msgid "Campaign not found."
 msgstr "Campagne introuvable."
@@ -9957,7 +9968,7 @@ msgstr "Cette campagne n'a aucune modification en attente de révision."
 
 #: inc/Workflow/class-campaign-bookings.php:686
 #: inc/Workflow/class-campaign-change-manager.php:400
-#: inc/Workflow/class-campaign-state-machine.php:281
+#: inc/Workflow/class-campaign-state-machine.php:282
 #: inc/Workflow/class-credit-notes.php:90
 msgid "Another request is already updating this campaign. Please try again."
 msgstr "Une autre demande met déjà à jour cette campagne. Veuillez réessayer."
@@ -10207,10 +10218,10 @@ msgstr ""
 msgid "You do not have permission to manage codes."
 msgstr "Vous n'avez pas la permission de gérer les paquets."
 
-#: inc/Workflow/class-campaign-codes.php:504
+#: inc/Workflow/class-campaign-codes.php:529
 #: inc/Workflow/class-campaign-editor.php:217
 #: inc/Workflow/class-campaign-editor.php:259
-#: inc/Workflow/class-campaign-editor.php:287
+#: inc/Workflow/class-campaign-editor.php:298
 msgid "This campaign changed in another window. Reload it before saving again."
 msgstr ""
 "Cette campagne a été modifiée dans une autre fenêtre. Rechargez-la avant de "
@@ -10244,7 +10255,7 @@ msgstr ""
 "La stratégie de diffusion de la campagne n'a pas pu être créée. Veuillez "
 "réessayer."
 
-#: inc/Workflow/class-campaign-editor.php:340
+#: inc/Workflow/class-campaign-editor.php:351
 msgid ""
 "The campaign was saved, but its delivery settings could not be updated. "
 "Reload it and save the package again."
@@ -10252,22 +10263,22 @@ msgstr ""
 "La campagne a été enregistrée, mais ses paramètres de diffusion n'ont pas pu "
 "être mis à jour. Rechargez-la et enregistrez à nouveau le package."
 
-#: inc/Workflow/class-campaign-editor.php:458
-#: inc/Workflow/class-campaign-editor.php:471
+#: inc/Workflow/class-campaign-editor.php:482
+#: inc/Workflow/class-campaign-editor.php:495
 msgid "One of the selected placements is not available."
 msgstr "L'un des emplacements sélectionnés n'est pas disponible."
 
-#: inc/Workflow/class-campaign-editor.php:586
+#: inc/Workflow/class-campaign-editor.php:610
 msgid "That campaign step is not valid."
 msgstr "Cette étape de campagne n'est pas valide."
 
-#: inc/Workflow/class-campaign-editor.php:755
-#: inc/Workflow/class-campaign-editor.php:773
-#: inc/Workflow/class-proposals.php:462
+#: inc/Workflow/class-campaign-editor.php:779
+#: inc/Workflow/class-campaign-editor.php:797
+#: inc/Workflow/class-draft-price.php:114 inc/Workflow/class-proposals.php:462
 msgid "That package is not available."
 msgstr "Ce package n'est pas disponible."
 
-#: inc/Workflow/class-campaign-editor.php:784
+#: inc/Workflow/class-campaign-editor.php:808
 #: inc/Workflow/class-package-terms.php:107
 msgid ""
 "That package is not configured completely. Please choose another package or "
@@ -10276,7 +10287,7 @@ msgstr ""
 "Ce forfait n'est pas entièrement configuré. Veuillez choisir un autre "
 "forfait ou nous contacter."
 
-#: inc/Workflow/class-campaign-editor.php:789
+#: inc/Workflow/class-campaign-editor.php:813
 msgid ""
 "That package includes a placement that is not available. Please choose "
 "another package or get in touch."
@@ -10322,17 +10333,17 @@ msgstr "Afficher plus de campagnes"
 msgid "A make-good campaign cannot be renewed."
 msgstr "Cette campagne n'a aucune demande en attente."
 
-#: inc/Workflow/class-campaign-state-machine.php:320
-#: inc/Workflow/class-campaign-state-machine.php:346
+#: inc/Workflow/class-campaign-state-machine.php:321
+#: inc/Workflow/class-campaign-state-machine.php:347
 msgid "That is not something this campaign can do right now."
 msgstr ""
 "Ce n'est pas quelque chose que cette campagne peut faire pour le moment."
 
-#: inc/Workflow/class-campaign-state-machine.php:427
+#: inc/Workflow/class-campaign-state-machine.php:428
 msgid "The campaign could not be updated."
 msgstr "La campagne n'a pas pu être mise à jour."
 
-#: inc/Workflow/class-campaign-state-machine.php:529
+#: inc/Workflow/class-campaign-state-machine.php:531
 #: inc/Workflow/class-transition-guards.php:92
 msgid "This action cannot be completed yet."
 msgstr "Cette action ne peut pas encore être effectuée."
@@ -12002,14 +12013,14 @@ msgid "Anything the review team should know?"
 msgstr "Y a-t-il quelque chose que l'équipe de révision doit savoir ?"
 
 #: templates/portal/partials/campaign-changes.php:279
-#: templates/portal/partials/campaign-review-rest.php:103
 #: templates/portal/partials/campaign-review-rest.php:107
+#: templates/portal/partials/campaign-review-rest.php:111
 msgid "Notes for the review team"
 msgstr "Notes pour l'équipe de révision"
 
 #: templates/portal/partials/campaign-changes.php:287
 #: templates/portal/partials/campaign-changes.php:328
-#: templates/portal/partials/campaign-order-summary.php:85
+#: templates/portal/partials/campaign-order-summary.php:86
 #: templates/portal/partials/campaign-plan-step.php:190
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
@@ -12030,7 +12041,7 @@ msgstr "Retour au forfait et aux dates"
 
 #: templates/portal/partials/campaign-changes.php:331
 #: templates/portal/partials/campaign-creative-step.php:389
-#: templates/portal/partials/campaign-order-summary.php:95
+#: templates/portal/partials/campaign-order-summary.php:96
 msgid "Continue to review"
 msgstr "Continuer la revue"
 
@@ -12071,9 +12082,8 @@ msgid "with the review team"
 msgstr "avec l'équipe de révision"
 
 #: templates/portal/partials/campaign-changes.php:388
-#: templates/portal/partials/campaign-order-summary.php:101
+#: templates/portal/partials/campaign-order-summary.php:104
 #: templates/portal/partials/campaign-overlays.php:365
-#: templates/portal/partials/campaign-review-rest.php:114
 msgid "Submit for review"
 msgstr "Soumettre pour examen"
 
@@ -12085,66 +12095,76 @@ msgstr "Ignorer ces modifications"
 msgid "Back to the campaign"
 msgstr "Retour à la campagne"
 
-#: templates/portal/partials/campaign-code.php:39
+#: templates/portal/partials/campaign-code.php:40
+#, fuzzy
+msgid "Prepaid code"
+msgstr "Ajouter un fichier"
+
+#: templates/portal/partials/campaign-code.php:40
 #, fuzzy
 msgid "Already paid"
 msgstr "Vérification de préparation"
 
-#. translators: %s: the code's last four characters.
 #: templates/portal/partials/campaign-code.php:44
+#: templates/portal/partials/campaign-code.php:67
+msgid "Does not cover the new price"
+msgstr ""
+
+#. translators: %s: the code's last four characters.
+#: templates/portal/partials/campaign-code.php:48
 #, php-format
 msgid "Nothing more to pay. Code ending %s"
 msgstr ""
 
 #. translators: %s: discount code.
-#: templates/portal/partials/campaign-code.php:55
+#: templates/portal/partials/campaign-code.php:60
 #, fuzzy, php-format
 msgid "Code %s"
 msgstr "Choisir %s"
 
 #. translators: 1: amount saved, e.g. USD 45.00. 2: the price before it.
-#: templates/portal/partials/campaign-code.php:63
+#: templates/portal/partials/campaign-code.php:71
 #, fuzzy, php-format
 msgid "%1$s off %2$s"
 msgstr "%1$s à %2$s"
 
-#: templates/portal/partials/campaign-code.php:78
+#: templates/portal/partials/campaign-code.php:87
 #, fuzzy
 msgctxt "take a discount code off a campaign"
 msgid "Remove"
 msgstr "Supprimer"
 
-#: templates/portal/partials/campaign-code.php:79
+#: templates/portal/partials/campaign-code.php:88
 msgctxt "after \"Remove\": what is removed"
 msgid "code"
 msgstr ""
 
 #. translators: %s: discount code, or the last four characters of a prepaid one.
-#: templates/portal/partials/campaign-code.php:90
+#: templates/portal/partials/campaign-code.php:99
 #, fuzzy, php-format
 msgid "The code %s does not cover this package, so it was removed."
 msgstr ""
 "Le contenu du fichier ne correspond pas à son nom de fichier, il n'a donc "
 "pas été accepté."
 
-#: templates/portal/partials/campaign-code.php:98
+#: templates/portal/partials/campaign-code.php:107
 #, fuzzy
 msgid "Have a code?"
 msgstr "Enregistrer et continuer"
 
-#: templates/portal/partials/campaign-code.php:105
+#: templates/portal/partials/campaign-code.php:114
 #, fuzzy
 msgid "Discount or prepaid code"
 msgstr "Non approuvée"
 
-#: templates/portal/partials/campaign-code.php:118
+#: templates/portal/partials/campaign-code.php:127
 msgctxt "use a discount code"
 msgid "Apply"
 msgstr ""
 
 #: templates/portal/partials/campaign-creative-step.php:92
 #: templates/portal/partials/campaign-editor-modules.php:43
-#: templates/portal/screens/campaign.php:545
+#: templates/portal/screens/campaign.php:547
 #: templates/portal/screens/help.php:29
 #: templates/portal/screens/proposal.php:108
 msgid "Add your ads"
@@ -12243,7 +12263,7 @@ msgstr "Ajouter une création publicitaire en rotation"
 
 #. translators: %d: sizes that still need a file.
 #: templates/portal/partials/campaign-creative-step.php:369
-#: templates/portal/partials/campaign-order-summary.php:110
+#: templates/portal/partials/campaign-order-summary.php:118
 #, php-format
 msgid "%d size still needs a file."
 msgid_plural "%d sizes still need a file."
@@ -12349,13 +12369,13 @@ msgid "Step %1$s of %2$s: %3$s"
 msgstr "Étape %1$s sur %2$s : %3$s"
 
 #: templates/portal/partials/campaign-editor-modules.php:42
-#: templates/portal/screens/campaign.php:544
+#: templates/portal/screens/campaign.php:546
 #: templates/portal/screens/help.php:28
 msgid "Choose a package and dates"
 msgstr "Choisissez un forfait et des dates"
 
 #: templates/portal/partials/campaign-editor-modules.php:44
-#: templates/portal/screens/campaign.php:546
+#: templates/portal/screens/campaign.php:548
 #: templates/portal/screens/help.php:30
 msgid "Review and submit"
 msgstr "Examiner et soumettre"
@@ -12384,45 +12404,51 @@ msgstr ""
 msgid "More actions"
 msgstr "Plus d'actions"
 
-#: templates/portal/partials/campaign-order-summary.php:89
+#: templates/portal/partials/campaign-order-summary.php:90
 #: templates/portal/partials/campaign-plan-step.php:191
 msgid "Continue to ads"
 msgstr "Continuer vers les publicités"
 
-#: templates/portal/partials/campaign-order-summary.php:106
+#. translators: %s: the package's new price, e.g. USD 450.00.
+#: templates/portal/partials/campaign-order-summary.php:107
+#, fuzzy, php-format
+msgid "Accept %s and submit"
+msgstr "Examiner et soumettre"
+
+#: templates/portal/partials/campaign-order-summary.php:114
 msgid "You can change any of this until you submit."
 msgstr "Vous pouvez modifier tout cela jusqu'à l'envoi."
 
-#: templates/portal/partials/campaign-order-summary.php:107
+#: templates/portal/partials/campaign-order-summary.php:115
 msgid "The submission checks run again when you press it."
 msgstr ""
 "Les vérifications de soumission sont relancées lorsque vous appuyez dessus."
 
 #. translators: %s: the size still missing its file, e.g. 720×300.
-#: templates/portal/partials/campaign-order-summary.php:115
+#: templates/portal/partials/campaign-order-summary.php:123
 #, php-format
 msgid "Add the %s file to submit."
 msgstr "Ajoutez le fichier %s pour soumettre."
 
 #. translators: %d: number of problems still to resolve.
-#: templates/portal/partials/campaign-order-summary.php:120
+#: templates/portal/partials/campaign-order-summary.php:128
 #, php-format
 msgid "%d thing left before you can submit."
 msgid_plural "%d things left before you can submit."
 msgstr[0] "%d élément restant avant de pouvoir soumettre."
 msgstr[1] "%d problèmes restants avant de pouvoir soumettre."
 
-#: templates/portal/partials/campaign-order-summary.php:129
+#: templates/portal/partials/campaign-order-summary.php:137
 msgid "Order summary"
 msgstr "Résumé de la commande"
 
-#: templates/portal/partials/campaign-order-summary.php:145
+#: templates/portal/partials/campaign-order-summary.php:153
 #: templates/portal/partials/campaign-review-step.php:109
 msgid "Not chosen yet"
 msgstr "Pas encore choisi"
 
 #. translators: 1: number of days the campaign runs. 2: the site's timezone on the first day, e.g. PDT.
-#: templates/portal/partials/campaign-order-summary.php:163
+#: templates/portal/partials/campaign-order-summary.php:171
 #: templates/portal/partials/campaign-status.php:265
 #, php-format
 msgid "%1$d day · %2$s"
@@ -12430,45 +12456,57 @@ msgid_plural "%1$d days · %2$s"
 msgstr[0] "%1$d jour · %2$s"
 msgstr[1] "%1$d jours · %2$s"
 
-#: templates/portal/partials/campaign-order-summary.php:173
+#: templates/portal/partials/campaign-order-summary.php:181
 #: templates/portal/partials/campaign-table.php:55
 msgid "Sizes"
 msgstr "Tailles"
 
-#: templates/portal/partials/campaign-order-summary.php:176
+#: templates/portal/partials/campaign-order-summary.php:184
 msgid "Sizes come with the package"
 msgstr "Les tailles sont incluses dans le forfait"
 
 #. translators: %d: number of placements in the package.
-#: templates/portal/partials/campaign-order-summary.php:181
+#: templates/portal/partials/campaign-order-summary.php:189
 #, php-format
 msgid "%d placement"
 msgid_plural "%d placements"
 msgstr[0] "%d emplacement"
 msgstr[1] "%d emplacements"
 
-#: templates/portal/partials/campaign-order-summary.php:190
+#: templates/portal/partials/campaign-order-summary.php:198
 #: templates/portal/partials/campaign-status.php:276
 msgid "Link"
 msgstr "Lien"
 
-#: templates/portal/partials/campaign-order-summary.php:194
+#: templates/portal/partials/campaign-order-summary.php:202
 msgid "Added on the next step"
 msgstr "Ajouté à l'étape suivante"
 
-#: templates/portal/partials/campaign-order-summary.php:194
+#: templates/portal/partials/campaign-order-summary.php:202
 msgid "Not added yet"
 msgstr "Pas encore ajouté"
 
-#: templates/portal/partials/campaign-order-summary.php:198
+#: templates/portal/partials/campaign-order-summary.php:206
 msgid "Shared by every ad"
 msgstr "Partagé par toutes les publicités"
 
 #. translators: 1: sizes that have an ad. 2: sizes in the package.
-#: templates/portal/partials/campaign-order-summary.php:210
+#: templates/portal/partials/campaign-order-summary.php:218
 #, php-format
 msgid "%1$d of %2$d ready"
 msgstr "%1$d sur %2$d prêtes"
+
+#: templates/portal/partials/campaign-order-summary.php:238
+#, fuzzy
+msgctxt "before an old price"
+msgid "was"
+msgstr "était %s"
+
+#: templates/portal/partials/campaign-order-summary.php:240
+#, fuzzy
+msgctxt "before a new price"
+msgid "now"
+msgstr "Faible"
 
 #. translators: %s: placement name.
 #: templates/portal/partials/campaign-overlays.php:163
@@ -12634,6 +12672,31 @@ msgstr ""
 msgid "02 · Schedule"
 msgstr "02 · Planification"
 
+#: templates/portal/partials/campaign-price-change.php:35
+msgid "This package’s price went up"
+msgstr ""
+
+#: templates/portal/partials/campaign-price-change.php:36
+msgid "This package’s price went down"
+msgstr ""
+
+#: templates/portal/partials/campaign-price-change.php:37
+msgid "This package’s price changed"
+msgstr ""
+
+#. translators: 1: price when the draft was saved, e.g. USD 450.00. 2: price now.
+#: templates/portal/partials/campaign-price-change.php:46
+#, php-format
+msgid ""
+"It was %1$s when you saved this draft and is %2$s now. You only agree to the "
+"new price when you submit."
+msgstr ""
+
+#: templates/portal/partials/campaign-price-change.php:52
+#, fuzzy
+msgid "Compare packages"
+msgstr "Créer un paquet"
+
 #: templates/portal/partials/campaign-renditions.php:31
 msgid "Responsive renditions (optional)"
 msgstr "Variantes adaptatives (facultatif)"
@@ -12736,49 +12799,49 @@ msgstr ""
 msgid "Withdraw this request"
 msgstr "Retirer cette demande"
 
-#: templates/portal/partials/campaign-review-rest.php:32
+#: templates/portal/partials/campaign-review-rest.php:33
 msgid "See it on the page"
 msgstr "Voir sur la page"
 
 #. translators: %s: the site's name.
-#: templates/portal/partials/campaign-review-rest.php:37
+#: templates/portal/partials/campaign-review-rest.php:38
 #, php-format
 msgid "Your ads in their placements on a %s article."
 msgstr "Vos publicités dans leurs emplacements sur un article de %s."
 
-#: templates/portal/partials/campaign-review-rest.php:59
+#: templates/portal/partials/campaign-review-rest.php:60
 msgid "Mobile"
 msgstr ""
 
-#: templates/portal/partials/campaign-review-rest.php:62
+#: templates/portal/partials/campaign-review-rest.php:63
 msgid "An illustration of the page. The list below names every ad."
 msgstr ""
 "Une illustration de la page. La liste ci-dessous énumère chaque publicité."
 
-#: templates/portal/partials/campaign-review-rest.php:104
+#: templates/portal/partials/campaign-review-rest.php:108
 #, fuzzy
 msgid "Add a note (optional)"
 msgstr "Lien de suivi"
 
-#: templates/portal/partials/campaign-review-rest.php:108
+#: templates/portal/partials/campaign-review-rest.php:112
 msgid "Anything that helps the team review this campaign."
 msgstr "Tout ce qui aide l'équipe à examiner cette campagne."
 
-#: templates/portal/partials/campaign-review-rest.php:113
-#: templates/portal/partials/campaign-review-rest.php:120
+#: templates/portal/partials/campaign-review-rest.php:117
+#: templates/portal/partials/campaign-review-rest.php:124
 msgid "Back to ads"
 msgstr "Retour aux publicités"
 
-#: templates/portal/partials/campaign-review-rest.php:127
+#: templates/portal/partials/campaign-review-rest.php:131
 msgid "Editing pauses while the campaign is in review."
 msgstr ""
 "La modification est suspendue tant que la campagne est en cours d'examen."
 
-#: templates/portal/partials/campaign-review-rest.php:131
+#: templates/portal/partials/campaign-review-rest.php:135
 msgid "Withdraw it any time before a reviewer starts."
 msgstr "Retirez-le à tout moment avant qu'un examinateur ne commence"
 
-#: templates/portal/partials/campaign-review-rest.php:135
+#: templates/portal/partials/campaign-review-rest.php:139
 msgid "You are notified if changes are needed."
 msgstr "Vous serez notifié si des modifications sont nécessaires."
 
@@ -14151,21 +14214,21 @@ msgstr ""
 "apparaissent dans leur historique d'audit en tant que modification par le "
 "personnel."
 
-#: templates/portal/screens/campaign.php:618
+#: templates/portal/screens/campaign.php:620
 msgid "Delivery"
 msgstr "Diffusion"
 
-#: templates/portal/screens/campaign.php:668
+#: templates/portal/screens/campaign.php:670
 msgid "No creatives yet"
 msgstr "Aucune création publicitaire pour le moment"
 
-#: templates/portal/screens/campaign.php:669
+#: templates/portal/screens/campaign.php:671
 msgid "A campaign needs at least one creative before it can be submitted."
 msgstr ""
 "Une campagne doit comporter au moins une création publicitaire avant de "
 "pouvoir être soumise."
 
-#: templates/portal/screens/campaign.php:672
+#: templates/portal/screens/campaign.php:674
 msgid "Creatives table"
 msgstr "Tableau des créations publicitaires"
 

@@ -35,6 +35,7 @@ use Aggressive\Ads\Workflow\Campaign_Code_Manager;
 use Aggressive\Ads\Workflow\Campaign_Codes;
 use Aggressive\Ads\Workflow\Campaign_Copier;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
+use Aggressive\Ads\Workflow\Draft_Price;
 use WP_Error;
 use WP_REST_Request;
 use WP_UnitTestCase;
@@ -254,6 +255,7 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 				'dropped' => '',
 				'list'    => 'USD 450.00',
 				'saving'  => 'USD 90.00',
+				'change'  => null,
 			),
 			Plugin::instance()->container()->get( Code_View_Data::class )->for_campaign( $campaign )
 		);
@@ -264,7 +266,7 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsStringIgnoringCase( 'SPRING20', (string) $log );
 	}
 
-	public function test_saving_the_package_again_keeps_the_discount_and_follows_the_price(): void {
+	public function test_saving_the_package_again_keeps_the_discount_and_the_price(): void {
 		$campaign = $this->complete_campaign( 'Spring' );
 		$this->code();
 		$this->assertIsInt( $this->enter( $campaign ) );
@@ -276,7 +278,7 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 
 		update_post_meta( $this->package_id, Package_Repository::META_PRICE_CENTS, 50000 );
 		$this->assertIsInt( $save( $this->package_id ) );
-		$this->assertSame( 40000, $this->campaigns->budget_cents( $campaign ) );
+		$this->assertSame( 36000, $this->campaigns->budget_cents( $campaign ), 'A price that moved waits to be agreed.' );
 
 		$this->assertIsInt( $save( $this->package( 10000 ) ), 'A code for every package follows the draft to another.' );
 		$this->assertSame( 8000, $this->campaigns->budget_cents( $campaign ) );
@@ -554,11 +556,13 @@ final class CampaignCodesTest extends WP_UnitTestCase {
 		$this->assertIsInt( $this->enter( $campaign ) );
 
 		update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 1 );
-		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->move( $campaign, Post_Statuses::SUBMITTED ) ) );
+		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->codes->take( $campaign ) ) );
+		$this->assertSame( Draft_Price::ERROR, $this->refusal( $this->move( $campaign, Post_Statuses::SUBMITTED ) ) );
 
 		update_post_meta( $campaign, Campaign_Repository::META_BUDGET_CENTS, 36000 );
 		update_post_meta( $campaign, Campaign_Repository::META_PACKAGE_ID, $this->package( 90000 ) );
-		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->move( $campaign, Post_Statuses::SUBMITTED ) ) );
+		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->codes->take( $campaign ) ) );
+		$this->assertSame( Draft_Price::ERROR, $this->refusal( $this->move( $campaign, Post_Statuses::SUBMITTED ) ) );
 
 		// Removing it prices the package the campaign is really on.
 		$this->assertIsInt( $this->codes->remove( $campaign, $this->campaigns->autosave_revision( $campaign ) ) );

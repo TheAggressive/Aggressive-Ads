@@ -442,6 +442,17 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Workflow\Draft_Price::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Draft_Price => new \Aggressive\Ads\Workflow\Draft_Price(
+				$c->get( Campaign_Repository::class ),
+				$c->get( Package_Repository::class ),
+				$c->get( Line_Item_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class ),
+				$c->get( Audit_Repository::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Workflow\Campaign_Code_Manager::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Campaign_Code_Manager => new \Aggressive\Ads\Workflow\Campaign_Code_Manager(
 				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class ),
@@ -485,7 +496,8 @@ final class Publisher_Service_Registrar {
 		$container->register(
 			\Aggressive\Ads\Portal\Code_View_Data::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Code_View_Data => new \Aggressive\Ads\Portal\Code_View_Data(
-				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class ),
+				$c->get( \Aggressive\Ads\Workflow\Draft_Price::class )
 			)
 		);
 	}

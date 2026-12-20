@@ -517,7 +517,7 @@ final class PrepaidCodesTest extends WP_UnitTestCase {
 		$this->campaigns->update_draft( $campaign, array( 'budget_cents' => 45000 ) );
 		$this->codes->priced( $campaign, $this->package_id, 45000, 45000, 'USD' );
 
-		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->move( $campaign, Post_Statuses::SUBMITTED ) ) );
+		$this->assertSame( 'aggr_code_price_changed', $this->refusal( $this->codes->take( $campaign ) ) );
 	}
 
 	public function test_an_ended_or_expired_one_is_over(): void {

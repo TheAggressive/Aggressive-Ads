@@ -336,13 +336,23 @@ final class View_Data {
 		$row['title_is_placeholder'] = $this->campaigns->title_is_placeholder( $campaign_id );
 		$row['placement_options']    = $this->placement_options();
 
-		$row['package_id']       = $this->campaigns->package_id( $campaign_id );
-		$row['package_name']     = $row['package_id'] > 0 ? $this->packages->name( $row['package_id'] ) : '';
-		$row['package_options']  = $this->package_options();
-		$row['budget_cents']     = $this->campaigns->budget_cents( $campaign_id );
-		$row['currency']         = $this->campaigns->currency( $campaign_id );
-		$row['package_price']    = '' === $row['currency'] ? '' : $this->format_money( $row['budget_cents'], $row['currency'] );
-		$row['code']             = $this->codes->for_campaign( $campaign_id );
+		$row['package_id']      = $this->campaigns->package_id( $campaign_id );
+		$row['package_name']    = $row['package_id'] > 0 ? $this->packages->name( $row['package_id'] ) : '';
+		$row['package_options'] = $this->package_options();
+		$row['budget_cents']    = $this->campaigns->budget_cents( $campaign_id );
+		$row['currency']        = $this->campaigns->currency( $campaign_id );
+		$row['package_price']   = '' === $row['currency'] ? '' : $this->format_money( $row['budget_cents'], $row['currency'] );
+		$row['code']            = $this->codes->for_campaign( $campaign_id );
+		$row['price_change']    = $row['code']['change'];
+
+		// The wizard prices a draft at what it costs now, as its package card
+		// does, and says what it was. Submitting posts this total back.
+		if ( null !== $row['price_change'] ) {
+			$row['package_price'] = $row['price_change']['to'];
+			$row['budget_cents']  = $row['price_change']['to_minor'];
+			$row['currency']      = $row['price_change']['currency'];
+		}
+
 		$row['wizard_step']      = $this->campaigns->wizard_step( $campaign_id );
 		$row['start_date']       = $this->date_input_value( $this->campaigns->start_ts( $campaign_id ) );
 		$row['end_date']         = $this->date_input_value( $this->campaigns->end_ts( $campaign_id ) );

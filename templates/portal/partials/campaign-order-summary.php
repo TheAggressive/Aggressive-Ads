@@ -53,6 +53,7 @@ foreach ( $aggr_slots as $aggr_summary_slot ) {
 
 $aggr_summary_package = (string) ( $aggr_campaign['package_name'] ?? '' );
 $aggr_summary_price   = (string) ( $aggr_campaign['package_price'] ?? '' );
+$aggr_summary_moved   = is_array( $aggr_campaign['price_change'] ?? null ) ? $aggr_campaign['price_change'] : array();
 $aggr_summary_link    = (string) ( $aggr_campaign['default_click_url'] ?? '' );
 $aggr_summary_percent = $aggr_summary_total > 0 ? (int) round( 100 * $aggr_summary_ready / $aggr_summary_total ) : 0;
 
@@ -98,7 +99,14 @@ $aggr_cta = array(
 		default                     => array(
 			array(
 				'class' => '',
-				'text'  => __( 'Submit for review', 'aggressive-ads' ),
+				// Pressing it agrees to the price, so it names one that has moved.
+				'text'  => array() === $aggr_summary_moved || $aggr_action->locked
+					? __( 'Submit for review', 'aggressive-ads' )
+					: sprintf(
+						/* translators: %s: the package's new price, e.g. USD 450.00. */
+						__( 'Accept %s and submit', 'aggressive-ads' ),
+						(string) $aggr_summary_moved['to']
+					),
 			),
 		),
 	},
@@ -224,7 +232,15 @@ $aggr_cta = array(
 
 	<div class="aggr-summary__total">
 		<span><?php esc_html_e( 'Total', 'aggressive-ads' ); ?></span>
-		<span class="aggr-summary__price"><?php echo esc_html( '' === $aggr_summary_price ? '—' : $aggr_summary_price ); ?></span>
+		<span class="aggr-summary__prices">
+			<?php if ( array() !== $aggr_summary_moved ) : ?>
+				<?php // Spoken, because a line through a number is silent to most screen readers. ?>
+				<span class="aggr-sr"><?php echo esc_html_x( 'was', 'before an old price', 'aggressive-ads' ); ?></span>
+				<del class="aggr-summary__was"><?php echo esc_html( (string) $aggr_summary_moved['from'] ); ?></del>
+				<span class="aggr-sr"><?php echo esc_html_x( 'now', 'before a new price', 'aggressive-ads' ); ?></span>
+			<?php endif; ?>
+			<span class="aggr-summary__price"><?php echo esc_html( '' === $aggr_summary_price ? '—' : $aggr_summary_price ); ?></span>
+		</span>
 	</div>
 
 	<button

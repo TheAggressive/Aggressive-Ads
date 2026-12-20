@@ -781,6 +781,7 @@ final class Service_Registrar {
 						Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class )->as_guard(),
 						Transition_Table::GUARD_UNCHANGED_RENEWAL => $c->get( \Aggressive\Ads\Workflow\Renewal_Approval_Guard::class )->as_guard(),
 						Transition_Table::GUARD_PROPOSAL_TERMS => $c->get( \Aggressive\Ads\Workflow\Proposal_Terms::class )->as_guard(),
+						Transition_Table::GUARD_CURRENT_PRICE => static fn ( int $id, array $context ): bool|\WP_Error => $c->get( \Aggressive\Ads\Workflow\Draft_Price::class )->check( $id, $context ),
 					)
 				);
 			}

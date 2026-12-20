@@ -299,7 +299,10 @@ final class QuickerStartScreensTest extends WP_UnitTestCase {
 			'id'               => 7,
 			'autosave_rev'     => 1,
 			'advertiser_notes' => $notes,
+			'budget_cents'     => 45000,
+			'currency'         => 'USD',
 		);
+		$aggr_cta          = array( 'labels' => array( array( 'text' => 'Submit for review' ) ) );
 		$aggr_creatives    = array();
 		$aggr_slots        = array();
 		$aggr_review_ready = true;

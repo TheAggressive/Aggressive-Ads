@@ -110,9 +110,18 @@ final class CampaignStateMachineTest extends WP_UnitTestCase {
 		return new Campaign_State_Machine(
 			$this->campaigns,
 			$this->audit,
-			new Transition_Guards( $this->campaigns, $guards + array( Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->passing_guard() ) ),
+			new Transition_Guards(
+				$this->campaigns,
+				$guards + array(
+					Transition_Table::GUARD_COMMERCIALLY_ELIGIBLE => $this->passing_guard(),
+					Transition_Table::GUARD_CURRENT_PRICE => $this->passing_guard(),
+				)
+			),
 			\Aggressive\Ads\Plugin::instance()->container()->get( \Aggressive\Ads\Workflow\Campaign_Messages::class ),
-			$effects + array( Transition_Table::EFFECT_TAKE_CODE => static fn (): bool => true )
+			$effects + array(
+				Transition_Table::EFFECT_ACCEPT_PRICE => static fn (): bool => true,
+				Transition_Table::EFFECT_TAKE_CODE    => static fn (): bool => true,
+			)
 		);
 	}
 

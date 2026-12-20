@@ -19,6 +19,7 @@ use Aggressive\Ads\Workflow\Campaign_Copier;
 use Aggressive\Ads\Workflow\Campaign_Editor;
 use Aggressive\Ads\Workflow\Campaign_State_Machine;
 use Aggressive\Ads\Workflow\Click_Tracker_Validation;
+use Aggressive\Ads\Workflow\Draft_Price;
 use WP_Error;
 
 /**
@@ -280,7 +281,9 @@ final class Campaign_Actions implements Service {
 
 		$notes    = isset( $_POST['advertiser_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['advertiser_notes'] ) ) : null;
 		$revision = isset( $_POST['autosave_rev'] ) ? absint( $_POST['autosave_rev'] ) : -1;
-		$result   = $this->process_submit( $campaign_id, $notes, $revision );
+		$total    = isset( $_POST['total_minor'] ) ? absint( wp_unslash( $_POST['total_minor'] ) ) : null;
+		$currency = isset( $_POST['total_currency'] ) ? sanitize_text_field( wp_unslash( $_POST['total_currency'] ) ) : null;
+		$result   = $this->process_submit( $campaign_id, $notes, $revision, $total, $currency );
 		$url      = Routes::url( Request::ROUTE_CAMPAIGNS, $campaign_id );
 
 		if ( is_wp_error( $result ) ) {
@@ -660,9 +663,11 @@ final class Campaign_Actions implements Service {
 	 * @param int         $campaign_id Campaign post id.
 	 * @param string|null $notes       Advertiser note written on the submit step, or null to leave it alone.
 	 * @param int         $revision    Client's last-seen revision, used only when a note is supplied.
+	 * @param int|null    $total       The total the page showed, which submitting agrees to.
+	 * @param string|null $currency    That total's currency.
 	 * @return true|WP_Error
 	 */
-	public function process_submit( int $campaign_id, ?string $notes = null, int $revision = -1 ): bool|WP_Error {
+	public function process_submit( int $campaign_id, ?string $notes = null, int $revision = -1, ?int $total = null, ?string $currency = null ): bool|WP_Error {
 		if ( ! current_user_can( Capabilities::ACCESS_PORTAL ) ) {
 			return new WP_Error( 'aggr_forbidden', __( 'You do not have permission to submit that campaign.', 'aggressive-ads' ), array( 'status' => 403 ) );
 		}
@@ -688,7 +693,14 @@ final class Campaign_Actions implements Service {
 			}
 		}
 
-		return $this->machine->apply( $campaign_id, Post_Statuses::SUBMITTED );
+		return $this->machine->apply(
+			$campaign_id,
+			Post_Statuses::SUBMITTED,
+			null === $total ? array() : array(
+				'total_minor'    => $total,
+				'total_currency' => (string) $currency,
+			)
+		);
 	}
 
 	/**
@@ -858,6 +870,7 @@ final class Campaign_Actions implements Service {
 			'aggr_code_other_package'      => __( 'This code paid for a different package. Choose that package, then enter the code again.', 'aggressive-ads' ),
 			'aggr_code_gone'               => __( 'Your code can no longer be used. Remove it to submit at the package’s price, or ask us about it.', 'aggressive-ads' ),
 			'aggr_code_price_changed'      => __( 'The price changed after your code was entered. Remove the code and enter it again.', 'aggressive-ads' ),
+			Draft_Price::ERROR             => __( 'The price of this package has changed. Check the new total, then submit again.', 'aggressive-ads' ),
 			'aggr_code_already'            => __( 'This campaign already has a code. Remove it before entering another.', 'aggressive-ads' ),
 			'aggr_code_not_here'           => __( 'This campaign’s price is already agreed, so a code cannot be used on it.', 'aggressive-ads' ),
 			'aggr_code_not_saved'          => __( 'The code could not be saved. Please try again.', 'aggressive-ads' ),

@@ -110,6 +110,13 @@ final class Transition_Table {
 	 */
 	public const GUARD_PROPOSAL_TERMS = 'proposal_terms';
 
+	/**
+	 * The total the submission was sent with is what the campaign costs. For a
+	 * draft that is its package's price as it stands, with its code; one sent
+	 * back for changes keeps the price it was first submitted at.
+	 */
+	public const GUARD_CURRENT_PRICE = 'current_price';
+
 	public const EFFECT_STAMP_SUBMITTED    = 'stamp_submitted';
 	public const EFFECT_CLAIM_REVIEWER     = 'claim_reviewer';
 	public const EFFECT_RELEASE_REVIEWER   = 'release_reviewer';
@@ -118,6 +125,12 @@ final class Transition_Table {
 	public const EFFECT_UNPUBLISH          = 'unpublish';
 	public const EFFECT_SUPPRESS           = 'suppress';
 	public const EFFECT_RESUME             = 'resume';
+
+	/**
+	 * Moves a draft to the price its submission agreed to, when the package's
+	 * has changed. Before the code is taken, which is counted at that price.
+	 */
+	public const EFFECT_ACCEPT_PRICE = 'accept_price';
 
 	/**
 	 * Counts the campaign's discount code against the code's limits, and
@@ -185,8 +198,8 @@ final class Transition_Table {
 				Post_Statuses::SUBMITTED,
 				array( self::ACTOR_ADVERTISER, self::ACTOR_STAFF ),
 				array( Capabilities::SUBMIT_CAMPAIGN, $edit ),
-				array( self::GUARD_VALIDATOR ),
-				array( self::EFFECT_TAKE_CODE, self::EFFECT_STAMP_SUBMITTED )
+				array( self::GUARD_VALIDATOR, self::GUARD_CURRENT_PRICE ),
+				array( self::EFFECT_ACCEPT_PRICE, self::EFFECT_TAKE_CODE, self::EFFECT_STAMP_SUBMITTED )
 			),
 			new Campaign_Transition(
 				Post_Statuses::DRAFT,
@@ -296,7 +309,7 @@ final class Transition_Table {
 				Post_Statuses::SUBMITTED,
 				array( self::ACTOR_ADVERTISER, self::ACTOR_STAFF ),
 				array( Capabilities::SUBMIT_CAMPAIGN, $edit ),
-				array( self::GUARD_VALIDATOR ),
+				array( self::GUARD_VALIDATOR, self::GUARD_CURRENT_PRICE ),
 				array( self::EFFECT_TAKE_CODE, self::EFFECT_STAMP_SUBMITTED, self::EFFECT_INCREMENT_REVISION )
 			),
 			new Campaign_Transition(
@@ -555,6 +568,7 @@ final class Transition_Table {
 			self::GUARD_COMMERCIALLY_ELIGIBLE,
 			self::GUARD_UNCHANGED_RENEWAL,
 			self::GUARD_PROPOSAL_TERMS,
+			self::GUARD_CURRENT_PRICE,
 		);
 	}
 
@@ -574,6 +588,7 @@ final class Transition_Table {
 			self::EFFECT_SUPPRESS,
 			self::EFFECT_RESUME,
 			self::EFFECT_STAMP_FIRST_LIVE,
+			self::EFFECT_ACCEPT_PRICE,
 			self::EFFECT_TAKE_CODE,
 		);
 	}
