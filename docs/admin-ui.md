@@ -119,6 +119,15 @@ Cards, not a table, because a catalogue is a handful of offers and the portal
 shows advertisers the same packages as cards. If catalogues grow to dozens,
 revisit this.
 
+What is one complete decision is on the card: **Activate** or **Deactivate**,
+**Make default** and **Duplicate**. The first three write at once and send
+only their own setting (`CARD_CHANGES`), so a card drawn before somebody else
+changed the price cannot put the old one back. Deactivating the default also
+gives up its place, and the notice says so. A refusal shows on the card. A
+duplicate opens the dialog filled in, under a new name and inactive, and is
+created only when saved. The dialog is a form: Enter saves, and Save stays in
+view at its foot with the reason beside it when a save is refused.
+
 The dialog also sets a package's **delivery defaults** (#281): priority,
 pacing, the two impression limits and the **delivery goal** its campaigns
 report against, with the review screen's own words and

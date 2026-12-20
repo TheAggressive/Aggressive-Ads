@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectModalA11y } from './accessibility';
+import { expectAdminA11y, expectModalA11y } from './accessibility';
 import { signInToAdmin } from './admin-login';
 import { wpPluginFile } from './wp-cli';
 
@@ -204,4 +204,114 @@ test( 'a yen package is priced in yen, which has no decimals', async ( {
 			.getByRole( 'dialog', { name: 'Edit package' } )
 			.getByLabel( 'Price' )
 	).toHaveValue( '50000' );
+} );
+
+test( 'a package is copied, switched on, made the default and switched off from its card', async ( {
+	page,
+} ) => {
+	const dialog = await startFrom( page, 'Sidebar campaign' );
+	const name = `Card ${ Date.now() }`;
+	const notice = page.locator( '.components-notice' );
+
+	await dialog.getByLabel( 'Name', { exact: true } ).fill( name );
+	await dialog
+		.getByRole( 'checkbox', { name: new RegExp( placementName ) } )
+		.first()
+		.check();
+	await dialog.getByLabel( 'Currency' ).selectOption( 'USD' );
+	await dialog.getByLabel( 'Active', { exact: true } ).check();
+
+	// Enter saves, from any field, and Save is in view without scrolling.
+	await expect(
+		dialog.getByRole( 'button', { name: 'Create package' } )
+	).toBeInViewport( { ratio: 1 } );
+	await dialog.getByLabel( 'Price' ).fill( '120.00' );
+	await dialog.getByLabel( 'Price' ).press( 'Enter' );
+	await expect( dialog ).toBeHidden();
+
+	const original = page.getByRole( 'article', { name, exact: true } );
+
+	await original.getByRole( 'button', { name: 'Duplicate' } ).click();
+
+	// Filled in from the original, with the name ready to change.
+	const copyName = `${ name } (copy)`;
+
+	await expect( dialog.getByLabel( 'Name', { exact: true } ) ).toBeFocused();
+	await expect( dialog.getByLabel( 'Name', { exact: true } ) ).toHaveValue(
+		copyName
+	);
+	await expect( dialog.getByLabel( 'Start from' ) ).toHaveCount( 0 );
+	await expect( dialog.getByLabel( 'Price' ) ).toHaveValue( '120.00' );
+	await expect(
+		dialog.getByLabel( 'Active', { exact: true } )
+	).not.toBeChecked();
+	await expectModalA11y( page );
+
+	// A refusal is said beside Save, wherever the form is scrolled to.
+	await dialog.getByLabel( 'Price' ).fill( 'free' );
+	await dialog.getByLabel( 'Price' ).press( 'Enter' );
+	await expect(
+		dialog.locator( '.aggr-package-form__foot .components-notice' )
+	).toBeInViewport( { ratio: 1 } );
+	await dialog.getByLabel( 'Price' ).fill( '95' );
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+	await expect( dialog ).toBeHidden();
+
+	const copy = page.getByRole( 'article', { name: copyName } );
+
+	await expect( copy ).toContainText( 'Inactive' );
+	await expect( copy ).toContainText( placementName );
+	await expect(
+		copy.getByRole( 'button', { name: 'Make default' } )
+	).toHaveCount( 0 );
+
+	await copy.getByRole( 'button', { name: 'Activate' } ).click();
+	await expect( notice ).toContainText(
+		`Advertisers can choose ${ copyName } now.`
+	);
+
+	// The same button, turned over: the keyboard has not lost its place.
+	await expect(
+		copy.getByRole( 'button', { name: 'Deactivate' } )
+	).toBeFocused();
+
+	await copy.getByRole( 'button', { name: 'Make default' } ).click();
+	await expect( copy ).toContainText( 'Default' );
+	await expect( copy.getByRole( 'button', { name: 'Edit' } ) ).toBeFocused();
+	await expectAdminA11y( page );
+
+	await copy.getByRole( 'button', { name: 'Deactivate' } ).click();
+	await expect( notice ).toContainText( 'No package is the default now.' );
+	await expect( copy ).toContainText( 'Inactive' );
+	await expect( copy.locator( '.aggr-package-card__price' ) ).toHaveText(
+		'USD 95.00'
+	);
+
+	// What it says is what was stored.
+	await page.reload();
+	await expect( copy ).toContainText( 'Inactive' );
+	await expect( original ).toContainText( 'Active' );
+} );
+
+test( 'a card that could not be changed says why, on the card', async ( {
+	page,
+} ) => {
+	const dialog = await startFrom( page, 'Sidebar campaign' );
+	const name = `Bare ${ Date.now() }`;
+
+	await dialog.getByLabel( 'Name', { exact: true } ).fill( name );
+	await dialog.getByLabel( 'Price' ).fill( '10' );
+	await dialog.getByLabel( 'Currency' ).selectOption( 'USD' );
+	await dialog.getByRole( 'button', { name: 'Create package' } ).click();
+
+	const card = page.getByRole( 'article', { name } );
+
+	await card.getByRole( 'button', { name: 'Activate' } ).click();
+	await expect( card.locator( '.components-notice' ) ).toContainText(
+		'must include at least one placement'
+	);
+	await expect( card ).toContainText( 'Inactive' );
+	await expect(
+		card.getByRole( 'button', { name: 'Activate' } )
+	).toBeFocused();
 } );

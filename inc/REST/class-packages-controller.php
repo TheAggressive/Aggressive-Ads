@@ -196,28 +196,35 @@ final class Packages_Controller implements Service {
 		$body = $request->get_json_params();
 		$body = is_array( $body ) ? $body : array();
 
-		$placements = array();
+		$fields = array();
 
-		if ( isset( $body['placement_ids'] ) && is_array( $body['placement_ids'] ) ) {
-			foreach ( $body['placement_ids'] as $raw ) {
-				$placements[] = absint( $raw );
+		// Only what was sent: an update keeps the rest as it is stored, and a new
+		// package is refused for what it is missing. A value of the wrong type is
+		// passed on as one the manager refuses, never as one that was not sent.
+		foreach ( $body as $key => $value ) {
+			switch ( $key ) {
+				case 'name':
+				case 'currency':
+					$fields[ $key ] = is_string( $value ) ? $value : '';
+					break;
+				case 'placement_ids':
+					$fields[ $key ] = is_array( $value ) ? array_map( 'absint', array_values( $value ) ) : array();
+					break;
+				case 'duration_days':
+					$fields[ $key ] = absint( $value );
+					break;
+				case 'price_cents':
+					$fields[ $key ] = is_numeric( $value ) ? (int) $value : -1;
+					break;
+				case 'custom_duration':
+				case 'is_active':
+				case 'is_default':
+					$fields[ $key ] = ! empty( $value );
+					break;
+				case 'line_item_terms':
+					$fields[ $key ] = $value;
+					break;
 			}
-		}
-
-		$fields = array(
-			'name'            => isset( $body['name'] ) && is_string( $body['name'] ) ? $body['name'] : '',
-			'placement_ids'   => $placements,
-			'duration_days'   => isset( $body['duration_days'] ) ? absint( $body['duration_days'] ) : 0,
-			'custom_duration' => ! empty( $body['custom_duration'] ),
-			'price_cents'     => isset( $body['price_cents'] ) && is_numeric( $body['price_cents'] ) ? (int) $body['price_cents'] : -1,
-			'currency'        => isset( $body['currency'] ) && is_string( $body['currency'] ) ? $body['currency'] : '',
-			'is_active'       => ! empty( $body['is_active'] ),
-			'is_default'      => ! empty( $body['is_default'] ),
-		);
-
-		// Only when sent: a client that does not edit terms leaves them as they are.
-		if ( array_key_exists( 'line_item_terms', $body ) ) {
-			$fields['line_item_terms'] = $body['line_item_terms'];
 		}
 
 		return $fields;
