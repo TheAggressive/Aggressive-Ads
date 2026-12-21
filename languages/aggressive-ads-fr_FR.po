@@ -187,27 +187,27 @@ msgid "You do not have permission to view this page."
 msgstr "Vous n'avez pas la permission de consulter cette page."
 
 #: inc/Admin/class-billing-screen.php:121
-#, fuzzy
 msgid "The billing screen has not been built. Run “pnpm build” and reload."
 msgstr ""
-"L'écran des paramètres n'a pas été construit. Exécutez « pnpm build » et "
-"rechargez."
+"L'écran de facturation n'a pas été généré. Exécutez « pnpm build » puis "
+"rechargez la page."
 
 #: inc/Admin/class-billing-screen.php:130
 msgid ""
 "Invoices sent through Stripe, what has been paid, and credits or refunds "
 "given back."
 msgstr ""
+"Factures envoyées via Stripe, montants payés, crédits ou remboursements "
+"accordés."
 
 #: inc/Admin/class-billing-screen.php:134
-#, fuzzy
 msgid "The billing screen needs JavaScript enabled."
-msgstr "L'écran des emplacements nécessite l'activation de JavaScript."
+msgstr "L'écran de facturation nécessite que JavaScript soit activé."
 
 #: inc/Admin/class-billing-screen.php:174
 #: templates/portal/screens/billing.php:70
 msgid "Invoice"
-msgstr ""
+msgstr "Facture"
 
 #: inc/Admin/class-billing-screen.php:175
 #: inc/Admin/class-campaign-code-screen.php:217
@@ -238,115 +238,108 @@ msgstr "Campagne"
 
 #: inc/Admin/class-billing-screen.php:177
 #: templates/portal/screens/billing.php:72
-#, fuzzy
 msgid "Amount"
-msgstr "Compte"
+msgstr "Montant"
 
 #: inc/Admin/class-billing-screen.php:178
 #: templates/portal/screens/billing.php:73
 msgctxt "amount paid column heading"
 msgid "Paid"
-msgstr ""
+msgstr "Payé"
 
 #: inc/Admin/class-billing-screen.php:179
 #: templates/portal/screens/billing.php:74
-#, fuzzy
 msgid "Due"
-msgstr "Mar"
+msgstr "Échéance"
 
 #: inc/Admin/class-billing-screen.php:181
-#, fuzzy
 msgctxt "invoice status column heading"
 msgid "State"
 msgstr "État"
 
 #: inc/Admin/class-billing-screen.php:182
-#, fuzzy
 msgid "Being created"
-msgstr "Campagne créée"
+msgstr "En cours de création"
 
 #: inc/Admin/class-billing-screen.php:183
 msgctxt "invoice state"
 msgid "Open"
-msgstr ""
+msgstr "Ouverte"
 
 #: inc/Admin/class-billing-screen.php:184
 #: templates/portal/screens/billing.php:35
 msgctxt "invoice state"
 msgid "Paid"
-msgstr ""
+msgstr "Payé"
 
 #: inc/Admin/class-billing-screen.php:185
 msgid "Uncollectible"
-msgstr ""
+msgstr "Inexigible"
 
 #: inc/Admin/class-billing-screen.php:186
 #: templates/portal/screens/billing.php:37
 msgctxt "invoice state"
 msgid "Void"
-msgstr ""
+msgstr "Annulé"
 
 #: inc/Admin/class-billing-screen.php:187
-#, fuzzy
 msgctxt "invoice state"
 msgid "Cancelled"
-msgstr "Annulé"
+msgstr "Annulée"
 
 #: inc/Admin/class-billing-screen.php:188
 #: templates/portal/screens/billing.php:34
-#, fuzzy
 msgctxt "invoice state"
 msgid "Overdue"
-msgstr "Survente"
+msgstr "En retard"
 
 #: inc/Admin/class-billing-screen.php:189
-#, fuzzy
 msgid "Package change"
-msgstr "Apporter des modifications"
+msgstr "Modification du package"
 
 #: inc/Admin/class-billing-screen.php:190
-#, fuzzy
 msgid "Not issued yet"
-msgstr "Pas encore lié"
+msgstr "Pas encore émis"
 
 #: inc/Admin/class-billing-screen.php:191
-#, fuzzy
 msgid "(opens Stripe in a new tab)"
-msgstr "Ouvrir les webhooks dans Stripe (nouvel onglet)"
+msgstr "(ouvre Stripe dans un nouvel onglet)"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:193
 #, php-format
 msgid "%s credited"
-msgstr ""
+msgstr "%s crédité"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:195
-#, fuzzy, php-format
+#, php-format
 msgid "%s refunded"
-msgstr "%s demandes"
+msgstr "%s remboursé"
 
 #: inc/Admin/class-billing-screen.php:196
 msgid "Credit or refund"
-msgstr ""
+msgstr "Crédit ou remboursement"
 
 #: inc/Admin/class-billing-screen.php:197
 msgid "How to give it back"
-msgstr ""
+msgstr "Comment le rendre"
 
 #: inc/Admin/class-billing-screen.php:198
 msgid "Account credit: Stripe takes it off this organization’s next invoice"
 msgstr ""
+"Crédit du compte : Stripe le déduit de la prochaine facture de cette "
+"organisation"
 
 #: inc/Admin/class-billing-screen.php:199
 msgid "Refund to the card that paid"
-msgstr ""
+msgstr "Remboursement sur la carte ayant effectué le paiement"
 
 #. translators: %s: currency code, such as USD.
 #: inc/Admin/class-billing-screen.php:201
 #, php-format
 msgid "Amount (%s)"
-msgstr ""
+msgstr "Montant (%s)"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:203
@@ -355,22 +348,22 @@ msgid ""
 "Up to %s: what was paid, less what was already credited or refunded. Stripe "
 "checks this too."
 msgstr ""
+"Jusqu'à %s : le montant payé, moins ce qui a déjà été crédité ou remboursé. "
+"Stripe vérifie également ce montant."
 
 #: inc/Admin/class-billing-screen.php:204
-#, fuzzy
 msgid "All of it"
-msgstr "Tous"
+msgstr "Tout"
 
 #: inc/Admin/class-billing-screen.php:205
-#, fuzzy
 msgid "Search by invoice, organization or campaign"
-msgstr "Cette organisation ne peut pas soumettre de campagnes"
+msgstr "Rechercher par facture, organisation ou campagne"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:207
 #, php-format
 msgid "Enter an amount above zero and no more than %s."
-msgstr ""
+msgstr "Saisissez un montant supérieur à zéro et inférieur ou égal à %s."
 
 #: inc/Admin/class-billing-screen.php:208
 #: inc/Admin/class-reports-screen.php:564 inc/Admin/class-review-screen.php:384
@@ -383,36 +376,40 @@ msgstr "Motif"
 #: inc/Admin/class-sales-opportunity-screen.php:165
 #: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
-msgstr ""
+msgstr "Conservé dans le journal d'audit. L'annonceur ne le voit pas."
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:211
 #: inc/Admin/class-shortfall-screen.php:198
 #, php-format
 msgid "Credit %s"
-msgstr ""
+msgstr "Crédit %s"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:213
-#, fuzzy, php-format
+#, php-format
 msgid "Refund %s"
-msgstr "Refusé"
+msgstr "Remboursement %s"
 
 #: inc/Admin/class-billing-screen.php:214
 msgid "Credit given. Stripe takes it off the organization’s next invoice."
 msgstr ""
+"Crédit accordé. Stripe le déduit de la prochaine facture de l'organisation."
 
 #: inc/Admin/class-billing-screen.php:215
 msgid "Refund sent. It is recorded once the card network confirms it."
 msgstr ""
+"Remboursement envoyé. Il est enregistré une fois que le réseau de cartes le "
+"confirme."
 
 #: inc/Admin/class-billing-screen.php:216
 msgid "Everything paid on this invoice has already been credited or refunded."
 msgstr ""
+"Tout ce qui a été payé sur cette facture a déjà été crédité ou remboursé."
 
 #: inc/Admin/class-billing-screen.php:217
 msgid "Write off"
-msgstr ""
+msgstr "Annuler"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:219
@@ -422,16 +419,19 @@ msgid ""
 "%s, and that amount is written off. If the advertiser pays it after all, the "
 "write-off is reversed."
 msgstr ""
+"Stripe marque cette facture comme irrécouvrable et cesse de demander à "
+"l'annonceur %s, et ce montant est annulé. Si l'annonceur finit par le payer, "
+"l'annulation est inversée."
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-billing-screen.php:221
 #, php-format
 msgid "Write off %s"
-msgstr ""
+msgstr "Passer en perte %s"
 
 #: inc/Admin/class-billing-screen.php:222
 msgid "Written off. Stripe has marked the invoice uncollectible."
-msgstr ""
+msgstr "Écrit. Stripe a marqué la facture comme irrécouvrable."
 
 #: inc/Admin/class-billing-screen.php:223
 #: inc/Admin/class-campaign-code-screen.php:231
@@ -450,17 +450,15 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #: inc/Admin/class-billing-screen.php:224
-#, fuzzy
 msgid "The invoices could not be loaded."
-msgstr "Cette liste n'a pas pu être chargée."
+msgstr "Les factures n'ont pas pu être chargées."
 
 #: inc/Admin/class-billing-screen.php:225
 #: inc/Admin/class-campaign-code-screen.php:233
 #: inc/Admin/class-sales-opportunity-screen.php:168
 #: inc/Admin/class-shortfall-screen.php:210
-#, fuzzy
 msgid "That could not be done."
-msgstr "Cette liste n'a pas pu être chargée."
+msgstr "Cela n'a pas pu être fait."
 
 #: inc/Admin/class-billing-screen.php:226
 #: inc/Admin/class-organization-screen.php:204
@@ -476,12 +474,17 @@ msgid ""
 "No invoices match. Invoices appear here once billing is on and a priced "
 "campaign is approved."
 msgstr ""
+"Aucune facture ne correspond. Les factures s'affichent ici une fois la "
+"facturation activée et une campagne tarifée approuvée."
 
 #: inc/Admin/class-billing-screen.php:228
 msgid ""
 "Billing is off, so no new invoices are created. These are the invoices "
 "issued while it was on; credits, refunds and write-offs still work."
 msgstr ""
+"La facturation est désactivée, aucune nouvelle facture n'est donc créée. "
+"Voici les factures émises lorsqu'elle était activée ; les avoirs, les "
+"remboursements et les annulations de créances fonctionnent toujours."
 
 #: inc/Admin/class-campaign-change-actions.php:51
 msgid "You do not have permission to review campaign changes."
@@ -493,27 +496,26 @@ msgid "That campaign-change decision is not valid."
 msgstr "Cette décision de modification de campagne n'est pas valide."
 
 #: inc/Admin/class-campaign-code-data.php:58
-#, fuzzy
 msgid "The codes could not be read. Please try again."
-msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
+msgstr "Les codes n'ont pas pu être lus. Veuillez réessayer."
 
 #. translators: 1: how it was paid, e.g. "Check 1042". 2: the day it was paid.
 #: inc/Admin/class-campaign-code-data.php:81
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s, paid %2$s"
-msgstr "%1$s %2$s"
+msgstr "%1$s, payé %2$s"
 
 #. translators: 1: times used. 2: most times it may be used.
 #: inc/Admin/class-campaign-code-data.php:88
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "%1$s à %2$s"
+msgstr "%1$s sur %2$s"
 
 #. translators: %s: how many campaigns each advertiser may use a code on.
 #: inc/Admin/class-campaign-code-data.php:93
-#, fuzzy, php-format
+#, php-format
 msgid "%s per advertiser"
-msgstr "Nouvel annonceur ?"
+msgstr "%s par annonceur"
 
 #. translators: 1: start date. 2: end date.
 #. translators: 1: first day, 2: last day.
@@ -527,68 +529,65 @@ msgid "%1$s to %2$s"
 msgstr "%1$s à %2$s"
 
 #: inc/Admin/class-campaign-code-data.php:182
-#, fuzzy
 msgid "A deleted package"
-msgstr "Nouveau paquet"
+msgstr "Un package supprimé"
 
 #. translators: %d: percentage.
 #: inc/Admin/class-campaign-code-data.php:194
 #, fuzzy, php-format
 msgid "%d%% off"
-msgstr "%d%%"
+msgstr "%d % de réduction"
 
 #. translators: %s: amount, e.g. USD 400.00.
 #: inc/Admin/class-campaign-code-data.php:201
 #, php-format
 msgid "%s already paid"
-msgstr ""
+msgstr "%s déjà payé"
 
 #. translators: %s: amount, e.g. USD 25.00.
 #: inc/Admin/class-campaign-code-data.php:203
 #, php-format
 msgid "%s off"
-msgstr ""
+msgstr "%s en moins"
 
 #: inc/Admin/class-campaign-code-data.php:214
-#, fuzzy
 msgid "Every package"
-msgstr "Enregistrer le paquet"
+msgstr "Chaque package"
 
 #. translators: 1: package name. 2: organization name.
 #: inc/Admin/class-campaign-code-data.php:221
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s, only for %2$s"
-msgstr "%1$s à %2$s"
+msgstr "%1$s, uniquement pour %2$s"
 
 #. translators: 1: package name. 2: organization name.
 #: inc/Admin/class-campaign-code-data.php:221
-#, fuzzy
 msgid "a deleted organization"
-msgstr "Rechercher les organisations"
+msgstr "une organisation supprimée"
 
 #. translators: %s: package names, or "Every package".
 #: inc/Admin/class-campaign-code-data.php:226
-#, fuzzy, php-format
+#, php-format
 msgid "%s, first campaigns only"
-msgstr "Toutes les %s campagnes affichées."
+msgstr "%s, premières campagnes uniquement"
 
 #: inc/Admin/class-campaign-code-screen.php:106
-#, fuzzy
 msgid "The codes screen has not been built. Run “pnpm build” and reload."
 msgstr ""
-"L'écran des packages n'a pas été construit. Exécutez « pnpm build » et "
-"rechargez."
+"L'écran des codes n'a pas été généré. Exécutez « pnpm build » puis rechargez "
+"la page."
 
 #: inc/Admin/class-campaign-code-screen.php:115
 msgid ""
 "Codes an advertiser can enter before submitting a campaign: to pay less for "
 "its package, or because they already paid you directly."
 msgstr ""
+"Codes qu'un annonceur peut saisir avant de soumettre une campagne : pour "
+"payer moins cher son forfait, ou parce qu'il vous a déjà payé directement."
 
 #: inc/Admin/class-campaign-code-screen.php:119
-#, fuzzy
 msgid "The codes screen needs JavaScript enabled."
-msgstr "L'écran des packages nécessite l'activation de JavaScript."
+msgstr "L'écran des codes nécessite que JavaScript soit activé."
 
 #: inc/Admin/class-campaign-code-screen.php:127
 msgctxt "discount codes admin screen"
@@ -604,17 +603,17 @@ msgstr ""
 #: inc/Admin/class-campaign-code-screen.php:159
 msgctxt "codes column: 20% off, or an amount already paid"
 msgid "Worth"
-msgstr ""
+msgstr "Valeur"
 
 #: inc/Admin/class-campaign-code-screen.php:160
 msgctxt "codes column: the packages a code works on"
 msgid "Covers"
-msgstr ""
+msgstr "Couvre"
 
 #: inc/Admin/class-campaign-code-screen.php:161
 msgctxt "codes column: how many campaigns used it"
 msgid "Used"
-msgstr ""
+msgstr "Utilisé"
 
 #: inc/Admin/class-campaign-code-screen.php:162
 #, fuzzy
@@ -631,52 +630,48 @@ msgid "Status"
 msgstr "Statut"
 
 #: inc/Admin/class-campaign-code-screen.php:164
-#, fuzzy
 msgctxt "discount code"
 msgid "Active"
 msgstr "Actif"
 
 #: inc/Admin/class-campaign-code-screen.php:165
-#, fuzzy
 msgctxt "discount code"
 msgid "Not started"
 msgstr "Non démarré"
 
 #: inc/Admin/class-campaign-code-screen.php:166
-#, fuzzy
 msgctxt "discount code"
 msgid "Expired"
-msgstr "Expire"
+msgstr "Expiré"
 
 #: inc/Admin/class-campaign-code-screen.php:167
 msgctxt "discount code"
 msgid "Used up"
-msgstr ""
+msgstr "Épuisé"
 
 #: inc/Admin/class-campaign-code-screen.php:168
 msgctxt "discount code"
 msgid "Ended"
-msgstr ""
+msgstr "Terminé"
 
 #: inc/Admin/class-campaign-code-screen.php:169
-#, fuzzy
 msgid "Add discount code"
-msgstr "Ajouter une condition"
+msgstr "Ajouter un code promo"
 
 #: inc/Admin/class-campaign-code-screen.php:170
-#, fuzzy
 msgid "Add a discount code"
-msgstr "Ajouter une condition"
+msgstr "Ajouter un code de réduction"
 
 #: inc/Admin/class-campaign-code-screen.php:172
 msgid ""
 "4 to 40 letters, numbers and hyphens. Advertisers can type it in any case."
 msgstr ""
+"De 4 à 40 lettres, chiffres et tirets. Les annonceurs peuvent le saisir en "
+"minuscules ou en majuscules."
 
 #: inc/Admin/class-campaign-code-screen.php:173
-#, fuzzy
 msgid "Suggest one"
-msgstr "Mode test"
+msgstr "Suggérer un"
 
 #: inc/Admin/class-campaign-code-screen.php:174
 #: templates/portal/partials/destination-tags.php:90
@@ -688,21 +683,22 @@ msgid ""
 "Unless you change these, the code starts now and works on every package, "
 "once for each advertiser."
 msgstr ""
+"À moins que vous ne les modifiiez, le code démarre immédiatement et "
+"fonctionne sur chaque paquet, une fois par annonceur."
 
 #: inc/Admin/class-campaign-code-screen.php:176
 msgid "Make another like this"
-msgstr ""
+msgstr "Créez-en un autre comme celui-ci"
 
 #: inc/Admin/class-campaign-code-screen.php:177
-#, fuzzy
 msgid "Copy code"
-msgstr "Copier"
+msgstr "Copier le code"
 
 #. translators: %s: a discount code.
 #: inc/Admin/class-campaign-code-screen.php:179
-#, fuzzy, php-format
+#, php-format
 msgid "%s copied."
-msgstr "Copié."
+msgstr "%s copié."
 
 #. translators: %s: a discount code.
 #: inc/Admin/class-campaign-code-screen.php:181
@@ -710,46 +706,46 @@ msgstr "Copié."
 msgid ""
 "Your browser would not copy it. Select the code and copy it yourself: %s"
 msgstr ""
+"Votre navigateur n'a pas pu le copier. Sélectionnez le code et copiez-le "
+"vous-même : %s"
 
 #: inc/Admin/class-campaign-code-screen.php:182
 msgid "Search by code, note, payment or organization"
-msgstr ""
+msgstr "Rechercher par code, note, paiement ou organisation"
 
 #: inc/Admin/class-campaign-code-screen.php:183
-#, fuzzy
 msgid "No codes match."
-msgstr "Aucune campagne ne correspond"
+msgstr "Aucun code ne correspond."
 
 #: inc/Admin/class-campaign-code-screen.php:184
-#, fuzzy
 msgid "Discount"
-msgstr "Compte"
+msgstr "Remise"
 
 #: inc/Admin/class-campaign-code-screen.php:185
 msgid "Percentage"
-msgstr ""
+msgstr "Pourcentage"
 
 #: inc/Admin/class-campaign-code-screen.php:186
-#, fuzzy
 msgid "Fixed amount"
-msgstr "Montant cible"
+msgstr "Montant fixe"
 
 #: inc/Admin/class-campaign-code-screen.php:187
 msgid "Percentage off"
-msgstr ""
+msgstr "Pourcentage de réduction"
 
 #: inc/Admin/class-campaign-code-screen.php:188
 msgid "From 1 to 99. A code cannot make a campaign free."
-msgstr ""
+msgstr "De 1 à 99. Un code ne peut pas rendre une campagne gratuite."
 
 #: inc/Admin/class-campaign-code-screen.php:189
-#, fuzzy
 msgid "Amount off"
-msgstr "Compte"
+msgstr "Réduction"
 
 #: inc/Admin/class-campaign-code-screen.php:190
 msgid "Covers only packages priced above this, in the same currency."
 msgstr ""
+"Ne concerne que les forfaits dont le prix est supérieur à ce montant, dans "
+"la même devise."
 
 #: inc/Admin/class-campaign-code-screen.php:191
 #: inc/Admin/class-conversions-screen.php:206
@@ -758,45 +754,40 @@ msgid "Currency"
 msgstr "Devise"
 
 #: inc/Admin/class-campaign-code-screen.php:192
-#, fuzzy
 msgid "First day"
-msgstr "premier jour"
+msgstr "Premier jour"
 
 #: inc/Admin/class-campaign-code-screen.php:193
 msgid "Leave empty to start now."
-msgstr ""
+msgstr "Laisser vide pour démarrer maintenant."
 
 #: inc/Admin/class-campaign-code-screen.php:194
-#, fuzzy
 msgid "Last day"
-msgstr "dernier jour"
+msgstr "Dernier jour"
 
 #: inc/Admin/class-campaign-code-screen.php:195
-#, fuzzy
 msgid "Campaigns in total"
-msgstr "Tableau des campagnes"
+msgstr "Campagnes au total"
 
 #: inc/Admin/class-campaign-code-screen.php:196
-#, fuzzy
 msgid "Campaigns per advertiser"
-msgstr "Créer une campagne pour un annonceur"
+msgstr "Campagnes par annonceur"
 
 #: inc/Admin/class-campaign-code-screen.php:197
 msgid "0 for no limit."
-msgstr ""
+msgstr "0 pour aucune limite."
 
 #: inc/Admin/class-campaign-code-screen.php:198
 msgid "Only for an advertiser’s first campaign"
-msgstr ""
+msgstr "Uniquement pour la première campagne d'un annonceur"
 
 #: inc/Admin/class-campaign-code-screen.php:199
-#, fuzzy
 msgid "Packages it covers"
-msgstr "Forfait et dates"
+msgstr "Paquets couverts"
 
 #: inc/Admin/class-campaign-code-screen.php:200
 msgid "Select none to cover every package."
-msgstr ""
+msgstr "Sélectionnez « Aucun » pour couvrir tous les forfaits."
 
 #: inc/Admin/class-campaign-code-screen.php:201
 msgid "Note"
@@ -804,25 +795,24 @@ msgstr ""
 
 #: inc/Admin/class-campaign-code-screen.php:202
 msgid "For staff. Advertisers do not see it."
-msgstr ""
+msgstr "Réservé au personnel. Les annonceurs ne le voient pas."
 
 #: inc/Admin/class-campaign-code-screen.php:203
-#, fuzzy
 msgid "Add code"
-msgstr "Ajouter un fichier"
+msgstr "Ajouter du code"
 
 #: inc/Admin/class-campaign-code-screen.php:204
 msgid "Code added. Advertisers can use it from its first day."
-msgstr ""
+msgstr "Code ajouté. Les annonceurs peuvent l'utiliser dès le premier jour."
 
 #: inc/Admin/class-campaign-code-screen.php:205
 msgid "Prepaid code added."
-msgstr ""
+msgstr "Code prépayé ajouté."
 
 #: inc/Admin/class-campaign-code-screen.php:206
 msgctxt "stop a discount code working"
 msgid "End"
-msgstr ""
+msgstr "Fin"
 
 #: inc/Admin/class-campaign-code-screen.php:207
 msgid ""
@@ -830,32 +820,33 @@ msgid ""
 "submitted until it is removed. Campaigns already submitted keep their price. "
 "An ended code cannot be restarted."
 msgstr ""
+"Personne ne peut réutiliser ce code, et les brouillons qui l'incluent ne "
+"peuvent pas être soumis tant qu'il n'est pas supprimé. Les campagnes déjà "
+"soumises conservent leur prix. Un code terminé ne peut pas être relancé."
 
 #: inc/Admin/class-campaign-code-screen.php:208
-#, fuzzy
 msgid "End code"
-msgstr "Date de fin"
+msgstr "Code de fin"
 
 #: inc/Admin/class-campaign-code-screen.php:209
-#, fuzzy
 msgid "Code ended."
-msgstr "Choisissez une date de fin."
+msgstr "Code terminé."
 
 #: inc/Admin/class-campaign-code-screen.php:210
-#, fuzzy
 msgid "Add prepaid code"
-msgstr "Ajouter un fichier"
+msgstr "Ajouter un code prépayé"
 
 #: inc/Admin/class-campaign-code-screen.php:211
-#, fuzzy
 msgid "Add a prepaid code"
-msgstr "Ajouter une condition"
+msgstr "Ajouter un code prépayé"
 
 #: inc/Admin/class-campaign-code-screen.php:212
 msgid ""
 "For an advertiser who has already paid you directly. Their campaign is not "
 "invoiced and does not wait for payment."
 msgstr ""
+"Pour un annonceur qui vous a déjà payé directement. Sa campagne n'est pas "
+"facturée et n'attend pas de paiement."
 
 #: inc/Admin/class-campaign-code-screen.php:213
 #: inc/Admin/class-proposal-screen.php:285
@@ -882,50 +873,55 @@ msgid "Choose a package"
 msgstr "Choisissez un forfait"
 
 #: inc/Admin/class-campaign-code-screen.php:215
-#, fuzzy
 msgid "Amount paid"
-msgstr "Compte"
+msgstr "Montant payé"
 
 #: inc/Admin/class-campaign-code-screen.php:216
 msgid ""
 "The full amount you received. The campaign is sold for this, whatever the "
 "package costs."
 msgstr ""
+"Le montant total que vous avez reçu. La campagne est vendue à ce prix, quel "
+"que soit le coût du forfait."
 
 #: inc/Admin/class-campaign-code-screen.php:218
 msgid "Anyone with the code"
-msgstr ""
+msgstr "Toute personne disposant du code"
 
 #: inc/Admin/class-campaign-code-screen.php:219
 msgid ""
 "If they have an account, choose it so that nobody else can use the code."
 msgstr ""
+"S'ils disposent d'un compte, sélectionnez-le pour que personne d'autre ne "
+"puisse utiliser le code."
 
 #: inc/Admin/class-campaign-code-screen.php:220
-#, fuzzy
 msgid "How it was paid"
-msgstr "Comment elle a été affichée"
+msgstr "Mode de paiement"
 
 #: inc/Admin/class-campaign-code-screen.php:221
 msgid ""
 "Such as “Check 1042” or a transfer reference. Only staff who manage billing "
 "see it."
 msgstr ""
+"Par exemple « Check 1042 » ou une référence de virement. Seuls les membres "
+"du personnel qui gèrent la facturation peuvent le voir."
 
 #: inc/Admin/class-campaign-code-screen.php:222
 msgid "Day it was paid"
-msgstr ""
+msgstr "Jour de paiement"
 
 #: inc/Admin/class-campaign-code-screen.php:223
 msgid ""
 "Codes are used once. After this day, make another if they still have not "
 "used it."
 msgstr ""
+"Les codes sont utilisés une seule fois. Après cette date, créez-en un "
+"nouveau s'ils n'ont toujours pas été utilisés."
 
 #: inc/Admin/class-campaign-code-screen.php:224
-#, fuzzy
 msgid "Give this code to the advertiser"
-msgstr "Notes de l'annonceur"
+msgstr "Fournissez ce code à l'annonceur"
 
 #: inc/Admin/class-campaign-code-screen.php:225
 msgid ""
@@ -933,21 +929,22 @@ msgid ""
 "only to the advertiser who paid. They enter it under “Have a code?” before "
 "submitting the campaign."
 msgstr ""
+"Copiez-le maintenant : il ne sera plus affiché. Toute personne qui le "
+"possède peut l'utiliser, envoyez-le donc uniquement à l'annonceur qui a "
+"payé. Il le saisit sous « Avez-vous un code ? » avant de soumettre la "
+"campagne."
 
 #: inc/Admin/class-campaign-code-screen.php:226
-#, fuzzy
 msgctxt "copy a code to the clipboard"
 msgid "Copy"
 msgstr "Copier"
 
 #: inc/Admin/class-campaign-code-screen.php:227
-#, fuzzy
 msgctxt "a code was copied to the clipboard"
 msgid "Copied"
 msgstr "Copié"
 
 #: inc/Admin/class-campaign-code-screen.php:228
-#, fuzzy
 msgctxt "close the window showing a new code"
 msgid "Done"
 msgstr "Terminé"
@@ -965,16 +962,19 @@ msgid ""
 "cannot be submitted until it is removed. A campaign already submitted stays "
 "paid. An ended code cannot be restarted."
 msgstr ""
+"L'annonceur qui a payé ne peut plus utiliser ce code, et un brouillon qui "
+"l'inclut ne peut pas être soumis tant qu'il n'a pas été retiré. Une campagne "
+"déjà soumise reste payée. Un code terminé ne peut pas être relancé."
 
 #: inc/Admin/class-campaign-code-screen.php:232
-#, fuzzy
 msgid "The codes could not be loaded."
-msgstr "Cette liste n'a pas pu être chargée."
+msgstr "Les codes n'ont pas pu être chargés."
 
 #: inc/Admin/class-campaign-code-screen.php:234
-#, fuzzy
 msgid "No codes yet. Add one and give it to the advertisers it is for."
-msgstr "Votre compte n'a pas accès au portail annonceur."
+msgstr ""
+"Aucun code pour le moment. Ajoutez-en un et transmettez-le aux annonceurs "
+"concernés."
 
 #: inc/Admin/class-conversions-screen.php:130
 #: inc/Admin/class-conversions-screen.php:131
@@ -1097,45 +1097,46 @@ msgid ""
 "Archive “%s”? Its reports stop being recorded at once. You can restore it "
 "later, and its reporting key stays the same."
 msgstr ""
+"Archiver « %s » ? L'enregistrement de ses rapports cesse immédiatement. Vous "
+"pouvez la restaurer ultérieurement, et sa clé de reporting reste la même."
 
 #: inc/Admin/class-conversions-screen.php:219
 msgid "Restore"
-msgstr ""
+msgstr "Restaurer"
 
 #: inc/Admin/class-conversions-screen.php:220
-#, fuzzy
 msgid "Copy reporting key"
-msgstr "Clé de reporting"
+msgstr "Copier la clé de reporting"
 
 #. translators: %s: a conversion's reporting key.
 #: inc/Admin/class-conversions-screen.php:222
-#, fuzzy, php-format
+#, php-format
 msgid "Reporting key copied: %s"
-msgstr "Clé de reporting"
+msgstr "Clé de signalement copiée : %s"
 
 #. translators: %s: a conversion's reporting key.
 #: inc/Admin/class-conversions-screen.php:224
 #, php-format
 msgid "The browser did not allow copying. The key is %s"
-msgstr ""
+msgstr "Le navigateur n'a pas autorisé la copie. La clé est %s"
 
 #. translators: %s: conversion name.
 #: inc/Admin/class-conversions-screen.php:226
-#, fuzzy, php-format
+#, php-format
 msgid "“%s” is saved."
-msgstr "Inactif"
+msgstr "« %s » est enregistré."
 
 #. translators: %s: conversion name.
 #: inc/Admin/class-conversions-screen.php:228
 #, php-format
 msgid "“%s” is archived. Its reports are no longer recorded."
-msgstr ""
+msgstr "« %s » est archivé. Ses rapports ne sont plus enregistrés."
 
 #. translators: %s: conversion name.
 #: inc/Admin/class-conversions-screen.php:230
-#, fuzzy, php-format
+#, php-format
 msgid "“%s” is accepting reports again."
-msgstr "Signalements acceptés"
+msgstr "« %s » accepte à nouveau les rapports."
 
 #: inc/Admin/class-conversions-screen.php:231
 #: inc/Admin/class-package-screen.php:156
@@ -1149,9 +1150,9 @@ msgstr "Modifier"
 #. translators: %s: placement name.
 #: inc/Admin/class-conversions-screen.php:233
 #: inc/Admin/class-placement-screen.php:179
-#, fuzzy, php-format
+#, php-format
 msgid "Edit %s"
-msgstr "Modifier"
+msgstr "Modifier %s"
 
 #: inc/Admin/class-conversions-screen.php:234
 msgid "Save changes"
@@ -1582,23 +1583,23 @@ msgstr "Élevé"
 
 #: inc/Admin/class-forecast-screen.php:188
 msgid "Bookings"
-msgstr ""
+msgstr "Réservations"
 
 #. translators: %s: placement name.
 #: inc/Admin/class-forecast-screen.php:190
-#, fuzzy, php-format
+#, php-format
 msgid "Bookings on %s"
-msgstr "Se termine le : %s"
+msgstr "Réservations sur %s"
 
 #: inc/Admin/class-forecast-screen.php:191
 msgid "Nothing is held on this placement during the window."
-msgstr ""
+msgstr "Aucun élément n'est réservé sur cet emplacement pendant la fenêtre."
 
 #: inc/Admin/class-forecast-screen.php:192
-#, fuzzy
 msgid "The bookings could not be loaded or changed. Reload and try again."
 msgstr ""
-"Ces parts n'ont pas pu être enregistrées. Rechargez la page et réessayez."
+"Les réservations n'ont pas pu être chargées ou modifiées. Rechargez la page "
+"et réessayez."
 
 #: inc/Admin/class-forecast-screen.php:194
 #, fuzzy
@@ -1615,14 +1616,13 @@ msgid "Impressions"
 msgstr ""
 
 #: inc/Admin/class-forecast-screen.php:197
-#, fuzzy
 msgid "No campaign"
-msgstr "Nouvelle campagne"
+msgstr "Aucune campagne"
 
 #: inc/Admin/class-forecast-screen.php:198
 #: inc/Admin/class-review-screen.php:545
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmer"
 
 #: inc/Admin/class-forecast-screen.php:199
 #: inc/Admin/class-review-screen.php:386 inc/Admin/class-review-screen.php:546
@@ -1632,25 +1632,22 @@ msgstr "Publier"
 #: inc/Admin/class-forecast-screen.php:200
 #: inc/Admin/class-review-screen.php:547
 msgid "Held"
-msgstr ""
+msgstr "Retenue"
 
 #: inc/Admin/class-forecast-screen.php:201
 #: inc/Admin/class-review-screen.php:548
-#, fuzzy
 msgid "Confirmed"
-msgstr "Confiance"
+msgstr "Confirmé"
 
 #: inc/Admin/class-forecast-screen.php:202
 #: inc/Admin/class-review-screen.php:549
-#, fuzzy
 msgid "Released"
-msgstr "Publié."
+msgstr "Publié"
 
 #: inc/Admin/class-forecast-screen.php:203
 #: inc/Admin/class-review-screen.php:550
-#, fuzzy
 msgid "Expired"
-msgstr "Expire"
+msgstr "Expiré"
 
 #: inc/Admin/class-line-item-labels.php:37
 msgctxt "line item status"
@@ -1830,18 +1827,20 @@ msgid ""
 "Nobody has joined yet. The first person to accept an invitation becomes the "
 "owner."
 msgstr ""
+"Personne n'a encore rejoint. La première personne à accepter une invitation "
+"devient le propriétaire."
 
 #. translators: %s: organization name.
 #: inc/Admin/class-organization-screen.php:175
-#, fuzzy, php-format
+#, php-format
 msgid "Members of %s"
-msgstr "Membres"
+msgstr "Membres de %s"
 
 #. translators: %s: organization name.
 #: inc/Admin/class-organization-screen.php:177
-#, fuzzy, php-format
+#, php-format
 msgid "Billing terms for %s"
-msgstr "Conditions de facturation"
+msgstr "Conditions de facturation pour %s"
 
 #: inc/Admin/class-organization-screen.php:178
 #: templates/portal/screens/organization.php:326
@@ -1988,9 +1987,8 @@ msgid "Manage members"
 msgstr "Gérer les membres"
 
 #: inc/Admin/class-organization-screen.php:220
-#, fuzzy
 msgid "New organization"
-msgstr "Organisation"
+msgstr "Nouvelle organisation"
 
 #: inc/Admin/class-organization-screen.php:221
 #: inc/Admin/class-review-screen.php:329
@@ -1998,54 +1996,47 @@ msgid "Contact email (optional)"
 msgstr "E-mail de contact (facultatif)"
 
 #: inc/Admin/class-organization-screen.php:222
-#, fuzzy
 msgid ""
 "They are emailed an invitation to sign in and see their campaigns. Leave it "
 "blank to invite someone later, from Manage members."
 msgstr ""
 "Ils reçoivent un e-mail avec une invitation pour se connecter et consulter "
-"leurs campagnes. Laissez ce champ vide pour gérer l'annonceur vous-même ; "
-"vous pouvez inviter quelqu'un plus tard depuis Organisations."
+"leurs campagnes. Laissez ce champ vide pour inviter quelqu'un plus tard, "
+"depuis Gérer les membres."
 
 #: inc/Admin/class-organization-screen.php:223
-#, fuzzy
 msgid "Create organization"
-msgstr "Rechercher les organisations"
+msgstr "Créer une organisation"
 
 #: inc/Admin/class-organization-screen.php:224
-#, fuzzy
 msgid "Organization created."
-msgstr "Organisation renommée."
+msgstr "Organisation créée."
 
 #: inc/Admin/class-organization-screen.php:225
-#, fuzzy
 msgid "Organization created and invitation sent."
-msgstr "Organisation réactivée."
+msgstr "Organisation créée et invitation envoyée."
 
 #. translators: %s: why the invitation was not sent.
 #: inc/Admin/class-organization-screen.php:227
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "The organization was created, but the invitation was not sent: %s You can "
 "send it again from Manage members."
 msgstr ""
-"L'annonceur a été créé, mais l'invitation n'a pas été envoyée : %s Créez la "
-"campagne maintenant et invitez-les plus tard depuis Organisations."
+"L'organisation a été créée, mais l'invitation n'a pas été envoyée : %s Vous "
+"pouvez la renvoyer depuis Gérer les membres."
 
 #: inc/Admin/class-organization-screen.php:228
-#, fuzzy
 msgid "See campaigns"
-msgstr "Rechercher des campagnes"
+msgstr "Voir les campagnes"
 
 #: inc/Admin/class-organization-screen.php:229
-#, fuzzy
 msgid "New proposal"
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "Nouvelle proposition"
 
 #: inc/Admin/class-organization-screen.php:230
-#, fuzzy
 msgid "See invoices"
-msgstr "Payer la facture"
+msgstr "Voir les factures"
 
 #: inc/Admin/class-organization-screen.php:231
 msgid "That list could not be loaded."
@@ -2089,50 +2080,47 @@ msgstr "Modifier le paquet"
 
 #: inc/Admin/class-package-screen.php:157
 #: inc/Admin/class-placement-screen.php:185
-#, fuzzy
 msgid "Activate"
-msgstr "Actif"
+msgstr "Activer"
 
 #: inc/Admin/class-package-screen.php:158
 #: inc/Admin/class-placement-screen.php:186
-#, fuzzy
 msgid "Deactivate"
-msgstr "Réactiver"
+msgstr "Désactiver"
 
 #: inc/Admin/class-package-screen.php:159
-#, fuzzy
 msgid "Make default"
-msgstr "Par défaut"
+msgstr "Rendre par défaut"
 
 #: inc/Admin/class-package-screen.php:160
 #: inc/Admin/class-placement-screen.php:193
-#, fuzzy
 msgid "Duplicate"
-msgstr "Dupliquer la campagne"
+msgstr "Dupliquer"
 
 #. translators: %s: package name.
 #: inc/Admin/class-package-screen.php:163
-#, fuzzy, php-format
+#, php-format
 msgid "Advertisers can choose %s now."
-msgstr "L'annonceur choisit les dates"
+msgstr "Les annonceurs peuvent désormais choisir %s."
 
 #. translators: %s: package name.
 #: inc/Admin/class-package-screen.php:165
-#, fuzzy, php-format
+#, php-format
 msgid "%s is hidden from advertisers."
-msgstr "Les forfaits inactifs sont masqués aux annonceurs."
+msgstr "%s est masqué aux annonceurs."
 
 #. translators: %s: package name.
 #: inc/Admin/class-package-screen.php:167
 #, php-format
 msgid "%s is hidden from advertisers. No package is the default now."
 msgstr ""
+"%s est masqué pour les annonceurs. Aucun paquet n'est défini par défaut."
 
 #. translators: %s: package name.
 #: inc/Admin/class-package-screen.php:169
-#, fuzzy, php-format
+#, php-format
 msgid "%s is the default package now."
-msgstr "Nouveau paquet"
+msgstr "%s est désormais le package par défaut."
 
 #. translators: %s: name of the package being copied.
 #. translators: %s: name of the placement being copied.
@@ -2140,7 +2128,7 @@ msgstr "Nouveau paquet"
 #: inc/Admin/class-placement-screen.php:195
 #, php-format
 msgid "%s (copy)"
-msgstr ""
+msgstr "%s (copie)"
 
 #: inc/Admin/class-package-screen.php:172
 msgctxt "package badge: pre-selected in the wizard"
@@ -2429,9 +2417,8 @@ msgstr ""
 "rechargez."
 
 #: inc/Admin/class-placement-screen.php:175
-#, fuzzy
 msgid "See report"
-msgstr "Rapports serveur"
+msgstr "Voir le rapport"
 
 #: inc/Admin/class-placement-screen.php:177
 msgid "New placement"
@@ -2460,18 +2447,21 @@ msgid ""
 "Advertisers will no longer be able to choose %s, and it stops showing ads, "
 "including for campaigns running on it now. Its settings and history are kept."
 msgstr ""
+"Les annonceurs ne pourront plus sélectionner %s, et la diffusion des "
+"publicités cessera, y compris pour les campagnes en cours sur cet "
+"emplacement. Ses paramètres et son historique sont conservés."
 
 #. translators: %s: placement name.
 #: inc/Admin/class-placement-screen.php:190
-#, fuzzy, php-format
+#, php-format
 msgid "%s is active."
-msgstr "Inactif"
+msgstr "%s est actif."
 
 #. translators: %s: placement name.
 #: inc/Admin/class-placement-screen.php:192
-#, fuzzy, php-format
+#, php-format
 msgid "%s is inactive."
-msgstr "Inactif"
+msgstr "%s est inactif."
 
 #: inc/Admin/class-placement-screen.php:198
 msgid "No placements yet."
@@ -2501,28 +2491,26 @@ msgstr ""
 "minuscules, chiffres et tirets."
 
 #: inc/Admin/class-placement-screen.php:205
-#, fuzzy
 msgid ""
 "Used by the placement block to choose this slot. Leave it blank to make one "
 "from the name."
 msgstr ""
-"Utilisé par le bloc d'emplacement pour choisir cet emplacement. Lettres "
-"minuscules, chiffres et tirets."
+"Utilisé par le bloc d’emplacement pour sélectionner cet emplacement. Laissez "
+"ce champ vide pour en créer un à partir du nom."
 
 #: inc/Admin/class-placement-screen.php:206
-#, fuzzy
 msgid "slug from the name"
-msgstr "Notes de l'annonceur"
+msgstr "slug à partir du nom"
 
 #: inc/Admin/class-placement-screen.php:207
 msgid "Slug, order and file size"
-msgstr ""
+msgstr "Slug, ordre et taille du fichier"
 
 #. translators: 1: slot slug. 2: largest file in kilobytes.
 #: inc/Admin/class-placement-screen.php:209
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s, up to %2$d KB"
-msgstr "%1$s à %2$s"
+msgstr "%1$s, jusqu'à %2$d Ko"
 
 #: inc/Admin/class-placement-screen.php:210
 #: templates/portal/screens/campaign.php:667
@@ -2591,13 +2579,13 @@ msgstr "Tailles responsive"
 
 #: inc/Admin/class-placement-screen.php:225
 msgid "One size everywhere"
-msgstr ""
+msgstr "Une taille partout"
 
 #. translators: %d: number of screen widths a size is set for.
 #: inc/Admin/class-placement-screen.php:227
-#, fuzzy, php-format
+#, php-format
 msgid "%d screen widths"
-msgstr "À partir de la largeur d'écran (px)"
+msgstr "%d largeurs d'écran"
 
 #: inc/Admin/class-placement-screen.php:228
 msgid ""
@@ -2639,7 +2627,6 @@ msgid "Filed under"
 msgstr "Classé dans"
 
 #: inc/Admin/class-placement-screen.php:236
-#, fuzzy
 msgctxt "a placement in no group"
 msgid "None"
 msgstr "Aucun"
@@ -2699,16 +2686,14 @@ msgid "House advertisement"
 msgstr "Publicité maison"
 
 #: inc/Admin/class-placement-screen.php:245
-#, fuzzy
 msgctxt "no house advertisement"
 msgid "None"
-msgstr "Aucun"
+msgstr "Aucune"
 
 #: inc/Admin/class-placement-screen.php:246
-#, fuzzy
 msgctxt "a house advertisement is chosen"
 msgid "Set"
-msgstr "Configuration"
+msgstr "Définir"
 
 #: inc/Admin/class-placement-screen.php:247
 msgid "House attachment ID"
@@ -2806,32 +2791,30 @@ msgstr "L'écran des emplacements nécessite l'activation de JavaScript."
 #: templates/portal/screens/proposals.php:26
 #: templates/portal/screens/proposals.php:39
 #: templates/portal/screens/proposals.php:53
-#, fuzzy
 msgid "Proposals"
-msgstr "Texte alternatif proposé"
+msgstr "Propositions"
 
 #: inc/Admin/class-proposal-screen.php:132
-#, fuzzy
 msgid "The proposals screen has not been built. Run “pnpm build” and reload."
 msgstr ""
-"L'écran des packages n'a pas été construit. Exécutez « pnpm build » et "
-"rechargez."
+"L'écran des propositions n'a pas été généré. Exécutez « pnpm build » puis "
+"rechargez la page."
 
 #: inc/Admin/class-proposal-screen.php:141
 msgid ""
 "Offers to advertisers: draft the lines, send them, and see what each "
 "accepted one became."
 msgstr ""
+"Offres aux annonceurs : rédigez les lignes, envoyez-les et consultez le "
+"résultat de chacune des offres acceptées."
 
 #: inc/Admin/class-proposal-screen.php:145
-#, fuzzy
 msgid "The proposals screen needs JavaScript enabled."
-msgstr "L'écran des packages nécessite l'activation de JavaScript."
+msgstr "L'écran des propositions nécessite que JavaScript soit activé."
 
 #: inc/Admin/class-proposal-screen.php:178
-#, fuzzy
 msgid "There is no insertion order for that proposal."
-msgstr "Aucune organisation à signaler."
+msgstr "Il n'y a pas d'ordre d'insertion pour cette proposition."
 
 #. translators: %d: proposal number.
 #: inc/Admin/class-proposal-screen.php:185
@@ -2839,31 +2822,32 @@ msgstr "Aucune organisation à signaler."
 #: templates/portal/proposals-detail.php:35
 #, php-format
 msgid "Insertion order #%d"
-msgstr ""
+msgstr "Ordre d'insertion #%d"
 
 #. translators: %d: proposal number.
 #: inc/Admin/class-proposal-screen.php:191
 #: templates/portal/screens/insertion-order.php:23
-#, fuzzy, php-format
+#, php-format
 msgid "Back to proposal #%d"
-msgstr "Retour aux publicités"
+msgstr "Retour à la proposition n°%d"
 
 #: inc/Admin/class-proposal-screen.php:195
 #: templates/portal/screens/insertion-order.php:27
 msgid "Print this page, or save it as a PDF, from your browser’s print menu."
 msgstr ""
+"Imprimez cette page ou enregistrez-la au format PDF depuis le menu "
+"d'impression de votre navigateur."
 
 #: inc/Admin/class-proposal-screen.php:248
-#, fuzzy
 msgctxt "proposals list column heading"
 msgid "Proposal"
-msgstr "Texte alternatif proposé"
+msgstr "Proposition"
 
 #. translators: 1: proposal number, 2: version number.
 #: inc/Admin/class-proposal-screen.php:250
-#, fuzzy, php-format
+#, php-format
 msgid "#%1$d, version %2$d"
-msgstr "%1$d fois depuis %2$s"
+msgstr "%1$d, version %2$d"
 
 #: inc/Admin/class-proposal-screen.php:251
 #: templates/partials/insertion-order.php:73
@@ -2876,44 +2860,36 @@ msgstr ""
 
 #: inc/Admin/class-proposal-screen.php:253
 #: inc/Admin/class-review-screen.php:508
-#, fuzzy
 msgid "No owner"
-msgstr "Aucun propriétaire pour le moment"
+msgstr "Aucun propriétaire"
 
 #: inc/Admin/class-proposal-screen.php:254
-#, fuzzy
 msgid "Updated"
-msgstr "Mettre à jour"
+msgstr "Mis à jour"
 
 #: inc/Admin/class-proposal-screen.php:255
 #: templates/portal/screens/proposals.php:61
-#, fuzzy
 msgid "Open until"
-msgstr "Jusqu'au"
+msgstr "Ouvert jusqu'au"
 
 #: inc/Admin/class-proposal-screen.php:256
-#, fuzzy
 msgid "Search by organization or proposal number"
-msgstr "Cette organisation ne peut pas soumettre de campagnes"
+msgstr "Rechercher par organisation ou numéro de proposition"
 
 #: inc/Admin/class-proposal-screen.php:257
-#, fuzzy
 msgid "No proposal matches."
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "Aucune proposition ne correspond."
 
 #: inc/Admin/class-proposal-screen.php:259
-#, fuzzy
 msgctxt "proposal status column heading"
 msgid "State"
 msgstr "État"
 
 #: inc/Admin/class-proposal-screen.php:260
-#, fuzzy
 msgid "Quote requested"
-msgstr "Action requise"
+msgstr "Devis demandé"
 
 #: inc/Admin/class-proposal-screen.php:261
-#, fuzzy
 msgctxt "proposal state"
 msgid "Draft"
 msgstr "Brouillon"
@@ -2921,7 +2897,7 @@ msgstr "Brouillon"
 #: inc/Admin/class-proposal-screen.php:262
 msgctxt "proposal state"
 msgid "Sent"
-msgstr ""
+msgstr "Envoyé"
 
 #: inc/Admin/class-proposal-screen.php:263
 #: inc/Notification/class-notification-service.php:543
@@ -2934,64 +2910,59 @@ msgstr "Modifications demandées"
 #: templates/portal/partials/proposal-states.php:22
 msgctxt "proposal state"
 msgid "Accepted"
-msgstr ""
+msgstr "Acceptée"
 
 #: inc/Admin/class-proposal-screen.php:265
 #: templates/portal/partials/proposal-states.php:23
-#, fuzzy
 msgctxt "proposal state"
 msgid "Declined"
-msgstr "Refuser la demande"
+msgstr "Refusée"
 
 #: inc/Admin/class-proposal-screen.php:266
 #: templates/portal/partials/proposal-states.php:24
-#, fuzzy
 msgctxt "proposal state"
 msgid "Expired"
-msgstr "Expire"
+msgstr "Expiré"
 
 #: inc/Admin/class-proposal-screen.php:267
 #: templates/portal/partials/proposal-states.php:25
-#, fuzzy
 msgctxt "proposal state"
 msgid "Withdrawn"
-msgstr "Retirer la mise à jour"
+msgstr "Retiré"
 
 #: inc/Admin/class-proposal-screen.php:268
 msgid "Open"
-msgstr ""
+msgstr "Ouvrir"
 
 #: inc/Admin/class-proposal-screen.php:269
 msgid ""
 "No proposals yet. Start one for an organization above, or wait for an "
 "advertiser to ask for a quote."
 msgstr ""
+"Aucune proposition pour le moment. Créez-en une pour une organisation ci-"
+"dessus, ou attendez qu'un annonceur demande un devis."
 
 #: inc/Admin/class-proposal-screen.php:270
-#, fuzzy
 msgid "The proposal could not be loaded."
-msgstr "Cette liste n'a pas pu être chargée."
+msgstr "La proposition n'a pas pu être chargée."
 
 #: inc/Admin/class-proposal-screen.php:272
-#, fuzzy
 msgid "Choose an organization"
-msgstr "Rechercher les organisations"
+msgstr "Choisissez une organisation"
 
 #: inc/Admin/class-proposal-screen.php:273
-#, fuzzy
 msgid "Start proposal"
-msgstr "Retour aux publicités"
+msgstr "Démarrer la proposition"
 
 #: inc/Admin/class-proposal-screen.php:275
-#, fuzzy
 msgid "← All proposals"
-msgstr "Retour aux publicités"
+msgstr "← Toutes les propositions"
 
 #. translators: 1: proposal number, 2: organization name.
 #: inc/Admin/class-proposal-screen.php:277
-#, fuzzy, php-format
+#, php-format
 msgid "Proposal #%1$d for %2$s"
-msgstr "Page introuvable"
+msgstr "Proposition n° %1$d pour %2$s"
 
 #. translators: %d: version number.
 #: inc/Admin/class-proposal-screen.php:279
@@ -3001,53 +2972,53 @@ msgstr "Révision : %s"
 
 #: inc/Admin/class-proposal-screen.php:280
 #: templates/portal/screens/proposal.php:67
-#, fuzzy
 msgid "Insertion order"
-msgstr "Ordre de tri"
+msgstr "Ordre d'insertion"
 
 #: inc/Admin/class-proposal-screen.php:281
-#, fuzzy
 msgid "The advertiser asked for:"
-msgstr "L'annonceur a demandé quelque chose"
+msgstr "L'annonceur a demandé :"
 
 #: inc/Admin/class-proposal-screen.php:282
 msgid ""
 "This offer has been sent. Saving a change makes a new version, which has to "
 "be sent again; the advertiser keeps seeing the sent one until then."
 msgstr ""
+"Cette offre a été envoyée. Enregistrer une modification crée une nouvelle "
+"version, qui doit être renvoyée ; l'annonceur continue de voir la version "
+"envoyée jusqu'à ce moment-là."
 
 #. translators: %d: line number.
 #: inc/Admin/class-proposal-screen.php:284
-#, fuzzy, php-format
+#, php-format
 msgid "Line %d"
-msgstr "%1$s %2$s"
+msgstr "Ligne %d"
 
 #: inc/Admin/class-proposal-screen.php:287
-#, fuzzy
 msgid "Starts"
-msgstr "Débute aujourd'hui"
+msgstr "Début"
 
 #: inc/Admin/class-proposal-screen.php:288
 msgid "Ends"
-msgstr ""
+msgstr "Se termine"
 
 #. translators: %d: number of days.
 #: inc/Admin/class-proposal-screen.php:290
-#, fuzzy, php-format
+#, php-format
 msgid "Runs %d days"
-msgstr "%d jours"
+msgstr "Durée de %d jours"
 
 #. translators: %s: currency code.
 #: inc/Admin/class-proposal-screen.php:292
-#, fuzzy, php-format
+#, php-format
 msgid "Price (%s)"
-msgstr "Prix"
+msgstr "Prix (%s)"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-proposal-screen.php:294
 #, php-format
 msgid "List price %s"
-msgstr ""
+msgstr "Prix catalogue %s"
 
 #: inc/Admin/class-proposal-screen.php:295
 #: inc/Admin/class-review-screen.php:340
@@ -3057,9 +3028,8 @@ msgid "Goal"
 msgstr "Objectif"
 
 #: inc/Admin/class-proposal-screen.php:296
-#, fuzzy
 msgid "As the package runs"
-msgstr "Nouveau paquet"
+msgstr "Lors de l'exécution du package"
 
 #: inc/Admin/class-proposal-screen.php:297
 #: inc/Admin/class-sales-opportunity-data.php:273
@@ -3071,30 +3041,24 @@ msgstr "Aucune limite d'impressions"
 #: inc/Admin/class-proposal-screen.php:298
 #: inc/Admin/class-sales-opportunity-data.php:273
 #: inc/Admin/class-shortfall-screen.php:181
-#, fuzzy
 msgid "clicks"
-msgstr "Clics"
+msgstr "clics"
 
 #: inc/Admin/class-proposal-screen.php:300
 msgid "Below list price"
-msgstr ""
+msgstr "En dessous du prix catalogue"
 
 #: inc/Admin/class-proposal-screen.php:301
-#, fuzzy
 msgid "Choose a package and a start date, and enter a price."
-msgstr ""
-"Choisissez un forfait et des dates, puis préparez une demande de campagne à "
-"examiner."
+msgstr "Choisissez un forfait et une date de début, puis saisissez un prix."
 
 #: inc/Admin/class-proposal-screen.php:302
-#, fuzzy
 msgid "Remove line"
-msgstr "Supprimer l’image"
+msgstr "Supprimer la ligne"
 
 #: inc/Admin/class-proposal-screen.php:303
-#, fuzzy
 msgid "Add line"
-msgstr "Ajouter un fichier"
+msgstr "Ajouter une ligne"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-proposal-screen.php:305
@@ -3105,15 +3069,16 @@ msgstr ""
 #: inc/Admin/class-proposal-screen.php:306
 msgid "Leave without saving? Your changes to this proposal will be lost."
 msgstr ""
+"Quitter sans enregistrer ? Vos modifications apportées à cette proposition "
+"seront perdues."
 
 #: inc/Admin/class-proposal-screen.php:307
-#, fuzzy
 msgid "Note to the advertiser"
-msgstr "Notes de l'annonceur"
+msgstr "Note à l'annonceur"
 
 #: inc/Admin/class-proposal-screen.php:308
 msgid "Shown with the offer. Optional."
-msgstr ""
+msgstr "Affiché avec l'offre. Facultatif."
 
 #: inc/Admin/class-proposal-screen.php:309
 #: inc/Admin/class-settings-screen.php:432
@@ -3126,127 +3091,123 @@ msgstr "Enregistrer"
 #: templates/portal/partials/campaign-renewal.php:52
 #: templates/portal/screens/proposal.php:97
 msgid "Runs"
-msgstr ""
+msgstr "Exécutions"
 
 #: inc/Admin/class-proposal-screen.php:316
-#, fuzzy
 msgid "Campaign deleted"
-msgstr "Campagne créée"
+msgstr "Campagne supprimée"
 
 #: inc/Admin/class-proposal-screen.php:317
-#, fuzzy
 msgid "No campaign yet"
 msgstr "Aucune campagne pour le moment"
 
 #. translators: %s: an error code.
 #: inc/Admin/class-proposal-screen.php:319
-#, fuzzy, php-format
+#, php-format
 msgid "No campaign yet (%s)"
-msgstr "Aucune campagne pour le moment"
+msgstr "Aucune campagne pour le moment (%s)"
 
 #: inc/Admin/class-proposal-screen.php:320
 msgid ""
 "Some accepted lines have no campaign yet. The hourly job tries again; you "
 "can also try now."
 msgstr ""
+"Certaines lignes acceptées n'ont pas encore de campagne. La tâche horaire "
+"réessaie ; vous pouvez également réessayer maintenant."
 
 #: inc/Admin/class-proposal-screen.php:321
-#, fuzzy
 msgid "Retry conversion"
-msgstr "Par conversion"
+msgstr "Réessayer la conversion"
 
 #: inc/Admin/class-proposal-screen.php:322
 msgid "Tried again. Any line still without a campaign shows why."
-msgstr ""
+msgstr "Réessayé. Toute ligne toujours sans campagne affiche la raison."
 
 #: inc/Admin/class-proposal-screen.php:324
-#, fuzzy
 msgid "Discount approval"
-msgstr "Avant validation"
+msgstr "Approbation de la remise"
 
 #: inc/Admin/class-proposal-screen.php:325
 msgid ""
 "A line is priced below its package’s list price. Someone who manages billing "
 "has to approve it before it can be sent."
 msgstr ""
+"Une ligne est facturée en dessous du prix catalogue du forfait. Une personne "
+"chargée de la facturation doit l'approuver avant qu'elle puisse être envoyée."
 
 #. translators: %s: the reason given.
 #: inc/Admin/class-proposal-screen.php:327
-#, fuzzy, php-format
+#, php-format
 msgid "Approved: %s"
-msgstr "Approuvé"
+msgstr "Approuvé : %s"
 
 #: inc/Admin/class-proposal-screen.php:328
 msgid "Reason for the discount"
-msgstr ""
+msgstr "Motif de la remise"
 
 #: inc/Admin/class-proposal-screen.php:329
-#, fuzzy
 msgid "Approve discount"
-msgstr "Approuvé"
+msgstr "Approuver la réduction"
 
 #: inc/Admin/class-proposal-screen.php:330
-#, fuzzy
 msgid "Discount approved."
-msgstr "Non approuvée"
+msgstr "Remise approuvée."
 
 #: inc/Admin/class-proposal-screen.php:332
-#, fuzzy
 msgid "Send to the advertiser"
-msgstr "Un annonceur"
+msgstr "Envoyer à l'annonceur"
 
 #: inc/Admin/class-proposal-screen.php:333
 msgid "The discount needs approval before this can be sent."
-msgstr ""
+msgstr "La remise doit être approuvée avant que cela puisse être envoyé."
 
 #: inc/Admin/class-proposal-screen.php:334
 msgid ""
 "A line is below its list price. Save first; the discount is then approved "
 "here before this can be sent."
 msgstr ""
+"Une ligne est en dessous de son prix catalogue. Enregistrez d'abord ; la "
+"remise est ensuite approuvée ici avant que cela puisse être envoyé."
 
 #: inc/Admin/class-proposal-screen.php:335
 msgid ""
 "This offer ran out before it was accepted. Sending it again gives the "
 "advertiser the same terms with a new closing date."
 msgstr ""
+"Cette offre a expiré avant d'être acceptée. La renvoyer permet à l'annonceur "
+"de bénéficier des mêmes conditions avec une nouvelle date de clôture."
 
 #: inc/Admin/class-proposal-screen.php:336
 msgid "Open for (days)"
-msgstr ""
+msgstr "Ouvert pendant (jours)"
 
 #: inc/Admin/class-proposal-screen.php:337
 msgid "Send offer"
-msgstr ""
+msgstr "Envoyer l'offre"
 
 #: inc/Admin/class-proposal-screen.php:338
-#, fuzzy
 msgid "Save and send offer"
-msgstr "Dates de début et de fin"
+msgstr "Enregistrer et envoyer l'offre"
 
 #: inc/Admin/class-proposal-screen.php:339
-#, fuzzy
 msgid "Send again"
-msgstr "Exécuter à nouveau"
+msgstr "Renvoyer"
 
 #: inc/Admin/class-proposal-screen.php:340
-#, fuzzy
 msgid "Sent. The advertiser has been emailed."
-msgstr "Le portail annonceur n'est pas accessible"
+msgstr "Envoyé. L'annonceur a été contacté par e-mail."
 
 #: inc/Admin/class-proposal-screen.php:341
-#, fuzzy
 msgid "Withdraw"
-msgstr "Retirer la mise à jour"
+msgstr "Retirer"
 
 #: inc/Admin/class-proposal-screen.php:342
 msgid "Withdraw this proposal? The advertiser can no longer accept it."
-msgstr ""
+msgstr "Retirer cette proposition ? L'annonceur ne peut plus l'accepter."
 
 #: inc/Admin/class-proposal-screen.php:343
-#, fuzzy
 msgid "Withdrawn."
-msgstr "Retirer la mise à jour"
+msgstr "Retiré."
 
 #. translators: %s: a date, e.g. 30 August 2026.
 #: inc/Admin/class-report-data.php:333
@@ -3398,9 +3359,8 @@ msgstr ""
 "Paramètres → Modules pour voir les chiffres de diffusion ici."
 
 #: inc/Admin/class-reports-screen.php:167
-#, fuzzy
 msgid "Open module settings"
-msgstr "Ouvrir les paramètres de permaliens"
+msgstr "Ouvrir les paramètres du module"
 
 #. translators: %d: number of days the download will cover.
 #: inc/Admin/class-reports-screen.php:236
@@ -3527,9 +3487,10 @@ msgstr ""
 "d'un nouvel inventaire, et il n'est volontairement pas compté ici."
 
 #: inc/Admin/class-reports-screen.php:626
-#, fuzzy
 msgid "Select a placement to see why its requests were not filled."
-msgstr "Pourquoi les demandes de rafraîchissement n'ont pas été servies"
+msgstr ""
+"Sélectionnez un emplacement pour voir pourquoi ses demandes n'ont pas été "
+"servies."
 
 #: inc/Admin/class-reports-screen.php:632
 msgid "No placements are configured yet."
@@ -3639,19 +3600,19 @@ msgstr "%1$s – %2$s"
 #: inc/Admin/class-review-data.php:579
 #, php-format
 msgid "%s already paid directly"
-msgstr ""
+msgstr "%s déjà payé directement"
 
 #. translators: 1: discount code. 2: price before it, e.g. USD 450.00. 3: price with it.
 #: inc/Admin/class-review-data.php:584
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s (%2$s reduced to %3$s)"
-msgstr "de %1$s à %2$s (%3$s)"
+msgstr "%1$s (%2$s réduit à %3$s)"
 
 #. translators: 1: who removed the message. 2: their reason.
 #: inc/Admin/class-review-data.php:833
-#, fuzzy, php-format
+#, php-format
 msgid "Removed by %1$s: %2$s"
-msgstr "Période précédente, %1$s : %2$s"
+msgstr "Supprimé par %1$s : %2$s"
 
 #: inc/Admin/class-review-data.php:862
 msgid ""
@@ -3749,7 +3710,6 @@ msgid "Finished"
 msgstr "Terminé"
 
 #: inc/Admin/class-review-data.php:949
-#, fuzzy
 msgctxt "every campaign"
 msgid "All"
 msgstr "Tous"
@@ -3824,9 +3784,8 @@ msgid "Review queue filters"
 msgstr "Filtres de la file d'attente de révision"
 
 #: inc/Admin/class-review-screen.php:298
-#, fuzzy
 msgid "Campaign or advertiser"
-msgstr "Créer une campagne pour un annonceur"
+msgstr "Campagne ou annonceur"
 
 #: inc/Admin/class-review-screen.php:299
 msgid "Campaign review pages"
@@ -3993,7 +3952,7 @@ msgstr "Révision"
 
 #: inc/Admin/class-review-screen.php:349
 msgid "Renewal of"
-msgstr ""
+msgstr "Renouvellement de"
 
 #: inc/Admin/class-review-screen.php:350
 #, fuzzy
@@ -4184,6 +4143,8 @@ msgid ""
 "Carrying it out clears the request. If you decline, the advertiser sees your "
 "explanation."
 msgstr ""
+"L'exécuter efface la demande. Si vous refusez, l'annonceur voit votre "
+"explication."
 
 #: inc/Admin/class-review-screen.php:393
 msgid "Explanation for the advertiser"
@@ -4261,15 +4222,15 @@ msgstr "Actions de révision"
 
 #. translators: %s: campaign title.
 #: inc/Admin/class-review-screen.php:410
-#, fuzzy, php-format
+#, php-format
 msgid "Next: %s"
-msgstr "Étape suivante"
+msgstr "Suivant : %s"
 
 #. translators: %s: number of campaigns waiting for review.
 #: inc/Admin/class-review-screen.php:412
-#, fuzzy, php-format
+#, php-format
 msgid "(%s waiting)"
-msgstr "%s en attente"
+msgstr "(%s en attente)"
 
 #: inc/Admin/class-review-screen.php:413
 msgid "No staff action is available from this status."
@@ -4620,84 +4581,76 @@ msgid "Campaign updated."
 msgstr "Campagne mise à jour."
 
 #: inc/Admin/class-review-screen.php:509
-#, fuzzy
 msgid "Account owner"
-msgstr "Compte"
+msgstr "Propriétaire du compte"
 
 #: inc/Admin/class-review-screen.php:510
 msgid ""
 "Receives the advertiser’s messages about this campaign. With no owner, every "
 "reviewer does."
 msgstr ""
+"Reçoit les messages de l'annonceur concernant cette campagne. En l'absence "
+"de propriétaire, tous les réviseurs le font."
 
 #: inc/Admin/class-review-screen.php:511
-#, fuzzy
 msgid "Save owner"
-msgstr "Rendre propriétaire"
+msgstr "Enregistrer le propriétaire"
 
 #: inc/Admin/class-review-screen.php:512
-#, fuzzy
 msgid "Owner saved."
-msgstr "Lien enregistré."
+msgstr "Propriétaire enregistré."
 
 #: inc/Admin/class-review-screen.php:514
-#, fuzzy
 msgid "Release review"
-msgstr "À examiner"
+msgstr "Revue de la version"
 
 #: inc/Admin/class-review-screen.php:515
-#, fuzzy
 msgid "Pause"
-msgstr "En pause"
+msgstr "Mettre en pause"
 
 #: inc/Admin/class-review-screen.php:516
-#, fuzzy
 msgid "Resume"
-msgstr "Repris"
+msgstr "Reprendre"
 
 #: inc/Admin/class-review-screen.php:517
 msgid "Offer renewal"
-msgstr ""
+msgstr "Renouvellement de l'offre"
 
 #: inc/Admin/class-review-screen.php:518
 msgid "Assign owner"
-msgstr ""
+msgstr "Attribuer un propriétaire"
 
 #: inc/Admin/class-review-screen.php:519
 msgid "Assign an owner"
-msgstr ""
+msgstr "Attribuer un responsable"
 
 #: inc/Admin/class-review-screen.php:520
-#, fuzzy
 msgid "Assign"
-msgstr "Non affecté"
+msgstr "Attribuer"
 
 #. translators: %s: number of campaigns changed.
 #: inc/Admin/class-review-screen.php:522
-#, fuzzy, php-format
+#, php-format
 msgid "Campaigns changed: %s."
-msgstr "Pages de campagnes"
+msgstr "Campagnes modifiées : %s."
 
 #. translators: %s: number of campaigns not changed.
 #: inc/Admin/class-review-screen.php:524
-#, fuzzy, php-format
+#, php-format
 msgid "Not changed: %s."
-msgstr "Rien n'a encore été modifié."
+msgstr "Non modifié : %s."
 
 #: inc/Admin/class-review-screen.php:525
-#, fuzzy
 msgid "Note saved for staff."
-msgstr "Non enregistré."
+msgstr "Note enregistrée pour le personnel."
 
 #: inc/Admin/class-review-screen.php:526
-#, fuzzy
 msgid "Message sent to the advertiser."
-msgstr "Notes de l'annonceur"
+msgstr "Message envoyé à l'annonceur."
 
 #: inc/Admin/class-review-screen.php:527
-#, fuzzy
 msgid "Message removed."
-msgstr "Membre supprimé."
+msgstr "Message supprimé."
 
 #: inc/Admin/class-review-screen.php:528
 #: templates/portal/partials/campaign-messages.php:30
@@ -4705,9 +4658,8 @@ msgid "Messages"
 msgstr ""
 
 #: inc/Admin/class-review-screen.php:529
-#, fuzzy
 msgid "No messages yet."
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "Aucun message pour le moment."
 
 #: inc/Admin/class-review-screen.php:530 templates/portal/inventory.php:15
 #: templates/portal/partials/rail.php:37
@@ -4716,25 +4668,22 @@ msgid "Inventory"
 msgstr "Inventaire"
 
 #: inc/Admin/class-review-screen.php:531
-#, fuzzy
 msgid "Loading inventory…"
-msgstr "Chargement de la vidéo…"
+msgstr "Chargement de l'inventaire…"
 
 #. translators: 1: first day of the campaign, 2: last day of the campaign.
 #: inc/Admin/class-review-screen.php:533
-#, fuzzy, php-format
+#, php-format
 msgid "Forecast and holds for %1$s to %2$s (UTC)."
-msgstr "Campagne déplacée de %1$s à %2$s."
+msgstr "Prévisions et réservations du %1$s au %2$s (UTC)."
 
 #: inc/Admin/class-review-screen.php:534
-#, fuzzy
 msgid "This campaign has no placements to hold."
-msgstr "Cette campagne n'a pas encore atteint sa date de début."
+msgstr "Cette campagne n'a aucun emplacement à réserver."
 
 #: inc/Admin/class-review-screen.php:536
-#, fuzzy
 msgid "Already held"
-msgstr "Vérification de préparation"
+msgstr "Déjà réservé"
 
 #. translators: 1: number of impressions held, 2: booking status such as Held or Confirmed.
 #: inc/Admin/class-review-screen.php:539
@@ -4743,89 +4692,80 @@ msgid "%1$s impressions — %2$s."
 msgstr "%1$d fois depuis %2$s"
 
 #: inc/Admin/class-review-screen.php:540
-#, fuzzy
 msgid "The campaign’s dates have changed; release this and hold again."
 msgstr ""
-"Les dates de cette campagne sont passées, il n'y a donc rien à libérer."
+"Les dates de la campagne ont changé ; libérez cet élément de campagne et "
+"mettez-le de nouveau en attente."
 
 #: inc/Admin/class-review-screen.php:541
-#, fuzzy
 msgid "Impressions to hold"
-msgstr "Impressions par jour"
+msgstr "Impressions à réserver"
 
 #: inc/Admin/class-review-screen.php:542
-#, fuzzy
 msgid "This is more than the forecast supports. Why hold it anyway?"
 msgstr ""
-"Cette réservation est supérieure à ce que la prévision permet. Indiquez une "
-"raison pour la réserver malgré cela."
+"Cela dépasse ce que la prévision permet. Pourquoi le maintenir quand même ?"
 
 #: inc/Admin/class-review-screen.php:543
 msgid "Hold"
-msgstr ""
+msgstr "En attente"
 
 #: inc/Admin/class-review-screen.php:544
 msgid "Hold anyway"
-msgstr ""
+msgstr "Maintenir quand même"
 
 #: inc/Admin/class-review-screen.php:551
 #: templates/portal/partials/campaign-messages.php:34
-#, fuzzy
 msgid "Show earlier messages"
-msgstr "Afficher %d entrées antérieures"
+msgstr "Afficher les messages précédents"
 
 #: inc/Admin/class-review-screen.php:552
 msgid "Staff only"
-msgstr ""
+msgstr "Réservé au personnel"
 
 #: inc/Admin/class-review-screen.php:553
-#, fuzzy
 msgid "Seen by advertiser"
-msgstr "Un annonceur"
+msgstr "Vu par l'annonceur"
 
 #: inc/Admin/class-review-screen.php:554
-#, fuzzy
 msgid "Review feedback"
-msgstr "Examiné"
+msgstr "Commentaires de révision"
 
 #: inc/Admin/class-review-screen.php:555
-#, fuzzy
 msgid "New message"
-msgstr "Nouveau paquet"
+msgstr "Nouveau message"
 
 #: inc/Admin/class-review-screen.php:556 inc/Admin/class-targeting-copy.php:30
 msgid "Who can see it"
 msgstr "Qui peut le voir"
 
 #: inc/Admin/class-review-screen.php:557
-#, fuzzy
 msgid "Staff and the advertiser"
-msgstr "Avec l'annonceur"
+msgstr "Le personnel et l'annonceur"
 
 #: inc/Admin/class-review-screen.php:558
-#, fuzzy
 msgid "Save note"
-msgstr "Enregistrer le nom"
+msgstr "Enregistrer la note"
 
 #: inc/Admin/class-review-screen.php:559
-#, fuzzy
 msgid "Send to advertiser"
-msgstr "Un annonceur"
+msgstr "Envoyer à l'annonceur"
 
 #: inc/Admin/class-review-screen.php:561
-#, fuzzy
 msgid "Remove this message?"
-msgstr "Supprimer cette création publicitaire ?"
+msgstr "Supprimer ce message ?"
 
 #: inc/Admin/class-review-screen.php:562
 msgid ""
 "Its text is deleted. A note that it was removed, by whom and why, stays in "
 "its place."
 msgstr ""
+"Son texte est supprimé. Une note indiquant qu'il a été retiré, par qui et "
+"pourquoi, reste à sa place."
 
 #: inc/Admin/class-review-screen.php:563
 msgid "Why is it being removed?"
-msgstr ""
+msgstr "Pourquoi est-elle supprimée ?"
 
 #: inc/Admin/class-review-screen.php:564
 msgid "Campaign changes approved."
@@ -4881,47 +4821,56 @@ msgstr "Cette modification n'a pas pu être enregistrée."
 
 #: inc/Admin/class-sales-opportunity-data.php:197
 msgid "Earlier renewals"
-msgstr ""
+msgstr "Renouvellements antérieurs"
 
 #: inc/Admin/class-sales-opportunity-data.php:206
 #: inc/Admin/class-shortfall-data.php:69
 #: inc/Admin/class-shortfall-screen.php:187
-#, fuzzy
 msgid "(deleted campaign)"
-msgstr "Supprimer la campagne"
+msgstr "(campagne supprimée)"
 
 #: inc/Admin/class-sales-opportunity-data.php:226
 msgid ""
 "Finished short of its delivery goal, and nobody has decided what to do about "
 "it."
 msgstr ""
+"Terminé en deçà de son objectif de diffusion, et personne n'a décidé quoi "
+"faire à ce sujet."
 
 #: inc/Admin/class-sales-opportunity-data.php:227
 msgid "Past half its flight and behind the pace its delivery goal needs."
 msgstr ""
+"À mi-parcours de sa durée de diffusion et en retard sur le rythme nécessaire "
+"pour atteindre son objectif de diffusion."
 
 #. translators: %d: number of days.
 #: inc/Admin/class-sales-opportunity-data.php:230
 #, php-format
 msgid "Running, ends within %d day, and has no renewal."
 msgid_plural "Running, ends within %d days, and has no renewal."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "En cours, se termine dans %d jour et n'a pas de renouvellement."
+msgstr[1] "En cours, se termine dans %d jours et n'a pas de renouvellement."
 
 #. translators: 1: percentage, 2: number of impressions.
 #: inc/Admin/class-sales-opportunity-data.php:235
-#, php-format
+#, fuzzy, php-format
 msgid ""
 "A running ad whose click rate fell by %1$s%% or more from one week to the "
 "next, on at least %2$s impressions each week and by more than chance would "
 "explain."
 msgstr ""
+"Une annonce en cours dont le taux de clics a diminué de %1$s % ou plus d'une "
+"semaine à l'autre, sur au moins %2$s impressions par semaine, et au-delà de "
+"ce que le hasard pourrait expliquer."
 
 #: inc/Admin/class-sales-opportunity-data.php:239
 msgid ""
 "Last campaign met its delivery goal, nothing is booked since, and a larger "
 "package with the same placements is free."
 msgstr ""
+"La dernière campagne a atteint son objectif de diffusion, aucune réservation "
+"n'a été effectuée depuis et un forfait plus important avec les mêmes "
+"emplacements est disponible."
 
 #. translators: %d: number of days.
 #: inc/Admin/class-sales-opportunity-data.php:242
@@ -4933,59 +4882,59 @@ msgid_plural ""
 "Last campaign ended at least %d days ago, with nothing booked and no open "
 "proposal since."
 msgstr[0] ""
+"La dernière campagne s'est terminée il y a au moins %d jour, sans aucune "
+"réservation ni proposition ouverte depuis."
 msgstr[1] ""
+"La dernière campagne s'est terminée il y a au moins %d jours, sans aucune "
+"réservation ni proposition ouverte depuis."
 
 #: inc/Admin/class-sales-opportunity-data.php:259
 msgctxt "when under-delivery was found"
 msgid "Found"
-msgstr ""
+msgstr "Détecté"
 
 #: inc/Admin/class-sales-opportunity-data.php:262
 #: inc/Admin/class-sales-opportunity-data.php:267
 #: inc/Admin/class-shortfall-screen.php:170
-#, fuzzy
 msgid "Delivered"
-msgstr "Diffusion"
+msgstr "Diffusé"
 
 #. translators: 1: delivered count, 2: goal, 3: metric such as "impressions".
 #: inc/Admin/class-sales-opportunity-data.php:270
 #: inc/Admin/class-shortfall-screen.php:183
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s of %2$s %3$s"
-msgstr "de %1$s à %2$s (%3$s)"
+msgstr "%1$s sur %2$s %3$s"
 
 #: inc/Admin/class-sales-opportunity-data.php:282
-#, fuzzy
 msgid "Resolve under-delivery"
-msgstr "Modifier la diffusion"
+msgstr "Résoudre la sous-diffusion"
 
 #: inc/Admin/class-sales-opportunity-data.php:286
 #: inc/Admin/class-sales-opportunity-data.php:308
 msgctxt "when a campaign ends"
 msgid "Ends"
-msgstr ""
+msgstr "Prend fin"
 
 #: inc/Admin/class-sales-opportunity-data.php:313
 #: inc/Admin/class-sales-opportunity-data.php:322
 msgctxt "whether a campaign can be renewed"
 msgid "Renewal"
-msgstr ""
+msgstr "Renouvellement"
 
 #: inc/Admin/class-sales-opportunity-data.php:324
-#, fuzzy
 msgid "Next flight"
-msgstr "Étape suivante"
+msgstr "Prochain vol"
 
 #. translators: 1: first day, 2: last day, 3: price with its currency.
 #: inc/Admin/class-sales-opportunity-data.php:327
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s to %2$s, %3$s"
-msgstr "de %1$s à %2$s (%3$s)"
+msgstr "Du %1$s au %2$s, %3$s"
 
 #: inc/Admin/class-sales-opportunity-data.php:333
-#, fuzzy
 msgid "Same placements then"
-msgstr "Enregistrer l'emplacement"
+msgstr "Les mêmes emplacements"
 
 #: inc/Admin/class-sales-opportunity-data.php:353
 #: inc/Core/class-post-types.php:202
@@ -4993,56 +4942,53 @@ msgid "Creative"
 msgstr "Création publicitaire"
 
 #: inc/Admin/class-sales-opportunity-data.php:356
-#, fuzzy
 msgid "Click rate"
-msgstr "Suivi des clics"
+msgstr "Taux de clics"
 
 #: inc/Admin/class-sales-opportunity-data.php:363
 msgctxt "how far a click rate dropped"
 msgid "Fall"
-msgstr ""
+msgstr "Baisse"
 
 #: inc/Admin/class-sales-opportunity-data.php:400
 #: inc/Admin/class-sales-opportunity-data.php:489
-#, fuzzy
 msgid "Last campaign ended"
-msgstr "Retour à la révision de campagne"
+msgstr "Dernière campagne terminée"
 
 #: inc/Admin/class-sales-opportunity-data.php:401
 msgid "Bought"
-msgstr ""
+msgstr "Acheté"
 
 #: inc/Admin/class-sales-opportunity-data.php:407
-#, fuzzy
 msgid "Larger package"
-msgstr "Enregistrer le paquet"
+msgstr "Paquet plus volumineux"
 
 #: inc/Admin/class-sales-opportunity-data.php:408
 msgid "Adds"
-msgstr ""
+msgstr "Ajoute"
 
 #: inc/Admin/class-sales-opportunity-data.php:410
 msgctxt "when a package has room"
 msgid "Free"
-msgstr ""
+msgstr "Gratuit"
 
 #. translators: 1: package name, 2: price with its currency.
 #: inc/Admin/class-sales-opportunity-data.php:435
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s, %2$s"
-msgstr "%1$s %2$s"
+msgstr "%1$s, %2$s"
 
 #. translators: %s: the first day of a week.
 #: inc/Admin/class-sales-opportunity-data.php:445
 #, php-format
 msgid "Week of %s"
-msgstr ""
+msgstr "Semaine du %s"
 
 #. translators: 1: click rate as a percentage, 2: clicks, 3: impressions.
 #: inc/Admin/class-sales-opportunity-data.php:458
-#, php-format
+#, fuzzy, php-format
 msgid "%1$s%% (%2$s clicks, %3$s impressions)"
-msgstr ""
+msgstr "%1$s % (%2$s clics, %3$s impressions)"
 
 #. translators: 1: date, 2: number of days.
 #: inc/Admin/class-sales-opportunity-data.php:492
@@ -5053,161 +4999,152 @@ msgstr[0] "%1$s %2$s"
 msgstr[1] "%1$s %2$s"
 
 #: inc/Admin/class-sales-opportunity-data.php:510
-#, fuzzy
 msgid "Offered; the advertiser has not answered"
-msgstr "Le portail annonceur n'est pas accessible"
+msgstr "Proposé ; l'annonceur n'a pas répondu"
 
 #: inc/Admin/class-sales-opportunity-data.php:511
 msgid "Offered; the offer expired unanswered"
-msgstr ""
+msgstr "Proposé ; l'offre a expiré sans réponse"
 
 #: inc/Admin/class-sales-opportunity-data.php:512
-#, fuzzy
 msgid "Accepted, but the new campaign could not be made"
-msgstr "La campagne n'a pas pu être mise à jour."
+msgstr "Accepté, mais la nouvelle campagne n'a pas pu être créée"
 
 #: inc/Admin/class-sales-opportunity-data.php:513
-#, fuzzy
 msgid "Not offered yet"
-msgstr "Aucun propriétaire pour le moment"
+msgstr "Pas encore proposé"
 
 #: inc/Admin/class-sales-opportunity-data.php:514
 msgid "Being made now"
-msgstr ""
+msgstr "En cours de création"
 
 #: inc/Admin/class-sales-opportunity-data.php:532
-#, fuzzy
 msgid "Sold out for those dates"
-msgstr "Indisponible à ces dates"
+msgstr "Complet pour ces dates"
 
 #: inc/Admin/class-sales-opportunity-data.php:533
 msgid "Not certain; check the Outlook"
-msgstr ""
+msgstr "Non certain ; vérifiez Outlook"
 
 #: inc/Admin/class-sales-opportunity-data.php:550
 msgctxt "earlier renewals"
 msgid "None offered before"
-msgstr ""
+msgstr "Aucune proposée avant"
 
 #. translators: 1, 2, 3: counts of earlier renewal offers.
 #: inc/Admin/class-sales-opportunity-data.php:555
 #, php-format
 msgid "%1$s accepted, %2$s declined, %3$s unanswered"
-msgstr ""
+msgstr "%1$s acceptées, %2$s refusées, %3$s sans réponse"
 
 #: inc/Admin/class-sales-opportunity-data.php:579
-#, fuzzy
 msgid "Write a proposal"
-msgstr "Retour aux publicités"
+msgstr "Rédiger une proposition"
 
 #: inc/Admin/class-sales-opportunity-data.php:621
-#, fuzzy
 msgid "Could not be checked"
-msgstr "Impossible de lire"
+msgstr "Impossible de vérifier"
 
 #: inc/Admin/class-sales-opportunity-data.php:626
 #: inc/Admin/class-sales-opportunity-screen.php:167
 #: inc/Admin/class-shortfall-screen.php:209
-#, fuzzy
 msgid "The list could not be loaded."
-msgstr "Cette liste n'a pas pu être chargée."
+msgstr "Impossible de charger la liste."
 
 #: inc/Admin/class-sales-opportunity-screen.php:108
-#, fuzzy
 msgid ""
 "The opportunities screen has not been built. Run “pnpm build” and reload."
 msgstr ""
-"L'écran des organisations n'a pas été construit. Exécutez « pnpm build » et "
-"rechargez."
+"L'écran des opportunités n'a pas été généré. Exécutez « pnpm build » puis "
+"rechargez la page."
 
 #: inc/Admin/class-sales-opportunity-screen.php:117
 msgid ""
 "Campaigns and advertisers worth following up, with the facts behind each. "
 "Nothing here is sent, renewed or charged for you."
 msgstr ""
+"Campagnes et annonceurs à suivre, avec les faits qui les sous-tendent. Rien "
+"ici n'est envoyé, renouvelé ou facturé à votre place."
 
 #: inc/Admin/class-sales-opportunity-screen.php:121
-#, fuzzy
 msgid "The opportunities screen needs JavaScript enabled."
-msgstr "L'écran des organisations nécessite l'activation de JavaScript."
+msgstr "L'écran des opportunités nécessite l'activation de JavaScript."
 
 #: inc/Admin/class-sales-opportunity-screen.php:128
-#, fuzzy
 msgctxt "sales follow-ups admin screen"
 msgid "Opportunities"
-msgstr "Opportunité"
+msgstr "Opportunités"
 
 #: inc/Admin/class-sales-opportunity-screen.php:152
 msgctxt "opportunities column: what kind of follow-up this is"
 msgid "Follow up"
-msgstr ""
+msgstr "Relance"
 
 #: inc/Admin/class-sales-opportunity-screen.php:153
-#, fuzzy
 msgctxt "opportunities column: the facts behind a suggestion"
 msgid "Why"
-msgstr "Pourquoi ?"
+msgstr "Pourquoi"
 
 #: inc/Admin/class-sales-opportunity-screen.php:154
 #: inc/Admin/class-shortfall-screen.php:175
-#, fuzzy
 msgid "Under-delivered"
-msgstr "Cet annonceur est introuvable."
+msgstr "Sous-diffusé"
 
 #: inc/Admin/class-sales-opportunity-screen.php:155
 #: inc/Admin/class-shortfall-screen.php:174
-#, fuzzy
 msgid "Behind pace"
-msgstr "En retard sur le calendrier"
+msgstr "En retard"
 
 #: inc/Admin/class-sales-opportunity-screen.php:156
-#, fuzzy
 msgctxt "a campaign worth renewing"
 msgid "Ending soon"
-msgstr "Bientôt disponible"
+msgstr "Se termine bientôt"
 
 #: inc/Admin/class-sales-opportunity-screen.php:157
-#, fuzzy
 msgctxt "an ad whose click rate fell"
 msgid "Fewer clicks"
-msgstr "Par clic"
+msgstr "Moins de clics"
 
 #: inc/Admin/class-sales-opportunity-screen.php:158
-#, fuzzy
 msgctxt "an advertiser who could be offered more"
 msgid "Larger package"
-msgstr "Enregistrer le paquet"
+msgstr "Forfait plus important"
 
 #: inc/Admin/class-sales-opportunity-screen.php:159
-#, fuzzy
 msgctxt "an advertiser with nothing booked since their last campaign"
 msgid "Not rebooked"
-msgstr "Non approuvée"
+msgstr "Non réengagé"
 
 #: inc/Admin/class-sales-opportunity-screen.php:160
 msgctxt "set a suggestion aside"
 msgid "Dismiss"
-msgstr ""
+msgstr "Ignorer"
 
 #: inc/Admin/class-sales-opportunity-screen.php:161
 msgid ""
 "Hides this suggestion for all staff until the facts behind it change. It "
 "decides nothing about the campaign, and the advertiser is not told."
 msgstr ""
+"Masque cette suggestion pour tout le personnel jusqu'à ce que les faits qui "
+"la sous-tendent changent. Elle ne prend aucune décision concernant la "
+"campagne et l'annonceur n'est pas informé."
 
 #: inc/Admin/class-sales-opportunity-screen.php:162
 msgid "Dismiss suggestion"
-msgstr ""
+msgstr "Ignorer la suggestion"
 
 #: inc/Admin/class-sales-opportunity-screen.php:163
 msgid "Suggestion dismissed."
-msgstr ""
+msgstr "Suggestion ignorée."
 
 #: inc/Admin/class-sales-opportunity-screen.php:169
 msgid ""
 "Nothing to follow up. Campaigns ending soon, under-delivery, ads losing "
 "clicks and advertisers to contact again appear here."
 msgstr ""
+"Rien à suivre. Les campagnes qui arrivent à échéance, les sous-diffusions, "
+"les publicités qui perdent des clics et les annonceurs à recontacter "
+"apparaissent ici."
 
 #: inc/Admin/class-screen-shell.php:107
 msgctxt "admin screen group"
@@ -5442,25 +5379,23 @@ msgstr "URL du logo"
 #: inc/Admin/class-settings-screen.php:352
 msgid "Shown in place of the product name. Leave it empty to show the name."
 msgstr ""
+"Affiché à la place du nom du produit. Laissez vide pour afficher le nom."
 
 #: inc/Admin/class-settings-screen.php:353
 msgid "Choose from the Media Library"
-msgstr ""
+msgstr "Choisir depuis la médiathèque"
 
 #: inc/Admin/class-settings-screen.php:354
-#, fuzzy
 msgid "Remove logo"
-msgstr "Supprimer l’image"
+msgstr "Supprimer le logo"
 
 #: inc/Admin/class-settings-screen.php:355
-#, fuzzy
 msgid "The logo advertisers see"
-msgstr "L'annonceur a demandé quelque chose"
+msgstr "Le logo visible par les annonceurs"
 
 #: inc/Admin/class-settings-screen.php:356
-#, fuzzy
 msgid "Settings sections"
-msgstr "Paramètres publicitaires"
+msgstr "Sections des paramètres"
 
 #: inc/Admin/class-settings-screen.php:357
 msgid "Delivery and tracking"
@@ -5476,7 +5411,7 @@ msgstr "TTL du cache de remplissage (secondes)"
 
 #: inc/Admin/class-settings-screen.php:360
 msgid "Under-delivery threshold (% of goal)"
-msgstr ""
+msgstr "Seuil de sous-diffusion (% de l'objectif)"
 
 #. translators: 1: lowest allowed percent, 2: highest allowed percent.
 #: inc/Admin/class-settings-screen.php:363
@@ -5485,10 +5420,13 @@ msgid ""
 "A finished flight with an impressions or clicks goal that delivered less "
 "than this is listed for a make-good or credit. Between %1$d and %2$d."
 msgstr ""
+"Un vol terminé avec un objectif d'impressions ou de clics, dont la diffusion "
+"est inférieure à ce seuil, est proposé pour un complément de diffusion ou un "
+"avoir. Entre %1$d et %2$d."
 
 #: inc/Admin/class-settings-screen.php:367
 msgid "Click-rate warning: fall (%)"
-msgstr ""
+msgstr "Alerte taux de clics : baisse (%)"
 
 #. translators: 1: lowest allowed percent, 2: highest allowed percent.
 #: inc/Admin/class-settings-screen.php:370
@@ -5498,10 +5436,14 @@ msgid ""
 "rate falls this much from one week to the next, and by more than chance "
 "would explain. Between %1$d and %2$d."
 msgstr ""
+"Une annonce d'une campagne en cours est répertoriée sous « Opportunités » "
+"lorsque son taux de clics diminue de cette proportion d'une semaine à "
+"l'autre, au-delà de ce que le hasard pourrait expliquer. Entre %1$d et %2$d."
 
 #: inc/Admin/class-settings-screen.php:374
 msgid "Click-rate warning: impressions needed each week"
 msgstr ""
+"Alerte sur le taux de clics : nombre d'impressions requis chaque semaine"
 
 #. translators: 1: lowest allowed number, 2: highest allowed number.
 #: inc/Admin/class-settings-screen.php:377
@@ -5510,6 +5452,8 @@ msgid ""
 "An ad shown less than this in either week is not judged. Between %1$s and "
 "%2$s."
 msgstr ""
+"Une annonce affichée moins de fois que ce seuil au cours d'une semaine n'est "
+"pas évaluée. Entre %1$s et %2$s."
 
 #: inc/Admin/class-settings-screen.php:381
 msgid "House ads"
@@ -5586,14 +5530,12 @@ msgstr ""
 "existant de la personne, de sorte que son rôle actuel reste inchangé."
 
 #: inc/Admin/class-settings-screen.php:392
-#, fuzzy
 msgid "Review access given."
-msgstr "Actions de révision"
+msgstr "Accès à la revue accordé."
 
 #: inc/Admin/class-settings-screen.php:393
-#, fuzzy
 msgid "Review access removed."
-msgstr "Membre supprimé."
+msgstr "Accès à la revue supprimé."
 
 #. translators: %s: person's name.
 #: inc/Admin/class-settings-screen.php:395
@@ -5601,6 +5543,8 @@ msgstr "Membre supprimé."
 msgid ""
 "Remove review access from %s? Access that comes with their own role is kept."
 msgstr ""
+"Supprimer l'accès à la revue de %s ? L'accès lié à leur propre rôle est "
+"conservé."
 
 #: inc/Admin/class-settings-screen.php:396
 msgid "Nobody has been given review access yet."
@@ -5783,15 +5727,15 @@ msgid "Replace"
 msgstr "Remplacer"
 
 #: inc/Admin/class-settings-screen.php:433
-#, fuzzy
 msgid ""
 "Starts with sk_ or rk_. A restricted key (rk_) is safer: give it write "
 "access to customers, invoices, invoice items and credit notes, and read "
 "access to refunds. It is checked with Stripe before it is saved."
 msgstr ""
 "Commence par sk_ ou rk_. Une clé restreinte (rk_) est plus sûre : accordez-"
-"lui un accès en écriture aux clients, aux factures et aux articles de "
-"facture. Elle est vérifiée auprès de Stripe avant d'être enregistrée."
+"lui un accès en écriture aux clients, factures, articles de facturation et "
+"notes de crédit, ainsi qu'un accès en lecture aux remboursements. Elle est "
+"vérifiée auprès de Stripe avant d'être enregistrée."
 
 #: inc/Admin/class-settings-screen.php:434
 msgid "Starts with whsec_. It is on the endpoint’s page in Stripe."
@@ -5888,6 +5832,9 @@ msgid ""
 "%d package change credits have waited more than a day to be given in Stripe. "
 "Each is retried hourly; check the campaign’s invoice."
 msgstr ""
+"Les crédits de changement de package %d ont attendu plus d'une journée pour "
+"être accordés dans Stripe. Chaque crédit est réessayé chaque heure ; "
+"vérifiez la facture de la campagne."
 
 #: inc/Admin/class-settings-screen.php:458
 msgid ""
@@ -5918,70 +5865,68 @@ msgstr "Les paramètres publicitaires nécessitent JavaScript activé."
 #: inc/Admin/class-shortfall-screen.php:70
 #: inc/Admin/class-shortfall-screen.php:119
 #: inc/Admin/class-shortfall-screen.php:128
-#, fuzzy
 msgid "Under-delivery"
-msgstr "Modifier la diffusion"
+msgstr "Sous-diffusion"
 
 #: inc/Admin/class-shortfall-screen.php:120
-#, fuzzy
 msgid ""
 "The under-delivery screen has not been built. Run “pnpm build” and reload."
 msgstr ""
-"L'écran de révision n'a pas été construit. Exécutez « pnpm build » et "
-"rechargez."
+"L'écran de sous-diffusion n'a pas été construit. Exécutez « pnpm build » "
+"puis rechargez la page."
 
 #: inc/Admin/class-shortfall-screen.php:129
 msgid ""
 "Campaigns behind on their delivery goal, and those that finished short of "
 "it, to make good, credit or waive."
 msgstr ""
+"Campagnes en retard sur leur objectif de diffusion et celles qui se sont "
+"terminées en dessous de cet objectif, afin de compenser, créditer ou "
+"exonérer."
 
 #: inc/Admin/class-shortfall-screen.php:133
-#, fuzzy
 msgid "The under-delivery screen needs JavaScript enabled."
-msgstr "L'écran des conversions nécessite l'activation de JavaScript."
+msgstr "L'écran de sous-diffusion nécessite l'activation de JavaScript."
 
 #: inc/Admin/class-shortfall-screen.php:171
 msgid "Found"
-msgstr ""
+msgstr "Trouvé"
 
 #: inc/Admin/class-shortfall-screen.php:173
-#, fuzzy
 msgctxt "under-delivery status column heading"
 msgid "State"
 msgstr "État"
 
 #: inc/Admin/class-shortfall-screen.php:176
 msgid "Met its goal"
-msgstr ""
+msgstr "Objectif atteint"
 
 #: inc/Admin/class-shortfall-screen.php:177
 msgid "Made good"
-msgstr ""
+msgstr "Bon"
 
 #: inc/Admin/class-shortfall-screen.php:178
 msgctxt "under-delivery state"
 msgid "Credited"
-msgstr ""
+msgstr "Crédité"
 
 #: inc/Admin/class-shortfall-screen.php:179
 msgid "Waived"
-msgstr ""
+msgstr "Exonéré"
 
 #. translators: 1: count still owed, 2: metric such as "impressions".
 #: inc/Admin/class-shortfall-screen.php:185
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s %2$s short"
-msgstr "%1$s %2$s"
+msgstr "%1$s %2$s en moins"
 
 #: inc/Admin/class-shortfall-screen.php:186
 msgid "Open the make-good flight"
-msgstr ""
+msgstr "Ouvrir le vol de compensation"
 
 #: inc/Admin/class-shortfall-screen.php:188
-#, fuzzy
 msgid "Make good"
-msgstr "Rendre propriétaire"
+msgstr "Faire du bon"
 
 #. translators: 1: count still owed, 2: metric such as "impressions".
 #: inc/Admin/class-shortfall-screen.php:190
@@ -5991,25 +5936,29 @@ msgid ""
 "were not delivered. It starts tomorrow, runs as long as the original, and "
 "waits in the review queue like any campaign. It is never invoiced."
 msgstr ""
+"Un vol gratuit avec les mêmes publicités et emplacements, destiné aux %1$s "
+"%2$s non diffusés. Il commence demain, dure aussi longtemps que l'original "
+"et attend dans la file d'attente de validation comme toute campagne. Il "
+"n'est jamais facturé."
 
 #: inc/Admin/class-shortfall-screen.php:191
 msgid "Create make-good flight"
-msgstr ""
+msgstr "Créer un vol de compensation"
 
 #: inc/Admin/class-shortfall-screen.php:192
-#, fuzzy
 msgid "Make-good flight created. It is waiting in the review queue."
 msgstr ""
-"Campagne soumise. Elle est maintenant dans la file d'attente de révision."
+"Vols de compensation créés. Ils sont en attente dans la file d'attente de "
+"révision."
 
 #: inc/Admin/class-shortfall-screen.php:193
 msgctxt "resolve under-delivery with account credit"
 msgid "Credit"
-msgstr ""
+msgstr "Crédit"
 
 #: inc/Admin/class-shortfall-screen.php:194
 msgid "Working out the credit…"
-msgstr ""
+msgstr "Calcul du crédit…"
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-shortfall-screen.php:196
@@ -6019,41 +5968,50 @@ msgid ""
 "organization’s account. If the invoice has less left to credit, Stripe gives "
 "less, and the result says so."
 msgstr ""
+"Stripe crédite %s, la part non diffusée de la facture de cette campagne, sur "
+"le compte de l'organisation. Si la facture présente un solde créditable "
+"inférieur, Stripe crédite un montant moindre, et le résultat l'indique."
 
 #. translators: %s: an amount with its currency.
 #: inc/Admin/class-shortfall-screen.php:200
 #, php-format
 msgid "%s credited. Stripe takes it off the organization’s next invoice."
 msgstr ""
+"%s crédité. Stripe le déduit de la prochaine facture de l'organisation."
 
 #: inc/Admin/class-shortfall-screen.php:201
 msgid "Waive"
-msgstr ""
+msgstr "Exonérer"
 
 #: inc/Admin/class-shortfall-screen.php:202
 msgid ""
 "Close this shortfall with no make-good and no credit. Nothing changes for "
 "the advertiser."
 msgstr ""
+"Clôturez ce déficit sans compensation ni crédit. Rien ne change pour "
+"l'annonceur."
 
 #: inc/Admin/class-shortfall-screen.php:203
 msgid "Waive shortfall"
-msgstr ""
+msgstr "Exonérer le manque"
 
 #: inc/Admin/class-shortfall-screen.php:204
-#, fuzzy
 msgid "Shortfall waived."
-msgstr "Partage enregistré."
+msgstr "Déficit exonéré."
 
 #: inc/Admin/class-shortfall-screen.php:206
 msgid "Kept in the audit log. The advertiser does not see it. Optional."
 msgstr ""
+"Conservé dans le journal d'audit. L'annonceur ne le voit pas. Optionnel."
 
 #: inc/Admin/class-shortfall-screen.php:211
 msgid ""
 "Nothing needs attention. Campaigns with an impressions or clicks goal appear "
 "here when they fall behind or finish short."
 msgstr ""
+"Rien ne nécessite d'attention. Les campagnes avec un objectif d'impressions "
+"ou de clics apparaissent ici lorsqu'elles sont en retard ou lorsqu'elles "
+"terminent en dessous de l'objectif."
 
 #: inc/Admin/class-targeting-copy.php:31
 msgid "Add a condition"
@@ -6443,15 +6401,15 @@ msgstr ""
 "qu'elle n'a pas été régénérée."
 
 #: inc/Billing/class-stripe-client.php:129
-#, fuzzy
 msgid ""
 "The Stripe key does not have permission for this. A restricted key needs "
 "write access to customers, invoices, invoice items and credit notes, and "
 "read access to refunds."
 msgstr ""
 "La clé Stripe n'a pas les autorisations nécessaires pour cela. Une clé "
-"restreinte doit disposer d'un accès en écriture aux clients, aux factures et "
-"aux articles de facture."
+"restreinte doit disposer d'un accès en écriture aux clients, aux factures, "
+"aux articles de facture et aux avoirs, ainsi que d'un accès en lecture aux "
+"remboursements."
 
 #: inc/Billing/class-stripe-client.php:130
 msgid "Stripe is busy or unavailable. Try again in a few minutes."
@@ -6469,6 +6427,9 @@ msgid ""
 "version %d. Delete the plugin from the Plugins screen, which removes its "
 "data, and install it again."
 msgstr ""
+"Aggressive Ads est en pause : cette version ne peut pas mettre à jour les "
+"données depuis la version de base de données %d. Supprimez le plugin depuis "
+"l'écran Plugins, ce qui supprimera ses données, puis réinstallez-le."
 
 #: inc/class-plugin.php:316
 msgid ""
@@ -6476,6 +6437,10 @@ msgid ""
 "retried on every page load. If this notice stays, deactivate and reactivate "
 "the plugin: activation runs the upgrade again and shows any error."
 msgstr ""
+"Aggressive Ads est en pause : sa mise à niveau de la base de données n'est "
+"pas terminée. Elle est réessayée à chaque chargement de page. Si cet avis "
+"persiste, désactivez puis réactivez le plugin : l'activation relance la mise "
+"à niveau et affiche toute erreur éventuelle."
 
 #: inc/Core/class-post-statuses.php:204
 #: inc/Portal/class-campaign-report-view-data.php:187
@@ -6709,15 +6674,13 @@ msgstr ""
 "indisponibles. Ce contrôle ne vérifie pas chaque ressource publiée."
 
 #: inc/Install/class-assignment-health.php:83
-#, fuzzy
 msgid ""
 "Static HTML5 requires PHP 8.4 or later with ZIP and the HTML5 DOM parser. "
 "Existing image delivery remains available. See the plugin runbook."
 msgstr ""
-"Le HTML5 statique nécessite PHP 8.4 ou ultérieur avec ZIP et l’analyseur DOM "
-"HTML5, ainsi que le schéma de diffusion des images à jour. La diffusion des "
-"images existantes reste disponible. Consultez le guide d’exploitation du "
-"plugin."
+"Le HTML5 statique nécessite PHP 8.4 ou une version ultérieure, avec ZIP et "
+"l'analyseur DOM HTML5. La diffusion des images existantes reste disponible. "
+"Consultez le guide d'exécution du plugin."
 
 #: inc/Install/class-assignment-health.php:98
 msgid "Native video import is available"
@@ -6759,9 +6722,8 @@ msgstr ""
 "réactiver l'extension la relance."
 
 #: inc/Install/class-assignment-health.php:126
-#, fuzzy
 msgid "Every creative on this site can be delivered."
-msgstr "Chaque création publicitaire a une affectation de diffusion"
+msgstr "Chaque création publicitaire de ce site peut être diffusée."
 
 #: inc/Install/class-assignment-health.php:132
 msgid "Some creatives have no delivery assignment"
@@ -6770,16 +6732,16 @@ msgstr ""
 
 #. translators: %d: number of creatives without an assignment.
 #: inc/Install/class-assignment-health.php:135
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "%d creatives have no delivery assignment. Advertising still serves normally. "
 "A creative with no campaign or placement is expected here; anything else is "
 "worth reporting."
 msgstr ""
-"%d créations publicitaires ont été ignorées par la mise à niveau du modèle "
-"de diffusion, qui indique qu'elle est terminée. La publicité est toujours "
-"diffusée normalement. Une création publicitaire sans campagne ni emplacement "
-"est attendue ici ; il est conseillé de signaler tout autre cas."
+"%d créations publicitaires n'ont aucune affectation de diffusion. La "
+"publicité continue d'être diffusée normalement. Il est attendu qu'une "
+"création publicitaire n'ait ni campagne ni emplacement ici ; tout autre cas "
+"est à signaler."
 
 #: inc/Install/class-assignment-health.php:154
 #: inc/Install/class-billing-health.php:219
@@ -6809,9 +6771,8 @@ msgstr ""
 "→ Paramètres lorsque vous êtes prêt à facturer les annonceurs."
 
 #: inc/Install/class-billing-health.php:132
-#, fuzzy
 msgid "A ledger transaction is incomplete"
-msgstr "La réconciliation de la facturation n'a pas été exécutée récemment"
+msgstr "Une transaction du grand livre est incomplète"
 
 #: inc/Install/class-billing-health.php:132
 msgid ""
@@ -6819,6 +6780,10 @@ msgid ""
 "If the transaction remains incomplete, investigate its provider reference "
 "before authorizing more compensation."
 msgstr ""
+"Rétablissez la disponibilité de la base de données et réessayez la "
+"réconciliation des factures et des crédits. Si la transaction reste "
+"incomplète, vérifiez sa référence fournisseur avant d'autoriser une "
+"compensation supplémentaire."
 
 #: inc/Install/class-billing-health.php:136
 msgid "The advertising ledger does not balance"
@@ -6829,6 +6794,9 @@ msgid ""
 "At least one ledger transaction does not sum to zero. Retry billing "
 "reconciliation and investigate the transaction if it remains unbalanced."
 msgstr ""
+"Au moins une transaction du grand livre ne s'annule pas à zéro. Réessayez la "
+"réconciliation de la facturation et examinez la transaction si elle reste "
+"déséquilibrée."
 
 #: inc/Install/class-billing-health.php:140
 msgid "The saved Stripe keys need to be entered again"
@@ -6895,7 +6863,7 @@ msgstr ""
 
 #: inc/Install/class-billing-health.php:156
 msgid "Package change credits are waiting"
-msgstr ""
+msgstr "Les crédits de changement de package sont en attente"
 
 #: inc/Install/class-billing-health.php:156
 msgid ""
@@ -6904,11 +6872,15 @@ msgid ""
 "could not be reached. Each is retried hourly; if it stays, check the "
 "campaign’s invoice and the audit log."
 msgstr ""
+"Au moins une rétrogradation approuvée depuis plus d'un jour n'a pas encore "
+"été créditée dans Stripe, généralement parce que la facture de la campagne "
+"n'a pas été créée ou que Stripe n'a pas pu être atteint. Chaque tentative "
+"est renouvelée chaque heure ; si le problème persiste, vérifiez la facture "
+"de la campagne et le journal d'audit."
 
 #: inc/Install/class-billing-health.php:160
-#, fuzzy
 msgid "Billing reconciliation is incomplete"
-msgstr "La réconciliation de la facturation n'a pas été exécutée récemment"
+msgstr "La réconciliation de la facturation est incomplète"
 
 #: inc/Install/class-billing-health.php:160
 msgid ""
@@ -6916,6 +6888,9 @@ msgid ""
 "billing audit log and retry reconciliation before issuing further "
 "compensation."
 msgstr ""
+"Au moins une facture ou un mouvement de fonds n'a pas pu être rapproché. "
+"Consultez le journal d'audit de la facturation et relancez le rapprochement "
+"avant d'émettre toute compensation supplémentaire."
 
 #: inc/Install/class-billing-health.php:164
 msgid "Billing reconciliation has not run recently"
@@ -6967,7 +6942,7 @@ msgstr "Factures en attente de création : %d"
 #: inc/Install/class-billing-health.php:212
 #, php-format
 msgid "Package change credits waiting over a day: %d"
-msgstr ""
+msgstr "Crédits de changement de package en attente depuis plus d'un jour : %d"
 
 #: inc/Install/class-conversion-health.php:77
 msgid "Advertising conversions are being recorded"
@@ -7134,73 +7109,78 @@ msgstr ""
 "publicitaires"
 
 #: inc/Install/class-decision-health.php:64
-#, fuzzy
 msgid "The decision engine is serving from creative assignments."
 msgstr ""
-"Le remplissage natif est diffusé à partir des affectations de créations "
-"publicitaires"
+"Le moteur de décision diffuse à partir des affectations de créations "
+"publicitaires."
 
 #: inc/Install/class-decision-health.php:70
 msgid "The creative assignment table is not ready"
 msgstr "Le tableau d'affectation des créations publicitaires n'est pas prêt"
 
 #: inc/Install/class-decision-health.php:71
-#, fuzzy
 msgid ""
 "The serving table is missing. Deactivate and reactivate the plugin to repair "
 "the schema."
 msgstr ""
-"Les rapports de rétroplénage des affectations sont terminés, mais la table "
-"de diffusion est manquante. Désactivez puis réactivez l'extension pour "
-"réparer le schéma."
+"Le tableau de diffusion est manquant. Désactivez puis réactivez le plugin "
+"pour réparer le schéma."
 
 #: inc/Install/class-publisher-health.php:61
 msgid "Under-delivered advertising has been dealt with"
-msgstr ""
+msgstr "La sous-diffusion publicitaire a été traitée"
 
 #: inc/Install/class-publisher-health.php:65
-#, fuzzy
 msgid "Campaign renewals are completing"
-msgstr "Campagne renommée."
+msgstr "Les renouvellements de campagnes sont en cours"
 
 #: inc/Install/class-publisher-health.php:70
 #: inc/Install/class-publisher-health.php:87
 msgid "Accepted advertising proposals are complete"
-msgstr ""
+msgstr "Les propositions publicitaires acceptées sont complètes"
 
 #: inc/Install/class-publisher-health.php:84
 msgid "An accepted proposal needs reconciliation"
-msgstr ""
+msgstr "Une proposition acceptée nécessite une réconciliation"
 
 #: inc/Install/class-publisher-health.php:84
 msgid ""
 "Check the acceptance evidence and outstanding campaign conversion errors. "
 "Retry conversion only after verifying the agreement."
 msgstr ""
+"Vérifiez les preuves d'acceptation et les erreurs de conversion de campagne "
+"en attente. Réessayez la conversion uniquement après avoir vérifié l'accord."
 
 #: inc/Install/class-publisher-health.php:87
 msgid "No missing agreement record or overdue conversion was found."
 msgstr ""
+"Aucun enregistrement d'accord manquant ni conversion en retard n'a été "
+"trouvé."
 
 #: inc/Install/class-publisher-health.php:99
 msgid "Under-delivery compensation needs reconciliation"
-msgstr ""
+msgstr "La compensation pour sous-diffusion nécessite une réconciliation"
 
 #: inc/Install/class-publisher-health.php:99
 msgid ""
 "Check incomplete shortfall resolutions against their campaigns or Stripe "
 "credit notes before issuing additional compensation."
 msgstr ""
+"Vérifiez les résolutions incomplètes des insuffisances par rapport à leurs "
+"campagnes ou aux avoirs Stripe avant d'émettre une compensation "
+"supplémentaire."
 
 #: inc/Install/class-publisher-health.php:108
 msgid "No under-delivered campaign has been waiting long for a decision"
-msgstr ""
+msgstr "Aucune campagne sous-diffusée n'attend depuis longtemps une décision"
 
 #: inc/Install/class-publisher-health.php:109
 msgid ""
 "Campaigns that finished short of their goal are being given a make-good, a "
 "credit or a recorded waiver."
 msgstr ""
+"Les campagnes qui n'ont pas atteint leur objectif reçoivent un complément de "
+"diffusion, un avoir ou une dérogation enregistrée."
 
 #. translators: %d: number of under-delivered campaigns.
 #: inc/Install/class-publisher-health.php:118
@@ -7209,7 +7189,9 @@ msgid "%d under-delivered campaign has waited more than 14 days for a decision"
 msgid_plural ""
 "%d under-delivered campaigns have waited more than 14 days for a decision"
 msgstr[0] ""
+"%d campagne sous-diffusée attend depuis plus de 14 jours une décision"
 msgstr[1] ""
+"%d campagnes sous-diffusées ont attendu plus de 14 jours pour une décision"
 
 #: inc/Install/class-publisher-health.php:121
 msgid ""
@@ -7217,23 +7199,25 @@ msgid ""
 "credit or a waiver with a reason. Until then the advertiser has not been "
 "compensated."
 msgstr ""
+"Chaque campagne qui n'a pas atteint son objectif nécessite un vol de "
+"compensation, un crédit ou une exonération avec un motif. En attendant, "
+"l'annonceur n'a pas été indemnisé."
 
 #: inc/Install/class-publisher-health.php:137
-#, fuzzy
 msgid "No campaign renewal has failed"
-msgstr "Aucune campagne pour le moment"
+msgstr "Aucun renouvellement de campagne n'a échoué"
 
 #: inc/Install/class-publisher-health.php:138
 msgid "Every renewal an advertiser accepted made its campaign."
-msgstr ""
+msgstr "Chaque renouvellement accepté par un annonceur a prolongé sa campagne."
 
 #. translators: %d: number of failed renewals.
 #: inc/Install/class-publisher-health.php:147
-#, fuzzy, php-format
+#, php-format
 msgid "%d campaign renewal failed"
 msgid_plural "%d campaign renewals failed"
-msgstr[0] "Campagne renommée."
-msgstr[1] "Campagne renommée."
+msgstr[0] "Échec du renouvellement de la campagne %d"
+msgstr[1] "%d renouvellements de campagne ont échoué"
 
 #: inc/Install/class-publisher-health.php:150
 msgid ""
@@ -7241,6 +7225,10 @@ msgid ""
 "a reason staff must fix first, such as a placement that was switched off. "
 "The audit log shows renewal.failed with the reason."
 msgstr ""
+"L'annonceur a été informé et peut renouveler, mais un renouvellement échoue "
+"généralement pour une raison que le personnel doit d'abord corriger, comme "
+"un emplacement qui a été désactivé. Le journal d'audit affiche "
+"renewal.failed avec la raison."
 
 #: inc/Install/class-rewrite-health.php:76
 #: inc/Install/class-rewrite-health.php:110
@@ -7447,6 +7435,7 @@ msgstr "Se termine le : %s"
 #: inc/Notification/class-ending-soon-mailer.php:283
 msgid "To run it again from the day it ends, renew it in one click:"
 msgstr ""
+"Pour le relancer à partir de la date de fin, renouvelez-le en un clic :"
 
 #: inc/Notification/class-ending-soon-mailer.php:286
 #: inc/Notification/class-notification-service.php:574
@@ -7457,28 +7446,26 @@ msgstr "Ouvrez votre campagne :"
 #: inc/Notification/class-message-mailer.php:268
 #, php-format
 msgid "%s sent a message about a campaign."
-msgstr ""
+msgstr "%s a envoyé un message au sujet d'une campagne."
 
 #: inc/Notification/class-message-mailer.php:271
-#, fuzzy
 msgid "The review team sent you a message about your campaign."
-msgstr "L'équipe de révision n'a pas pu approuver cette campagne."
+msgstr ""
+"L'équipe de révision vous a envoyé un message concernant votre campagne."
 
 #: inc/Notification/class-message-mailer.php:278
-#, fuzzy
 msgid "Reply on the campaign:"
-msgstr "Renouveler la campagne"
+msgstr "Répondre sur la campagne :"
 
 #: inc/Notification/class-message-mailer.php:278
-#, fuzzy
 msgid "Reply on your campaign:"
-msgstr "Ouvrez votre campagne :"
+msgstr "Répondre à votre campagne :"
 
 #. translators: 1: site name. 2: campaign title.
 #: inc/Notification/class-message-mailer.php:285
-#, fuzzy, php-format
+#, php-format
 msgid "[%1$s] New message: %2$s"
-msgstr "[%1$s] Nouvelle campagne soumise : %2$s"
+msgstr "[%1$s] Nouveau message : %2$s"
 
 #: inc/Notification/class-notification-service.php:544
 msgid "Campaign not approved"
@@ -7797,7 +7784,7 @@ msgstr ""
 #: inc/Notification/class-proposal-mailer.php:108
 #, php-format
 msgid "[%1$s] You have a new proposal"
-msgstr ""
+msgstr "[%1$s] Vous avez une nouvelle proposition"
 
 #. translators: %s: site name.
 #: inc/Notification/class-proposal-mailer.php:111
@@ -7806,38 +7793,40 @@ msgid ""
 "%s sent you a proposal. Open it to see the terms and accept, decline or ask "
 "for changes."
 msgstr ""
+"%s vous a envoyé une proposition. Ouvrez-la pour consulter les conditions et "
+"l'accepter, la refuser ou demander des modifications."
 
 #. translators: 1: site name. 2: organization name. 3: proposal number.
 #: inc/Notification/class-proposal-mailer.php:144
 #, php-format
 msgid "[%1$s] %2$s accepted proposal #%3$d"
-msgstr ""
+msgstr "[%1$s] %2$s a accepté la proposition n° %3$d"
 
 #. translators: 1: site name. 2: organization name. 3: proposal number.
 #: inc/Notification/class-proposal-mailer.php:146
 #, php-format
 msgid "[%1$s] %2$s declined proposal #%3$d"
-msgstr ""
+msgstr "[%1$s] %2$s a refusé la proposition n° %3$d"
 
 #. translators: 1: site name. 2: organization name. 3: proposal number.
 #: inc/Notification/class-proposal-mailer.php:148
-#, fuzzy, php-format
+#, php-format
 msgid "[%1$s] %2$s asked for changes to proposal #%3$d"
-msgstr "%1$s a demandé une modification de %2$s"
+msgstr "[%1$s] %2$s a demandé des modifications à la proposition n° %3$d"
 
 #: inc/Notification/class-proposal-mailer.php:151
 msgid "Open the proposal to see the answer and any message with it:"
-msgstr ""
+msgstr "Ouvrez la proposition pour voir la réponse et tout message associé :"
 
 #. translators: 1: site name. 2: organization name.
 #: inc/Notification/class-proposal-mailer.php:180
-#, fuzzy, php-format
+#, php-format
 msgid "[%1$s] %2$s asked for a quote"
-msgstr "%1$s %2$s"
+msgstr "[%1$s] %2$s a demandé un devis"
 
 #: inc/Notification/class-proposal-mailer.php:182
 msgid "Open the request to price it and send a proposal:"
-msgstr ""
+msgstr "Ouvrez la demande pour la chiffrer et envoyer une proposition :"
 
 #: inc/Notification/class-request-mailer.php:323
 msgid "Action requested"
@@ -8108,6 +8097,8 @@ msgid ""
 "These terms were agreed in a proposal and cannot be changed. Ask the "
 "publisher for a new proposal."
 msgstr ""
+"Ces conditions ont été convenues dans une proposition et ne peuvent pas être "
+"modifiées. Demandez à l'éditeur de soumettre une nouvelle proposition."
 
 #: inc/Portal/class-campaign-actions.php:850
 #: inc/Workflow/class-campaign-copier.php:385
@@ -8157,41 +8148,37 @@ msgstr "Il n'y a aucune demande à retirer."
 #: inc/Portal/class-campaign-actions.php:860
 #: inc/Workflow/class-campaign-messages.php:104
 msgid "Write a message first."
-msgstr ""
+msgstr "Rédigez d'abord un message."
 
 #: inc/Portal/class-campaign-actions.php:861
 #: inc/Workflow/class-campaign-messages.php:108
-#, fuzzy
 msgid "That message is too long."
-msgstr "Cette explication est trop longue."
+msgstr "Ce message est trop long."
 
 #: inc/Portal/class-campaign-actions.php:862
-#, fuzzy
 msgid "The message could not be sent. Please try again."
-msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
+msgstr "Le message n'a pas pu être envoyé. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:863
 #: inc/Workflow/class-campaign-renewals.php:209
-#, fuzzy
 msgid ""
 "The price has changed since this page was opened. Check the new price and "
 "renew again."
 msgstr ""
-"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
-"Demandez à l'annonceur de les demander à nouveau."
+"Le prix a changé depuis l'ouverture de cette page. Vérifiez le nouveau prix "
+"et renouvelez à nouveau."
 
 #: inc/Portal/class-campaign-actions.php:864
 #: inc/Workflow/class-campaign-renewals.php:220
 #: inc/Workflow/class-campaign-renewals.php:229
 #: inc/Workflow/class-campaign-renewals.php:368
-#, fuzzy
 msgid "This campaign has already been renewed."
-msgstr "Cet identifiant a déjà été utilisé."
+msgstr "Cette campagne a déjà été renouvelée."
 
 #: inc/Portal/class-campaign-actions.php:865
 #: inc/Workflow/class-campaign-renewals.php:352
 msgid "Only a campaign that is running or has finished can be renewed."
-msgstr ""
+msgstr "Seule une campagne en cours ou terminée peut être renouvelée."
 
 #: inc/Portal/class-campaign-actions.php:866
 #: inc/Workflow/class-campaign-renewals.php:358
@@ -8199,18 +8186,18 @@ msgid ""
 "This campaign’s package is no longer offered, so it cannot be renewed as it "
 "is. Create a new campaign instead."
 msgstr ""
+"Le forfait de cette campagne n'est plus proposé, il ne peut donc pas être "
+"renouvelé en l'état. Créez plutôt une nouvelle campagne."
 
 #: inc/Portal/class-campaign-actions.php:867
 #: inc/Workflow/class-campaign-renewals.php:362
-#, fuzzy
 msgid "This organization is not active."
-msgstr "Le nom de l'organisation n'est pas valide."
+msgstr "Cette organisation n'est pas active."
 
 #: inc/Portal/class-campaign-actions.php:868
 #: inc/Workflow/class-campaign-renewals.php:274
-#, fuzzy
 msgid "There is no renewal offer to decline."
-msgstr "Aucune organisation à signaler."
+msgstr "Il n'y a pas d'offre de renouvellement à refuser."
 
 #: inc/Portal/class-campaign-actions.php:869
 #: inc/Workflow/class-campaign-codes.php:379
@@ -8218,6 +8205,8 @@ msgid ""
 "That code cannot be used for this campaign. Check the spelling, or ask us "
 "which packages it covers."
 msgstr ""
+"Ce code ne peut pas être utilisé pour cette campagne. Vérifiez l'orthographe "
+"ou demandez-nous quels forfaits il couvre."
 
 #: inc/Portal/class-campaign-actions.php:870
 #: inc/Workflow/class-campaign-codes.php:373
@@ -8225,6 +8214,8 @@ msgid ""
 "This code paid for a different package. Choose that package, then enter the "
 "code again."
 msgstr ""
+"Ce code a été utilisé pour un autre forfait. Sélectionnez ce forfait, puis "
+"saisissez à nouveau le code."
 
 #: inc/Portal/class-campaign-actions.php:871
 #: inc/Workflow/class-campaign-codes.php:225
@@ -8232,62 +8223,57 @@ msgid ""
 "Your code can no longer be used. Remove it to submit at the package’s price, "
 "or ask us about it."
 msgstr ""
+"Votre code ne peut plus être utilisé. Supprimez-le pour soumettre à la prix "
+"du package, ou demandez-nous des informations à ce sujet."
 
 #: inc/Portal/class-campaign-actions.php:872
 #: inc/Workflow/class-campaign-codes.php:209
-#, fuzzy
 msgid ""
 "The price changed after your code was entered. Remove the code and enter it "
 "again."
 msgstr ""
-"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
-"Demandez à l'annonceur de les demander à nouveau."
+"Le prix a changé après la saisie de votre code. Supprimez le code et "
+"saisissez-le à nouveau."
 
 #: inc/Portal/class-campaign-actions.php:873
 #: inc/Workflow/class-draft-price.php:123
-#, fuzzy
 msgid ""
 "The price of this package has changed. Check the new total, then submit "
 "again."
 msgstr ""
-"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
-"Demandez à l'annonceur de les demander à nouveau."
+"Le prix de ce forfait a changé. Vérifiez le nouveau total, puis soumettez à "
+"nouveau."
 
 #: inc/Portal/class-campaign-actions.php:874
 #: inc/Workflow/class-campaign-codes.php:349
-#, fuzzy
 msgid "This campaign already has a code. Remove it before entering another."
 msgstr ""
-"Cet emplacement a déjà le maximum de %d créations publicitaires. Supprimez-"
-"en une avant d'en téléverser une autre."
+"Cette campagne possède déjà un code. Supprimez-le avant d'en saisir un autre."
 
 #: inc/Portal/class-campaign-actions.php:875
 #: inc/Workflow/class-campaign-codes.php:339
-#, fuzzy
 msgid ""
 "This campaign’s price is already agreed, so a code cannot be used on it."
 msgstr ""
-"La campagne a déjà démarré, sa date de début ne peut donc pas être modifiée."
+"Le prix de cette campagne est déjà convenu, un code ne peut donc pas y être "
+"utilisé."
 
 #: inc/Portal/class-campaign-actions.php:876
 #: inc/Workflow/class-campaign-code-manager.php:252
 #: inc/Workflow/class-campaign-codes.php:609
-#, fuzzy
 msgid "The code could not be saved. Please try again."
-msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
+msgstr "Le code n'a pas pu être enregistré. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:877
 #: inc/Repository/class-campaign-code-repository.php:645
-#, fuzzy
 msgid "The code could not be checked. Please try again."
-msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
+msgstr "Le code n'a pas pu être vérifié. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:878
 #: inc/Workflow/class-campaign-renewals.php:175
 #: inc/Workflow/class-campaign-renewals.php:388
-#, fuzzy
 msgid "The renewal could not be made. Please try again."
-msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+msgstr "Le renouvellement n'a pas pu être effectué. Veuillez réessayer."
 
 #: inc/Portal/class-campaign-actions.php:879
 #: inc/Workflow/class-campaign-editor.php:321
@@ -8300,6 +8286,8 @@ msgid ""
 "The package and dates were agreed in a proposal and cannot be changed here. "
 "Ask the publisher for a new proposal."
 msgstr ""
+"Le forfait et les dates ont été convenus dans une proposition et ne peuvent "
+"pas être modifiés ici. Demandez à l'éditeur une nouvelle proposition."
 
 #: inc/Portal/class-campaign-change-form.php:121
 #: inc/Workflow/class-live-package-change.php:353
@@ -8307,6 +8295,8 @@ msgid ""
 "This campaign is already paid for, so its package cannot be changed here. "
 "Ask us about moving it to another one."
 msgstr ""
+"Cette campagne est déjà réglée, son forfait ne peut donc pas être modifié "
+"ici. Contactez-nous pour la transférer vers un autre forfait."
 
 #: inc/Portal/class-campaign-change-form.php:122
 msgid "Nothing has changed yet. Change something before you submit."
@@ -9322,43 +9312,38 @@ msgstr ""
 #: inc/Portal/class-proposal-actions.php:92
 #: inc/Workflow/class-proposal-responses.php:305
 msgid "This offer has expired. Ask the publisher to send it again."
-msgstr ""
+msgstr "Cette offre a expiré. Demandez à l'éditeur de la renvoyer."
 
 #: inc/Portal/class-proposal-actions.php:93
-#, fuzzy
 msgid "This offer is no longer open."
-msgstr "Ce fichier fait %s."
+msgstr "Cette offre n'est plus ouverte."
 
 #: inc/Portal/class-proposal-actions.php:94
-#, fuzzy
 msgid "This offer changed since you opened it. Check it again below."
 msgstr ""
-"Ces parts n'ont pas pu être enregistrées. Rechargez la page et réessayez."
+"Cette offre a changé depuis que vous l'avez ouverte. Vérifiez-la à nouveau "
+"ci-dessous."
 
 #: inc/Portal/class-proposal-actions.php:95
 #: inc/Workflow/class-proposal-responses.php:188
 msgid "Say what you would like changed."
-msgstr ""
+msgstr "Indiquez ce que vous souhaitez modifier."
 
 #: inc/Portal/class-proposal-actions.php:96
-#, fuzzy
 msgid "Too many requests. Please wait a little and try again."
-msgstr ""
-"Trop de tentatives de connexion. Veuillez patienter quelques minutes et "
-"réessayer."
+msgstr "Trop de requêtes. Veuillez patienter un instant et réessayer."
 
 #: inc/Portal/class-proposal-actions.php:97
-#, fuzzy
 msgid "That could not be done. Please try again."
-msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+msgstr "Cela n'a pas pu être effectué. Veuillez réessayer."
 
 #. translators: %s: number of clicks.
 #: inc/Portal/class-proposals-view-data.php:174
-#, fuzzy, php-format
+#, php-format
 msgid "%s click"
 msgid_plural "%s clicks"
-msgstr[0] "Clics"
-msgstr[1] "Clics"
+msgstr[0] "%s clic"
+msgstr[1] "%s clics"
 
 #. translators: %s: number of impressions.
 #: inc/Portal/class-proposals-view-data.php:176
@@ -9526,9 +9511,8 @@ msgid "Delete campaign"
 msgstr "Supprimer la campagne"
 
 #: inc/Portal/class-view-data.php:765
-#, fuzzy
 msgid "Review team"
-msgstr "L'équipe de révision"
+msgstr "Équipe de révision"
 
 #: inc/Repository/class-campaign-draft-persistence.php:50
 msgid "The campaign changes could not be saved completely."
@@ -9598,9 +9582,9 @@ msgid "The organization could not be renamed."
 msgstr "L'organisation n'a pas pu être renommée."
 
 #: inc/Repository/class-proposal-repository.php:697
-#, fuzzy
 msgid "The proposal terms could not be read. Please try again."
-msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
+msgstr ""
+"Les conditions de la proposition n'ont pas pu être lues. Veuillez réessayer."
 
 #: inc/Repository/class-rollup-report-repository.php:411
 msgid "The report could not be loaded. Please try again."
@@ -9933,9 +9917,8 @@ msgstr ""
 "restent planifiées."
 
 #: inc/Security/class-delivery-health.php:124
-#, fuzzy
 msgid "Old advertising events are not being removed"
-msgstr "Les conversions publicitaires sont en cours d'enregistrement"
+msgstr "Les anciens événements publicitaires ne sont pas supprimés"
 
 #: inc/Security/class-delivery-health.php:131
 msgid "Advertising delivery dependencies are healthy"
@@ -9956,12 +9939,17 @@ msgstr ""
 msgid ""
 "The oldest stored event is from %1$s, but events are kept for %2$d days."
 msgstr ""
+"L'événement le plus ancien enregistré date du %1$s, mais les événements sont "
+"conservés pendant %2$d jours."
 
 #: inc/Security/class-delivery-health.php:163
 msgid ""
 "The hourly cleanup job is scheduled but has not run for over an hour, so "
 "WordPress cron is not running. Run it from a real system cron."
 msgstr ""
+"La tâche de nettoyage horaire est planifiée mais n'a pas été exécutée depuis "
+"plus d'une heure, ce qui indique que WordPress cron ne fonctionne pas. "
+"Exécutez-la depuis un cron système réel."
 
 #: inc/Security/class-delivery-health.php:170
 msgid ""
@@ -9969,6 +9957,10 @@ msgid ""
 "day, and the recount has stopped. Check that WordPress cron runs and that "
 "the reconciliation job is not failing."
 msgstr ""
+"Les anciens événements ne sont supprimés qu'après la fin de la recomptage "
+"nocturne de leur journée, et que le recomptage s'est arrêté. Vérifiez que le "
+"cron WordPress s'exécute et que le travail de réconciliation ne génère pas "
+"d'échec."
 
 #. translators: %s: rows removed per hourly run, e.g. 100,000.
 #: inc/Security/class-delivery-health.php:175
@@ -9977,12 +9969,15 @@ msgid ""
 "More events arrive than the hourly cleanup removes (up to %s an hour). Run "
 "WordPress cron from a real system cron, or shorten the retention period."
 msgstr ""
+"Plus d'événements arrivent que le nettoyage horaire n'en supprime (jusqu'à "
+"%s par heure). Exécutez la tâche cron WordPress depuis un cron système réel, "
+"ou réduisez la période de rétention."
 
 #. translators: 1: approximate number of stored events; 2: table size, e.g. 1.2 GB.
 #: inc/Security/class-delivery-health.php:194
 #, php-format
 msgid "The events table holds about %1$s events (%2$s)."
-msgstr ""
+msgstr "La table des événements contient environ %1$s événements (%2$s)."
 
 #: inc/Security/class-delivery-health.php:223
 msgid "No day has been reconciled yet."
@@ -10283,13 +10278,12 @@ msgstr ""
 "raison pour la réserver malgré cela."
 
 #: inc/Workflow/class-booking-service.php:169
-#, fuzzy
 msgid ""
 "This placement is already held for these dates. Release that booking to "
 "change it."
 msgstr ""
-"Cet emplacement n'a aucune création publicitaire active, il n'a donc rien à "
-"afficher pour le moment."
+"Cet emplacement est déjà réservé pour ces dates. Libérez cette réservation "
+"pour la modifier."
 
 #: inc/Workflow/class-booking-service.php:177
 msgid "The booking could not be recorded."
@@ -10338,9 +10332,8 @@ msgid "That placement is not part of this campaign."
 msgstr "Cet emplacement ne fait pas partie de cette campagne."
 
 #: inc/Workflow/class-campaign-bookings.php:200
-#, fuzzy
 msgid "Enter how many impressions to hold."
-msgstr "Saisissez le nombre de fois qu'un visiteur peut la voir."
+msgstr "Saisissez le nombre d'impressions à réserver."
 
 #: inc/Workflow/class-campaign-bookings.php:204
 #: inc/Workflow/class-campaign-bookings.php:543
@@ -10348,27 +10341,28 @@ msgid ""
 "Inventory can only be held for a campaign that has been submitted and has "
 "not ended."
 msgstr ""
+"Le stock ne peut être réservé que pour une campagne qui a été soumise et qui "
+"n'a pas pris fin."
 
 #: inc/Workflow/class-campaign-bookings.php:280
-#, fuzzy
 msgid "Placement not found."
-msgstr "Page introuvable"
+msgstr "Emplacement introuvable."
 
 #: inc/Workflow/class-campaign-bookings.php:284
-#, fuzzy
 msgid "Choose a valid date range."
-msgstr "Choisissez une date de fin."
+msgstr "Sélectionnez une plage de dates valide."
 
 #: inc/Workflow/class-campaign-bookings.php:464
 #: inc/Workflow/class-campaign-bookings.php:522
-#, fuzzy
 msgid "Booking not found."
-msgstr "Campagne introuvable."
+msgstr "Réservation introuvable."
 
 #: inc/Workflow/class-campaign-bookings.php:497
 #: inc/Workflow/class-campaign-bookings.php:506
 msgid "This booking cannot change that way. Reload to see where it stands."
 msgstr ""
+"Cette réservation ne peut pas être modifiée de cette manière. Rechargez la "
+"page pour voir son état actuel."
 
 #: inc/Workflow/class-campaign-bookings.php:539
 #: inc/Workflow/class-campaign-bulk-actions.php:207
@@ -10385,9 +10379,8 @@ msgid "Campaign not found."
 msgstr "Campagne introuvable."
 
 #: inc/Workflow/class-campaign-bookings.php:550
-#, fuzzy
 msgid "This campaign has no dates to hold inventory for."
-msgstr "Cette campagne n'a aucune modification en attente de révision."
+msgstr "Cette campagne n'a pas de dates pour réserver des inventaires."
 
 #: inc/Workflow/class-campaign-bookings.php:686
 #: inc/Workflow/class-campaign-change-manager.php:400
@@ -10397,44 +10390,39 @@ msgid "Another request is already updating this campaign. Please try again."
 msgstr "Une autre demande met déjà à jour cette campagne. Veuillez réessayer."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:118
-#, fuzzy
 msgid "That action cannot be applied to several campaigns."
-msgstr "Cela ne peut pas être demandé pour cette campagne."
+msgstr "Cette action ne peut pas être appliquée à plusieurs campagnes."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:124
-#, fuzzy
 msgid "Select at least one campaign."
-msgstr "Conservez au moins un emplacement."
+msgstr "Sélectionnez au moins une campagne."
 
 #. translators: %d: the most campaigns one action may cover.
 #: inc/Workflow/class-campaign-bulk-actions.php:131
 #, php-format
 msgid "Select at most %d campaigns at a time."
-msgstr ""
+msgstr "Sélectionnez au maximum %d campagnes à la fois."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:179
 msgid "Something went wrong. Nothing else was changed for this campaign."
 msgstr ""
+"Une erreur s'est produite. Rien d'autre n'a été modifié pour cette campagne."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:227
-#, fuzzy
 msgid "It is not waiting for review."
-msgstr "Mise à jour en attente de révision"
+msgstr "Elle n'est pas en attente de validation."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:228
-#, fuzzy
 msgid "It is not in review."
-msgstr "Mise à jour envoyée pour examen."
+msgstr "Elle n'est pas en cours d'examen."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:229
-#, fuzzy
 msgid "It is not scheduled or running."
-msgstr "Cette campagne est programmée pour cesser sa diffusion bientôt."
+msgstr "Elle n'est pas planifiée ni en cours d'exécution."
 
 #: inc/Workflow/class-campaign-bulk-actions.php:230
-#, fuzzy
 msgid "It is not paused."
-msgstr "En ligne ou en pause"
+msgstr "Elle n'est pas en pause."
 
 #: inc/Workflow/class-campaign-change-manager.php:190
 #: inc/Workflow/class-campaign-change-manager.php:260
@@ -10519,13 +10507,13 @@ msgstr ""
 "Demandez à l'annonceur de les demander à nouveau."
 
 #: inc/Workflow/class-campaign-change-manager.php:472
-#, fuzzy
 msgid ""
 "The package price has changed since this was submitted, so it cannot be "
 "approved. Ask the advertiser to request it again."
 msgstr ""
-"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
-"Demandez à l'annonceur de les demander à nouveau."
+"Le prix du forfait a changé depuis la soumission de cette demande, il ne "
+"peut donc pas être approuvé. Demandez à l'annonceur de la soumettre à "
+"nouveau."
 
 #: inc/Workflow/class-campaign-change-manager.php:509
 msgid "You do not have permission to decide campaign changes."
@@ -10559,9 +10547,8 @@ msgid "Open-ended"
 msgstr "Ouvert"
 
 #: inc/Workflow/class-campaign-code-manager.php:75
-#, fuzzy
 msgid "One of those packages no longer exists."
-msgstr "Cette création publicitaire n'existe plus."
+msgstr "L'un de ces packages n'existe plus."
 
 #. translators: %s: package name.
 #: inc/Workflow/class-campaign-code-manager.php:85
@@ -10570,76 +10557,79 @@ msgid ""
 "%s is priced in another currency, or costs no more than this discount. A "
 "code must leave something to pay."
 msgstr ""
+"%s est facturé dans une autre devise, ou ne coûte pas plus que cette remise. "
+"Un code doit laisser un montant à payer."
 
 #: inc/Workflow/class-campaign-code-manager.php:98
 msgid "That code already exists. Codes are not reused, even after they end."
 msgstr ""
+"Ce code existe déjà. Les codes ne sont pas réutilisés, même après leur "
+"expiration."
 
 #: inc/Workflow/class-campaign-code-manager.php:150
-#, fuzzy
 msgid "That package is not on sale. Choose one that is."
-msgstr "Ce forfait n'est plus disponible. Choisissez un autre forfait."
+msgstr "Ce forfait n'est pas en vente. Choisissez-en un qui l'est."
 
 #: inc/Workflow/class-campaign-code-manager.php:154
-#, fuzzy
 msgid "That organization is not active."
-msgstr "Le nom de l'organisation n'est pas valide."
+msgstr "Cette organisation n'est pas active."
 
 #: inc/Workflow/class-campaign-code-manager.php:201
-#, fuzzy
 msgid "That code has already ended."
-msgstr "Cet identifiant a déjà été utilisé."
+msgstr "Ce code a déjà expiré."
 
 #: inc/Workflow/class-campaign-code-manager.php:216
 msgid "Use 4 to 40 letters, numbers and hyphens for the code."
-msgstr ""
+msgstr "Utilisez de 4 à 40 lettres, chiffres et tirets pour le code."
 
 #: inc/Workflow/class-campaign-code-manager.php:217
 msgid "Enter a percentage from 1 to 99, or an amount, but not both."
-msgstr ""
+msgstr "Saisissez un pourcentage de 1 à 99 ou un montant, mais pas les deux."
 
 #: inc/Workflow/class-campaign-code-manager.php:218
-#, fuzzy
 msgid "Enter an amount above zero."
-msgstr "Saisissez un nom d'emplacement."
+msgstr "Saisissez un montant supérieur à zéro."
 
 #: inc/Workflow/class-campaign-code-manager.php:219
 msgid "Choose a last day that is not in the past and not before the first day."
 msgstr ""
+"Choisissez une date de fin qui n'est pas dans le passé et qui n'est pas "
+"antérieure à la date de début."
 
 #: inc/Workflow/class-campaign-code-manager.php:220
-#, fuzzy
 msgid "Choose the package that was paid for."
-msgstr "Choisissez un forfait et des dates"
+msgstr "Sélectionnez le forfait qui a été payé."
 
 #: inc/Workflow/class-campaign-code-manager.php:221
 msgid ""
 "Say how it was paid, such as a check number or transfer reference, in 190 "
 "characters or fewer."
 msgstr ""
+"Indiquez la méthode de paiement, par exemple un numéro de chèque ou une "
+"référence de virement, en 190 caractères maximum."
 
 #: inc/Workflow/class-campaign-code-manager.php:222
 msgid "Choose the day it was paid, not a future one."
-msgstr ""
+msgstr "Choisissez le jour du paiement, pas une date future."
 
 #: inc/Workflow/class-campaign-code-manager.php:223
 msgid ""
 "Choose fewer packages, or leave them all unselected to cover every package."
 msgstr ""
+"Choisissez moins de forfaits, ou ne sélectionnez aucun d'entre eux pour "
+"couvrir tous les forfaits."
 
 #: inc/Workflow/class-campaign-code-manager.php:224
-#, fuzzy
 msgid "That note is too long."
-msgstr "Cette explication est trop longue."
+msgstr "Cette note est trop longue."
 
 #: inc/Workflow/class-campaign-code-manager.php:225
 msgid "Enter a whole number of uses, or 0 for no limit."
-msgstr ""
+msgstr "Saisissez un nombre entier d'utilisations, ou 0 pour aucune limite."
 
 #: inc/Workflow/class-campaign-code-manager.php:257
-#, fuzzy
 msgid "You do not have permission to manage codes."
-msgstr "Vous n'avez pas la permission de gérer les paquets."
+msgstr "Vous n'avez pas la permission de gérer les codes."
 
 #: inc/Workflow/class-campaign-codes.php:529
 #: inc/Workflow/class-campaign-editor.php:217
@@ -10651,9 +10641,8 @@ msgstr ""
 "l'enregistrer à nouveau."
 
 #: inc/Workflow/class-campaign-copier.php:97
-#, fuzzy
 msgid "A make-good campaign cannot be copied or renewed."
-msgstr "Cette campagne ne peut pas être modifiée pour le moment."
+msgstr "Une campagne de compensation ne peut pas être copiée ni renouvelée."
 
 #: inc/Workflow/class-campaign-copier.php:310
 msgid "(make-good)"
@@ -10720,41 +10709,35 @@ msgstr ""
 
 #: inc/Workflow/class-campaign-messages.php:94
 msgid "Choose who can see this message."
-msgstr ""
+msgstr "Choisissez qui peut voir ce message."
 
 #: inc/Workflow/class-campaign-messages.php:129
-#, fuzzy
 msgid "The message could not be saved. Please try again."
-msgstr "Les modifications n'ont pas pu être enregistrées. Veuillez réessayer."
+msgstr "Le message n'a pas pu être enregistré. Veuillez réessayer."
 
 #: inc/Workflow/class-campaign-messages.php:153
 msgid "Say why this message is being removed."
-msgstr ""
+msgstr "Indiquez la raison de la suppression de ce message."
 
 #: inc/Workflow/class-campaign-messages.php:157
-#, fuzzy
 msgid "That reason is too long."
-msgstr "Cette explication est trop longue."
+msgstr "Cette raison est trop longue."
 
 #: inc/Workflow/class-campaign-messages.php:163
-#, fuzzy
 msgid "That message could not be found."
-msgstr "Ce package n'a pas été trouvé."
+msgstr "Ce message n'a pas pu être trouvé."
 
 #: inc/Workflow/class-campaign-messages.php:167
-#, fuzzy
 msgid "That message has already been removed."
-msgstr "Cet identifiant a déjà été utilisé."
+msgstr "Ce message a déjà été supprimé."
 
 #: inc/Workflow/class-campaign-owners.php:65
-#, fuzzy
 msgid "Choose someone who reviews campaigns."
-msgstr "Afficher plus de campagnes"
+msgstr "Choisissez une personne qui examine les campagnes."
 
 #: inc/Workflow/class-campaign-renewals.php:348
-#, fuzzy
 msgid "A make-good campaign cannot be renewed."
-msgstr "Cette campagne n'a aucune demande en attente."
+msgstr "Une campagne de compensation ne peut pas être renouvelée."
 
 #: inc/Workflow/class-campaign-state-machine.php:321
 #: inc/Workflow/class-campaign-state-machine.php:347
@@ -11230,41 +11213,50 @@ msgid "The upload did not complete. Please try again."
 msgstr "Le téléversement n'a pas abouti. Veuillez réessayer."
 
 #: inc/Workflow/class-credit-notes.php:80
-#, fuzzy
 msgid "You do not have permission to credit or refund invoices."
-msgstr "Vous n'avez pas la permission de réessayer les événements Stripe."
+msgstr ""
+"Vous n'avez pas la permission d'appliquer un avoir ou un remboursement aux "
+"factures."
 
 #: inc/Workflow/class-credit-notes.php:86
 msgid "Choose credit or refund, an amount above zero and a reason."
 msgstr ""
+"Choisissez un crédit ou un remboursement, un montant supérieur à zéro et une "
+"raison."
 
 #: inc/Workflow/class-credit-notes.php:114
 #: inc/Workflow/class-credit-notes.php:136 inc/Workflow/class-write-offs.php:73
 #: inc/Workflow/class-write-offs.php:101
-#, fuzzy
 msgid "That invoice does not exist."
-msgstr "Cette création publicitaire n'existe plus."
+msgstr "Cette facture n'existe pas."
 
 #: inc/Workflow/class-credit-notes.php:118
 msgid ""
 "Only a paid invoice can be credited or refunded. An unpaid one can be voided "
 "in Stripe instead."
 msgstr ""
+"Seule une facture payée peut être créditée ou remboursée. Une facture "
+"impayée peut être annulée dans Stripe à la place."
 
 #: inc/Workflow/class-credit-notes.php:162
 msgid ""
 "This credit or refund request has already been used for different terms."
 msgstr ""
+"Cette demande de crédit ou de remboursement a déjà été utilisée pour des "
+"conditions différentes."
 
 #: inc/Workflow/class-credit-notes.php:174
 msgid "That is more than is left to credit or refund on this invoice."
 msgstr ""
+"Cela dépasse le montant restant à créditer ou à rembourser sur cette facture."
 
 #: inc/Workflow/class-credit-notes.php:554
 msgid ""
 "Stripe may already have recorded the credit or refund. Check the invoice and "
 "retry reconciliation before issuing another."
 msgstr ""
+"Stripe a peut-être déjà enregistré le crédit ou le remboursement. Vérifiez "
+"la facture et réessayez la réconciliation avant d'en émettre un autre."
 
 #: inc/Workflow/class-decision-engine.php:343
 msgid "Load video"
@@ -11283,19 +11275,20 @@ msgid "Video unavailable. The advertisement poster is shown."
 msgstr "Vidéo indisponible. L'affiche publicitaire est affichée."
 
 #: inc/Workflow/class-direct-decision.php:106
-#, fuzzy
 msgid ""
 "This campaign is no longer waiting for review. Somebody else may have picked "
 "it up."
-msgstr "Cette campagne n'a aucune modification en attente de révision."
+msgstr ""
+"Cette campagne n'est plus en attente de validation. Quelqu'un d'autre l'a "
+"peut-être prise en charge."
 
 #: inc/Workflow/class-direct-decision.php:147
-#, fuzzy
 msgid ""
 "The advertiser changed this campaign after you opened it. This is the new "
 "version: check it, then decide."
 msgstr ""
-"Ces parts n'ont pas pu être enregistrées. Rechargez la page et réessayez."
+"L'annonceur a modifié cette campagne après que vous l'avez ouverte. Voici la "
+"nouvelle version : vérifiez-la, puis prenez votre décision."
 
 #: inc/Workflow/class-html5-handler.php:41
 msgid "Only campaign reviewers may upload HTML5 creative."
@@ -11304,13 +11297,12 @@ msgstr ""
 "des créations HTML5."
 
 #: inc/Workflow/class-html5-handler.php:44
-#, fuzzy
 msgid ""
 "Static HTML5 delivery is unavailable. Ask the publisher to check the HTML5 "
 "runtime in Site Health."
 msgstr ""
-"La diffusion HTML5 statique est indisponible. Demandez à l’éditeur de "
-"vérifier l’environnement et la mise à jour de la base de données."
+"La diffusion statique HTML5 n'est pas disponible. Demandez à l'éditeur de "
+"vérifier le runtime HTML5 dans l'État du site."
 
 #: inc/Workflow/class-html5-handler.php:190
 msgid ""
@@ -11330,9 +11322,9 @@ msgstr ""
 
 #. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
 #: inc/Workflow/class-invoices.php:398
-#, fuzzy, php-format
+#, php-format
 msgid "Package change: %s"
-msgstr "Apporter des modifications"
+msgstr "Modification du forfait : %s"
 
 #: inc/Workflow/class-line-item-editor.php:52
 msgid "The campaign delivery strategy could not be created."
@@ -11412,6 +11404,8 @@ msgid ""
 "The code %s ends with this change: the new package is charged at its full "
 "price."
 msgstr ""
+"Le code %s se termine avec ce changement : le nouveau forfait est facturé à "
+"son prix plein."
 
 #. translators: %s: the new package's price, e.g. USD 900.00.
 #: inc/Workflow/class-live-package-change.php:378
@@ -11432,52 +11426,49 @@ msgstr ""
 "débité ou crédité : la facturation le règle."
 
 #: inc/Workflow/class-make-goods.php:84
-#, fuzzy
 msgid "You are not allowed to make up under-delivery."
-msgstr ""
-"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+msgstr "Vous n'êtes pas autorisé à inventer une sous-diffusion."
 
 #: inc/Workflow/class-make-goods.php:90
 #: inc/Workflow/class-shortfall-credits.php:176
 #: inc/Workflow/class-shortfalls.php:64
-#, fuzzy
 msgid "Under-delivery record not found."
-msgstr "Cet annonceur est introuvable."
+msgstr "Aucun enregistrement de sous-diffusion trouvé."
 
 #: inc/Workflow/class-make-goods.php:94 inc/Workflow/class-make-goods.php:115
 #: inc/Workflow/class-shortfall-credits.php:107
 #: inc/Workflow/class-shortfall-credits.php:180
 #: inc/Workflow/class-shortfalls.php:70
 msgid "This shortfall has already been resolved, or is not finished yet."
-msgstr ""
+msgstr "Ce manque a déjà été résolu ou n'est pas encore terminé."
 
 #: inc/Workflow/class-make-goods.php:101
-#, fuzzy
 msgid "The campaign that under-delivered no longer exists."
-msgstr "Cette création publicitaire n'existe plus."
+msgstr "La campagne qui a sous-diffusé n'existe plus."
 
 #: inc/Workflow/class-make-goods.php:105
 msgid ""
 "This organization is not active, so no make-good flight can be made for it."
 msgstr ""
+"Cette organisation n'est pas active, il est donc impossible d'effectuer un "
+"vol de compensation pour celle-ci."
 
 #: inc/Workflow/class-make-goods.php:109
 #: inc/Workflow/class-shortfall-credits.php:192
-#, fuzzy
 msgid "Nothing is owed on this shortfall."
-msgstr "Les rapports ne sont pas disponibles sur ce site."
+msgstr "Aucun montant n'est dû pour ce déficit."
 
 #: inc/Workflow/class-make-goods.php:127 inc/Workflow/class-make-goods.php:188
 #: inc/Workflow/class-make-goods.php:196
-#, fuzzy
 msgid "The make-good flight could not be made. Please try again."
-msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+msgstr "Le vol de compensation n'a pas pu être effectué. Veuillez réessayer."
 
 #: inc/Workflow/class-make-goods.php:150
-#, fuzzy
 msgid ""
 "A make-good campaign was created but could not be linked to its shortfall."
-msgstr "Cette campagne ne peut pas être modifiée pour le moment."
+msgstr ""
+"Une campagne de compensation a été créée, mais elle n'a pas pu être liée à "
+"son manque de diffusion."
 
 #: inc/Workflow/class-organization-membership.php:113
 #: inc/Workflow/class-organization-membership.php:211
@@ -11596,9 +11587,8 @@ msgstr ""
 
 #: inc/Workflow/class-package-manager.php:263
 #: inc/Workflow/class-proposals.php:485
-#, fuzzy
 msgid "Enter a price of zero or more."
-msgstr "Saisissez un nom d'emplacement."
+msgstr "Saisissez un prix supérieur ou égal à zéro."
 
 #: inc/Workflow/class-package-manager.php:270
 msgid "Currency must be a three-letter ISO 4217 code."
@@ -11739,165 +11729,165 @@ msgstr "Reprendre la rotation des annonces"
 #: inc/Workflow/class-proposals.php:79 inc/Workflow/class-proposals.php:114
 #: inc/Workflow/class-proposals.php:132 inc/Workflow/class-proposals.php:164
 #: inc/Workflow/class-proposals.php:288 inc/Workflow/class-proposals.php:368
-#, fuzzy
 msgid "You are not allowed to manage proposals."
-msgstr ""
-"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+msgstr "Vous n'êtes pas autorisé à gérer les propositions."
 
 #: inc/Workflow/class-proposal-conversion.php:156
 msgid "Only an accepted proposal becomes campaigns."
-msgstr ""
+msgstr "Seule une proposition acceptée devient des campagnes."
 
 #: inc/Workflow/class-proposal-conversion.php:160
 msgid "The accepted proposal is missing agreement evidence."
-msgstr ""
+msgstr "La proposition acceptée est manquante de preuve d'accord."
 
 #: inc/Workflow/class-proposal-conversion.php:164
-#, fuzzy
 msgid "Another request is already converting this proposal."
-msgstr "Une autre demande met déjà à jour cette campagne. Veuillez réessayer."
+msgstr ""
+"Une autre demande est déjà en cours de conversion de cette proposition."
 
 #: inc/Workflow/class-proposal-responses.php:214
-#, fuzzy
 msgid "Your account is not linked to an advertising organization yet."
-msgstr "Votre compte n'est pas connecté à une organisation."
+msgstr "Votre compte n'est pas encore lié à une organisation publicitaire."
 
 #: inc/Workflow/class-proposal-responses.php:241
-#, fuzzy
 msgid "Your request could not be sent. Please try again."
-msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+msgstr "Votre demande n'a pas pu être envoyée. Veuillez réessayer."
 
 #: inc/Workflow/class-proposal-responses.php:301
 msgid "This offer is no longer open. Reload the page to see where it stands."
 msgstr ""
+"Cette offre n'est plus ouverte. Rechargez la page pour voir où elle en est."
 
 #: inc/Workflow/class-proposal-responses.php:500
-#, fuzzy
 msgid ""
 "This offer changed since you opened it. Reload the page and check it again."
 msgstr ""
-"Ces parts n'ont pas pu être enregistrées. Rechargez la page et réessayez."
+"Cette offre a changé depuis que vous l'avez ouverte. Rechargez la page et "
+"vérifiez-la à nouveau."
 
 #: inc/Workflow/class-proposal-responses.php:505
 #: inc/Workflow/class-proposals.php:616
-#, fuzzy
 msgid "Proposal not found."
-msgstr "Page introuvable"
+msgstr "Proposition introuvable."
 
 #: inc/Workflow/class-proposal-terms.php:179
 msgid ""
 "This campaign no longer matches the proposal it was accepted from, so it "
 "cannot be approved. Send a new proposal for different terms."
 msgstr ""
+"Cette campagne ne correspond plus à la proposition à partir de laquelle elle "
+"a été acceptée, elle ne peut donc pas être approuvée. Envoyez une nouvelle "
+"proposition avec des conditions différentes."
 
 #: inc/Workflow/class-proposals.php:83
-#, fuzzy
 msgid "Choose an organization."
-msgstr "Rechercher les organisations"
+msgstr "Choisissez une organisation."
 
 #: inc/Workflow/class-proposals.php:89
-#, fuzzy
 msgid "The owner must be someone who reviews campaigns."
-msgstr "Afficher plus de campagnes"
+msgstr "Le propriétaire doit être une personne qui examine les campagnes."
 
 #: inc/Workflow/class-proposals.php:95
-#, fuzzy
 msgid "The proposal could not be saved. Please try again."
-msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
+msgstr "La proposition n'a pas pu être enregistrée. Veuillez réessayer."
 
 #: inc/Workflow/class-proposals.php:118
-#, fuzzy
 msgid "Unknown proposal state."
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "État de la proposition inconnu."
 
 #: inc/Workflow/class-proposals.php:176
 msgid "This proposal can no longer be changed. Start a new one instead."
 msgstr ""
+"Cette proposition ne peut plus être modifiée. Veuillez en démarrer une "
+"nouvelle."
 
 #: inc/Workflow/class-proposals.php:234
 msgid "Only someone who manages billing can approve a discount."
-msgstr ""
+msgstr "Seule une personne qui gère la facturation peut approuver une remise."
 
 #: inc/Workflow/class-proposals.php:240
 msgid "Say why this discount is approved."
-msgstr ""
+msgstr "Indiquez pourquoi cette réduction est approuvée."
 
 #: inc/Workflow/class-proposals.php:256
 msgid ""
 "Nothing in this proposal is priced below list, so there is nothing to "
 "approve."
 msgstr ""
+"Rien dans cette proposition n'est proposé en dessous du tarif catalogue, il "
+"n'y a donc rien à approuver."
 
 #: inc/Workflow/class-proposals.php:292
 msgid "Choose an expiry between 1 and 90 days."
-msgstr ""
+msgstr "Choisissez une date d'expiration comprise entre 1 et 90 jours."
 
 #: inc/Workflow/class-proposals.php:304 inc/Workflow/class-proposals.php:318
 msgid "Only a draft can be sent. Revise the proposal to send new terms."
 msgstr ""
+"Seul un brouillon peut être envoyé. Révisez la proposition pour envoyer de "
+"nouvelles conditions."
 
 #: inc/Workflow/class-proposals.php:329
-#, fuzzy
 msgid "The proposal could not be sent. Please try again."
-msgstr "L'envoi n'a pas pu être enregistré. Veuillez réessayer."
+msgstr "La proposition n'a pas pu être envoyée. Veuillez réessayer."
 
 #: inc/Workflow/class-proposals.php:335
 msgid "This proposal was closed while it was being sent."
-msgstr ""
+msgstr "Cette proposition a été fermée pendant son envoi."
 
 #: inc/Workflow/class-proposals.php:378
-#, fuzzy
 msgid "This proposal is already closed."
-msgstr "Cette partie du portail n'est pas encore prête."
+msgstr "Cette proposition est déjà clôturée."
 
 #: inc/Workflow/class-proposals.php:418
-#, fuzzy
 msgid "Add at least one line before sending."
-msgstr "Ajoutez au moins une création publicitaire avant de soumettre."
+msgstr "Ajoutez au moins une ligne avant l'envoi."
 
 #: inc/Workflow/class-proposals.php:429
 msgid ""
 "A price below list needs approval from someone who manages billing before it "
 "can be sent."
 msgstr ""
+"Un prix inférieur au tarif catalogue nécessite l'approbation d'une personne "
+"qui gère la facturation avant d'être envoyé."
 
 #: inc/Workflow/class-proposals.php:448
 msgid "A proposal can have at most 20 lines."
-msgstr ""
+msgstr "Une proposition peut contenir au maximum 20 lignes."
 
 #: inc/Workflow/class-proposals.php:467
 msgid "Every line must be priced in the same currency."
-msgstr ""
+msgstr "Chaque élément de campagne doit être facturé dans la même devise."
 
 #: inc/Workflow/class-proposals.php:489
 msgid "A goal is a number of impressions or clicks above zero, or none."
 msgstr ""
+"Un objectif est un nombre d'impressions ou de clics supérieur à zéro, ou "
+"aucun."
 
 #: inc/Workflow/class-proposals.php:497
-#, fuzzy
 msgid ""
 "The package's price has changed since this line was saved. Save the proposal "
 "again to use the current price."
 msgstr ""
-"Ces modifications ne sont plus valides et ne peuvent pas être approuvées. "
-"Demandez à l'annonceur de les demander à nouveau."
+"Le prix du paquet a changé depuis que cette ligne a été enregistrée. "
+"Enregistrez à nouveau la proposition pour utiliser le prix actuel."
 
 #. translators: 1: line number, 2: what is wrong with it.
 #: inc/Workflow/class-proposals.php:601
-#, fuzzy, php-format
+#, php-format
 msgid "Line %1$d: %2$s"
-msgstr "%1$s %2$s"
+msgstr "Ligne %1$d : %2$s"
 
 #: inc/Workflow/class-proposals.php:611
-#, fuzzy
 msgid "This proposal changed since you opened it. Reload it and try again."
 msgstr ""
-"Ces parts n'ont pas pu être enregistrées. Rechargez la page et réessayez."
+"Cette proposition a été modifiée depuis que vous l'avez ouverte. Rechargez-"
+"la et réessayez."
 
 #: inc/Workflow/class-renewal-approval-guard.php:60
-#, fuzzy
 msgid "This campaign needs a reviewer’s approval."
-msgstr "Cette campagne n'a aucune demande en attente."
+msgstr "Cette campagne nécessite l'approbation d'un examinateur."
 
 #. translators: %s: earliest retained timestamp in UTC.
 #: inc/Workflow/class-reporting-read.php:181
@@ -11923,51 +11913,49 @@ msgstr "Vous n'avez pas l'autorisation de modifier l'accès publicitaire."
 
 #: inc/Workflow/class-sales-opportunities.php:74
 msgid "Give a reason of up to 500 characters."
-msgstr ""
+msgstr "Indiquez une raison de 500 caractères maximum."
 
 #: inc/Workflow/class-sales-opportunities.php:81
 msgid "This suggestion has changed or is already closed. Reload the list."
 msgstr ""
+"Cette suggestion a été modifiée ou est déjà fermée. Rechargez la liste."
 
 #: inc/Workflow/class-sales-opportunities.php:87
-#, fuzzy
 msgid "The suggestion could not be dismissed. Please try again."
-msgstr "La demande n'a pas pu être enregistrée. Veuillez réessayer."
+msgstr "La suggestion n'a pas pu être ignorée. Veuillez réessayer."
 
 #: inc/Workflow/class-scheduled-reports.php:68
 msgid "Report delivery every five minutes"
 msgstr "Envoi des rapports toutes les cinq minutes"
 
 #: inc/Workflow/class-shortfall-credits.php:126
-#, fuzzy
 msgid "Nothing is left to credit on this campaign's invoice."
-msgstr "Non utilisé : %s. Aucune taille dans cette campagne n'attend celui-ci."
+msgstr "Il ne reste aucun crédit à imputer sur la facture de cette campagne."
 
 #: inc/Workflow/class-shortfall-credits.php:136
 msgid "Stripe recorded the credit, but local reconciliation is incomplete."
 msgstr ""
+"Stripe a enregistré le crédit, mais la réconciliation locale est incomplète."
 
 #: inc/Workflow/class-shortfall-credits.php:170
-#, fuzzy
 msgid "You are not allowed to credit under-delivery."
-msgstr ""
-"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+msgstr "Vous n'êtes pas autorisé à créditer une sous-diffusion."
 
 #: inc/Workflow/class-shortfall-credits.php:186
 msgid ""
 "This campaign has no issued invoice to credit. Make the delivery good with a "
 "free flight instead, or waive it."
 msgstr ""
+"Cette campagne n'a pas de facture émise à créditer. Faites la diffusion "
+"bonne avec un vol gratuit à la place, ou exonérez-la."
 
 #: inc/Workflow/class-shortfalls.php:52
-#, fuzzy
 msgid "You are not allowed to resolve under-delivery."
-msgstr ""
-"Vous n'êtes pas autorisé à réinstaller les règles de réécriture sur ce site."
+msgstr "Vous n'êtes pas autorisé à résoudre une sous-diffusion."
 
 #: inc/Workflow/class-shortfalls.php:58
 msgid "Say why this shortfall needs no make-good or credit."
-msgstr ""
+msgstr "Indiquez pourquoi ce déficit ne nécessite aucun rattrapage ni avoir."
 
 #: inc/Workflow/class-stripe-connection.php:82
 #: inc/Workflow/class-stripe-connection.php:144
@@ -12067,46 +12055,41 @@ msgstr ""
 "titres WebVTT simples pour l'audio."
 
 #: inc/Workflow/class-write-offs.php:61
-#, fuzzy
 msgid "You do not have permission to write off invoices."
-msgstr "Vous n'avez pas la permission de réessayer les événements Stripe."
+msgstr "Vous n'avez pas la permission d'annuler les factures."
 
 #: inc/Workflow/class-write-offs.php:67
 msgid "Give a reason for writing off this invoice."
-msgstr ""
+msgstr "Indiquez la raison de l'annulation de cette facture."
 
 #: inc/Workflow/class-write-offs.php:77
 msgid "Only an issued invoice that is still unpaid can be written off."
-msgstr ""
+msgstr "Seule une facture émise et toujours impayée peut être annulée."
 
 #: templates/partials/insertion-order.php:38
-#, fuzzy
 msgid "Proposal version"
-msgstr "Texte alternatif proposé"
+msgstr "Version de la proposition"
 
 #: templates/partials/insertion-order.php:42
 msgid "Accepted by"
-msgstr ""
+msgstr "Accepté par"
 
 #: templates/partials/insertion-order.php:43
-#, fuzzy
 msgid "(deleted user)"
-msgstr "Supprimer la campagne"
+msgstr "(utilisateur supprimé)"
 
 #: templates/partials/insertion-order.php:46
-#, fuzzy
 msgid "Accepted on"
-msgstr "Demande d'accès pour %s"
+msgstr "Accepté le"
 
 #: templates/partials/insertion-order.php:52
 msgid "What was bought"
-msgstr ""
+msgstr "Ce qui a été acheté"
 
 #: templates/partials/insertion-order.php:66
 #: templates/portal/screens/proposal.php:112
-#, fuzzy
 msgid "As the package"
-msgstr "Nouveau paquet"
+msgstr "En tant que package"
 
 #. translators: %s: the publisher's site name.
 #: templates/partials/insertion-order.php:82
@@ -12115,6 +12098,8 @@ msgid ""
 "Accepted online through %s. Each line is billed when its campaign is "
 "approved, at the price above."
 msgstr ""
+"Accepté en ligne via %s. Chaque ligne est facturée lors de l'approbation de "
+"sa campagne, au prix indiqué ci-dessus."
 
 #: templates/portal/403.php:19
 msgid "No access"
@@ -12524,25 +12509,23 @@ msgid "Back to the campaign"
 msgstr "Retour à la campagne"
 
 #: templates/portal/partials/campaign-code.php:40
-#, fuzzy
 msgid "Prepaid code"
-msgstr "Ajouter un fichier"
+msgstr "Code prépayé"
 
 #: templates/portal/partials/campaign-code.php:40
-#, fuzzy
 msgid "Already paid"
-msgstr "Vérification de préparation"
+msgstr "Déjà payé"
 
 #: templates/portal/partials/campaign-code.php:44
 #: templates/portal/partials/campaign-code.php:67
 msgid "Does not cover the new price"
-msgstr ""
+msgstr "Ne couvre pas le nouveau prix"
 
 #. translators: %s: the code's last four characters.
 #: templates/portal/partials/campaign-code.php:48
 #, php-format
 msgid "Nothing more to pay. Code ending %s"
-msgstr ""
+msgstr "Rien à payer de plus. Code se terminant par %s"
 
 #. translators: %s: discount code.
 #: templates/portal/partials/campaign-code.php:60
@@ -12552,12 +12535,11 @@ msgstr "Choisir %s"
 
 #. translators: 1: amount saved, e.g. USD 45.00. 2: the price before it.
 #: templates/portal/partials/campaign-code.php:71
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s off %2$s"
-msgstr "%1$s à %2$s"
+msgstr "%1$s de réduction sur %2$s"
 
 #: templates/portal/partials/campaign-code.php:87
-#, fuzzy
 msgctxt "take a discount code off a campaign"
 msgid "Remove"
 msgstr "Supprimer"
@@ -12569,26 +12551,22 @@ msgstr ""
 
 #. translators: %s: discount code, or the last four characters of a prepaid one.
 #: templates/portal/partials/campaign-code.php:99
-#, fuzzy, php-format
+#, php-format
 msgid "The code %s does not cover this package, so it was removed."
-msgstr ""
-"Le contenu du fichier ne correspond pas à son nom de fichier, il n'a donc "
-"pas été accepté."
+msgstr "Le code %s ne couvre pas ce forfait, il a donc été supprimé."
 
 #: templates/portal/partials/campaign-code.php:107
-#, fuzzy
 msgid "Have a code?"
-msgstr "Enregistrer et continuer"
+msgstr "Avez-vous un code ?"
 
 #: templates/portal/partials/campaign-code.php:114
-#, fuzzy
 msgid "Discount or prepaid code"
-msgstr "Non approuvée"
+msgstr "Code de réduction ou de prépaiement"
 
 #: templates/portal/partials/campaign-code.php:127
 msgctxt "use a discount code"
 msgid "Apply"
-msgstr ""
+msgstr "Appliquer"
 
 #: templates/portal/partials/campaign-creative-step.php:92
 #: templates/portal/partials/campaign-editor-modules.php:43
@@ -12809,24 +12787,22 @@ msgid "Review and submit"
 msgstr "Examiner et soumettre"
 
 #: templates/portal/partials/campaign-messages.php:38
-#, fuzzy
 msgid "No messages yet. Ask the review team anything about this campaign."
 msgstr ""
-"Vous avez déjà interrogé l'équipe de révision au sujet de cette campagne."
+"Aucun message pour le moment. Posez toute question à l'équipe de révision "
+"concernant cette campagne."
 
 #: templates/portal/partials/campaign-messages.php:48
-#, fuzzy
 msgid "This message was removed."
-msgstr "Une publicité a été supprimée"
+msgstr "Ce message a été supprimé."
 
 #: templates/portal/partials/campaign-messages.php:62
-#, fuzzy
 msgid "Message the review team"
-msgstr "Notes pour l'équipe de révision"
+msgstr "Envoyer un message à l'équipe de révision"
 
 #: templates/portal/partials/campaign-messages.php:65
 msgid "Send message"
-msgstr ""
+msgstr "Envoyer le message"
 
 #: templates/portal/partials/campaign-more-actions.php:49
 msgid "More actions"
@@ -12839,9 +12815,9 @@ msgstr "Continuer vers les publicités"
 
 #. translators: %s: the package's new price, e.g. USD 450.00.
 #: templates/portal/partials/campaign-order-summary.php:107
-#, fuzzy, php-format
+#, php-format
 msgid "Accept %s and submit"
-msgstr "Examiner et soumettre"
+msgstr "Accepter %s et soumettre"
 
 #: templates/portal/partials/campaign-order-summary.php:114
 msgid "You can change any of this until you submit."
@@ -12921,16 +12897,14 @@ msgid "%1$d of %2$d ready"
 msgstr "%1$d sur %2$d prêtes"
 
 #: templates/portal/partials/campaign-order-summary.php:236
-#, fuzzy
 msgctxt "before an old price"
 msgid "was"
-msgstr "était %s"
+msgstr "était"
 
 #: templates/portal/partials/campaign-order-summary.php:238
-#, fuzzy
 msgctxt "before a new price"
 msgid "now"
-msgstr "Faible"
+msgstr "maintenant"
 
 #. translators: %s: placement name.
 #: templates/portal/partials/campaign-overlays.php:163
@@ -13068,9 +13042,8 @@ msgid "01 · Package"
 msgstr "01 · Paquet"
 
 #: templates/portal/partials/campaign-plan-step.php:125
-#, fuzzy
 msgid "Change package"
-msgstr "Créer un paquet"
+msgstr "Changer de package"
 
 #: templates/portal/partials/campaign-plan-step.php:128
 msgid ""
@@ -13098,15 +13071,15 @@ msgstr "02 · Planification"
 
 #: templates/portal/partials/campaign-price-change.php:35
 msgid "This package’s price went up"
-msgstr ""
+msgstr "Le prix de ce forfait a augmenté"
 
 #: templates/portal/partials/campaign-price-change.php:36
 msgid "This package’s price went down"
-msgstr ""
+msgstr "Le prix de ce forfait a baissé"
 
 #: templates/portal/partials/campaign-price-change.php:37
 msgid "This package’s price changed"
-msgstr ""
+msgstr "Le prix de ce forfait a changé"
 
 #. translators: 1: price when the draft was saved, e.g. USD 450.00. 2: price now.
 #: templates/portal/partials/campaign-price-change.php:46
@@ -13115,11 +13088,12 @@ msgid ""
 "It was %1$s when you saved this draft and is %2$s now. You only agree to the "
 "new price when you submit."
 msgstr ""
+"Il était de %1$s lorsque vous avez enregistré ce brouillon et est de %2$s "
+"actuellement. Vous n'acceptez le nouveau prix qu'au moment de la soumission."
 
 #: templates/portal/partials/campaign-price-change.php:52
-#, fuzzy
 msgid "Compare packages"
-msgstr "Créer un paquet"
+msgstr "Comparer les forfaits"
 
 #: templates/portal/partials/campaign-renditions.php:31
 msgid "Responsive renditions (optional)"
@@ -13140,40 +13114,41 @@ msgstr ""
 
 #: templates/portal/partials/campaign-renewal.php:32
 msgid "Renew"
-msgstr ""
+msgstr "Renouveler"
 
 #: templates/portal/partials/campaign-renewal.php:38
-#, fuzzy
 msgid "This campaign has been renewed:"
-msgstr "Cette campagne n'a aucune demande en attente."
+msgstr "Cette campagne a été renouvelée :"
 
 #: templates/portal/partials/campaign-renewal.php:42
-#, fuzzy
 msgid "This campaign has been renewed."
-msgstr "Cette campagne n'a aucune demande en attente."
+msgstr "Cette campagne a été renouvelée."
 
 #: templates/portal/partials/campaign-renewal.php:45
 msgid ""
 "Run this campaign again with the same package, ads and links. It goes to the "
 "review team like any new campaign."
 msgstr ""
+"Relancez cette campagne avec le même package, les mêmes publicités et les "
+"mêmes liens. Elle sera transmise à l'équipe de révision comme toute nouvelle "
+"campagne."
 
 #. translators: %s: date the offer closes.
 #: templates/portal/partials/campaign-renewal.php:77
 #: templates/portal/screens/proposal.php:130
-#, fuzzy, php-format
+#, php-format
 msgid "This offer is open until %s."
-msgstr "Ce fichier fait %s."
+msgstr "Cette offre est ouverte jusqu'au %s."
 
 #. translators: %s: price.
 #: templates/portal/partials/campaign-renewal.php:95
-#, fuzzy, php-format
+#, php-format
 msgid "Renew for %s"
-msgstr "pour %s"
+msgstr "Renouveler pour %s"
 
 #: templates/portal/partials/campaign-renewal.php:107
 msgid "No thanks"
-msgstr ""
+msgstr "Non, merci"
 
 #: templates/portal/partials/campaign-reports.php:39
 msgid "How these figures are calculated"
@@ -13243,9 +13218,8 @@ msgstr ""
 "Une illustration de la page. La liste ci-dessous énumère chaque publicité."
 
 #: templates/portal/partials/campaign-review-rest.php:108
-#, fuzzy
 msgid "Add a note (optional)"
-msgstr "Lien de suivi"
+msgstr "Ajouter une note (facultatif)"
 
 #: templates/portal/partials/campaign-review-rest.php:112
 msgid "Anything that helps the team review this campaign."
@@ -13614,19 +13588,16 @@ msgid "Run again"
 msgstr "Exécuter à nouveau"
 
 #: templates/portal/partials/campaign-tracker-card.php:50
-#, fuzzy
 msgid "Tracking (optional)"
-msgstr "Lien de suivi"
+msgstr "Suivi (facultatif)"
 
 #: templates/portal/partials/campaign-tracker-card.php:52
-#, fuzzy
 msgid "Tags on your link"
-msgstr "Ajouter des balises au lien"
+msgstr "Tags sur votre lien"
 
 #: templates/portal/partials/campaign-tracker-card.php:59
-#, fuzzy
 msgid "Ad-server click tracker"
-msgstr "Utiliser un traceur de clics du serveur publicitaire (facultatif)"
+msgstr "Traceur de clics du serveur publicitaire"
 
 #: templates/portal/partials/campaign-tracker-card.php:69
 msgid "Tracking link"
@@ -13858,14 +13829,15 @@ msgid "Browse inventory and check dates"
 msgstr "Parcourir l’inventaire et vérifier les dates"
 
 #: templates/portal/partials/dashboard-next.php:104
-#, fuzzy
 msgid "Run a past campaign again"
-msgstr "Retour à la révision de campagne"
+msgstr "Relancer une campagne passée"
 
 #: templates/portal/partials/dashboard-next.php:105
 msgid ""
 "Keeps the package, ads and links, at today’s price. You choose new dates."
 msgstr ""
+"Conserve le forfait, les publicités et les liens au prix actuel. Vous "
+"choisissez de nouvelles dates."
 
 #. translators: %s: midnight UTC as the viewer's local time, e.g. 5:00 PM.
 #: templates/portal/partials/delivery-card.php:64
@@ -13968,7 +13940,7 @@ msgstr "Lien valide"
 
 #: templates/portal/partials/destination-field.php:113
 msgid "Use your last link:"
-msgstr ""
+msgstr "Utilisez votre dernier lien :"
 
 #: templates/portal/partials/destination-field.php:130
 msgid "Check link"
@@ -14050,25 +14022,21 @@ msgid "Add tags to link"
 msgstr "Ajouter des balises au lien"
 
 #: templates/portal/partials/proposal-states.php:18
-#, fuzzy
 msgctxt "proposal state"
 msgid "Quote requested"
-msgstr "Action requise"
+msgstr "Devis demandé"
 
 #: templates/portal/partials/proposal-states.php:19
-#, fuzzy
 msgctxt "proposal state"
 msgid "Being revised"
-msgstr "Campagne créée"
+msgstr "En cours de révision"
 
 #: templates/portal/partials/proposal-states.php:20
-#, fuzzy
 msgctxt "proposal state"
 msgid "Waiting for your answer"
-msgstr "En attente de révision"
+msgstr "En attente de votre réponse"
 
 #: templates/portal/partials/proposal-states.php:21
-#, fuzzy
 msgctxt "proposal state"
 msgid "Changes requested"
 msgstr "Modifications demandées"
@@ -14216,17 +14184,16 @@ msgstr "Bientôt disponible"
 
 #: templates/portal/proposals-detail.php:41
 #: templates/portal/screens/proposal-not-found.php:20
-#, fuzzy
 msgid "Proposal not found"
-msgstr "Page introuvable"
+msgstr "Proposition introuvable"
 
 #. translators: %d: proposal number.
 #: templates/portal/proposals-detail.php:45
 #: templates/portal/screens/proposal.php:61
 #: templates/portal/screens/proposals.php:72
-#, fuzzy, php-format
+#, php-format
 msgid "Proposal #%d"
-msgstr "Page introuvable"
+msgstr "Proposition n° %d"
 
 #: templates/portal/screens/403.php:15
 msgid "Your account does not have access to the advertiser portal."
@@ -14377,16 +14344,16 @@ msgstr ""
 #: templates/portal/screens/billing.php:33
 msgctxt "invoice state"
 msgid "To pay"
-msgstr ""
+msgstr "À payer"
 
 #: templates/portal/screens/billing.php:36
 msgctxt "invoice state"
 msgid "Closed unpaid"
-msgstr ""
+msgstr "Clôturée non payée"
 
 #. translators: %s: number of invoices waiting to be paid.
 #: templates/portal/screens/billing.php:50
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "%s invoice is waiting to be paid. Paying it opens Stripe’s secure payment "
 "page."
@@ -14394,54 +14361,51 @@ msgid_plural ""
 "%s invoices are waiting to be paid. Paying one opens Stripe’s secure payment "
 "page."
 msgstr[0] ""
-"%d factures sont en attente de création dans Stripe. Le panneau « En attente "
-"de paiement » de chaque campagne indique la raison."
+"%s facture est en attente de paiement. Son règlement ouvre la page de "
+"paiement sécurisée de Stripe."
 msgstr[1] ""
-"%d factures sont en attente de création dans Stripe. Le panneau « En attente "
-"de paiement » de chaque campagne indique la raison."
+"%s factures sont en attente de paiement. Le paiement d'une facture ouvre la "
+"page de paiement sécurisée de Stripe."
 
 #: templates/portal/screens/billing.php:54
-#, fuzzy
 msgid "Invoices for your approved campaigns. Nothing is waiting to be paid."
-msgstr ""
-"Facture : une campagne approuvée est diffusée à ses dates et réglée par "
-"facture"
+msgstr "Factures de vos campagnes approuvées. Rien n'attend d'être payé."
 
 #: templates/portal/screens/billing.php:62
-#, fuzzy
 msgid "No invoices yet"
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "Aucune facture pour le moment"
 
 #: templates/portal/screens/billing.php:63
 msgid "When a campaign is approved, its invoice appears here."
-msgstr ""
+msgstr "Lorsqu'une campagne est approuvée, sa facture apparaît ici."
 
 #: templates/portal/screens/billing.php:66
 msgid "Invoices"
-msgstr ""
+msgstr "Factures"
 
 #: templates/portal/screens/billing.php:75
-#, fuzzy
 msgctxt "invoice status column heading"
 msgid "Status"
 msgstr "Statut"
 
 #: templates/portal/screens/billing.php:76
-#, fuzzy
 msgid "Pay"
-msgstr "jour"
+msgstr "Payer"
 
 #. translators: %s: invoice number.
 #: templates/portal/screens/billing.php:95
 #, php-format
 msgid "Pay %s"
-msgstr ""
+msgstr "Payer %s"
 
 #: templates/portal/screens/billing.php:107
 msgid ""
 "Payments are taken by Stripe; card details never reach this site. A paid "
 "campaign starts on its dates without anything more from you."
 msgstr ""
+"Les paiements sont effectués via Stripe ; les détails de la carte ne "
+"transitent jamais par ce site. Une campagne payée démarre à ses dates "
+"prévues sans aucune action supplémentaire de votre part."
 
 #: templates/portal/screens/campaign-not-found.php:21
 msgid "This campaign does not exist, or it is not one of yours."
@@ -14502,9 +14466,8 @@ msgid "Keep this campaign"
 msgstr "Conserver cette campagne"
 
 #: templates/portal/screens/campaign.php:395
-#, fuzzy
 msgid "Campaign created. Now choose when it should run."
-msgstr "Campagne créée. Choisissez un forfait et la période de diffusion."
+msgstr "Campagne créée. Choisissez maintenant la période de diffusion."
 
 #: templates/portal/screens/campaign.php:396
 msgid "Campaign created. Choose a package and when it should run."
@@ -14552,34 +14515,37 @@ msgstr ""
 "soumettiez ces modifications."
 
 #: templates/portal/screens/campaign.php:405
-#, fuzzy
 msgid "Message sent to the review team."
-msgstr "Notes pour l'équipe de révision"
+msgstr "Message envoyé à l'équipe de révision."
 
 #: templates/portal/screens/campaign.php:406
-#, fuzzy
 msgid "Renewed. This is the new campaign, and it is in the review queue."
 msgstr ""
-"Campagne soumise. Elle est maintenant dans la file d'attente de révision."
+"Renouvelée. Il s'agit de la nouvelle campagne, et elle est dans la file "
+"d'attente de révision."
 
 #: templates/portal/screens/campaign.php:407
 msgid ""
 "Renewed. Nothing changed, so it is approved without review and runs on its "
 "dates."
 msgstr ""
+"Renouvelé. Rien n'a changé, il est donc approuvé sans examen et diffusé sur "
+"les dates prévues."
 
 #: templates/portal/screens/campaign.php:408
 msgid ""
 "Renewal declined. You can still renew from this page after the campaign ends."
 msgstr ""
+"Renouvellement refusé. Vous pouvez toujours renouveler depuis cette page "
+"après la fin de la campagne."
 
 #: templates/portal/screens/campaign.php:409
 msgid "Code applied. The total below includes it."
-msgstr ""
+msgstr "Code appliqué. Le total ci-dessous l'inclut."
 
 #: templates/portal/screens/campaign.php:410
 msgid "Code removed. The total is the package’s price again."
-msgstr ""
+msgstr "Code supprimé. Le total est à nouveau le prix du forfait."
 
 #: templates/portal/screens/campaign.php:411
 msgid "Saved. Now add an ad for each size."
@@ -15020,9 +14986,8 @@ msgstr ""
 "réessayez plus tard."
 
 #: templates/portal/screens/inventory.php:50
-#, fuzzy
 msgid "Choose a package, then the dates you want."
-msgstr "Choisissez un forfait et des dates"
+msgstr "Choisissez un forfait, puis les dates souhaitées."
 
 #. translators: %s: site timezone.
 #: templates/portal/screens/inventory.php:60
@@ -15049,9 +15014,8 @@ msgstr ""
 "l’équipe gère les réservations."
 
 #: templates/portal/screens/inventory.php:81
-#, fuzzy
 msgid "Book this package"
-msgstr "Nouveau paquet"
+msgstr "Réserver ce package"
 
 #: templates/portal/screens/inventory.php:82
 msgid ""
@@ -15068,22 +15032,23 @@ msgstr "Préparer une demande de campagne"
 
 #: templates/portal/screens/inventory.php:93
 msgid "Need something different?"
-msgstr ""
+msgstr "Besoin de quelque chose de différent ?"
 
 #: templates/portal/screens/inventory.php:94
 msgid ""
 "Ask for a quote for several flights, other dates or a different price. The "
 "publisher replies with a proposal."
 msgstr ""
+"Demandez un devis pour plusieurs vols, d'autres dates ou un prix différent. "
+"L'éditeur répond avec une proposition."
 
 #: templates/portal/screens/inventory.php:102
-#, fuzzy
 msgid "Note to the publisher (optional)"
-msgstr "E-mail de contact (facultatif)"
+msgstr "Note à l'éditeur (facultatif)"
 
 #: templates/portal/screens/inventory.php:105
 msgid "Ask for a quote"
-msgstr ""
+msgstr "Demander un devis"
 
 #: templates/portal/screens/inventory.php:114
 msgid "Placement examples and requirements"
@@ -15268,129 +15233,129 @@ msgid "This part of the portal is not ready yet."
 msgstr "Cette partie du portail n'est pas encore prête."
 
 #: templates/portal/screens/proposal-not-found.php:21
-#, fuzzy
 msgid "This proposal does not exist, or it is not one of yours."
-msgstr "Cette campagne n'existe pas, ou elle n'est pas la vôtre."
+msgstr "Cette proposition n'existe pas, ou elle ne vous appartient pas."
 
 #: templates/portal/screens/proposal-not-found.php:27
-#, fuzzy
 msgid "Back to proposals"
-msgstr "Retour aux publicités"
+msgstr "Retour aux propositions"
 
 #: templates/portal/screens/proposal.php:29
-#, fuzzy
 msgid "Decline"
-msgstr "Refuser la demande"
+msgstr "Refuser"
 
 #: templates/portal/screens/proposal.php:30
 msgid "Why are you declining? (optional)"
-msgstr ""
+msgstr "Pourquoi refusez-vous ? (facultatif)"
 
 #: templates/portal/screens/proposal.php:35
-#, fuzzy
 msgid "Ask for changes"
-msgstr "Vos modifications"
+msgstr "Demander des modifications"
 
 #: templates/portal/screens/proposal.php:36
-#, fuzzy
 msgid "What would you like changed?"
-msgstr "De quoi avez-vous besoin ?"
+msgstr "Que souhaitez-vous modifier ?"
 
 #: templates/portal/screens/proposal.php:46
 msgid ""
 "Accepted. The publisher has been told. Each line becomes a campaign on these "
 "terms for you to add your ads."
 msgstr ""
+"Accepté. L'éditeur a été informé. Chaque ligne devient une campagne à ces "
+"conditions pour que vous puissiez ajouter vos créations publicitaires."
 
 #: templates/portal/screens/proposal.php:47
 msgid "Declined. The publisher has been told."
-msgstr ""
+msgstr "Refusé. L'éditeur a été informé."
 
 #: templates/portal/screens/proposal.php:48
 msgid "Sent. The publisher will revise the offer and send it to you again."
-msgstr ""
+msgstr "Envoyé. L'éditeur révisera l'offre et vous l'enverra à nouveau."
 
 #: templates/portal/screens/proposal.php:49
 msgid "Request sent. The publisher will price it and send you a proposal."
 msgstr ""
+"Demande envoyée. L'éditeur la chiffrera et vous enverra une proposition."
 
 #: templates/portal/screens/proposal.php:73
-#, fuzzy
 msgid "What you asked for"
-msgstr "Ce dont votre création publicitaire a besoin"
+msgstr "Ce que vous avez demandé"
 
 #: templates/portal/screens/proposal.php:79
 msgid ""
 "The publisher is preparing a quote. You will get an email when it is ready."
 msgstr ""
+"L'éditeur prépare un devis. Vous recevrez un e-mail lorsqu'il sera prêt."
 
 #: templates/portal/screens/proposal.php:86
 msgid "The offer"
-msgstr ""
+msgstr "L'offre"
 
 #: templates/portal/screens/proposal.php:92
 msgid "Lines of the offer"
-msgstr ""
+msgstr "Lignes de l'offre"
 
 #. translators: %s: date of the answer.
 #: templates/portal/screens/proposal.php:139
-#, fuzzy, php-format
+#, php-format
 msgid "Your message on %s:"
-msgstr "Vos campagnes"
+msgstr "Votre message du %s :"
 
 #: templates/portal/screens/proposal.php:148
-#, fuzzy
 msgid "Your answer"
-msgstr "Aucune réponse"
+msgstr "Votre réponse"
 
 #: templates/portal/screens/proposal.php:149
 msgid ""
 "Accepting agrees these prices and dates. You then add your ads, and each "
 "campaign goes to review as usual."
 msgstr ""
+"L'acceptation confirme ces prix et ces dates. Vous ajoutez ensuite vos "
+"publicités, et chaque campagne passe en revue comme d'habitude."
 
 #. translators: %s: proposal total.
 #: templates/portal/screens/proposal.php:160
-#, fuzzy, php-format
+#, php-format
 msgid "Accept for %s"
-msgstr "Demande d'accès pour %s"
+msgstr "Accepter pour %s"
 
 #: templates/portal/screens/proposals.php:40
 msgid ""
 "Offers the publisher sent you, and quotes you asked for. Accepting an offer "
 "agrees its prices and dates."
 msgstr ""
+"Les offres envoyées par l'éditeur et les demandes de devis que vous avez "
+"effectuées. L'acceptation d'une offre implique l'acceptation de ses prix et "
+"de ses dates."
 
 #: templates/portal/screens/proposals.php:46
-#, fuzzy
 msgid "No proposals yet"
-msgstr "Aucune création publicitaire pour le moment"
+msgstr "Aucune proposition pour le moment"
 
 #: templates/portal/screens/proposals.php:48
 msgid ""
 "To ask for one, check a package and dates on the Inventory screen and choose "
 "Ask for a quote."
 msgstr ""
+"Pour en demander un, vérifiez un paquet et les dates sur l'écran Inventaire "
+"et choisissez Demander un devis."
 
 #: templates/portal/screens/proposals.php:50
-#, fuzzy
 msgid "Go to Inventory"
-msgstr "Inventaire"
+msgstr "Accéder à l'inventaire"
 
 #: templates/portal/screens/proposals.php:57
-#, fuzzy
 msgid "Proposal"
-msgstr "Texte alternatif proposé"
+msgstr "Proposition"
 
 #: templates/portal/screens/proposals.php:58
-#, fuzzy
 msgctxt "proposal status column heading"
 msgid "Status"
 msgstr "Statut"
 
 #: templates/portal/screens/proposals.php:59
 msgid "Lines"
-msgstr ""
+msgstr "Lignes"
 
 #: templates/portal/screens/set-password.php:34
 #: templates/portal/set-password.php:15

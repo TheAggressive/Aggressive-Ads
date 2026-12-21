@@ -181,6 +181,30 @@ test( 'a php-format translation may not add a conversion sprintf() would read', 
 		[]
 	);
 
+	// Not a conversion either, and PHP 8 refuses it outright: "Unknown format
+	// specifier". Both came back from a local model.
+	assert.equal(
+		findPlaceholderMismatches( entry( '%d%% off', '%d% Rabatt', format ) )
+			.length,
+		1
+	);
+	assert.equal(
+		findPlaceholderMismatches(
+			entry(
+				'%1$s%% (%2$s clicks, %3$s impressions)',
+				'%1$s % (%2$s clics, %3$s impressions)',
+				format
+			)
+		).length,
+		1
+	);
+	assert.deepEqual(
+		findPlaceholderMismatches(
+			entry( '%d%% off', '%d %% Rabatt', format )
+		),
+		[]
+	);
+
 	// Not a format string: a percent sign is just a character.
 	assert.deepEqual(
 		findPlaceholderMismatches( entry( '100% done', '100 % del total' ) ),

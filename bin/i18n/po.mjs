@@ -73,10 +73,15 @@ export function placeholdersIntact( source, translated ) {
  * on PHP 8 that is an ArgumentCountError, a broken page. `%%` is a literal and
  * is not counted.
  *
+ * A `%` that starts neither is counted too, as itself. A local model turned
+ * "%d%% off" into "%d% Rabatt" and "%1$s%% (…)" into "%1$s % (…)": nothing a
+ * conversion, so both passed, and PHP 8 answers `% R` or `% (` with a
+ * ValueError ("Unknown format specifier"), the same broken page.
+ *
  * @type {RegExp}
  */
 const PRINTF_CONVERSION =
-	/%%|%(?:\d+\$)?[-+ 0]*(?:'.)?\d*(?:\.\d+)?[bcdeEfFgGosuxX]/g;
+	/%%|%(?:\d+\$)?[-+ 0]*(?:'.)?\d*(?:\.\d+)?[bcdeEfFgGosuxX]|%/g;
 
 /**
  * The conversions sprintf() would make of a string, sorted.
