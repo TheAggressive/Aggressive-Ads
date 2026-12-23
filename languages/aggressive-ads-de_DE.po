@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-23T00:18:25+00:00\n"
+"POT-Creation-Date: 2026-12-23T05:52:05+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
-#: aggressive-ads.php inc/Update/class-plugin-updates.php:244
+#: aggressive-ads.php inc/Update/class-plugin-updates.php:334
 msgid "Aggressive Ads"
 msgstr "Aggressive Ads"
 
@@ -10245,17 +10245,44 @@ msgstr ""
 msgid "Aggressive Ads update failed integrity verification."
 msgstr "Aggressive Ads Update fehlgeschlagen: Integritätsprüfung."
 
-#: inc/Update/class-plugin-updates.php:252
+#: inc/Update/class-plugin-updates.php:241
+msgid ""
+"The update package does not contain Aggressive Ads, so it was not installed."
+msgstr ""
+"Das Update-Paket enthält Aggressive Ads nicht und wurde daher nicht "
+"installiert."
+
+#. translators: 1: version of the update, 2: WordPress version it requires, 3: WordPress version this site runs.
+#: inc/Update/class-plugin-updates.php:260
+#, php-format
+msgid ""
+"Aggressive Ads %1$s requires WordPress %2$s or newer. This site is running "
+"WordPress %3$s, so the update was not installed."
+msgstr ""
+"Aggressive Ads %1$s benötigt WordPress %2$s oder neuer. Auf dieser Website "
+"läuft WordPress %3$s, daher wurde das Update nicht installiert."
+
+#. translators: 1: version of the update, 2: PHP version it requires, 3: PHP version this site runs.
+#: inc/Update/class-plugin-updates.php:273
+#, php-format
+msgid ""
+"Aggressive Ads %1$s requires PHP %2$s or newer. This site is running PHP "
+"%3$s, so the update was not installed."
+msgstr ""
+"Aggressive Ads %1$s erfordert PHP %2$s oder neuer. Diese Website läuft mit "
+"PHP %3$s, daher wurde das Update nicht installiert."
+
+#: inc/Update/class-plugin-updates.php:342
 msgid "Live means live. White-label advertising management for WordPress."
 msgstr "Live heißt live. White-Label-Werbeverwaltung für WordPress."
 
-#: inc/Update/class-plugin-updates.php:254
+#: inc/Update/class-plugin-updates.php:344
 msgid "Advertisers build campaigns and staff review and publish them."
 msgstr ""
 "Werbetreibende erstellen Kampagnen und Mitarbeiter prüfen und "
 "veröffentlichen sie."
 
-#: inc/Update/class-plugin-updates.php:257
+#: inc/Update/class-plugin-updates.php:347
 msgid "No release notes were provided."
 msgstr "Es wurden keine Versionshinweise bereitgestellt."
 
