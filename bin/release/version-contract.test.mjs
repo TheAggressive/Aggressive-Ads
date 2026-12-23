@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -140,4 +140,39 @@ test('writing refuses a version that is not strict semver', async (context) => {
 		writeSourceVersions('v2.5.1', root),
 		/strict x\.y\.z semver/u
 	);
+});
+
+// The release job commits only the paths it lists, so a declaration the writer
+// moves to a new file is written and then left out of the sync pull request,
+// which then fails this very contract and never merges. It happened once: the
+// placement block moved and the list kept naming the old file.
+test('the version-sync job commits every file the writer changes', async (context) => {
+	const root = await fixture('1.2.3');
+	context.after(() => rm(root, { recursive: true, force: true }));
+
+	const snapshot = async () => {
+		const files = (await readdir(root, { recursive: true, withFileTypes: true }))
+			.filter((entry) => entry.isFile())
+			.map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)));
+
+		return Object.fromEntries(
+			await Promise.all(files.map(async (file) => [file, await readFile(path.join(root, file), 'utf8')]))
+		);
+	};
+
+	const before = await snapshot();
+	await writeSourceVersions('1.2.4', root);
+	const after = await snapshot();
+	const changed = Object.keys(after).filter((file) => after[file] !== before[file]);
+
+	const workflow = await readFile(
+		path.resolve(import.meta.dirname, '../../.github/workflows/ci.yml'),
+		'utf8'
+	);
+	const block = /^\s+version-sync:\n[\s\S]*?^\s+add-paths: \|\n((?:^\s+\S.*\n)+)/mu.exec(workflow);
+	assert.ok(block, 'version-sync must list its add-paths');
+	const listed = block[1].split('\n').map((line) => line.trim()).filter(Boolean);
+
+	assert.ok(changed.length > 0, 'the writer changed nothing, so this test proves nothing');
+	assert.deepEqual(changed.filter((file) => !listed.includes(file)), []);
 });
