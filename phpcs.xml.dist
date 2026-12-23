@@ -63,7 +63,7 @@
 	<!-- Forward/backward PHP compatibility. Matches composer platform (8.4). -->
 	<rule ref="PHPCompatibilityWP"/>
 	<config name="testVersion" value="8.4-"/>
-	<config name="minimum_supported_wp_version" value="6.7"/>
+	<config name="minimum_supported_wp_version" value="7.1"/>
 
 	<!--
 		Exception messages are developer-facing diagnostics thrown at boot for
