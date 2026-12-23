@@ -668,7 +668,7 @@ jobs:
           sign-commits: true
           add-paths: |
             aggressive-ads.php
-            src/blocks/placement/block.json
+            src/blocks-interactivity/ad-slot/block.json
             README.md
             tests/php/bootstrap-unit.php
             tests/php/phpstan-bootstrap.php
