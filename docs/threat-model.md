@@ -178,7 +178,7 @@ Public fill, beacon, and click hop are always registered. Native delivery is not
 | Fill JSON as an ID oracle | Public payload unsets `placement`, `campaign`, `creative` after minting; candidate set never leaves the cache | `FillRoutesTest::test_fill_json_omits_internal_ids`, `FillSelectionTest::test_fill_selects_and_omits_the_candidate_set` |
 | Fill credits the wrong advertiser | Token binds campaign+creative at fill; beacon/hop increment that row, not another live assignment | `FillSelectionTest::test_beacon_credits_the_filled_campaign_not_the_oldest` |
 | Cross-site fill token (multisite) | Token HMAC includes `blog_id`; parse rejects a valid token bound to another site. Post ids restart per blog and `wp_salt( 'aggr_fill' )` is network-wide | `FillTokenTest`, `SiteScopedTenancyTest` |
-| House SVG / `javascript:` URL | Same MIME and URL rules as creatives | `PlacementMappingAdminTest` house tests |
+| House SVG / `javascript:` URL | Same MIME and URL rules as creatives | `PlacementAdminTest` house tests |
 
 ## Injection and CSRF
 

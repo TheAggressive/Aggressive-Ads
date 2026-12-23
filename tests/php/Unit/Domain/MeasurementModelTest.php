@@ -87,7 +87,6 @@ final class MeasurementModelTest extends TestCase {
 		$this->assertSame( No_Fill_Reason::PACING_THROTTLED, No_Fill_Reason::from_exclusion_reason( Exclusion_Reason::PACING_UNAVAILABLE ) );
 
 		$this->assertSame( No_Fill_Reason::COMPETITIVE_EXCLUDE, No_Fill_Reason::from_exclusion_reason( Exclusion_Reason::PAGE_COMPETITIVE_SEPARATION ) );
-		$this->assertSame( No_Fill_Reason::COMPETITIVE_EXCLUDE, No_Fill_Reason::from_exclusion_reason( Exclusion_Reason::PAGE_ROADBLOCK_INCOMPLETE ) );
 		$this->assertSame( No_Fill_Reason::COMPETITIVE_EXCLUDE, No_Fill_Reason::from_exclusion_reason( Exclusion_Reason::PAGE_DUPLICATE_ASSET ) );
 
 		$this->assertSame( No_Fill_Reason::PIPELINE_ERROR, No_Fill_Reason::from_exclusion_reason( Exclusion_Reason::ELIGIBILITY_STAGE_ERROR ) );

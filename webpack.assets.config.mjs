@@ -1,5 +1,5 @@
 /**
- * Webpack config for portal styles (and future classic scripts).
+ * Webpack config for portal styles.
  *
  * Compiles src/styles/*.css → dist/styles/*.css with PostCSS / cssnano via
  * @wordpress/scripts. Empty JS stubs from CSS-only entries are stripped.

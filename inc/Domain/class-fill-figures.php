@@ -54,7 +54,7 @@ final class Fill_Figures {
 		$counted  = 0;
 
 		foreach ( $totals as $code => $events ) {
-			if ( Decision_Outcome::REQUEST === $code || Decision_Outcome::FILL === $code ) {
+			if ( ! Decision_Outcome::is_no_fill_reason( (string) $code ) ) {
 				continue;
 			}
 

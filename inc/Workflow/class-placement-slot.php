@@ -274,8 +274,8 @@ final class Placement_Slot implements Service {
 			 * The batch route, so a page with several slots can be decided as a
 			 * page rather than as unrelated slots.
 			 *
-			 * Page rules — competitive separation, roadblocks, category
-			 * exclusivity — can only be applied by something that sees every
+			 * Page rules — competitive separation, category exclusivity,
+			 * creative deduplication — can only be applied by something that sees every
 			 * slot at once, and the per-slot route by construction never does.
 			 * Baked here for the same reason the fill URL is: `rest_url()` knows
 			 * whether this site serves pretty permalinks or `rest_route`, and

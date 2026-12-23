@@ -67,35 +67,6 @@ final class Conversion_Attribution {
 	}
 
 	/**
-	 * The three refusals a client must not be able to tell apart.
-	 *
-	 * A definition that does not exist, one that has been retired, and one
-	 * belonging to somebody else are different facts internally and the same
-	 * answer externally. Distinguishing them would turn the public endpoint
-	 * into an oracle for which definitions exist on the site and who owns them,
-	 * which is the reason `public_key` is unguessable in the first place.
-	 *
-	 * The two server-side refusals join them for the same reason one step on.
-	 * A credential holder is authenticated, so telling it "that definition is
-	 * not yours" leaks less than telling an anonymous browser — but it still
-	 * distinguishes a definition that exists from one that does not, which is
-	 * exactly the enumeration `public_key` is unguessable to prevent. Holding a
-	 * credential for one organization must not become a way to discover another
-	 * organization's definitions.
-	 *
-	 * @return list<string>
-	 */
-	public static function indistinguishable_refusals(): array {
-		return array(
-			self::NO_DEFINITION,
-			self::DEFINITION_CLOSED,
-			self::FOREIGN_DEFINITION,
-			self::S2S_NOT_PERMITTED,
-			self::FOREIGN_CREDENTIAL,
-		);
-	}
-
-	/**
 	 * Whether an authenticated server-side reporter may use this definition.
 	 *
 	 * Separate from `decide()` rather than another branch inside it, because it

@@ -213,7 +213,7 @@ final class Package_Screen implements Service {
 				'pacingHelp'               => __( 'Spreading the schedule holds impressions back so a cap is not spent on the first day. As fast as the caps allow serves until a cap is reached.', 'aggressive-ads' ),
 				'dailyCap'                 => __( 'Daily impression limit', 'aggressive-ads' ),
 				'lifetimeCap'              => __( 'Lifetime impression limit', 'aggressive-ads' ),
-				'capHelp'                  => __( '0 means no limit. The daily limit cannot be higher than the lifetime limit.', 'aggressive-ads' ),
+				'capHelp'                  => __( '0 means no limit. A day starts at midnight UTC. The daily limit cannot be higher than the lifetime limit.', 'aggressive-ads' ),
 				'goalType'                 => __( 'Delivery goal', 'aggressive-ads' ),
 				'goalHelp'                 => __( 'What the campaign is sold to deliver. Its reports show progress and pacing against this goal.', 'aggressive-ads' ),
 				'goalAmount'               => __( 'Goal amount', 'aggressive-ads' ),

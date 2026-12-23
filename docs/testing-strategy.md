@@ -262,7 +262,7 @@ developer machine it is permanent across *runs*.
 
 It was diagnosed twice at cost. `RollupLineItemAttributionTest` began failing on
 a local full-suite run and passing in isolation, because rows left by earlier
-runs of `RollupTenancySchemaTest` were being summed into its total — and it later
+runs of `RollupTenancySchemaTest` (since retired) were being summed into its total — and it later
 corrupted a mutation-testing run, where a red baseline makes every mutant look
 caught. CI never saw either: every lane starts from a fresh database, which is
 exactly what let it survive.

@@ -286,32 +286,13 @@ final class Private_Storage {
 	}
 
 	/**
-	 * Whether a stored file's contents still hash to what was recorded.
-	 *
-	 * Proves at approval that the bytes about to be published are the bytes
-	 * that were reviewed. Without it, "approved" describes a moment rather
-	 * than an artifact.
-	 *
-	 * @param string $relative Stored relative path.
-	 * @param string $expected Recorded sha256.
-	 * @return bool
-	 */
-	public function matches_checksum( string $relative, string $expected ): bool {
-		if ( '' === $expected ) {
-			return false;
-		}
-
-		$actual = $this->checksum( $relative );
-
-		return null !== $actual && hash_equals( $expected, $actual );
-	}
-
-	/**
 	 * The sha256 of a stored file's plaintext, or null when it cannot be read.
 	 *
-	 * Distinct from `matches_checksum()` on purpose: "the bytes changed" and
-	 * "the bytes cannot be decrypted" are different incidents with different
-	 * remedies, and a caller that can only see false reports the wrong one.
+	 * Null rather than a mismatch on purpose: "the bytes changed" and "the
+	 * bytes cannot be decrypted" are different incidents with different
+	 * remedies, and a caller that could only see "no match" would report the
+	 * wrong one. `Creative_Promoter` compares this against the recorded hash at
+	 * approval, so the bytes published are the bytes that were reviewed.
 	 *
 	 * @param string $relative Stored relative path.
 	 * @return string|null

@@ -10,12 +10,13 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Domain;
 
 /**
- * Pure threshold logic, so the definition of "seen" is one testable thing.
+ * The threshold a fill tells the browser to apply, and the range it may take.
  *
  * The numbers are the IAB display standard — half the pixels for one continuous
- * second — and they are server-owned. The browser reports what it observed; it
- * does not decide what qualifies, because a client that chose its own threshold
- * could report every fill as viewable and be technically honest about it.
+ * second — and they are server-owned: `for_client()` sends them with each fill,
+ * and `viewability.js` reports a view only once they have been held. A view is
+ * client-attested either way (see the beacon controller); owning the numbers
+ * keeps every slot on the site measured against the same definition.
  */
 final class Viewability_Rules {
 
@@ -41,32 +42,6 @@ final class Viewability_Rules {
 	 */
 	public const MIN_DWELL_MS = 100;
 	public const MAX_DWELL_MS = 30000;
-
-	/**
-	 * Whether an observation qualifies as a view.
-	 *
-	 * Both halves must hold at once, which is the whole point: an ad fully on
-	 * screen for a moment during a fast scroll was not seen, and neither was one
-	 * showing a sliver for a minute.
-	 *
-	 * @param float $ratio_percent Percentage of the creative visible, 0-100.
-	 * @param int   $dwell_ms      Continuous milliseconds at or above that ratio.
-	 * @param int   $min_ratio     Required percentage.
-	 * @param int   $min_dwell_ms  Required milliseconds.
-	 * @return bool
-	 */
-	public static function is_viewable(
-		float $ratio_percent,
-		int $dwell_ms,
-		int $min_ratio = self::DEFAULT_RATIO_PERCENT,
-		int $min_dwell_ms = self::DEFAULT_DWELL_MS
-	): bool {
-		if ( $ratio_percent < 0.0 || $dwell_ms < 0 ) {
-			return false;
-		}
-
-		return $ratio_percent >= (float) $min_ratio && $dwell_ms >= $min_dwell_ms;
-	}
 
 	/**
 	 * Clamps a configured percentage into the range the client can honour.

@@ -1,16 +1,16 @@
 /**
  * One page decision for every slot on the page.
  *
- * **JavaScript coordinates requests; PHP decides.** Nothing here knows what a
- * roadblock is, or how competitive separation works, or which creative wins.
+ * **JavaScript coordinates requests; PHP decides.** Nothing here knows how
+ * competitive separation works, or which creative wins.
  * The only thing this file adds is that the server is asked about the whole
  * page at once, because a rule about a page cannot be applied by an endpoint
  * that is only ever shown one slot.
  *
  * That was the gap: `Page_Decision_Coordinator` had been built, tested and
  * reachable at `POST /aggr/v1/decisions` while every real visitor filled slots
- * one at a time, so competitive separation, roadblocks and category
- * exclusivity never ran outside the test suite.
+ * one at a time, so competitive separation and category exclusivity never ran
+ * outside the test suite.
  */
 
 import { viewportWidth } from './viewport.js';

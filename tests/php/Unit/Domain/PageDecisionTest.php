@@ -134,9 +134,6 @@ final class PageDecisionTest extends TestCase {
 		$this->assertNull(
 			Page_Coordination_Rules::evaluate_competitive_separation( $candidate, array( 20 ), array() )
 		);
-		$this->assertFalse(
-			Page_Coordination_Rules::is_roadblock( $candidate )
-		);
 	}
 
 	public function test_page_decision_coordinator_handles_empty_slots_map(): void {

@@ -188,7 +188,6 @@ final class Decision_Trace_Controller implements Service {
 			Exclusion_Reason::PRIORITY_LOWER              => __( 'Outranked by a higher priority', 'aggressive-ads' ),
 			Exclusion_Reason::PRIORITY_STAGE_ERROR        => __( 'Priority check failed', 'aggressive-ads' ),
 			Exclusion_Reason::PAGE_COMPETITIVE_SEPARATION => __( 'A competitor is already on this page', 'aggressive-ads' ),
-			Exclusion_Reason::PAGE_ROADBLOCK_INCOMPLETE   => __( 'Roadblock could not fill every slot', 'aggressive-ads' ),
 			Exclusion_Reason::PAGE_DUPLICATE_ASSET        => __( 'Already shown on this page', 'aggressive-ads' ),
 			Exclusion_Reason::COMPETITION_LOST            => __( 'Lost competition', 'aggressive-ads' ),
 			Exclusion_Reason::NO_FILL                     => __( 'No eligible assignment', 'aggressive-ads' ),

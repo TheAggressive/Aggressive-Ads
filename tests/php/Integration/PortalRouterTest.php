@@ -182,7 +182,8 @@ final class PortalRouterTest extends WP_UnitTestCase {
 
 		$this->assertFalse( is_404() );
 		$this->assertNotNull( $this->router->request() );
-		$this->assertTrue( $this->router->request()->is_dashboard() );
+		$this->assertSame( Request::ROUTE_DASHBOARD, $this->router->request()->route );
+		$this->assertSame( 0, $this->router->request()->object_id );
 	}
 
 	/**

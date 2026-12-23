@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test';
  *
  * `Page_Decision_Coordinator` was built, tested and reachable at
  * `POST /aggr/v1/decisions` while every real page filled its slots one at a
- * time through `data-aggr-fill`. Competitive separation, roadblocks and
- * category exclusivity were therefore fully implemented and never once ran for
+ * time through `data-aggr-fill`. Competitive separation and category
+ * exclusivity were therefore fully implemented and never once ran for
  * a visitor — the tests passed because they called `for_slots()` in PHP, which
  * is the one caller production did not have.
  *

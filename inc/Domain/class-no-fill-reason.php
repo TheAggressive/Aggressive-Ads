@@ -120,7 +120,6 @@ final class No_Fill_Reason {
 			Exclusion_Reason::PACING_UNAVAILABLE => self::PACING_THROTTLED,
 
 			Exclusion_Reason::PAGE_COMPETITIVE_SEPARATION,
-			Exclusion_Reason::PAGE_ROADBLOCK_INCOMPLETE,
 			Exclusion_Reason::PAGE_DUPLICATE_ASSET => self::COMPETITIVE_EXCLUDE,
 
 			Exclusion_Reason::ELIGIBILITY_STAGE_ERROR,

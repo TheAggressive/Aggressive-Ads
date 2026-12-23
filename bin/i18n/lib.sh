@@ -104,19 +104,45 @@ aggr_i18n_wp() {
 # $1 Output path, relative to the plugin root.
 aggr_i18n_make_pot() {
 	local output="$1"
+	local errors attempt status
 
-	# Report-Msgid-Bugs-To is pinned rather than left to wp-cli, which derives
-	# it from the *directory name* when it is not given. A clone into
-	# `aggressive-ads` and GitHub's checkout into `Aggressive-Ads` therefore
-	# produced two different headers from identical source. The support URL is
-	# a property of the plugin slug, not of wherever the working copy sits.
-	aggr_i18n_wp i18n make-pot \
-		. \
-		"${output}" \
-		--domain="${AGGR_TEXT_DOMAIN}" \
-		--package-name="Aggressive Ads" \
-		--headers="{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/${AGGR_TEXT_DOMAIN}\"}" \
-		--exclude="${AGGR_I18N_EXCLUDE}"
+	errors="$(mktemp)"
+
+	# make-pot downloads block-i18n.json from develop.svn.wordpress.org to read
+	# block.json. WP-CLI 2.12 is meant to fall back to its bundled copy when
+	# that fails, but a timeout throws past the fallback and fails the run, so
+	# a slow wordpress.org fails this gate on unchanged source. Only that error
+	# is retried; anything else fails at once. WP-CLI 3.0.1 catches it, but
+	# attaches some translator comments to the wrong string (docs/i18n.md).
+	for attempt in 1 2 3; do
+		status=0
+
+		# Report-Msgid-Bugs-To is pinned rather than left to wp-cli, which
+		# derives it from the *directory name* when it is not given. A clone
+		# into `aggressive-ads` and GitHub's checkout into `Aggressive-Ads`
+		# therefore produced two different headers from identical source. The
+		# support URL is a property of the plugin slug, not of wherever the
+		# working copy sits.
+		aggr_i18n_wp i18n make-pot \
+			. \
+			"${output}" \
+			--domain="${AGGR_TEXT_DOMAIN}" \
+			--package-name="Aggressive Ads" \
+			--headers="{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/${AGGR_TEXT_DOMAIN}\"}" \
+			--exclude="${AGGR_I18N_EXCLUDE}" 2> "${errors}" || status=$?
+
+		cat "${errors}" >&2
+
+		if (( 0 == status )) || ! grep -q "Failed to get url 'https://develop.svn.wordpress.org/" "${errors}" || (( 3 == attempt )); then
+			break
+		fi
+
+		aggr_i18n_info "develop.svn.wordpress.org did not answer; retrying make-pot (attempt $(( attempt + 1 )) of 3)."
+		sleep $(( attempt * 10 ))
+	done
+
+	rm -f "${errors}"
+	return "${status}"
 }
 
 # Strip headers that change on every run, so the drift gate reports real

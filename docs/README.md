@@ -51,7 +51,7 @@ Then, as needed:
 | [platform-p4-exact-scheduling.md](platform-p4-exact-scheduling.md) | Serve-time scheduling, dayparting evaluation and timezone-aware precision |
 | [platform-p5-priority-weight-sov.md](platform-p5-priority-weight-sov.md) | Configurable priority tiers, weight-driven rotation and share of voice |
 | [platform-p6-delivery-goals-pacing.md](platform-p6-delivery-goals-pacing.md) | Goal-driven delivery, daily and lifetime caps and pacing distribution |
-| [platform-p7-page-level-batch-decisions.md](platform-p7-page-level-batch-decisions.md) | Batch decisions endpoint, roadblocks, competitive separation and deduplication |
+| [platform-p7-page-level-batch-decisions.md](platform-p7-page-level-batch-decisions.md) | Batch decisions endpoint, competitive separation and deduplication; roadblocks are not built |
 | [platform-p8-targeting-rule-engine.md](platform-p8-targeting-rule-engine.md) | Declarative targeting rules, dimension support and pure evaluation |
 | [platform-p9-frequency-capping.md](platform-p9-frequency-capping.md) | Privacy-respecting frequency capping across session, hourly and daily windows |
 | [platform-p10-measurement-model.md](platform-p10-measurement-model.md) | Canonical lifecycle, fill and no_fill reasons, legacy impression normalization |

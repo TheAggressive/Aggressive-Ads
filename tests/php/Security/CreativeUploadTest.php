@@ -421,15 +421,16 @@ final class CreativeUploadTest extends WP_UnitTestCase {
 		$result = $this->uploader->accept( $this->upload( $this->png( 12, 12 ), 'banner.png' ), Upload_Rules::CEILING_MAX_BYTES );
 
 		$this->assertNotInstanceOf( WP_Error::class, $result );
-		$this->assertTrue( $this->storage->matches_checksum( $result['path'], $result['sha256'] ) );
+		$this->assertSame( $result['sha256'], $this->storage->checksum( $result['path'] ) );
 
 		$stored = $this->storage->resolve( $result['path'] );
 		$this->assertNotNull( $stored );
 
 		file_put_contents( $stored, $this->png( 16, 16 ) );
 
-		$this->assertFalse(
-			$this->storage->matches_checksum( $result['path'], $result['sha256'] ),
+		$this->assertNotSame(
+			$result['sha256'],
+			$this->storage->checksum( $result['path'] ),
 			'A file replaced after review still matched its recorded checksum.'
 		);
 	}

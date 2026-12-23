@@ -14,7 +14,16 @@ namespace Aggressive\Ads\Domain;
  */
 final class Measurement_Rules {
 
-	public const MAX_TIMESTAMP_SKEW_SECONDS = 86400; // 24 hours
+	/**
+	 * How far a client-reported time may sit from the server's clock: one day.
+	 *
+	 * A conversion's `occurred_at` is the only client-supplied time that
+	 * reaches attribution. A report is bounded against the interaction's own
+	 * timestamp anyway, so this is the outer guard rather than the real one: it
+	 * stops a nonsense clock — a device set to 2038 — from being stored as an
+	 * occurrence date that no report will ever line up with.
+	 */
+	public const MAX_TIMESTAMP_SKEW_SECONDS = 86400;
 
 	/**
 	 * Validates whether a token hash is formatted properly (64-character lowercase hex digest).
@@ -37,7 +46,7 @@ final class Measurement_Rules {
 	}
 
 	/**
-	 * Validates whether an event timestamp is within acceptable skew bounds relative to current time.
+	 * Whether a client-reported time is positive and within the skew bound.
 	 *
 	 * @param int $event_ts Timestamp of the event in seconds.
 	 * @param int $now      Current reference timestamp in seconds.
