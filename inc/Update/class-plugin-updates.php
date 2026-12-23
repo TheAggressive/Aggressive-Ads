@@ -132,6 +132,7 @@ final class Plugin_Updates implements Service {
 
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check' ), 100 );
 		add_filter( 'upgrader_pre_download', array( $this, 'verify_download' ), 10, 4 );
+		add_filter( 'upgrader_source_selection', array( $this, 'refuse_unsupported_package' ), 10, 4 );
 		add_filter( 'plugins_api', array( $this, 'plugin_information' ), 10, 3 );
 		add_action( 'upgrader_process_complete', array( $this, 'clear_after_update' ), 10, 2 );
 	}
@@ -179,6 +180,8 @@ final class Plugin_Updates implements Service {
 			$transient->response = array();
 		}
 
+		// `requires` is the installed copy's floor, a lower bound for the release;
+		// refuse_unsupported_package() enforces the package's own.
 		$transient->response[ $plugin ] = (object) array(
 			'id'           => $this->releases->repository_url(),
 			'slug'         => self::SLUG,
@@ -208,6 +211,93 @@ final class Plugin_Updates implements Service {
 	 */
 	public function verify_download( $reply, $package, $_upgrader = null, array $_hook_extra = array() ) {
 		return $this->packages->verify_download( $reply, $package );
+	}
+
+	/**
+	 * Refuse a package this site cannot run, before it replaces the running copy.
+	 *
+	 * The offer in `check()` can only state the installed copy's floors: a site
+	 * does not know the next release's until it holds the package. Core reads
+	 * the package header itself on uploads and bulk updates, but not in
+	 * `Plugin_Upgrader::upgrade()`, the path automatic updates take. Without
+	 * this, a release that raises a floor installs on an older site, the
+	 * bootstrap guard then refuses to load it, and ads stop until somebody reads
+	 * the notice. The header is read from the package `verify_download()` has
+	 * already authenticated.
+	 *
+	 * @param string|\WP_Error     $source        Unpacked package directory.
+	 * @param mixed                $remote_source Unused.
+	 * @param mixed                $upgrader      Unused.
+	 * @param array<string, mixed> $hook_extra    Upgrader context.
+	 * @return string|\WP_Error
+	 */
+	public function refuse_unsupported_package( $source, $remote_source = '', $upgrader = null, $hook_extra = array() ) {
+		if ( ! is_string( $source ) || ! is_array( $hook_extra ) || plugin_basename( AGGR_PLUGIN_FILE ) !== ( $hook_extra['plugin'] ?? null ) ) {
+			return $source;
+		}
+
+		$main = trailingslashit( self::local_path( $source ) ) . basename( AGGR_PLUGIN_FILE );
+		if ( ! is_file( $main ) ) {
+			return new \WP_Error( 'aggr_package_without_plugin', __( 'The update package does not contain Aggressive Ads, so it was not installed.', 'aggressive-ads' ) );
+		}
+
+		// Escaped where they reach the message: the upgrader skin prints errors as
+		// HTML, and these come from the package rather than from this plugin.
+		$header = get_file_data(
+			$main,
+			array(
+				'version'      => 'Version',
+				'requires_wp'  => 'Requires at least',
+				'requires_php' => 'Requires PHP',
+			)
+		);
+
+		if ( ! is_wp_version_compatible( $header['requires_wp'] ) ) {
+			return new \WP_Error(
+				'aggr_package_requires_wordpress',
+				sprintf(
+					/* translators: 1: version of the update, 2: WordPress version it requires, 3: WordPress version this site runs. */
+					__( 'Aggressive Ads %1$s requires WordPress %2$s or newer. This site is running WordPress %3$s, so the update was not installed.', 'aggressive-ads' ),
+					esc_html( $header['version'] ),
+					esc_html( $header['requires_wp'] ),
+					wp_get_wp_version()
+				)
+			);
+		}
+
+		if ( ! is_php_version_compatible( $header['requires_php'] ) ) {
+			return new \WP_Error(
+				'aggr_package_requires_php',
+				sprintf(
+					/* translators: 1: version of the update, 2: PHP version it requires, 3: PHP version this site runs. */
+					__( 'Aggressive Ads %1$s requires PHP %2$s or newer. This site is running PHP %3$s, so the update was not installed.', 'aggressive-ads' ),
+					esc_html( $header['version'] ),
+					esc_html( $header['requires_php'] ),
+					PHP_VERSION
+				)
+			);
+		}
+
+		return $source;
+	}
+
+	/**
+	 * The unpacked directory as a local path.
+	 *
+	 * On an FTP or SSH filesystem the upgrader names the source relative to the
+	 * remote content directory; core's own `check_package()` maps it back the
+	 * same way before reading the header.
+	 *
+	 * @param string $source Upgrader source path.
+	 */
+	private static function local_path( string $source ): string {
+		global $wp_filesystem;
+
+		if ( $wp_filesystem instanceof \WP_Filesystem_Base ) {
+			return str_replace( $wp_filesystem->wp_content_dir(), trailingslashit( WP_CONTENT_DIR ), $source );
+		}
+
+		return $source;
 	}
 
 	/**

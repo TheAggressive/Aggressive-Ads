@@ -76,6 +76,7 @@ final class UpdaterCheckoutGuardTest extends WP_UnitTestCase {
 
 		$this->assertFalse( has_filter( 'pre_set_site_transient_update_plugins', array( $updates, 'check' ) ) );
 		$this->assertFalse( has_filter( 'upgrader_pre_download', array( $updates, 'verify_download' ) ) );
+		$this->assertFalse( has_filter( 'upgrader_source_selection', array( $updates, 'refuse_unsupported_package' ) ) );
 		$this->assertFalse( has_filter( 'plugins_api', array( $updates, 'plugin_information' ) ) );
 		$this->assertFalse( has_action( 'upgrader_process_complete', array( $updates, 'clear_after_update' ) ) );
 	}

@@ -411,6 +411,21 @@ Override with the `aggr_enable_plugin_updates` filter, which receives whether
 the root looked like a checkout. The Aggressive Apparel theme carries the same
 guard for the same reason.
 
+### An update this site cannot run is refused before it installs
+
+The update offer states `requires` and `requires_php`, but an installed copy only
+knows its own floors, not the next release's. Core reads the package header on
+uploads and bulk updates, not in `Plugin_Upgrader::upgrade()`, which is the path
+automatic updates take. So a release that raises a floor would install on an
+older site, the bootstrap guard would refuse to load it, and ads would stop.
+
+`Plugin_Updates::refuse_unsupported_package()`, on `upgrader_source_selection`,
+reads `Requires at least` and `Requires PHP` from the unpacked package — the one
+`upgrader_pre_download` has already verified — and returns an error naming both
+versions when this site falls short. The running copy stays in place. Raising a
+floor is still a decision made on purpose: `check-requirement-floors` keeps every
+declaration of it in step with the versions the suites run.
+
 **Publishing is asked for, never a side effect of merging.** Merging runs the
 quality pipeline and stops. Everything merged since the last tag ships together
 when somebody runs:

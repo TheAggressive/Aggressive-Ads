@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-23T00:18:25+00:00\n"
+"POT-Creation-Date: 2026-12-23T05:52:05+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. Plugin Name of the plugin
-#: aggressive-ads.php inc/Update/class-plugin-updates.php:244
+#: aggressive-ads.php inc/Update/class-plugin-updates.php:334
 msgid "Aggressive Ads"
 msgstr "Aggressive Ads"
 
@@ -10173,19 +10173,46 @@ msgstr ""
 "La mise à jour de Aggressive Ads a échoué lors de la vérification "
 "d'intégrité."
 
-#: inc/Update/class-plugin-updates.php:252
+#: inc/Update/class-plugin-updates.php:241
+msgid ""
+"The update package does not contain Aggressive Ads, so it was not installed."
+msgstr ""
+"Le paquet de mise à jour ne contient pas Aggressive Ads ; il n’a donc pas "
+"été installé."
+
+#. translators: 1: version of the update, 2: WordPress version it requires, 3: WordPress version this site runs.
+#: inc/Update/class-plugin-updates.php:260
+#, php-format
+msgid ""
+"Aggressive Ads %1$s requires WordPress %2$s or newer. This site is running "
+"WordPress %3$s, so the update was not installed."
+msgstr ""
+"Aggressive Ads %1$s nécessite WordPress %2$s ou version ultérieure. Ce site "
+"fonctionne avec WordPress %3$s ; la mise à jour n’a donc pas été installée."
+
+#. translators: 1: version of the update, 2: PHP version it requires, 3: PHP version this site runs.
+#: inc/Update/class-plugin-updates.php:273
+#, php-format
+msgid ""
+"Aggressive Ads %1$s requires PHP %2$s or newer. This site is running PHP "
+"%3$s, so the update was not installed."
+msgstr ""
+"Aggressive Ads %1$s nécessite PHP %2$s ou supérieur. Ce site utilise PHP "
+"%3$s ; la mise à jour n’a donc pas été installée."
+
+#: inc/Update/class-plugin-updates.php:342
 msgid "Live means live. White-label advertising management for WordPress."
 msgstr ""
 "En direct, c'est en direct. Gestion publicitaire en marque blanche pour "
 "WordPress."
 
-#: inc/Update/class-plugin-updates.php:254
+#: inc/Update/class-plugin-updates.php:344
 msgid "Advertisers build campaigns and staff review and publish them."
 msgstr ""
 "Les annonceurs créent des campagnes et le personnel les examine et les "
 "publie."
 
-#: inc/Update/class-plugin-updates.php:257
+#: inc/Update/class-plugin-updates.php:347
 msgid "No release notes were provided."
 msgstr "Aucune note de version n'a été fournie."
 
