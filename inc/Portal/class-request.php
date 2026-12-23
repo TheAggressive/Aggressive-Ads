@@ -142,15 +142,6 @@ final class Request {
 	}
 
 	/**
-	 * Whether this is the dashboard.
-	 *
-	 * @return bool
-	 */
-	public function is_dashboard(): bool {
-		return self::ROUTE_DASHBOARD === $this->route && 0 === $this->object_id;
-	}
-
-	/**
 	 * Whether this request names a specific object.
 	 *
 	 * @return bool

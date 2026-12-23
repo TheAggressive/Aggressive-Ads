@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Domain;
 
 /**
- * Pure rules for roadblocks, competitive separation, and creative deduplication.
+ * Pure rules for competitive separation and creative deduplication.
  */
 final class Page_Coordination_Rules {
 
@@ -64,20 +64,6 @@ final class Page_Coordination_Rules {
 		}
 
 		return null;
-	}
-
-	/**
-	 * Checks whether a candidate requires a roadblock.
-	 *
-	 * @param array<string, mixed> $candidate_row Candidate row.
-	 */
-	public static function is_roadblock( array $candidate_row ): bool {
-		if ( ! empty( $candidate_row['roadblock'] ) ) {
-			return true;
-		}
-
-		$settings = self::extract_settings( $candidate_row );
-		return ! empty( $settings['roadblock'] );
 	}
 
 	/**

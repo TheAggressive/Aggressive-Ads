@@ -230,7 +230,7 @@ final class CreativeEncryptionTest extends WP_UnitTestCase {
 		$this->assertSame( hash( 'sha256', $bytes ), $accepted['sha256'] );
 		$this->assertSame( strlen( $bytes ), $accepted['bytes'] );
 		$this->assertNotSame( strlen( $bytes ), filesize( $this->on_disk( $accepted['path'] ) ) );
-		$this->assertTrue( $this->storage->matches_checksum( $accepted['path'], $accepted['sha256'] ) );
+		$this->assertSame( $accepted['sha256'], $this->storage->checksum( $accepted['path'] ) );
 	}
 
 	/**
@@ -280,7 +280,6 @@ final class CreativeEncryptionTest extends WP_UnitTestCase {
 
 		$this->assertNull( $this->storage->checksum( $accepted['path'] ) );
 		$this->assertNull( $this->storage->export( $accepted['path'] ) );
-		$this->assertFalse( $this->storage->matches_checksum( $accepted['path'], $accepted['sha256'] ) );
 	}
 
 	/**

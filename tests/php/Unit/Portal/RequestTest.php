@@ -28,7 +28,7 @@ final class RequestTest extends TestCase {
 		$request = Request::from( '' );
 
 		$this->assertNotNull( $request );
-		$this->assertTrue( $request->is_dashboard() );
+		$this->assertSame( Request::ROUTE_DASHBOARD, $request->route );
 		$this->assertSame( 0, $request->object_id );
 	}
 
@@ -81,7 +81,6 @@ final class RequestTest extends TestCase {
 		$this->assertSame( 'campaigns', $request->route );
 		$this->assertSame( 412, $request->object_id );
 		$this->assertTrue( $request->has_object() );
-		$this->assertFalse( $request->is_dashboard() );
 	}
 
 	/**

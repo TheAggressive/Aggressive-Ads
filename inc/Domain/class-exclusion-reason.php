@@ -41,7 +41,6 @@ final class Exclusion_Reason {
 	public const PRIORITY_STAGE_ERROR        = 'priority_stage_error';
 
 	public const PAGE_COMPETITIVE_SEPARATION = 'page_competitive_separation';
-	public const PAGE_ROADBLOCK_INCOMPLETE   = 'page_roadblock_incomplete';
 	public const PAGE_DUPLICATE_ASSET        = 'page_duplicate_asset';
 
 	public const COMPETITION_LOST = 'competition_lost';
@@ -79,7 +78,6 @@ final class Exclusion_Reason {
 			self::PRIORITY_LOWER,
 			self::PRIORITY_STAGE_ERROR,
 			self::PAGE_COMPETITIVE_SEPARATION,
-			self::PAGE_ROADBLOCK_INCOMPLETE,
 			self::PAGE_DUPLICATE_ASSET,
 			self::COMPETITION_LOST,
 			self::NO_FILL,

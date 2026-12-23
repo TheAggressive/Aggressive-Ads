@@ -44,7 +44,7 @@ const started = new WeakSet();
  * The first fill, taken from the page's decision when there is one.
  *
  * **The page is asked once, and only about the first fill.** Page rules —
- * competitive separation, roadblocks, category exclusivity — are about which
+ * competitive separation, category exclusivity, deduplication — are about which
  * ads appear together on a page view, which is a question that exists at page
  * load and not on a rotation thirty seconds later. A rotation refreshes one
  * slot and goes back down the per-slot route.

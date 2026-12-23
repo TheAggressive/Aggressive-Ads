@@ -27,9 +27,9 @@ use Aggressive\Ads\Workflow\Fill_Service;
 use WP_UnitTestCase;
 
 /**
- * Roadblocks, competitive separation and category exclusivity are all
- * configured inside `delivery_settings`, and until that column was carried onto
- * the candidate row none of them could fire. P7 was tested the same way P5, P6,
+ * Competitive separation and category exclusivity are both configured inside
+ * `delivery_settings`, and until that column was carried onto the candidate row
+ * neither could fire. P7 was tested the same way P5, P6,
  * P8 and P9 were — against hand-built rows holding keys the production query
  * did not return — so the gap was invisible from the suite.
  *

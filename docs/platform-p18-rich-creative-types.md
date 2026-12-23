@@ -53,7 +53,7 @@ purge; copying to another placement revalidates every member against its map.
 No archive ingestion, executable renderer or runtime dependency is introduced.
 
 The executable evidence for this slice lives in `ImageSetTest`,
-`ResponsiveImagesTest`, `ImageProjectionUpgradeTest`, `SiteScopedTenancyTest`,
+`ResponsiveImagesTest`, `SiteScopedTenancyTest`,
 and the shared `responsive-images-cases.ts` browser cases for Chromium/WebKit.
 It covers actual upload → staff approval → assignment → single/batch fill,
 private/public rendition bytes, denied ownership/publication/nonces, independent

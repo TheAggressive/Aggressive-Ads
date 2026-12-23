@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-20T07:31:39+00:00\n"
+"POT-Creation-Date: 2026-12-23T00:18:25+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2305,10 +2305,11 @@ msgstr "Límite de impresiones de por vida"
 
 #: inc/Admin/class-package-screen.php:216 inc/Admin/class-review-screen.php:429
 msgid ""
-"0 means no limit. The daily limit cannot be higher than the lifetime limit."
+"0 means no limit. A day starts at midnight UTC. The daily limit cannot be "
+"higher than the lifetime limit."
 msgstr ""
-"0 significa que no hay límite. El límite diario no puede ser superior al "
-"límite total."
+"0 significa sin límite. Un día empieza a medianoche UTC. El límite diario no "
+"puede ser superior al límite total."
 
 #: inc/Admin/class-package-screen.php:217
 msgid "Delivery goal"
@@ -9535,10 +9536,10 @@ msgid "The account could not be created."
 msgstr "No se pudo crear la cuenta."
 
 #: inc/REST/class-beacon-controller.php:108
-#: inc/REST/class-conversions-controller.php:155
+#: inc/REST/class-conversions-controller.php:145
 #: inc/REST/class-decisions-controller.php:130
 #: inc/REST/class-fill-controller.php:162
-#: inc/REST/class-server-conversions-controller.php:130
+#: inc/REST/class-server-conversions-controller.php:131
 msgid "Native delivery is off."
 msgstr "La publicación nativa está desactivada."
 
@@ -9598,8 +9599,8 @@ msgstr ""
 msgid "You do not have permission to manage conversion credentials."
 msgstr "No tiene permiso para gestionar las credenciales de conversión."
 
-#: inc/REST/class-conversions-controller.php:260
-#: inc/REST/class-server-conversions-controller.php:314
+#: inc/REST/class-conversions-controller.php:250
+#: inc/REST/class-server-conversions-controller.php:315
 msgid "That conversion could not be recorded."
 msgstr "No se pudo registrar esa conversión."
 
@@ -9726,18 +9727,14 @@ msgid "A competitor is already on this page"
 msgstr "Un competidor ya está en esta página"
 
 #: inc/REST/class-decision-trace-controller.php:191
-msgid "Roadblock could not fill every slot"
-msgstr "Roadblock no pudo atender todos los emplazamientos"
-
-#: inc/REST/class-decision-trace-controller.php:192
 msgid "Already shown on this page"
 msgstr "Ya mostrado en esta página"
 
-#: inc/REST/class-decision-trace-controller.php:193
+#: inc/REST/class-decision-trace-controller.php:192
 msgid "Lost competition"
 msgstr "Competencia perdida"
 
-#: inc/REST/class-decision-trace-controller.php:194
+#: inc/REST/class-decision-trace-controller.php:193
 msgid "No eligible assignment"
 msgstr "Sin asignación elegible"
 
@@ -9764,11 +9761,11 @@ msgstr "No se pudo realizar ese cambio."
 msgid "That campaign could not be found."
 msgstr "No se ha encontrado esa campaña."
 
-#: inc/REST/class-server-conversions-controller.php:242
+#: inc/REST/class-server-conversions-controller.php:243
 msgid "State value_micros and currency together, or neither."
 msgstr "Indique value_micros y currency a la vez, o ninguno."
 
-#: inc/REST/class-server-conversions-controller.php:297
+#: inc/REST/class-server-conversions-controller.php:298
 msgid "That credential is not usable."
 msgstr "Esas credenciales no son utilizables."
 
@@ -15444,6 +15441,9 @@ msgstr "Rotar"
 msgctxt "block keyword"
 msgid "banner"
 msgstr ""
+
+#~ msgid "Roadblock could not fill every slot"
+#~ msgstr "Roadblock no pudo atender todos los emplazamientos"
 
 #~ msgid "Edit conversion"
 #~ msgstr "Editar conversión"

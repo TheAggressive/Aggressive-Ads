@@ -432,13 +432,14 @@ final class ConversionRoutesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A nonsense clock is refused rather than stored.
+	 * A clock more than a day off is refused rather than stored.
 	 *
-	 * The only client-supplied value that reaches attribution, bounded so a
-	 * device set to 2038 cannot record an occurrence date nothing lines up with.
+	 * Two days ahead, which the 30-day window would accept: a time far enough
+	 * out to leave the window too would be refused whether or not the clock
+	 * bound ran, and would prove nothing about it.
 	 */
 	public function test_an_absurd_occurrence_time_is_refused(): void {
-		$response = $this->report( $this->body( array( 'occurred_at' => time() + ( 400 * DAY_IN_SECONDS ) ) ) );
+		$response = $this->report( $this->body( array( 'occurred_at' => time() + ( 2 * DAY_IN_SECONDS ) ) ) );
 
 		$this->assertSame( 400, $response->get_status() );
 		$this->assertSame( 0, $this->conversion_count() );

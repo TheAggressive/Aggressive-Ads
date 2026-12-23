@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T07:31:39+00:00\n"
+"POT-Creation-Date: 2026-12-23T00:18:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aggressive-ads\n"
@@ -2117,7 +2117,7 @@ msgstr ""
 
 #: inc/Admin/class-package-screen.php:216
 #: inc/Admin/class-review-screen.php:429
-msgid "0 means no limit. The daily limit cannot be higher than the lifetime limit."
+msgid "0 means no limit. A day starts at midnight UTC. The daily limit cannot be higher than the lifetime limit."
 msgstr ""
 
 #: inc/Admin/class-package-screen.php:217
@@ -8235,10 +8235,10 @@ msgid "The account could not be created."
 msgstr ""
 
 #: inc/REST/class-beacon-controller.php:108
-#: inc/REST/class-conversions-controller.php:155
+#: inc/REST/class-conversions-controller.php:145
 #: inc/REST/class-decisions-controller.php:130
 #: inc/REST/class-fill-controller.php:162
-#: inc/REST/class-server-conversions-controller.php:130
+#: inc/REST/class-server-conversions-controller.php:131
 msgid "Native delivery is off."
 msgstr ""
 
@@ -8294,8 +8294,8 @@ msgstr ""
 msgid "You do not have permission to manage conversion credentials."
 msgstr ""
 
-#: inc/REST/class-conversions-controller.php:260
-#: inc/REST/class-server-conversions-controller.php:314
+#: inc/REST/class-conversions-controller.php:250
+#: inc/REST/class-server-conversions-controller.php:315
 msgid "That conversion could not be recorded."
 msgstr ""
 
@@ -8422,18 +8422,14 @@ msgid "A competitor is already on this page"
 msgstr ""
 
 #: inc/REST/class-decision-trace-controller.php:191
-msgid "Roadblock could not fill every slot"
-msgstr ""
-
-#: inc/REST/class-decision-trace-controller.php:192
 msgid "Already shown on this page"
 msgstr ""
 
-#: inc/REST/class-decision-trace-controller.php:193
+#: inc/REST/class-decision-trace-controller.php:192
 msgid "Lost competition"
 msgstr ""
 
-#: inc/REST/class-decision-trace-controller.php:194
+#: inc/REST/class-decision-trace-controller.php:193
 msgid "No eligible assignment"
 msgstr ""
 
@@ -8460,11 +8456,11 @@ msgstr ""
 msgid "That campaign could not be found."
 msgstr ""
 
-#: inc/REST/class-server-conversions-controller.php:242
+#: inc/REST/class-server-conversions-controller.php:243
 msgid "State value_micros and currency together, or neither."
 msgstr ""
 
-#: inc/REST/class-server-conversions-controller.php:297
+#: inc/REST/class-server-conversions-controller.php:298
 msgid "That credential is not usable."
 msgstr ""
 

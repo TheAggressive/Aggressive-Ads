@@ -93,14 +93,4 @@ final class Preview_Frame {
 			'desktop' => 1280,
 		);
 	}
-
-	/**
-	 * Whether a width key is one this offers.
-	 *
-	 * @param string $key Candidate key.
-	 * @return bool
-	 */
-	public static function is_width( string $key ): bool {
-		return array_key_exists( $key, self::widths() );
-	}
 }

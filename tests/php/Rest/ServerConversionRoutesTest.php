@@ -426,6 +426,21 @@ final class ServerConversionRoutesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * **A reporter's clock more than a day off is refused.**
+	 *
+	 * The same bound the browser route applies. Two days ahead stays inside
+	 * the definition's window, so only the clock bound can refuse it.
+	 */
+	public function test_a_clock_more_than_a_day_off_is_refused(): void {
+		$token = $this->credential();
+
+		$response = $this->report( $token, $this->body( array( 'occurred_at' => time() + ( 2 * DAY_IN_SECONDS ) ) ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 0, $this->conversion_count() );
+	}
+
+	/**
 	 * **A currency the definition does not use is refused, not converted.**
 	 *
 	 * This plugin holds no exchange rate, and two currencies under one

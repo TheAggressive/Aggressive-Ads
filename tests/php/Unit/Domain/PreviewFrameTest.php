@@ -73,12 +73,9 @@ final class PreviewFrameTest extends TestCase {
 		$this->assertSame( $sorted, $widths );
 		$this->assertNotSame( array(), $widths, 'A preview with no widths renders nothing to choose between.' );
 
-		foreach ( Preview_Frame::widths() as $key => $width ) {
-			$this->assertTrue( Preview_Frame::is_width( (string) $key ) );
+		foreach ( Preview_Frame::widths() as $width ) {
 			$this->assertGreaterThan( 0, $width );
 		}
-
-		$this->assertFalse( Preview_Frame::is_width( 'watch' ) );
 	}
 
 	/**

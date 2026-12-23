@@ -222,7 +222,7 @@ Three webpack configs:
 | Config | Role |
 |---|---|
 | `webpack.modules.config.mjs` | ES modules for `wp_register_script_module` / import maps |
-| `webpack.assets.config.mjs` | Styles (and future classic scripts under `src/scripts/`) |
+| `webpack.assets.config.mjs` | Styles |
 | `build:blocks` (`@wordpress/scripts` defaults) | `src/blocks` → `dist/blocks`, including `viewScriptModule` |
 
 `@aggr/*` and `@wordpress/interactivity` stay bare-specifier externals so

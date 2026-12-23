@@ -96,9 +96,9 @@ final class Upload_Rules {
 	 *
 	 * An accepted SVG is an XML document with <script> support rendering
 	 * inline on a public page — stored XSS executing with each visitor's
-	 * session. `svg-support` is active on this site, so WordPress will accept
-	 * SVG uploads generally; this list is deliberately independent of
-	 * `upload_mimes` so a site-wide setting cannot re-open it.
+	 * session. SVG-support plugins make WordPress accept SVG uploads
+	 * generally; this list is deliberately independent of `upload_mimes` so a
+	 * site-wide setting cannot re-open it.
 	 *
 	 * @var array<int, string>
 	 */

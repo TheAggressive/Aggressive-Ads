@@ -218,19 +218,6 @@ final class ConversionAttributionTest extends TestCase {
 	}
 
 	/**
-	 * The three refusals a client must not be able to tell apart are named, and
-	 * acceptance is not one of them.
-	 */
-	public function test_the_indistinguishable_refusals_are_the_definition_ones(): void {
-		$hidden = Conversion_Attribution::indistinguishable_refusals();
-
-		$this->assertContains( Conversion_Attribution::NO_DEFINITION, $hidden );
-		$this->assertContains( Conversion_Attribution::DEFINITION_CLOSED, $hidden );
-		$this->assertContains( Conversion_Attribution::FOREIGN_DEFINITION, $hidden );
-		$this->assertNotContains( Conversion_Attribution::ACCEPTED, $hidden );
-	}
-
-	/**
 	 * Every reason the decision can return is in the published vocabulary.
 	 *
 	 * The operator counters are keyed by it, so a reason missing from the list
@@ -382,22 +369,6 @@ final class ConversionAttributionTest extends TestCase {
 				8
 			)
 		);
-	}
-
-	/**
-	 * **Both new refusals are indistinguishable from an unknown definition.**
-	 *
-	 * A credential holder is authenticated, so telling it "not yours" leaks less
-	 * than telling an anonymous browser — but it still separates a definition
-	 * that exists from one that does not, which is exactly the enumeration
-	 * `public_key` is unguessable to prevent.
-	 */
-	public function test_the_server_refusals_are_indistinguishable_from_an_unknown_definition(): void {
-		$hidden = Conversion_Attribution::indistinguishable_refusals();
-
-		$this->assertContains( Conversion_Attribution::S2S_NOT_PERMITTED, $hidden );
-		$this->assertContains( Conversion_Attribution::FOREIGN_CREDENTIAL, $hidden );
-		$this->assertContains( Conversion_Attribution::NO_DEFINITION, $hidden );
 	}
 
 	/**

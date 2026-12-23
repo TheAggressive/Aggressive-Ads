@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Domain;
 
 /**
- * Evaluates decisions across multiple page slots with roadblock and competitive separation coordination.
+ * Evaluates decisions across multiple page slots, applying competitive separation and creative deduplication.
  */
 final class Page_Decision_Coordinator {
 
@@ -28,7 +28,7 @@ final class Page_Decision_Coordinator {
 	 * result — selection marks every loser excluded on the way out.
 	 *
 	 * Counted after page coordination, so a candidate held back by competitive
-	 * separation or a roadblock is not counted. That under-reports on purpose.
+	 * separation or deduplication is not counted. That under-reports on purpose.
 	 * A rotation goes back down the per-slot route, where page rules do not
 	 * apply, so that held-back candidate could in fact appear — but the two
 	 * ways of being wrong are not symmetric. Under-reporting costs a rotation

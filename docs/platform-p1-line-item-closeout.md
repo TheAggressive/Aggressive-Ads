@@ -100,20 +100,10 @@ version before P1, it must prove that versions 12 and 13 run in order, install
 the physical schema, start both passes, stamp versions correctly and resume
 after interruption.
 
-**Done.** `LineItemUpgradeWiringTest` takes the `Upgrader` out of the real
-container, rewinds a site to database version 11 and runs `maybe_upgrade()`.
-`UpgraderTest` proves the walker over synthetic steps and would pass unchanged
-if migrations 12 and 13 were registered against the wrong versions, called the
-wrong methods or were absent altogether; this is the assembly.
-
-Writing the sabotage found the first draft asserting less than its name claimed.
-Removing `install_line_items()` from migration 12 left it green, because 13
-installs the table too — deliberately, so neither step depends on the other
-having run. "The table exists afterwards" therefore says nothing about either
-step, and the ordering assertion now observes the world at the instant each pass
-*starts*. Proven by sabotage: dropping step 13 fails three tests, removing 12's
-schema install fails the ordering test, and swapping the two versions fails the
-resume test.
+**Done, then retired.** `LineItemUpgradeWiringTest` ran migrations 12 and 13
+through the real container from database version 11. The migrations and the
+test were retired with the schema 44 baseline (#428); a site now installs the
+line-item tables directly.
 
 ### Prove serving continuity
 
@@ -123,11 +113,10 @@ must hold with a missing compatibility row and after one injected migration
 failure. This is the central P1 migration promise and cannot remain an inference
 from the fact that the backfill eventually gates fill.
 
-**Done.** `FillSelectionTest`, `DeliveryScaleTest` and
-`CreativeAssignmentBackfillTest` cover assignment-based fill through the real
-`Fill_Service`, including large placement catalogues and backfill completion.
-The injected failure case — a dropped line-item table during migration — remains
-in `CreativeAssignmentBackfillTest` and the line-item migration suite.
+**Done.** `FillSelectionTest` and `DeliveryScaleTest` cover assignment-based
+fill through the real `Fill_Service`, including large placement catalogues. The
+backfill, `CreativeAssignmentBackfillTest` and its injected-failure case were
+retired with the schema 44 baseline (#428).
 
 ### Tighten claimed evidence
 

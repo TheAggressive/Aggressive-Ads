@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Unit\Domain;
 
 use Aggressive\Ads\Core\Post_Statuses;
+use Aggressive\Ads\Domain\Campaign_Transition;
 use Aggressive\Ads\Domain\Transition_Table;
 use Aggressive\Ads\Security\Capabilities;
 use PHPUnit\Framework\TestCase;
@@ -107,7 +108,7 @@ final class TransitionTableTest extends TestCase {
 
 				$this->assertSame(
 					$is_legal,
-					Transition_Table::is_legal( $from, $to ),
+					Transition_Table::find( $from, $to ) instanceof Campaign_Transition,
 					$is_legal
 						? "{$edge} should be legal and is not."
 						: "{$edge} is legal and must not be."
@@ -129,8 +130,8 @@ final class TransitionTableTest extends TestCase {
 	 */
 	public function test_there_are_no_self_transitions(): void {
 		foreach ( Post_Statuses::all() as $status ) {
-			$this->assertFalse(
-				Transition_Table::is_legal( $status, $status ),
+			$this->assertNull(
+				Transition_Table::find( $status, $status ),
 				"{$status} transitions to itself."
 			);
 		}
@@ -577,6 +578,6 @@ final class TransitionTableTest extends TestCase {
 		$this->assertSame( array(), Transition_Table::targets_from( 'publish' ) );
 		$this->assertSame( array(), Transition_Table::targets_from( '' ) );
 		$this->assertNull( Transition_Table::find( 'publish', Post_Statuses::LIVE ) );
-		$this->assertFalse( Transition_Table::is_legal( 'aggr_bogus', Post_Statuses::APPROVED ) );
+		$this->assertNull( Transition_Table::find( 'aggr_bogus', Post_Statuses::APPROVED ) );
 	}
 }

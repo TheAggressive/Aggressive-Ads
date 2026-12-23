@@ -472,17 +472,6 @@ final class Transition_Table {
 	}
 
 	/**
-	 * Whether a status change is legal at all, before considering who is asking.
-	 *
-	 * @param string $from Current status.
-	 * @param string $to   Target status.
-	 * @return bool
-	 */
-	public static function is_legal( string $from, string $to ): bool {
-		return null !== self::find( $from, $to );
-	}
-
-	/**
 	 * Every status reachable from one status.
 	 *
 	 * @param string $from Current status.

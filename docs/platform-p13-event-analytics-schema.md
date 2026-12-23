@@ -245,17 +245,19 @@ ceremony.
 exactly from the ledger — and it is wrong, because this table is also the
 **pacing and frequency counter**. Clearing it resets every live cap, and a
 campaign whose counter restarts from nothing overdelivers for the rest of the
-day. `ReleaseUpgradePathTest` already named that consequence for the same table
-one migration earlier; the plan here would have reintroduced it.
+day. `ReleaseUpgradePathTest` had already named that consequence for the same
+table one migration earlier; the plan here would have reintroduced it.
 
-What remains is `Rollup_Repository::backfill_org_ids()`: one `UPDATE ... JOIN`
+What shipped was `Rollup_Repository::backfill_org_ids()`: one `UPDATE ... JOIN`
 predicated on `org_id = 0`. The predicate *is* the cursor — an interrupted run
 resumes by being run again, a second run does nothing, and a site with no
 unattributed rows does no work. There is no partial state to read around,
 because a row is either attributed or waiting and reads of an unattributed row
 were already impossible.
 
-Rollback drops the added columns; the ledger is untouched throughout.
+Rollback dropped the added columns; the ledger was untouched throughout. The
+backfill and `ReleaseUpgradePathTest` were retired with the schema 44 baseline
+(#428): a baseline install has no unattributed rows.
 
 **`dbDelta` adds an index and never drops one.** Any key whose definition
 changes must be dropped explicitly in `install_table()` as well as in the

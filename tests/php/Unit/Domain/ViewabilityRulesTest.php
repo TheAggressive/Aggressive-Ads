@@ -1,6 +1,6 @@
 <?php
 /**
- * The definition of "seen", asserted at its edges.
+ * The viewability threshold sent to the browser, asserted at its edges.
  *
  * @package Aggressive\Ads
  */
@@ -14,62 +14,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A threshold is only ever wrong on its boundary, so the boundary is where this
- * asserts. Round numbers either side prove the comparison runs; 999, 1000 and
- * 1001 prove it runs the right way round.
+ * A configured threshold is only ever wrong on its boundary, so the clamping is
+ * asserted at the minimum, the maximum and one step past each. Whether an
+ * observation then counts as a view is the browser's decision, asserted in
+ * `viewability.test.js`.
  */
 final class ViewabilityRulesTest extends TestCase {
-
-	/**
-	 * Observations against the default 50% / 1000ms threshold.
-	 *
-	 * @return array<string, array{float, int, bool}>
-	 */
-	public static function observations(): array {
-		return array(
-			'half the pixels for a full second' => array( 50.0, 1000, true ),
-			'fully visible, long enough'        => array( 100.0, 5000, true ),
-			'one percent under'                 => array( 49.9, 1000, false ),
-			'one millisecond under'             => array( 50.0, 999, false ),
-			'one millisecond over'              => array( 50.0, 1001, true ),
-			'fully visible, too briefly'        => array( 100.0, 999, false ),
-			'a sliver for a long time'          => array( 5.0, 60000, false ),
-			'never visible at all'              => array( 0.0, 5000, false ),
-			'visible, no dwell'                 => array( 100.0, 0, false ),
-			'a negative ratio'                  => array( -1.0, 5000, false ),
-			'a negative dwell'                  => array( 100.0, -1, false ),
-		);
-	}
-
-	#[DataProvider( 'observations' )]
-	public function test_the_default_threshold( float $ratio, int $dwell, bool $viewable ): void {
-		$this->assertSame( $viewable, Viewability_Rules::is_viewable( $ratio, $dwell ) );
-	}
-
-	/**
-	 * Both halves are required, not either.
-	 *
-	 * Stated separately because an `||` would satisfy most of the provider
-	 * above: everything fully visible would pass whatever the dwell, and the
-	 * two failing rows would look like ordinary edge cases.
-	 */
-	public function test_both_halves_are_required(): void {
-		$this->assertFalse(
-			Viewability_Rules::is_viewable( 100.0, 10 ),
-			'A fast scroll past a fully visible ad is not a view.'
-		);
-		$this->assertFalse(
-			Viewability_Rules::is_viewable( 10.0, 10000 ),
-			'A sliver on screen for ten seconds is not a view.'
-		);
-	}
-
-	/** A configured threshold is honoured rather than ignored. */
-	public function test_a_configured_threshold_replaces_the_default(): void {
-		$this->assertTrue( Viewability_Rules::is_viewable( 30.0, 2000, 30, 2000 ) );
-		$this->assertFalse( Viewability_Rules::is_viewable( 30.0, 2000, 31, 2000 ) );
-		$this->assertFalse( Viewability_Rules::is_viewable( 30.0, 2000, 30, 2001 ) );
-	}
 
 	/**
 	 * Configured percentages, and what they clamp to.

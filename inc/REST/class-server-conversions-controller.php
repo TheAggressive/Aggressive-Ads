@@ -12,6 +12,7 @@ namespace Aggressive\Ads\REST;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Conversion_Credential;
 use Aggressive\Ads\Domain\Conversion_Rules;
+use Aggressive\Ads\Domain\Measurement_Rules;
 use Aggressive\Ads\Repository\Conversion_Definition_Repository;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Conversion_Credential_Manager;
@@ -182,7 +183,7 @@ final class Server_Conversions_Controller implements Service {
 		$occurred = $request->get_param( 'occurred_at' );
 		$occurred = is_numeric( $occurred ) ? (int) $occurred : time();
 
-		if ( abs( time() - $occurred ) > Conversions_Controller::MAX_CLOCK_SKEW ) {
+		if ( ! Measurement_Rules::is_valid_timestamp( $occurred, time() ) ) {
 			return $this->refused();
 		}
 

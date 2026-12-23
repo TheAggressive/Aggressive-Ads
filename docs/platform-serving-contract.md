@@ -110,7 +110,8 @@ concurrency.
 ### P7 — Page-level batch decisions
 
 Owns one page request for several slots, deterministic response mapping,
-roadblocks, competitive separation and page-scoped coordination.
+competitive separation, creative deduplication and page-scoped coordination.
+Roadblocks were specified and never built; see the P7 document.
 
 **How a page reaches it.** `Placement_Slot` bakes the batch URL onto every slot
 as `data-aggr-decisions`, alongside the per-slot `data-aggr-fill` it already
@@ -137,7 +138,7 @@ view.
 **This was production-dead until 2026-09-08.** The coordinator, the engine
 method, the service and the route all existed and were tested, and no browser
 ever called any of them: `fill.js` fetched one slot at a time, so competitive
-separation, roadblocks and category exclusivity ran only in the suite. The tests
+separation and category exclusivity ran only in the suite. The tests
 passed because they called `for_slots()` in PHP — the one caller production did
 not have. `check-client-contract.mjs` now fails if the slot renderer stops
 emitting the batch URL, if `view.js` stops calling `pageDecisions()`, or if the
@@ -228,7 +229,7 @@ Across P3–P9, detailed phase tests must collectively prove:
 - exact boundary timestamps, timezones, DST and dayparts;
 - deterministic priority and statistically sound weighted/SoV behavior;
 - goal and cap behavior under elapsed time, delayed counters and concurrency;
-- batch mapping, roadblocks and competitive separation;
+- batch mapping, competitive separation and deduplication;
 - targeting schema limits, nested truth tables, exclusions and hostile input;
 - frequency windows, expiry, consent changes and storage failure;
 - trace authorization, tenant isolation, redaction and audit;

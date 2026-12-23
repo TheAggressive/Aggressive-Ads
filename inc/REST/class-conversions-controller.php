@@ -13,6 +13,7 @@ use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Conversion_Attribution;
 use Aggressive\Ads\Domain\Conversion_Definition;
 use Aggressive\Ads\Domain\Conversion_Rules;
+use Aggressive\Ads\Domain\Measurement_Rules;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Conversion_Recorder;
 use Aggressive\Ads\Workflow\Delivery_Request;
@@ -34,17 +35,6 @@ use WP_REST_Response;
  * purchase go unrecorded.
  */
 final class Conversions_Controller implements Service {
-
-	/**
-	 * The reported outcome time may not be further from now than this.
-	 *
-	 * The only client-supplied value that reaches attribution. A report is
-	 * bounded against the interaction's own timestamp anyway, so this is the
-	 * outer guard rather than the real one: it stops a nonsense clock — a
-	 * device set to 2038 — from being stored as an occurrence date that no
-	 * report will ever line up with.
-	 */
-	public const MAX_CLOCK_SKEW = 86400;
 
 	/**
 	 * Constructor.
@@ -199,7 +189,7 @@ final class Conversions_Controller implements Service {
 
 		// The one client-supplied number that reaches attribution, bounded so a
 		// broken clock cannot store an occurrence date nothing lines up with.
-		if ( abs( time() - $occurred ) > self::MAX_CLOCK_SKEW ) {
+		if ( ! Measurement_Rules::is_valid_timestamp( $occurred, time() ) ) {
 			return $this->refused();
 		}
 
