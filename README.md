@@ -88,7 +88,7 @@ If a doc describes something you cannot find, it has not been built; the
 |           |                                      |
 | --------- | ------------------------------------ |
 | PHP       | 8.4+                                 |
-| WordPress | 6.7+ (tests run 7.1)                 |
+| WordPress | 7.1+                                 |
 | Node      | 24.x                                 |
 | pnpm      | 11.x (`packageManager` is `11.1.2`)  |
 

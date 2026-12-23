@@ -219,8 +219,8 @@ the key leads on placement and day exactly as the current unique key does.
 A comparison of two things is a table, and a table needs headers that name what
 they compare. Figures carry their unit; a rate with no denominator on screen
 stays an em dash rather than a zero. Every string reaches the browser through
-PHP, because Script Modules carry no translations below WordPress 7.0 and this
-plugin's floor is 6.7 — see `known-issues.md`.
+PHP: Script Modules carry no translations below WordPress 7.0, and adopting
+core's module translations is still open — see `known-issues.md`.
 
 ## Delivery slices
 
