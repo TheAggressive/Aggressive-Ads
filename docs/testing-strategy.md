@@ -418,7 +418,7 @@ repository is not a test of the publisher's switch.
 | `upgrade` | same | same | same |
 | `multisite` | `phpunit-multisite.xml.dist` | `tests/php/bootstrap-wp.php` + `WP_TESTS_MULTISITE` | same, as a network |
 | JS | `jest.config.js` | — | Node |
-| E2E | `playwright.config.ts` | — | WordPress Studio locally; WordPress 7.1 Compose in CI |
+| E2E | `playwright.config.ts` | — | WordPress Studio locally; the WordPress floor in Compose in CI |
 
 `pnpm ci:coverage` runs both the isolated unit suite and the single-site
 WordPress suites under PCOV in the official-image container. It unions their executable `inc/`
@@ -473,9 +473,11 @@ The same holds for `dbDelta` idempotence (which depends on MySQL's own type norm
 
 So the pin was moved rather than removed. It now sits on the runner that is
 actually constrained, in `tests/wp/composer.json`, instead of holding back the
-suite that has no reason to be held back. The container runs WordPress 7.1 and
-PHP 8.4 from a digest-pinned Docker Official Image, and
-`wp-phpunit/wp-phpunit:7.1.0` supplies the matching Core test library. All of
+suite that has no reason to be held back. The container runs the WordPress
+floor and PHP 8.4 from a digest-pinned Docker Official Image, and the
+matching `wp-phpunit/wp-phpunit` release supplies the Core test library. The
+newest WordPress is tested by its own lane; see
+[Supported versions](build-and-release.md#supported-versions). All of
 this is **test-only**; no shipped code changes.
 
 ### What the unit suite gave up to move
@@ -609,7 +611,7 @@ deliberately single-use.
 
 ```bash
 pnpm test:php:unit            # fast, no database
-pnpm env:start                # WordPress 7.1 + MySQL 8.4 at localhost:9960
+pnpm env:start                # the WordPress floor + MySQL 8.4 at localhost:9960
 pnpm test:php:integration     # real WordPress + isolated test database
 pnpm test:php:multisite       # real multisite bootstrap
 pnpm test:php:integration --testsuite security  # only the security suite

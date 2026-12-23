@@ -295,6 +295,56 @@ Core substitutions, named so nobody reaches for a package later:
 If a runtime dependency ever becomes genuinely unavoidable, it ships
 php-scoper-prefixed into `Aggressive\Ads\Vendor\` before it ships.
 
+## Supported versions
+
+**Policy.** The plugin supports the newest two WordPress release series —
+today the current release and the one before it — and PHP from the floor in
+`Requires PHP`. The WordPress floor is the older of the two series. Nothing in
+the repository names "the current WordPress"; it is looked up when it is needed,
+so the policy cannot go stale.
+
+**Two lanes, each with one job.**
+
+| Lane | WordPress | Runs |
+| --- | --- | --- |
+| Every CI lane | The floor, pinned (`compose.yml`, `bin/local/wp-core.sh`, `tests/wp`) | Every pull request and push |
+| `ci:wp:current` | The newest release, resolved from wordpress.org when it runs | Weekly, on demand, on a pull request that changes the lane, and before every release |
+
+The floor lanes are deterministic, so a WordPress release cannot turn an
+unrelated pull request red. The current lane is what notices a new WordPress
+breaking the plugin within a week of it shipping, and the release job needs it,
+so nothing is published untested against the WordPress sites actually run. It
+fails, saying why, if the image or the Core test library for a brand-new release
+is not published yet; it never quietly tests an older WordPress.
+
+**The floor moves itself.** The weekly **WordPress Support Window** workflow
+asks wordpress.org which series are current. When a new series pushes the floor
+out of the window, `bin/ci/wordpress-versions.mjs raise` rewrites every
+declaration, pins the official images for the new series by digest, moves the
+Core test library, and `check-requirement-floors` confirms nothing was missed.
+It opens a signed pull request, every lane runs on the new floor, and it merges
+itself once they pass. It is `feat(requirements)`, a minor release: a site still
+on the old WordPress is refused the update before it installs and keeps the
+version it runs. The floor is never lowered automatically; one raised by hand
+stays where it was put.
+
+**Emergency override.** Publishing with `skip_current_wordpress` skips the
+current lane, for the week a WordPress release breaks something and a security
+fix still has to ship. It is never silent: the run carries a warning and the
+release notes, which the updater shows site owners, say the check was skipped.
+
+```bash
+gh workflow run "CI/CD Pipeline" --ref master -f publish=true -f skip_current_wordpress=true
+```
+
+**By hand.** `pnpm ci:wp:current` runs the current lane locally (natively, or in
+the Compose stack when Docker is available). `node bin/ci/wordpress-versions.mjs
+plan` prints the series the floor has to move to, or nothing.
+
+The PHP floor is not moved automatically: a PHP raise changes the language the
+code may use, so it stays a decision. `ci:php:forward` tests the next PHP weekly
+so that decision is never a surprise.
+
 ## Releases
 
 Releases are calculated automatically from Conventional Commits merged to
@@ -422,9 +472,9 @@ older site, the bootstrap guard would refuse to load it, and ads would stop.
 `Plugin_Updates::refuse_unsupported_package()`, on `upgrader_source_selection`,
 reads `Requires at least` and `Requires PHP` from the unpacked package — the one
 `upgrader_pre_download` has already verified — and returns an error naming both
-versions when this site falls short. The running copy stays in place. Raising a
-floor is still a decision made on purpose: `check-requirement-floors` keeps every
-declaration of it in step with the versions the suites run.
+versions when this site falls short. The running copy stays in place. That is
+what makes raising the WordPress floor a minor release rather than a breaking
+one; see [Supported versions](#supported-versions).
 
 **Publishing is asked for, never a side effect of merging.** Merging runs the
 quality pipeline and stops. Everything merged since the last tag ships together

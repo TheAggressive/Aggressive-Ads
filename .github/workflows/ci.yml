@@ -21,6 +21,10 @@ on:
         description: 'Cut a release from everything merged since the last tag'
         type: boolean
         default: false
+      skip_current_wordpress:
+        description: 'Emergency only: publish without testing the current WordPress release. The release notes record it.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -719,6 +723,24 @@ jobs:
           gh pr merge "${number}" --auto --squash --delete-branch
           echo "Version sync #${number} will merge when its checks pass."
 
+  # The newest WordPress release, resolved when the release runs. Every other
+  # lane tests the floor; this is what makes sure a release is not published
+  # untested against the WordPress sites are actually running. See
+  # wordpress-current.yml, which also runs it weekly.
+  wordpress-current:
+    name: Current WordPress
+    needs: [release-plan]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.publish &&
+      github.ref == 'refs/heads/master' &&
+      needs.release-plan.outputs.should_release == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/wordpress-current.yml
+    with:
+      override: ${{ inputs.skip_current_wordpress }}
+
   # semantic-release creates the tag and a private draft from the package that
   # passed every CI lane. The version lives in the tag and is stamped into the
   # staged tree by package.sh, so nothing is written back to master and this
@@ -732,7 +754,7 @@ jobs:
     # tests, so this is where "nothing ships unless everything passed" is
     # enforced: success() is false if any of these failed, was cancelled or
     # was skipped.
-    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, package, artifact]
+    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, wordpress-current, build, e2e, package, artifact]
     if: >-
       success() &&
       github.event_name == 'workflow_dispatch' &&
@@ -782,6 +804,20 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HUSKY: '0'
         run: pnpm semantic-release
+      # The emergency override still ships, and says so where site owners read
+      # about the update: the release notes are the changelog the updater shows.
+      # Edited while the release is still a draft, before anything can see it.
+      - name: Record a skipped current-WordPress check in the notes
+        if: ${{ !cancelled() && inputs.skip_current_wordpress }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.release-plan.outputs.next_version }}
+        run: |
+          set -euo pipefail
+          notes="${RUNNER_TEMP}/release-notes.md"
+          gh release view "${TAG}" --json body --jq .body > "${notes}"
+          printf '\n\n> Published without the check against the current WordPress release (emergency override).\n' >> "${notes}"
+          gh release edit "${TAG}" --notes-file "${notes}"
       - name: Attest build provenance
         if: ${{ !cancelled() && hashFiles('release/aggressive-ads-*.zip') != '' }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -799,7 +835,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     if: always()
-    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, build, e2e, package, artifact, release, version-sync, gate]
+    needs: [release-plan, security, structure, i18n, frontend, php, coverage, wordpress, wordpress-current, build, e2e, package, artifact, release, version-sync, gate]
     env:
       EVENT_NAME: ${{ github.event_name }}
       PUBLISH_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
@@ -818,6 +854,7 @@ jobs:
       PACKAGE: ${{ needs.package.result }}
       ARTIFACT: ${{ needs.artifact.result }}
       RELEASE: ${{ needs.release.result }}
+      WORDPRESS_CURRENT: ${{ needs.wordpress-current.result }}
       VERSION_SYNC: ${{ needs.version-sync.result }}
       SYNC_ONLY: ${{ needs.gate.outputs.version_sync }}
       PROSE_ONLY: ${{ needs.gate.outputs.prose_only }}

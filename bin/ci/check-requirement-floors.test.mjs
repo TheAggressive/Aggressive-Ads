@@ -13,31 +13,9 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { assertRequirementFloors } from './check-requirement-floors.mjs';
+import { floorFiles as files } from './requirement-floors.fixture.mjs';
 
 const REPO = path.resolve( import.meta.dirname, '../..' );
-
-function files( {
-	wp = '7.1',
-	php = '8.4',
-	testedWp = wp,
-	ciPhp = php,
-	phpstanId = '80400',
-} = {} ) {
-	return {
-		'aggressive-ads.php': `<?php\n/**\n * Requires at least: ${ wp }\n * Requires PHP:      ${ php }\n */\ndefine( 'AGGR_MIN_PHP', '${ php }' );\ndefine( 'AGGR_MIN_WP', '${ wp }' );\n`,
-		'tests/php/bootstrap-unit.php': `<?php\ndefine( 'AGGR_MIN_PHP', '${ php }' );\ndefine( 'AGGR_MIN_WP', '${ wp }' );\n`,
-		'tests/php/phpstan-bootstrap.php': `<?php\ndefine( 'AGGR_MIN_PHP', '${ php }' );\ndefine( 'AGGR_MIN_WP', '${ wp }' );\n`,
-		'phpcs.xml.dist': `<ruleset>\n\t<config name="testVersion" value="${ php }-"/>\n\t<config name="minimum_supported_wp_version" value="${ wp }"/>\n</ruleset>\n`,
-		'README.md': `| PHP       | ${ php }+                                 |\n| WordPress | ${ wp }+                                 |\n`,
-		'bin/local/wp-core.sh': `WP_VERSION="\${AGGR_TESTS_WP_VERSION:-${ testedWp }}"\n`,
-		'composer.json': JSON.stringify( {
-			require: { php: `>=${ php }` },
-			config: { platform: { php: `${ php }.1` } },
-		} ),
-		'phpstan.neon': `parameters:\n\tphpVersion: ${ phpstanId }\n`,
-		'.github/workflows/ci.yml': `env:\n  NODE_VERSION: '24.18.1'\n  PHP_VERSION: '${ ciPhp }'\n`,
-	};
-}
 
 async function fixture( t, contents ) {
 	const root = await mkdtemp( path.join( os.tmpdir(), 'aggr-floors-' ) );
@@ -121,5 +99,21 @@ test( 'rejects a declaration it can no longer find', async ( t ) => {
 	await assert.rejects(
 		assertRequirementFloors( root ),
 		/minimum_supported_wp_version.*must appear exactly once; found 0/u
+	);
+} );
+
+test( 'rejects a pinned test image left on the old series', async ( t ) => {
+	const root = await fixture( t, files( { imageWp: '7.0' } ) );
+	await assert.rejects(
+		assertRequirementFloors( root ),
+		/"WordPress the Compose suites run": "7\.0"/u
+	);
+} );
+
+test( 'rejects a test library from another series', async ( t ) => {
+	const root = await fixture( t, files( { library: '7.2.0' } ) );
+	await assert.rejects(
+		assertRequirementFloors( root ),
+		/"WordPress test library": "7\.2"/u
 	);
 } );

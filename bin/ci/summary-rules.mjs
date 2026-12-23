@@ -52,6 +52,20 @@ export const SKIPPABLE_LANES = Object.freeze( [
 export const SYNC_SKIPPABLE_LANES = QUALITY_LANES;
 
 /**
+ * Jobs that run only when a release is due, and must have run then.
+ *
+ * WORDPRESS_CURRENT is here rather than a quality lane: it tests the newest
+ * WordPress release, so it would turn unrelated pull requests red the day one
+ * ships. A release cannot be published without it, so it either succeeded or
+ * nothing was published.
+ */
+export const RELEASE_LANES = Object.freeze( [
+	'RELEASE',
+	'VERSION_SYNC',
+	'WORDPRESS_CURRENT',
+] );
+
+/**
  * Judges one run.
  *
  * @param {object} run                   Job results, keyed by lane name.
@@ -115,7 +129,7 @@ export function judge( run ) {
 	// the failure.
 	const expected = run.shouldRelease === true ? 'success' : 'skipped';
 
-	for ( const lane of [ 'RELEASE', 'VERSION_SYNC' ] ) {
+	for ( const lane of RELEASE_LANES ) {
 		if ( expected !== run[ lane ] ) {
 			problems.push(
 				`${ lane } is ${ run[ lane ] }, expected ${ expected }`

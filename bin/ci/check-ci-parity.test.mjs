@@ -92,10 +92,9 @@ async function fixture( {
 	await mkdir( path.join( root, 'bin/ci' ), { recursive: true } );
 
 	const scriptMap = Object.fromEntries(
-		[ ...scripts, 'ci:verify', 'ci:php:forward' ].map( ( name ) => [
-			name,
-			'echo x',
-		] )
+		[ ...scripts, 'ci:verify', 'ci:php:forward', 'ci:wp:current' ].map(
+			( name ) => [ name, 'echo x' ]
+		)
 	);
 
 	await writeFile(
@@ -106,6 +105,12 @@ async function fixture( {
 	await writeFile(
 		path.join( root, '.github/workflows/ci.yml' ),
 		workflow( inWorkflow ),
+		'utf8'
+	);
+
+	await writeFile(
+		path.join( root, '.github/workflows/wordpress-current.yml' ),
+		FORWARD.replace( 'ci:php:forward', 'ci:wp:current' ),
 		'utf8'
 	);
 
@@ -337,4 +342,14 @@ test( 'a passing run says how many lanes it actually compared', async () => {
 
 	assert.equal( status, 0 );
 	assert.match( stdout, /ok \(3 lanes, \d+ reached by the parser\)/ );
+} );
+
+test( 'the current-WordPress exemption holds only while its workflow does', async () => {
+	const root = await fixture( { scripts: [ 'ci:lint' ] } );
+	await rm( path.join( root, '.github/workflows/wordpress-current.yml' ) );
+
+	assert.match(
+		run( root ).stderr,
+		/ci:wp:current is exempt only while \.github\/workflows\/wordpress-current\.yml exists/
+	);
 } );
