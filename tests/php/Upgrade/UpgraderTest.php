@@ -307,6 +307,38 @@ final class UpgraderTest extends WP_UnitTestCase {
 		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
 	}
 
+	/**
+	 * A site at the baseline walks every real step to the current version.
+	 *
+	 * The tests above each start one version behind, or use stand-in steps.
+	 * This is the only one that runs the real map end to end, which is the
+	 * path the 2.0.0 checklist names. A version with no step ends the walk
+	 * short of `DB_VERSION`, and the site then reports an unfinished upgrade
+	 * and holds its services on every request, so the map is checked for a
+	 * gap before it is run.
+	 *
+	 * @return void
+	 */
+	public function test_a_baseline_site_walks_every_real_step_to_the_current_version(): void {
+		global $wpdb;
+
+		$steps = \Aggressive\Ads\Install\Migration_Map::steps( \Aggressive\Ads\Plugin::instance()->container() );
+		$this->assertSame( range( Schema::BASELINE + 1, Schema::DB_VERSION ), array_keys( $steps ), 'Every version after the baseline needs exactly one step.' );
+
+		$this->pretend_site_is_behind();
+		( new Upgrader( $this->installer, $this->audit, $steps ) )->maybe_upgrade();
+
+		$this->assertSame( Schema::DB_VERSION, Installer::stored_db_version() );
+		$this->assertFalse( get_option( Installer::OPTION_UPGRADE_LOCK ) );
+
+		$table = $this->audit->table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$events = $wpdb->get_col( "SELECT event FROM {$table} WHERE event IN ( 'plugin.migrated', 'plugin.upgrade_failed' ) ORDER BY id" );
+
+		$this->assertSame( array_fill( 0, count( $steps ), 'plugin.migrated' ), $events );
+	}
+
 	public function test_a_site_at_51_gains_dismissals_and_the_renewal_index(): void {
 		global $wpdb;
 
