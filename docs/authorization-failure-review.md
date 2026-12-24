@@ -251,8 +251,9 @@ to create real line items instead of assigning nonexistent ids.
 
 The merged #391 head passed its complete CI pipeline, including installed
 artifact acceptance. The follow-up requires its own current-head CI before
-merge. Dependency audits completed with no new advisory exceptions; the
-documented, source-checked `adm-zip` exception remains.
+merge. The Composer audits passed. The pnpm audit step reported success
+without auditing anything, which was found and corrected before 2.0.0; see the
+development dependency audit in [SECURITY.md](../SECURITY.md).
 
 Authorization, private-file, upload/parser, token/replay, report/export,
 outbound-fetch and update paths were reviewed through source tracing and the

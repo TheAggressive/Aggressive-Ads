@@ -162,19 +162,25 @@ recomputes the keys from the plaintext beside them, and deliberately leaves the
 sentinel keys on resolved and expired rows alone — those are random by design, so
 that an address which once declined an invitation can be invited again.
 
-## Patched development dependency
+## Development dependency audit
 
-`pnpm ci:security` audits the complete development tree. `adm-zip` 0.5.18 is
-locally patched with the upstream CVE-2026-39244 allocation fix because npm's
-advisory marks every version below 0.6.0 and 0.6.0 is not available from the
-configured registry. The patch is recorded under `patches/`, pinned by the
-lockfile, and `bin/ci/check-patched-dependencies.mjs` proves both that the
-vulnerable allocation is absent and that a normal ZIP round trip still works.
+`pnpm ci:security` audits both locked Composer trees and the complete pnpm
+development tree. None of these packages ship in the plugin ZIP.
 
-The audit command ignores only `GHSA-xcpc-8h2w-3j85`, after that source check
-passes. It does not use `--ignore-unfixable`, so every unrelated advisory still
-fails CI. Remove the patch and exception once WordPress tooling resolves a
-published fixed release.
+`bin/ci/check-npm-audit.mjs` judges the pnpm audit from its JSON report, not
+its exit code: the report must show that dependencies were examined, and list
+no advisory at moderate or above. From August to December 2026 the gate ran
+`pnpm audit --ignore <id>`, which pnpm 11 treats as "record this exception"
+and exits 0 without auditing, so 120 advisories went unreported. Never pass
+`--ignore` or `--fix` in a gate; both rewrite `pnpm-workspace.yaml`.
+
+When WordPress tooling pins a vulnerable release that has a compatible fix,
+override it narrowly under the parent in `pnpm-workspace.yaml`. When the only
+fix is a major version the parent cannot take, the advisory may be listed in
+`auditConfig.ignoreGhsas` only if the affected parser reads nothing but this
+repository's own files, with a comment saying which package and why. Every
+other advisory fails CI. Remove an override or exception when its parent
+moves.
 
 Organization lookup keys are created only from a non-empty string read back
 from the durable plugin-owned option. Unavailable or malformed storage refuses
