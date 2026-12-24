@@ -114,6 +114,28 @@ const DECLARATIONS = Object.freeze( {
 			'bin/local/wp-core.sh',
 			fromText( /AGGR_TESTS_WP_VERSION:-([^}]+)\}/gu ),
 		],
+		[
+			'WordPress the Compose suites run',
+			'compose.yml',
+			fromText( /wordpress:(\d+\.\d+)-php[\d.]+-apache@/gu ),
+		],
+		[
+			'WordPress the test image builds from',
+			'tests/docker/WordPress.Dockerfile',
+			fromText( /wordpress:(\d+\.\d+)-php[\d.]+-apache@/gu ),
+		],
+		[
+			'WordPress the PHP forward run uses',
+			'bin/ci/php-forward.sh',
+			fromText( /wordpress:(\d+\.\d+)-php[\d.]+-apache@/gu ),
+		],
+		[
+			'WordPress test library',
+			'tests/wp/composer.json',
+			fromComposer(
+				( json ) => json[ 'require-dev' ]?.[ 'wp-phpunit/wp-phpunit' ]
+			),
+		],
 	],
 	php: [
 		[
@@ -156,6 +178,16 @@ const DECLARATIONS = Object.freeze( {
 			'README PHP requirement',
 			'README.md',
 			fromText( /^\| PHP {7}\| (\S+)\+ /gmu ),
+		],
+		[
+			'PHP the Compose suites run',
+			'compose.yml',
+			fromText( /wordpress:\d+\.\d+-php([\d.]+)-apache@/gu ),
+		],
+		[
+			'PHP the test image builds from',
+			'tests/docker/WordPress.Dockerfile',
+			fromText( /wordpress:\d+\.\d+-php([\d.]+)-apache@/gu ),
 		],
 		[
 			'PHP the CI suites run',

@@ -43,6 +43,9 @@ services:
         # not declared itself. A constant beats the environment variable, so it
         # is defined rather than exported.
         define( 'WP_ENVIRONMENT_TYPE', 'local' );
+      # Empty unless the current-WordPress lane points the suites at another
+      # Core test library; the bootstrap then falls back to tests/wp/vendor.
+      WP_PHPUNIT__DIR: ${AGGR_WP_PHPUNIT_DIR:-}
       WORDPRESS_DB_HOST: database
       WORDPRESS_DB_NAME: wordpress
       WORDPRESS_DB_PASSWORD: wordpress

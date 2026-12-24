@@ -24,6 +24,7 @@ function run( overrides = {} ) {
 		RELEASE_PLAN: 'skipped',
 		RELEASE: 'skipped',
 		VERSION_SYNC: 'skipped',
+		WORDPRESS_CURRENT: 'skipped',
 	};
 
 	for ( const lane of QUALITY_LANES ) {
@@ -149,6 +150,7 @@ test( 'release and sync must both succeed when a release is due', () => {
 		publishRequested: true,
 		onMaster: true,
 		RELEASE_PLAN: 'success',
+		WORDPRESS_CURRENT: 'success',
 	};
 
 	assert.equal(
@@ -204,4 +206,32 @@ test( 'artifact acceptance is blocking without publishing', () => {
 			)
 		);
 	}
+} );
+
+// The current-WordPress lane is what stands between a release and the WordPress
+// sites actually run. A release without it, or a run of it that nothing
+// published, is a gap in the record.
+test( 'the current-WordPress lane must succeed exactly when a release is due', () => {
+	const due = {
+		shouldRelease: true,
+		publishRequested: true,
+		onMaster: true,
+		RELEASE_PLAN: 'success',
+		RELEASE: 'success',
+		VERSION_SYNC: 'success',
+	};
+
+	assert.equal(
+		judge( run( { ...due, WORDPRESS_CURRENT: 'success' } ) ).ok,
+		true
+	);
+	assert.equal(
+		judge( run( { ...due, WORDPRESS_CURRENT: 'failure' } ) ).ok,
+		false
+	);
+	assert.equal(
+		judge( run( { ...due, WORDPRESS_CURRENT: 'skipped' } ) ).ok,
+		false
+	);
+	assert.equal( judge( run( { WORDPRESS_CURRENT: 'success' } ) ).ok, false );
 } );

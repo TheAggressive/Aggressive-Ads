@@ -19,7 +19,9 @@ cd "$(dirname "$0")/../.."
 WP_VERSION="${AGGR_TESTS_WP_VERSION:-7.1}"
 WP_DIR="${AGGR_TESTS_WP_DIR:-.cache/ci/wordpress}"
 
-if ! grep -q "wordpress:${WP_VERSION}-" compose.yml; then
+# The current-WordPress lane (bin/ci/wp-current.sh) tests a newer release than
+# the floor on purpose, so it alone is exempt.
+if [ "${AGGR_TESTS_WP_CURRENT:-}" != 1 ] && ! grep -q "wordpress:${WP_VERSION}-" compose.yml; then
 	echo "wp-core: compose.yml no longer pins wordpress:${WP_VERSION}-*" >&2
 	echo "The native runner and the container must boot the same release." >&2
 	echo "Update AGGR_TESTS_WP_VERSION in bin/local/wp-core.sh to match." >&2

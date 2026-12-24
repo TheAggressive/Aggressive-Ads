@@ -11,7 +11,7 @@
 
 import process from 'node:process';
 
-import { judge, QUALITY_LANES } from './summary-rules.mjs';
+import { judge, QUALITY_LANES, RELEASE_LANES } from './summary-rules.mjs';
 
 const env = process.env;
 const flag = ( name ) => 'true' === env[ name ];
@@ -24,14 +24,9 @@ const run = {
 	shouldRelease: flag( 'SHOULD_RELEASE' ),
 };
 
-for ( const lane of [
-	...QUALITY_LANES,
-	'RELEASE_PLAN',
-	'RELEASE',
-	'VERSION_SYNC',
-] ) {
+for ( const lane of [ ...QUALITY_LANES, 'RELEASE_PLAN', ...RELEASE_LANES ] ) {
 	run[ lane ] = env[ lane ] ?? 'missing';
-	console.log( `${ lane.padEnd( 13 ) }${ run[ lane ] }` );
+	console.log( `${ lane.padEnd( 18 ) }${ run[ lane ] }` );
 }
 
 const { ok, problems } = judge( run );

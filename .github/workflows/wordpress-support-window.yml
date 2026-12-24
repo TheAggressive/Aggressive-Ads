@@ -1,0 +1,152 @@
+# WordPress support window.
+#
+# The plugin supports the newest two WordPress release series (the policy is in
+# docs/build-and-release.md). When WordPress ships a new series the oldest one
+# falls out, and this job moves the floor up to the older of the two: every
+# declaration of it, the pinned test images and the Core test library, checked
+# by check-requirement-floors before anything is committed.
+#
+# It opens a pull request rather than pushing, so the new floor goes through
+# every lane on its way in — the whole suite runs on the WordPress it now
+# requires — and merges once those pass. Raising the floor is a minor release,
+# not a breaking one: an older site is refused the update before it installs
+# (Plugin_Updates::refuse_unsupported_package) and keeps running what it has.
+name: WordPress Support Window
+
+on:
+  schedule:
+    # Monday, after the current-WordPress lane has had its say.
+    - cron: '7 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24.18.1'
+  PHP_VERSION: '8.4'
+
+jobs:
+  floor:
+    name: Keep the WordPress floor inside the window
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Work out whether the floor has to move
+        id: plan
+        run: |
+          set -euo pipefail
+          series="$(node bin/ci/wordpress-versions.mjs plan)"
+          echo "series=${series}" >> "${GITHUB_OUTPUT}"
+          if [[ -z "${series}" ]]; then
+            echo "The WordPress floor is inside the support window. Nothing to do."
+          else
+            echo "WordPress ${series} is now the oldest supported series; moving the floor."
+          fi
+      - name: Move the floor
+        if: steps.plan.outputs.series != ''
+        env:
+          SERIES: ${{ steps.plan.outputs.series }}
+        run: |
+          set -euo pipefail
+          node bin/ci/wordpress-versions.mjs raise "${SERIES}"
+          bash bin/ci/retry.sh 3 composer update wp-phpunit/wp-phpunit \
+            --working-dir=tests/wp --no-install --no-interaction
+          node bin/ci/check-requirement-floors.mjs
+      # A credential that is not GITHUB_TOKEN is what lets the pull request start
+      # its own checks; GitHub does not trigger workflows for its own token.
+      - name: Mint a token for the pull request
+        if: steps.plan.outputs.series != ''
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.AA_CI_CLIENT_ID }}
+          private-key: ${{ secrets.AA_CI_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open the floor pull request
+        if: steps.plan.outputs.series != ''
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          # Commits through the API so GitHub signs them; master refuses an
+          # unsigned commit.
+          sign-commits: true
+          add-paths: |
+            aggressive-ads.php
+            tests/php/bootstrap-unit.php
+            tests/php/phpstan-bootstrap.php
+            phpcs.xml.dist
+            README.md
+            bin/local/wp-core.sh
+            compose.yml
+            tests/docker/WordPress.Dockerfile
+            bin/ci/php-forward.sh
+            tests/wp/composer.json
+            tests/wp/composer.lock
+          branch: chore/wordpress-floor
+          delete-branch: true
+          commit-message: |
+            feat(requirements): require WordPress ${{ steps.plan.outputs.series }}, the older of the two supported releases
+
+            WordPress shipped a new release series, so the oldest one left the
+            support window. Moves every declaration of the floor, the pinned test
+            images and the Core test library to ${{ steps.plan.outputs.series }}.
+          title: 'feat(requirements): require WordPress ${{ steps.plan.outputs.series }}'
+          body: |
+            Automated by the weekly **WordPress Support Window** workflow.
+
+            The plugin supports the newest two WordPress release series. A new
+            series has shipped, so the floor moves to
+            **${{ steps.plan.outputs.series }}**: the plugin header,
+            `AGGR_MIN_WP`, the test bootstraps, PHPCS, the README, the pinned
+            WordPress test images and the Core test library.
+            `check-requirement-floors` confirmed every declaration agrees before
+            this was opened.
+
+            Every lane runs on this pull request against the new floor, and it
+            merges itself once they pass. Sites still on an older WordPress are
+            refused the next update before it installs and keep the version they
+            run.
+
+            Reproduce locally with:
+
+            ```bash
+            node bin/ci/wordpress-versions.mjs raise ${{ steps.plan.outputs.series }}
+            composer update wp-phpunit/wp-phpunit --working-dir=tests/wp --no-install
+            ```
+      - name: Let it merge once its checks pass
+        if: steps.plan.outputs.series != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          number="$(gh pr list --head chore/wordpress-floor --state open \
+            --json number --jq '.[0].number // empty')"
+
+          if [[ -z "${number}" ]]; then
+            echo "No floor pull request was opened, so there is nothing to merge."
+            exit 0
+          fi
+
+          gh pr merge "${number}" --auto --squash --delete-branch
+          echo "WordPress floor #${number} will merge when its checks pass."

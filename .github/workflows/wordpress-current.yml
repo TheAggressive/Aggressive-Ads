@@ -1,0 +1,85 @@
+# Current-WordPress lane.
+#
+# Every other lane runs the WordPress floor, which is pinned and moves only on
+# purpose. This one runs whatever WordPress release is current on the day it
+# runs — bin/ci/wp-current.sh asks wordpress.org — so it names no version and
+# never needs updating. Weekly, it catches a new WordPress release that breaks
+# the plugin within days of it shipping. Called from the release job, it makes
+# sure nothing is published untested against the WordPress sites are running.
+#
+# Not a lane on every pull request: a WordPress release would turn unrelated
+# pull requests red overnight for reasons outside their code. It does run on a
+# pull request that changes the lane itself, so a change to it is proven before
+# it merges.
+name: Current WordPress
+
+on:
+  schedule:
+    # Monday, an hour after the PHP forward run so the two do not queue together.
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      override:
+        description: Publish without running the lane; the release records it.
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/wordpress-current.yml
+      - bin/ci/wp-current.sh
+      - bin/ci/wordpress-versions.mjs
+      - compose.yml
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24.18.1'
+  PHP_VERSION: '8.4'
+
+jobs:
+  current:
+    name: WordPress current release
+    if: ${{ !inputs.override }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ci:build
+      - name: Run the WordPress suites on the current WordPress release
+        env:
+          AGGR_WP_CURRENT_RUNNER: docker
+        run: pnpm ci:wp:current
+
+  # The emergency path. A WordPress release that breaks something the same week
+  # a security fix has to ship should not hold the fix hostage — but skipping
+  # the check is never silent: it is a warning on this run, and the release job
+  # writes it into the release notes, which the updater shows site owners.
+  override:
+    name: WordPress current release (skipped by override)
+    if: ${{ inputs.override }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record that the current WordPress release was not tested
+        run: |
+          echo "::warning title=Current WordPress not tested::Published with the emergency override. The suites did not run against the current WordPress release."
+          {
+            echo '### Current WordPress was not tested'
+            echo
+            echo 'This release was published with the emergency override. The release notes say so.'
+          } >> "${GITHUB_STEP_SUMMARY}"

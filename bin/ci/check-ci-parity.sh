@@ -20,14 +20,14 @@
 # ci:verify is exempt: it is the local aggregate that runs every lane, and a CI
 # job running it would run every other job again inside one.
 #
-# ci:php:forward is exempt for a different reason, and the exemption is narrow
-# on purpose. It answers "will this still work on the next PHP", which is not a
-# question worth asking on every change, so it lives on a schedule in its own
-# workflow and is deliberately absent from the local rehearsal — a lane that
-# needs a PHP the development environment does not have could not run there
-# anyway. What is asserted instead is that the scheduled workflow exists, still
-# runs on a schedule, and still calls the canonical lane rather than inlining
-# shell that nobody can run locally.
+# The scheduled lanes are exempt for a different reason, and the exemption is
+# narrow on purpose. ci:php:forward asks "will this still work on the next PHP"
+# and ci:wp:current "does this work on the WordPress released this week" —
+# neither is a question about the change in front of you, so each lives on a
+# schedule in its own workflow and is absent from the local rehearsal. What is
+# asserted instead is that each workflow exists, still runs on a schedule, and
+# still calls the canonical lane rather than inlining shell nobody can run
+# locally.
 
 set -euo pipefail
 
@@ -37,7 +37,11 @@ set -euo pipefail
 cd "${AGGR_CI_PARITY_ROOT:-$(dirname "$0")/../..}"
 
 WORKFLOW=.github/workflows/ci.yml
-FORWARD_WORKFLOW=.github/workflows/php-forward-compatibility.yml
+# Scheduled lane, then the workflow that owns it.
+SCHEDULED_LANES=(
+	'ci:php:forward .github/workflows/php-forward-compatibility.yml'
+	'ci:wp:current .github/workflows/wordpress-current.yml'
+)
 VERIFY=bin/ci/verify.sh
 
 if [ ! -f "$WORKFLOW" ]; then
@@ -85,7 +89,7 @@ if ! lanes=$(
 		console.log(
 			Object.keys(s)
 				.filter((k) => k.startsWith('ci:'))
-				.filter((k) => k !== 'ci:verify' && k !== 'ci:php:forward')
+				.filter((k) => k !== 'ci:verify' && k !== 'ci:php:forward' && k !== 'ci:wp:current')
 				.join('\n')
 		);
 	"
@@ -112,22 +116,26 @@ fi
 
 status=0
 
-# The forward lane's own contract, since it is exempt from the one above.
+# Each scheduled lane's own contract, since it is exempt from the one above.
 # Without these three assertions the exemption would be a hole rather than a
 # considered exception: the workflow could be deleted, moved off its schedule,
 # or rewritten as inline shell, and nothing would notice.
-if [ ! -f "$FORWARD_WORKFLOW" ]; then
-	echo "check-ci-parity: ci:php:forward is exempt only while ${FORWARD_WORKFLOW} exists" >&2
-	status=1
-elif ! grep -q 'schedule:' "$FORWARD_WORKFLOW"; then
-	echo "check-ci-parity: ${FORWARD_WORKFLOW} must stay on a schedule — forward" >&2
-	echo "  coverage that only runs on demand is coverage nobody runs" >&2
-	status=1
-elif ! grep -qE 'pnpm ci:php:forward( |$)' "$FORWARD_WORKFLOW"; then
-	echo "check-ci-parity: ${FORWARD_WORKFLOW} must call the canonical ci:php:forward" >&2
-	echo "  lane rather than inline shell, so it stays runnable locally" >&2
-	status=1
-fi
+for entry in "${SCHEDULED_LANES[@]}"; do
+	read -r scheduled owner <<<"$entry"
+
+	if [ ! -f "$owner" ]; then
+		echo "check-ci-parity: ${scheduled} is exempt only while ${owner} exists" >&2
+		status=1
+	elif ! grep -q 'schedule:' "$owner"; then
+		echo "check-ci-parity: ${owner} must stay on a schedule — coverage that" >&2
+		echo "  only runs on demand is coverage nobody runs" >&2
+		status=1
+	elif ! grep -qE "pnpm ${scheduled}( |\$)" "$owner"; then
+		echo "check-ci-parity: ${owner} must call the canonical ${scheduled}" >&2
+		echo "  lane rather than inline shell, so it stays runnable locally" >&2
+		status=1
+	fi
+done
 
 for lane in $lanes; do
 	# Anchored so ci:php does not match ci:php:wp.
