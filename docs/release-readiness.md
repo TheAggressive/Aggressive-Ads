@@ -1,8 +1,9 @@
 # Release candidate qualification
 
-The proposed stable version is **2.0.0**. The starting review commit is
-`7fd6434ddcfd7cf76d53fbcf70aa099e6756bcfc`. The accepted schema baseline is
-44 and the current schema is 51. Source version declarations and the latest
+The proposed stable version is **2.0.0**. The candidate commit, its schema
+version and the evidence for it are recorded in issue #388, which moves with
+master; this document does not repeat them, so it cannot fall behind. The
+accepted schema baseline is 44. Source version declarations and the latest
 published release remain v1.5.0. The accepted baseline deliberately retired
 historical migrations. Qualify fresh installation, forward migration from
 schema 44, and current-candidate reinstall using the existing artifact lane.
