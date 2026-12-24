@@ -17,6 +17,7 @@
  * @var int    $aggr_sched_run_end      The derived last moment for a fixed package, or zero.
  * @var bool   $aggr_sched_locked       Whether the start has passed and cannot move.
  * @var bool   $aggr_sched_end_required Whether a custom schedule must have an end.
+ * @var array<int|string, array<string, string>> $aggr_sched_marks Package id, or `current`, to local day to its calendar mark.
  * @var string $aggr_error_for          Field the current error belongs to.
  *
  * @package Aggressive\Ads
@@ -116,5 +117,6 @@ $aggr_cal_end      = $aggr_sched_run_end > 0 ? (string) wp_date( 'Y-m-d', $aggr_
 $aggr_cal_min      = $aggr_sched_min;
 $aggr_cal_fixed    = $aggr_sched_fixed;
 $aggr_cal_locked   = $aggr_sched_locked;
+$aggr_cal_marks    = $aggr_sched_marks;
 
 require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-calendar.php';

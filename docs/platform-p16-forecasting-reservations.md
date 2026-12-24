@@ -238,9 +238,9 @@ stronger claim than reasoning about isolation levels and is checkable by
 reading one method. The obvious alternative — `INSERT … SELECT` with the
 capacity sum in a `WHERE` — reads as atomic and is not: under `REPEATABLE READ`
 two concurrent bookings see the same snapshot, both find room, and both insert.
-The cost is serialising bookings per placement and window, which is nothing at
+The cost is serialising bookings per placement, which is nothing at
 the rate people negotiate campaigns, and would be the wrong trade on the fill
-path. `Rate_Limit_Repository` and `Campaign_Repository` already use the same
+path. (The lock was per placement *and window* until slice 9; see there.) `Rate_Limit_Repository` and `Campaign_Repository` already use the same
 primitive.
 
 Status changes carry the current status in the `WHERE`, so a transition is
@@ -360,14 +360,15 @@ itself; `REST\Bookings_Controller` checks it again at the route. Holding
 goes through `Booking_Service::book()`, so the ledger lock, the oversell refusal
 and the audited override are the ones slice 6 built, not copies.
 
-**The campaign's window gets its own forecast first.** `committed()` and the
-oversell check read the forecast stored for the *exact* window, and the daily
-job only forecasts the Outlook's. So a hold records a snapshot for the
-campaign's dates when none exists or the stored one is over a day old; without
-it every hold would have been checked against "unknown" and passed.
+**The campaign's window gets its own forecast first.** The oversell check
+reads the forecast stored for the *exact* window, and the daily job only
+forecasts the Outlook's. So a hold records a snapshot for the campaign's dates
+when none exists, the stored one is over a day old, or it has no per-day
+breakdown (slice 9); without it every hold would have been checked against
+"unknown" and passed.
 
 The shared campaign lifecycle lock is acquired before reading campaign dates,
-placements, organization or status, and before the placement/window capacity
+placements, organization or status, and before the placement's capacity
 lock. Date and package change approvals and wizard saves use the same
 campaign lock. Bookings created after approval start confirmed. A lifecycle
 transition walks active reservations by keyset pages, including claims omitted
@@ -387,10 +388,11 @@ reconciliation releases obsolete claims. An old hold consumes capacity until
 it is released. A window that has merely ended is not obsolete: the same hourly
 run completes the campaign, and a confirmed booking stays as delivered history.
 
-**The Outlook lists by overlap.** Its *Booked* column is still the exact-window
-total the domain sells against, so a campaign hold appears in the placement's
-**Bookings** list rather than in that column. Listing only exact matches would
-have hidden nearly every booking staff make.
+**The Outlook lists by overlap.** Its **Bookings** list shows every booking
+that shares a day with the window. Listing only exact matches would have hidden
+nearly every booking staff make. Its *Booked* column was the exact-window total
+until slice 9; it is now the share of every overlapping booking that falls
+inside the window.
 
 **Only Confirm and Release are offered.** The ledger also allows held →
 expired, which belongs to the scheduler; offering it as a button was caught by
@@ -400,6 +402,112 @@ Twenty-seven tests (thirty-nine cases) in `CampaignBookingsTest`, the four
 routes in `AuthorizationSurfaceTest`, and `staff-booking.spec.ts` in the browser
 (hold on the review screen, list and release on the Outlook, both scanned with
 axe). Twenty-five safeguards broken one at a time; all caught.
+
+## Slice 9 — day-level reservations *(built, #351)*
+
+Added 2026-12-23. A reservation stored one quantity against a window, so how
+much of a day was sold was unknown, and the advertiser's calendar could not
+mark a day without inventing one.
+
+**It also hid a defect.** `committed()` summed reservations for the *exact*
+window only. Two campaigns booking April and April 15 to May 15 never saw each
+other, and the second half of April could be sold twice. Commitments are now
+read per day over every overlapping booking, and the claim checks each day.
+
+**A reservation stores its plan:** `daily`, one share per day of its window,
+adding up to its quantity (`Domain\Reservation_Plan`). The plan is how the ad
+server will deliver it, read with `Pacing_Rules`' own accessors, not a guess:
+
+| Line item | Plan | Why |
+|---|---|---|
+| Even pacing, with a goal | An equal share each day | The server throttles a line item that runs ahead of the clock |
+| As soon as possible, with a goal | Each day's forecast supply, in order; anything beyond supply spread over the window | Nothing holds it back |
+| No goal, or no campaign | Each day's share of the window's supply; equal when there is no forecast | It serves whenever it wins, as a sponsorship does |
+
+Daily caps are not used: they are set per line item across all of a campaign's
+placements, and a reservation is one placement's share, so dividing a cap among
+placements would be the precision this exists to avoid.
+
+**A plan is checked, not trusted.** One whole, non-negative figure per day, in
+window order, adding up to the row's quantity (`Domain\Daily_Figures`).
+Anything else reads as no plan, and **a reservation with no usable plan counts
+its whole quantity on every day of its window**. Where it falls is unknown and
+any one day could carry all of it, so this can only over-state a day.
+
+**Forecasts are stored by day too.** A snapshot keeps `daily`, the estimate
+broken down by day (`Supply_Forecast::by_day()`). The window chooses the method
+— weekly cycle, pooled quantile or worst day — and every day uses it, so the
+days always add up to the window's estimate; forecasting each day alone could
+pick a different method per day and disagree with the total. A breakdown that
+does not add up is not stored. `Booking_Service::availability()` decides day by
+day against the snapshot's breakdown; a snapshot without one answers as unknown,
+and the campaign booking path re-forecasts rather than book against it.
+**A window fits only if every day does**: totals hide the shared days two
+bookings over-fill. An oversell audit row names the short days.
+
+**The claim checks each day it adds to,** under the lock, against a per-day
+ceiling. A day the claim puts nothing on is no fuller for it, so an already
+oversold day there does not refuse it.
+
+**The lock is per placement now, not per window.** Windows that overlap share
+days, so two claims on different windows must not both read the same day and
+both find room. Bookings are made by people; waiting on another booking of the
+same slot costs nothing.
+
+**Existing reservations are planned by migration 55** with the same rule, from
+their campaign's line item and the placement's history, and never re-planned:
+the plan is written once, like the claim. Any the upgrade could not plan (a
+lock it could not take, a window too long to break down) keep counting in full,
+and the hourly campaign clock tries again; windows already over are skipped.
+
+**The advertiser's calendar marks days** (`Portal\Calendar_View_Data`,
+`Domain\Calendar_Marks`) from the scheduler's daily snapshot of the Outlook
+window (yesterday's until today's has run; none older) and every other
+campaign's plans. The campaign being edited is left out, so its own days do not
+read as taken from it.
+
+- **Sold out:** every placement in the package has no room that day.
+- **Limited:** some placements have none and the rest are not known to be full.
+- **Unmarked:** everything else, including any day or placement without a
+  stored forecast, and any read that failed. A made-up "sold out" day is worse
+  than none.
+
+A local day is judged on every UTC day it touches, which is two west or east of
+Greenwich, read from the zone so a 23- or 25-hour daylight-saving day is right.
+Marks inform and never block: oversell remains a staff decision. Only the mark
+reaches the advertiser, never the figures.
+
+**The storefront's answer is unchanged.** `Inventory_Availability_Repository::
+assess()` still reads the exact-window forecast and answers *Limited* when
+another window overlaps; that is conservative and documented in
+[the storefront contract](advertiser-inventory-storefront.md). Day-level
+answers there are possible now and are not part of this slice.
+
+Tests: `ReservationPlanTest`, `DailyFiguresTest`, `CalendarMarksTest` and the
+per-day cases in `SupplyForecastTest` and `AvailabilityTest`; against the real
+writers, `ReservationTest` (overlapping windows, unplanned rows, plan storage,
+the per-placement lock), `CampaignBookingsTest` (plans by pacing, overlapping
+campaigns, a booking across a daylight-saving change, the backfill),
+`ForecastSnapshotTest` and `CalendarViewDataTest`; and the calendar's marks in
+`calendar.test.ts`. Thirty-five safeguards broken one at a time (twenty-nine in
+PHP, six in the script); all caught.
+
+### Midnight that does not exist
+
+The first version found a local day's end by adding a day to its start. Where
+clocks change at midnight — the Azores, Chile — that day has no 00:00, PHP
+starts it at 01:00, and a day added to that runs an hour into the next UTC day.
+Denver and London change at 02:00 and 01:00 and could not show it; a mutant
+replacing the zone-aware end with "+24 hours" survived every case until an
+Azores one was added. The end is now the next date's own midnight.
+
+### Two guards one test could not see
+
+A forecast breakdown that does not add up is refused on write and again on
+read, so a test reading through the repository passed with the write guard
+deleted; it now checks the stored column. And the mutant that ignored pacing
+survived only because the harness filtered for a test name that did not
+exist — the same failure mode as slice 5's, caught the same way.
 
 ## Closeout — what was finished last
 

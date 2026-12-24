@@ -24,6 +24,7 @@ use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Security\Capabilities;
 use Aggressive\Ads\Security\Roles;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Even_Claim;
 
 /**
  * P16's workflow layer was reachable only from tests until this screen existed,
@@ -184,16 +185,18 @@ final class ForecastScreenTest extends WP_UnitTestCase {
 
 		$this->forecast( $placement, 10000 );
 		$this->reservations->claim(
-			array(
-				'placement'        => $placement,
-				'opportunity'      => Opportunity::PAGE,
-				'from'             => $window['from'],
-				'to'               => $window['to'],
-				'campaign'         => 5,
-				'org'              => 6,
-				'quantity'         => 4000,
-				'capacity'         => 10000,
-				'forecast_version' => 1,
+			Even_Claim::of(
+				array(
+					'placement'        => $placement,
+					'opportunity'      => Opportunity::PAGE,
+					'from'             => $window['from'],
+					'to'               => $window['to'],
+					'campaign'         => 5,
+					'org'              => 6,
+					'quantity'         => 4000,
+					'capacity'         => 10000,
+					'forecast_version' => 1,
+				)
 			)
 		);
 
@@ -265,16 +268,18 @@ final class ForecastScreenTest extends WP_UnitTestCase {
 
 		$this->forecast( $placement, 1000 );
 		$this->reservations->claim(
-			array(
-				'placement'        => $placement,
-				'opportunity'      => Opportunity::PAGE,
-				'from'             => $window['from'],
-				'to'               => $window['to'],
-				'campaign'         => 5,
-				'org'              => 6,
-				'quantity'         => 5000,
-				'capacity'         => 5000,
-				'forecast_version' => 1,
+			Even_Claim::of(
+				array(
+					'placement'        => $placement,
+					'opportunity'      => Opportunity::PAGE,
+					'from'             => $window['from'],
+					'to'               => $window['to'],
+					'campaign'         => 5,
+					'org'              => 6,
+					'quantity'         => 5000,
+					'capacity'         => 5000,
+					'forecast_version' => 1,
+				)
 			)
 		);
 
@@ -323,16 +328,18 @@ final class ForecastScreenTest extends WP_UnitTestCase {
 			$healthy  => 10,
 		) as $placement => $quantity ) {
 			$this->reservations->claim(
-				array(
-					'placement'        => $placement,
-					'opportunity'      => Opportunity::PAGE,
-					'from'             => $window['from'],
-					'to'               => $window['to'],
-					'campaign'         => 5,
-					'org'              => 6,
-					'quantity'         => $quantity,
-					'capacity'         => $quantity,
-					'forecast_version' => 1,
+				Even_Claim::of(
+					array(
+						'placement'        => $placement,
+						'opportunity'      => Opportunity::PAGE,
+						'from'             => $window['from'],
+						'to'               => $window['to'],
+						'campaign'         => 5,
+						'org'              => 6,
+						'quantity'         => $quantity,
+						'capacity'         => $quantity,
+						'forecast_version' => 1,
+					)
 				)
 			);
 		}

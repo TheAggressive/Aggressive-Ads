@@ -24,6 +24,7 @@
  * real timestamps in the site timezone.
  */
 
+import { marksFor, type Mark } from './shared/calendar-marks';
 import { followPlan } from './shared/follow-plan';
 
 export type Awaiting = 'start' | 'end';
@@ -374,6 +375,8 @@ interface Labels {
 	fixed: string;
 	open: string;
 	unavailable: string;
+	sold: string;
+	limited: string;
 	daysOne: string;
 	daysOther: string;
 }
@@ -450,6 +453,8 @@ export function initCalendar( root: HTMLElement ): {
 		fixed: data.aggrLabelFixed ?? '',
 		open: data.aggrLabelOpen ?? '',
 		unavailable: data.aggrLabelUnavailable ?? '',
+		sold: data.aggrLabelSold ?? '',
+		limited: data.aggrLabelLimited ?? '',
 		daysOne: data.aggrLabelDaysOne ?? '',
 		daysOther: data.aggrLabelDaysOther ?? '',
 	};
@@ -522,7 +527,19 @@ export function initCalendar( root: HTMLElement ): {
 		}
 	};
 
-	const cell = ( day: string, current: Rules ): HTMLTableCellElement => {
+	const marks = (): Record< string, Mark > =>
+		marksFor(
+			data.aggrMarks ?? '',
+			form?.querySelector< HTMLInputElement >(
+				'input[type="radio"][name="package_id"]:checked'
+			)?.value ?? ''
+		);
+
+	const cell = (
+		day: string,
+		current: Rules,
+		marked: Record< string, Mark >
+	): HTMLTableCellElement => {
 		const td = document.createElement( 'td' );
 
 		if ( '' === day ) {
@@ -555,6 +572,10 @@ export function initCalendar( root: HTMLElement ): {
 		if ( ! allowed ) {
 			name += ', ' + labels.unavailable;
 			button.setAttribute( 'aria-disabled', 'true' );
+		} else if ( marked[ day ] ) {
+			// Said and shown, never enforced: staff decide whether to oversell.
+			name += ', ' + labels[ marked[ day ] ];
+			button.classList.add( 'aggr-calendar__day--' + marked[ day ] );
 		}
 
 		button.setAttribute( 'aria-label', name );
@@ -586,6 +607,7 @@ export function initCalendar( root: HTMLElement ): {
 
 	const render = (): void => {
 		const current = rules();
+		const marked = marks();
 		const focused = root.contains( document.activeElement )
 			? ( document.activeElement as HTMLElement ).dataset?.aggrDay
 			: undefined;
@@ -629,7 +651,9 @@ export function initCalendar( root: HTMLElement ): {
 			monthWeeks( month, weekStart ).forEach( ( week ) => {
 				const row = document.createElement( 'tr' );
 
-				week.forEach( ( day ) => row.append( cell( day, current ) ) );
+				week.forEach( ( day ) =>
+					row.append( cell( day, current, marked ) )
+				);
 				body.append( row );
 			} );
 

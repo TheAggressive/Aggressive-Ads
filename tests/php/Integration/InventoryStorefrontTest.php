@@ -27,6 +27,7 @@ use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Security\Rate_Limiter;
 use Aggressive\Ads\Workflow\Package_Manager;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Even_Claim;
 
 final class InventoryStorefrontTest extends WP_UnitTestCase {
 
@@ -650,16 +651,18 @@ final class InventoryStorefrontTest extends WP_UnitTestCase {
 	 */
 	private function reserve( int $quantity, string $kind = 'page', ?string $from = null, ?string $to = null ): int {
 		$result = ( new Reservation_Repository() )->claim(
-			array(
-				'placement'        => $this->placement,
-				'opportunity'      => $kind,
-				'from'             => $from ?? $this->day( 10 ),
-				'to'               => $to ?? $this->day( 12 ),
-				'campaign'         => 0,
-				'org'              => $this->org + 200,
-				'quantity'         => $quantity,
-				'capacity'         => 100000,
-				'forecast_version' => 1,
+			Even_Claim::of(
+				array(
+					'placement'        => $this->placement,
+					'opportunity'      => $kind,
+					'from'             => $from ?? $this->day( 10 ),
+					'to'               => $to ?? $this->day( 12 ),
+					'campaign'         => 0,
+					'org'              => $this->org + 200,
+					'quantity'         => $quantity,
+					'capacity'         => 100000,
+					'forecast_version' => 1,
+				)
 			)
 		);
 		$this->assertSame( '', $result['refused'] );

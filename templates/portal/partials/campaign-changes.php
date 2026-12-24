@@ -245,6 +245,7 @@ $aggr_edit_card     = 0;
 							$aggr_sched_run_end      = $aggr_edit_run_end;
 							$aggr_sched_locked       = '' !== (string) $aggr_campaign['start_date'] && (string) $aggr_campaign['start_date'] <= (string) wp_date( 'Y-m-d', null, wp_timezone() );
 							$aggr_sched_end_required = '' !== (string) $aggr_campaign['end_date'];
+							$aggr_sched_marks        = (array) ( $aggr_campaign['calendar_marks'] ?? array() );
 
 							require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-schedule-fields.php';
 							?>

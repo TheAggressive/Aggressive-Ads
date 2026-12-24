@@ -11,7 +11,9 @@ namespace Aggressive\Ads\Workflow;
 
 use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Domain\Availability;
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Domain\Reservation_Plan;
 use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Reservation_Repository;
@@ -60,35 +62,46 @@ final class Booking_Service {
 	) {}
 
 	/**
-	 * Whether a window has room for a request, and by how much it does not.
+	 * Whether a window has room for a request, day by day.
+	 *
+	 * The request is planned across its days the way it will be delivered
+	 * (`Domain\Reservation_Plan`), and each day is checked against that day of
+	 * the stored forecast and what other bookings already plan for it. A
+	 * snapshot without a per-day breakdown answers as unknown, like no
+	 * snapshot: its total cannot say which days are short.
 	 *
 	 * **Read before the lock, and therefore advisory.** Two staff can both be
 	 * shown "available" and only one of them can book it, which is why
 	 * `Reservation_Repository::claim()` checks again inside its critical
 	 * section. This answer is for a screen; that one is the truth.
 	 *
-	 * @param int    $placement    Placement post id.
-	 * @param string $opportunity  `Domain\Opportunity` kind.
-	 * @param string $from_utc     First day of the window, `Y-m-d`.
-	 * @param string $to_utc       Last day of the window, `Y-m-d`.
-	 * @param int    $requested    Opportunities wanted.
-	 * @return array{verdict: string, remaining: int|null, shortfall: int, capacity: int|null, committed: int, forecast_version: int}
+	 * @param int    $placement   Placement post id.
+	 * @param string $opportunity `Domain\Opportunity` kind.
+	 * @param string $from_utc    First day of the window, `Y-m-d`.
+	 * @param string $to_utc      Last day of the window, `Y-m-d`.
+	 * @param int    $requested   Opportunities wanted.
+	 * @param string $shape       How they will be delivered, a `Reservation_Plan` shape.
+	 * @return array{verdict: string, remaining: int|null, shortfall: int, short_days: list<string>, capacity: int|null, committed: int, committed_days: array<string, int>, plan: array<string, int>, forecast_version: int}
 	 */
-	public function availability( int $placement, string $opportunity, string $from_utc, string $to_utc, int $requested ): array {
+	public function availability( int $placement, string $opportunity, string $from_utc, string $to_utc, int $requested, string $shape = Reservation_Plan::FOLLOW ): array {
 		$snapshot = $this->forecasts->latest( $placement, $opportunity, $from_utc, $to_utc );
-		$capacity = is_array( $snapshot ) ? (int) $snapshot['estimate'] : null;
-		$version  = is_array( $snapshot ) ? (int) $snapshot['version'] : 0;
+		$daily    = is_array( $snapshot ) ? $snapshot['daily'] : null;
+		$days     = Daily_Figures::days( $from_utc, $to_utc ) ?? array();
 
-		$committed = $this->reservations->committed( $placement, $opportunity, $from_utc, $to_utc );
-		$decision  = Availability::decide( $capacity, $committed, $requested );
+		$plan      = Reservation_Plan::split( $requested, $days, $shape, $daily );
+		$committed = $this->reservations->committed_days( $placement, $opportunity, $from_utc, $to_utc );
+		$decision  = Availability::decide_days( $daily, $committed, $plan );
 
 		return array(
 			'verdict'          => $decision['verdict'],
 			'remaining'        => $decision['remaining'],
 			'shortfall'        => $decision['shortfall'],
-			'capacity'         => $capacity,
-			'committed'        => $committed,
-			'forecast_version' => $version,
+			'short_days'       => $decision['short_days'],
+			'capacity'         => null === $daily ? null : (int) array_sum( $daily ),
+			'committed'        => array_sum( $committed ),
+			'committed_days'   => $committed,
+			'plan'             => $plan,
+			'forecast_version' => is_array( $snapshot ) ? (int) $snapshot['version'] : 0,
 		);
 	}
 
@@ -101,8 +114,8 @@ final class Booking_Service {
 	 * let me" into "somebody decided", and it is the only part of the audit row
 	 * a person has to supply.
 	 *
-	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, exclusive?: bool} $claim  What to book. `exclusive` refuses a second live claim for the same campaign and window.
-	 * @param string                                                                                                                         $reason Why an oversell is acceptable, when it is one.
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, shape?: string, exclusive?: bool, confirmed?: bool} $claim  What to book. `shape` is how the campaign's line item will deliver it ({@see Reservation_Plan::shape_for()}), following supply when absent. `exclusive` refuses a second live claim for the same campaign and window.
+	 * @param string                                                                                                                                                           $reason Why an oversell is acceptable, when it is one.
 	 * @return array{id: int, verdict: string, shortfall: int}|WP_Error
 	 */
 	public function book( array $claim, string $reason = '' ) {
@@ -124,12 +137,23 @@ final class Booking_Service {
 			);
 		}
 
+		$shape = (string) ( $claim['shape'] ?? Reservation_Plan::FOLLOW );
+
+		if ( ! in_array( $shape, Reservation_Plan::SHAPES, true ) ) {
+			return new WP_Error(
+				'aggr_booking_shape',
+				__( 'That is not a way of delivering a booking.', 'aggressive-ads' ),
+				array( 'status' => 400 )
+			);
+		}
+
 		$available = $this->availability(
 			(int) $claim['placement'],
 			(string) $claim['opportunity'],
 			(string) $claim['from'],
 			(string) $claim['to'],
-			(int) $claim['quantity']
+			(int) $claim['quantity'],
+			$shape
 		);
 
 		$oversell = Availability::OVERSELL === $available['verdict'];
@@ -156,7 +180,8 @@ final class Booking_Service {
 				'org'              => (int) ( $claim['org'] ?? 0 ),
 				'quantity'         => (int) $claim['quantity'],
 
-				'capacity'         => Availability::ceiling( (int) $available['committed'], (int) $claim['quantity'] ),
+				'daily'            => $available['plan'],
+				'capacity'         => Availability::ceilings( $available['committed_days'], $available['plan'] ),
 				'forecast_version' => $available['forecast_version'],
 				'exclusive'        => ! empty( $claim['exclusive'] ),
 				'confirmed'        => ! empty( $claim['confirmed'] ),
@@ -226,6 +251,7 @@ final class Booking_Service {
 					'forecast'         => $available['capacity'],
 					'committed'        => (int) $available['committed'],
 					'shortfall'        => (int) $available['shortfall'],
+					'short_days'       => $available['short_days'],
 					'reason'           => $reason,
 				),
 				actor_user_id: get_current_user_id()

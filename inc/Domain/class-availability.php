@@ -98,6 +98,76 @@ final class Availability {
 	}
 
 	/**
+	 * Whether a request planned across days fits, day by day.
+	 *
+	 * **A window fits only if every day does.** Totals hide the case that
+	 * matters: a month with room to spare overall can still be sold past its
+	 * supply on the days two bookings share, and those days are the ones the
+	 * server will under-deliver. So each day is put to {@see self::decide()}
+	 * and the window is oversold if any of them is; `shortfall` is what the
+	 * short days lack between them and `short_days` names them.
+	 *
+	 * `remaining` is what is free across the window before this request, a
+	 * day's spare supply counted once even where its neighbours are short.
+	 *
+	 * With no forecast the verdict is unknown, as for one window: the per-day
+	 * forecast exists for every day or for none ({@see Supply_Forecast::by_day()}).
+	 *
+	 * @param array<string, int>|null $capacity  Each day's forecast supply, or null when unmeasured.
+	 * @param array<string, int>      $committed Each day's existing commitments.
+	 * @param array<string, int>      $requested Each day's share of the request.
+	 * @return array{verdict: string, remaining: int|null, shortfall: int, short_days: list<string>}
+	 */
+	public static function decide_days( ?array $capacity, array $committed, array $requested ): array {
+		if ( null === $capacity ) {
+			return array(
+				'verdict'    => self::UNKNOWN,
+				'remaining'  => null,
+				'shortfall'  => 0,
+				'short_days' => array(),
+			);
+		}
+
+		$remaining = 0;
+		$shortfall = 0;
+		$short     = array();
+
+		foreach ( $requested as $day => $share ) {
+			$decision   = self::decide( (int) ( $capacity[ $day ] ?? 0 ), (int) ( $committed[ $day ] ?? 0 ), $share );
+			$remaining += (int) $decision['remaining'];
+			$shortfall += $decision['shortfall'];
+
+			if ( $decision['shortfall'] > 0 ) {
+				$short[] = (string) $day;
+			}
+		}
+
+		return array(
+			'verdict'    => 0 === $shortfall ? self::AVAILABLE : self::OVERSELL,
+			'remaining'  => $remaining,
+			'shortfall'  => $shortfall,
+			'short_days' => $short,
+		);
+	}
+
+	/**
+	 * The per-day form of {@see self::ceiling()}, for a planned claim.
+	 *
+	 * @param array<string, int> $committed Each day's existing commitments.
+	 * @param array<string, int> $requested Each day's share of the claim.
+	 * @return array<string, int>
+	 */
+	public static function ceilings( array $committed, array $requested ): array {
+		$out = array();
+
+		foreach ( $requested as $day => $share ) {
+			$out[ $day ] = self::ceiling( (int) ( $committed[ $day ] ?? 0 ), $share );
+		}
+
+		return $out;
+	}
+
+	/**
 	 * The state of a window given only what is already held.
 	 *
 	 * A different question from {@see self::decide()}, which asks whether one

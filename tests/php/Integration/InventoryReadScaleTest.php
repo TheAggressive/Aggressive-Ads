@@ -14,6 +14,7 @@ use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Inventory_Availability_Repository;
 use Aggressive\Ads\Repository\Reservation_Repository;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Even_Claim;
 
 final class InventoryReadScaleTest extends WP_UnitTestCase {
 
@@ -51,16 +52,18 @@ final class InventoryReadScaleTest extends WP_UnitTestCase {
 		}
 		$repo  = new Reservation_Repository();
 		$claim = $repo->claim(
-			array(
-				'placement'        => $id,
-				'opportunity'      => 'page',
-				'from'             => $this->from,
-				'to'               => $this->to,
-				'campaign'         => 0,
-				'org'              => 12,
-				'quantity'         => 1,
-				'capacity'         => 100,
-				'forecast_version' => 1,
+			Even_Claim::of(
+				array(
+					'placement'        => $id,
+					'opportunity'      => 'page',
+					'from'             => $this->from,
+					'to'               => $this->to,
+					'campaign'         => 0,
+					'org'              => 12,
+					'quantity'         => 1,
+					'capacity'         => 100,
+					'forecast_version' => 1,
+				)
 			)
 		);
 		$this->assertGreaterThan( 0, $claim['id'] );

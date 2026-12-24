@@ -86,6 +86,7 @@ final class View_Data {
 	 * @param Campaign_Message_Repository       $messages The campaign's feedback.
 	 * @param Renewal_View_Data                 $renewal  The renewal panel.
 	 * @param Code_View_Data                    $codes    The discount code panel.
+	 * @param Calendar_View_Data                $calendar The days the schedule calendar marks.
 	 */
 	public function __construct(
 		private readonly Campaign_Repository $campaigns,
@@ -114,7 +115,8 @@ final class View_Data {
 		private readonly \Aggressive\Ads\Workflow\Invoices $invoices,
 		private readonly Campaign_Message_Repository $messages,
 		private readonly Renewal_View_Data $renewal,
-		private readonly Code_View_Data $codes
+		private readonly Code_View_Data $codes,
+		private readonly Calendar_View_Data $calendar
 	) {
 	}
 
@@ -407,6 +409,16 @@ final class View_Data {
 			&& ! $row['edits_submitted'];
 		$row['live_edit_fields']    = $this->changes->accepts_changes( $campaign_id )
 			? $this->changes->allowed_fields()
+			: array();
+
+		/*
+		 * The schedule calendar's sold-out and limited days, for each package
+		 * on offer and for the placements the campaign already has, which is
+		 * what a form without a package choice schedules. Read only where a
+		 * schedule can be chosen.
+		 */
+		$row['calendar_marks'] = $row['editable'] || $row['can_request_changes']
+			? $this->calendar->marks( array_column( $row['package_options'], 'placement_ids', 'id' ) + array( 'current' => $row['placement_ids'] ), $campaign_id )
 			: array();
 
 		$row = $this->edit_view->add( $campaign_id, $row );

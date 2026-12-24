@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-23T05:52:05+00:00\n"
+"POT-Creation-Date: 2026-12-24T05:33:18+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3747,7 +3747,7 @@ msgstr "Mettre la campagne en pause"
 msgid "Resume campaign"
 msgstr "Reprendre la campagne"
 
-#: inc/Admin/class-review-data.php:973 inc/Portal/class-view-data.php:425
+#: inc/Admin/class-review-data.php:973 inc/Portal/class-view-data.php:437
 msgid "Cancel campaign"
 msgstr "Annuler la campagne"
 
@@ -3865,8 +3865,8 @@ msgstr "Choisir un annonceur"
 #: inc/Admin/class-review-screen.php:323
 #: inc/Admin/class-settings-screen.php:226 inc/Assets/class-assets.php:415
 #: inc/Workflow/class-campaign-change-summary.php:73
-#: templates/portal/partials/campaign-changes.php:265
-#: templates/portal/partials/campaign-changes.php:267
+#: templates/portal/partials/campaign-changes.php:266
+#: templates/portal/partials/campaign-changes.php:268
 #: templates/portal/partials/campaign-review-step.php:280
 #: templates/portal/screens/campaign.php:264
 #: templates/portal/screens/campaign.php:265
@@ -8352,7 +8352,7 @@ msgid "Package & dates"
 msgstr "Forfait et dates"
 
 #: inc/Portal/class-campaign-edit-steps.php:56
-#: templates/portal/partials/campaign-changes.php:302
+#: templates/portal/partials/campaign-changes.php:303
 #: templates/portal/partials/campaign-order-summary.php:211
 #: templates/portal/partials/campaign-review-step.php:135
 #: templates/portal/screens/campaign.php:142
@@ -8423,7 +8423,7 @@ msgid "The review team"
 msgstr "L'équipe de révision"
 
 #: inc/Portal/class-campaign-history-view-data.php:222
-#: inc/Portal/class-view-data.php:766
+#: inc/Portal/class-view-data.php:778
 msgid "Your team"
 msgstr "Votre équipe"
 
@@ -8673,13 +8673,13 @@ msgid_plural "%s days"
 msgstr[0] "%s jour"
 msgstr[1] "%s jours"
 
-#: inc/Portal/class-catalogue-view-data.php:199
+#: inc/Portal/class-catalogue-view-data.php:202
 msgid "Yours to edit. Nobody else can see it yet."
 msgstr ""
 "Vous seul pouvez le modifier. Personne d'autre ne peut le voir pour "
 "l'instant."
 
-#: inc/Portal/class-catalogue-view-data.php:200
+#: inc/Portal/class-catalogue-view-data.php:203
 msgid ""
 "Waiting for the review team. You can withdraw it until someone starts "
 "reviewing."
@@ -8687,45 +8687,45 @@ msgstr ""
 "En attente de l'équipe de révision. Vous pouvez la retirer jusqu'à ce que "
 "quelqu'un commence à l'examiner."
 
-#: inc/Portal/class-catalogue-view-data.php:201
+#: inc/Portal/class-catalogue-view-data.php:204
 msgid "Someone is reviewing it now."
 msgstr "Quelqu'un l'examine actuellement."
 
-#: inc/Portal/class-catalogue-view-data.php:202
+#: inc/Portal/class-catalogue-view-data.php:205
 #: templates/portal/partials/campaign-status.php:123
 msgid "The review team asked for changes. Edit it and submit again."
 msgstr ""
 "L'équipe de révision a demandé des modifications. Modifiez-la et soumettez-"
 "la à nouveau."
 
-#: inc/Portal/class-catalogue-view-data.php:203
+#: inc/Portal/class-catalogue-view-data.php:206
 msgid "Not approved. The reason is on the campaign."
 msgstr "Non approuvé. La raison est sur la campagne."
 
-#: inc/Portal/class-catalogue-view-data.php:204
+#: inc/Portal/class-catalogue-view-data.php:207
 msgid "Approved, and it will start on its scheduled date."
 msgstr "Approuvé, et il démarrera à sa date prévue."
 
-#: inc/Portal/class-catalogue-view-data.php:205
+#: inc/Portal/class-catalogue-view-data.php:208
 msgid "Ready and waiting for its start date."
 msgstr "Prêt et en attente de sa date de début."
 
-#: inc/Portal/class-catalogue-view-data.php:206
+#: inc/Portal/class-catalogue-view-data.php:209
 #: templates/portal/partials/campaign-status.php:126
 msgid "Being shown on the site right now."
 msgstr "Actuellement diffusé sur le site."
 
-#: inc/Portal/class-catalogue-view-data.php:207
+#: inc/Portal/class-catalogue-view-data.php:210
 #: templates/portal/partials/campaign-status.php:127
 msgid "Temporarily not being shown. Get in touch if this is unexpected."
 msgstr "Temporairement non diffusée. Contactez-nous si cela est inattendu."
 
-#: inc/Portal/class-catalogue-view-data.php:208
+#: inc/Portal/class-catalogue-view-data.php:211
 #: templates/portal/partials/campaign-status.php:128
 msgid "Finished. Run it again from your campaign list."
 msgstr "Terminé. Relancez-le depuis votre liste de campagnes."
 
-#: inc/Portal/class-catalogue-view-data.php:209
+#: inc/Portal/class-catalogue-view-data.php:212
 #: templates/portal/partials/campaign-status.php:129
 msgid "Cancelled and no longer running."
 msgstr "Annulée et non plus en cours."
@@ -9503,15 +9503,15 @@ msgstr "L'inscription de compte n'est pas disponible pour le moment."
 msgid "We could not create the account. Please try again later."
 msgstr "Impossible de créer le compte. Veuillez réessayer plus tard."
 
-#: inc/Portal/class-view-data.php:377
+#: inc/Portal/class-view-data.php:379
 msgid "Duplicate campaign"
 msgstr "Dupliquer la campagne"
 
-#: inc/Portal/class-view-data.php:424
+#: inc/Portal/class-view-data.php:436
 msgid "Delete campaign"
 msgstr "Supprimer la campagne"
 
-#: inc/Portal/class-view-data.php:765
+#: inc/Portal/class-view-data.php:777
 msgid "Review team"
 msgstr "Équipe de révision"
 
@@ -10284,16 +10284,21 @@ msgstr ""
 "La facturation n'a pas été activée : toutes les campagnes déjà approuvées "
 "n'ont pas pu être exemptées, rien n'a donc été modifié. Veuillez réessayer."
 
-#: inc/Workflow/class-booking-service.php:114
-#: inc/Workflow/class-campaign-bookings.php:691
+#: inc/Workflow/class-booking-service.php:127
+#: inc/Workflow/class-campaign-bookings.php:743
 msgid "You do not have permission to book inventory."
 msgstr "Vous n'avez pas l'autorisation de réserver de l'inventaire."
 
-#: inc/Workflow/class-booking-service.php:122
+#: inc/Workflow/class-booking-service.php:135
 msgid "That is not a kind of inventory."
 msgstr "Ce n'est pas un type d'inventaire."
 
-#: inc/Workflow/class-booking-service.php:140
+#: inc/Workflow/class-booking-service.php:145
+#, fuzzy
+msgid "That is not a way of delivering a booking."
+msgstr "Ce n'est pas un type d'inventaire."
+
+#: inc/Workflow/class-booking-service.php:164
 msgid ""
 "This booking is larger than the forecast supports. Give a reason to book it "
 "anyway."
@@ -10301,7 +10306,7 @@ msgstr ""
 "Cette réservation est supérieure à ce que la prévision permet. Indiquez une "
 "raison pour la réserver malgré cela."
 
-#: inc/Workflow/class-booking-service.php:169
+#: inc/Workflow/class-booking-service.php:194
 msgid ""
 "This placement is already held for these dates. Release that booking to "
 "change it."
@@ -10309,7 +10314,7 @@ msgstr ""
 "Cet emplacement est déjà réservé pour ces dates. Libérez cette réservation "
 "pour la modifier."
 
-#: inc/Workflow/class-booking-service.php:177
+#: inc/Workflow/class-booking-service.php:202
 msgid "The booking could not be recorded."
 msgstr "La réservation n'a pas pu être enregistrée."
 
@@ -10350,17 +10355,17 @@ msgstr "Mettre fin à cette campagne maintenant"
 msgid "You do not have permission to change that campaign."
 msgstr "Vous n'avez pas la permission de modifier cette campagne."
 
-#: inc/Workflow/class-campaign-bookings.php:196
+#: inc/Workflow/class-campaign-bookings.php:198
 #: inc/Workflow/class-creative-manager.php:766
 msgid "That placement is not part of this campaign."
 msgstr "Cet emplacement ne fait pas partie de cette campagne."
 
-#: inc/Workflow/class-campaign-bookings.php:200
+#: inc/Workflow/class-campaign-bookings.php:202
 msgid "Enter how many impressions to hold."
 msgstr "Saisissez le nombre d'impressions à réserver."
 
-#: inc/Workflow/class-campaign-bookings.php:204
-#: inc/Workflow/class-campaign-bookings.php:543
+#: inc/Workflow/class-campaign-bookings.php:206
+#: inc/Workflow/class-campaign-bookings.php:593
 msgid ""
 "Inventory can only be held for a campaign that has been submitted and has "
 "not ended."
@@ -10368,27 +10373,27 @@ msgstr ""
 "Le stock ne peut être réservé que pour une campagne qui a été soumise et qui "
 "n'a pas pris fin."
 
-#: inc/Workflow/class-campaign-bookings.php:280
+#: inc/Workflow/class-campaign-bookings.php:283
 msgid "Placement not found."
 msgstr "Emplacement introuvable."
 
-#: inc/Workflow/class-campaign-bookings.php:284
+#: inc/Workflow/class-campaign-bookings.php:287
 msgid "Choose a valid date range."
 msgstr "Sélectionnez une plage de dates valide."
 
-#: inc/Workflow/class-campaign-bookings.php:464
-#: inc/Workflow/class-campaign-bookings.php:522
+#: inc/Workflow/class-campaign-bookings.php:514
+#: inc/Workflow/class-campaign-bookings.php:572
 msgid "Booking not found."
 msgstr "Réservation introuvable."
 
-#: inc/Workflow/class-campaign-bookings.php:497
-#: inc/Workflow/class-campaign-bookings.php:506
+#: inc/Workflow/class-campaign-bookings.php:547
+#: inc/Workflow/class-campaign-bookings.php:556
 msgid "This booking cannot change that way. Reload to see where it stands."
 msgstr ""
 "Cette réservation ne peut pas être modifiée de cette manière. Rechargez la "
 "page pour voir son état actuel."
 
-#: inc/Workflow/class-campaign-bookings.php:539
+#: inc/Workflow/class-campaign-bookings.php:589
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
@@ -10402,11 +10407,11 @@ msgstr ""
 msgid "Campaign not found."
 msgstr "Campagne introuvable."
 
-#: inc/Workflow/class-campaign-bookings.php:550
+#: inc/Workflow/class-campaign-bookings.php:600
 msgid "This campaign has no dates to hold inventory for."
 msgstr "Cette campagne n'a pas de dates pour réserver des inventaires."
 
-#: inc/Workflow/class-campaign-bookings.php:686
+#: inc/Workflow/class-campaign-bookings.php:738
 #: inc/Workflow/class-campaign-change-manager.php:400
 #: inc/Workflow/class-campaign-state-machine.php:282
 #: inc/Workflow/class-credit-notes.php:90
@@ -10555,13 +10560,13 @@ msgstr "Il n'y a aucune modification demandée à retirer."
 
 #. translators: %s: site timezone.
 #: inc/Workflow/class-campaign-change-summary.php:77
-#: templates/portal/partials/campaign-schedule-fields.php:37
+#: templates/portal/partials/campaign-schedule-fields.php:38
 #: templates/portal/screens/inventory.php:61
 msgid "Start date"
 msgstr "Date de début"
 
 #: inc/Workflow/class-campaign-change-summary.php:79
-#: templates/portal/partials/campaign-schedule-fields.php:69
+#: templates/portal/partials/campaign-schedule-fields.php:70
 #: templates/portal/screens/inventory.php:63
 msgid "End date"
 msgstr "Date de fin"
@@ -12246,87 +12251,97 @@ msgstr ""
 "l'équipe de révision accepte la nouvelle."
 
 #. translators: %s: number of days between the start and end dates, inclusive.
-#: templates/portal/partials/campaign-calendar.php:70
-#: templates/portal/partials/campaign-calendar.php:72
+#: templates/portal/partials/campaign-calendar.php:75
+#: templates/portal/partials/campaign-calendar.php:77
 #, php-format
 msgid "%s day selected"
 msgid_plural "%s days selected"
 msgstr[0] "%s jour sélectionné"
 msgstr[1] "%s jours sélectionnés"
 
-#: templates/portal/partials/campaign-calendar.php:85
+#: templates/portal/partials/campaign-calendar.php:90
 msgid "first day"
 msgstr "premier jour"
 
-#: templates/portal/partials/campaign-calendar.php:86
+#: templates/portal/partials/campaign-calendar.php:91
 msgid "last day"
 msgstr "dernier jour"
 
-#: templates/portal/partials/campaign-calendar.php:87
+#: templates/portal/partials/campaign-calendar.php:92
 msgid "not available"
 msgstr "Non disponible"
 
+#: templates/portal/partials/campaign-calendar.php:93
+#, fuzzy
+msgid "sold out"
+msgstr "Épuisé"
+
+#: templates/portal/partials/campaign-calendar.php:94
+#, fuzzy
+msgid "limited availability"
+msgstr "Disponibilité limitée"
+
 #. translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day.
-#: templates/portal/partials/campaign-calendar.php:88
+#: templates/portal/partials/campaign-calendar.php:96
 #, php-format
 msgid "Runs from %1$s through %2$s."
 msgstr "Diffusion du %1$s au %2$s."
 
 #. translators: %s: first day, e.g. Friday, September 18, 2026.
-#: templates/portal/partials/campaign-calendar.php:89
+#: templates/portal/partials/campaign-calendar.php:97
 #, php-format
 msgid "Starts %s. Now choose an end date."
 msgstr "Débute le %s. Choisissez maintenant une date de fin."
 
 #. translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day.
-#: templates/portal/partials/campaign-calendar.php:90
+#: templates/portal/partials/campaign-calendar.php:98
 #, php-format
 msgid "Starts %1$s and runs through %2$s."
 msgstr "Débute le %1$s et se termine le %2$s."
 
-#: templates/portal/partials/campaign-calendar.php:94
+#: templates/portal/partials/campaign-calendar.php:102
 msgid "Quick picks"
 msgstr "Sélections rapides"
 
-#: templates/portal/partials/campaign-calendar.php:98
+#: templates/portal/partials/campaign-calendar.php:106
 msgid "Starts today"
 msgstr "Débute aujourd'hui"
 
-#: templates/portal/partials/campaign-calendar.php:99
+#: templates/portal/partials/campaign-calendar.php:107
 msgid "Next Monday"
 msgstr "Lundi prochain"
 
-#: templates/portal/partials/campaign-calendar.php:100
+#: templates/portal/partials/campaign-calendar.php:108
 msgid "2 weeks"
 msgstr "2 semaines"
 
-#: templates/portal/partials/campaign-calendar.php:101
+#: templates/portal/partials/campaign-calendar.php:109
 msgid "This month"
 msgstr "Ce mois-ci"
 
-#: templates/portal/partials/campaign-calendar.php:114
+#: templates/portal/partials/campaign-calendar.php:122
 msgid "Previous month"
 msgstr "Mois précédent"
 
-#: templates/portal/partials/campaign-calendar.php:117
+#: templates/portal/partials/campaign-calendar.php:125
 msgid "Next month"
 msgstr "Mois prochain"
 
-#: templates/portal/partials/campaign-calendar.php:123
+#: templates/portal/partials/campaign-calendar.php:131
 msgid "Arrow keys move between days. Page Up and Page Down change the month."
 msgstr ""
 "Les touches fléchées permettent de naviguer entre les jours. Page Up et Page "
 "Down changent le mois."
 
-#: templates/portal/partials/campaign-calendar.php:186
+#: templates/portal/partials/campaign-calendar.php:194
 msgid "Selected"
 msgstr "Sélectionné"
 
-#: templates/portal/partials/campaign-calendar.php:187
+#: templates/portal/partials/campaign-calendar.php:195
 msgid "Limited availability"
 msgstr "Disponibilité limitée"
 
-#: templates/portal/partials/campaign-calendar.php:188
+#: templates/portal/partials/campaign-calendar.php:196
 msgid "Sold out"
 msgstr "Épuisé"
 
@@ -12439,58 +12454,58 @@ msgid "A custom schedule: choose a start and an end."
 msgstr "Un planning personnalisé : choisissez un début et une fin."
 
 #. translators: %s: the card's number, e.g. 03.
-#: templates/portal/partials/campaign-changes.php:276
+#: templates/portal/partials/campaign-changes.php:277
 #, php-format
 msgid "%s · Notes"
 msgstr ""
 
 #. translators: %s: the card's number, e.g. 03.
-#: templates/portal/partials/campaign-changes.php:277
+#: templates/portal/partials/campaign-changes.php:278
 msgid "Anything the review team should know?"
 msgstr "Y a-t-il quelque chose que l'équipe de révision doit savoir ?"
 
-#: templates/portal/partials/campaign-changes.php:279
+#: templates/portal/partials/campaign-changes.php:280
 #: templates/portal/partials/campaign-review-rest.php:107
 #: templates/portal/partials/campaign-review-rest.php:111
 msgid "Notes for the review team"
 msgstr "Notes pour l'équipe de révision"
 
-#: templates/portal/partials/campaign-changes.php:287
-#: templates/portal/partials/campaign-changes.php:328
+#: templates/portal/partials/campaign-changes.php:288
+#: templates/portal/partials/campaign-changes.php:329
 #: templates/portal/partials/campaign-order-summary.php:86
-#: templates/portal/partials/campaign-plan-step.php:190
+#: templates/portal/partials/campaign-plan-step.php:191
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
 
-#: templates/portal/partials/campaign-changes.php:317
+#: templates/portal/partials/campaign-changes.php:318
 #: templates/portal/partials/campaign-creative-step.php:91
 msgid "02 · Ads"
 msgstr "02 · Publicités"
 
-#: templates/portal/partials/campaign-changes.php:317
+#: templates/portal/partials/campaign-changes.php:318
 msgid "01 · Ads"
 msgstr "01 · Publicités"
 
-#: templates/portal/partials/campaign-changes.php:324
+#: templates/portal/partials/campaign-changes.php:325
 #: templates/portal/partials/campaign-creative-step.php:375
 msgid "Back to package & dates"
 msgstr "Retour au forfait et aux dates"
 
-#: templates/portal/partials/campaign-changes.php:331
+#: templates/portal/partials/campaign-changes.php:332
 #: templates/portal/partials/campaign-creative-step.php:389
 #: templates/portal/partials/campaign-order-summary.php:96
 msgid "Continue to review"
 msgstr "Continuer la revue"
 
-#: templates/portal/partials/campaign-changes.php:341
+#: templates/portal/partials/campaign-changes.php:342
 msgid "Your changes"
 msgstr "Vos modifications"
 
-#: templates/portal/partials/campaign-changes.php:342
+#: templates/portal/partials/campaign-changes.php:343
 msgid "Editing"
 msgstr "Édition"
 
-#: templates/portal/partials/campaign-changes.php:345
+#: templates/portal/partials/campaign-changes.php:346
 msgid ""
 "Your campaign keeps running exactly as approved while you edit. Nothing "
 "changes until you submit these and the review team accepts them."
@@ -12499,36 +12514,36 @@ msgstr ""
 "que vous effectuez des modifications. Rien ne change avant que vous ne les "
 "soumettiez et que l'équipe de révision ne les accepte."
 
-#: templates/portal/partials/campaign-changes.php:348
+#: templates/portal/partials/campaign-changes.php:349
 msgid "Nothing changed yet."
 msgstr "Rien n'a encore été modifié."
 
 #. translators: %s: the value before the change.
-#: templates/portal/partials/campaign-changes.php:361
+#: templates/portal/partials/campaign-changes.php:362
 #: templates/portal/screens/campaign.php:266
 #, php-format
 msgid "was %s"
 msgstr "était %s"
 
-#: templates/portal/partials/campaign-changes.php:371
+#: templates/portal/partials/campaign-changes.php:372
 msgid "New artwork"
 msgstr "Nouvelle création publicitaire"
 
-#: templates/portal/partials/campaign-changes.php:374
+#: templates/portal/partials/campaign-changes.php:375
 msgid "with the review team"
 msgstr "avec l'équipe de révision"
 
-#: templates/portal/partials/campaign-changes.php:388
+#: templates/portal/partials/campaign-changes.php:389
 #: templates/portal/partials/campaign-order-summary.php:104
 #: templates/portal/partials/campaign-overlays.php:365
 msgid "Submit for review"
 msgstr "Soumettre pour examen"
 
-#: templates/portal/partials/campaign-changes.php:399
+#: templates/portal/partials/campaign-changes.php:400
 msgid "Discard these edits"
 msgstr "Ignorer ces modifications"
 
-#: templates/portal/partials/campaign-changes.php:405
+#: templates/portal/partials/campaign-changes.php:406
 msgid "Back to the campaign"
 msgstr "Retour à la campagne"
 
@@ -12833,7 +12848,7 @@ msgid "More actions"
 msgstr "Plus d'actions"
 
 #: templates/portal/partials/campaign-order-summary.php:90
-#: templates/portal/partials/campaign-plan-step.php:191
+#: templates/portal/partials/campaign-plan-step.php:192
 msgid "Continue to ads"
 msgstr "Continuer vers les publicités"
 
@@ -13438,21 +13453,21 @@ msgstr "Même fichier que %1$s (%2$s)"
 msgid "Same file as %s"
 msgstr "Même fichier que %s"
 
-#: templates/portal/partials/campaign-schedule-fields.php:41
+#: templates/portal/partials/campaign-schedule-fields.php:42
 msgid "It has already started, so the start stays as it is."
 msgstr "Elle a déjà commencé, la date de début reste donc inchangée."
 
-#: templates/portal/partials/campaign-schedule-fields.php:42
+#: templates/portal/partials/campaign-schedule-fields.php:43
 msgid "The campaign begins at the start of this day."
 msgstr "La campagne commence au début de ce jour."
 
-#: templates/portal/partials/campaign-schedule-fields.php:70
+#: templates/portal/partials/campaign-schedule-fields.php:71
 msgid "The campaign runs through the end of this day."
 msgstr "La campagne est active jusqu'à la fin de cette journée."
 
 #. translators: %s: the campaign's last day, e.g. October 30, 2026.
-#: templates/portal/partials/campaign-schedule-fields.php:96
-#: templates/portal/partials/campaign-schedule-fields.php:104
+#: templates/portal/partials/campaign-schedule-fields.php:97
+#: templates/portal/partials/campaign-schedule-fields.php:105
 #, php-format
 msgid "Runs through %s."
 msgstr "Se déroule jusqu'au %s."

@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Tests\Unit\Domain;
 
 use Aggressive\Ads\Domain\Supply_Forecast;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -394,5 +395,68 @@ final class SupplyForecastTest extends TestCase {
 
 		$this->assertSame( 7, $forecast['days_observed'] );
 		$this->assertSame( 100, $forecast['estimate'] );
+	}
+
+	/**
+	 * Histories that put a window in each of the forecast's methods.
+	 *
+	 * @return array<string, array{array<int, int>, string, string}>
+	 */
+	public static function methods(): array {
+		$weekly = array();
+
+		for ( $week = 0; $week < 4; $week++ ) {
+			array_push( $weekly, 1000, 1000, 1000, 1000, 1000, 100, 100 );
+		}
+
+		return array(
+			'weekly cycle'      => array( $weekly, '2026-02-02', '2026-02-15' ),
+			'pooled'            => array( array( 900, 100, 400, 700, 300, 800, 200, 600, 500 ), '2026-02-02', '2026-02-10' ),
+			'sparse fallback'   => array( array( 300, 200, 900 ), '2026-02-02', '2026-02-05' ),
+			'one day of a week' => array( $weekly, '2026-02-07', '2026-02-07' ),
+		);
+	}
+
+	/**
+	 * Each day's figure adds up to the window's estimate, whichever method the window earned.
+	 *
+	 * @param array<int, int> $counts Daily history from January 5.
+	 * @param string          $from   First day forecast.
+	 * @param string          $to     Last day forecast.
+	 */
+	#[DataProvider( 'methods' )]
+	public function test_the_days_add_up_to_the_window( array $counts, string $from, string $to ): void {
+		$observed = $this->days( $counts );
+		$window   = Supply_Forecast::days_in_window( $from, $to );
+		$daily    = Supply_Forecast::by_day( $observed, $window );
+
+		$this->assertIsArray( $daily );
+		$this->assertSame( $window, array_keys( $daily ) );
+		$this->assertSame( Supply_Forecast::for_window( $observed, $window )['estimate'], array_sum( $daily ) );
+	}
+
+	public function test_a_weekly_window_keeps_its_weekends_quiet_day_by_day(): void {
+		$counts = array();
+
+		for ( $week = 0; $week < 4; $week++ ) {
+			array_push( $counts, 1000, 1000, 1000, 1000, 1000, 100, 100 );
+		}
+
+		$daily = Supply_Forecast::by_day( $this->days( $counts ), Supply_Forecast::days_in_window( '2026-02-06', '2026-02-09' ) );
+
+		$this->assertSame(
+			array(
+				'2026-02-06' => 1000,
+				'2026-02-07' => 100,
+				'2026-02-08' => 100,
+				'2026-02-09' => 1000,
+			),
+			$daily
+		);
+	}
+
+	public function test_no_history_has_no_days(): void {
+		$this->assertNull( Supply_Forecast::by_day( array(), Supply_Forecast::days_in_window( '2026-02-06', '2026-02-09' ) ) );
+		$this->assertNull( Supply_Forecast::by_day( $this->days( array( 5 ) ), array() ) );
 	}
 }

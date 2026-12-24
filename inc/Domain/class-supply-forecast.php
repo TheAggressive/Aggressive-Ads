@@ -189,6 +189,53 @@ final class Supply_Forecast {
 	}
 
 	/**
+	 * The conservative estimate for each day of a window, by day.
+	 *
+	 * **The window chooses the method, not the day.** The weekly cycle is used
+	 * only when every weekday in the window is well observed, so one Saturday
+	 * asked alone may qualify while the month it sits in does not. Forecasting
+	 * each day on its own would then mix methods and the days would not add up
+	 * to {@see self::for_window()}'s estimate for the same window. Here every
+	 * day uses the window's method, so they always do: a per-day figure is the
+	 * window's estimate broken down, never a second forecast.
+	 *
+	 * Null with no history, as for the window: an unobserved placement has
+	 * no known capacity on any day, which is not the same as none.
+	 *
+	 * @param array<string, int|numeric-string> $observed Y-m-d in UTC to opportunities on that day.
+	 * @param array<int, string>                $window   Y-m-d in UTC, the days being forecast.
+	 * @return array<string, int>|null Day to its conservative estimate.
+	 */
+	public static function by_day( array $observed, array $window ): ?array {
+		$samples = self::samples( $observed );
+
+		if ( array() === $samples || array() === $window ) {
+			return null;
+		}
+
+		$by_weekday = self::by_weekday( $samples );
+		$out        = array();
+
+		if ( self::weekly_cycle_supported( $by_weekday, $window ) ) {
+			foreach ( $window as $day ) {
+				$date        = Utc_Day::parse( $day );
+				$out[ $day ] = null === $date ? 0 : self::quantile( $by_weekday[ (int) $date->format( 'N' ) ], self::ESTIMATE_QUANTILE );
+			}
+
+			return $out;
+		}
+
+		$daily = array_values( $samples );
+		$each  = count( $daily ) < self::MIN_POOLED_DAYS ? min( $daily ) : self::quantile( $daily, self::ESTIMATE_QUANTILE );
+
+		foreach ( $window as $day ) {
+			$out[ $day ] = $each;
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Every UTC day from `$from` to `$to`, inclusive.
 	 *
 	 * Bounded rather than trusting, because the window reaches this class from

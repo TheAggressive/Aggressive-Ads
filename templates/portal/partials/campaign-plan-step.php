@@ -170,6 +170,7 @@ $aggr_date_errors = in_array( $aggr_error_for, array( 'aggr-start-date', 'aggr-e
 		$aggr_sched_run_end      = $aggr_run_end;
 		$aggr_sched_locked       = false;
 		$aggr_sched_end_required = true;
+		$aggr_sched_marks        = (array) ( $aggr_campaign['calendar_marks'] ?? array() );
 
 		require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-schedule-fields.php';
 		?>

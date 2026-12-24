@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Repository;
 
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
 use Aggressive\Ads\Domain\Supply_Forecast;
 use Aggressive\Ads\Domain\Utc_Day;
@@ -87,11 +88,11 @@ final class Forecast_Repository {
 	 * that wants the row may read again — the point is that neither of them
 	 * silently loses.
 	 *
-	 * @param int                                                                                                         $placement   Placement post id.
-	 * @param string                                                                                                      $opportunity `Domain\Opportunity` kind.
-	 * @param string                                                                                                      $from_utc    First day of the window, `Y-m-d`.
-	 * @param string                                                                                                      $to_utc      Last day of the window, `Y-m-d`.
-	 * @param array{estimate: int|null, optimistic: int|null, confidence: string, days_observed: int, days_forecast: int} $forecast    What to store.
+	 * @param int                                                                                                                                          $placement   Placement post id.
+	 * @param string                                                                                                                                       $opportunity `Domain\Opportunity` kind.
+	 * @param string                                                                                                                                       $from_utc    First day of the window, `Y-m-d`.
+	 * @param string                                                                                                                                       $to_utc      Last day of the window, `Y-m-d`.
+	 * @param array{estimate: int|null, optimistic: int|null, confidence: string, days_observed: int, days_forecast: int, daily?: array<string, int>|null} $forecast    What to store. `daily` is kept only when it is one figure per day of the window summing to the estimate.
 	 * @return int Version written, or 0 when nothing was.
 	 */
 	public function record( int $placement, string $opportunity, string $from_utc, string $to_utc, array $forecast ): int {
@@ -132,8 +133,9 @@ final class Forecast_Repository {
 				'days_observed' => max( 0, (int) $forecast['days_observed'] ),
 				'days_forecast' => max( 0, (int) $forecast['days_forecast'] ),
 				'made_at'       => gmdate( 'Y-m-d H:i:s' ),
+				'daily'         => self::daily_to_store( $forecast['daily'] ?? null, $from_utc, $to_utc, (int) $forecast['estimate'] ),
 			),
-			array( '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%d', '%d', '%s' )
+			array( '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s' )
 		);
 
 		return false === $written ? 0 : $version;
@@ -400,6 +402,33 @@ final class Forecast_Repository {
 	}
 
 	/**
+	 * The stored form of a per-day breakdown, or null when it does not
+	 * describe this window and estimate.
+	 *
+	 * @param mixed  $daily    Day to figure.
+	 * @param string $from_utc First day.
+	 * @param string $to_utc   Last day.
+	 * @param int    $estimate The window's estimate.
+	 */
+	private static function daily_to_store( mixed $daily, string $from_utc, string $to_utc, int $estimate ): ?string {
+		$days = Daily_Figures::days( $from_utc, $to_utc );
+
+		return null !== $days && Daily_Figures::describes( $daily, $days, $estimate ) ? Daily_Figures::encode( $daily ) : null;
+	}
+
+	/**
+	 * A row's per-day breakdown, or null when it has none it can stand behind.
+	 *
+	 * @param array<string, mixed> $row Raw row.
+	 * @return array<string, int>|null
+	 */
+	private static function stored_daily( array $row ): ?array {
+		$days = Daily_Figures::days( (string) ( $row['window_start'] ?? '' ), (string) ( $row['window_end'] ?? '' ) );
+
+		return null === $days || ! is_string( $row['daily'] ?? null ) ? null : Daily_Figures::decode( $row['daily'], $days, (int) ( $row['estimate'] ?? 0 ) );
+	}
+
+	/**
 	 * One row as typed values.
 	 *
 	 * @param array<string, mixed> $row Raw database row.
@@ -420,6 +449,7 @@ final class Forecast_Repository {
 			'days_observed' => (int) ( $row['days_observed'] ?? 0 ),
 			'days_forecast' => (int) ( $row['days_forecast'] ?? 0 ),
 			'made_at'       => (string) ( $row['made_at'] ?? '' ),
+			'daily'         => self::stored_daily( $row ),
 
 			/*
 			 * Null rather than zero for a window that has not matured. A window

@@ -152,6 +152,48 @@ final class ForecastSnapshotTest extends WP_UnitTestCase {
 		$this->assertNull( $stored['actual'], 'A window nobody has measured is not a window that supplied nothing.' );
 	}
 
+	public function test_a_snapshot_stores_its_estimate_day_by_day(): void {
+		$placement = $this->placement();
+
+		$this->record_days( $placement, 30, 0, 500 );
+		$this->recorder->snapshot( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -7 ), 30 );
+
+		$stored = $this->forecasts->latest( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -7 ) );
+
+		$this->assertIsArray( $stored );
+		$this->assertSame( Supply_Forecast::days_in_window( $this->day( -1 ), $this->day( -7 ) ), array_keys( (array) $stored['daily'] ) );
+		$this->assertSame( $stored['estimate'], array_sum( (array) $stored['daily'] ), 'The days are the estimate broken down, not a second forecast.' );
+	}
+
+	public function test_a_breakdown_that_does_not_add_up_is_not_stored(): void {
+		$placement = $this->placement();
+		$days      = Supply_Forecast::days_in_window( $this->day( -1 ), $this->day( -3 ) );
+		$forecast  = array(
+			'estimate'      => 300,
+			'optimistic'    => 600,
+			'confidence'    => Supply_Forecast::CONFIDENCE_HIGH,
+			'days_observed' => 30,
+			'days_forecast' => 3,
+		);
+
+		$this->forecasts->record( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -3 ), $forecast + array( 'daily' => array_fill_keys( $days, 101 ) ) );
+
+		$stored = $this->forecasts->latest( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -3 ) );
+
+		$this->assertIsArray( $stored );
+		$this->assertSame( 300, $stored['estimate'], 'The total is still stored.' );
+		$this->assertNull( $stored['daily'], 'A breakdown that disagrees with its total would make the days say something the window does not.' );
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The column itself: the read above would hide a bad breakdown that was written.
+		$this->assertNull( $wpdb->get_var( $wpdb->prepare( 'SELECT daily FROM %i WHERE placement_id = %d', $this->forecasts->table_name(), $placement ) ), 'Not written at all.' );
+
+		$this->forecasts->record( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -3 ), $forecast + array( 'daily' => array_fill_keys( $days, 100 ) ) );
+
+		$this->assertSame( array_fill_keys( $days, 100 ), $this->forecasts->latest( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -3 ) )['daily'] ?? null );
+	}
+
 	public function test_reforecasting_preserves_what_was_said_before(): void {
 		$placement = $this->placement();
 
