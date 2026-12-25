@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Admin;
 
 use Aggressive\Ads\Core\Post_Statuses;
-use Aggressive\Ads\Repository\Campaign_Repository;
+use Aggressive\Ads\Repository\Campaign_Query_Repository;
 
 /**
  * One definition of "waiting for a decision", for every surface that shows it.
@@ -52,9 +52,9 @@ final class Pending_Work {
 	/**
 	 * Constructor.
 	 *
-	 * @param Campaign_Repository $campaigns Campaign counts.
+	 * @param Campaign_Query_Repository $campaigns Campaign counts.
 	 */
-	public function __construct( private readonly Campaign_Repository $campaigns ) {
+	public function __construct( private readonly Campaign_Query_Repository $campaigns ) {
 	}
 
 	/**

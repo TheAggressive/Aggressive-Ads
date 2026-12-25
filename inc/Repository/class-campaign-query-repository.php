@@ -20,6 +20,19 @@ final class Campaign_Query_Repository {
 	/**
 	 * Staff review queue across organizations.
 	 *
+	 * **Deliberately unscoped by organization.** A reviewer works across every
+	 * advertiser, and the authorization for that is the `aggr_review_campaigns`
+	 * capability, checked by the caller before it gets here. It is the one
+	 * listing in the plugin without an org clause, which is why it says so.
+	 *
+	 * Ordered oldest-modified first, so the campaign that has waited longest is
+	 * at the top and no submission sits at the bottom of page three forever.
+	 * `modified` rather than the submitted_at meta on purpose: every transition
+	 * goes through wp_update_post(), so post_modified already tracks the last
+	 * status change, and ordering by meta_value_num would join on the key and
+	 * silently drop any campaign missing it, the same trap that hid placements
+	 * without a sort order.
+	 *
 	 * @param array<int, string> $statuses Campaign statuses.
 	 * @param int                $page Page number.
 	 * @param bool               $pending_updates_only Pending creative updates only.
@@ -28,7 +41,7 @@ final class Campaign_Query_Repository {
 	 * @param bool               $newest_first Last changed first, for looking something up; a queue is worked oldest first.
 	 * @return array{ids: array<int, int>, total: int, pages: int}
 	 */
-	public function for_review( array $statuses, int $page, bool $pending_updates_only, bool $pending_requests_only = false, string $search = '', bool $newest_first = false ): array {
+	public function for_review( array $statuses, int $page = 1, bool $pending_updates_only = false, bool $pending_requests_only = false, string $search = '', bool $newest_first = false ): array {
 		$wanted = array_values(
 			array_filter( $statuses, static fn ( $status ): bool => is_string( $status ) && Post_Statuses::is_valid( $status ) )
 		);
@@ -163,10 +176,61 @@ final class Campaign_Query_Repository {
 	}
 
 	/**
-	 * Counts campaigns in validated statuses.
+	 * How many campaigns are waiting on a staff decision about a request.
 	 *
-	 * @param array<int, string> $statuses Campaign statuses.
-	 * @return array<string, int>
+	 * Drives the queue tab and the menu badge from one query, so the number on
+	 * the menu and the number of rows behind it cannot disagree.
+	 *
+	 * @return int
+	 */
+	public function campaigns_with_pending_requests(): int {
+		return $this->for_review( Post_Statuses::all(), 1, false, true )['total'];
+	}
+
+	/**
+	 * Number of campaigns with creative work awaiting review: replacements, or
+	 * new creatives waiting to be published.
+	 *
+	 * @return int
+	 */
+	public function campaigns_with_pending_updates(): int {
+		$query = new \WP_Query(
+			array(
+				'post_type'              => Post_Types::CAMPAIGN,
+				'post_status'            => Post_Statuses::all(),
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'update_post_term_cache' => false,
+				'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Count for the dedicated staff update queue.
+					'relation' => 'OR',
+					array(
+						'key'     => Campaign_Repository::META_PENDING_UPDATES,
+						'value'   => 0,
+						'compare' => '>',
+						'type'    => 'NUMERIC',
+					),
+					array(
+						'key'     => Campaign_Repository::META_PENDING_CREATIVES,
+						'value'   => 0,
+						'compare' => '>',
+						'type'    => 'NUMERIC',
+					),
+				),
+			)
+		);
+
+		return (int) $query->found_posts;
+	}
+
+	/**
+	 * How many campaigns sit in each of the given statuses.
+	 *
+	 * One query for the whole set rather than one per status: the queue's tabs
+	 * all need a number, and five COUNT queries to draw five tabs is how an
+	 * admin screen becomes the slowest page on the site.
+	 *
+	 * @param array<int, string> $statuses Campaign statuses to count.
+	 * @return array<string, int> Status slug to count, including zeroes.
 	 */
 	public function count_by_status( array $statuses ): array {
 		$counts = array();
@@ -192,6 +256,11 @@ final class Campaign_Query_Repository {
 
 	/**
 	 * One organization's newest campaigns.
+	 *
+	 * Scoped by organization in the query rather than filtered afterwards. The
+	 * array-filtering version works until somebody adds pagination, at which
+	 * point page two is short for reasons nobody can explain, and the fix that
+	 * suggests itself is to remove the filter.
 	 *
 	 * @param int                $org_id Organization id.
 	 * @param int                $page Page number.
@@ -299,7 +368,10 @@ final class Campaign_Query_Repository {
 	}
 
 	/**
-	 * Complete live set for one placement.
+	 * Complete live set for one placement, lowest id first.
+	 *
+	 * Fill rotates equally among this list. Order is stable so a test can name
+	 * the members; it is not a serving priority.
 	 *
 	 * @param int $placement_id Placement id.
 	 * @return array<int, int>

@@ -14,6 +14,7 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Query_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Domain\Assignment_Rules;
 use Aggressive\Ads\Repository\Creative_Assignment_Repository;
@@ -425,7 +426,7 @@ final class CreativeApprovalTest extends WP_UnitTestCase {
 		$this->approvals->refresh_count( $fixture['campaign'] );
 
 		$this->assertSame( 1, $this->campaigns->pending_creative_count( $fixture['campaign'] ) );
-		$this->assertGreaterThan( 0, $this->campaigns->campaigns_with_pending_updates() );
+		$this->assertGreaterThan( 0, Plugin::instance()->container()->get( Campaign_Query_Repository::class )->campaigns_with_pending_updates() );
 	}
 
 	/**

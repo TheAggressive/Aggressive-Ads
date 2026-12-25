@@ -132,22 +132,17 @@ final class Runtime_Service_Registrar {
 			Review_Data::class,
 			static fn ( Service_Container $c ): Review_Data => new Review_Data(
 				$c->get( Campaign_Repository::class ),
-				$c->get( Creative_Repository::class ),
-				$c->get( Creative_Attachment_Repository::class ),
-				$c->get( Creative_Revision_Repository::class ),
-				$c->get( Assigned_Creatives::class ),
+				$c->get( \Aggressive\Ads\Repository\Campaign_Query_Repository::class ),
+				$c->get( \Aggressive\Ads\Admin\Review_Creatives::class ),
 				$c->get( Placement_Repository::class ),
 				$c->get( Org_Repository::class ),
 				$c->get( \Aggressive\Ads\Admin\Audit_Trail::class ),
 				$c->get( Campaign_Change_Manager::class ),
 				$c->get( Line_Item_Repository::class ),
-				$c->get( \Aggressive\Ads\Workflow\Creative_Approval::class ),
 				$c->get( \Aggressive\Ads\Admin\Pending_Work::class ),
 				$c->get( Campaign_Request_Repository::class ),
-				$c->get( \Aggressive\Ads\Repository\Creative_Decision_Repository::class ),
 				$c->get( \Aggressive\Ads\Admin\Approval_Readiness::class ),
 				$c->get( \Aggressive\Ads\Workflow\Edit_Window::class ),
-				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class ),
 				$c->get( \Aggressive\Ads\Workflow\Commercial_Eligibility::class ),
 				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
 				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class ),
@@ -155,6 +150,20 @@ final class Runtime_Service_Registrar {
 				$c->get( \Aggressive\Ads\Repository\User_Repository::class ),
 				$c->get( \Aggressive\Ads\Repository\Renewal_Repository::class ),
 				$c->get( \Aggressive\Ads\Workflow\Campaign_Codes::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Review_Creatives::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Review_Creatives => new \Aggressive\Ads\Admin\Review_Creatives(
+				$c->get( Creative_Repository::class ),
+				$c->get( Creative_Attachment_Repository::class ),
+				$c->get( Creative_Revision_Repository::class ),
+				$c->get( Assigned_Creatives::class ),
+				$c->get( Placement_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Creative_Approval::class ),
+				$c->get( \Aggressive\Ads\Repository\Creative_Decision_Repository::class ),
+				$c->get( \Aggressive\Ads\Workflow\Creative_Promoter::class )
 			)
 		);
 

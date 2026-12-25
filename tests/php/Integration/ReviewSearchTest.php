@@ -16,6 +16,7 @@ use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
 use Aggressive\Ads\Repository\Audit_Repository;
+use Aggressive\Ads\Repository\Campaign_Query_Repository;
 use Aggressive\Ads\Repository\Campaign_Repository;
 use Aggressive\Ads\Security\Roles;
 use WP_UnitTestCase;
@@ -151,7 +152,7 @@ final class ReviewSearchTest extends WP_UnitTestCase {
 		$name      = get_post( $this->org_id )->post_title;
 		$campaigns = Plugin::instance()->container()->get( Campaign_Repository::class );
 
-		$this->assertSame( 1, $campaigns->for_review( array( Post_Statuses::SUBMITTED ), 1, false, false, $name )['total'] );
+		$this->assertSame( 1, Plugin::instance()->container()->get( Campaign_Query_Repository::class )->for_review( array( Post_Statuses::SUBMITTED ), 1, false, false, $name )['total'] );
 		$this->assertSame( 0, $campaigns->for_org( $this->org_id, 1, array(), $name )['total'] );
 	}
 

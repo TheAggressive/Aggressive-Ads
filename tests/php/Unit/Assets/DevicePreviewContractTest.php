@@ -72,7 +72,7 @@ final class DevicePreviewContractTest extends TestCase {
 	 * @return void
 	 */
 	public function test_both_frames_load_the_preview_document_not_the_bytes(): void {
-		foreach ( array( 'inc/Portal/class-creative-view-data.php', 'inc/Admin/class-review-data.php' ) as $relative ) {
+		foreach ( array( 'inc/Portal/class-creative-view-data.php', 'inc/Admin/class-review-creatives.php' ) as $relative ) {
 			$this->assertStringContainsString(
 				"'/creatives/' . \$creative_id . '/preview'",
 				$this->source( $relative ),
