@@ -110,7 +110,7 @@ final class Catalogue_View_Data {
 	/**
 	 * Active, complete packages with advertiser-facing details.
 	 *
-	 * @return array<int, array{id: int, name: string, duration: string, price: string, placements: array<int, string>, is_default: bool, duration_days: int, sizes: array<int, array{label: string, width: int, height: int}>}>
+	 * @return array<int, array{id: int, name: string, duration: string, price: string, placements: array<int, string>, is_default: bool, placement_ids: array<int, int>, duration_days: int, sizes: array<int, array{label: string, width: int, height: int}>}>
 	 */
 	public function package_options(): array {
 		$options    = array();
@@ -151,6 +151,9 @@ final class Catalogue_View_Data {
 				'price'         => Money::format( (int) $snapshot['budget_cents'], (string) $snapshot['currency'] ),
 				'placements'    => $placement_names,
 				'is_default'    => $package_id === $default_id,
+
+				// What the schedule calendar judges the package's days on; never drawn.
+				'placement_ids' => array_values( array_map( 'intval', $snapshot['placement_ids'] ) ),
 
 				// The number, beside the sentence above: the schedule field
 				// works out an end date from it, and a custom package has none.

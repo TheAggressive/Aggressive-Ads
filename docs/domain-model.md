@@ -370,7 +370,7 @@ clears every other default flag in the same save so duplicates cannot accumulate
 
 `placement_id` · `opportunity` · `window_start` · `window_end` · `version` ·
 `estimate` · `optimistic` · `confidence` · `days_observed` · `days_forecast` ·
-`made_at` · `actual` · `actual_at`
+`made_at` · `actual` · `actual_at` · `daily`
 
 **A forecast is a claim made at a moment, and the moment is the point.**
 Re-forecasting the same window writes a new `version` rather than editing the
@@ -399,8 +399,8 @@ email.
 ### Reservation — `aggr_reservations` custom table
 
 `placement_id` · `opportunity` · `window_start` · `window_end` · `campaign_id` ·
-`org_id` · `quantity` · `status` · `forecast_version` · `created_at` ·
-`updated_at`
+`org_id` · `quantity` · `status` · `forecast_version` · `daily` ·
+`created_at` · `updated_at`
 
 A time-bounded claim on a placement's forecast supply. `status` is one of
 `held`, `confirmed`, `released`, `expired`, and **which of them consume capacity
@@ -410,8 +410,16 @@ asks rather than restating it — a hold that consumed nothing would let the sam
 inventory be promised to everyone who asked, and capacity that never returned
 would ratchet a placement down to refusing everything.
 
+`daily` is the claim's plan: one share per UTC day of the window, adding up to
+`quantity`, split the way the line item's pacing will deliver it
+(`Domain\Reservation_Plan`). Every capacity figure is read per day from these
+plans over every overlapping reservation, and a row whose plan is missing or
+does not add up counts its whole quantity on each of its days. A forecast's
+`daily` is its estimate broken down the same way. See
+[P16 slice 9](platform-p16-forecasting-reservations.md#slice-9--day-level-reservations-built-351).
+
 The capacity check and the insert happen inside one MySQL advisory lock scoped
-to the placement and window. That is the declared consistency model: it makes
+to the placement. That is the declared consistency model: it makes
 the oversell bound zero by construction, where `INSERT … SELECT` with the sum in
 a `WHERE` only reads as atomic — under `REPEATABLE READ` two concurrent bookings
 see the same snapshot, both find room, and both insert.

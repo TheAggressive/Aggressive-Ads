@@ -13,7 +13,9 @@ use Aggressive\Ads\Audit\Audit_Event;
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Service;
 use Aggressive\Ads\Domain\Availability;
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Domain\Reservation_Plan;
 use Aggressive\Ads\Domain\Reservation_Rules;
 use Aggressive\Ads\Domain\Utc_Day;
 use Aggressive\Ads\Repository\Audit_Repository;
@@ -218,6 +220,7 @@ final class Campaign_Bookings implements Service {
 				'campaign'    => $campaign_id,
 				'org'         => $campaign['org'],
 				'quantity'    => $quantity,
+				'shape'       => $campaign['shape'],
 				'exclusive'   => true,
 				'confirmed'   => $confirmed,
 			),
@@ -377,6 +380,53 @@ final class Campaign_Bookings implements Service {
 		}
 
 		update_option( 'aggr_reservation_reconcile_cursor', array() === $rows ? 0 : (int) end( $rows )['id'], false );
+
+		$this->plan_unplanned();
+	}
+
+	/**
+	 * Plans every active reservation that has no usable plan.
+	 *
+	 * Reservations made before plans existed, and any whose plan could not be
+	 * written, are planned by the rule new bookings use: their campaign's line
+	 * item decides the shape, and the forecast for their window decides the
+	 * days. Until then each counts its whole quantity on every day, so nothing
+	 * is under-counted while this has yet to run. A window too long to plan
+	 * keeps counting that way.
+	 *
+	 * A system task with no user, run by the upgrade that added plans and by
+	 * the hourly reconciliation; it only describes holds that already exist.
+	 *
+	 * @return int Reservations planned.
+	 */
+	public function plan_unplanned(): int {
+		$planned = 0;
+		$after   = 0;
+		$today   = gmdate( 'Y-m-d' );
+
+		do {
+			$rows = $this->reservations->planning_page( $after, $today );
+
+			foreach ( $rows ?? array() as $row ) {
+				$after = $row['id'];
+				$days  = Daily_Figures::days( $row['window_start'], $row['window_end'] );
+
+				if ( $row['planned'] || null === $days ) {
+					continue;
+				}
+
+				$shape  = Reservation_Plan::shape_for( $this->line_items->default_for_campaign( $row['campaign_id'] ) );
+				$supply = $this->history->forecast( $row['placement_id'], $row['opportunity'], $row['window_start'], $row['window_end'] )['daily'];
+
+				if ( $this->reservations->store_plan( $row['id'], Reservation_Plan::split( $row['quantity'], $days, $shape, $supply ) ) ) {
+					++$planned;
+				}
+			}
+
+			$full = null !== $rows && Reservation_Repository::MAX_ROWS === count( $rows );
+		} while ( $full );
+
+		return $planned;
 	}
 
 	/**
@@ -526,7 +576,7 @@ final class Campaign_Bookings implements Service {
 	 * The campaign as booking needs it, after the permission and status checks.
 	 *
 	 * @param int $campaign_id Campaign post id.
-	 * @return array{org: int, placements: list<int>, window: array{from: string, to: string}, goal: array{type: string, amount: int}}|WP_Error
+	 * @return array{org: int, placements: list<int>, window: array{from: string, to: string}, goal: array{type: string, amount: int}, shape: string}|WP_Error
 	 */
 	private function campaign( int $campaign_id ): array|WP_Error {
 		if ( ! current_user_can( Capabilities::MANAGE_PLACEMENTS ) ) {
@@ -563,6 +613,7 @@ final class Campaign_Bookings implements Service {
 				'type'   => (string) ( $line['goal_type'] ?? 'none' ),
 				'amount' => (int) ( $line['goal_amount'] ?? 0 ),
 			),
+			'shape'      => Reservation_Plan::shape_for( $line ),
 		);
 	}
 
@@ -601,15 +652,16 @@ final class Campaign_Bookings implements Service {
 	}
 
 	/**
-	 * Records a forecast for the window when none is stored or the stored one
-	 * is stale, so the booking is checked against a figure that exists.
+	 * Records a forecast for the window when none is stored, the stored one
+	 * is stale, or it has no per-day breakdown, so the booking is checked day
+	 * by day against a figure that exists.
 	 *
 	 * @param int                             $placement Placement post id.
 	 * @param array{from: string, to: string} $window    Window.
 	 */
 	private function ensure_forecast( int $placement, array $window ): void {
 		$latest = $this->forecasts->latest( $placement, Opportunity::PAGE, $window['from'], $window['to'] );
-		$made   = null === $latest ? false : strtotime( $latest['made_at'] . ' UTC' );
+		$made   = null === $latest || null === $latest['daily'] ? false : strtotime( $latest['made_at'] . ' UTC' );
 
 		if ( false === $made || $made < time() - self::FORECAST_TTL ) {
 			$this->recorder->snapshot( $placement, Opportunity::PAGE, $window['from'], $window['to'] );

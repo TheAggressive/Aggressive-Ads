@@ -38,6 +38,7 @@ use Aggressive\Ads\Workflow\Rollup_Reconciler;
 use Aggressive\Ads\Workflow\Sales_Opportunities;
 use WP_REST_Request;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Even_Claim;
 
 /**
  * Through the real campaign, line-item, renewal, shortfall and proposal
@@ -849,16 +850,18 @@ final class SalesOpportunitiesTest extends WP_UnitTestCase {
 	 */
 	private function book( int $placement, int $quantity, string $from, string $to ): void {
 		$claim = ( new Reservation_Repository() )->claim(
-			array(
-				'placement'        => $placement,
-				'opportunity'      => 'page',
-				'from'             => $from,
-				'to'               => $to,
-				'campaign'         => 0,
-				'org'              => 999,
-				'quantity'         => $quantity,
-				'capacity'         => 100000,
-				'forecast_version' => 1,
+			Even_Claim::of(
+				array(
+					'placement'        => $placement,
+					'opportunity'      => 'page',
+					'from'             => $from,
+					'to'               => $to,
+					'campaign'         => 0,
+					'org'              => 999,
+					'quantity'         => $quantity,
+					'capacity'         => 100000,
+					'forecast_version' => 1,
+				)
 			)
 		);
 		$this->assertSame( '', $claim['refused'] );

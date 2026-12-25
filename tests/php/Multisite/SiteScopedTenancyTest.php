@@ -26,6 +26,7 @@ use Aggressive\Ads\Repository\Org_Repository;
 use Aggressive\Ads\Workflow\Fill_Cache;
 use Aggressive\Ads\Workflow\Fill_Token;
 use WP_UnitTestCase;
+use Aggressive\Ads\Tests\Even_Claim;
 
 /**
  * These assertions are inexpressible on single-site PHPUnit: post ids restart
@@ -519,16 +520,18 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 					);
 					if ( 0 === $index ) {
 						$hold = ( new Reservation_Repository() )->claim(
-							array(
-								'placement'        => $id,
-								'opportunity'      => 'page',
-								'from'             => $from,
-								'to'               => $to,
-								'campaign'         => 0,
-								'org'              => 1,
-								'quantity'         => 100,
-								'capacity'         => 100,
-								'forecast_version' => 1,
+							Even_Claim::of(
+								array(
+									'placement'        => $id,
+									'opportunity'      => 'page',
+									'from'             => $from,
+									'to'               => $to,
+									'campaign'         => 0,
+									'org'              => 1,
+									'quantity'         => 100,
+									'capacity'         => 100,
+									'forecast_version' => 1,
+								)
 							)
 						);
 						$this->assertGreaterThan( 0, $hold['id'] );

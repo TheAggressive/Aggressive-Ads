@@ -48,6 +48,7 @@ final class CampaignCalendarTest extends WP_UnitTestCase {
 		$aggr_cal_min      = (string) ( $args['min'] ?? '' );
 		$aggr_cal_fixed    = (bool) ( $args['fixed'] ?? false );
 		$aggr_cal_locked   = (bool) ( $args['locked'] ?? false );
+		$aggr_cal_marks    = (array) ( $args['marks'] ?? array() );
 
 		ob_start();
 		require AGGR_PLUGIN_DIR . 'templates/portal/partials/campaign-calendar.php';
@@ -109,9 +110,23 @@ final class CampaignCalendarTest extends WP_UnitTestCase {
 		$this->assertSame( $root->getAttribute( 'data-aggr-today' ), $root->getAttribute( 'data-aggr-min' ), 'An empty minimum means today.' );
 		$this->assertSame( '0', $root->getAttribute( 'data-aggr-start-locked' ) );
 
-		foreach ( array( 'start', 'end', 'unavailable', 'range', 'open', 'fixed', 'days-one', 'days-other' ) as $label ) {
+		foreach ( array( 'start', 'end', 'unavailable', 'sold', 'limited', 'range', 'open', 'fixed', 'days-one', 'days-other' ) as $label ) {
 			$this->assertNotSame( '', $root->getAttribute( 'data-aggr-label-' . $label ), $label );
 		}
+
+		$this->assertSame( '{}', $root->getAttribute( 'data-aggr-marks' ), 'No marks is an empty map, which the module reads as nothing marked.' );
+	}
+
+	public function test_it_hands_the_module_the_marks_by_package(): void {
+		$marks = array(
+			7         => array( '2030-06-12' => 'sold' ),
+			'current' => array( '2030-06-13' => 'limited' ),
+		);
+
+		$this->assertSame(
+			$marks,
+			json_decode( $this->root( $this->render( array( 'marks' => $marks ) ) )->getAttribute( 'data-aggr-marks' ), true )
+		);
 	}
 
 	public function test_day_names_never_contain_the_field_labels(): void {

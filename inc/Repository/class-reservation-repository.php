@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace Aggressive\Ads\Repository;
 
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Domain\Reservation_Plan;
 use Aggressive\Ads\Domain\Reservation_Rules;
 use Aggressive\Ads\Domain\Utc_Day;
 use Aggressive\Ads\Install\Planning_Schema;
@@ -82,12 +84,12 @@ final class Reservation_Repository {
 	}
 
 	/**
-	 * Opportunities already spoken for in one window.
+	 * Opportunities already spoken for in one window: its days added up.
 	 *
-	 * Sums only the statuses `Domain\Reservation_Rules` says consume capacity,
-	 * asked rather than restated — a second list here would be a second chance
-	 * to disagree about whether a hold counts, and the disagreement would
-	 * surface as a placement that oversells or one that refuses everything.
+	 * Every reservation that overlaps the window counts the share of its plan
+	 * that falls inside it, not only one booked for the same dates. Two
+	 * campaigns sharing half a month share that half month's supply, and a sum
+	 * over identical windows never saw them meet.
 	 *
 	 * @param int    $placement   Placement post id.
 	 * @param string $opportunity `Domain\Opportunity` kind.
@@ -96,36 +98,25 @@ final class Reservation_Repository {
 	 * @return int
 	 */
 	public function committed( int $placement, string $opportunity, string $from_utc, string $to_utc ): int {
-		return $this->committed_checked( $placement, $opportunity, $from_utc, $to_utc ) ?? 0;
+		return array_sum( $this->committed_days( $placement, $opportunity, $from_utc, $to_utc ) );
 	}
 
 	/**
-	 * Reads the sum for capacity decisions, distinguishing unavailable storage.
+	 * What is spoken for on each day of a window.
 	 *
-	 * @param int    $placement Placement.
-	 * @param string $opportunity Opportunity kind.
-	 * @param string $from_utc Start day.
-	 * @param string $to_utc End day.
+	 * Only statuses `Domain\Reservation_Rules` says consume capacity count,
+	 * asked rather than restated. A reservation without a usable plan counts
+	 * its whole quantity on each of its days (`Reservation_Plan::unplanned()`).
+	 * Every day of the window is present, zero when nothing is booked.
+	 *
+	 * @param int    $placement   Placement post id.
+	 * @param string $opportunity `Domain\Opportunity` kind.
+	 * @param string $from_utc    First day of the window, `Y-m-d`.
+	 * @param string $to_utc      Last day of the window, `Y-m-d`.
+	 * @return array<string, int> Day to opportunities committed; empty for a window that is not one.
 	 */
-	private function committed_checked( int $placement, string $opportunity, string $from_utc, string $to_utc ): ?int {
-		global $wpdb;
-
-		if ( $placement <= 0 || ! Opportunity::is_valid( $opportunity ) ) {
-			return 0;
-		}
-
-		if ( ! Utc_Day::is_window( $from_utc, $to_utc ) ) {
-			return 0;
-		}
-
-		$table        = $this->table_name();
-		$consuming    = Reservation_Rules::consuming();
-		$placeholders = implode( ',', array_fill( 0, count( $consuming ), '%s' ) );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Prefix-derived table. The status placeholders are generated from `Reservation_Rules::consuming()`, a closed domain vocabulary, so their count is not a literal the sniff can read; `wpdb::prepare()` accepts the single array form and every value in it is bound.
-		$total = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(quantity), 0) FROM {$table} WHERE placement_id = %d AND opportunity = %s AND window_start = %s AND window_end = %s AND status IN ({$placeholders})", array_merge( array( $placement, $opportunity, $from_utc, $to_utc ), $consuming ) ) );
-
-		return null === $total ? null : (int) $total;
+	public function committed_days( int $placement, string $opportunity, string $from_utc, string $to_utc ): array {
+		return ( $this->committed_days_by_placement( array( $placement ), $opportunity, $from_utc, $to_utc ) ?? array() )[ $placement ] ?? array();
 	}
 
 	/**
@@ -146,32 +137,94 @@ final class Reservation_Repository {
 	 * @return array<int, int> Placement id to opportunities committed.
 	 */
 	public function committed_by_placement( array $placements, string $opportunity, string $from_utc, string $to_utc ): array {
+		$out = array();
+
+		foreach ( $this->committed_days_by_placement( $placements, $opportunity, $from_utc, $to_utc, false ) ?? array() as $placement => $days ) {
+			$out[ $placement ] = array_sum( $days );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Each day's commitments for many placements, in one query, or null when
+	 * storage failed.
+	 *
+	 * Null rather than empty, because a read that failed is not a placement
+	 * with nothing booked: the claim refuses on it, and the calendar marks no
+	 * day from it. The figures above answer a failed read as nothing booked,
+	 * as `committed()` always has; they advise, and the claim re-reads here.
+	 *
+	 * @param array<int, int> $placements  Placement post ids.
+	 * @param string          $opportunity `Domain\Opportunity` kind.
+	 * @param string          $from_utc    First day of the window, `Y-m-d`.
+	 * @param string          $to_utc      Last day of the window, `Y-m-d`.
+	 * @param bool            $every       Whether every placement asked about is present, with every day.
+	 * @param int             $except      A campaign whose own bookings are left out, or zero for none: what is left for it to move into.
+	 * @return array<int, array<string, int>>|null Placement id to day to opportunities committed.
+	 */
+	public function committed_days_by_placement( array $placements, string $opportunity, string $from_utc, string $to_utc, bool $every = true, int $except = 0 ): ?array {
 		global $wpdb;
 
-		$ids = array_values( array_unique( array_filter( array_map( 'intval', $placements ), static fn ( int $id ): bool => $id > 0 ) ) );
+		$ids  = array_values( array_unique( array_filter( array_map( 'intval', $placements ), static fn ( int $id ): bool => $id > 0 ) ) );
+		$days = Daily_Figures::days( $from_utc, $to_utc );
 
-		if ( array() === $ids || ! Opportunity::is_valid( $opportunity ) || ! Utc_Day::is_window( $from_utc, $to_utc ) ) {
+		if ( array() === $ids || null === $days || ! Opportunity::is_valid( $opportunity ) ) {
 			return array();
 		}
 
-		$table     = $this->table_name();
 		$consuming = Reservation_Rules::consuming();
 		$slots     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$statuses  = implode( ',', array_fill( 0, count( $consuming ), '%s' ) );
-		$values    = array_merge( $ids, array( $opportunity, $from_utc, $to_utc ), $consuming );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Prefix-derived table. Both placeholder sets are generated — the ids from a bounded integer-cast list, the statuses from a closed domain vocabulary — and every value is bound; the sniff cannot count a generated set.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT placement_id, COALESCE(SUM(quantity), 0) AS committed FROM {$table} WHERE placement_id IN ({$slots}) AND opportunity = %s AND window_start = %s AND window_end = %s AND status IN ({$statuses}) GROUP BY placement_id", $values ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Prefix-derived table. Both placeholder sets are generated — the ids from a bounded integer-cast list, the statuses from a closed domain vocabulary — and every value is bound; read inside the claim lock, so never cached.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT placement_id, window_start, window_end, quantity, daily FROM %i WHERE placement_id IN ({$slots}) AND opportunity = %s AND window_start <= %s AND window_end >= %s AND ( %d = 0 OR campaign_id <> %d ) AND status IN ({$statuses})", array_merge( array( $this->table_name() ), $ids, array( $opportunity, $to_utc, $from_utc, $except, $except ), $consuming ) ), ARRAY_A );
 
-		$out = array();
+		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
+			return null;
+		}
 
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			if ( is_array( $row ) ) {
-				$out[ (int) ( $row['placement_id'] ?? 0 ) ] = (int) ( $row['committed'] ?? 0 );
+		$out = $every ? array_fill_keys( $ids, array_fill_keys( $days, 0 ) ) : array();
+
+		foreach ( $rows as $row ) {
+			$placement           = (int) $row['placement_id'];
+			$out[ $placement ] ??= array_fill_keys( $days, 0 );
+
+			foreach ( self::plan_of( $row, $days ) as $day => $share ) {
+				if ( isset( $out[ $placement ][ $day ] ) ) {
+					$out[ $placement ][ $day ] += $share;
+				}
 			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * A stored reservation's plan, or its whole quantity on every day when
+	 * the plan is missing or does not describe it.
+	 *
+	 * A window too long to plan, which only a reservation from before plans
+	 * existed can have, is never listed day by day: it counts as unplanned on
+	 * the days asked about that it covers.
+	 *
+	 * @param array<string, mixed> $row   A reservation row with its window, quantity and plan.
+	 * @param array<int, string>   $asked The days being read.
+	 * @return array<string, int>
+	 */
+	private static function plan_of( array $row, array $asked ): array {
+		$start    = (string) $row['window_start'];
+		$end      = (string) $row['window_end'];
+		$days     = Daily_Figures::days( $start, $end );
+		$quantity = (int) $row['quantity'];
+
+		if ( null === $days ) {
+			return Reservation_Plan::unplanned( $quantity, array_values( array_filter( $asked, static fn ( string $day ): bool => $day >= $start && $day <= $end ) ) );
+		}
+
+		$plan = is_string( $row['daily'] ?? null ) ? Daily_Figures::decode( $row['daily'], $days, $quantity ) : null;
+
+		return $plan ?? Reservation_Plan::unplanned( $quantity, $days );
 	}
 
 	/**
@@ -182,13 +235,18 @@ final class Reservation_Repository {
 	 * pass a check made outside a lock, and the publisher would learn about it
 	 * when the window failed to deliver.
 	 *
-	 * `$capacity` is supplied rather than read here, because what a placement
-	 * can supply is a forecast and forecasting is not this class's job. That
-	 * also lets a caller pass a deliberately raised figure when staff override
-	 * an oversell warning — the override is recorded by naming the forecast
-	 * version this claim was checked against.
+	 * `daily` is the claim's plan (`Domain\Reservation_Plan`), one share per
+	 * day of the window summing to the quantity, and is stored with it.
 	 *
-	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, capacity: int, forecast_version: int, exclusive?: bool, confirmed?: bool} $claim What to book.
+	 * `capacity` is the most each day may hold once this claim is added, and
+	 * is supplied rather than read here, because what a placement can supply
+	 * is a forecast and forecasting is not this class's job. That also lets a
+	 * caller pass a deliberately raised figure when staff override an oversell
+	 * warning — the override is recorded by naming the forecast version this
+	 * claim was checked against. Every day the claim adds to is checked, and
+	 * one over its figure refuses the claim.
+	 *
+	 * @param array{placement: int, opportunity: string, from: string, to: string, campaign: int, org: int, quantity: int, daily: array<string, int>, capacity: array<string, int>, forecast_version: int, exclusive?: bool, confirmed?: bool} $claim What to book.
 	 * @return array{id: int, refused: string} Row id, or 0 with a reason.
 	 */
 	public function claim( array $claim ): array {
@@ -203,7 +261,7 @@ final class Reservation_Repository {
 			);
 		}
 
-		$lock = $this->lock_name( $claim );
+		$lock = $this->lock_name( (int) $claim['placement'], (string) $claim['opportunity'] );
 
 		if ( ! $this->acquire( $lock ) ) {
 			return array(
@@ -231,7 +289,7 @@ final class Reservation_Repository {
 				}
 			}
 
-			$taken = $this->committed_checked( $claim['placement'], $claim['opportunity'], $claim['from'], $claim['to'] );
+			$taken = $this->committed_days_by_placement( array( $claim['placement'] ), $claim['opportunity'], $claim['from'], $claim['to'], true );
 
 			if ( null === $taken ) {
 				return array(
@@ -240,11 +298,14 @@ final class Reservation_Repository {
 				);
 			}
 
-			if ( $taken + $claim['quantity'] > $claim['capacity'] ) {
-				return array(
-					'id'      => 0,
-					'refused' => 'capacity',
-				);
+			// Only the days this claim adds to: a day it puts nothing on is no fuller for it, oversold or not.
+			foreach ( $claim['daily'] as $day => $share ) {
+				if ( $share > 0 && $taken[ $claim['placement'] ][ $day ] + $share > $claim['capacity'][ $day ] ) {
+					return array(
+						'id'      => 0,
+						'refused' => 'capacity',
+					);
+				}
 			}
 
 			$now = gmdate( 'Y-m-d H:i:s' );
@@ -262,10 +323,11 @@ final class Reservation_Repository {
 					'quantity'         => $claim['quantity'],
 					'status'           => ! empty( $claim['confirmed'] ) ? Reservation_Rules::CONFIRMED : Reservation_Rules::HELD,
 					'forecast_version' => max( 0, $claim['forecast_version'] ),
+					'daily'            => Daily_Figures::encode( $claim['daily'] ),
 					'created_at'       => $now,
 					'updated_at'       => $now,
 				),
-				array( '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%d', '%s', '%s' )
+				array( '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%d', '%s', '%s', '%s' )
 			);
 
 			return array(
@@ -433,12 +495,108 @@ final class Reservation_Repository {
 	}
 
 	/**
+	 * Active reservations by id cursor, each with whether its plan is usable.
+	 *
+	 * Every campaign's and none, for the job that plans reservations made
+	 * before plans existed. A plan that does not describe its row counts as
+	 * none, the same test the reads apply. Windows already over are left out:
+	 * no booking can still be decided against their days.
+	 *
+	 * @param int    $after   Last reservation id.
+	 * @param string $through First day still open, `Y-m-d`.
+	 * @return list<array{id: int, placement_id: int, opportunity: string, window_start: string, window_end: string, campaign_id: int, quantity: int, planned: bool}>|null Null when the read failed.
+	 */
+	public function planning_page( int $after, string $through ): ?array {
+		global $wpdb;
+
+		$consuming = Reservation_Rules::consuming();
+		$marks     = implode( ', ', array_fill( 0, count( $consuming ), '%s' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Maintenance page by primary key; the status placeholders are generated from `Reservation_Rules::consuming()` and every value is bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, placement_id, opportunity, window_start, window_end, campaign_id, quantity, daily FROM %i WHERE id > %d AND window_end >= %s AND status IN ({$marks}) ORDER BY id LIMIT %d", array_merge( array( $this->table_name(), $after, $through ), $consuming, array( self::MAX_ROWS ) ) ), ARRAY_A );
+
+		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
+			return null;
+		}
+
+		return array_values(
+			array_map(
+				static function ( array $row ): array {
+					$days = Daily_Figures::days( (string) $row['window_start'], (string) $row['window_end'] );
+
+					return array(
+						'id'           => (int) $row['id'],
+						'placement_id' => (int) $row['placement_id'],
+						'opportunity'  => (string) $row['opportunity'],
+						'window_start' => (string) $row['window_start'],
+						'window_end'   => (string) $row['window_end'],
+						'campaign_id'  => (int) $row['campaign_id'],
+						'quantity'     => (int) $row['quantity'],
+						'planned'      => null !== $days && is_string( $row['daily'] ) && null !== Daily_Figures::decode( $row['daily'], $days, (int) $row['quantity'] ),
+					);
+				},
+				$rows
+			)
+		);
+	}
+
+	/**
+	 * Stores a plan for an active reservation that has none.
+	 *
+	 * Under the placement's booking lock, because a plan moves commitments
+	 * from one day to another and a claim reading the days at the same moment
+	 * must see either the old counting or the new, not half of each. A plan
+	 * that does not describe the row is refused, as is a row that already has
+	 * a usable one: a plan is written once, like the claim it belongs to.
+	 *
+	 * @param int                $id   Reservation id.
+	 * @param array<string, int> $plan Day to share.
+	 * @return bool Whether it was stored.
+	 */
+	public function store_plan( int $id, array $plan ): bool {
+		global $wpdb;
+
+		$row = $id > 0 ? $this->find( $id ) : null;
+
+		if ( null === $row || ! Reservation_Rules::consumes( $row['status'] ) ) {
+			return false;
+		}
+
+		$days = Daily_Figures::days( $row['window_start'], $row['window_end'] );
+
+		if ( null === $days || ! Daily_Figures::describes( $plan, $days, $row['quantity'] ) ) {
+			return false;
+		}
+
+		$lock = $this->lock_name( $row['placement_id'], $row['opportunity'] );
+
+		if ( ! $this->acquire( $lock ) ) {
+			return false;
+		}
+
+		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; written under the placement's booking lock.
+			$current = $wpdb->get_var( $wpdb->prepare( 'SELECT daily FROM %i WHERE id = %d', $this->table_name(), $id ) );
+
+			if ( '' !== $wpdb->last_error || ( is_string( $current ) && null !== Daily_Figures::decode( $current, $days, $row['quantity'] ) ) ) {
+				return false;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; written under the placement's booking lock.
+			$written = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET daily = %s WHERE id = %d', $this->table_name(), Daily_Figures::encode( $plan ), $id ) );
+
+			return 1 === $written;
+		} finally {
+			$this->release( $lock );
+		}
+	}
+
+	/**
 	 * Reservations on a placement whose window overlaps the one given.
 	 *
-	 * The Outlook's booked figure counts only claims on its exact window, the
-	 * way availability is checked; this answers the question a person asks of
-	 * it instead: who has this placement during these days. Only statuses that
-	 * still consume capacity are listed.
+	 * Who has this placement during these days: the list behind a figure that
+	 * counts only the part of each booking falling inside the window. Only
+	 * statuses that still consume capacity are listed.
 	 *
 	 * @param int    $placement   Placement post id.
 	 * @param string $opportunity `Domain\Opportunity` kind.
@@ -475,33 +633,50 @@ final class Reservation_Repository {
 			return 'unknown_placement';
 		}
 
-		if ( ! Utc_Day::is_window( (string) ( $claim['from'] ?? '' ), (string) ( $claim['to'] ?? '' ) ) ) {
+		$days = Daily_Figures::days( (string) ( $claim['from'] ?? '' ), (string) ( $claim['to'] ?? '' ) );
+
+		if ( null === $days ) {
 			return 'window';
 		}
 
-		if ( ! Reservation_Rules::is_quantity( (int) ( $claim['quantity'] ?? 0 ) ) ) {
+		$quantity = (int) ( $claim['quantity'] ?? 0 );
+
+		if ( ! Reservation_Rules::is_quantity( $quantity ) ) {
 			return 'quantity';
 		}
 
-		if ( (int) ( $claim['capacity'] ?? 0 ) < 0 ) {
-			return 'capacity';
+		if ( ! Daily_Figures::describes( $claim['daily'] ?? null, $days, $quantity ) ) {
+			return 'plan';
+		}
+
+		$capacity = $claim['capacity'] ?? null;
+
+		foreach ( $days as $day ) {
+			if ( ! is_array( $capacity ) || ! is_int( $capacity[ $day ] ?? null ) || $capacity[ $day ] < 0 ) {
+				return 'capacity';
+			}
 		}
 
 		return '';
 	}
 
 	/**
-	 * The advisory lock guarding one placement and window.
+	 * The advisory lock guarding one placement's inventory of one kind.
 	 *
-	 * Scoped to the window rather than the placement, so two campaigns booking
-	 * different months of the same slot do not wait on each other — and to the
-	 * blog, because a multisite network's tenants share a MySQL server and an
-	 * unscoped name would let one site's booking block another's.
+	 * Scoped to the placement, not the window: windows that overlap share the
+	 * days they overlap on, so two claims on different but overlapping windows
+	 * must not both read the same day's commitments and both find room. It was
+	 * scoped to the exact window while only identical windows were compared.
+	 * Bookings are made by people, so waiting for another booking of the same
+	 * slot costs nothing. Scoped to the blog too, because a multisite network's
+	 * tenants share a MySQL server and an unscoped name would let one site's
+	 * booking block another's.
 	 *
-	 * @param array<string, mixed> $claim Candidate claim.
+	 * @param int    $placement   Placement post id.
+	 * @param string $opportunity `Domain\Opportunity` kind.
 	 */
-	private function lock_name( array $claim ): string {
-		return 'aggr_reserve_' . get_current_blog_id() . '_' . (int) $claim['placement'] . '_' . (string) $claim['opportunity'] . '_' . (string) $claim['from'] . '_' . (string) $claim['to'];
+	private function lock_name( int $placement, string $opportunity ): string {
+		return 'aggr_reserve_' . get_current_blog_id() . '_' . $placement . '_' . $opportunity;
 	}
 
 	/**

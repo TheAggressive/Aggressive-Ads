@@ -51,6 +51,7 @@ final class Planning_Schema {
 			'made_at',
 			'actual',
 			'actual_at',
+			'daily',
 		);
 	}
 
@@ -80,6 +81,7 @@ final class Planning_Schema {
 			'quantity',
 			'status',
 			'forecast_version',
+			'daily',
 			'created_at',
 			'updated_at',
 		);
@@ -122,6 +124,11 @@ final class Planning_Schema {
 	 * grain that disagreed with its own source would be forecasting one thing
 	 * and measuring another.
 	 *
+	 * `daily` is the estimate broken down by day, one figure per day of the
+	 * window summing to `estimate`, so a booking and the calendar can ask about
+	 * one day of the forecast that was actually made. Null on snapshots made
+	 * before it was recorded.
+	 *
 	 * @param string $table_name      Prefixed table name.
 	 * @param string $charset_collate Site charset and collation.
 	 */
@@ -141,6 +148,7 @@ final class Planning_Schema {
 	made_at datetime NOT NULL,
 	actual bigint(20) unsigned NULL DEFAULT NULL,
 	actual_at datetime NULL DEFAULT NULL,
+	daily longtext NULL,
 	PRIMARY KEY  (id),
 	UNIQUE KEY slot_window_version (placement_id,opportunity,window_start,window_end,version),
 	KEY slot_made (placement_id,made_at),
@@ -167,6 +175,11 @@ final class Planning_Schema {
 	 * check is a predicate on this table instead of a join to posts that a
 	 * later query might forget to make.
 	 *
+	 * `daily` is the reservation's plan, one share per day of its window
+	 * (`Domain\Reservation_Plan`), stored in the row it belongs to so the
+	 * claim and its plan are one write. Null until planned; a reservation
+	 * without a usable plan counts its whole quantity on every day.
+	 *
 	 * @param string $table_name      Prefixed table name.
 	 * @param string $charset_collate Site charset and collation.
 	 */
@@ -182,6 +195,7 @@ final class Planning_Schema {
 	quantity bigint(20) unsigned NOT NULL DEFAULT 0,
 	status varchar(20) NOT NULL DEFAULT 'held',
 	forecast_version smallint(5) unsigned NOT NULL DEFAULT 0,
+	daily longtext NULL,
 	created_at datetime NOT NULL,
 	updated_at datetime NOT NULL,
 	PRIMARY KEY  (id),

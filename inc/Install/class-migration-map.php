@@ -75,6 +75,14 @@ final class Migration_Map {
 			54 => static function () use ( $c ): void {
 				$c->get( \Aggressive\Ads\Repository\Campaign_Code_Repository::class )->install_table();
 			},
+			// Day-level reservations (#351): forecasts keep their per-day
+			// breakdown, reservations their daily plan, and the reservations
+			// already held are planned by the rule new ones use.
+			55 => static function () use ( $c ): void {
+				$c->get( \Aggressive\Ads\Repository\Forecast_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Repository\Reservation_Repository::class )->install_table();
+				$c->get( \Aggressive\Ads\Workflow\Campaign_Bookings::class )->plan_unplanned();
+			},
 		);
 	}
 }

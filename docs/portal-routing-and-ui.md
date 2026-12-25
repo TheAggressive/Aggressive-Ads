@@ -369,9 +369,14 @@ would, so autosave and "Runs through …" follow it; the fields stay the posted
 values and the only path without script, where the calendar is a hidden picture
 of the range. The live-campaign change editor's Schedule step uses the same
 partial; once the stored start has passed, only the end moves and the start
-picks are not offered, matching `Live_Edit_Rules`. It draws the design's key,
-but marks no day limited or sold out until availability comes from the forecast
-(#293). Beside each date field a note says when that day begins or ends in the
+picks are not offered, matching `Live_Edit_Rules`. It marks days
+**Sold out** (every placement in the chosen package is full) or **Limited**
+(some are) from the stored per-day forecast and other campaigns' reservation
+plans, and leaves unmarked any day without that basis
+([P16 slice 9](platform-p16-forecasting-reservations.md#slice-9--day-level-reservations-built-351)).
+A mark is part of the day's name for assistive technology, never blocks the
+day, and follows the package as it changes; the campaign's own bookings are not
+counted against it. Beside each date field a note says when that day begins or ends in the
 site's zone, with the zone's short name for that date — "12:00 AM PDT" in
 September, "12:00 AM PST" in December — because an abbreviation is only true
 for part of the year. The server writes it for the saved date

@@ -8,8 +8,12 @@
  * all. `@aggr/calendar` swaps the picture for grids of day buttons that write
  * into the fields, in the same box, so nothing moves when it attaches.
  *
- * It never marks availability. That needs the forecast behind it, and a
- * made-up "sold out" day is worse than none.
+ * Days are marked sold out or limited for the chosen package from stored
+ * per-day forecasts and bookings (`Portal\Calendar_View_Data`); a day with no
+ * stored basis is not marked, because a made-up "sold out" day is worse than
+ * none. A mark informs and does not block: staff decide an oversell. Marks
+ * are drawn by the script, which knows which package is chosen; the picture
+ * without script draws none.
  *
  * Scope is inherited from the including step.
  *
@@ -20,6 +24,7 @@
  * @var string $aggr_cal_min      Earliest day that may be chosen, `Y-m-d` or empty for today.
  * @var bool   $aggr_cal_fixed    Whether a package sets the length.
  * @var bool   $aggr_cal_locked   Whether the start has passed and cannot move.
+ * @var array<int|string, array<string, string>> $aggr_cal_marks Package id, or `current`, to local day to `sold` or `limited`.
  *
  * @package Aggressive\Ads
  */
@@ -85,6 +90,9 @@ $aggr_cal_hint_id    = $aggr_cal_start_id . '-calendar-hint';
 	data-aggr-label-start="<?php esc_attr_e( 'first day', 'aggressive-ads' ); ?>"
 	data-aggr-label-end="<?php esc_attr_e( 'last day', 'aggressive-ads' ); ?>"
 	data-aggr-label-unavailable="<?php esc_attr_e( 'not available', 'aggressive-ads' ); ?>"
+	data-aggr-label-sold="<?php esc_attr_e( 'sold out', 'aggressive-ads' ); ?>"
+	data-aggr-label-limited="<?php esc_attr_e( 'limited availability', 'aggressive-ads' ); ?>"
+	data-aggr-marks="<?php echo esc_attr( (string) wp_json_encode( (object) $aggr_cal_marks ) ); ?>"
 	data-aggr-label-range="<?php /* translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day. */ esc_attr_e( 'Runs from %1$s through %2$s.', 'aggressive-ads' ); ?>"
 	data-aggr-label-open="<?php /* translators: %s: first day, e.g. Friday, September 18, 2026. */ esc_attr_e( 'Starts %s. Now choose an end date.', 'aggressive-ads' ); ?>"
 	data-aggr-label-fixed="<?php /* translators: 1: first day, e.g. Friday, September 18, 2026. 2: last day. */ esc_attr_e( 'Starts %1$s and runs through %2$s.', 'aggressive-ads' ); ?>"
@@ -181,7 +189,7 @@ $aggr_cal_hint_id    = $aggr_cal_start_id . '-calendar-hint';
 
 	<p class="aggr-sr" data-aggr-calendar-status role="status" aria-live="polite"></p>
 
-	<?php // The key the design draws. Availability itself waits on the forecast; no day is marked until it has a source. ?>
+	<?php // The key to the marks the script draws; a picture, so hidden from assistive technology, which hears each day's mark in its name. ?>
 	<ul class="aggr-calendar__legend" aria-hidden="true">
 		<li class="aggr-calendar__key aggr-calendar__key--selected"><?php esc_html_e( 'Selected', 'aggressive-ads' ); ?></li>
 		<li class="aggr-calendar__key aggr-calendar__key--limited"><?php esc_html_e( 'Limited availability', 'aggressive-ads' ); ?></li>

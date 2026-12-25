@@ -181,7 +181,7 @@ final class Supply_History {
 	 * @param string $from_utc     First day of the window, `Y-m-d`.
 	 * @param string $to_utc       Last day of the window, `Y-m-d`.
 	 * @param int    $history_days Days of history to draw from.
-	 * @return array{estimate: int|null, optimistic: int|null, confidence: string, days_observed: int, days_forecast: int}
+	 * @return array{estimate: int|null, optimistic: int|null, confidence: string, days_observed: int, days_forecast: int, daily: array<string, int>|null}
 	 */
 	public function forecast( int $placement, string $opportunity, string $from_utc, string $to_utc, int $history_days = self::DEFAULT_HISTORY_DAYS ): array {
 		try {
@@ -195,6 +195,12 @@ final class Supply_History {
 			$window = array();
 		}
 
-		return Supply_Forecast::for_window( $this->observed( $placement, $opportunity, $history_days ), $window );
+		$observed = $this->observed( $placement, $opportunity, $history_days );
+
+		/*
+		 * The estimate broken down by day, from the same read: what a booking
+		 * is checked against day by day, and what the calendar marks from.
+		 */
+		return Supply_Forecast::for_window( $observed, $window ) + array( 'daily' => Supply_Forecast::by_day( $observed, $window ) );
 	}
 }

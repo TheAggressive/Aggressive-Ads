@@ -235,4 +235,60 @@ final class AvailabilityTest extends TestCase {
 
 		$this->assertCount( 3, Availability::all() );
 	}
+
+	public function test_a_window_fits_only_if_every_day_does(): void {
+		$capacity = array(
+			'2027-01-04' => 100,
+			'2027-01-05' => 100,
+		);
+
+		$decision = Availability::decide_days(
+			$capacity,
+			array( '2027-01-05' => 90 ),
+			array(
+				'2027-01-04' => 20,
+				'2027-01-05' => 20,
+			)
+		);
+
+		$this->assertSame( Availability::OVERSELL, $decision['verdict'], 'The window has 110 to spare and the request is 40, but the 5th has only 10.' );
+		$this->assertSame( 10, $decision['shortfall'] );
+		$this->assertSame( array( '2027-01-05' ), $decision['short_days'] );
+		$this->assertSame( 110, $decision['remaining'] );
+
+		$fits = Availability::decide_days(
+			$capacity,
+			array( '2027-01-05' => 80 ),
+			array(
+				'2027-01-04' => 20,
+				'2027-01-05' => 20,
+			)
+		);
+
+		$this->assertSame( Availability::AVAILABLE, $fits['verdict'] );
+		$this->assertSame( array(), $fits['short_days'] );
+	}
+
+	public function test_no_per_day_forecast_is_unknown_not_empty(): void {
+		$decision = Availability::decide_days( null, array(), array( '2027-01-04' => 20 ) );
+
+		$this->assertSame( Availability::UNKNOWN, $decision['verdict'] );
+		$this->assertNull( $decision['remaining'] );
+	}
+
+	public function test_each_days_ceiling_is_what_was_seen_plus_what_is_asked(): void {
+		$this->assertSame(
+			array(
+				'2027-01-04' => 20,
+				'2027-01-05' => 110,
+			),
+			Availability::ceilings(
+				array( '2027-01-05' => 90 ),
+				array(
+					'2027-01-04' => 20,
+					'2027-01-05' => 20,
+				)
+			)
+		);
+	}
 }

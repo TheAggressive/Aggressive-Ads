@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Domain\Reservation_Plan;
 use Aggressive\Ads\Domain\Reservation_Rules;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
@@ -18,6 +20,7 @@ use Aggressive\Ads\Repository\Audit_Repository;
 use Aggressive\Ads\Repository\Placement_Repository;
 use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Security\Roles;
+use Aggressive\Ads\Tests\Even_Claim;
 use Aggressive\Ads\Workflow\Forecast_Scheduler;
 use WP_UnitTestCase;
 
@@ -71,29 +74,40 @@ final class ReservationTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A claim against one placement.
+	 * A claim against one placement, spread evenly over its window.
 	 *
-	 * @param int   $placement  Placement post id.
-	 * @param int   $quantity   Opportunities wanted.
-	 * @param int   $capacity   What the forecast says is available.
+	 * @param int                  $placement Placement post id.
+	 * @param int                  $quantity  Opportunities wanted.
+	 * @param int                  $capacity  What the forecast says the window supplies.
 	 * @param array<string, mixed> $overrides Anything else to change.
 	 * @return array<string, mixed>
 	 */
 	private function claim( int $placement, int $quantity, int $capacity, array $overrides = array() ): array {
-		return array_merge(
-			array(
-				'placement'        => $placement,
-				'opportunity'      => Opportunity::PAGE,
-				'from'             => '2026-04-01',
-				'to'               => '2026-04-30',
-				'campaign'         => 11,
-				'org'              => 22,
-				'quantity'         => $quantity,
-				'capacity'         => $capacity,
-				'forecast_version' => 3,
-			),
-			$overrides
+		return Even_Claim::of(
+			array_merge(
+				array(
+					'placement'        => $placement,
+					'opportunity'      => Opportunity::PAGE,
+					'from'             => '2026-04-01',
+					'to'               => '2026-04-30',
+					'campaign'         => 11,
+					'org'              => 22,
+					'quantity'         => $quantity,
+					'capacity'         => $capacity,
+					'forecast_version' => 3,
+				),
+				$overrides
+			)
 		);
+	}
+
+	/**
+	 * The booking lock's name for a placement's page inventory.
+	 *
+	 * @param int $placement Placement post id.
+	 */
+	private function lock( int $placement ): string {
+		return 'aggr_reserve_' . get_current_blog_id() . '_' . $placement . '_' . Opportunity::PAGE;
 	}
 
 	/**
@@ -117,7 +131,7 @@ final class ReservationTest extends WP_UnitTestCase {
 
 		$placement = $this->placement();
 		$claim     = $this->claim( $placement, 10, 1000 );
-		$lock      = 'aggr_reserve_' . get_current_blog_id() . '_' . $placement . '_' . Opportunity::PAGE . '_' . $claim['from'] . '_' . $claim['to'];
+		$lock      = $this->lock( $placement );
 
 		$other = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
 		$other->set_prefix( $wpdb->prefix );
@@ -133,6 +147,24 @@ final class ReservationTest extends WP_UnitTestCase {
 
 			$this->assertSame( 0, (int) $refused['id'], 'A claim landed while another request held the lock.' );
 			$this->assertSame( 'busy', $refused['refused'] );
+
+			$overlapping = $this->reservations->claim(
+				$this->claim(
+					$placement,
+					10,
+					1000,
+					array(
+						'from' => '2026-04-20',
+						'to'   => '2026-05-10',
+					)
+				)
+			);
+
+			$this->assertSame(
+				'busy',
+				$overlapping['refused'],
+				'A different window that shares days with the one being booked reads the same days, so it waits on the same lock.'
+			);
 
 			$this->assertSame(
 				0,
@@ -166,7 +198,7 @@ final class ReservationTest extends WP_UnitTestCase {
 
 		$placement = $this->placement();
 		$claim     = $this->claim( $placement, 10, 1000 );
-		$lock      = 'aggr_reserve_' . get_current_blog_id() . '_' . $placement . '_' . Opportunity::PAGE . '_' . $claim['from'] . '_' . $claim['to'];
+		$lock      = $this->lock( $placement );
 
 		$this->assertGreaterThan( 0, (int) $this->reservations->claim( $claim )['id'] );
 
@@ -182,7 +214,7 @@ final class ReservationTest extends WP_UnitTestCase {
 		$placement = $this->placement();
 		$claim     = $this->claim( $placement, 10, 1000 );
 		$table     = $this->reservations->table_name();
-		$fail      = static fn ( string $query ): string => str_contains( $query, 'SELECT COALESCE(SUM(quantity)' ) && str_contains( $query, $table ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
+		$fail      = static fn ( string $query ): string => str_contains( $query, 'SELECT placement_id, window_start, window_end, quantity, daily' ) && str_contains( $query, $table ) ? 'SELECT 1 FROM no_such_table_aggr' : $query;
 		add_filter( 'query', $fail );
 		$old       = $wpdb->suppress_errors( true );
 
@@ -502,6 +534,143 @@ final class ReservationTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $mine );
 		$this->assertSame( 22, $mine[0]['org_id'] );
 		$this->assertSame( array(), $this->reservations->for_org( 12345 ) );
+	}
+
+	/**
+	 * **Overlapping windows share the days they overlap on.**
+	 *
+	 * The defect day-level plans fixed: commitments were summed over the
+	 * exact window only, so a booking for April 15 to May 15 never saw one for
+	 * April and the second half of April was sold twice.
+	 */
+	public function test_an_overlapping_window_is_refused_on_the_days_it_shares(): void {
+		$placement = $this->placement();
+		$april     = $this->claim( $placement, 3000, 3000 );
+
+		$this->assertGreaterThan( 0, $this->reservations->claim( $april )['id'] );
+
+		$overlap = $this->reservations->claim(
+			$this->claim(
+				$placement,
+				310,
+				3100,
+				array(
+					'from' => '2026-04-15',
+					'to'   => '2026-05-15',
+				)
+			)
+		);
+
+		$this->assertSame( 0, $overlap['id'], 'April 15 to 30 are already full.' );
+		$this->assertSame( 'capacity', $overlap['refused'] );
+
+		$this->assertSame(
+			array(
+				'2026-04-29' => 100,
+				'2026-04-30' => 100,
+				'2026-05-01' => 0,
+			),
+			$this->reservations->committed_days( $placement, Opportunity::PAGE, '2026-04-29', '2026-05-01' )
+		);
+		$this->assertSame( 300, $this->reservations->committed( $placement, Opportunity::PAGE, '2026-04-10', '2026-04-12' ), 'A window counts the share of a booking that falls inside it, not the whole booking.' );
+	}
+
+	public function test_a_day_the_claim_puts_nothing_on_does_not_refuse_it(): void {
+		$placement = $this->placement();
+
+		// April 30 is taken, and the forecast below has no room left on it.
+		$this->reservations->claim(
+			$this->claim(
+				$placement,
+				100,
+				100,
+				array(
+					'from' => '2026-04-30',
+					'to'   => '2026-04-30',
+				)
+			)
+		);
+
+		$early = $this->claim( $placement, 10, 3000 );
+		$days  = array_keys( $early['daily'] );
+
+		$early['daily']                  = array_fill_keys( $days, 0 );
+		$early['daily']['2026-04-01']    = 10;
+		$early['capacity']['2026-04-30'] = 0;
+
+		$this->assertGreaterThan( 0, $this->reservations->claim( $early )['id'], 'Nothing of this booking lands on the 30th, so that day being over is not its concern.' );
+
+		$early['daily']['2026-04-01'] = 9;
+		$early['daily']['2026-04-30'] = 1;
+
+		$this->assertSame( 'capacity', $this->reservations->claim( $early )['refused'], 'One more on the 30th is.' );
+	}
+
+	public function test_a_reservation_without_a_plan_counts_in_full_on_each_of_its_days(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$id        = (int) $this->reservations->claim( $this->claim( $placement, 300, 3000 ) )['id'];
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A reservation as stored before plans existed.
+		$wpdb->update( $this->reservations->table_name(), array( 'daily' => null ), array( 'id' => $id ) );
+
+		$this->assertSame(
+			array(
+				'2026-04-01' => 300,
+				'2026-04-02' => 300,
+			),
+			$this->reservations->committed_days( $placement, Opportunity::PAGE, '2026-04-01', '2026-04-02' ),
+			'Where an unplanned booking falls is unknown, and any one day could carry all of it.'
+		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A plan that no longer adds up to its row.
+		$wpdb->update( $this->reservations->table_name(), array( 'daily' => '[1,2,3]' ), array( 'id' => $id ) );
+
+		$this->assertSame( 300, $this->reservations->committed( $placement, Opportunity::PAGE, '2026-04-07', '2026-04-07' ), 'A plan that does not describe its row is no plan.' );
+	}
+
+	public function test_a_plan_is_stored_once_for_a_reservation_that_has_none(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$id        = (int) $this->reservations->claim( $this->claim( $placement, 30, 3000 ) )['id'];
+		$days      = Daily_Figures::days( '2026-04-01', '2026-04-30' ) ?? array();
+		$front     = Reservation_Plan::split( 30, $days, Reservation_Plan::FRONT, null );
+
+		$this->assertFalse( $this->reservations->store_plan( $id, $front ), 'A reservation with a usable plan keeps it; a plan is written with its claim.' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A reservation as stored before plans existed.
+		$wpdb->update( $this->reservations->table_name(), array( 'daily' => null ), array( 'id' => $id ) );
+
+		$page = $this->reservations->planning_page( 0, '2026-04-01' );
+
+		$this->assertNotNull( $page );
+		$this->assertSame( array( $id ), array_column( $page, 'id' ) );
+		$this->assertFalse( $page[0]['planned'] );
+		$this->assertSame( array(), $this->reservations->planning_page( 0, '2026-05-01' ), 'A window already over is left out.' );
+
+		$this->assertFalse( $this->reservations->store_plan( $id, array( '2026-04-01' => 30 ) ), 'A plan must cover every day of the window.' );
+		$this->assertFalse( $this->reservations->store_plan( $id, array_fill_keys( $days, 2 ) ), 'A plan must add up to the quantity.' );
+		$this->assertTrue( $this->reservations->store_plan( $id, $front ) );
+
+		$this->assertSame( 30, $this->reservations->committed( $placement, Opportunity::PAGE, '2026-04-01', '2026-04-01' ) );
+		$this->assertSame( 0, $this->reservations->committed( $placement, Opportunity::PAGE, '2026-04-02', '2026-04-30' ) );
+		$this->assertTrue( ( $this->reservations->planning_page( 0, '2026-04-01' ) ?? array() )[0]['planned'] );
+	}
+
+	public function test_a_campaign_can_be_left_out_of_what_is_taken(): void {
+		$placement = $this->placement();
+
+		$this->reservations->claim( $this->claim( $placement, 300, 3000 ) );
+		$this->reservations->claim( $this->claim( $placement, 600, 3000, array( 'campaign' => 12 ) ) );
+
+		$this->assertSame( 30, ( $this->reservations->committed_days_by_placement( array( $placement ), Opportunity::PAGE, '2026-04-01', '2026-04-01' ) ?? array() )[ $placement ]['2026-04-01'] );
+		$this->assertSame(
+			20,
+			( $this->reservations->committed_days_by_placement( array( $placement ), Opportunity::PAGE, '2026-04-01', '2026-04-01', true, 11 ) ?? array() )[ $placement ]['2026-04-01'],
+			'A campaign moving its own dates is not competing with itself.'
+		);
 	}
 
 	public function test_the_container_supplies_the_ledger(): void {

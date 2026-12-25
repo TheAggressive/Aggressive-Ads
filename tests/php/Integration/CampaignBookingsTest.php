@@ -11,6 +11,7 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Statuses;
 use Aggressive\Ads\Core\Post_Types;
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Decision_Outcome;
 use Aggressive\Ads\Domain\Opportunity;
 use Aggressive\Ads\Domain\Reservation_Rules;
@@ -157,9 +158,10 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 	 * @param array<int, int> $placements Placement ids.
 	 * @param string          $status     Its status.
 	 * @param int             $goal       Impressions goal; zero for none.
+	 * @param string          $pacing     Pacing for the goal, or empty for the default.
 	 * @return int
 	 */
-	private function campaign( array $placements, string $status = Post_Statuses::SUBMITTED, int $goal = 0 ): int {
+	private function campaign( array $placements, string $status = Post_Statuses::SUBMITTED, int $goal = 0, string $pacing = '' ): int {
 		$id    = (int) self::factory()->post->create(
 			array(
 				'post_type'   => Post_Types::CAMPAIGN,
@@ -186,9 +188,12 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 				$items->update(
 					$row['id'],
 					$id,
-					array(
-						'goal_type'   => 'impressions',
-						'goal_amount' => $goal,
+					array_filter(
+						array(
+							'goal_type'   => 'impressions',
+							'goal_amount' => $goal,
+							'pacing_mode' => $pacing,
+						)
 					),
 					$row['revision']
 				)
@@ -196,6 +201,25 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 		}
 
 		return $id;
+	}
+
+	/**
+	 * A booking's stored plan, day to share.
+	 *
+	 * @param int $id Reservation id.
+	 * @return array<string, int>|null
+	 */
+	private function stored_plan( int $id ): ?array {
+		global $wpdb;
+
+		$row = $this->reservations->find( $id );
+		$this->assertIsArray( $row );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reading the stored plan itself.
+		$stored = $wpdb->get_var( $wpdb->prepare( 'SELECT daily FROM %i WHERE id = %d', $this->reservations->table_name(), $id ) );
+		$days   = Daily_Figures::days( $row['window_start'], $row['window_end'] );
+
+		return is_string( $stored ) && null !== $days ? Daily_Figures::decode( $stored, $days, $row['quantity'] ) : null;
 	}
 
 	/**
@@ -805,5 +829,108 @@ final class CampaignBookingsTest extends WP_UnitTestCase {
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
 
 		$this->assertSame( 403, rest_do_request( new WP_REST_Request( 'GET', '/aggr/v1/campaigns/' . $campaign . '/bookings' ) )->get_status() );
+	}
+
+	public function test_a_hold_is_planned_the_way_its_line_item_will_deliver(): void {
+		$placement = $this->placement();
+
+		$even = $this->campaign( array( $placement ), Post_Statuses::SUBMITTED, 2500 );
+		$this->assertIsArray( $this->bookings->hold( $even, $placement, 2500 ) );
+		$this->assertSame( array_fill( 0, 10, 250 ), array_values( (array) $this->stored_plan( $this->only_booking( $even )['id'] ) ), 'Even pacing against a goal delivers a tenth a day.' );
+
+		$other = $this->placement();
+		$asap  = $this->campaign( array( $other ), Post_Statuses::SUBMITTED, 2500, 'asap' );
+		$this->assertIsArray( $this->bookings->hold( $asap, $other, 2500 ) );
+		$this->assertSame(
+			array( 1000, 1000, 500, 0, 0, 0, 0, 0, 0, 0 ),
+			array_values( (array) $this->stored_plan( $this->only_booking( $asap )['id'] ) ),
+			'As soon as possible takes each day\'s thousand in turn.'
+		);
+	}
+
+	public function test_overlapping_campaigns_compete_for_the_days_they_share(): void {
+		$placement = $this->placement();
+		$first     = $this->campaign( array( $placement ) );
+
+		$this->assertIsArray( $this->bookings->hold( $first, $placement, 10000 ), 'Ten days of a thousand.' );
+
+		$second = $this->campaign( array( $placement ) );
+		$start  = $this->campaigns()->start_ts( $first ) + 5 * DAY_IN_SECONDS;
+
+		update_post_meta( $second, Campaign_Repository::META_START_TS, $start );
+		update_post_meta( $second, Campaign_Repository::META_END_TS, $start + 10 * DAY_IN_SECONDS - 1 );
+
+		$refused = $this->bookings->hold( $second, $placement, 1000 );
+
+		$this->assertInstanceOf( WP_Error::class, $refused, 'Its first five days are already sold to the first campaign; a check of the exact window alone saw an empty one.' );
+		$this->assertSame( array(), $this->reservations->for_campaign( $second ) );
+	}
+
+	public function test_a_booking_across_a_daylight_saving_change_covers_every_utc_day(): void {
+		update_option( 'timezone_string', 'America/Denver' );
+
+		$zone   = new \DateTimeZone( 'America/Denver' );
+		$change = null;
+
+		foreach ( $zone->getTransitions( time() + 10 * DAY_IN_SECONDS, time() + 400 * DAY_IN_SECONDS ) as $transition ) {
+			if ( $transition['ts'] > time() + 10 * DAY_IN_SECONDS ) {
+				$change = ( new \DateTimeImmutable( '@' . $transition['ts'] ) )->setTimezone( $zone );
+				break;
+			}
+		}
+
+		$this->assertNotNull( $change, 'Denver changes its clocks twice a year.' );
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ) );
+		$start     = $change->setTime( 0, 0 )->modify( '-3 days' );
+		$end       = $change->setTime( 0, 0 )->modify( '+4 days' )->modify( '-1 second' );
+
+		update_post_meta( $campaign, Campaign_Repository::META_START_TS, $start->getTimestamp() );
+		update_post_meta( $campaign, Campaign_Repository::META_END_TS, $end->getTimestamp() );
+
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 7000 ) );
+
+		$row  = $this->only_booking( $campaign );
+		$plan = (array) $this->stored_plan( $row['id'] );
+
+		$this->assertSame( gmdate( 'Y-m-d', $start->getTimestamp() ), $row['window_start'] );
+		$this->assertSame( gmdate( 'Y-m-d', $end->getTimestamp() ), $row['window_end'] );
+		$this->assertSame( Daily_Figures::days( $row['window_start'], $row['window_end'] ), array_keys( $plan ), 'Seven local days west of Greenwich touch eight UTC days, whichever way the clocks went.' );
+		$this->assertSame( 7000, array_sum( $plan ) );
+		$this->assertSame( 7000, $this->reservations->committed( $placement, Opportunity::PAGE, $row['window_start'], $row['window_end'] ) );
+
+		update_option( 'timezone_string', '' );
+	}
+
+	public function test_bookings_made_before_plans_are_planned_once(): void {
+		global $wpdb;
+
+		$placement = $this->placement();
+		$campaign  = $this->campaign( array( $placement ), Post_Statuses::SUBMITTED, 2000 );
+
+		$this->assertIsArray( $this->bookings->hold( $campaign, $placement, 2000 ) );
+
+		$id = $this->only_booking( $campaign )['id'];
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A booking as stored before plans existed.
+		$wpdb->update( $this->reservations->table_name(), array( 'daily' => null ), array( 'id' => $id ) );
+
+		$this->assertNull( $this->stored_plan( $id ) );
+
+		// The upgrade that added plans.
+		\Aggressive\Ads\Install\Migration_Map::steps( Plugin::instance()->container() )[55]();
+
+		$this->assertSame( array_fill( 0, 10, 200 ), array_values( (array) $this->stored_plan( $id ) ), 'Planned by its line item\'s pacing, as a new booking is.' );
+		$this->assertSame( 0, $this->bookings->plan_unplanned(), 'A plan is written once.' );
+	}
+
+	/**
+	 * Campaign storage.
+	 *
+	 * @return Campaign_Repository
+	 */
+	private function campaigns(): Campaign_Repository {
+		return Plugin::instance()->container()->get( Campaign_Repository::class );
 	}
 }

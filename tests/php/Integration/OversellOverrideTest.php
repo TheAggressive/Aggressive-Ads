@@ -11,7 +11,9 @@ namespace Aggressive\Ads\Tests\Integration;
 
 use Aggressive\Ads\Core\Post_Types;
 use Aggressive\Ads\Domain\Availability;
+use Aggressive\Ads\Domain\Daily_Figures;
 use Aggressive\Ads\Domain\Opportunity;
+use Aggressive\Ads\Domain\Reservation_Plan;
 use Aggressive\Ads\Domain\Supply_Forecast;
 use Aggressive\Ads\Install\Installer;
 use Aggressive\Ads\Plugin;
@@ -122,6 +124,7 @@ final class OversellOverrideTest extends WP_UnitTestCase {
 				'confidence'    => Supply_Forecast::CONFIDENCE_HIGH,
 				'days_observed' => 90,
 				'days_forecast' => 30,
+				'daily'         => Reservation_Plan::split( $estimate, Daily_Figures::days( '2026-06-01', '2026-06-30' ) ?? array(), Reservation_Plan::SPREAD, null ),
 			)
 		);
 	}

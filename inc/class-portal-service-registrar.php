@@ -178,7 +178,8 @@ final class Portal_Service_Registrar {
 				$c->get( \Aggressive\Ads\Workflow\Invoices::class ),
 				$c->get( \Aggressive\Ads\Repository\Campaign_Message_Repository::class ),
 				$c->get( \Aggressive\Ads\Portal\Renewal_View_Data::class ),
-				$c->get( \Aggressive\Ads\Portal\Code_View_Data::class )
+				$c->get( \Aggressive\Ads\Portal\Code_View_Data::class ),
+				$c->get( \Aggressive\Ads\Portal\Calendar_View_Data::class )
 			)
 		);
 		$container->register(

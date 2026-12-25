@@ -243,6 +243,27 @@ button.aggr-calendar__day:focus-visible {
 	cursor: not-allowed;
 }
 
+/* The legend's two marks, drawn on the day: a sold-out day takes the key's fill, a limited one its dot. */
+.aggr-calendar__day--sold:not(.aggr-calendar__day--edge) {
+	background: var(--aggr-color-surface-inset);
+}
+
+.aggr-calendar__day--limited {
+	position: relative;
+}
+
+.aggr-calendar__day--limited::after {
+	position: absolute;
+	bottom: 5px;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--aggr-color-pending);
+	content: "";
+	transform: translateX(-50%);
+}
+
 .aggr-calendar__day[aria-current="date"]:not(.aggr-calendar__day--edge) {
 	font-weight: 700;
 	text-decoration: underline;

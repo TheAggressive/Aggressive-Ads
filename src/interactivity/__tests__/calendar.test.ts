@@ -15,6 +15,7 @@ import {
 	shiftMonths,
 	type Rules,
 } from '../calendar';
+import { marksFor } from '../shared/calendar-marks';
 import { followPlan } from '../shared/follow-plan';
 
 const custom: Rules = { min: '2026-09-16', fixedDays: 0, startLocked: false };
@@ -549,6 +550,92 @@ describe( 'initCalendar', () => {
 
 		expect( initCalendar( root ) ).not.toBeNull();
 		expect( initCalendar( root ) ).toBeNull();
+	} );
+} );
+
+describe( 'marks', () => {
+	const raw = JSON.stringify( {
+		7: { '2026-09-20': 'sold', '2026-09-21': 'limited' },
+		current: { '2026-09-22': 'sold' },
+	} );
+
+	it( 'reads the chosen package’s days, and the campaign’s own without one', () => {
+		expect( marksFor( raw, '7' ) ).toEqual( {
+			'2026-09-20': 'sold',
+			'2026-09-21': 'limited',
+		} );
+		expect( marksFor( raw, '' ) ).toEqual( { '2026-09-22': 'sold' } );
+		expect( marksFor( raw, '9' ) ).toEqual( { '2026-09-22': 'sold' } );
+	} );
+
+	it( 'marks nothing it cannot read', () => {
+		expect( marksFor( '', '7' ) ).toEqual( {} );
+		expect( marksFor( '{"7":', '7' ) ).toEqual( {} );
+		expect( marksFor( '[]', '7' ) ).toEqual( {} );
+		expect(
+			marksFor(
+				JSON.stringify( {
+					7: { 'not-a-day': 'sold', '2026-09-20': 'gone' },
+				} ),
+				'7'
+			)
+		).toEqual( {} );
+	} );
+
+	it( 'draws and names a marked day, and follows the package chosen', () => {
+		document.body.innerHTML = `
+			<form>
+				<input type="radio" name="package_id" value="7" data-aggr-duration-days="0" checked>
+				<input type="radio" name="package_id" value="8" data-aggr-duration-days="0">
+				<input type="date" id="s" name="start_date">
+				<input type="date" id="e" name="end_date">
+				<div data-aggr-calendar data-aggr-start="s" data-aggr-end="e" data-aggr-today="2026-09-16"
+					data-aggr-min="2026-09-16" data-aggr-week-start="0" data-aggr-months="2"
+					data-aggr-label-sold="sold out" data-aggr-label-limited="limited availability"
+					data-aggr-marks='${ raw }'>
+					<button type="button" data-aggr-calendar-prev disabled>Previous</button>
+					<button type="button" data-aggr-calendar-next disabled>Next</button>
+					<div data-aggr-calendar-grids aria-hidden="true"></div>
+					<p data-aggr-calendar-status></p>
+				</div>
+			</form>`;
+
+		const root = document.querySelector< HTMLElement >(
+			'[data-aggr-calendar]'
+		) as HTMLElement;
+		const day = ( date: string ) =>
+			root.querySelector< HTMLButtonElement >(
+				`[data-aggr-day="${ date }"]`
+			) as HTMLButtonElement;
+
+		initCalendar( root );
+
+		expect( day( '2026-09-20' ).classList ).toContain(
+			'aggr-calendar__day--sold'
+		);
+		expect( day( '2026-09-20' ).getAttribute( 'aria-label' ) ).toMatch(
+			/, sold out$/
+		);
+		expect( day( '2026-09-21' ).getAttribute( 'aria-label' ) ).toMatch(
+			/, limited availability$/
+		);
+		// A mark informs; the day can still be chosen.
+		expect( day( '2026-09-20' ).hasAttribute( 'aria-disabled' ) ).toBe(
+			false
+		);
+		expect( day( '2026-09-22' ).className ).toBe( 'aggr-calendar__day' );
+
+		const other = root
+			.closest( 'form' )
+			?.querySelector< HTMLInputElement >( 'input[value="8"]' );
+
+		( other as HTMLInputElement ).checked = true;
+		other?.dispatchEvent( new Event( 'change' ) );
+
+		expect( day( '2026-09-20' ).className ).toBe( 'aggr-calendar__day' );
+		expect( day( '2026-09-22' ).classList ).toContain(
+			'aggr-calendar__day--sold'
+		);
 	} );
 } );
 

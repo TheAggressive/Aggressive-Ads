@@ -121,6 +121,15 @@ final class Publisher_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Portal\Calendar_View_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Calendar_View_Data => new \Aggressive\Ads\Portal\Calendar_View_Data(
+				$c->get( \Aggressive\Ads\Repository\Forecast_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Reservation_Repository::class ),
+				$c->get( \Aggressive\Ads\Admin\Forecast_Data::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\Portal\Renewal_View_Data::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Portal\Renewal_View_Data => new \Aggressive\Ads\Portal\Renewal_View_Data(
 				$c->get( Campaign_Renewals::class ),
