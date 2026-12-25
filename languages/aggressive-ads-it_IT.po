@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-25T03:06:49+00:00\n"
+"POT-Creation-Date: 2026-12-25T05:11:47+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -141,7 +141,7 @@ msgstr "Posizionamenti"
 msgid "Artwork and links"
 msgstr "Creatività e link"
 
-#: inc/Admin/class-audit-trail.php:78 inc/Admin/class-review-data.php:823
+#: inc/Admin/class-audit-trail.php:78 inc/Admin/class-review-data.php:611
 msgid "System"
 msgstr "Sistema"
 
@@ -1347,7 +1347,7 @@ msgstr "La schermata delle conversioni richiede JavaScript abilitato."
 #. translators: %d: number of days.
 #. translators: %d: run length in days (one day).
 #: inc/Admin/class-conversions-screen.php:400
-#: inc/Admin/class-package-screen.php:175 inc/Admin/class-review-data.php:874
+#: inc/Admin/class-package-screen.php:175 inc/Admin/class-review-data.php:662
 #: templates/portal/partials/campaign-review-step.php:119
 #: templates/portal/partials/delivery-card.php:147
 #, php-format
@@ -3576,7 +3576,7 @@ msgstr ""
 "%s richieste non hanno un esito registrato. Questo è un difetto che è "
 "opportuno segnalare: ogni richiesta deve essere o un fill o un motivo."
 
-#: inc/Admin/class-review-data.php:378
+#: inc/Admin/class-review-data.php:363
 #: inc/Portal/class-campaign-list-view-data.php:347
 #: inc/Portal/class-campaign-list-view-data.php:379
 msgid "Not scheduled"
@@ -3585,7 +3585,7 @@ msgstr "Non pianificata"
 #. translators: 1: campaign start date. 2: campaign end date.
 #. translators: 1: first day, 2: last day, in the site's date format.
 #. translators: 1: package name. 2: month and year the campaign starts, e.g. October 2026.
-#: inc/Admin/class-review-data.php:389
+#: inc/Admin/class-review-data.php:374
 #: inc/Portal/class-campaign-list-view-data.php:395
 #: inc/Portal/class-inventory-view-data.php:129
 #: inc/Workflow/class-campaign-editor.php:846
@@ -3594,24 +3594,24 @@ msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
 
 #. translators: %s: amount, e.g. USD 400.00.
-#: inc/Admin/class-review-data.php:579
+#: inc/Admin/class-review-data.php:564
 #, php-format
 msgid "%s already paid directly"
 msgstr "%s già pagato direttamente"
 
 #. translators: 1: discount code. 2: price before it, e.g. USD 450.00. 3: price with it.
-#: inc/Admin/class-review-data.php:584
+#: inc/Admin/class-review-data.php:569
 #, php-format
 msgid "%1$s (%2$s reduced to %3$s)"
 msgstr "%1$s (da %2$s ridotto a %3$s)"
 
 #. translators: 1: who removed the message. 2: their reason.
-#: inc/Admin/class-review-data.php:833
+#: inc/Admin/class-review-data.php:621
 #, php-format
 msgid "Removed by %1$s: %2$s"
 msgstr "Rimosso da %1$s: %2$s"
 
-#: inc/Admin/class-review-data.php:862
+#: inc/Admin/class-review-data.php:650
 msgid ""
 "Released by an administrator while it waits for payment. It goes live on its "
 "dates until the release ends."
@@ -3619,7 +3619,7 @@ msgstr ""
 "Rilasciata da un amministratore mentre è in attesa di pagamento. Diventa "
 "attiva nelle sue date fino alla fine del rilascio."
 
-#: inc/Admin/class-review-data.php:863
+#: inc/Admin/class-review-data.php:651
 msgid ""
 "Held: the sale could not be recorded when it was approved, so it waits until "
 "an administrator releases it."
@@ -3627,7 +3627,7 @@ msgstr ""
 "In sospeso: la vendita non è stata registrata al momento dell'approvazione, "
 "pertanto resta in attesa fino a quando un amministratore non la rilascia."
 
-#: inc/Admin/class-review-data.php:864
+#: inc/Admin/class-review-data.php:652
 msgid ""
 "Waiting for payment. This organization prepays, so the campaign goes live on "
 "its dates once it is paid or released."
@@ -3637,113 +3637,113 @@ msgstr ""
 "stato effettuato o rilasciato."
 
 #. translators: 1: Stripe's invoice number. 2: the date it is due.
-#: inc/Admin/class-review-data.php:904
+#: inc/Admin/class-review-data.php:692
 #, php-format
 msgid "Invoice %1$s was sent and is due %2$s."
 msgstr "La fattura %1$s è stata inviata e la scadenza è %2$s."
 
-#: inc/Admin/class-review-data.php:906
+#: inc/Admin/class-review-data.php:694
 msgid "The invoice is being created in Stripe."
 msgstr "La fattura è in fase di creazione in Stripe."
 
 #. translators: 1: why the invoice was not created. 2: when it is tried again.
-#: inc/Admin/class-review-data.php:908
+#: inc/Admin/class-review-data.php:696
 #, php-format
 msgid "The invoice has not been created yet: %1$s. It is tried again %2$s."
 msgstr ""
 "La fattura non è stata ancora creata: %1$s. Il tentativo verrà ripreso %2$s."
 
-#: inc/Admin/class-review-data.php:925
+#: inc/Admin/class-review-data.php:713
 msgid "Stripe is not connected under Settings → Billing"
 msgstr "Stripe non è collegato in Impostazioni → Fatturazione"
 
-#: inc/Admin/class-review-data.php:926
+#: inc/Admin/class-review-data.php:714
 msgid "Stripe refused the secret key"
 msgstr "Stripe ha rifiutato la chiave segreta"
 
-#: inc/Admin/class-review-data.php:927
+#: inc/Admin/class-review-data.php:715
 msgid "Stripe could not be reached"
 msgstr "Non è stato possibile raggiungere Stripe"
 
-#: inc/Admin/class-review-data.php:928
+#: inc/Admin/class-review-data.php:716
 msgid "billing in this currency is not set up"
 msgstr "La fatturazione in questa valuta non è configurata"
 
 #. translators: %s: an error code.
-#: inc/Admin/class-review-data.php:930
+#: inc/Admin/class-review-data.php:718
 #, php-format
 msgid "Stripe refused it (%s)"
 msgstr "Stripe l'ha rifiutata (%s)"
 
-#: inc/Admin/class-review-data.php:942
+#: inc/Admin/class-review-data.php:730
 msgid "Needs review"
 msgstr "Da revisionare"
 
-#: inc/Admin/class-review-data.php:943 inc/Admin/class-review-screen.php:315
+#: inc/Admin/class-review-data.php:731 inc/Admin/class-review-screen.php:315
 msgid "Ad updates"
 msgstr "Aggiornamenti annunci"
 
-#: inc/Admin/class-review-data.php:944
+#: inc/Admin/class-review-data.php:732
 msgid "Advertiser requests"
 msgstr "Richieste inserzionista"
 
-#: inc/Admin/class-review-data.php:945
+#: inc/Admin/class-review-data.php:733
 msgid "With the advertiser"
 msgstr "Con l'inserzionista"
 
-#: inc/Admin/class-review-data.php:946 inc/Core/class-post-statuses.php:208
+#: inc/Admin/class-review-data.php:734 inc/Core/class-post-statuses.php:208
 msgid "Rejected"
 msgstr "Rifiutata"
 
-#: inc/Admin/class-review-data.php:947
+#: inc/Admin/class-review-data.php:735
 #: inc/Portal/class-campaign-list-view-data.php:291
 #: inc/Portal/class-creative-view-data.php:355
 msgid "Running"
 msgstr "In esecuzione"
 
-#: inc/Admin/class-review-data.php:948
+#: inc/Admin/class-review-data.php:736
 #: inc/Portal/class-campaign-history-view-data.php:186
 msgid "Finished"
 msgstr "Completato"
 
-#: inc/Admin/class-review-data.php:949
+#: inc/Admin/class-review-data.php:737
 msgctxt "every campaign"
 msgid "All"
 msgstr "Tutte"
 
-#: inc/Admin/class-review-data.php:965 inc/Admin/class-review-screen.php:513
+#: inc/Admin/class-review-data.php:753 inc/Admin/class-review-screen.php:513
 msgid "Start review"
 msgstr "Avvii la revisione"
 
-#: inc/Admin/class-review-data.php:966
+#: inc/Admin/class-review-data.php:754
 msgid "Release back to the queue"
 msgstr "Rilasci di nuovo nella coda"
 
-#: inc/Admin/class-review-data.php:967
+#: inc/Admin/class-review-data.php:755
 msgid "Request changes"
 msgstr "Richieda modifiche"
 
-#: inc/Admin/class-review-data.php:968
+#: inc/Admin/class-review-data.php:756
 msgid "Reject"
 msgstr "Rifiuti"
 
-#: inc/Admin/class-review-data.php:969
+#: inc/Admin/class-review-data.php:757
 msgid "Approve and publish"
 msgstr "Approvi e pubblichi"
 
-#: inc/Admin/class-review-data.php:970
+#: inc/Admin/class-review-data.php:758
 msgid "Reopen as a draft"
 msgstr "Riapra come bozza"
 
-#: inc/Admin/class-review-data.php:971
+#: inc/Admin/class-review-data.php:759
 msgid "Pause campaign"
 msgstr "Sospenda la campagna"
 
-#: inc/Admin/class-review-data.php:972
+#: inc/Admin/class-review-data.php:760
 msgid "Resume campaign"
 msgstr "Riprendi campagna"
 
-#: inc/Admin/class-review-data.php:973 inc/Portal/class-view-data.php:437
+#: inc/Admin/class-review-data.php:761 inc/Portal/class-view-data.php:437
 msgid "Cancel campaign"
 msgstr "Annulli la campagna"
 
