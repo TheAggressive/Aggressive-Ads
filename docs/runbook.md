@@ -964,6 +964,18 @@ window was exposed.
 
 ## Deployment-specific qualification
 
+**Host evidence for the release issue.** Copy `bin/release/qualify-host.sh` to
+the server and run it from the WordPress root, as the account the site runs
+under: `bash qualify-host.sh > qualification.md`. It records the runtime
+versions, every Aggressive Ads Site Health result (steps 3 to 5 above), the
+scheduled jobs and whether a system cron runs them, whether cache counters stay
+atomic across ten concurrent processes, and the portal's response. With
+`AGGR_PUBLIC_CANARY` and `AGGR_BLOCKED_CANARIES` set, it also runs the egress
+check under *Outbound policy qualification*. It changes nothing it does not
+put back and prints no secret. It exits 1 when a check failed. Paste the
+report into the release issue; mail receipt, backups and restore are recorded
+by hand.
+
 The Phase 11 authorization review, audit-table volume test, and reference HTTP
 load/soak qualification are complete. The recorded result in
 [load-and-soak-testing.md](load-and-soak-testing.md) proves the reference stack,
