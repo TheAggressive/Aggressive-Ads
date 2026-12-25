@@ -470,6 +470,35 @@ final class OwnershipTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Shared configuration is for advertising roles, not every account.
+	 *
+	 * Packages carry prices and placements describe the site's inventory. A
+	 * subscriber holds the core `read` capability like everyone else signed
+	 * in, so reading these must ask for the advertising primitive instead.
+	 *
+	 * @return void
+	 */
+	public function test_a_subscriber_cannot_read_shared_configuration(): void {
+		$placement_id = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PLACEMENT,
+				'post_status' => 'publish',
+			)
+		);
+		$package_id   = (int) self::factory()->post->create(
+			array(
+				'post_type'   => Post_Types::PACKAGE,
+				'post_status' => 'publish',
+			)
+		);
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+
+		$this->assertFalse( current_user_can( 'read_aggr_placement', $placement_id ) );
+		$this->assertFalse( current_user_can( 'read_aggr_package', $package_id ) );
+	}
+
+	/**
 	 * Reading shared configuration is not editing it.
 	 *
 	 * Remapping a placement publishes ads into a different slot on a public

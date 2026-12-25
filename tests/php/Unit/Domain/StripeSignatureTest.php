@@ -59,4 +59,13 @@ final class StripeSignatureTest extends TestCase {
 
 		$this->assertFalse( Stripe_Signature::verify( Stripe_Signature::header( self::PAYLOAD, Fake_Stripe_Keys::signing_secret(), self::NOW ), self::PAYLOAD, '', self::NOW ), 'An empty secret verified a signature.' );
 	}
+
+	/**
+	 * With no secret, nobody can sign. Anyone can compute an HMAC under the
+	 * empty key, so a site whose secret read back empty must refuse every
+	 * request rather than accept one signed with nothing.
+	 */
+	public function test_a_request_signed_with_an_empty_secret_is_refused_when_the_secret_is_empty(): void {
+		$this->assertFalse( Stripe_Signature::verify( Stripe_Signature::header( self::PAYLOAD, '', self::NOW ), self::PAYLOAD, '', self::NOW ) );
+	}
 }
