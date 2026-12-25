@@ -171,7 +171,7 @@ final class Service_Registrar {
 		$container->register(
 			Pending_Work::class,
 			static fn ( Service_Container $c ): Pending_Work => new Pending_Work(
-				$c->get( Campaign_Repository::class )
+				$c->get( \Aggressive\Ads\Repository\Campaign_Query_Repository::class )
 			)
 		);
 

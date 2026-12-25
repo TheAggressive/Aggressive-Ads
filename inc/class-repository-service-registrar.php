@@ -87,6 +87,10 @@ final class Repository_Service_Registrar {
 			static fn (): Campaign_Repository => new Campaign_Repository()
 		);
 		$container->register(
+			\Aggressive\Ads\Repository\Campaign_Query_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Campaign_Query_Repository => new \Aggressive\Ads\Repository\Campaign_Query_Repository()
+		);
+		$container->register(
 			Campaign_Request_Repository::class,
 			static fn (): Campaign_Request_Repository => new Campaign_Request_Repository()
 		);
