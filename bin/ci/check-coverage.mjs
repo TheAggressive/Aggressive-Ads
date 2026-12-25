@@ -6,13 +6,14 @@ import { readFile } from 'node:fs/promises';
  * here: a statement covered by either suite counts once, even when different
  * runners name the same inc/ file from different checkout roots.
  *
- * The 69.75% floor is a ratchet just below the measured 69.86% PCOV baseline.
- * PCOV reports `global` declarations as executable but never marks them hit;
- * Xdebug marks the same 53 declarations hit and reports 70.25% for these exact
- * tests. This threshold is calibrated to the CI driver, not reduced coverage.
- * A test in either appropriate suite can advance it.
+ * The floor is a ratchet just below what CI's PCOV measured: 86.89% on
+ * 2026-12-25. PCOV reports `global` declarations as executable but never marks
+ * them hit, so Xdebug reads a little higher for the same tests; the floor is
+ * calibrated to the CI driver. When coverage climbs more than a point above it,
+ * the run says so, so the floor is raised rather than left behind.
  */
-const MIN_LINE_PERCENT = 69.75;
+const MIN_LINE_PERCENT = 86.5;
+const RAISE_AFTER = 1;
 const reportPaths = process.argv.slice( 2 );
 
 if ( reportPaths.length === 0 ) {
@@ -86,4 +87,10 @@ console.log(
 
 if ( percent < MIN_LINE_PERCENT ) {
 	process.exitCode = 1;
+} else if ( percent - MIN_LINE_PERCENT > RAISE_AFTER ) {
+	console.log(
+		`::notice title=Raise the coverage floor::Coverage is ${ percent.toFixed(
+			2
+		) }%. Raise MIN_LINE_PERCENT in bin/ci/check-coverage.mjs to just below it.`
+	);
 }

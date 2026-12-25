@@ -158,14 +158,17 @@ lane fail rather than quietly reducing coverage.
 | TypeScript | `strict`, `noUncheckedIndexedAccess` |
 | Stylelint | `@wordpress/stylelint-config` |
 | File length | Warn > 800, fail > 1000, no allowlist |
-| PHP coverage | **At least 69.75% of executable `inc/` statements across unit + integration** |
+| PHP coverage | **At least 86.5% of executable `inc/` statements across unit + integration** |
 
 **No baseline.** A baseline is a list of known problems you have agreed to stop looking at, and it only grows. Type issues get fixed as they are introduced, while the context is still in someone's head.
 
-The coverage floor is a regression guard set just below the measured 69.86%
-PCOV baseline, not a substitute for a focused test. The same tests report
-70.25% under Xdebug because that driver marks 53 `global` declarations as hit;
-PCOV does not. The checker unions statements from the isolated unit report and
+The coverage floor is a regression guard set just below what CI's PCOV
+measured (86.89% on 2026-12-25), not a substitute for a focused test. When
+coverage climbs more than a point above the floor, the coverage job posts a
+notice asking for it to be raised, so it follows the real number instead of
+falling behind it (it had sat at 69.75% while coverage reached 86.89%). Xdebug
+reads slightly higher for the same tests because it marks `global`
+declarations as hit; PCOV does not. The checker unions statements from the isolated unit report and
 the single-site WordPress report, normalizing their checkout paths and counting
 a statement hit by either suite once. Multisite remains a separate behavioral
 gate rather than part of this metric.
