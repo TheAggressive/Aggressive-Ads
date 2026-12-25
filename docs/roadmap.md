@@ -183,7 +183,7 @@ presets and delivery defaults (#400), the delivery goal campaigns report against
 Current product issues include:
 
 - #282 proposal, quote and insertion-order workflow (complete; see [proposals](platform-proposals.md));
-- #283 publisher sales/revenue dashboard;
+- #283 publisher sales/revenue dashboard (built; see [sales dashboard](platform-sales-dashboard.md#exit-evidence));
 - #284 deterministic renewal/sales intelligence (built; see [opportunities](platform-opportunities.md#exit-evidence));
 - #285 CRM integration boundary;
 - #286 cross-channel campaign model;

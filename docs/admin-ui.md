@@ -22,7 +22,7 @@ the same palette.
 
 ## The screens
 
-Eleven submenus, in the order they appear in the sidebar. Every one is gated by
+Fourteen submenus, in the order they appear in the sidebar. Every one is gated by
 its own capability. The order is `Menu::SCREENS`, grouped by the work as each
 header's eyebrow names it: the campaigns waiting on a decision, the inventory
 that is sold, who buys it, how it performed, then setup. The sidebar is sorted
@@ -40,6 +40,7 @@ same list; `MenuOrderTest` holds both. The umbrella issue tracks the work (see
 | Outlook | `aggr-forecast` | `aggr_manage_placements` | See which placements are oversold and which have room; list, confirm and release the bookings on one (**Bookings** row action) | `Forecast_Screen` → `src/admin/forecast/` (summary figures + DataViews + bookings modal) | Minor polish, then a link with Placements |
 | Packages | `aggr-packages` | `aggr_manage_packages` | Decide what advertisers can buy and at what price | `Package_Screen` → `src/admin/packages/` (product cards + one modal editor) | Structural |
 | Organizations | `aggr-organizations` | `aggr_manage_orgs` | Add, suspend, reactivate and manage members of advertiser accounts; billing terms for `aggr_manage_billing` | `Organization_Screen` → `src/admin/organizations/` (server-paged DataViews + modals) | Minor polish |
+| Sales | `aggr-sales` | `aggr_manage_billing` | See what was sold, invoiced and collected each month, who bought it, what ends soon and what under-delivery could cost; listed when Billing is | `Sales_Screen` → `src/admin/sales/` (stat tiles + three fixed DataViews; read-only, no route) | — |
 | Billing | `aggr-billing` | `aggr_manage_billing` | Invoices, payments, credits and refunds; listed while billing is on or invoices remain | `Billing_Screen` → `src/admin/billing/` (server-paged DataViews + modals) | — |
 | Codes | `aggr-codes` | `aggr_manage_billing` | Make a discount or prepaid code, see how often it was used, end it | `Campaign_Code_Screen` → `src/admin/codes/` (server-paged DataViews + modals; a prepaid code is shown once) | — |
 | Reports | `aggr-reports` | `aggr_view_reports` | Explain fill: how often slots filled, and why they did not | `Reports_Screen` (PHP postboxes and tables) + `src/admin/reports/` (utilisation DataViews) | Structural |

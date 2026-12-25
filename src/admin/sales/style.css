@@ -1,0 +1,131 @@
+/*
+ * The sales dashboard: stat tiles in the portal's style, sections that each
+ * say what they count, and two ranked tables side by side.
+ *
+ * The page header, the tokens, the table surface and the scroll region are
+ * shared with every Advertising screen and live in `src/styles/admin-native.css`.
+ */
+.aggr-sales {
+	display: grid;
+	gap: 32px;
+	margin-top: 24px;
+}
+
+.aggr-sales__tiles {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.aggr-sales__tile {
+	background: var(--aggr-color-surface);
+	border: 1px solid var(--aggr-border-color);
+	border-radius: 12px;
+	padding: 20px 24px;
+	min-width: 0;
+}
+
+/* The portal's stat label: small, monospaced, spaced out, and quiet. */
+.aggr-sales__label {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	color: var(--aggr-color-text-subtle);
+	font-family: var(--aggr-font-mono);
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	margin: 0 0 8px;
+	text-transform: uppercase;
+}
+
+/* One line per currency: amounts in two currencies are never added. */
+.aggr-sales__figure {
+	display: grid;
+	gap: 4px;
+	color: var(--aggr-color-text);
+	font-family: var(--aggr-font);
+	font-size: 24px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+
+.aggr-sales__count {
+	font-size: 30px;
+	letter-spacing: -0.025em;
+}
+
+.aggr-sales__count + .aggr-sales__line,
+.aggr-sales__count ~ .aggr-sales__line {
+	color: var(--aggr-color-text-muted);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+
+/* Only a count of problems is coloured, as on the Outlook. */
+.aggr-sales__figure--alarm .aggr-sales__count {
+	color: var(--aggr-color-danger);
+}
+
+.aggr-sales__none {
+	color: var(--aggr-color-text-muted);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.aggr-sales__caption {
+	color: var(--aggr-color-text-muted);
+	font-size: 13px;
+	margin: 8px 0 0;
+}
+
+.aggr-sales__section {
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+}
+
+.aggr-sales__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.wrap.aggr-admin .aggr-sales__head h2 {
+	margin: 0;
+}
+
+.aggr-sales__intro {
+	color: var(--aggr-color-text-muted);
+	margin: 4px 0 0;
+	max-width: 75ch;
+}
+
+.aggr-sales__link {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--aggr-color-text);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.aggr-sales__link:hover,
+.aggr-sales__link:focus-visible {
+	color: var(--aggr-color-accent);
+}
+
+/* Read against each other, so side by side when there is room. */
+.aggr-sales__pair {
+	display: grid;
+	gap: 32px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}

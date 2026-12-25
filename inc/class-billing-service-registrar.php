@@ -256,6 +256,29 @@ final class Billing_Service_Registrar {
 		);
 
 		$container->register(
+			\Aggressive\Ads\Repository\Sales_Figures_Repository::class,
+			static fn (): \Aggressive\Ads\Repository\Sales_Figures_Repository => new \Aggressive\Ads\Repository\Sales_Figures_Repository()
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Sales_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Sales_Data => new \Aggressive\Ads\Admin\Sales_Data(
+				$c->get( \Aggressive\Ads\Repository\Sales_Figures_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Org_Repository::class ),
+				$c->get( \Aggressive\Ads\Repository\Package_Repository::class ),
+				$c->get( \Aggressive\Ads\Admin\Forecast_Data::class )
+			)
+		);
+
+		$container->register(
+			\Aggressive\Ads\Admin\Sales_Screen::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Admin\Sales_Screen => new \Aggressive\Ads\Admin\Sales_Screen(
+				$c->get( \Aggressive\Ads\Admin\Sales_Data::class ),
+				$c->get( \Aggressive\Ads\Admin\Billing_Screen::class )
+			)
+		);
+
+		$container->register(
 			\Aggressive\Ads\REST\Billing_Invoices_Controller::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\REST\Billing_Invoices_Controller => new \Aggressive\Ads\REST\Billing_Invoices_Controller(
 				$c->get( \Aggressive\Ads\Admin\Billing_Data::class )

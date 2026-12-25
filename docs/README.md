@@ -67,6 +67,7 @@ Then, as needed:
 | [platform-p20-publisher-workflow.md](platform-p20-publisher-workflow.md) | Campaign messages, account owners, bulk actions, renewals, under-delivery and make-goods |
 | [platform-proposals.md](platform-proposals.md) | Proposals, quotes and insertion orders (#282): versions, discount approval, locked conversion |
 | [platform-opportunities.md](platform-opportunities.md) | Renewal and sales suggestions for staff (#284): the rules, their facts and dismissal |
+| [platform-sales-dashboard.md](platform-sales-dashboard.md) | The staff sales dashboard (#283): what each figure reads, the site's months, and who sees which part |
 | [platform-codes.md](platform-codes.md) | Discount and prepaid codes: their limits, how a price is decided, when a use counts, and why a prepaid campaign is not billed |
 | [advertiser-inventory-storefront.md](advertiser-inventory-storefront.md) | The portal's Inventory screen: availability, campaign requests and *Ask for a quote* |
 | [scheduled-advertiser-reports.md](scheduled-advertiser-reports.md) | Weekly and monthly report emails members opt into |

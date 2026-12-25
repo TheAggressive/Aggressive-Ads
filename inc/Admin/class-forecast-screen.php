@@ -109,6 +109,11 @@ final class Forecast_Screen implements Service {
 		$this->hook_suffix = is_string( $hook ) ? $hook : '';
 	}
 
+	/** The screen's address. */
+	public static function url(): string {
+		return add_query_arg( 'page', self::MENU_SLUG, admin_url( 'admin.php' ) );
+	}
+
 	/** Renders the outlook to an authorized reader. */
 	public function render(): void {
 		if ( ! current_user_can( Capabilities::MANAGE_PLACEMENTS ) ) {
