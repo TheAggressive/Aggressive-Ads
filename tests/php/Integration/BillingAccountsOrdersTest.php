@@ -252,6 +252,17 @@ final class BillingAccountsOrdersTest extends WP_UnitTestCase {
 		$this->assertSame( Billing_Terms::INVOICE, $this->orders->open_for_campaign( $campaign )['terms'] );
 	}
 
+	/**
+	 * With billing off, approval sells nothing: no order, so no invoice.
+	 */
+	public function test_nothing_is_sold_while_billing_is_off(): void {
+		$this->billing( false );
+		$campaign = $this->campaign( 45000 );
+
+		$this->assertSame( 0, Plugin::instance()->container()->get( Orders::class )->record_sale( $campaign ) );
+		$this->assertNull( $this->orders->open_for_campaign( $campaign ) );
+	}
+
 	public function test_approving_again_keeps_an_unchanged_sale_and_replaces_a_changed_one(): void {
 		$this->billing( true );
 		$campaign = $this->campaign( 45000 );

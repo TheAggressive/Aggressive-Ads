@@ -267,6 +267,50 @@ final class StripeEventsTest extends WP_UnitTestCase {
 		$this->assertSame( 404, $this->deliver( 'invoice.paid', $sold['invoice'] )->get_status() );
 	}
 
+	/**
+	 * A signed body whose event id is not Stripe's shape is refused and not
+	 * stored. The id is the inbox's dedupe key and is written to the audit log.
+	 */
+	public function test_an_event_whose_id_is_not_stripes_is_refused(): void {
+		$sold = $this->invoiced();
+
+		foreach ( array( 'not-an-event', 'evt_', 'evt_../../x', 'evt_' . str_repeat( 'a', 181 ) ) as $id ) {
+			$this->assertSame( 400, $this->deliver( 'invoice.paid', $sold['invoice'], null, '', $id )->get_status(), $id );
+		}
+
+		$this->assertSame( array(), $this->event_states() );
+	}
+
+	/**
+	 * An event already settled is not handled again, so a stray call cannot
+	 * send Stripe another request on its behalf.
+	 */
+	public function test_a_settled_event_is_not_processed_again(): void {
+		global $wpdb;
+
+		$sold = $this->invoiced();
+		$this->set(
+			$sold['invoice'],
+			array(
+				'status'      => 'paid',
+				'amount_paid' => 45000,
+			)
+		);
+		$this->deliver( 'invoice.paid', $sold['invoice'] );
+		$this->process();
+
+		$this->assertSame( array( Provider_Event_Repository::PROCESSED ), $this->event_states() );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Integration fixture lookup.
+		$id    = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i', Plugin::instance()->container()->get( Provider_Event_Repository::class )->table_name() ) );
+		$asked = count( $this->sent );
+
+		Plugin::instance()->container()->get( Stripe_Events::class )->process( $id );
+
+		$this->assertCount( $asked, $this->sent, 'A settled event asked Stripe again.' );
+		$this->assertSame( 45000, $this->balance( Ledger_Account::CASH_PROVIDER ) );
+	}
+
 	public function test_failed_payment_entries_leave_the_event_retryable(): void {
 		global $wpdb;
 
