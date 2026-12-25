@@ -499,10 +499,13 @@ final class SalesDashboardTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_screen_is_for_billing_staff_while_billing_has_records(): void {
-		global $submenu;
+		global $menu, $submenu;
 
 		$screen = Plugin::instance()->container()->get( Sales_Screen::class );
 
+		// An earlier test's top-level menu makes WordPress repeat the parent
+		// as a first submenu item: only this screen's own entry is asserted.
+		$menu    = array();
 		$submenu = array();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => Roles::REVIEWER ) ) );
 		$screen->register_menu();
