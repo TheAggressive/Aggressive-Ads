@@ -55,6 +55,7 @@ final class Menu implements Service {
 		Forecast_Screen::MENU_SLUG          => Capabilities::MANAGE_PLACEMENTS,
 		Package_Screen::MENU_SLUG           => Capabilities::MANAGE_PACKAGES,
 		Organization_Screen::MENU_SLUG      => Capabilities::MANAGE_ORGS,
+		Sales_Screen::MENU_SLUG             => Capabilities::MANAGE_BILLING,
 		Billing_Screen::MENU_SLUG           => Capabilities::MANAGE_BILLING,
 		Campaign_Code_Screen::MENU_SLUG     => Capabilities::MANAGE_BILLING,
 		Reports_Screen::MENU_SLUG           => Capabilities::VIEW_REPORTS,

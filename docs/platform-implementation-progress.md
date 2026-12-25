@@ -171,7 +171,7 @@ into phase definitions:
 - #280 advertiser inventory storefront and booking;
 - #281 reusable campaign templates / sales-product presets (complete);
 - #282 proposal, quote and insertion-order workflow (complete; see [proposals](platform-proposals.md#exit-evidence));
-- #283 publisher sales and revenue dashboard;
+- #283 publisher sales and revenue dashboard (built; see [sales dashboard](platform-sales-dashboard.md#exit-evidence));
 - #284 deterministic renewal and sales intelligence (built; see [opportunities](platform-opportunities.md#exit-evidence));
 - #285 CRM integration boundary;
 - #286 cross-channel campaign and line-item model;

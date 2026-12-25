@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-24T05:33:18+00:00\n"
+"POT-Creation-Date: 2026-12-25T03:06:49+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -126,7 +126,7 @@ msgid "Schedule"
 msgstr "Programación"
 
 #: inc/Admin/class-approval-readiness.php:126
-#: inc/Admin/class-forecast-screen.php:170
+#: inc/Admin/class-forecast-screen.php:175
 #: inc/Admin/class-package-screen.php:185
 #: inc/Admin/class-placement-screen.php:121
 #: inc/Admin/class-placement-screen.php:122
@@ -175,14 +175,14 @@ msgstr "Facturación"
 #: inc/Admin/class-billing-screen.php:112
 #: inc/Admin/class-campaign-code-screen.php:97
 #: inc/Admin/class-conversions-screen.php:146
-#: inc/Admin/class-forecast-screen.php:116 inc/Admin/class-menu.php:353
+#: inc/Admin/class-forecast-screen.php:121 inc/Admin/class-menu.php:354
 #: inc/Admin/class-organization-screen.php:120
 #: inc/Admin/class-package-screen.php:109
 #: inc/Admin/class-placement-screen.php:137
 #: inc/Admin/class-proposal-screen.php:114
 #: inc/Admin/class-reports-screen.php:143 inc/Admin/class-review-screen.php:183
-#: inc/Admin/class-sales-opportunity-screen.php:99
-#: inc/Admin/class-settings-screen.php:166
+#: inc/Admin/class-sales-opportunity-screen.php:104
+#: inc/Admin/class-sales-screen.php:108 inc/Admin/class-settings-screen.php:166
 #: inc/Admin/class-shortfall-screen.php:111
 msgid "You do not have permission to view this page."
 msgstr "No tiene permiso para ver esta página."
@@ -213,7 +213,8 @@ msgstr "Factura"
 #: inc/Admin/class-campaign-code-screen.php:217
 #: inc/Admin/class-proposal-screen.php:247
 #: inc/Admin/class-review-screen.php:342
-#: inc/Admin/class-sales-opportunity-screen.php:151
+#: inc/Admin/class-sales-opportunity-screen.php:156
+#: inc/Admin/class-sales-screen.php:243
 #: inc/Admin/class-shortfall-screen.php:169 inc/Core/class-post-types.php:198
 #: templates/portal/organization.php:15 templates/portal/partials/rail.php:38
 #: templates/portal/screens/account.php:143
@@ -224,10 +225,10 @@ msgid "Organization"
 msgstr "Organización"
 
 #: inc/Admin/class-billing-screen.php:176
-#: inc/Admin/class-forecast-screen.php:193
+#: inc/Admin/class-forecast-screen.php:198
 #: inc/Admin/class-proposal-screen.php:314
 #: inc/Admin/class-review-screen.php:309
-#: inc/Admin/class-sales-opportunity-screen.php:150
+#: inc/Admin/class-sales-opportunity-screen.php:155
 #: inc/Admin/class-shortfall-screen.php:168 inc/Core/class-post-types.php:201
 #: inc/Portal/class-report-actions.php:252
 #: templates/portal/partials/campaign-status.php:240
@@ -367,13 +368,13 @@ msgstr "Introduzca un importe superior a cero y no superior a %s."
 
 #: inc/Admin/class-billing-screen.php:208
 #: inc/Admin/class-reports-screen.php:564 inc/Admin/class-review-screen.php:384
-#: inc/Admin/class-sales-opportunity-screen.php:164
+#: inc/Admin/class-sales-opportunity-screen.php:169
 #: inc/Admin/class-shortfall-screen.php:205
 msgid "Reason"
 msgstr "Motivo"
 
 #: inc/Admin/class-billing-screen.php:209
-#: inc/Admin/class-sales-opportunity-screen.php:165
+#: inc/Admin/class-sales-opportunity-screen.php:170
 #: inc/Admin/class-shortfall-screen.php:207
 msgid "Kept in the audit log. The advertiser does not see it."
 msgstr "Conservado en el registro de auditoría. El anunciante no lo ve."
@@ -439,7 +440,7 @@ msgstr "Dado de baja. Stripe ha marcado la factura como incobrable."
 #: inc/Admin/class-package-screen.php:161
 #: inc/Admin/class-placement-screen.php:196
 #: inc/Admin/class-review-screen.php:415
-#: inc/Admin/class-sales-opportunity-screen.php:166
+#: inc/Admin/class-sales-opportunity-screen.php:171
 #: inc/Admin/class-settings-screen.php:410
 #: inc/Admin/class-shortfall-screen.php:208
 #: templates/portal/partials/campaign-overlays.php:304
@@ -454,7 +455,7 @@ msgstr "No se pudieron cargar las facturas."
 
 #: inc/Admin/class-billing-screen.php:225
 #: inc/Admin/class-campaign-code-screen.php:233
-#: inc/Admin/class-sales-opportunity-screen.php:168
+#: inc/Admin/class-sales-opportunity-screen.php:173
 #: inc/Admin/class-shortfall-screen.php:210
 msgid "That could not be done."
 msgstr "No se pudo hacer."
@@ -618,7 +619,7 @@ msgstr "Fechas"
 
 #: inc/Admin/class-campaign-code-screen.php:163
 #: inc/Admin/class-conversions-screen.php:212
-#: inc/Admin/class-forecast-screen.php:167
+#: inc/Admin/class-forecast-screen.php:172
 #: inc/Admin/class-placement-screen.php:199
 #: inc/Admin/class-review-screen.php:312 inc/Admin/class-review-screen.php:338
 #: templates/portal/partials/campaign-table.php:57
@@ -742,7 +743,7 @@ msgstr "Solo cubre paquetes con un precio superior a este, en la misma moneda."
 
 #: inc/Admin/class-campaign-code-screen.php:191
 #: inc/Admin/class-conversions-screen.php:206
-#: inc/Admin/class-package-screen.php:193
+#: inc/Admin/class-package-screen.php:193 inc/Admin/class-sales-screen.php:229
 msgid "Currency"
 msgstr "Moneda"
 
@@ -845,7 +846,7 @@ msgstr ""
 #: inc/Admin/class-proposal-screen.php:285
 #: inc/Admin/class-sales-opportunity-data.php:309
 #: inc/Admin/class-sales-opportunity-data.php:497
-#: inc/Core/class-post-types.php:200
+#: inc/Admin/class-sales-screen.php:244 inc/Core/class-post-types.php:200
 #: inc/Workflow/class-campaign-change-summary.php:88
 #: templates/partials/insertion-order.php:55
 #: templates/portal/partials/campaign-order-summary.php:148
@@ -1064,7 +1065,7 @@ msgid "Reporting key"
 msgstr "Clave de informes"
 
 #: inc/Admin/class-conversions-screen.php:213
-#: inc/Admin/class-forecast-screen.php:196
+#: inc/Admin/class-forecast-screen.php:201
 #: templates/portal/screens/organization.php:104
 #: templates/portal/screens/organization.php:194
 msgid "Actions"
@@ -1447,8 +1448,8 @@ msgid "Turkish lira"
 msgstr "lira turca"
 
 #: inc/Admin/class-forecast-screen.php:102
-#: inc/Admin/class-forecast-screen.php:124
-#: inc/Admin/class-forecast-screen.php:135
+#: inc/Admin/class-forecast-screen.php:129
+#: inc/Admin/class-forecast-screen.php:140
 #: inc/Admin/class-placement-screen.php:176
 msgid "Inventory outlook"
 msgstr "Perspectiva del inventario"
@@ -1457,13 +1458,13 @@ msgstr "Perspectiva del inventario"
 msgid "Outlook"
 msgstr "Perspectiva"
 
-#: inc/Admin/class-forecast-screen.php:125
+#: inc/Admin/class-forecast-screen.php:130
 msgid "The outlook screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La pantalla de previsión no se ha construido. Ejecute “pnpm build” y "
 "recargue."
 
-#: inc/Admin/class-forecast-screen.php:136
+#: inc/Admin/class-forecast-screen.php:141
 msgid ""
 "How many impressions each placement is forecast to offer, how many are "
 "already booked, and what is left to sell."
@@ -1471,19 +1472,19 @@ msgstr ""
 "Cuántas impresiones se prevé que ofrezca cada emplazamiento, cuántas ya "
 "están reservadas y lo que queda por vender."
 
-#: inc/Admin/class-forecast-screen.php:140
+#: inc/Admin/class-forecast-screen.php:145
 msgid "This screen needs JavaScript."
 msgstr "Esta pantalla necesita JavaScript."
 
-#: inc/Admin/class-forecast-screen.php:161
+#: inc/Admin/class-forecast-screen.php:166
 msgid "Page opportunities only"
 msgstr "Solo oportunidades de página"
 
-#: inc/Admin/class-forecast-screen.php:162
+#: inc/Admin/class-forecast-screen.php:167
 msgid "Manage placements"
 msgstr "Gestionar emplazamientos"
 
-#: inc/Admin/class-forecast-screen.php:163
+#: inc/Admin/class-forecast-screen.php:168
 #: inc/Admin/class-report-export.php:150 inc/Admin/class-reports-screen.php:314
 #: inc/Admin/class-reports-screen.php:643 inc/Admin/class-review-screen.php:311
 #: inc/Core/class-post-types.php:199
@@ -1496,105 +1497,105 @@ msgid_plural "Placements"
 msgstr[0] "Emplazamiento"
 msgstr[1] "Emplazamientos"
 
-#: inc/Admin/class-forecast-screen.php:164
-#: inc/Admin/class-review-screen.php:535
+#: inc/Admin/class-forecast-screen.php:169
+#: inc/Admin/class-review-screen.php:535 inc/Admin/class-sales-screen.php:271
 msgid "Forecast"
 msgstr "Previsión"
 
-#: inc/Admin/class-forecast-screen.php:165
+#: inc/Admin/class-forecast-screen.php:170 inc/Admin/class-sales-screen.php:272
 msgid "Booked"
 msgstr "Reservado"
 
-#: inc/Admin/class-forecast-screen.php:166
+#: inc/Admin/class-forecast-screen.php:171
 #: inc/Admin/class-review-screen.php:537
 msgid "Remaining"
 msgstr "Restante"
 
-#: inc/Admin/class-forecast-screen.php:168
+#: inc/Admin/class-forecast-screen.php:173
 msgid "Confidence"
 msgstr "Confianza"
 
-#: inc/Admin/class-forecast-screen.php:169
+#: inc/Admin/class-forecast-screen.php:174
 msgid "Window"
 msgstr "Ventana"
 
-#: inc/Admin/class-forecast-screen.php:171
-#: inc/Admin/class-forecast-screen.php:180
+#: inc/Admin/class-forecast-screen.php:176
+#: inc/Admin/class-forecast-screen.php:185
 msgid "Oversold"
 msgstr "Sobreventa"
 
-#: inc/Admin/class-forecast-screen.php:172
+#: inc/Admin/class-forecast-screen.php:177
 msgid "Not yet forecast"
 msgstr "Aún sin previsión"
 
-#: inc/Admin/class-forecast-screen.php:173
+#: inc/Admin/class-forecast-screen.php:178
 #: inc/Admin/class-placement-screen.php:197
 msgid "Search placements"
 msgstr "Buscar emplazamientos"
 
-#: inc/Admin/class-forecast-screen.php:174
+#: inc/Admin/class-forecast-screen.php:179
 msgid "No active placements to forecast."
 msgstr "No hay emplazamientos activos para la previsión."
 
-#: inc/Admin/class-forecast-screen.php:175
+#: inc/Admin/class-forecast-screen.php:180
 msgid "Outlook for each placement"
 msgstr "Previsión para cada emplazamiento"
 
 #. translators: shown instead of a number when a placement has never been forecast.
-#: inc/Admin/class-forecast-screen.php:178
+#: inc/Admin/class-forecast-screen.php:183
 msgid "Not forecast"
 msgstr "Sin previsión"
 
-#: inc/Admin/class-forecast-screen.php:179
+#: inc/Admin/class-forecast-screen.php:184
 #: inc/Admin/class-sales-opportunity-data.php:531
 msgid "Available"
 msgstr "Disponible"
 
-#: inc/Admin/class-forecast-screen.php:181
+#: inc/Admin/class-forecast-screen.php:186
 msgid "Unmeasured"
 msgstr "Sin medir"
 
-#: inc/Admin/class-forecast-screen.php:182
+#: inc/Admin/class-forecast-screen.php:187
 msgid "None"
 msgstr "Ninguno"
 
-#: inc/Admin/class-forecast-screen.php:183
+#: inc/Admin/class-forecast-screen.php:188
 msgid "Low"
 msgstr "Bajo"
 
-#: inc/Admin/class-forecast-screen.php:184
+#: inc/Admin/class-forecast-screen.php:189
 msgid "Medium"
 msgstr "Mediano"
 
-#: inc/Admin/class-forecast-screen.php:185
+#: inc/Admin/class-forecast-screen.php:190
 msgid "High"
 msgstr "Alto"
 
-#: inc/Admin/class-forecast-screen.php:188
+#: inc/Admin/class-forecast-screen.php:193
 msgid "Bookings"
 msgstr "Reservas"
 
 #. translators: %s: placement name.
-#: inc/Admin/class-forecast-screen.php:190
+#: inc/Admin/class-forecast-screen.php:195
 #, php-format
 msgid "Bookings on %s"
 msgstr "Reservas en %s"
 
-#: inc/Admin/class-forecast-screen.php:191
+#: inc/Admin/class-forecast-screen.php:196
 msgid "Nothing is held on this placement during the window."
 msgstr "No se retiene nada en este emplazamiento durante la ventana."
 
-#: inc/Admin/class-forecast-screen.php:192
+#: inc/Admin/class-forecast-screen.php:197
 msgid "The bookings could not be loaded or changed. Reload and try again."
 msgstr ""
 "No se pudieron cargar ni modificar las reservas. Recargue e inténtelo de "
 "nuevo."
 
-#: inc/Admin/class-forecast-screen.php:194
+#: inc/Admin/class-forecast-screen.php:199
 msgid "Dates (UTC)"
 msgstr "Fechas (UTC)"
 
-#: inc/Admin/class-forecast-screen.php:195
+#: inc/Admin/class-forecast-screen.php:200
 #: inc/Portal/class-delivery-view-data.php:314
 #: inc/Portal/class-report-actions.php:254
 #: templates/portal/partials/campaign-table.php:63
@@ -1603,36 +1604,36 @@ msgstr "Fechas (UTC)"
 msgid "Impressions"
 msgstr "Impresiones"
 
-#: inc/Admin/class-forecast-screen.php:197
+#: inc/Admin/class-forecast-screen.php:202
 msgid "No campaign"
 msgstr "Sin campaña"
 
-#: inc/Admin/class-forecast-screen.php:198
+#: inc/Admin/class-forecast-screen.php:203
 #: inc/Admin/class-review-screen.php:545
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: inc/Admin/class-forecast-screen.php:199
+#: inc/Admin/class-forecast-screen.php:204
 #: inc/Admin/class-review-screen.php:386 inc/Admin/class-review-screen.php:546
 msgid "Release"
 msgstr "Liberar"
 
-#: inc/Admin/class-forecast-screen.php:200
+#: inc/Admin/class-forecast-screen.php:205
 #: inc/Admin/class-review-screen.php:547
 msgid "Held"
 msgstr "Retenido"
 
-#: inc/Admin/class-forecast-screen.php:201
+#: inc/Admin/class-forecast-screen.php:206
 #: inc/Admin/class-review-screen.php:548
 msgid "Confirmed"
 msgstr "Confirmado"
 
-#: inc/Admin/class-forecast-screen.php:202
+#: inc/Admin/class-forecast-screen.php:207
 #: inc/Admin/class-review-screen.php:549
 msgid "Released"
 msgstr "Publicado"
 
-#: inc/Admin/class-forecast-screen.php:203
+#: inc/Admin/class-forecast-screen.php:208
 #: inc/Admin/class-review-screen.php:550
 msgid "Expired"
 msgstr "Caducado"
@@ -1953,8 +1954,8 @@ msgid "No owner yet"
 msgstr "Sin propietario"
 
 #: inc/Admin/class-organization-screen.php:207
-#: inc/Core/class-post-types.php:201 templates/portal/campaigns.php:15
-#: templates/portal/partials/rail.php:36
+#: inc/Admin/class-sales-screen.php:245 inc/Core/class-post-types.php:201
+#: templates/portal/campaigns.php:15 templates/portal/partials/rail.php:36
 #: templates/portal/screens/campaign.php:209
 #: templates/portal/screens/campaigns.php:73
 #: templates/portal/screens/campaigns.php:74
@@ -4790,6 +4791,28 @@ msgstr "Actualización del anuncio rechazada."
 msgid "That change could not be saved."
 msgstr "No se pudo guardar ese cambio."
 
+#: inc/Admin/class-sales-data.php:134
+#, fuzzy
+msgid "(deleted organization)"
+msgstr "una organización eliminada"
+
+#: inc/Admin/class-sales-data.php:172
+#, fuzzy
+msgid "(deleted package)"
+msgstr "Un paquete eliminado"
+
+#: inc/Admin/class-sales-data.php:172
+#, fuzzy
+msgid "No package"
+msgstr "Nuevo paquete"
+
+#: inc/Admin/class-sales-data.php:326
+#, fuzzy
+msgid "The sales figures could not be read. Reload the page to try again."
+msgstr ""
+"Esas acciones no se pudieron guardar. Recargue la página e inténtelo de "
+"nuevo."
+
 #: inc/Admin/class-sales-opportunity-data.php:197
 msgid "Earlier renewals"
 msgstr "Renovaciones anteriores"
@@ -4982,6 +5005,7 @@ msgid "Accepted, but the new campaign could not be made"
 msgstr "Aceptado, pero no se pudo crear la nueva campaña"
 
 #: inc/Admin/class-sales-opportunity-data.php:513
+#: inc/Admin/class-sales-screen.php:257
 msgid "Not offered yet"
 msgstr "Aún no se ofrece"
 
@@ -5017,19 +5041,19 @@ msgid "Could not be checked"
 msgstr "No se pudo verificar"
 
 #: inc/Admin/class-sales-opportunity-data.php:626
-#: inc/Admin/class-sales-opportunity-screen.php:167
+#: inc/Admin/class-sales-opportunity-screen.php:172
 #: inc/Admin/class-shortfall-screen.php:209
 msgid "The list could not be loaded."
 msgstr "No se pudo cargar la lista."
 
-#: inc/Admin/class-sales-opportunity-screen.php:108
+#: inc/Admin/class-sales-opportunity-screen.php:113
 msgid ""
 "The opportunities screen has not been built. Run “pnpm build” and reload."
 msgstr ""
 "La pantalla de oportunidades no se ha construido. Ejecute “pnpm build” y "
 "recargue."
 
-#: inc/Admin/class-sales-opportunity-screen.php:117
+#: inc/Admin/class-sales-opportunity-screen.php:122
 msgid ""
 "Campaigns and advertisers worth following up, with the facts behind each. "
 "Nothing here is sent, renewed or charged for you."
@@ -5038,61 +5062,62 @@ msgstr ""
 "cada una. Nada de lo que se muestra aquí se envía, renueva ni se le cobra "
 "automáticamente."
 
-#: inc/Admin/class-sales-opportunity-screen.php:121
+#: inc/Admin/class-sales-opportunity-screen.php:126
 msgid "The opportunities screen needs JavaScript enabled."
 msgstr "La pantalla de oportunidades requiere JavaScript habilitado."
 
-#: inc/Admin/class-sales-opportunity-screen.php:128
+#: inc/Admin/class-sales-opportunity-screen.php:133
 msgctxt "sales follow-ups admin screen"
 msgid "Opportunities"
 msgstr "Oportunidades"
 
-#: inc/Admin/class-sales-opportunity-screen.php:152
+#: inc/Admin/class-sales-opportunity-screen.php:157
 msgctxt "opportunities column: what kind of follow-up this is"
 msgid "Follow up"
 msgstr "Seguimiento"
 
-#: inc/Admin/class-sales-opportunity-screen.php:153
+#: inc/Admin/class-sales-opportunity-screen.php:158
 msgctxt "opportunities column: the facts behind a suggestion"
 msgid "Why"
 msgstr "Por qué"
 
-#: inc/Admin/class-sales-opportunity-screen.php:154
+#: inc/Admin/class-sales-opportunity-screen.php:159
 #: inc/Admin/class-shortfall-screen.php:175
 msgid "Under-delivered"
 msgstr "Entrega insuficiente"
 
-#: inc/Admin/class-sales-opportunity-screen.php:155
+#: inc/Admin/class-sales-opportunity-screen.php:160
+#: inc/Admin/class-sales-screen.php:263
 #: inc/Admin/class-shortfall-screen.php:174
 msgid "Behind pace"
 msgstr "Por detrás del ritmo"
 
-#: inc/Admin/class-sales-opportunity-screen.php:156
+#: inc/Admin/class-sales-opportunity-screen.php:161
 msgctxt "a campaign worth renewing"
 msgid "Ending soon"
 msgstr "Finaliza pronto"
 
-#: inc/Admin/class-sales-opportunity-screen.php:157
+#: inc/Admin/class-sales-opportunity-screen.php:162
 msgctxt "an ad whose click rate fell"
 msgid "Fewer clicks"
 msgstr "Menos clics"
 
-#: inc/Admin/class-sales-opportunity-screen.php:158
+#: inc/Admin/class-sales-opportunity-screen.php:163
 msgctxt "an advertiser who could be offered more"
 msgid "Larger package"
 msgstr "Paquete más grande"
 
-#: inc/Admin/class-sales-opportunity-screen.php:159
+#: inc/Admin/class-sales-opportunity-screen.php:164
 msgctxt "an advertiser with nothing booked since their last campaign"
 msgid "Not rebooked"
 msgstr "Sin recontratar"
 
-#: inc/Admin/class-sales-opportunity-screen.php:160
+#: inc/Admin/class-sales-opportunity-screen.php:165
 msgctxt "set a suggestion aside"
 msgid "Dismiss"
 msgstr "Descartar"
 
-#: inc/Admin/class-sales-opportunity-screen.php:161
+#: inc/Admin/class-sales-opportunity-screen.php:166
 msgid ""
 "Hides this suggestion for all staff until the facts behind it change. It "
 "decides nothing about the campaign, and the advertiser is not told."
@@ -5101,15 +5126,15 @@ msgstr ""
 "que la sustentan. No decide nada sobre la campaña y no se informa al "
 "anunciante."
 
-#: inc/Admin/class-sales-opportunity-screen.php:162
+#: inc/Admin/class-sales-opportunity-screen.php:167
 msgid "Dismiss suggestion"
 msgstr "Descartar sugerencia"
 
-#: inc/Admin/class-sales-opportunity-screen.php:163
+#: inc/Admin/class-sales-opportunity-screen.php:168
 msgid "Suggestion dismissed."
 msgstr "Sugerencia descartada."
 
-#: inc/Admin/class-sales-opportunity-screen.php:169
+#: inc/Admin/class-sales-opportunity-screen.php:174
 msgid ""
 "Nothing to follow up. Campaigns ending soon, under-delivery, ads losing "
 "clicks and advertisers to contact again appear here."
@@ -5117,6 +5142,265 @@ msgstr ""
 "Nada que seguir. Las campañas que terminan pronto, las que no alcanzan la "
 "entrega prevista, los anuncios que pierden clics y los anunciantes a los que "
 "volver a contactar aparecen aquí."
+
+#: inc/Admin/class-sales-screen.php:66 inc/Admin/class-sales-screen.php:67
+#: inc/Admin/class-sales-screen.php:116 inc/Admin/class-sales-screen.php:127
+#: inc/Admin/class-sales-screen.php:135
+msgid "Sales"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:117
+#, fuzzy
+msgid "The sales screen has not been built. Run “pnpm build” and reload."
+msgstr ""
+"La pantalla de propuestas no se ha construido. Ejecute \"pnpm build\" y "
+"recargue."
+
+#: inc/Admin/class-sales-screen.php:136
+msgid ""
+"What was sold, invoiced and collected each month, who bought it, and what is "
+"ending soon."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:140
+#, fuzzy
+msgid "The sales screen needs JavaScript enabled."
+msgstr "La pantalla de propuestas necesita JavaScript habilitado."
+
+#. translators: %s: number of campaigns.
+#: inc/Admin/class-sales-screen.php:174
+#, php-format
+msgid "%s has no invoice to credit, so it can only be made good or waived."
+msgid_plural ""
+"%s have no invoice to credit, so they can only be made good or waived."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of placements.
+#: inc/Admin/class-sales-screen.php:189
+#, fuzzy, php-format
+msgid "%s placement is not forecast yet and is not counted."
+msgid_plural "%s placements are not forecast yet and are not counted."
+msgstr[0] "Este emplazamiento ya no está activo. Elija otro espacio."
+msgstr[1] "Este emplazamiento ya no está activo. Elija otro espacio."
+
+#: inc/Admin/class-sales-screen.php:216
+#, fuzzy
+msgid "Sold this month"
+msgstr "Este mes"
+
+#: inc/Admin/class-sales-screen.php:217
+#, fuzzy
+msgid "Collected this month"
+msgstr "Este mes"
+
+#: inc/Admin/class-sales-screen.php:218
+msgid "Owed now"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:220
+#, fuzzy
+msgid "Nothing overdue"
+msgstr "Aún no se ha cambiado nada"
+
+#. translators: %s: number of invoices.
+#: inc/Admin/class-sales-screen.php:222
+#, fuzzy, php-format
+msgid "%s invoice overdue"
+msgid_plural "%s invoices overdue"
+msgstr[0] "Aún no hay facturas"
+msgstr[1] "Aún no hay facturas"
+
+#: inc/Admin/class-sales-screen.php:223
+#, fuzzy
+msgid "Open billing"
+msgstr "Activar la facturación"
+
+#: inc/Admin/class-sales-screen.php:224
+#, fuzzy
+msgid "None yet"
+msgstr "Sin propietario"
+
+#: inc/Admin/class-sales-screen.php:226
+#, fuzzy
+msgid "By month"
+msgstr "Este mes"
+
+#: inc/Admin/class-sales-screen.php:227
+msgid ""
+"Sold counts orders recorded at approval, less downgrades, and campaigns paid "
+"directly with a prepaid code. The other columns are what went through "
+"Stripe, from the billing ledger."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:228
+#, fuzzy
+msgid "Month"
+msgstr "Mensual"
+
+#: inc/Admin/class-sales-screen.php:230
+#, fuzzy
+msgctxt "sales figure"
+msgid "Sold"
+msgstr "Agotado"
+
+#: inc/Admin/class-sales-screen.php:231
+#, fuzzy
+msgid "Paid directly"
+msgstr "%s ya pagado directamente"
+
+#: inc/Admin/class-sales-screen.php:232
+#, fuzzy
+msgctxt "sales figure"
+msgid "Invoiced"
+msgstr "Factura"
+
+#: inc/Admin/class-sales-screen.php:233
+#, fuzzy
+msgctxt "sales figure"
+msgid "Collected"
+msgstr "Seleccionado"
+
+#: inc/Admin/class-sales-screen.php:234
+#, fuzzy
+msgctxt "sales figure"
+msgid "Refunded"
+msgstr "Denegado"
+
+#: inc/Admin/class-sales-screen.php:235
+#, fuzzy
+msgctxt "sales figure"
+msgid "Credited"
+msgstr "Acreditado"
+
+#: inc/Admin/class-sales-screen.php:236
+#, fuzzy
+msgctxt "sales figure"
+msgid "Written off"
+msgstr "Anular"
+
+#: inc/Admin/class-sales-screen.php:237
+msgid "Sales by month"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:238
+msgid "Nothing has been sold or invoiced in the last twelve months."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:240 inc/Admin/class-sales-screen.php:247
+#, fuzzy
+msgid "Top advertisers"
+msgstr "Un anunciante"
+
+#: inc/Admin/class-sales-screen.php:241 inc/Admin/class-sales-screen.php:248
+#, fuzzy
+msgid "Top packages"
+msgstr "Comparar paquetes"
+
+#: inc/Admin/class-sales-screen.php:242
+msgid "By what they bought in the last twelve months."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:246
+msgctxt "sales figure"
+msgid "Owes now"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:249
+msgid "No organization has bought anything in the last twelve months."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:250
+msgid "No package has sold in the last twelve months."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:252
+msgid "Ending in the next 30 days"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:253
+msgid ""
+"Running campaigns that end soon, by what has happened to their renewal, with "
+"what they were sold for."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:254
+#, fuzzy
+msgctxt "renewal outcome"
+msgid "Renewed"
+msgstr "Renovar"
+
+#: inc/Admin/class-sales-screen.php:255
+msgid "Offered, no answer yet"
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:256
+#, fuzzy
+msgid "Declined or expired"
+msgstr "Rechazar solicitud"
+
+#: inc/Admin/class-sales-screen.php:258
+#, fuzzy
+msgid "Open opportunities"
+msgstr "Oportunidades"
+
+#: inc/Admin/class-sales-screen.php:260 inc/Admin/class-shortfall-screen.php:69
+#: inc/Admin/class-shortfall-screen.php:70
+#: inc/Admin/class-shortfall-screen.php:119
+#: inc/Admin/class-shortfall-screen.php:128
+msgid "Under-delivery"
+msgstr "Entrega insuficiente"
+
+#: inc/Admin/class-sales-screen.php:261
+#, fuzzy
+msgid ""
+"Campaigns that finished short of their goal and are waiting for a decision, "
+"and those behind pace now."
+msgstr ""
+"Las campañas que finalizaron por debajo de su objetivo están recibiendo una "
+"compensación, un crédito o una exención registrada."
+
+#: inc/Admin/class-sales-screen.php:262
+#, fuzzy
+msgid "Finished short"
+msgstr "Finalizado"
+
+#: inc/Admin/class-sales-screen.php:264
+#, fuzzy
+msgid "Credit at most"
+msgstr "Crédito %s"
+
+#: inc/Admin/class-sales-screen.php:266
+#, fuzzy
+msgid "Open under-delivery"
+msgstr "Entrega insuficiente"
+
+#: inc/Admin/class-sales-screen.php:268
+#, fuzzy
+msgid "Inventory to sell"
+msgstr "Perspectiva del inventario"
+
+#. translators: 1: first day, 2: last day.
+#: inc/Admin/class-sales-screen.php:270
+#, php-format
+msgid ""
+"Page impressions from %1$s to %2$s (UTC), as the Outlook forecasts them."
+msgstr ""
+
+#: inc/Admin/class-sales-screen.php:273
+#, fuzzy
+msgid "Left to sell"
+msgstr "Eventos a enviar"
+
+#: inc/Admin/class-sales-screen.php:274
+#, fuzzy
+msgid "Oversold placements"
+msgstr "Cada emplazamiento"
+
+#: inc/Admin/class-sales-screen.php:276
+#, fuzzy
+msgid "Open the Outlook"
+msgstr "Abierto hasta"
 
 #: inc/Admin/class-screen-shell.php:107
 msgctxt "admin screen group"
@@ -5827,13 +6111,6 @@ msgstr ""
 #: inc/Admin/class-settings-screen.php:481
 msgid "Advertising settings need JavaScript enabled."
 msgstr "La configuración de publicidad requiere JavaScript habilitado."
-
-#: inc/Admin/class-shortfall-screen.php:69
-#: inc/Admin/class-shortfall-screen.php:70
-#: inc/Admin/class-shortfall-screen.php:119
-#: inc/Admin/class-shortfall-screen.php:128
-msgid "Under-delivery"
-msgstr "Entrega insuficiente"
 
 #: inc/Admin/class-shortfall-screen.php:120
 msgid ""

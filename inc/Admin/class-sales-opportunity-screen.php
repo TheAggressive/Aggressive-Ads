@@ -92,6 +92,11 @@ final class Sales_Opportunity_Screen implements Service {
 		wp_style_add_data( 'aggr-opportunities', 'rtl', 'replace' );
 	}
 
+	/** The screen's address. */
+	public static function url(): string {
+		return add_query_arg( 'page', self::MENU_SLUG, admin_url( 'admin.php' ) );
+	}
+
 	/** Prints the screen. */
 	public function render(): void {
 		if ( ! current_user_can( Capabilities::REVIEW_CAMPAIGNS ) ) {

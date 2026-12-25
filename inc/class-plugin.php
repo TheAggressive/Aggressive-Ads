@@ -469,6 +469,7 @@ final class Plugin {
 			Forecast_Scheduler::class,
 			Organization_Screen::class,
 			\Aggressive\Ads\Admin\Billing_Screen::class,
+			\Aggressive\Ads\Admin\Sales_Screen::class,
 			Conversions_Screen::class,
 			Package_Screen::class,
 			\Aggressive\Ads\Admin\Reports_Screen::class,

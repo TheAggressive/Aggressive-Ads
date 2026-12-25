@@ -98,7 +98,8 @@ publisher platform without duplicating P17–P34:
   [domain model](domain-model.md));
 - #282 proposal, quote and insertion-order workflow (complete; see
   [proposals](platform-proposals.md#exit-evidence));
-- #283 publisher sales and revenue dashboard;
+- #283 publisher sales and revenue dashboard (built; see
+  [sales dashboard](platform-sales-dashboard.md#exit-evidence));
 - #284 deterministic renewal and sales intelligence (built; see
   [opportunities](platform-opportunities.md#exit-evidence));
 - #285 CRM integration boundary;
@@ -113,7 +114,7 @@ layer (#282) are complete. Issue numbers are identifiers, not priority. The
 remaining dependency order is:
 
 1. P18 rich creatives: #262.
-2. Sales operations: #283 and #284.
+2. Sales operations: #283 and #284 (both built).
 3. P21 RBAC: #265.
 4. P22 API/service accounts: #266.
 5. P23 webhooks: #267.
