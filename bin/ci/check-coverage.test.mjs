@@ -33,14 +33,14 @@ test( 'unions statement hits across checkout roots without double counting', asy
 		unit,
 		clover(
 			'/home/runner/plugin/inc/Domain/class-rule.php',
-			[ 1, 0, 1, 0 ]
+			[ 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0 ]
 		)
 	);
 	await writeFile(
 		integration,
 		clover(
 			'/var/www/html/wp-content/plugins/plugin/inc/Domain/class-rule.php',
-			[ 0, 2, 0, 0 ]
+			[ 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 0 ]
 		)
 	);
 
@@ -52,7 +52,32 @@ test( 'unions statement hits across checkout roots without double counting', asy
 
 	assert.ifError( result.error );
 	assert.equal( result.status, 0, result.stderr );
-	assert.match( result.stdout, /3\/4 statements across 2 reports \(75\.00%/ );
+	assert.match(
+		result.stdout,
+		/19\/20 statements across 2 reports \(95\.00%/
+	);
+	assert.match(
+		result.stdout,
+		/::notice title=Raise the coverage floor::Coverage is 95\.00%/,
+		'Coverage well above the floor asks for the floor to be raised.'
+	);
+} );
+
+test( 'fails below the floor', async () => {
+	const half = path.join( root, 'half.xml' );
+	await writeFile(
+		half,
+		clover( '/home/runner/plugin/inc/Domain/class-rule.php', [ 1, 0 ] )
+	);
+
+	const result = spawnSync( process.execPath, [ checker, half ], {
+		encoding: 'utf8',
+		env: childEnv,
+	} );
+
+	assert.ifError( result.error );
+	assert.equal( result.status, 1 );
+	assert.doesNotMatch( result.stdout, /Raise the coverage floor/ );
 } );
 
 test( 'fails when a report contains no executable statements', async () => {

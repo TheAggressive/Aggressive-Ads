@@ -422,10 +422,9 @@ repository is not a test of the publisher's switch.
 
 `pnpm ci:coverage` runs both the isolated unit suite and the single-site
 WordPress suites under PCOV in the official-image container. It unions their executable `inc/`
-lines, so a statement hit by either suite counts once, and enforces a 69.75%
-statement floor against the measured 69.86% PCOV baseline. The exact same run
-reports 70.25% under Xdebug because it marks 53 `global` declarations as hit
-while PCOV does not; no tested behavior differs. The separate configs and
+lines, so a statement hit by either suite counts once, and enforces the
+statement floor recorded in [build and release](build-and-release.md). The
+separate configs and
 bootstraps remain intact: collecting the unit report in the container does not
 load WordPress into that suite.
 
