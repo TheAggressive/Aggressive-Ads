@@ -20,6 +20,9 @@
 #
 # Exits 1 when any check failed, so a clean run is also a clean exit.
 
+# The PHP passed to `wp eval` is single-quoted so the shell leaves its $ alone.
+# shellcheck disable=SC2016
+
 set -uo pipefail
 
 WP=${WP:-wp}
