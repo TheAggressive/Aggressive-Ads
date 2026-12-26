@@ -109,11 +109,6 @@ final class Forecast_Scheduler implements Service {
 		wp_schedule_event( time() + MINUTE_IN_SECONDS, self::RECURRENCE, self::HOOK );
 	}
 
-	/** Removes the scheduled job. */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
 	/**
 	 * Forecasts the window staff read, then closes what has finished.
 	 *

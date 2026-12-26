@@ -66,11 +66,6 @@ final class Rollup_Reconciler implements Service {
 		wp_schedule_event( time() + MINUTE_IN_SECONDS, self::RECURRENCE, self::HOOK );
 	}
 
-	/** Removes the scheduled repair job. */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
 	/**
 	 * Midnight UTC of the day still accepting events, as a timestamp.
 	 *

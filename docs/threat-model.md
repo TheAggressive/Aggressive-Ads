@@ -368,6 +368,8 @@ Named so their absence is deliberate:
 
 The audit log stores hashed IPs, never raw. `context` never carries paths, nonces, tokens, or personal data. Private creative files for campaigns terminal more than 90 days are purged by `Workflow\Creative_Retention`: the private bytes and path/token meta go, while campaign records, checksums and Media Library attachments remain.
 
+Personal-data export reads across organizations by person, the one read here with no tenant predicate. It is reachable only through core's privacy tools, which require `export_others_personal_data` or `erase_others_personal_data` and a request the person confirmed by email. Staff-only notes and the activity log's message and context stay out of it, because they can describe somebody else. See [personal-data.md](personal-data.md); `PersonalDataTest` covers it.
+
 ## Viewability is attested, not verified
 
 The browser is the only thing that knows what was on screen, so a viewability

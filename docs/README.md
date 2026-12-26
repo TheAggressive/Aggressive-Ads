@@ -24,6 +24,7 @@ Then, as needed:
 | [interactivity-stores.md](interactivity-stores.md) | Interactivity API conventions and the script-module i18n gap |
 | [rest-api.md](rest-api.md) | Route table, auth model, the 404-not-403 rule |
 | [notifications.md](notifications.md) | Capability-driven recipients, private fan-out, deduplication and failure policy |
+| [personal-data.md](personal-data.md) | What is stored about people, and what export and erasure do with each record |
 | [threat-model.md](threat-model.md) | Attack surfaces, mitigations, and the test proving each |
 | [authorization-failure-review.md](authorization-failure-review.md) | Phase 11 authorization and failure-state audit, findings and executable evidence |
 | [load-and-soak-testing.md](load-and-soak-testing.md) | Phase 11 HTTP capacity criteria, environment contract and durability evidence |

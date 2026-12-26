@@ -59,6 +59,22 @@ final class User_Repository {
 	public const META_ACTING_AS = '_aggr_acting_as';
 
 	/**
+	 * Every key this plugin stores against an account, for uninstall.
+	 *
+	 * @return list<string>
+	 */
+	public static function meta_keys(): array {
+		return array( self::META_EMAIL_CHANGE, self::META_ACTING_AS );
+	}
+
+	/** Deletes those keys from every account, across the network. */
+	public function delete_all_records(): void {
+		foreach ( self::meta_keys() as $key ) {
+			delete_metadata( 'user', 0, $key, '', true );
+		}
+	}
+
+	/**
 	 * Whether an email address is already attached to a WordPress account.
 	 *
 	 * @param string $email Normalized email address.

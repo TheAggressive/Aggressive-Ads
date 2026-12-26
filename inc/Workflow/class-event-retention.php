@@ -85,13 +85,6 @@ final class Event_Retention implements Service {
 	}
 
 	/**
-	 * Removes the scheduled sweep.
-	 */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
-	/**
 	 * One sweep.
 	 */
 	public function run(): void {

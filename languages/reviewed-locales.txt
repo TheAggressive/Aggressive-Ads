@@ -1,0 +1,10 @@
+# Locales a fluent reader has reviewed. Only these ship in a release.
+#
+# The catalogs are machine drafts until somebody who reads the language has
+# checked them, at least for the advertiser portal. A locale that is not listed
+# stays in the repository and out of the package, so a site in that language
+# shows English rather than wording nobody has read.
+#
+# One locale per line, as in the .po filename, with who reviewed it and when:
+#
+#   de_DE  # Name, 2027-01-15

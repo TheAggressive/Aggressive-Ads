@@ -22,7 +22,7 @@ theme dependency. Display name and logo are settings; the code prefix is
 **Advertiser portal** at `/advertiser/` — its own document, not a page with a
 block. Sign-in, signup, password setup and recovery are portal-owned;
 `wp-login.php` is untouched and is how staff reach wp-admin. Advertisers never
-enter wp-admin (`Admin_Guard`). Screens: dashboard, campaigns, five-step wizard,
+enter wp-admin (`Admin_Guard`). Screens: dashboard, campaigns, three-step wizard,
 inventory (availability, requests and *Ask for a quote*), proposals, billing,
 organization, account, help.
 

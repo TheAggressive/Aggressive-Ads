@@ -89,14 +89,16 @@ $aggr_after_schema = static function ( bool $delete_content ): void {
  * the site owner explicitly opted in. Deleting a plugin should not silently
  * destroy the record of what a business ran and billed for.
  *
- * Network Admin uninstall walks every site. A per-site uninstall touches only
- * the current blog, so removing the plugin from one tenant cannot wipe another.
- * See docs/data-schema.md.
+ * A network walks every site, because its sites share one copy of the plugin and
+ * that copy is being deleted. Not asked of is_network_admin(): the Delete link
+ * posts to admin-ajax.php, where that is false. Removing one site is a
+ * different path, Site_Lifecycle. See docs/data-schema.md.
  */
-if ( is_multisite() && is_network_admin() ) {
+if ( is_multisite() ) {
 	Aggressive\Ads\Install\Uninstaller::run_network( $aggr_after_schema );
 } else {
 	$aggr_delete_content = Aggressive\Ads\Install\Uninstaller::should_delete_content();
 	Aggressive\Ads\Install\Uninstaller::run_for_current_site();
 	$aggr_after_schema( $aggr_delete_content );
+	Aggressive\Ads\Install\Uninstaller::delete_user_records();
 }

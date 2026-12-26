@@ -105,8 +105,8 @@ Shared contract:
   [platform-p17-creative-experience.md](platform-p17-creative-experience.md).
 - [~] **P18 — Rich creative types.** Tracking: #262. The
   [phase definition](platform-p18-rich-creative-types.md) defines responsive
-  images and constrained static HTML5, implemented in #378 and #379. Native VAST video (#377) is implemented on `feat/native-vast-video` with
-  qualification in progress. Staff tags (#376) remain pending. Executable HTML5 and live
+  images and constrained static HTML5, implemented in #378 and #379, and native
+  VAST video (#377), implemented in #390 with manual qualification in #388. Staff tags (#376) remain pending. Executable HTML5 and live
   external modes remain unavailable pending browser qualification and P27.
   The phase remains open until its exit evidence is complete.
 - [x] **P19 — Billing domain.** Tracking: #263. Accounts, orders, invoices,
@@ -135,7 +135,9 @@ Shared contract:
   diffable and reversible.
 - [ ] **P27 — Privacy and consent.** Tracking: #271. This is a **logical gate**
   for identifier-dependent behavior and must not be postponed merely because its
-  phase number is later.
+  phase number is later. The data inventory and WordPress's personal-data export
+  and erasure are built ahead of it; see [personal-data.md](personal-data.md).
+  Consent handling is not started.
 - [ ] **P28 — Traffic quality.** Tracking: #272. Explainable classification with
   raw-versus-valid reporting; classification alone is not irreversible
   authority.

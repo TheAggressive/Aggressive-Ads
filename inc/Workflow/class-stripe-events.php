@@ -125,12 +125,6 @@ final class Stripe_Events implements Service {
 		}
 	}
 
-	/** Removes the schedules. */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-		wp_clear_scheduled_hook( self::RECONCILE_HOOK );
-	}
-
 	/** Whether the endpoint can verify anything: a signing secret is set. */
 	public function accepting(): bool {
 		return null !== $this->credentials->get( Stripe_Credentials::WEBHOOK_SECRET );

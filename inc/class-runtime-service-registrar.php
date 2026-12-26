@@ -92,6 +92,15 @@ final class Runtime_Service_Registrar {
 			)
 		);
 		$container->register(
+			\Aggressive\Ads\Workflow\Personal_Data::class,
+			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Personal_Data => new \Aggressive\Ads\Workflow\Personal_Data(
+				new \Aggressive\Ads\Repository\Personal_Data_Repository(),
+				$c->get( User_Repository::class ),
+				$c->get( Org_Repository::class ),
+				$c->get( Settings::class )
+			)
+		);
+		$container->register(
 			\Aggressive\Ads\Workflow\Scheduled_Reports::class,
 			static fn ( Service_Container $c ): \Aggressive\Ads\Workflow\Scheduled_Reports => new \Aggressive\Ads\Workflow\Scheduled_Reports(
 				$c->get( \Aggressive\Ads\Repository\Report_Subscription_Repository::class ),

@@ -85,15 +85,6 @@ final class Audit_Retention implements Service {
 	}
 
 	/**
-	 * Removes the sweep. Called at uninstall.
-	 *
-	 * @return void
-	 */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
-	/**
 	 * The cron callback.
 	 *
 	 * @return void

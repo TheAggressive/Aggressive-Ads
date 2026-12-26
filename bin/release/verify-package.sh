@@ -294,22 +294,14 @@ while IFS= read -r file; do
 	php -l "${file}" >/dev/null 2>&1 || fail "syntax error in ${file#"${root}/"}"
 done < <(find "${root}" -name '*.php')
 
-# 7. Every locale the repository carries reached the archive compiled.
+# 7. Every reviewed locale reached the archive compiled, and no other did.
 #
-#    Skipping the compile step is invisible: the site simply renders English,
-#    and the first report arrives weeks later from a user.
-#
-#    Deliberately iterating the **source** catalogs rather than the archive's.
-#    The archive no longer ships .po files — WordPress never reads one — and a
-#    loop over `find "${root}" -name '*.po'` would then match nothing and report
-#    success over a release with no translations in it at all. Anchoring on the
-#    committed catalogs also catches the case the old form could not: a locale
-#    whose .mo never made it into the package, where both files are absent from
-#    the archive and there is nothing left to notice.
-while IFS= read -r po; do
-	locale="$(basename "${po}" .po)"
-	[ -f "${root}/languages/${locale}.mo" ] || fail "languages/${locale}.mo is missing from the archive"
-done < <(find languages -maxdepth 1 -name '*.po' 2>/dev/null)
+#    Its own script, so the refusal can be tested without building a package.
+if ! problems=$(bash bin/release/check-package-locales.sh "${root}/languages" "${SLUG}"); then
+	while IFS= read -r problem; do
+		fail "${problem:-the translations could not be checked}"
+	done <<< "${problems}"
+fi
 
 # 8. Built assets are present whenever there are sources to build them from.
 #    Tied to a real fact rather than skipped: the day src/ appears, this starts

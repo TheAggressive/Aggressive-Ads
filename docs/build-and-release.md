@@ -271,7 +271,7 @@ The denylist also names two files rather than directories, `.phpunit.result.cach
 - no excluded path leaked in
 - `inc/class-autoloader.php` is present (`PACKAGE_REQUIRED` — the production autoloader can never be dropped)
 - `dist/` assets exist
-- **every committed `languages/*.po` has its compiled `.mo` in the archive**
+- **every locale in `languages/reviewed-locales.txt` has its compiled `.mo` in the archive, and no other locale does**
 
 That last check catches a failure that is otherwise invisible: skip `pnpm i18n:compile` and the site just renders English, with the first report arriving weeks later from a user.
 

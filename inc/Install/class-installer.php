@@ -68,6 +68,7 @@ final class Installer {
 			Click_Hop::OPTION_REWRITE,
 			Rollup_Reconciler::OPTION,
 			Report_Bucket_Repository::OPTION_SINCE,
+			\Aggressive\Ads\Repository\Rollup_Repository::OPTION_VIEWABILITY_SINCE,
 			Org_Access_Repository::LOOKUP_SALT_OPTION,
 			\Aggressive\Ads\Billing\Stripe_Credentials::OPTION,
 			\Aggressive\Ads\Workflow\Invoices::SITE_OPTION,
@@ -76,6 +77,11 @@ final class Installer {
 			\Aggressive\Ads\Repository\Shortfall_Repository::OPTION_SINCE,
 			\Aggressive\Ads\Workflow\Shortfall_Detector::OPTION_CURSOR,
 			\Aggressive\Ads\Workflow\Proposal_Conversion::OPTION_CURSOR,
+			\Aggressive\Ads\Workflow\Campaign_Bookings::OPTION_CURSOR,
+			\Aggressive\Ads\Workflow\Conversion_Metrics::OPTION_REFUSALS,
+			\Aggressive\Ads\Repository\Campaign_Lifecycle_Repository::CURSOR_CLOCK,
+			\Aggressive\Ads\Repository\Campaign_Lifecycle_Repository::CURSOR_ENDING_SOON,
+			\Aggressive\Ads\Repository\Campaign_Lifecycle_Repository::CURSOR_RETENTION,
 			// Removed last, and only on a data-deleting uninstall: the private
 			// files it decrypts are deleted in the same run, so leaving it
 			// behind would keep a secret for bytes that no longer exist.

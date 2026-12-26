@@ -85,11 +85,6 @@ final class Package_Change_Billing implements Service {
 		}
 	}
 
-	/** Removes the schedule. */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
 	/**
 	 * Settles an approved package change.
 	 *

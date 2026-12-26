@@ -121,15 +121,6 @@ final class Creative_Retention implements Service {
 	}
 
 	/**
-	 * Removes the scheduled sweep.
-	 *
-	 * @return void
-	 */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
-	/**
 	 * The cron callback.
 	 *
 	 * @return void
