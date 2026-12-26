@@ -437,6 +437,7 @@ final class Plugin {
 			Creative_Retention::class,
 			Rollup_Reconciler::class,
 			\Aggressive\Ads\Workflow\Scheduled_Reports::class,
+			\Aggressive\Ads\Workflow\Personal_Data::class,
 			Event_Retention::class,
 			Notification_Service::class,
 			Request_Mailer::class,
