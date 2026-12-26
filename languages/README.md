@@ -12,7 +12,8 @@ plugin must register this directory" before changing anything here.
 |---|---|
 | Developers | Wrap strings in `__()`; run `pnpm i18n:pot` when strings change |
 | MT + you | CI fills `.po` drafts; you review the PR (never hand-edit `.mo`) |
-| Release | `bin/release/package.sh` compiles catalogs into the archive |
+| Reviewer | Reads the locale, at least for the advertiser portal, and adds it to `reviewed-locales.txt` |
+| Release | `bin/release/package.sh` compiles the reviewed locales into the archive |
 | Runtime | WordPress loads the compiled catalog for the site language |
 
 `pnpm build` is asset-only and does not run i18n.
@@ -96,6 +97,10 @@ push to `master` or on demand, opens a PR, and no-ops when no catalog exists.
 
 ## When translations reach users
 
+A locale ships once it is listed in [`reviewed-locales.txt`](reviewed-locales.txt).
+Until then its catalog stays in the repository, and sites in that language show
+English.
+
 Translations are not their own release. The draft PR merges as `chore(i18n)`, so
 it cuts no version; the shipped `.mo` is compiled at release time from whatever
 `.po` is on `master`. Merged translations ride the next `feat`/`fix` release.
@@ -113,15 +118,16 @@ machine output straight to publishers.
 |---|---|
 | `aggressive-ads.pot` | Source catalog (committed) |
 | `aggressive-ads-<locale>.po` | Drafts and reviewed strings (committed) |
+| `reviewed-locales.txt` | The locales a release may carry (committed) |
 | `aggressive-ads-<locale>.mo` | Compiled catalog (**gitignored**, shipped) |
 | `aggressive-ads-<locale>-*.json` | Classic-script translations (**gitignored**) |
 
-The archive ships the compiled `.mo` and `.json` and the `.pot`, and **not** the
+The archive ships the reviewed locales' `.mo` and `.json` and the `.pot`, and **not** the
 `.po` sources or this README: WordPress never reads a `.po`, and four locales of
 source catalogue is half a megabyte in every install.
 
-`bin/release/verify-package.sh` requires every committed `.po` to have its `.mo`
-in the archive — reading the repository, not the archive, so that dropping the
+`bin/release/verify-package.sh` requires every reviewed locale to have its `.mo`
+in the archive, and refuses one that is not reviewed — reading the repository, not the archive, so that dropping the
 `.po` from the package cannot turn the check into one that matches nothing and
 passes. That is what catches a release which skipped compilation, otherwise
 invisible because the site just renders English.

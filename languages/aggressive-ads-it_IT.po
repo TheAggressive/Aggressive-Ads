@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-25T05:11:47+00:00\n"
+"POT-Creation-Date: 2026-12-26T06:30:33+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,6 +18,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: aggressive-ads.php inc/Update/class-plugin-updates.php:334
+#: inc/Workflow/class-personal-data.php:155
 msgid "Aggressive Ads"
 msgstr "Aggressive Ads"
 
@@ -215,6 +216,7 @@ msgstr "Fattura"
 #: inc/Admin/class-sales-opportunity-screen.php:156
 #: inc/Admin/class-sales-screen.php:243
 #: inc/Admin/class-shortfall-screen.php:169 inc/Core/class-post-types.php:198
+#: inc/Workflow/class-personal-data.php:285
 #: templates/portal/organization.php:15 templates/portal/partials/rail.php:38
 #: templates/portal/screens/account.php:143
 #: templates/portal/screens/account.php:227
@@ -627,6 +629,7 @@ msgstr "Date"
 #: inc/Admin/class-forecast-screen.php:172
 #: inc/Admin/class-placement-screen.php:199
 #: inc/Admin/class-review-screen.php:312 inc/Admin/class-review-screen.php:338
+#: inc/Workflow/class-personal-data.php:295
 #: templates/portal/partials/campaign-table.php:57
 msgid "Status"
 msgstr "Stato"
@@ -791,6 +794,8 @@ msgid "Select none to cover every package."
 msgstr "Selezioni Nessuno per coprire tutti i pacchetti."
 
 #: inc/Admin/class-campaign-code-screen.php:201
+#: inc/Workflow/class-personal-data.php:311
+#: inc/Workflow/class-personal-data.php:317
 msgid "Note"
 msgstr "Nota"
 
@@ -1741,7 +1746,7 @@ msgstr "Quota di voce"
 #: inc/Admin/class-organization-screen.php:107
 #: inc/Admin/class-organization-screen.php:137
 #: inc/Admin/class-organization-screen.php:237
-#: inc/Core/class-post-types.php:198
+#: inc/Core/class-post-types.php:198 inc/Workflow/class-personal-data.php:289
 msgid "Organizations"
 msgstr "Organizzazioni"
 
@@ -6688,7 +6693,7 @@ msgid "Stripe refused the request."
 msgstr "Stripe ha rifiutato la richiesta."
 
 #. translators: %d: the stored database version.
-#: inc/class-plugin.php:295
+#: inc/class-plugin.php:296
 #, php-format
 msgid ""
 "Aggressive Ads is paused: this version cannot upgrade data from database "
@@ -6699,7 +6704,7 @@ msgstr ""
 "versione del database %d. Elimini il plugin dalla schermata Plugin, "
 "operazione che rimuove i relativi dati, e reinstalli il plugin."
 
-#: inc/class-plugin.php:316
+#: inc/class-plugin.php:317
 msgid ""
 "Aggressive Ads is paused: its database upgrade has not finished. It is "
 "retried on every page load. If this notice stays, deactivate and reactivate "
@@ -9824,6 +9829,16 @@ msgstr "L'organizzazione non è stata trovata."
 msgid "The organization could not be renamed."
 msgstr "L'organizzazione non è stata rinominata."
 
+#: inc/Repository/class-personal-data-repository.php:193
+#, fuzzy
+msgid "Advertising records could not be read. Please try again."
+msgstr "Non è stato possibile leggere i codici. Riprovi."
+
+#: inc/Repository/class-personal-data-repository.php:210
+#, fuzzy
+msgid "Advertising records could not be erased. Please try again."
+msgstr "Non è stato possibile creare l'inserzionista. Si prega di riprovare."
+
 #: inc/Repository/class-proposal-repository.php:697
 msgid "The proposal terms could not be read. Please try again."
 msgstr "Non è stato possibile leggere i termini della proposta. Riprovi."
@@ -9832,7 +9847,7 @@ msgstr "Non è stato possibile leggere i termini della proposta. Riprovi."
 msgid "The report could not be loaded. Please try again."
 msgstr "Impossibile caricare il rapporto. Riprova."
 
-#: inc/Repository/class-user-repository.php:277
+#: inc/Repository/class-user-repository.php:293
 #: inc/Workflow/class-advertiser-registration.php:154
 #: inc/Workflow/class-advertiser-registration.php:197
 #: inc/Workflow/class-advertiser-registration.php:203
@@ -10519,7 +10534,7 @@ msgstr ""
 "Riprovi."
 
 #: inc/Workflow/class-booking-service.php:127
-#: inc/Workflow/class-campaign-bookings.php:743
+#: inc/Workflow/class-campaign-bookings.php:746
 msgid "You do not have permission to book inventory."
 msgstr "Non ha i permessi per prenotare l'inventario."
 
@@ -10589,17 +10604,17 @@ msgstr "Termini questa campagna ora"
 msgid "You do not have permission to change that campaign."
 msgstr "Non ha l'autorizzazione per modificare quella campagna."
 
-#: inc/Workflow/class-campaign-bookings.php:198
+#: inc/Workflow/class-campaign-bookings.php:201
 #: inc/Workflow/class-creative-manager.php:766
 msgid "That placement is not part of this campaign."
 msgstr "Quel posizionamento non fa parte di questa campagna."
 
-#: inc/Workflow/class-campaign-bookings.php:202
+#: inc/Workflow/class-campaign-bookings.php:205
 msgid "Enter how many impressions to hold."
 msgstr "Indichi il numero di impressioni da trattenere."
 
-#: inc/Workflow/class-campaign-bookings.php:206
-#: inc/Workflow/class-campaign-bookings.php:593
+#: inc/Workflow/class-campaign-bookings.php:209
+#: inc/Workflow/class-campaign-bookings.php:596
 msgid ""
 "Inventory can only be held for a campaign that has been submitted and has "
 "not ended."
@@ -10607,27 +10622,27 @@ msgstr ""
 "L'inventario può essere riservato solo a una campagna che è stata inviata e "
 "non è terminata."
 
-#: inc/Workflow/class-campaign-bookings.php:283
+#: inc/Workflow/class-campaign-bookings.php:286
 msgid "Placement not found."
 msgstr "Posizionamento non trovato."
 
-#: inc/Workflow/class-campaign-bookings.php:287
+#: inc/Workflow/class-campaign-bookings.php:290
 msgid "Choose a valid date range."
 msgstr "Selezioni un intervallo di date valido."
 
-#: inc/Workflow/class-campaign-bookings.php:514
-#: inc/Workflow/class-campaign-bookings.php:572
+#: inc/Workflow/class-campaign-bookings.php:517
+#: inc/Workflow/class-campaign-bookings.php:575
 msgid "Booking not found."
 msgstr "Prenotazione non trovata."
 
-#: inc/Workflow/class-campaign-bookings.php:547
-#: inc/Workflow/class-campaign-bookings.php:556
+#: inc/Workflow/class-campaign-bookings.php:550
+#: inc/Workflow/class-campaign-bookings.php:559
 msgid "This booking cannot change that way. Reload to see where it stands."
 msgstr ""
 "Questa prenotazione non può essere modificata in questo modo. Ricarichi la "
 "pagina per verificarne lo stato attuale."
 
-#: inc/Workflow/class-campaign-bookings.php:589
+#: inc/Workflow/class-campaign-bookings.php:592
 #: inc/Workflow/class-campaign-bulk-actions.php:207
 #: inc/Workflow/class-campaign-messages.php:230
 #: inc/Workflow/class-campaign-owners.php:57
@@ -10641,11 +10656,11 @@ msgstr ""
 msgid "Campaign not found."
 msgstr "Campagna non trovata."
 
-#: inc/Workflow/class-campaign-bookings.php:600
+#: inc/Workflow/class-campaign-bookings.php:603
 msgid "This campaign has no dates to hold inventory for."
 msgstr "Questa campagna non ha date per riservare l'inventario."
 
-#: inc/Workflow/class-campaign-bookings.php:738
+#: inc/Workflow/class-campaign-bookings.php:741
 #: inc/Workflow/class-campaign-change-manager.php:400
 #: inc/Workflow/class-campaign-state-machine.php:282
 #: inc/Workflow/class-credit-notes.php:90
@@ -11569,7 +11584,7 @@ msgid "The image set could not be verified and published. Please try again."
 msgstr "Impossibile verificare e pubblicare l’insieme di immagini. Riprovare."
 
 #. translators: %s: campaign title. Shown on the advertiser's Stripe invoice.
-#: inc/Workflow/class-invoices.php:398
+#: inc/Workflow/class-invoices.php:393
 #, php-format
 msgid "Package change: %s"
 msgstr "Modifica del pacchetto: %s"
@@ -11878,6 +11893,177 @@ msgstr "Utilizzi password corrispondenti di almeno 12 caratteri."
 #: inc/Workflow/class-password-reset.php:86
 msgid "That password does not meet this site's security requirements."
 msgstr "Questa password non soddisfa i requisiti di sicurezza di questo sito."
+
+#: inc/Workflow/class-personal-data.php:86
+#, fuzzy
+msgid "Advertising records"
+msgstr "Report pubblicitari"
+
+#. translators: %s: number of days.
+#: inc/Workflow/class-personal-data.php:145
+#, php-format
+msgid "These records are deleted after %s day."
+msgid_plural "These records are deleted after %s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/Workflow/class-personal-data.php:150
+msgid ""
+"When an advertisement on this site is shown, seen or clicked, we record the "
+"time, the advertisement and a code made from your IP address. The code "
+"changes every day, so it cannot be used to follow you from one day to the "
+"next. We do not store the address itself, and we do not set cookies for "
+"advertising."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:150
+msgid ""
+"If an advertiser tells us that a click led to a sale or a sign-up, we also "
+"record that and the reference they gave it."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:151
+msgid ""
+"If you advertise with us, we also store the organizations you belong to, "
+"invitations sent to your email address, the messages and proposals you write "
+"or answer, your report settings, and a log of what you do in the advertiser "
+"portal."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:152
+msgid ""
+"If we invoice your organization online, its name and its owner’s email "
+"address are sent to Stripe, which handles the payment."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:208
+#, fuzzy
+msgid "Advertising account"
+msgstr "Account inserzionista"
+
+#: inc/Workflow/class-personal-data.php:209
+#, fuzzy
+msgid "Advertising invitations and access requests"
+msgstr "Le conversioni pubblicitarie vengono registrate"
+
+#: inc/Workflow/class-personal-data.php:210
+#, fuzzy
+msgid "Advertising report emails"
+msgstr "Report pubblicitari"
+
+#: inc/Workflow/class-personal-data.php:211
+#, fuzzy
+msgid "Advertising messages"
+msgstr "Impostazioni pubblicitarie"
+
+#: inc/Workflow/class-personal-data.php:212
+#, fuzzy
+msgid "Advertising quote requests"
+msgstr "Richieste inserzionista"
+
+#: inc/Workflow/class-personal-data.php:213
+#, fuzzy
+msgid "Advertising proposal answers"
+msgstr "Report pubblicitari"
+
+#: inc/Workflow/class-personal-data.php:214
+#, fuzzy
+msgid "Advertising activity"
+msgstr "Pubblicità con %s"
+
+#: inc/Workflow/class-personal-data.php:284
+#, fuzzy
+msgid "Date"
+msgstr "Date"
+
+#: inc/Workflow/class-personal-data.php:290
+msgid "New email address waiting to be confirmed"
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:294
+#: templates/portal/screens/organization.php:192
+msgid "Type"
+msgstr "Tipo"
+
+#: inc/Workflow/class-personal-data.php:296
+#, fuzzy
+msgid "Email address"
+msgstr "Nuovo indirizzo e-mail"
+
+#: inc/Workflow/class-personal-data.php:301
+msgid "How often"
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:302
+#, fuzzy
+msgid "Time zone"
+msgstr "Fuso orario"
+
+#: inc/Workflow/class-personal-data.php:305
+#, fuzzy
+msgid "Campaign number"
+msgstr "Nome campagna"
+
+#: inc/Workflow/class-personal-data.php:306
+#, fuzzy
+msgid "Message"
+msgstr "Messaggi"
+
+#: inc/Workflow/class-personal-data.php:315
+#, fuzzy
+msgid "Proposal number"
+msgstr "Versione della proposta"
+
+#: inc/Workflow/class-personal-data.php:316
+#, fuzzy
+msgid "Answer"
+msgstr "Nessuna risposta"
+
+#: inc/Workflow/class-personal-data.php:321
+#, fuzzy
+msgid "Action"
+msgstr "Azioni"
+
+#: inc/Workflow/class-personal-data.php:322
+#, fuzzy
+msgid "Result"
+msgstr "Riprendi"
+
+#: inc/Workflow/class-personal-data.php:323
+msgid "Code made from the IP address"
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:362
+msgid ""
+"An access request is being decided right now and was kept. Run the erasure "
+"again in a moment."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:363
+msgid ""
+"Organization membership was kept. Remove the person on the Organizations "
+"screen."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:364
+msgid ""
+"Campaign messages were kept as a record of what was agreed. Staff can remove "
+"the text of a message on its campaign."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:365
+msgid "Quote requests were kept as sales records."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:366
+msgid "Answers to proposals were kept as proof of what was agreed."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:367
+msgid ""
+"The advertising activity log was kept as a security record. It has no email "
+"or IP addresses in it."
+msgstr ""
 
 #: inc/Workflow/class-placement-manager.php:62
 #: inc/Workflow/class-placement-manager.php:169
@@ -12258,7 +12444,7 @@ msgstr "Non si tratta di un segreto di firma webhook. Inizia con whsec_."
 msgid "Unknown Stripe credential."
 msgstr "Credenziale Stripe sconosciuta."
 
-#: inc/Workflow/class-stripe-events.php:386
+#: inc/Workflow/class-stripe-events.php:380
 msgid "You do not have permission to retry Stripe events."
 msgstr "Non ha i permessi per riprovare gli eventi Stripe."
 
@@ -15383,10 +15569,6 @@ msgstr "%s in attesa"
 #: templates/portal/screens/organization.php:187
 msgid "Pending invitations table"
 msgstr "Tabella degli inviti pendenti"
-
-#: templates/portal/screens/organization.php:192
-msgid "Type"
-msgstr "Tipo"
 
 #: templates/portal/screens/organization.php:193
 msgid "Expires"
