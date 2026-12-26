@@ -118,11 +118,6 @@ final class Invoices implements Service {
 		}
 	}
 
-	/** Removes the schedule. */
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
-
 	/**
 	 * Queues an order's invoice and asks the worker to run now.
 	 *

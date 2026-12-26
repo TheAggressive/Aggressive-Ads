@@ -574,7 +574,7 @@ final class ForecastScreenTest extends WP_UnitTestCase {
 
 		$this->assertIsInt( wp_next_scheduled( \Aggressive\Ads\Workflow\Forecast_Scheduler::HOOK ) );
 
-		\Aggressive\Ads\Workflow\Forecast_Scheduler::unschedule();
+		\Aggressive\Ads\Install\Uninstaller::clear_schedule();
 
 		$this->assertFalse( wp_next_scheduled( \Aggressive\Ads\Workflow\Forecast_Scheduler::HOOK ) );
 	}

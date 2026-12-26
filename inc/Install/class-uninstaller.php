@@ -17,6 +17,7 @@ use Aggressive\Ads\Repository\Forecast_Repository;
 use Aggressive\Ads\Repository\Reservation_Repository;
 use Aggressive\Ads\Repository\Report_Bucket_Repository;
 use Aggressive\Ads\Repository\Rollup_Repository;
+use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Repository\Conversion_Credential_Repository;
 use Aggressive\Ads\Repository\Conversion_Definition_Repository;
 use Aggressive\Ads\Repository\Conversion_Repository;
@@ -136,6 +137,60 @@ final class Uninstaller {
 	}
 
 	/**
+	 * Every hook this plugin has ever put on the schedule.
+	 *
+	 * @return list<string>
+	 */
+	public static function cron_hooks(): array {
+		return array(
+			Campaign_Clock::HOOK,
+			Ending_Soon_Notifier::HOOK,
+			Creative_Retention::HOOK,
+			Audit_Retention::HOOK,
+			Event_Retention::HOOK,
+			Rollup_Reconciler::HOOK,
+			Forecast_Scheduler::HOOK,
+			\Aggressive\Ads\Workflow\Scheduled_Reports::HOOK,
+			\Aggressive\Ads\Workflow\Invoices::HOOK,
+			\Aggressive\Ads\Workflow\Stripe_Events::HOOK,
+			\Aggressive\Ads\Workflow\Stripe_Events::RECONCILE_HOOK,
+			\Aggressive\Ads\Workflow\Package_Change_Billing::HOOK,
+			\Aggressive\Ads\Workflow\Shortfall_Detector::HOOK,
+			\Aggressive\Ads\Notification\Creative_Mailer::RETRY_HOOK,
+			\Aggressive\Ads\Notification\Ending_Soon_Mailer::RETRY_HOOK,
+			\Aggressive\Ads\Notification\Message_Mailer::RETRY_HOOK,
+			\Aggressive\Ads\Notification\Notification_Service::RETRY_HOOK,
+			\Aggressive\Ads\Notification\Notification_Service::ADVERTISER_RETRY_HOOK,
+			\Aggressive\Ads\Notification\Request_Mailer::RETRY_HOOK,
+			// Legacy: the service that owned it is gone, and a site that ran an
+			// older version still has it scheduled.
+			'aggr_verify_private_storage',
+		);
+	}
+
+	/**
+	 * Takes every one of those off the current site's schedule.
+	 *
+	 * By hook, not by event: a retry carries arguments, and
+	 * wp_clear_scheduled_hook() only finds an event whose arguments it is given.
+	 */
+	public static function clear_schedule(): void {
+		foreach ( self::cron_hooks() as $hook ) {
+			wp_unschedule_hook( $hook );
+		}
+	}
+
+	/**
+	 * Deletes what the plugin stored against WordPress accounts.
+	 *
+	 * Not part of run_for_current_site(): accounts belong to the network, so
+	 * deleting one site must leave the records its other sites still use.
+	 */
+	public static function delete_user_records(): void {
+		( new User_Repository() )->delete_all_records();
+	}
+
+	/**
 	 * Drops plugin tables, roles, cron and options on the current blog.
 	 *
 	 * Does not delete posts. WordPress drops wp_{n}_posts on site deletion;
@@ -174,26 +229,10 @@ final class Uninstaller {
 		( new Creative_Asset_Repository() )->drop_table();
 		( new Creative_Decision_Repository() )->drop_table();
 
-		Campaign_Clock::unschedule();
-		Ending_Soon_Notifier::unschedule();
-		Creative_Retention::unschedule();
-		Audit_Retention::unschedule();
-		Event_Retention::unschedule();
-		Rollup_Reconciler::unschedule();
-		\Aggressive\Ads\Workflow\Scheduled_Reports::unschedule();
-		Forecast_Scheduler::unschedule();
-		\Aggressive\Ads\Workflow\Invoices::unschedule();
-		\Aggressive\Ads\Workflow\Stripe_Events::unschedule();
-		\Aggressive\Ads\Workflow\Package_Change_Billing::unschedule();
-		\Aggressive\Ads\Workflow\Shortfall_Detector::unschedule();
+		self::clear_schedule();
 
-		/*
-		 * Legacy, and named as literals on purpose: the service that owned these
-		 * is gone. A site that ran an older version still has the daily probe on
-		 * its schedule and the verdict in its options, and uninstall is the last
-		 * chance to take them with us.
-		 */
-		wp_clear_scheduled_hook( 'aggr_verify_private_storage' );
+		// Legacy: the service that wrote it is gone, and a site that ran an older
+		// version still has it.
 		delete_option( 'aggr_private_storage_status' );
 
 		foreach ( Installer::options() as $option ) {
@@ -202,7 +241,8 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Walks every site and runs the current-site cleanup on each.
+	 * Walks every site and runs the current-site cleanup on each, then deletes
+	 * the account records the sites shared.
 	 *
 	 * Only the network Plugins screen should call this. A per-site uninstall
 	 * that walked the network would wipe tenants still using the plugin.
@@ -225,6 +265,8 @@ final class Uninstaller {
 				}
 			);
 		}
+
+		self::delete_user_records();
 	}
 
 	/**

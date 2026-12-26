@@ -22,7 +22,7 @@ the portal.
 
 ## The Advertising menu
 
-Eleven submenus, each gated by its own capability. A person sees only what their
+Each screen is gated by its own capability. A person sees only what their
 capability grants — there is no "advertising manager" role that unlocks the
 whole menu. How the screens are built, and the design contract they follow, is
 in [admin-ui.md](admin-ui.md).
@@ -38,6 +38,7 @@ in [admin-ui.md](admin-ui.md).
 | Packages | `aggr_manage_packages` | What advertisers may buy, and at what price |
 | Organizations | `aggr_manage_orgs` | Tenants, membership, suspension; billing terms for `aggr_manage_billing` |
 | Billing | `aggr_manage_billing` | Every organization's invoices: credit, refund or write one off. Listed while billing is on or invoices remain (P19) |
+| Sales | `aggr_manage_billing` | What was sold, invoiced, paid and is owed, by month, with the renewals, shortfalls and inventory that need attention. Listed while Billing is ([sales dashboard](platform-sales-dashboard.md)) |
 | Codes | `aggr_manage_billing` | Codes advertisers can enter before submitting: discount codes with dates and limits, and prepaid codes for an advertiser who has already paid you directly. See how often each was used, open the campaign a prepaid one paid for, end one |
 | Reports | `aggr_view_reports` | Fill rate, and why a slot stayed empty |
 | Conversions | `aggr_manage_settings` | What counts as a conversion, and the credentials advertisers report them with |
@@ -354,7 +355,10 @@ themes and produces a file WordPress silently never opens here — see
 
 ## Uninstalling
 
-Deleting the plugin removes its tables, roles, cron events and options.
+Deleting the plugin removes its tables, roles, scheduled jobs (including email
+retries still waiting), options, and what it stored against WordPress accounts.
+Deleting one site of a network leaves the account records, which the other sites
+still use.
 
 **It does not delete campaigns, creatives or organizations unless you opt in.**
 That is deliberate: an accidental deactivate-and-delete would otherwise destroy

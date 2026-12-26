@@ -368,8 +368,12 @@ index against live `SHOW COLUMNS` / `SHOW INDEX` results after install.
 ## Uninstall
 
 `uninstall.php` runs only on a real uninstall, never on deactivation. It drops
-the audit, organization-access, line-item, events, and rollups tables, removes both roles and all granted
-capabilities, and deletes every `aggr_*` option. Dropping access rows removes
+every plugin table, removes the plugin's roles and all granted capabilities,
+deletes every `aggr_*` option (`Installer::options()`), takes every plugin job off
+the schedule (`Uninstaller::cron_hooks()`), and deletes the plugin's user meta
+(`User_Repository::meta_keys()`; not when only one site of a network is deleted,
+because accounts are shared). `UninstallTest` compares those lists with what the
+source schedules and stores, and runs `uninstall.php` itself. Dropping access rows removes
 outstanding bearer invitations and pending personal data. If business content
 is preserved and the plugin is later reinstalled, canonical identities are
 rebuilt idempotently from the retained organizations.

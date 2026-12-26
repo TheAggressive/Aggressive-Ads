@@ -357,7 +357,14 @@ final class SiteScopedTenancyTest extends WP_UnitTestCase {
 		$site = get_site( $blog_id );
 		$this->assertInstanceOf( \WP_Site::class, $site );
 
+		// Accounts belong to the network, so another site's record must outlive this one.
+		$user  = self::factory()->user->create();
+		$users = new \Aggressive\Ads\Repository\User_Repository();
+		$this->assertTrue( $users->store_acting_as( $user, 7, time() + HOUR_IN_SECONDS ) );
+
 		Plugin::instance()->container()->get( Site_Lifecycle::class )->uninitialize_site( $site );
+
+		$this->assertSame( 7, $users->acting_as( $user ), 'Deleting one site deleted an account record the others use.' );
 
 		$this->assertSame(
 			$this->all_tables( false ),

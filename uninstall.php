@@ -99,4 +99,9 @@ if ( is_multisite() && is_network_admin() ) {
 	$aggr_delete_content = Aggressive\Ads\Install\Uninstaller::should_delete_content();
 	Aggressive\Ads\Install\Uninstaller::run_for_current_site();
 	$aggr_after_schema( $aggr_delete_content );
+
+	// Accounts are shared by a network, whose other sites still use the plugin.
+	if ( ! is_multisite() ) {
+		Aggressive\Ads\Install\Uninstaller::delete_user_records();
+	}
 }
