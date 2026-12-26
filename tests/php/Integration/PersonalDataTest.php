@@ -23,6 +23,7 @@ use Aggressive\Ads\Repository\Proposal_Repository;
 use Aggressive\Ads\Repository\Report_Subscription_Repository;
 use Aggressive\Ads\Repository\User_Repository;
 use Aggressive\Ads\Security\Roles;
+use Aggressive\Ads\Workflow\Organization_Membership;
 use Aggressive\Ads\Workflow\Personal_Data;
 use WP_Error;
 use WP_UnitTestCase;
@@ -179,6 +180,53 @@ final class PersonalDataTest extends WP_UnitTestCase {
 		$this->assertFalse( $result['items_removed'] );
 		$this->assertTrue( $result['items_retained'] );
 		$this->assertTrue( $this->access()->release_claim( $id ), 'The row was deleted under the person approving it.' );
+	}
+
+	/** The request deciding it died, so nobody is coming back to release it. */
+	public function test_a_request_whose_decision_was_interrupted_can_still_be_erased(): void {
+		$id = $this->abandoned_claim();
+
+		$result = $this->erase( 'ben@example.com' );
+
+		$this->assertTrue( $result['items_removed'] );
+		$this->assertFalse( $result['items_retained'] );
+		$this->assertNull( $this->access()->pending( $id, $this->org, Org_Access_Repository::KIND_REQUEST ) );
+	}
+
+	public function test_an_interrupted_decision_can_be_made_again(): void {
+		$id = $this->abandoned_claim();
+
+		$this->assertNotNull( $this->access()->pending( $id, $this->org, Org_Access_Repository::KIND_REQUEST ), 'The request was stuck: never decided, and never offered again.' );
+		$this->assertTrue( $this->access()->claim( $id ) );
+		$this->assertNull( $this->access()->pending( $id, $this->org, Org_Access_Repository::KIND_REQUEST ), 'A decision being made now was reopened.' );
+	}
+
+	/** The invitation holds the address it was sent to, which the account no longer has. */
+	public function test_an_accepted_invitation_is_found_after_the_person_changes_address(): void {
+		$invite = $this->access()->create_invite( $this->org, 'ben@example.com', $this->user );
+		$this->assertIsArray( $invite );
+		$this->assertTrue( Plugin::instance()->container()->get( Organization_Membership::class )->accept_existing_invitation( $invite['token'], 'ben@example.com', $this->other ) );
+
+		wp_update_user(
+			array(
+				'ID'         => $this->other,
+				'user_email' => 'ben.new@example.com',
+			)
+		);
+
+		$this->assertStringContainsString( 'ben@example.com', (string) wp_json_encode( $this->export_all( 'ben.new@example.com' )['access'] ) );
+		$this->assertTrue( $this->erase( 'ben.new@example.com' )['items_removed'] );
+		$this->assertSame( array(), $this->export_all( 'ben@example.com' )['access'], 'The old address is still stored.' );
+	}
+
+	/** Not exported, so the result is the only place the person can learn of them. */
+	public function test_erasure_says_it_kept_staff_only_notes(): void {
+		$this->message( $this->other, 'about the advertiser', Campaign_Message_Repository::INTERNAL );
+
+		$result = $this->erase( 'ben@example.com' );
+
+		$this->assertTrue( $result['items_retained'] );
+		$this->assertStringContainsString( 'Staff-only campaign notes', implode( ' ', $result['messages'] ) );
 	}
 
 	public function test_a_long_history_is_paged_without_a_gap_or_a_repeat(): void {
@@ -422,6 +470,18 @@ final class PersonalDataTest extends WP_UnitTestCase {
 		$this->assertIsArray( $result );
 
 		return $result;
+	}
+
+	/** An access request whose decision started two hours ago and never finished. */
+	private function abandoned_claim(): int {
+		global $wpdb;
+
+		$id = $this->access()->create_request( $this->org, 'ben@example.com', $this->other );
+		$this->assertIsInt( $id );
+		$this->assertTrue( $this->access()->claim( $id ) );
+		$this->assertSame( 1, $wpdb->update( $this->access()->table_name(), array( 'resolved_at_ts' => time() - 2 * HOUR_IN_SECONDS ), array( 'id' => $id ) ) );
+
+		return $id;
 	}
 
 	/** Access records. */

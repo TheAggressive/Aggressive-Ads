@@ -85,6 +85,21 @@ final class Personal_Data_Repository {
 	}
 
 	/**
+	 * Whether a person wrote any staff-only note, which export leaves out and
+	 * erasure must still own up to keeping.
+	 *
+	 * @param int $user_id Account.
+	 */
+	public function wrote_internal_notes( int $user_id ): bool|WP_Error {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A person's own records must be current.
+		$rows = self::page_of( $wpdb->get_results( $wpdb->prepare( 'SELECT id FROM %i WHERE author_id = %d AND visibility = %s LIMIT 1', $wpdb->prefix . Campaign_Message_Repository::TABLE, $user_id, Campaign_Message_Repository::INTERNAL ), ARRAY_A ) );
+
+		return is_wp_error( $rows ) ? $rows : array() !== $rows;
+	}
+
+	/**
 	 * Quotes a person asked for.
 	 *
 	 * @param int $user_id Account.
@@ -141,7 +156,8 @@ final class Personal_Data_Repository {
 	 *
 	 * The activity log keeps the fact that an invitation was sent or refused,
 	 * without the address. A row somebody is approving at this moment is left:
-	 * taking it away would finish that approval against nothing.
+	 * taking it away would finish that approval against nothing. One whose
+	 * approval died is not being approved, and goes.
 	 *
 	 * @param string $email   Address the request is about.
 	 * @param int    $user_id Their account, or 0 when they have none.
@@ -151,7 +167,7 @@ final class Personal_Data_Repository {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded delete of one person's rows.
-		$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE kind IN (%s, %s) AND status <> %s AND ( email = %s OR ( request_user_id > 0 AND request_user_id = %d ) ) ORDER BY id ASC LIMIT %d', $wpdb->prefix . Schema::ORG_ACCESS_TABLE, Org_Access_Repository::KIND_INVITE, Org_Access_Repository::KIND_REQUEST, Org_Access_Repository::STATUS_PROCESSING, $email, $user_id, self::PER_PAGE ) );
+		$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE kind IN (%s, %s) AND ( status <> %s OR resolved_at_ts < %d ) AND ( email = %s OR ( request_user_id > 0 AND request_user_id = %d ) ) ORDER BY id ASC LIMIT %d', $wpdb->prefix . Schema::ORG_ACCESS_TABLE, Org_Access_Repository::KIND_INVITE, Org_Access_Repository::KIND_REQUEST, Org_Access_Repository::STATUS_PROCESSING, time() - Org_Access_Repository::CLAIM_TTL, $email, $user_id, self::PER_PAGE ) );
 
 		return self::deleted( $deleted );
 	}

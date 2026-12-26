@@ -83,7 +83,10 @@ legitimate invitation without deleting the history.
 Invitations expire after three days; duplicate-name requests expire after
 seven. All timestamps are UTC Unix integers. Reads are bounded to 100 pending
 rows per organization and use `(org_id,status,id)`, `(email,status,id)`,
-`(request_user_id,status,id)`, and `(status,expires_at_ts)` indexes. Conditional
+`(request_user_id,status,id)`, and `(status,expires_at_ts)` indexes.
+While a row is `processing`, `resolved_at_ts` holds when that began; after an hour
+the claim is taken as abandoned and the row returns to `pending`. An accepted
+invitation records the account in `request_user_id`. Conditional
 `pending → processing` updates claim a row before membership side effects so
 two requests cannot consume it. Failure restores the claim and compensates only
 the membership or role introduced by that attempt.

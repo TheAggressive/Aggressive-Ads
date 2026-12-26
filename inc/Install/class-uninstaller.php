@@ -244,8 +244,8 @@ final class Uninstaller {
 	 * Walks every site and runs the current-site cleanup on each, then deletes
 	 * the account records the sites shared.
 	 *
-	 * Only the network Plugins screen should call this. A per-site uninstall
-	 * that walked the network would wipe tenants still using the plugin.
+	 * Only deleting the plugin should call this. Deleting one site must not: it
+	 * would wipe tenants still using the plugin.
 	 *
 	 * @param callable(bool): void|null $after_schema Called on each site after
 	 *                                                schema removal, with the

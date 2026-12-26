@@ -114,7 +114,9 @@ final class Supply_History {
 			return array();
 		}
 
-		$first = max( $first, $counting_since );
+		// Counting starts partway through a day, and part of a day read as a
+		// whole one is the lowest figure an early estimate has.
+		$first = max( $first, gmdate( 'Y-m-d', strtotime( $counting_since . ' 00:00:00 UTC' ) + DAY_IN_SECONDS ) );
 
 		if ( $first > $last ) {
 			return array();

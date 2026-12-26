@@ -359,7 +359,7 @@ final class Personal_Data implements Service {
 	 */
 	private function kept( string $email, int $user_id ): array|WP_Error {
 		$reasons = array(
-			'access'    => __( 'An access request is being decided right now and was kept. Run the erasure again in a moment.', 'aggressive-ads' ),
+			'access'    => __( 'An access request is being decided and was kept. Run the erasure again in an hour.', 'aggressive-ads' ),
 			'account'   => __( 'Organization membership was kept. Remove the person on the Organizations screen.', 'aggressive-ads' ),
 			'messages'  => __( 'Campaign messages were kept as a record of what was agreed. Staff can remove the text of a message on its campaign.', 'aggressive-ads' ),
 			'quotes'    => __( 'Quote requests were kept as sales records.', 'aggressive-ads' ),
@@ -378,6 +378,16 @@ final class Personal_Data implements Service {
 			if ( array() !== $rows ) {
 				$kept[] = $reason;
 			}
+		}
+
+		$notes = $user_id > 0 ? $this->records->wrote_internal_notes( $user_id ) : false;
+
+		if ( is_wp_error( $notes ) ) {
+			return $notes;
+		}
+
+		if ( $notes ) {
+			$kept[] = __( 'Staff-only campaign notes this person wrote were kept. They are left out of the export because they are about somebody else.', 'aggressive-ads' );
 		}
 
 		return $kept;

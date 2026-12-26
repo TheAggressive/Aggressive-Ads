@@ -38,6 +38,9 @@ final class Org_Access_Repository {
 	public const STATUS_REVOKED    = 'revoked';
 	public const STATUS_EXPIRED    = 'expired';
 
+	/** How long a claim may be worked on before its request must have died. */
+	public const CLAIM_TTL = HOUR_IN_SECONDS;
+
 	public const INVITE_TTL          = 3 * DAY_IN_SECONDS;
 	public const REQUEST_TTL         = 7 * DAY_IN_SECONDS;
 	public const MAX_PENDING_PER_ORG = 100;
@@ -557,28 +560,38 @@ final class Org_Access_Repository {
 	 * @param int    $id       Row id.
 	 * @param string $status   Terminal status.
 	 * @param int    $actor_id Resolving owner/staff user.
+	 * @param int    $user_id  Who was given access, or 0. An invitation knows only
+	 *                         an address until then, and an address can change.
 	 */
-	public function resolve( int $id, string $status, int $actor_id ): bool {
+	public function resolve( int $id, string $status, int $actor_id, int $user_id = 0 ): bool {
 		global $wpdb;
 
 		if ( ! in_array( $status, array( self::STATUS_ACCEPTED, self::STATUS_DENIED, self::STATUS_REVOKED ), true ) ) {
 			return false;
 		}
 
+		$values  = array(
+			'status'              => $status,
+			'resolved_by_user_id' => $actor_id,
+			'resolved_at_ts'      => time(),
+			'active_key'          => $this->digest( 'resolved|' . $id . '|' . wp_generate_uuid4() ),
+		);
+		$formats = array( '%s', '%d', '%d', '%s' );
+
+		if ( $user_id > 0 ) {
+			$values['request_user_id'] = $user_id;
+			$formats[]                 = '%d';
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conditional state transition in the custom access table.
 		$updated = $wpdb->update(
 			$this->table_name(),
-			array(
-				'status'              => $status,
-				'resolved_by_user_id' => $actor_id,
-				'resolved_at_ts'      => time(),
-				'active_key'          => $this->digest( 'resolved|' . $id . '|' . wp_generate_uuid4() ),
-			),
+			$values,
 			array(
 				'id'     => $id,
 				'status' => self::STATUS_PROCESSING,
 			),
-			array( '%s', '%d', '%d', '%s' ),
+			$formats,
 			array( '%d', '%s' )
 		);
 
@@ -588,6 +601,9 @@ final class Org_Access_Repository {
 	/**
 	 * Claim a pending row before performing membership side effects.
 	 *
+	 * The time is kept so a claim whose request died can be told from one still
+	 * being worked on.
+	 *
 	 * @param int $id Row id.
 	 */
 	public function claim( int $id ): bool {
@@ -596,12 +612,15 @@ final class Org_Access_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic state claim prevents two approvers consuming the same row.
 		return 1 === $wpdb->update(
 			$this->table_name(),
-			array( 'status' => self::STATUS_PROCESSING ),
+			array(
+				'status'         => self::STATUS_PROCESSING,
+				'resolved_at_ts' => time(),
+			),
 			array(
 				'id'     => $id,
 				'status' => self::STATUS_PENDING,
 			),
-			array( '%s' ),
+			array( '%s', '%d' ),
 			array( '%d', '%s' )
 		);
 	}
@@ -617,12 +636,15 @@ final class Org_Access_Repository {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compensation for a claimed workflow that could not complete.
 		return 1 === $wpdb->update(
 			$this->table_name(),
-			array( 'status' => self::STATUS_PENDING ),
+			array(
+				'status'         => self::STATUS_PENDING,
+				'resolved_at_ts' => 0,
+			),
 			array(
 				'id'     => $id,
 				'status' => self::STATUS_PROCESSING,
 			),
-			array( '%s' ),
+			array( '%s', '%d' ),
 			array( '%d', '%s' )
 		);
 	}
@@ -703,11 +725,14 @@ final class Org_Access_Repository {
 		);
 	}
 
-	/** Expire stale pending rows and release their unique active keys. */
+	/** Reopen abandoned claims, then expire stale rows and release their unique active keys. */
 	private function expire_stale(): void {
 		global $wpdb;
 
 		$now = time();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- What release_claim() would have done, for a request that died before it could.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %s, resolved_at_ts = 0 WHERE status = %s AND resolved_at_ts < %d', $this->table_name(), self::STATUS_PENDING, self::STATUS_PROCESSING, $now - self::CLAIM_TTL ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded indexed lifecycle update for expired access rows.
 		$ids = $wpdb->get_col(

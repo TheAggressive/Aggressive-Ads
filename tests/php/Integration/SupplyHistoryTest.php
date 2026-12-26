@@ -117,7 +117,7 @@ final class SupplyHistoryTest extends WP_UnitTestCase {
 		$placement = $this->placement();
 
 		// Counting was already running, as another placement's traffic shows.
-		$this->record( $this->placement(), $this->day( 9 ), 1 );
+		$this->record( $this->placement(), $this->day( 10 ), 1 );
 
 		// Busy on two days out of the last ten; silent on the other eight.
 		$this->record( $placement, $this->day( 1 ), 1000 );
@@ -185,10 +185,24 @@ final class SupplyHistoryTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame(
-			array_fill_keys( array( $this->day( 3 ), $this->day( 2 ), $this->day( 1 ), $this->day( 0 ) ), 500 ),
+			array_fill_keys( array( $this->day( 2 ), $this->day( 1 ), $this->day( 0 ) ), 500 ),
 			$this->history->observed( $placement, Opportunity::PAGE, 90 ),
 			'The placement is a year old and the counters are four days old. The days between are unmeasured, not empty.'
 		);
+	}
+
+	/** Counting started late one evening; what it caught is not a day's traffic. */
+	public function test_the_day_counting_began_is_not_read_as_a_whole_day(): void {
+		$placement = $this->placement();
+		$this->record( $placement, $this->day( 4 ), 20 );
+
+		for ( $ago = 0; $ago < 4; $ago++ ) {
+			$this->record( $placement, $this->day( $ago ), 10000 );
+		}
+
+		$forecast = $this->history->forecast( $placement, Opportunity::PAGE, $this->day( -1 ), $this->day( -30 ) );
+
+		$this->assertSame( 300000, $forecast['estimate'], 'Thirty days were forecast from the half hour before the first midnight.' );
 	}
 
 	public function test_a_site_that_has_never_counted_forecasts_nothing(): void {

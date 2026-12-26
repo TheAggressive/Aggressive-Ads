@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aggressive Ads 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aggressive-ads\n"
-"POT-Creation-Date: 2026-12-26T06:30:33+00:00\n"
+"POT-Creation-Date: 2026-12-26T07:02:24+00:00\n"
 "PO-Revision-Date: 2026-08-23T06:42:20+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9785,13 +9785,13 @@ msgid ""
 "Availability could not be checked. Please try again or ask the publisher."
 msgstr "Impossibile verificare la disponibilità. Riprova o contatta l’editore."
 
-#: inc/Repository/class-org-access-repository.php:104
-#: inc/Repository/class-org-access-repository.php:184
+#: inc/Repository/class-org-access-repository.php:107
+#: inc/Repository/class-org-access-repository.php:187
 #: inc/Repository/class-org-repository.php:276
 msgid "Enter a valid organization name."
 msgstr "Inserire un nome di organizzazione valido."
 
-#: inc/Repository/class-org-access-repository.php:214
+#: inc/Repository/class-org-access-repository.php:217
 msgid ""
 "This organization is registered under a different name, so it cannot be "
 "renamed."
@@ -9799,15 +9799,15 @@ msgstr ""
 "Questa organizzazione è registrata con un nome diverso, quindi non può "
 "essere rinominata."
 
-#: inc/Repository/class-org-access-repository.php:240
+#: inc/Repository/class-org-access-repository.php:243
 msgid "That organization name could not be saved."
 msgstr "Non è stato possibile salvare il nome di quell'organizzazione."
 
-#: inc/Repository/class-org-access-repository.php:696
+#: inc/Repository/class-org-access-repository.php:718
 msgid "A request for that email is already pending."
 msgstr "Una richiesta per quell'email è già in sospeso."
 
-#: inc/Repository/class-org-access-repository.php:790
+#: inc/Repository/class-org-access-repository.php:815
 msgid "Organization access is temporarily unavailable. Please try again."
 msgstr ""
 "L’accesso all’organizzazione non è temporaneamente disponibile. Riprova."
@@ -9829,12 +9829,12 @@ msgstr "L'organizzazione non è stata trovata."
 msgid "The organization could not be renamed."
 msgstr "L'organizzazione non è stata rinominata."
 
-#: inc/Repository/class-personal-data-repository.php:193
+#: inc/Repository/class-personal-data-repository.php:209
 #, fuzzy
 msgid "Advertising records could not be read. Please try again."
 msgstr "Non è stato possibile leggere i codici. Riprovi."
 
-#: inc/Repository/class-personal-data-repository.php:210
+#: inc/Repository/class-personal-data-repository.php:226
 #, fuzzy
 msgid "Advertising records could not be erased. Please try again."
 msgstr "Non è stato possibile creare l'inserzionista. Si prega di riprovare."
@@ -12035,8 +12035,8 @@ msgstr ""
 
 #: inc/Workflow/class-personal-data.php:362
 msgid ""
-"An access request is being decided right now and was kept. Run the erasure "
-"again in a moment."
+"An access request is being decided and was kept. Run the erasure again in an "
+"hour."
 msgstr ""
 
 #: inc/Workflow/class-personal-data.php:363
@@ -12063,6 +12063,12 @@ msgstr ""
 msgid ""
 "The advertising activity log was kept as a security record. It has no email "
 "or IP addresses in it."
+msgstr ""
+
+#: inc/Workflow/class-personal-data.php:390
+msgid ""
+"Staff-only campaign notes this person wrote were kept. They are left out of "
+"the export because they are about somebody else."
 msgstr ""
 
 #: inc/Workflow/class-placement-manager.php:62

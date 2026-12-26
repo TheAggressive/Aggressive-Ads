@@ -25,7 +25,7 @@ administrator, and so does this.
 | Name, email, password | WordPress account | By core | By the administrator, when they delete the account |
 | Unfinished email change | User meta `_aggr_email_change` | Yes | Erased |
 | Organization membership | Organization post meta | Yes | Kept; removed on the Organizations screen |
-| Invitations and access requests | `aggr_org_access` | Yes, including to someone with no account | Erased, unless one is being approved at that moment |
+| Invitations and access requests | `aggr_org_access` | Yes, including to someone with no account | Erased, unless one is being approved at that moment; found by account once accepted, so a later change of address does not hide it |
 | Report emails | `aggr_report_subscriptions` | Yes | Erased; also when the account is deleted |
 | Campaign messages the advertiser can see | `aggr_campaign_messages` | Yes | Kept; staff can remove a message's text on its campaign |
 | Staff-only campaign notes | `aggr_campaign_messages` | No: they are about somebody else | Kept |

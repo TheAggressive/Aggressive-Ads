@@ -38,12 +38,17 @@ final class UninstallTest extends WP_UnitTestCase {
 	 */
 	private array $dropped = array();
 
-	/** Roles are restored with the options table; the object holding them is not. */
+	/**
+	 * Roles are restored with the options table; the cached option and the object
+	 * built from it are not, and the next test would run without them.
+	 */
 	public function tear_down(): void {
 		parent::tear_down();
 
+		wp_cache_flush();
 		unset( $GLOBALS['wp_roles'] );
-		wp_roles();
+
+		$this->assertNotNull( get_role( Roles::ADVERTISER ), 'This test took the roles away from the ones after it.' );
 	}
 
 	/** A job on the schedule that uninstall does not know about would fire forever. */
