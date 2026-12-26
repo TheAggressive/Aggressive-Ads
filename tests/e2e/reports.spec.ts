@@ -121,6 +121,53 @@ test( 'a placement opens its own report, from its row and from Placements', asyn
 	await expect( chosen ).toHaveText( name );
 } );
 
+test( 'an ad shown to a visitor is counted in the report', async ( {
+	page,
+	browser,
+} ) => {
+	await signInToAdmin( page );
+	await page.goto( `${ SCREEN }&days=7` );
+	await page
+		.getByLabel( 'Placement' )
+		.selectOption( { label: 'E2E browser placement' } );
+	await page.getByRole( 'button', { name: 'Show' } ).click();
+	await expect( page ).toHaveURL( /placement=[1-9]/ );
+
+	/** The page-request card: requests, then how many were filled. */
+	const counts = async (): Promise< number[] > => {
+		const text = await page
+			.locator( '.aggr-figure__detail' )
+			.first()
+			.innerText();
+
+		return [ ...text.matchAll( /[\d,]+/g ) ].map( ( [ figure ] ) =>
+			Number( figure.replace( /,/g, '' ) )
+		);
+	};
+	const [ requests, fills ] = await counts();
+
+	/*
+	 * Nothing here seeds a counter or calls the code that saves one. The
+	 * service that did the saving was once built and never started: every
+	 * advertisement was shown, none was counted, and the tests that called it
+	 * directly all passed.
+	 */
+	const visitor = await browser.newContext();
+	const site = await visitor.newPage();
+	await site.goto( '/e2e-slot-surfaces/' );
+	await expect(
+		site.locator( '[data-aggr-slot="e2e-browser-placement"] img' )
+	).toBeVisible();
+	await visitor.close();
+
+	await expect
+		.poll( async () => {
+			await page.reload();
+			return counts();
+		} )
+		.toEqual( [ requests + 1, fills + 1 ] );
+} );
+
 test( 'the fill report offers a download of what is on screen', async ( {
 	page,
 } ) => {

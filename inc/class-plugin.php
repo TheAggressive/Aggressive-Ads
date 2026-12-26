@@ -96,7 +96,8 @@ use Aggressive\Ads\Workflow\Rollup_Reconciler;
  * about boot and init order.
  *
  * Adding a service costs two greppable edits: Service_Registrar::register() and,
- * when the service needs hooks, service_init_order() below.
+ * when the class implements Service, service_init_order() below.
+ * ServiceInitOrderTest fails when either edit is made without the other.
  * See docs/architecture.md.
  */
 final class Plugin {
@@ -410,12 +411,13 @@ final class Plugin {
 			\Aggressive\Ads\Install\Viewability_Health::class,
 
 			/*
-			 * Here for its `shutdown` hook, which is the only thing that makes a
-			 * refusal durable. Without this line the recorder counts into a
-			 * buffer nothing ever writes, and every screen reads zero on a site
-			 * refusing thousands.
+			 * Here for their `shutdown` hooks, which are the only thing that
+			 * makes a count durable. Without these lines the recorders count
+			 * into buffers nothing ever writes, and every screen — and every
+			 * forecast — reads zero on a site serving thousands.
 			 */
 			\Aggressive\Ads\Workflow\Conversion_Metrics::class,
+			\Aggressive\Ads\Workflow\Decision_Metrics::class,
 
 			// After the state machine, whose transition action it listens to.
 			Campaign_Change_Manager::class,

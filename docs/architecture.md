@@ -18,7 +18,7 @@ init_services()                   explicit, ordered ->init() calls
 
 The root plugin file does four things: declare the header, define constants, guard the PHP/WP floor, and hand off. If it ever grows a fifth responsibility, that responsibility belongs in a service.
 
-`register_services()` and `init_services()` are deliberately separate. Registering a service must never cause application behaviour — a factory closure is stored, nothing runs. Behaviour begins only when `init_services()` calls `->init()`, in an order `Plugin` makes visible. Adding a service costs two greppable edits: one `register()` in `Service_Registrar` and, when the service needs hooks, one entry in `Plugin::service_init_order()`. There is no autowiring magic to reverse-engineer at 2am.
+`register_services()` and `init_services()` are deliberately separate. Registering a service must never cause application behaviour — a factory closure is stored, nothing runs. Behaviour begins only when `init_services()` calls `->init()`, in an order `Plugin` makes visible. Adding a service costs two greppable edits: one `register()` in `Service_Registrar` and, when the class implements `Service`, one entry in `Plugin::service_init_order()`. `ServiceInitOrderTest` fails when either edit is made without the other: a registered `Service` nobody starts builds, injects and answers calls normally while its hooks never attach. There is no autowiring magic to reverse-engineer at 2am.
 
 ## Layers
 

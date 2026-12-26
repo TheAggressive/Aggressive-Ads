@@ -251,6 +251,24 @@ final class Decision_Rollup_Repository {
 	}
 
 	/**
+	 * The first day these counters recorded anything, site-wide.
+	 *
+	 * Before it, a missing row says nothing about a placement: the counters
+	 * were not running, or retention has removed what they wrote.
+	 * `day_outcome` leads on the day, so this reads one index entry.
+	 *
+	 * @return string UTC day, `Y-m-d`, or '' when nothing has been recorded.
+	 */
+	public function first_recorded_day(): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; a cached answer would keep a forecast blind after counting starts.
+		$day = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(day_utc) FROM %i', $this->table_name() ) );
+
+		return is_string( $day ) && Utc_Day::is_day( $day ) ? $day : '';
+	}
+
+	/**
 	 * Outcome totals for every placement in a range, in one query.
 	 *
 	 * The utilisation view needs the same figures `totals_for_placement()`
