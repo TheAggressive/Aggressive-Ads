@@ -96,6 +96,19 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		parent::tear_down();
 	}
 
+	/**
+	 * Ends the request the way production does.
+	 *
+	 * Fires `shutdown` rather than calling `Decision_Metrics::flush()`. The
+	 * hook is the only production writer, and calling the method here is how
+	 * this file stayed green while the service was never started and every
+	 * site recorded nothing.
+	 */
+	private function end_request(): void {
+		remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
+		do_action( 'shutdown' );
+	}
+
 	public function test_expired_schedule_withholds_paid_fill(): void {
 
 		global $wpdb;
@@ -129,7 +142,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 	 * passed.
 	 *
 	 * So this hits the fill route with `n=0` the way the client writes it,
-	 * flushes the request the way `shutdown` does, and reads the row back.
+	 * ends the request the way production does, and reads the row back.
 	 * Passing the sequence into `for_slug()` by hand is how this test once
 	 * stayed green while `fillSlot` never sent `n` at all.
 	 *
@@ -147,7 +160,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		$this->assertIsArray( $payload );
 		$this->assertIsArray( $payload['creative'], 'Nothing was served, so there is no decision to have counted.' );
 
-		Plugin::instance()->container()->get( Decision_Metrics::class )->flush();
+		$this->end_request();
 
 		$this->assertSame( 1, $this->counted( Decision_Outcome::REQUEST, Opportunity::PAGE ) );
 		$this->assertSame( 1, $this->counted( Decision_Outcome::FILL, Opportunity::PAGE ) );
@@ -184,7 +197,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 		$this->assertIsArray( $rotation );
 		$this->assertIsArray( $rotation['creative'], 'The rotation served nothing, so there is no decision to have counted.' );
 
-		Plugin::instance()->container()->get( Decision_Metrics::class )->flush();
+		$this->end_request();
 
 		$this->assertSame( 1, $this->counted( Decision_Outcome::REQUEST, Opportunity::REFRESH ) );
 		$this->assertSame(
@@ -230,18 +243,17 @@ final class DecisionServingTest extends WP_UnitTestCase {
 
 		$this->permit_refresh( true, 1, 10 );
 
-		$fill    = Plugin::instance()->container()->get( Fill_Service::class );
-		$metrics = Plugin::instance()->container()->get( Decision_Metrics::class );
+		$fill = Plugin::instance()->container()->get( Fill_Service::class );
 
 		// A rotation, flushed the way `shutdown` flushes one.
 		$this->assertIsArray( $fill->for_slug( 'decision-gate', 2 )['creative'] );
-		$metrics->flush();
+		$this->end_request();
 
 		// Then a page load asking for every slot at once, in the same process.
 		$batch = $fill->for_slots( array( 'decision-gate' ) );
 
 		$this->assertIsArray( $batch['decision-gate'] ?? null, 'The page batch served nothing to count.' );
-		$metrics->flush();
+		$this->end_request();
 
 		$this->assertSame(
 			1,
@@ -325,7 +337,7 @@ final class DecisionServingTest extends WP_UnitTestCase {
 
 		$fill->for_slug( 'decision-gate', 0, 375 );
 
-		Plugin::instance()->container()->get( Decision_Metrics::class )->flush();
+		$this->end_request();
 
 		$this->assertSame(
 			1,

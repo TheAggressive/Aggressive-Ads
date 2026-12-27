@@ -171,12 +171,22 @@ done
 # POT translators start from. The .po sources stay behind — WordPress reads one
 # at no point, and they are half a megabyte per four locales.
 #
+# Only reviewed locales go: see languages/reviewed-locales.txt. Read into a
+# variable first, because a failure inside a process substitution is lost and
+# would package a release with no translations.
+#
 # `find -exec cp` rather than a glob, so a locale that has not been compiled
 # yet leaves the loop empty instead of copying a literal `*.mo`.
 mkdir -p "${STAGING}/languages"
-find languages -maxdepth 1 -type f \
-	\( -name '*.mo' -o -name '*.json' -o -name '*.pot' \) \
-	-exec cp {} "${STAGING}/languages/" \;
+cp "languages/${SLUG}.pot" "${STAGING}/languages/"
+reviewed=$(bash bin/i18n/reviewed-locales.sh)
+
+while IFS= read -r locale; do
+	[ -n "${locale}" ] || continue
+	find languages -maxdepth 1 -type f \
+		\( -name "${SLUG}-${locale}.mo" -o -name "${SLUG}-${locale}-*.json" \) \
+		-exec cp {} "${STAGING}/languages/" \;
+done <<< "${reviewed}"
 
 failed=0
 

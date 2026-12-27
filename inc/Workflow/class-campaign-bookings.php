@@ -65,6 +65,9 @@ final class Campaign_Bookings implements Service {
 	/** Transitions that release inventory. */
 	private const RELEASING = array( Post_Statuses::REJECTED, Post_Statuses::CANCELLED, Post_Statuses::DRAFT );
 
+	/** Last booking a reconciliation pass checked, so the next one carries on. */
+	public const OPTION_CURSOR = 'aggr_reservation_reconcile_cursor';
+
 	/** Longest oversell reason kept. */
 	public const REASON_MAX = 500;
 
@@ -346,7 +349,7 @@ final class Campaign_Bookings implements Service {
 	 * Retries interrupted lifecycle effects over a bounded, rotating page.
 	 */
 	public function reconcile(): void {
-		$cursor = (int) get_option( 'aggr_reservation_reconcile_cursor', 0 );
+		$cursor = (int) get_option( self::OPTION_CURSOR, 0 );
 		$rows   = $this->reservations->active_page( $cursor );
 
 		if ( null === $rows ) {
@@ -379,7 +382,7 @@ final class Campaign_Bookings implements Service {
 			}
 		}
 
-		update_option( 'aggr_reservation_reconcile_cursor', array() === $rows ? 0 : (int) end( $rows )['id'], false );
+		update_option( self::OPTION_CURSOR, array() === $rows ? 0 : (int) end( $rows )['id'], false );
 
 		$this->plan_unplanned();
 	}

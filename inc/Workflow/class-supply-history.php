@@ -22,7 +22,7 @@ use InvalidArgumentException;
  *
  * `Domain\Supply_Forecast` states that exclusions are the caller's judgement,
  * because only a caller can tell a day that produced nothing from a day before
- * the placement existed. This is that caller. It makes three decisions the
+ * the placement existed. This is that caller. It makes four decisions the
  * arithmetic deliberately refuses to make:
  *
  * **A day the placement existed and produced nothing is a zero.** The counters
@@ -35,6 +35,11 @@ use InvalidArgumentException;
  * **A day before the placement existed supplies nothing.** Not a zero — those
  * days are not evidence of anything, and counting them would push a new
  * placement's estimate to zero for as long as the history window is wide.
+ *
+ * **A day before counting began supplies nothing either.** The zero above is
+ * only true while the counters were running. Without this, a site whose
+ * counters never recorded a row is forecast nought supply from ninety days of
+ * invented evidence, and labelled high confidence.
  *
  * **History stops at the last sealed day.** {@see Rollup_Reconciler} decides
  * where today ends and this asks it rather than deciding again. Today is
@@ -102,6 +107,16 @@ final class Supply_History {
 		if ( '' !== $created && $created > $first ) {
 			$first = $created;
 		}
+
+		$counting_since = $this->decisions->first_recorded_day();
+
+		if ( '' === $counting_since ) {
+			return array();
+		}
+
+		// Counting starts partway through a day, and part of a day read as a
+		// whole one is the lowest figure an early estimate has.
+		$first = max( $first, gmdate( 'Y-m-d', strtotime( $counting_since . ' 00:00:00 UTC' ) + DAY_IN_SECONDS ) );
 
 		if ( $first > $last ) {
 			return array();

@@ -23,9 +23,9 @@ use Aggressive\Ads\Core\Post_Types;
  */
 final class Campaign_Lifecycle_Repository {
 
-	private const CURSOR_CLOCK       = 'aggr_lifecycle_cursor_clock';
-	private const CURSOR_ENDING_SOON = 'aggr_lifecycle_cursor_ending_soon';
-	private const CURSOR_RETENTION   = 'aggr_lifecycle_cursor_retention';
+	public const CURSOR_CLOCK       = 'aggr_lifecycle_cursor_clock';
+	public const CURSOR_ENDING_SOON = 'aggr_lifecycle_cursor_ending_soon';
+	public const CURSOR_RETENTION   = 'aggr_lifecycle_cursor_retention';
 
 	/**
 	 * Campaign ids in the given statuses, advancing by stable id.

@@ -109,6 +109,18 @@ publisher platform without duplicating P17–P34:
 
 ## Recommended execution order
 
+**2.0.0 on a real publisher comes before any of the list below.** The remaining
+release work is qualification, not features (#388), and running one site's paid
+inventory is what will show which of these phases is worth building. Decided
+2026-12-25: new platform phases and channels (#265 to #270, #272 to #276, #278
+and #285 to #288) are parked. Each restarts when a publisher asks for it or the
+live site shows a need, with the reason recorded in its Issue. Newsletter
+advertising (#287) is the likeliest first. Consent (#271) restarts with the
+first work that needs an identifier, which it gates. Fixes, security,
+accessibility (#277) and qualification continue throughout.
+
+The order below is the dependency order for when they do.
+
 The near-term competitive work (#279, #280 and #281) and the commercial product
 layer (#282) are complete. Issue numbers are identifiers, not priority. The
 remaining dependency order is:

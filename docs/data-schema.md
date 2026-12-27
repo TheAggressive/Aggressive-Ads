@@ -83,7 +83,10 @@ legitimate invitation without deleting the history.
 Invitations expire after three days; duplicate-name requests expire after
 seven. All timestamps are UTC Unix integers. Reads are bounded to 100 pending
 rows per organization and use `(org_id,status,id)`, `(email,status,id)`,
-`(request_user_id,status,id)`, and `(status,expires_at_ts)` indexes. Conditional
+`(request_user_id,status,id)`, and `(status,expires_at_ts)` indexes.
+While a row is `processing`, `resolved_at_ts` holds when that began; after an hour
+the claim is taken as abandoned and the row returns to `pending`. An accepted
+invitation records the account in `request_user_id`. Conditional
 `pending → processing` updates claim a row before membership side effects so
 two requests cannot consume it. Failure restores the claim and compensates only
 the membership or role introduced by that attempt.
@@ -368,8 +371,12 @@ index against live `SHOW COLUMNS` / `SHOW INDEX` results after install.
 ## Uninstall
 
 `uninstall.php` runs only on a real uninstall, never on deactivation. It drops
-the audit, organization-access, line-item, events, and rollups tables, removes both roles and all granted
-capabilities, and deletes every `aggr_*` option. Dropping access rows removes
+every plugin table, removes the plugin's roles and all granted capabilities,
+deletes every `aggr_*` option (`Installer::options()`), takes every plugin job off
+the schedule (`Uninstaller::cron_hooks()`), and deletes the plugin's user meta
+(`User_Repository::meta_keys()`; not when only one site of a network is deleted,
+because accounts are shared). `UninstallTest` compares those lists with what the
+source schedules and stores, and runs `uninstall.php` itself. Dropping access rows removes
 outstanding bearer invitations and pending personal data. If business content
 is preserved and the plugin is later reinstalled, canonical identities are
 rebuilt idempotently from the retained organizations.

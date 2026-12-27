@@ -544,7 +544,7 @@ final class Organization_Membership {
 			return new WP_Error( 'aggr_membership_email_failed' );
 		}
 
-		if ( ! $this->access->resolve( $row_id, Org_Access_Repository::STATUS_ACCEPTED, $actor_id ) ) {
+		if ( ! $this->access->resolve( $row_id, Org_Access_Repository::STATUS_ACCEPTED, $actor_id, $user_id ) ) {
 			$this->compensate_grant( $org_id, $user_id, $had_membership, $had_role );
 			$this->access->release_claim( $row_id );
 
